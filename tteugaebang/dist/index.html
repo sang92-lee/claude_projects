@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>조용한 뜨개방</title>
+<meta name="description" content="혼자 뜨는데 혼자가 아닌 것 같은 뜨개 기록장">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#5F7F74">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="뜨개방">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <main id="view"></main>
+  <nav id="tabs" aria-label="메뉴"></nav>
+</div>
+<section id="viewer" hidden aria-label="도안 보기"></section>
+<dialog id="sheet"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<input id="file" type="file" hidden>
+<script src="art.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

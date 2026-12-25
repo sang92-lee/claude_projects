@@ -6,9 +6,15 @@
 <title>조용한 뜨개방</title>
 <meta name="description" content="혼자 뜨는데 혼자가 아닌 것 같은 뜨개 기록장">
 <meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#5F7F74">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="뜨개방">
+<script>
+// 카톡 안에서 열리면 진짜 브라우저로 옮긴다 (설치와 기록 보관이 거기서만 제대로 된다)
+if(/KAKAOTALK/i.test(navigator.userAgent))location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.installEv=e;window.onInstallReady&&onInstallReady()});
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

@@ -15,8 +15,12 @@ h1,h2,h3,.j{font-family:Jua,"Apple SD Gothic Neo",sans-serif;font-weight:400;mar
 #tabs [aria-current]{color:var(--berry);font-weight:600}
 /* 방 */
 .room{position:relative;line-height:0;overflow:hidden;background:#5F7F74}
-.room svg{width:100%;display:block}
-@media(max-width:899px){.room .art>svg{height:min(112.8vw,max(50dvh,94vw),632px)}}
+.room .art>canvas{width:100%;display:block;object-fit:cover}
+.gear svg{display:block}
+svg[viewBox^="-"]{visibility:hidden}
+.day canvas{position:absolute;inset:0;margin:auto}.big-p canvas,.empty canvas,.yarn canvas{display:inline-block;vertical-align:top}.cr canvas{display:block}
+.ht{position:absolute;left:0;top:0;font-size:22px;line-height:1;pointer-events:none}
+@media(max-width:899px){.room .art>canvas{height:min(112.8vw,max(50dvh,94vw),632px)}}
 .room .gear{position:absolute;top:calc(10px + var(--st));right:12px;width:44px;height:44px;border-radius:50%;background:#fffefae0;display:grid;place-items:center}
 .gear svg{width:22px;fill:none;stroke:#2B3833;stroke-width:1.8;stroke-linecap:round}
 .bub{position:absolute;transform:translate(-50%,-100%);background:var(--card);line-height:1.35;font-size:14px;padding:8px 12px;border-radius:14px;max-width:180px;width:max-content;animation:pop .22s ease-out}

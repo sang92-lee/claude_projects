@@ -226,7 +226,7 @@ function cal(){const y=calM.getFullYear(),m=calM.getMonth(),f=new Date(y,m,1).ge
  $('#view').innerHTML=`<div class="page calp"><div class="head"><h1>${y}년 ${m+1}월</h1><div class="mv"><button data-a="mon" data-id="-1" aria-label="지난달">‹</button><button data-a="mon" data-id="1" aria-label="다음 달">›</button></div></div><div class="sum"><div><span class="muted">뜬 날</span><b>${td}일</b></div><div><span class="muted">뜬 시간</span><b>${hm(ts)}</b></div><div><span class="muted">뜬 단</span><b>${tr}단</b></div></div><div class="cal">${[...'일월화수목금토'].map(x=>`<span>${x}</span>`).join('')}${c}</div>${peek(td?`이번 달에 ${td}일이나 떴어요`:'이번 달 첫 단을 떠볼까요?')}</div>`}
 /* ---------- 앱 설치 ---------- */
 const UA=navigator.userAgent,isApp=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true,IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),AND=/Android/.test(UA);
-let noInst=false;try{noInst=!!localStorage.getItem('tteu-noinst')}catch(e){}
+let noInst=false;try{if(/[?&]install/.test(location.search))localStorage.removeItem('tteu-noinst');noInst=!!localStorage.getItem('tteu-noinst')}catch(e){}
 function inst(){const e=$('.inst');if(!e)return;e.hidden=isApp()||noInst;if(!e.hidden)e.innerHTML='<button data-a="install">앱으로 설치</button><button data-a="noinst" aria-label="설치 안내 닫기">×</button>'}
 window.onInstallReady=()=>{inst();if(/[?&]install/.test(location.search)&&!isApp())instSheet()};
 const SHARE='<svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>',PLUS='<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',DOTS='<svg viewBox="0 0 24 24"><path d="M12 5v.1M12 12v.1M12 19v.1" stroke-width="3"/></svg>';

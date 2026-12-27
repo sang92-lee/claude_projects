@@ -1,5 +1,5 @@
 // 인터넷이 없어도 열리게. 새 버전은 인터넷이 될 때 먼저 받아온다.
-const C='tteugaebang-v28',F=['./','index.html','style.css?v=28','art.js?v=28','doodle.js?v=28','draw.js?v=28','town.js?v=28','camp.js?v=28','work.js?v=28','stash.js?v=28','app.js?v=28','live.js?v=28','manifest.webmanifest','hello.jpg?v=28','icon-192.png?v=28','icon-192.png','icon-512.png','icon-mask.png','knit.m4a?v=28','fire.m4a?v=28'];
+const C='tteugaebang-v29',F=['./','index.html','style.css?v=29','art.js?v=29','doodle.js?v=29','draw.js?v=29','town.js?v=29','camp.js?v=29','work.js?v=29','stash.js?v=29','app.js?v=29','live.js?v=29','manifest.webmanifest','hello.jpg?v=29','icon-192.png?v=29','icon-192.png','icon-512.png','icon-mask.png','knit.m4a?v=29','fire.m4a?v=29'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('tteugaebang-')&&x!=C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!='GET'||u.pathname.startsWith('/api/'))return;const mine=u.origin==location.origin,lib=/cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com/.test(u.host);if(!mine&&!lib)return;

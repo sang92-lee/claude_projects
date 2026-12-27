@@ -34,6 +34,7 @@
 - v19: 달력을 한 화면에 맞춤(`.calp`), 뒤로 갈 때 화면 밀림 방지
 - v20: 뜨개바늘·장작불을 진짜 녹음으로(`rec`). knit.m4a = "Knitting with Metal Needles"(HanulSkyGirl), fire.m4a = "Fire in the stove 2"(mcmikai), 둘 다 freesound.org CC0. 못 받으면 만든 소리로 대신
 - v21: 허접이 직접 그리기(`doodle.js` 그림 한 줄 형식 d:..., `draw.js` 그리기 창·링크로 주고받기 #d=), 배경 소리는 창밖 날씨대로(`ambNow`, `air`)
+- v29: 첫 화면에도 앱으로 설치 단추
 - v28: 뜨는 동안 상단 알림, 몸·얼굴·장식 골라 붙이기, 아이디·비밀번호 계정, 모임터에서 둘로 보이던 문제 고침
 - v27: 몸 색·눈 색 추천, 굵은 선 더 굵게
 - v26: 첫 화면 카드 정리, 새 아이콘(털모자 꼬물이), 위젯 시안(design/)

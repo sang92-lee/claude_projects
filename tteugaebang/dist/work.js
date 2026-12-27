@@ -115,7 +115,7 @@ const soloZ=()=>Math.max(.9,Math.min(2.05,(G.E-96)/143));
 function drawSolo(x,k,t,art,on){const E=G.E,z=soloZ(),cx=196,y=pcol(cur()),dkc=mix(y,'#3a1a28',.5),li=mix(y,'#ffffff',.35),hy=E-6-31*z;
  // 양옆으로 퍼지는 집중 물결
  x.lineCap=x.lineJoin='round';if(on)for(const u of[-1,1]){x.beginPath();const x0=cx+u*50*z,L=cx-50*z-6;for(let i=0;i<=40;i++){const q=i/40,am=(5+15*Math.abs(Math.sin(q*5+u+t*.7)))*Math.min(1,z*.75)*(1-q*.25),X=x0+u*q*L,Y=E-74*z+Math.sin(q*24-t*6)*am;i?x.lineTo(X*k,Y*k):x.moveTo(X*k,Y*k)}x.strokeStyle='#F7CE72';x.lineWidth=4.5*k;x.stroke()}
- const fr=(t*.23)%1<.035?2:Math.floor(t*(on?3.4:1.9))%2,bw=art.width/3;x.save();x.translate(cx*k,(E-6)*k);x.scale(1,1+(t?Math.sin(t*(on?2.2:1.5))*(on?.008:.012):0));x.drawImage(art,bw*fr,0,bw,art.height,BOX[0]*z*k,BOX[1]*z*k,BOX[2]*z*k,BOX[3]*z*k);x.restore();
+ const fr=(t*.23)%1<.035?2:t&&stitch(t,on).u<.55?1:0,bw=art.width/3;x.save();x.translate(cx*k,(E-6)*k);x.scale(1,1+(t?Math.sin(t*(on?2.2:1.5))*(on?.008:.012):0));x.drawImage(art,bw*fr,0,bw,art.height,BOX[0]*z*k,BOX[1]*z*k,BOX[2]*z*k,BOX[3]*z*k);x.restore();
  if(!on)return;
  // 글자는 조금씩 떨린다
  const j=t?Math.floor(t*3)%3-1:0;x.save();x.translate(cx*k,Math.max(70,E-6-146*z-26)*k);x.rotate(j*.018);x.font=`${31*k}px Jua,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=9*k;x.strokeStyle='#FFFDF8';x.strokeText('집 중',0,0);x.fillStyle='#5A3650';x.fillText('집 중',0,0);x.restore();x.textAlign='start'}
@@ -130,9 +130,25 @@ function drawKnit(x,k,t,paw,on){const pj=cur(),mx=mixOf(pj),fz=pj?.fz,E=G.E,z=so
  if(fz){const R=rnd(8),C=[li,...mx,y];x.lineWidth=1.1*k;for(let i=0;i<260;i++){const q=.02+R()*.98,s=R()<.6?(R()<.5?-1:1):R()*2-1,[X,Y,nx,ny]=bz(q),w=(W+q*14)*(Math.abs(s)==1?.96:1),px=X+nx*w*s,py=Y+ny*w*s,L=(6+R()*9),sg=s<0?-1:1,an=(R()-.5)*1.6+(t?Math.sin(t*1.3+i)*.08:0),dx=(nx*Math.cos(an)-ny*Math.sin(an))*sg*L,dy=(nx*Math.sin(an)+ny*Math.cos(an))*sg*L;x.strokeStyle=C[i%C.length];x.beginPath();x.moveTo(px*k,py*k);x.quadraticCurveTo((px+dx*.6+R()*4-2)*k,(py+dy*.6+R()*4-2)*k,(px+dx)*k,(py+dy)*k);x.stroke()}x.lineWidth=1.1*k;for(let i=0;i<46;i++){const h=i/46*6.283,L=20+R()*9;x.strokeStyle=C[i%C.length];x.beginPath();x.moveTo((bx+Math.cos(h)*17)*k,(by+Math.sin(h)*17)*k);x.lineTo((bx+Math.cos(h+.2)*L)*k,(by+Math.sin(h+.2)*L)*k);x.stroke()}}
  const N=13,ph=t?t*(on?.35:.18)%1:0;for(let i=0;i<N;i++){const q=(i+ph)/N,[X,Y,nx,ny]=bz(q);if(q<.05)continue;const w=(W+q*14)*.66,tx=-ny,ty=nx;x.beginPath();for(let s=0;s<=6;s++){const e=s/6*2-1,o=(s%2?2.6:-2.6);const px=X+nx*w*e+tx*o,py=Y+ny*w*e+ty*o;s?x.lineTo(px*k,py*k):x.moveTo(px*k,py*k)}x.strokeStyle=i%4?dkc:li;x.globalAlpha=(i%4?.55:.9)*(fz?.55:1);x.lineWidth=2.6*k;x.stroke();x.globalAlpha=1}
  // 바늘과 손
- // 늘 뜨고 있다: 두 손이 번갈아 바늘을 밀고 당기고, 바늘 끝이 서로 엇갈린다. 시간을 재는 동안엔 더 빨라진다
- const sp=on?9.5:5.2,hand=u=>{const a=t*sp+(u<0?0:Math.PI);return t?[Math.cos(a)*2.6*z*u,Math.sin(a)*3.1*z]:[0,0]};for(const u of[-1,1]){const[hx,hyy]=hand(u),X=cx+u*27*z+hx,Y=hy-5*z+hyy;x.lineWidth=3.6*z*k;x.strokeStyle='#E3B873';x.beginPath();x.moveTo(X*k,Y*k);x.lineTo((cx-u*13*z+hx*1.5)*k,(hy+13*z-hyy*.8)*k);x.stroke();x.fillStyle='#B7793C';x.beginPath();x.arc(X*k,Y*k,3.5*z*k,0,7);x.fill()}
- for(const u of[-1,1]){const[hx,hyy]=hand(u);x.drawImage(paw,(cx+u*17*z-12*z+hx)*k,(hy-9*z+hyy)*k,24*z*k,20.8*z*k)}}
+ // 겉뜨기 한 코: 오른 바늘을 코에 넣고 → 실을 감고 → 빼내고 → 왼 바늘에서 넘긴다
+ const{u,n:sn,R:rt,L:lf}=stitch(t,on),yw=[cx,hy-3*z],pt=(o,q)=>[(yw[0]+o[0]*z+q[0]*z)*k,(yw[1]+o[1]*z+q[1]*z)*k];
+ const ln=(A,B,c,lw)=>{x.strokeStyle=c;x.lineWidth=lw*z*k;x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.stroke()},at=(A,B,f)=>[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f];
+ const Lk=pt([-43,8],[lf[0]*.6,-lf[1]]),Lt=pt([15,-13],lf),Rk=pt([43,8],[rt[0]*.25,-rt[1]*.55]),Rt=pt([-13,-13],rt);
+ const needle=(A,B)=>{ln(A,B,'#A9713A',4.4);ln(A,B,'#EBC384',3);x.fillStyle='#B7793C';x.beginPath();x.arc(A[0],A[1],3.6*z*k,0,7);x.fill()};
+ // 바늘에 걸린 코. 한 코 뜰 때마다 왼쪽은 하나씩 끝으로 밀려가고 오른쪽은 쌓인다
+ const loops=(A,B,f0,dir)=>{const dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy),sg=dx>0?1:-1,nx=-dy/l*sg,ny=dx/l*sg,s=dir*(u>.72?(u-.72)/.28:0);for(let i=0;i<3;i++){const c=at(A,B,f0+(i+s)*.066),h=2.7*z*k;x.lineCap='round';x.strokeStyle=dkc;x.lineWidth=3.7*z*k;x.beginPath();x.moveTo(c[0]-nx*h*.9,c[1]-ny*h*.9);x.lineTo(c[0]+nx*h*2.3,c[1]+ny*h*2.3);x.stroke();x.strokeStyle=mx.length&&(i+sn)%2?mx[0]:y;x.lineWidth=2.3*z*k;x.stroke()}};
+ const left=()=>{needle(Lk,Lt);loops(Lk,Lt,.55,1)},right=()=>{needle(Rk,Rt);loops(Rk,Rt,.6,-1)};
+ // 넣을 때는 오른 바늘이 뒤로, 빼낼 때는 앞으로 나온다
+ if(u>.1&&u<.58){right();left()}else{left();right()}
+ // 오른손에서 바늘 끝으로 가는 실, 감을 때는 끝을 한 바퀴 돈다
+ const ph1=[(cx+19*z+rt[0]*.5*z)*k,(hy-5*z+rt[1]*.5*z)*k],wr=u<.28?0:u<.54?(u-.28)/.26:1,near=at(Rk,Rt,.93),rr=4.6*z*k;
+ if(t&&u>.2&&u<.74){const a0=-.3,a1=a0-wr*6.6,e=[near[0]+Math.cos(a1)*rr,near[1]+Math.sin(a1)*rr*.8];for(const[c,lw]of[[dkc,3.1],[y,1.9]]){x.strokeStyle=c;x.lineWidth=lw*z*k;x.beginPath();x.moveTo(ph1[0],ph1[1]);x.quadraticCurveTo((ph1[0]+near[0])/2,Math.min(ph1[1],near[1])-(7-wr*3)*z*k,near[0]+Math.cos(a0)*rr,near[1]+Math.sin(a0)*rr*.8);if(wr>0)x.ellipse(near[0],near[1],rr,rr*.8,0,a0,a1,true);x.stroke()}}
+ // 손: 오른손은 바늘을 따라가고, 왼손은 코를 밀어주며 살짝만 움직인다
+ x.drawImage(paw,(cx-23*z-12*z+lf[0]*.8*z)*k,(hy-9*z+lf[1]*.6*z)*k,24*z*k,20.8*z*k);
+ x.save();x.translate((cx+23*z+rt[0]*.55*z)*k,(hy+1.4*z+rt[1]*.55*z)*k);x.rotate(rt[1]*.02);x.drawImage(paw,-12*z*k,-10.4*z*k,24*z*k,20.8*z*k);x.restore()}
+// 한 코의 어디쯤인지(u)와 두 바늘 끝의 움직임. 사람처럼 여덟 코마다 한 박자 쉰다
+const RP=[[0,0,0],[.14,4,-3],[.3,-7,4],[.42,-6,-3],[.54,-3,-5],[.7,5,5],[.86,8,-5],[1,0,0]],LP=[[0,0,0],[.3,2,-1.5],[.54,1,0],[.72,-2.5,1.5],[.88,2.5,-1],[1,0,0]];
+function stitch(t,on){if(!t)return{u:0,n:0,R:[0,0],L:[0,0]};const c=t/(on?.95:1.55),g=c%8.7,n=Math.floor(g),u=n>7?0:g-n,f=P=>{let i=1;while(P[i][0]<u)i++;const a=P[i-1],b=P[i],q=(u-a[0])/(b[0]-a[0]),e=q*q*(3-2*q);return[a[1]+(b[1]-a[1])*e,a[2]+(b[2]-a[2])*e]};return{u,n:Math.floor(c/8.7)*8+n,R:f(RP),L:f(LP)}}
 WA.solo=()=>{S.opt.solo=S.opt.solo===false;save();render()};
 /* ---------- 사진 속 실 색: 비슷한 색끼리 묶어 많은 순서로. 코 사이 그늘은 빼고 밝은 쪽을 쓴다 ---------- */
 const lab=(r,g,b)=>{const f=v=>{v/=255;return v>.04045?((v+.055)/1.055)**2.4:v/12.92},R=f(r),G=f(g),B=f(b),h=t=>t>.008856?Math.cbrt(t):7.787*t+.1379,X=h((R*.4124+G*.3576+B*.1805)/.9505),Y=h(R*.2126+G*.7152+B*.0722),Z=h((R*.0193+G*.1192+B*.9505)/1.089);return[116*Y-16,500*(X-Y),200*(Y-Z)]};

@@ -135,17 +135,24 @@ function drawKnit(x,k,t,paw,on){const pj=cur(),mx=mixOf(pj),fz=pj?.fz,E=G.E,z=so
  const ln=(A,B,c,lw)=>{x.strokeStyle=c;x.lineWidth=lw*z*k;x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.stroke()},at=(A,B,f)=>[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f];
  const Lk=pt([-43,8],[lf[0]*.6,-lf[1]]),Lt=pt([15,-13],lf),Rk=pt([43,8],[rt[0]*.25,-rt[1]*.55]),Rt=pt([-13,-13],rt);
  const needle=(A,B)=>{ln(A,B,'#A9713A',4.4);ln(A,B,'#EBC384',3);x.fillStyle='#B7793C';x.beginPath();x.arc(A[0],A[1],3.6*z*k,0,7);x.fill()};
- // 바늘에 걸린 코. 한 코 뜰 때마다 왼쪽은 하나씩 끝으로 밀려가고 오른쪽은 쌓인다
- const loops=(A,B,f0,dir)=>{const dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy),sg=dx>0?1:-1,nx=-dy/l*sg,ny=dx/l*sg,s=dir*(u>.72?(u-.72)/.28:0);for(let i=0;i<3;i++){const c=at(A,B,f0+(i+s)*.066),h=2.7*z*k;x.lineCap='round';x.strokeStyle=dkc;x.lineWidth=3.7*z*k;x.beginPath();x.moveTo(c[0]-nx*h*.9,c[1]-ny*h*.9);x.lineTo(c[0]+nx*h*2.3,c[1]+ny*h*2.3);x.stroke();x.strokeStyle=mx.length&&(i+sn)%2?mx[0]:y;x.lineWidth=2.3*z*k;x.stroke()}};
- const left=()=>{needle(Lk,Lt);loops(Lk,Lt,.55,1)},right=()=>{needle(Rk,Rt);loops(Rk,Rt,.6,-1)};
+ // 고리 하나는 바늘을 감는다: 뒤쪽 반은 바늘보다 먼저, 앞쪽 반은 나중에 그린다. ph 0은 아래, 1은 위(뒤로 돌아서), 2는 다시 아래(앞으로 넘어와서)
+ const cy=i=>mx.length&&i%2?mx[0]:y,dir=(A,B)=>{const dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy),sg=dx>0?1:-1;return[dx/l*sg,dy/l*sg]};
+ const rp=(A,B,f,ph)=>{const c=at(A,B,f),[ex,ey]=dir(A,B),a=ph*Math.PI,n=Math.cos(a)*4.1*z*k,e=(ph<1?-1:1)*Math.abs(Math.sin(a))*1.7*z*k+Math.cos(a)*-.9*z*k;return[c[0]-ey*n+ex*e,c[1]+ex*n+ey*e]};
+ const arc=(A,B,f,p0,p1,col,leg=0)=>{if(p1<=p0)return;const P=[];for(let i=0;i<=10;i++)P.push(rp(A,B,f,p0+(p1-p0)*i/10));if(leg){const q=P[P.length-1];P.push([q[0],Math.max(q[1],q[1]+((hy+1.5*z)*k-q[1])*leg)])}x.lineCap='round';for(const[c,lw]of[[mix(col,'#3a1a28',.5),3.3],[col,2]]){x.strokeStyle=c;x.lineWidth=lw*z*k;x.beginPath();P.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke()}};
+ const ease=q=>q<=0?0:q>=1?1:q*q*(3-2*q),slide=u>.72?ease((u-.72)/.28):0,dkb=c=>mix(c,'#3a1a28',.3);
+ // 왼쪽 코는 하나씩 끝으로 밀려가다 마지막 것이 빠지고, 오른쪽에는 새 고리가 쌓인다
+ const LS=[0,1,2].map(i=>[.55+(i+slide)*.066,i+sn+1]).filter(q=>q[0]<.735),RS=[0,1,2].map(i=>[.6+(i-slide)*.066,i+sn]);
+ const wr=u<.28?0:u<.54?ease((u-.28)/.26)*2:2,wf=u<.56?.87:u<.72?.87-.072*ease((u-.56)/.16):.798-slide*.066,wc=cy(3+sn),wOn=t&&u>.28;
+ const left=()=>{for(const[f,i]of LS)arc(Lk,Lt,f,0,1,dkb(cy(i)));needle(Lk,Lt);for(const[f,i]of LS)arc(Lk,Lt,f,1,2,cy(i),1)};
+ // 손가락에서 나온 실은 늘 맨 끝 코에 이어져 있다. 감을 차례가 되면 바늘 끝으로 옮겨 가 뒤로 돌아 앞으로 넘어온다
+ const right=()=>{const from=[(cx+17*z+rt[0]*.55*z)*k,(hy-5*z+rt[1]*.55*z)*k],a=rp(Rk,Rt,.732,0),b=rp(Rk,Rt,wf,0),q=ease((u-.16)/.12),to=wOn?b:[a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q-Math.sin(q*Math.PI)*3*z*k];
+  for(const[c,lw]of[[dkc,3.1],[y,1.9]]){x.strokeStyle=c;x.lineWidth=lw*z*k;x.beginPath();x.moveTo(from[0],from[1]);x.quadraticCurveTo((from[0]+to[0])/2,Math.min(from[1],to[1])-2.5*z*k,to[0],to[1]);x.stroke()}
+  for(const[f,i]of RS)arc(Rk,Rt,f,0,1,dkb(cy(i)));if(wOn)arc(Rk,Rt,wf,0,Math.min(1,wr),dkb(wc));needle(Rk,Rt);for(const[f,i]of RS)arc(Rk,Rt,f,1,2,cy(i),1);if(wOn&&wr>1)arc(Rk,Rt,wf,1,wr,wc,ease((u-.6)/.3))};
  // 넣을 때는 오른 바늘이 뒤로, 빼낼 때는 앞으로 나온다
- if(u>.1&&u<.58){right();left()}else{left();right()}
- // 오른손에서 바늘 끝으로 가는 실, 감을 때는 끝을 한 바퀴 돈다
- const ph1=[(cx+19*z+rt[0]*.5*z)*k,(hy-5*z+rt[1]*.5*z)*k],wr=u<.28?0:u<.54?(u-.28)/.26:1,near=at(Rk,Rt,.93),rr=4.6*z*k;
- if(t&&u>.2&&u<.74){const a0=-.3,a1=a0-wr*6.6,e=[near[0]+Math.cos(a1)*rr,near[1]+Math.sin(a1)*rr*.8];for(const[c,lw]of[[dkc,3.1],[y,1.9]]){x.strokeStyle=c;x.lineWidth=lw*z*k;x.beginPath();x.moveTo(ph1[0],ph1[1]);x.quadraticCurveTo((ph1[0]+near[0])/2,Math.min(ph1[1],near[1])-(7-wr*3)*z*k,near[0]+Math.cos(a0)*rr,near[1]+Math.sin(a0)*rr*.8);if(wr>0)x.ellipse(near[0],near[1],rr,rr*.8,0,a0,a1,true);x.stroke()}}
+ if(u>.1&&u<.3){right();left()}else{left();right()}
  // 손: 오른손은 바늘을 따라가고, 왼손은 코를 밀어주며 살짝만 움직인다
- x.drawImage(paw,(cx-23*z-12*z+lf[0]*.8*z)*k,(hy-9*z+lf[1]*.6*z)*k,24*z*k,20.8*z*k);
- x.save();x.translate((cx+23*z+rt[0]*.55*z)*k,(hy+1.4*z+rt[1]*.55*z)*k);x.rotate(rt[1]*.02);x.drawImage(paw,-12*z*k,-10.4*z*k,24*z*k,20.8*z*k);x.restore()}
+ const pz=(S.me.sz?.paw||100)/100;x.drawImage(paw,(cx-23*z-12*z*pz+lf[0]*.8*z)*k,(hy+1.4*z-10.4*z*pz+lf[1]*.6*z)*k,24*z*k*pz,20.8*z*k*pz);
+ x.save();x.translate((cx+23*z+rt[0]*.55*z)*k,(hy+1.4*z+rt[1]*.55*z)*k);x.rotate(rt[1]*.02);x.drawImage(paw,-12*z*k*pz,-10.4*z*k*pz,24*z*k*pz,20.8*z*k*pz);x.restore()}
 // 한 코의 어디쯤인지(u)와 두 바늘 끝의 움직임. 사람처럼 여덟 코마다 한 박자 쉰다
 const RP=[[0,0,0],[.14,4,-3],[.3,-7,4],[.42,-6,-3],[.54,-3,-5],[.7,5,5],[.86,8,-5],[1,0,0]],LP=[[0,0,0],[.3,2,-1.5],[.54,1,0],[.72,-2.5,1.5],[.88,2.5,-1],[1,0,0]];
 function stitch(t,on){if(!t)return{u:0,n:0,R:[0,0],L:[0,0]};const c=t/(on?.95:1.55),g=c%8.7,n=Math.floor(g),u=n>7?0:g-n,f=P=>{let i=1;while(P[i][0]<u)i++;const a=P[i-1],b=P[i],q=(u-a[0])/(b[0]-a[0]),e=q*q*(3-2*q);return[a[1]+(b[1]-a[1])*e,a[2]+(b[2]-a[2])*e]};return{u,n:Math.floor(c/8.7)*8+n,R:f(RP),L:f(LP)}}

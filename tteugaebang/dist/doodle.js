@@ -7,7 +7,7 @@ const dDec=k=>{if(!isD(k)||k.length>9000||!/^d:[0-9a-z.]+$/.test(k))return null;
 const f1=n=>n.toFixed(1);
 // 점들을 부드럽게 잇기. 살짝 떨리게 해서 손그림처럼
 function dPath(p,z,r,am){const q=p.map(([x,y])=>[x+(r()-.5)*am,y+(r()-.5)*am]),n=q.length,m=(a,b)=>`${f1((a[0]+b[0])/2)} ${f1((a[1]+b[1])/2)}`;if(n<3&&!z)return`M${f1(q[0][0])} ${f1(q[0][1])}L${f1(q[n-1][0])} ${f1(q[n-1][1])}`;if(z){let d='M'+m(q[n-1],q[0]);for(let i=0;i<n;i++)d+=`Q${f1(q[i][0])} ${f1(q[i][1])} ${m(q[i],q[(i+1)%n])}`;return d+'Z'}let d=`M${f1(q[0][0])} ${f1(q[0][1])}`;for(let i=1;i<n-1;i++)d+=`Q${f1(q[i][0])} ${f1(q[i][1])} ${i==n-2?f1(q[n-1][0])+' '+f1(q[n-1][1]):m(q[i],q[i+1])}`;return d}
-const dW=w=>1.1+w*.62;
+const dW=w=>1.1+w*.62+Math.max(0,w-5)**2*.5;  // 끝으로 갈수록 확 굵어진다
 let shN=0;
 // 몸 색칠: 같은 몸을 조금씩 옮겨 겹쳐서 부드러운 그늘을 만들고, 그늘에 색연필 결을 긋는다
 function dPaint(d,s,S){const c=DPAL[s.c],id='sh'+(++shN),wh=/^#f[f-]/i.test(c)||c=='#ffffff',X=s.p.map(p=>p[0]),Y=s.p.map(p=>p[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),w=x1-x0,h=y1-y0,base=wh?mix(c,'#FFF4E2',.5):mix(c,'#FFF1DC',.1),sh=wh?'#C9A9C4':mix(c,'#7A3A62',.5),u=Math.min(w,h)/80,lay=(q,a)=>`<path d="${d}" transform="translate(${f1(-q*u)} ${f1(-q*1.15*u)})" fill="${mix(base,sh,a)}" stroke="none"/>`,R=rnd(7);let hat='';for(let i=0;i<16;i++){const t=i/16,a=.05+t*1.35,X=(x0+x1)/2+Math.cos(a)*w*.42,Y=(y0+y1)/2+Math.sin(a)*h*.43,L=(5+R()*6)*u;hat+=`M${f1(X-L*.5)} ${f1(Y+L*.7)}L${f1(X+L*.5)} ${f1(Y-L*.7)}`}

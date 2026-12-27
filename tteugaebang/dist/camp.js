@@ -10,7 +10,7 @@ function placeS(c,v){const sr=c.sampleRate,L=sr*26,f=sr*2,a=new Float32Array(L+f
 let campT=0,campB=0;async function campPing(e){if(T.camp==null||campB||!S.town)return;campB=1;campT=Date.now();const r=T.camp;try{const p=cur(),d=await api('camp',{r,on:S.timer?1:0,tm:S.timer?Math.floor(running()):0,k:p?.kind||'',y:pcol(p),h:/코바늘/.test(p?.needle||'')?1:0,...(e!=null?{e}:{})});if(T.camp===r){T.pp=d.l;T.pg=d.g;const q=$('.tw1 small');if(q)q.innerHTML=`<i></i>${d.l.length+1}명`;for(const h of d.l)h.t0=Date.now()-(h.tm||0)*1e3;T.cerr=0}}catch(x){if(x.message=='join'){S.town=null;save();campOut();oops(x)}else if(!T.cerr){T.cerr=1;oops(x)}}finally{campB=0}}
 setInterval(()=>{if(!document.hidden&&T.camp!=null&&Date.now()-campT>24000)campPing()},3000);
 // 마을을 걷는 동안: 누가 앉아 있는지 보이고, 가까이 갈수록 소리가 커지고, 자리에 들어서면 그대로 앉는다
-async function campsGet(){if(T.campsB||Date.now()-T.campsT<20000)return;T.campsB=1;T.campsT=Date.now();try{T.camps=await api('camps')}catch(e){}finally{T.campsB=0}}
+async function campsGet(){if(T.campsB||Date.now()-T.campsT<20000)return;T.campsB=1;T.campsT=Date.now();try{const q=await api('camps');for(const l of q.l)for(const h of l)h.t0=Date.now()-(h.tm||0)*1e3;T.camps=q}catch(e){}finally{T.campsB=0}}
 setInterval(()=>{if(tab=='town'&&T.camp==null&&!document.hidden&&!$('#sheet').open)campsGet()},5000);
 function campNear(q,m){const a=q&&q[0]<230?Math.min(1,(230-q[0])/140):0,s=a>0?CAMPS[q[1]].s:null;if(s!=T.amb){T.amb=s;T.amp=a;sound()}else if(s&&Math.abs(a-T.amp)>.04){T.amp=a;ambVol()}if(!q)return;if(q[0]>118)T.arm=1;else if(T.arm&&q[0]<78){if(S.town)campIn(q[1],q[2]);else{T.arm=0;toast('이사 오면 여기 같이 앉을 수 있어요')}}}
 const ambVol=()=>{const p=play.amb;if(p)p.g.gain.setTargetAtTime((p.v0||.5)*(T.camp==null&&T.amb?T.amp**1.6:1),ac().currentTime,.25)};

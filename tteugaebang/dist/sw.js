@@ -1,5 +1,5 @@
 // 인터넷이 없어도 열리게. 새 버전은 인터넷이 될 때 먼저 받아온다.
-const C='tteugaebang-v16',F=['./','index.html','style.css?v=16','art.js?v=16','work.js?v=16','stash.js?v=16','app.js?v=16','manifest.webmanifest','hello.jpg?v=16','icon-192.png?v=16','icon-192.png','icon-512.png','icon-mask.png'];
+const C='tteugaebang-v17',F=['./','index.html','style.css?v=17','art.js?v=17','work.js?v=17','stash.js?v=17','app.js?v=17','manifest.webmanifest','hello.jpg?v=17','icon-192.png?v=17','icon-192.png','icon-512.png','icon-mask.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('tteugaebang-')&&x!=C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);if(r.method!='GET')return;const mine=u.origin==location.origin,lib=/cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com/.test(u.host);if(!mine&&!lib)return;

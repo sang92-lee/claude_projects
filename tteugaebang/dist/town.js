@@ -78,7 +78,7 @@ function twDraw(now){const c=twSize();if(!c)return;const x=c.getContext('2d'),k=
  campMood(x,cm,t,dt);x.setTransform(1,0,0,1,-x0*k,-y0*k);for(const l of lab)pill(x,k,...l);tagDraw(x,k);
  const f=cellAt(x0+T.vw/2,y0+T.vh/2);if(T.camp==null&&isWood(f)&&f!=T.f){T.f=f;const b=$('.tw1 b');if(b)b.textContent=woodN(f)}
  if(T.camp==null){campNear(cm,m);if(cm&&cm[0]<92&&!T.arm&&T.camp==null&&!near)near=[cm[0],cm[3],'c',{id:'c'+cm[1],n:CAMPS[cm[1]].n}]}else near=null;
- const e=$('.twe'),nk=near?near[1]+':'+near[2]+(near[3]?.id||''):'';if(e&&e.dataset.k!=nk){e.dataset.k=nk;T.near2=near;e.hidden=!near;if(near)e.textContent=near[3]?near[2]=='c'?'같이 앉기':(near[3].id==S.town?.id?'내 집':near[3].n+'네')+' 들어가기':S.town?'여기로 이사하기':'여기 살기'}
+ const e=$('.twe'),nk=near?near[1]+':'+near[2]+(near[3]?.id||''):'';if(e&&e.dataset.k!=nk){e.dataset.k=nk;T.near2=near;e.hidden=!near||!!(near[3]&&near[2]!='c'&&near[3].id==S.town?.id);if(near)e.textContent=near[3]?near[2]=='c'?'같이 앉기':(near[3].id==S.town?.id?'내 집':near[3].n+'네')+' 들어가기':S.town?'여기로 이사하기':'여기 살기'}
  if(T.fade>0){x.setTransform(1,0,0,1,0,0);x.globalAlpha=T.fade;x.fillStyle='#FFFAF5';x.fillRect(0,0,c.width,c.height);x.globalAlpha=1;T.fade-=dt*2.6}}
 function twLoop(now){twRaf=0;if(tab!='town')return;if(!document.hidden&&!$('#sheet').open&&!view)twDraw(now);else twT=0;twRaf=requestAnimationFrame(twLoop)}
 /* 움직이기: 조이스틱으로 걷거나, 톡 눌러서 보내거나, 밀어서 둘러본다 */

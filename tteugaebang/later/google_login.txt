@@ -1,0 +1,25 @@
+나중에 Google 앱 등록이 되면 쓸 코드 (시험 안 함)
+
+[camp.js]
+// Google 로그인: 이메일이나 이름은 받지 않고, 같은 사람인지 알아보는 번호만 서버가 확인한다
+const LG={id:''},gBtn=t=>`<button type="button" class="gbtn" data-a="gGo"><svg viewBox="-24 -24 48 48"><path d="M22.600 .5c0-1.600-.1-3.100-.4-4.500H0v8.700h12.700c-.6 2.900-2.200 5.400-4.700 7.100v5.900h7.600c4.400-4.100 7-10.100 7-17.200z" fill="#4285F4"/><path d="M0 23.500c6.300 0 11.600-2.100 15.500-5.700l-7.600-5.900c-2.100 1.400-4.800 2.300-7.900 2.300-6.100 0-11.200-4.100-13.100-9.600h-7.800v6.100C-17 18.400-9.100 23.500 0 23.500z" fill="#34A853"/><path d="M-13.100 4.600c-.5-1.500-.8-3-.8-4.600s.3-3.200.8-4.600v-6.100h-7.800C-22.500-7.500-23.500-3.900-23.500 0s1 7.500 2.600 10.700z" fill="#FBBC05"/><path d="M0-14.200c3.400 0 6.500 1.200 8.900 3.500l6.700-6.700C11.600-21.200 6.300-23.500 0-23.500c-9.100 0-17 5.200-20.900 12.800l7.800 6.100C-11.200-10.100-6.100-14.200 0-14.200z" fill="#EA4335"/></svg>${t}</button>`,rhex=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>b.toString(16).padStart(2,'0')).join('');
+async function lgInit(){const m=location.hash.startsWith('#')&&/(?:^|[#&])id_token=/.test(location.hash)?new URLSearchParams(location.hash.slice(1)):null;if(m)history.replaceState(history.state,'',location.pathname);try{LG.id=(await api('login')).g||''}catch(e){}if(m){let w={};try{w=JSON.parse(localStorage.getItem('tteu-lg')||'{}');localStorage.removeItem('tteu-lg')}catch(e){}if(!w.s||w.s!=m.get('state'))return toast('로그인이 끊겼어요. 한 번 더 눌러 주세요');await lgTake(m.get('id_token'),w.n)}if(obx?.s===0)onbDraw()}
+async function lgTake(t,n){try{const r=await api('login',{t,n});if(!r.k)return;if(S.town&&!r.moved&&r.id!=S.town.id)S.fko=S.fk;S.fk=r.k;S.gl=1;LV.hi=null;if(r.id){const h=await api('me');S.town={id:h.id,f:h.f,s:h.s,n:h.n,gs:S.town?.gs||0};S.roof=h.o||S.roof;S.me={...S.me,kind:h.k,color:h.c,cloth:h.cl,acc:h.ac};sent=JSON.stringify(putOut());sentT=Date.now();save();T.woods.clear();T.ask={};onbEnd();render();toast(`${h.n} 님, 어서 와요`)}else{S.town=null;save();if(obx){obx.s=1;onbDraw()}else toast('Google 계정으로 들어왔어요. 이제 집을 지어 보세요')}}catch(e){oops(e)}}
+WA.gGo=()=>{if(/KAKAOTALK/i.test(navigator.userAgent)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.origin+location.pathname);return}const s=rhex(12),n=rhex(12);localStorage.setItem('tteu-lg',JSON.stringify({s,n}));location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({client_id:LG.id,redirect_uri:location.origin+location.pathname,response_type:'id_token',scope:'openid',nonce:n,state:s,prompt:'select_account'})};
+
+[forest.js]
+  // Google 로그인: 구글에 표를 확인하고, 그 사람 번호로 늘 같은 집 열쇠를 만들어 준다. 번호도 이메일도 저장하지 않는다
+  async login(req) {
+    if (!this.gid) return out({error: 'setup'}, 503);
+    if (this.slow('lg' + await hash(req.headers.get('cf-connecting-ip') || ''), 20, 6e5)) return out({error: 'slow'}, 429);
+    let d; try { d = JSON.parse((await req.text()).slice(0, 6000)); } catch (e) { return out({error: 'json'}, 400); }
+    if (typeof d?.t !== 'string' || !/^[\w-]+\.[\w-]+\.[\w-]+$/.test(d.t) || !/^[0-9a-f]{24}$/.test(d.n || '')) return out({error: 'bad'}, 400);
+    let v; try { const r = await fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + d.t); if (!r.ok) return out({error: 'login'}, 401); v = await r.json(); } catch (e) { return out({error: 'net'}, 502); }
+    if (v.aud !== this.gid || v.nonce !== d.n || !/^(https:\/\/)?accounts\.google\.com$/.test(v.iss) || !(+v.exp * 1000 > Date.now()) || !/^[0-9]{5,40}$/.test(v.sub || '')) return out({error: 'login'}, 401);
+    let pep = await this.st.get('pepper'); if (!pep) { pep = [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join(''); await this.st.put('pepper', pep); }
+    const E = new TextEncoder(), mac = await crypto.subtle.sign('HMAC', await crypto.subtle.importKey('raw', E.encode(pep), {name: 'HMAC', hash: 'SHA-256'}, false, ['sign']), E.encode('google:' + v.sub));
+    const k = [...new Uint8Array(mac)].slice(0, 24).map(b => b.toString(16).padStart(2, '0')).join(''), na = await hash(k), {a, h: me} = await this.who(req);
+    let h = this.H.get(this.key.get(na)), moved = 0;
+    if (!h && me) { this.key.delete(a); me.a = na; this.key.set(na, me.id); await this.save(me); h = me; moved = 1; }  // 쓰던 집을 계정에 잇는다
+    return out({k, id: h?.id || '', moved});
+  }

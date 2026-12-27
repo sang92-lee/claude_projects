@@ -32,3 +32,4 @@
 - v16: `findBalls` 사진에서 둥근 실뭉치 찾기(안은 고르고 바깥과 다른 동그라미), 실마다 사진을 둥글게 오려 `y.img`(blob)로 저장. `pile()` 실 더미. 뜬 만큼 실 줄이기 `useYarn/leftOf/setLeft`. 색 추천 `pals`. 아이별 귀여운 비율 `CUTE`. 다 쓰거나 뺀 실은 `y.out`/`qty 0`으로 더미에서만 숨긴다
 - v17: 벽시계(`clockDraw`), 창밖 지금 날씨(`weather`, Open-Meteo, 도시 고르기 `opt.loc`), 해 뜨고 지는 때에 맞춘 하늘(`skyHour`), 한 뭉치만 찍은 사진
 - v19: 달력을 한 화면에 맞춤(`.calp`), 뒤로 갈 때 화면 밀림 방지
+- v20: 뜨개바늘·장작불을 진짜 녹음으로(`rec`). knit.m4a = "Knitting with Metal Needles"(HanulSkyGirl), fire.m4a = "Fire in the stove 2"(mcmikai), 둘 다 freesound.org CC0. 못 받으면 만든 소리로 대신

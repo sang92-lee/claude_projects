@@ -34,7 +34,9 @@ function ACC(k,y){const d=mix(y,'#2a1a20',.25),l=mix(y,'#ffffff',.35);
 const furOf=(k,c)=>{if(k=='panda')c='#FBF5EB';if(k=='sheep')c=mix(c,'#FFF6E6',.72);if(k=='penguin')c=mix(c,'#4A5A78',.8);if(k=='frog')c=mix(c,'#93BF66',.8);if(k=='pig')c=mix(c,'#F6B3B0',.82);if(k=='koala')c=mix(c,'#A3A8B8',.8);if(k=='hog')c='#8A6248';return c};
  // 작은 그림의 코바늘: 오른손이 바늘을 넣었다 뺐다 한다
 const hookS=(pose,y,ln='#5B7F9C')=>`<g transform="translate(${pose=='R'?6:pose=='L'?-5:0} ${pose=='R'?-3:0})"><path d="M31-25L-5-38M-5-38q-6-3-5 3" fill="none" stroke="${ln}" stroke-width="4.6" stroke-linecap="round"/><path d="M31-25L-5-38" fill="none" stroke="#C6DCEA" stroke-width="2" stroke-linecap="round"/><path d="M33-24L21-29" fill="none" stroke="#E58A9A" stroke-width="6" stroke-linecap="round"/><ellipse cx="4" cy="-35" rx="3" ry="5.500" fill="none" stroke="${mix(y,'#3a1a28',.2)}" stroke-width="2.4"/></g><path d="M-21-35Q-14-46 ${pose=='R'?0:-9}-39" fill="none" stroke="${y}" stroke-width="2.200" stroke-linecap="round"/>`;
-function critter(k,c,{yarn='#AE3A5B',cloth='#4F86A6',acc='',len=12,knit=true,seed=3,pose='',focus=false,paws=true,sz={},hook=false}={}){if(isD(k))return doodle(k,{yarn,len,knit,pose,paws,hook});
+// 예전 동물 친구들은 모두 꼬물이로 바꿔 보여준다
+const kk=k=>isD(k)?k:DOOS[(Object.keys(KINDS).indexOf(k)+DOOS.length)%DOOS.length][0];
+function critter(k,c,{yarn='#AE3A5B',cloth='#4F86A6',acc='',len=12,knit=true,seed=3,pose='',focus=false,paws=true,sz={},hook=false}={}){k=kk(k);if(isD(k))return doodle(k,{yarn,len,knit,pose,paws,hook});
  const zz=n=>(sz?.[n]||CUTE[k]?.[n]||100)/100,be0=zz('body');EZ=zz('ear');
  c=furOf(k,c);
  const lum=parseInt(c.slice(1,3),16),dark=lum<110,be=mix(c,'#FFF8EA',dark?.5:.6),inn='#EE9C92',ln=mix(c,'#4a2416',.38),cd=mix(cloth,'#1d1a2b',.24),cl=mix(cloth,'#ffffff',.3),eye='#2A211F';

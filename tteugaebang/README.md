@@ -34,6 +34,7 @@
 - v19: 달력을 한 화면에 맞춤(`.calp`), 뒤로 갈 때 화면 밀림 방지
 - v20: 뜨개바늘·장작불을 진짜 녹음으로(`rec`). knit.m4a = "Knitting with Metal Needles"(HanulSkyGirl), fire.m4a = "Fire in the stove 2"(mcmikai), 둘 다 freesound.org CC0. 못 받으면 만든 소리로 대신
 - v21: 허접이 직접 그리기(`doodle.js` 그림 한 줄 형식 d:..., `draw.js` 그리기 창·링크로 주고받기 #d=), 배경 소리는 창밖 날씨대로(`ambNow`, `air`)
+- v34: 실 사진을 실제 모습 그대로 오려 담기(`polyCut`, `realYarn`), 실 카드에 가닥 확대(`yarnClose`), 클로드로 실 찾기(서버 `POST /api/forest/yarn`, 비밀값 `ANTHROPIC_API_KEY`가 있을 때만), 흐린 실 가까이 찍어 바꾸기, 달력에서 날마다 뜬 작품별 단수·시간(`days[d].w`), 당겨서 새로고침 끄기, 새 버전 알림(`newVer`), 목도리 얼굴, 목표 정하기
 - v33: 뜨친 요청·수락, 비밀번호 바꾸기·로그아웃·계정 지우기, 보안 머리글(CSP), 사진에서 색 집기(`cpOpen`), 그림 옮기기·확대, 손에서 작품 모양대로 자라기(`handDraw`), 벽에 걸린 작품(`wallSet`), 완성작 옆 실제 사진(`pairOf`), 30분마다 바뀌는 집중 물결(`fStage`), 뜻이 다른 진동(`HPT`)
 - v32: 해변, 실 색 바꾸기, 그림판 고정, 차분한 색
 - v30: 눈 끌어서 놓기와 돋보기, 숫자 차오르기, 뜨개 기록·사진·도안을 계정에 저장하고 되돌리기

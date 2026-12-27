@@ -3,25 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>조용한 뜨개방</title>
-<meta name="description" content="혼자 뜨는데 혼자가 아닌 것 같은 뜨개 기록장">
+<title>뜨개신</title>
+<meta name="description" content="한 단만 더 뜨고 자야지. 집중해서 뜨는 뜨개 기록장">
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#FCEBE7">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="뜨개방">
+<meta name="apple-mobile-web-app-title" content="뜨개신">
 <script>
 // 카톡 안에서 열리면 진짜 브라우저로 옮긴다 (설치와 기록 보관이 거기서만 제대로 된다)
 if(/KAKAOTALK/i.test(navigator.userAgent))location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href);
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.installEv=e;window.onInstallReady&&onInstallReady()});
 </script>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png?v=11"><link rel="apple-touch-icon" href="icon-192.png?v=11">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
+<div id="splash" aria-hidden="true"><img src="hello.jpg?v=11" alt=""><b>뜨개신</b><span>한 단만 더 뜨고 자야지</span></div>
 <div id="app">
   <main id="view"></main>
   <nav id="tabs" aria-label="메뉴"></nav>
@@ -30,8 +31,8 @@ addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.ins
 <dialog id="sheet"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <input id="file" type="file" hidden>
-<script src="art.js?v=9"></script>
-<script src="work.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="art.js?v=11"></script>
+<script src="work.js?v=11"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

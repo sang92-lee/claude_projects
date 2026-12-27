@@ -33,3 +33,4 @@
 - v17: 벽시계(`clockDraw`), 창밖 지금 날씨(`weather`, Open-Meteo, 도시 고르기 `opt.loc`), 해 뜨고 지는 때에 맞춘 하늘(`skyHour`), 한 뭉치만 찍은 사진
 - v19: 달력을 한 화면에 맞춤(`.calp`), 뒤로 갈 때 화면 밀림 방지
 - v20: 뜨개바늘·장작불을 진짜 녹음으로(`rec`). knit.m4a = "Knitting with Metal Needles"(HanulSkyGirl), fire.m4a = "Fire in the stove 2"(mcmikai), 둘 다 freesound.org CC0. 못 받으면 만든 소리로 대신
+- v21: 허접이 직접 그리기(`doodle.js` 그림 한 줄 형식 d:..., `draw.js` 그리기 창·링크로 주고받기 #d=), 배경 소리는 창밖 날씨대로(`ambNow`, `air`)

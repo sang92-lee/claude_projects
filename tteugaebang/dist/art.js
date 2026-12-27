@@ -32,7 +32,7 @@ function ACC(k,y){const d=mix(y,'#2a1a20',.25),l=mix(y,'#ffffff',.35);
  if(k=='beret')return`<g transform="rotate(-9 -4 -106)"><path d="M-31-101Q-34-121-2-121T27-101Q-2-95-31-101Z" fill="${y}" stroke="${d}" stroke-width="1.3"/><path d="M-2-121q0-6 4-8" stroke="${d}" stroke-width="3" stroke-linecap="round" fill="none"/></g>`;
  if(k=='muff')return`<path d="M-28-55Q0-45 28-55L29-45Q0-34-29-45Z" fill="${y}" stroke="${d}" stroke-width="1.3"/>`;return''}
 const furOf=(k,c)=>{if(k=='panda')c='#FBF5EB';if(k=='sheep')c=mix(c,'#FFF6E6',.72);if(k=='penguin')c=mix(c,'#4A5A78',.8);if(k=='frog')c=mix(c,'#93BF66',.8);if(k=='pig')c=mix(c,'#F6B3B0',.82);if(k=='koala')c=mix(c,'#A3A8B8',.8);if(k=='hog')c='#8A6248';return c};
-function critter(k,c,{yarn='#AE3A5B',cloth='#4F86A6',acc='',len=12,knit=true,seed=3,pose='',focus=false,paws=true,sz={}}={}){
+function critter(k,c,{yarn='#AE3A5B',cloth='#4F86A6',acc='',len=12,knit=true,seed=3,pose='',focus=false,paws=true,sz={}}={}){if(isD(k))return doodle(k,{yarn,len,knit,pose,paws});
  const zz=n=>(sz?.[n]||CUTE[k]?.[n]||100)/100,be0=zz('body');EZ=zz('ear');
  c=furOf(k,c);
  const lum=parseInt(c.slice(1,3),16),dark=lum<110,be=mix(c,'#FFF8EA',dark?.5:.6),inn='#EE9C92',ln=mix(c,'#4a2416',.38),cd=mix(cloth,'#1d1a2b',.24),cl=mix(cloth,'#ffffff',.3),eye='#2A211F';
@@ -82,7 +82,7 @@ function nest({room,hour,stash,frames,E,h}){const k=sky(hour,room.sky),nt=k.n,ev
  <rect x="10" y="${sy}" width="78" height="6" rx="3" fill="${W}"/>${sh.slice(0,8).map((c,i)=>`<g transform="translate(${i<5?18+i*15.5:26+(i-5)*15.5} ${i<5?sy-8:sy-20})">${ball(c,8)}</g>`).join('')}
  ${[0,1].map(i=>{const x=302+i*44,y=sy-(i?34:46),w=i?34:40,hh=i?34:46;return`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="4" fill="${W}"/><rect x="${x+4}" y="${y+4}" width="${w-8}" height="${hh-8}" fill="#FFF8EC"/>${frames[i]?`<image href="${frames[i]}" x="${x+4}" y="${y+4}" width="${w-8}" height="${hh-8}" preserveAspectRatio="xMidYMid slice"/>`:i?`<g transform="translate(${x+w/2} ${y+hh/2})">${ball('#F0C878',7)}</g>`:`<path transform="translate(${x+w/2} ${y+hh/2+4}) scale(1.1)" d="M0 6C-13-4-6-13 0-6C6-13 13-4 0 6Z" fill="#E58C95"/>`}`}).join('')}
  ${bulbs}<circle cx="195" cy="${E-60}" r="230" fill="url(#gl)" opacity="${nt?.55:.4}"/></svg>`}
-const pawOf=(k,c,s)=>{const f=furOf(k,c);return`<svg viewBox="-15 -13 30 26"><path d="${fuzz(0,0,11.5,9.5,12,1.6,s)}" fill="${f}" stroke="${mix(f,'#4a2416',.4)}" stroke-width="1.3"/></svg>`};
+const pawOf=(k,c,s)=>{if(isD(k))return`<svg viewBox="-15 -13 30 26"><g transform="translate(-21 31)">${dHand(1,dFill(k),s)}</g></svg>`;const f=furOf(k,c);return`<svg viewBox="-15 -13 30 26"><path d="${fuzz(0,0,11.5,9.5,12,1.6,s)}" fill="${f}" stroke="${mix(f,'#4a2416',.4)}" stroke-width="1.3"/></svg>`};
 // 한 마리를 세 자세(왼손, 오른손, 웃는 눈)로 나란히
 const BOX=[-66,-168,132,194];
 const sheetOf=(k,c,o)=>`<svg viewBox="0 0 ${BOX[2]*3} ${BOX[3]}">${['L','R','b'].map((q,i)=>`<svg x="${BOX[2]*i}" width="${BOX[2]}" height="${BOX[3]}" viewBox="${BOX.join(' ')}">${critter(k,c,{...o,pose:q})}</svg>`).join('')}</svg>`;

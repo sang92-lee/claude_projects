@@ -144,3 +144,9 @@ details{margin:0 0 18px;border-top:1px solid var(--line)}summary{min-height:50px
 .calp{height:calc(100dvh - 66px - var(--sb));min-height:460px;padding-bottom:0;overflow:hidden}.calp .head{margin-bottom:8px}.calp .sum{margin-bottom:8px}.calp .cal{flex:0 1 345px;min-height:0;grid-template-rows:auto;grid-auto-rows:minmax(0,1fr);gap:2px 4px}.calp .day{aspect-ratio:auto;min-height:0}.calp .day :is(svg,canvas){position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.calp .peek{padding-top:10px;flex:none}
 @media(max-height:760px){.calp{padding-top:calc(10px + var(--st))}.calp .peek div{height:78px;margin-bottom:0;overflow:hidden}.calp .peek p{margin-bottom:2px;padding:5px 14px}}
 @media(max-height:600px){.calp .peek{display:none}}
+
+/* 허접이 그리기 */
+#dpad{display:block;width:min(100%,calc(44dvh*.8));aspect-ratio:136/170;margin:0 auto 12px;border:3px solid var(--ink);border-radius:20px;touch-action:none;box-sizing:content-box}#dwrap{user-select:none;-webkit-user-select:none}
+.dcol{display:grid;grid-template-columns:repeat(5,44px);justify-content:center;gap:8px 14px;margin-bottom:12px}.dcol button{width:44px;height:44px;border-radius:50%;padding:0;border:3px solid var(--line);overflow:hidden}.dcol canvas{width:100%;height:100%;display:block}.dcol button[aria-pressed=true]{border-color:var(--main);box-shadow:0 0 0 3px var(--rose)}
+.dtl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-bottom:12px}.dtl .btn{padding:0}.dtl .btn[aria-pressed=true]{background:#F7CE72;color:#4B2E42}.dtl .btn:disabled{opacity:.4}
+.dn{display:block;margin-bottom:14px}.dn input{width:100%}

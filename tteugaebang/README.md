@@ -34,3 +34,4 @@
 - v19: 달력을 한 화면에 맞춤(`.calp`), 뒤로 갈 때 화면 밀림 방지
 - v20: 뜨개바늘·장작불을 진짜 녹음으로(`rec`). knit.m4a = "Knitting with Metal Needles"(HanulSkyGirl), fire.m4a = "Fire in the stove 2"(mcmikai), 둘 다 freesound.org CC0. 못 받으면 만든 소리로 대신
 - v21: 허접이 직접 그리기(`doodle.js` 그림 한 줄 형식 d:..., `draw.js` 그리기 창·링크로 주고받기 #d=), 배경 소리는 창밖 날씨대로(`ambNow`, `air`)
+- v22: 앱 이름 뜨숲. 마을(`town.js`: 숲 하나 12집, 가로 5칸 지도, 조이스틱, 전시관), 모임터 여섯 곳(`camp.js`), 코바늘 동작(`drawHook`), 집 열쇠 = 계정. 서버는 bigtwo-repo의 `forest.js`(Durable Object 하나), 주소 `/api/forest/*`

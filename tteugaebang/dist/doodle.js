@@ -1,4 +1,4 @@
-/* ---------- 허접이: 손으로 대충 그린 애들 ----------
+/* ---------- 꼬물이: 손으로 대충 그린 애들 ----------
    그림 하나를 글자 한 줄('d:...')로 담아서 털 종류(me.kind) 자리에 그대로 쓴다. 링크로도 보낸다 */
 const isD=k=>typeof k=='string'&&k.startsWith('d:'),DPAL=['#2B2226','#FFFFFF','#F7A6AE','#F2C25B','#A9CF8B','#9CC4E4','#C8A2DC','#E8694F','#A9744F','#FFF1CF'];
 // 획: {t:b 몸 / p 선 / f 칠, c 색 번호, w 굵기 1~9, p [[x,y]...]}
@@ -14,10 +14,10 @@ function dStroke(s,r,am,blink){const c=DPAL[s.c],one=s.p.length==1;if(one){const
  return s.t=='b'?`<path d="${d}" fill="${c}" stroke="${DPAL[0]}" stroke-width="${f1(dW(s.w))}"/><path d="${dPath(s.p,true,r,am*1.6)}" stroke="${DPAL[0]}" stroke-width="${f1(dW(s.w)*.55)}"/>`:`<path d="${d}" stroke="${c}" stroke-width="${f1(dW(s.w))}"/><path d="${dPath(s.p,false,r,am*1.5)}" stroke="${c}" stroke-width="${f1(dW(s.w)*.55)}"/>`}
 const dFill=k=>DPAL[dDec(k)?.[0].c??1];
 function dHand(s,c,seed){const r=rnd(seed),p=[];for(let i=0;i<9;i++){const a=i/9*6.283;p.push([s*21+Math.cos(a)*8.2,-31+Math.sin(a)*7])}const d=dPath(p,true,r,1.4);return`<path d="${d}" fill="${c}" stroke="${DPAL[0]}" stroke-width="3"/>`}
-function doodle(k,{yarn='#AE3A5B',len=12,knit=true,pose='',paws=true}={}){const S=dDec(k)||dDec(DOOS[0][0]),c=DPAL[S[0].c],j={L:2,R:5,b:8}[pose]||2,r=rnd(j*37+1),up=s=>pose==(s<0?'L':'R')?-4:0;
+function doodle(k,{yarn='#AE3A5B',len=12,knit=true,pose='',paws=true,hook=false}={}){const S=dDec(k)||dDec(DOOS[0][0]),c=DPAL[S[0].c],j={L:2,R:5,b:8}[pose]||2,r=rnd(j*37+1),up=s=>pose==(s<0?'L':'R')?-4:0;
  const x0=Math.max(...S[0].p.map(p=>Math.abs(p[0]))),hw=s=>Math.max(0,...S[0].p.filter(p=>p[1]>-62&&p[1]<0).map(p=>p[0]*s));
  return`<g class="breathe"><ellipse cx="4" cy="6" rx="${f1(Math.min(58,x0*.95))}" ry="6" fill="#2b2018" opacity=".17"/><g fill="none" stroke-linecap="round" stroke-linejoin="round">${S.map(s=>dStroke(s,r,1.1,pose=='b')).join('')}</g>
- ${knit?`<g transform="translate(0 -31)">${piece(yarn,len,32)}<path d="M-16 0V${Math.max(5,len)}M16 0V${Math.max(5,len)}M-16 ${Math.max(5,len)}H16" fill="none" stroke="${DPAL[0]}" stroke-width="2.6" stroke-linecap="round"/></g><path d="M-27-22L14-43M27-22L-14-43" stroke="${DPAL[0]}" stroke-width="5.4" stroke-linecap="round"/><path d="M-27-22L14-43M27-22L-14-43" stroke="#E9C98E" stroke-width="2.4" stroke-linecap="round"/>`:''}
+ ${knit?`<g transform="translate(0 -31)">${piece(yarn,len,32)}<path d="M-16 0V${Math.max(5,len)}M16 0V${Math.max(5,len)}M-16 ${Math.max(5,len)}H16" fill="none" stroke="${DPAL[0]}" stroke-width="2.6" stroke-linecap="round"/></g>${hook?hookS(pose,yarn,DPAL[0]):`<path d="M-27-22L14-43M27-22L-14-43" stroke="${DPAL[0]}" stroke-width="5.4" stroke-linecap="round"/><path d="M-27-22L14-43M27-22L-14-43" stroke="#E9C98E" stroke-width="2.4" stroke-linecap="round"/>`}`:''}
  <g fill="none" stroke="${DPAL[0]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${[-1,1].map(s=>`<g transform="translate(0 ${up(s)})">${hw(s)<37?'':`<path d="M${s*33}-37Q${s*30}-39 ${s*26}-37M${s*34}-26Q${s*30}-24 ${s*26}-26"/>`}${paws?dHand(s,c,j+s+3):''}</g>`).join('')}</g></g>`}
 /* 처음부터 있는 애들 */
 const DOOS=(()=>{const T=Math.PI*2,el=(cx,cy,rx,ry,g=()=>1,n=20,a0=0,a1=T)=>Array.from({length:n},(_,i)=>{const a=a0+(a1-a0)*i/(a1-a0==T?n:n-1),q=g(a);return[cx+Math.cos(a)*rx*q,cy+Math.sin(a)*ry*q]}),xy=t=>t.split(' ').map(q=>q.split(',').map(Number)),D=Math.PI/180;

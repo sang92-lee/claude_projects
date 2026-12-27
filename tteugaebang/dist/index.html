@@ -17,17 +17,17 @@ if(/KAKAOTALK/i.test(navigator.userAgent))location.href='kakaotalk://web/openExt
 addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.installEv=e;window.onInstallReady&&onInstallReady()});
 </script>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png?v=15"><link rel="apple-touch-icon" href="icon-192.png?v=15">
+<link rel="icon" href="icon-192.png?v=16"><link rel="apple-touch-icon" href="icon-192.png?v=16">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <div id="splash" role="img" aria-label="뜨개신. 한 단만 더 뜨고 자야지"><canvas></canvas></div>
 <script>
 // 여는 화면도 캔버스에 그린다 (다크 모드 브라우저가 분홍을 검붉게 바꾸지 못하게)
 (function(){var c=document.querySelector('#splash canvas'),x=c.getContext('2d'),i=new Image(),W=innerWidth,H=innerHeight,d=Math.min(3,devicePixelRatio||1);c.width=W*d;c.height=H*d;x.fillStyle='#F6C5CC';x.fillRect(0,0,c.width,c.height);
-i.onload=function f(){if(window.helloOff)return;var w=Math.min(W,460,H*.92*i.width/i.height)*d,k=w/i.width,X=(c.width-w)/2,Y=(c.height-i.height*k)/2-H*.02*d,b=matchMedia('(prefers-reduced-motion:reduce)').matches?0:Math.sin(performance.now()/260)*3*d;x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,i.width,1100,X,Y+b,w,1100*k);x.drawImage(i,0,1104,i.width,i.height-1104,X,Y+1104*k,w,(i.height-1104)*k);requestAnimationFrame(f)};i.src='hello.jpg?v=15'})();
+i.onload=function f(){if(window.helloOff)return;var w=Math.min(W,460,H*.92*i.width/i.height)*d,k=w/i.width,X=(c.width-w)/2,Y=(c.height-i.height*k)/2-H*.02*d,b=matchMedia('(prefers-reduced-motion:reduce)').matches?0:Math.sin(performance.now()/260)*3*d;x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,i.width,1100,X,Y+b,w,1100*k);x.drawImage(i,0,1104,i.width,i.height-1104,X,Y+1104*k,w,(i.height-1104)*k);requestAnimationFrame(f)};i.src='hello.jpg?v=16'})();
 </script>
 <div id="app">
   <main id="view"></main>
@@ -37,9 +37,9 @@ i.onload=function f(){if(window.helloOff)return;var w=Math.min(W,460,H*.92*i.wid
 <dialog id="sheet"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <input id="file" type="file" hidden>
-<script src="art.js?v=15"></script>
-<script src="work.js?v=15"></script>
-<script src="stash.js?v=15"></script>
-<script src="app.js?v=15"></script>
+<script src="art.js?v=16"></script>
+<script src="work.js?v=16"></script>
+<script src="stash.js?v=16"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>

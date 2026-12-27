@@ -5,6 +5,9 @@ const rnd=s=>()=>((s=Math.imul(s^s>>>15,2246822507)+0x6D2B79F5|0)>>>0)/429496729
 function fuzz(cx,cy,rx,ry,n=26,amp=3,seed=7){const r=rnd(seed);let d='';for(let i=0;i<=n;i++){const a=i/n*Math.PI*2,x=cx+Math.cos(a)*rx,y=cy+Math.sin(a)*ry;if(!i){d=`M${x.toFixed(1)} ${y.toFixed(1)}`;continue}const m=(i-.45)/n*Math.PI*2,k=amp*(1.2+r());d+=`Q${(cx+Math.cos(m)*(rx+k)).toFixed(1)} ${(cy+Math.sin(m)*(ry+k)).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`}return d+'Z'}
 const KINDS={hamster:'햄스터',cat:'고양이',rabbit:'토끼',bear:'곰',dog:'강아지',giraffe:'기린',fox:'여우',panda:'판다',chick:'병아리',sheep:'양',penguin:'펭귄',pig:'돼지',frog:'개구리',koala:'코알라',hog:'고슴도치'};
 const FURS=['#E8B25C','#8E93A3','#A9683C','#5A4A48','#F6E3C5','#E5813A'],CLOTHS=['#8FAFC9','#D98891','#93B08C','#E8B968','#B79CCB','#F3E3C8'];
+// 아이마다 제일 귀여운 비율 (큰 얼굴, 큰 눈, 통통한 볼, 작은 손)
+const CUTE={hamster:{head:108,ear:88,eye:126,cheek:135,paw:84,body:104},cat:{head:107,ear:92,eye:124,cheek:112,paw:86,body:94},rabbit:{head:106,ear:98,eye:122,cheek:128,paw:84,body:92},bear:{head:108,ear:84,eye:116,cheek:130,paw:92,body:102},dog:{head:106,ear:112,eye:124,cheek:118,paw:90,body:94},giraffe:{head:104,ear:96,eye:124,cheek:124,paw:84,body:90},fox:{head:107,ear:114,eye:120,cheek:112,paw:84,body:92},panda:{head:109,ear:92,eye:116,cheek:126,paw:90,body:104},chick:{head:109,ear:100,eye:122,cheek:140,paw:82,body:104},sheep:{head:106,ear:96,eye:120,cheek:130,paw:84,body:104},penguin:{head:108,ear:100,eye:122,cheek:132,paw:86,body:102},pig:{head:108,ear:90,eye:118,cheek:134,paw:86,body:106},frog:{head:108,ear:100,eye:112,cheek:138,paw:84,body:98},koala:{head:107,ear:116,eye:118,cheek:124,paw:86,body:96},hog:{head:107,ear:92,eye:124,cheek:130,paw:82,body:100}};
+const CUTS=[{eye:1.08,cheek:1.12},{ear:1.22,eye:.98},{ear:.78,cheek:1.22,body:1.08},{head:.97,eye:1.12,paw:.9,body:.93},{paw:1.28,cheek:.9},{eye:.86,cheek:1.28,body:1.1}];
 let EZ=1;function ears(k,c,i){const d=mix(c,'#5b3a2a',.18);
  const two=q=>{const s=EZ==1?q:`<g transform="translate(-25 -90) scale(${EZ}) translate(25 90)">${q}</g>`;return`<g>${s}</g><g transform="scale(-1 1)">${s}</g>`};
  if(k=='cat')return two(`<path d="M-33-84Q-37-117-29-119Q-14-112-9-101Z" fill="${c}"/><path d="M-28-93Q-30-109-27-110Q-19-106-16-100Z" fill="${i}"/>`);
@@ -30,7 +33,7 @@ function ACC(k,y){const d=mix(y,'#2a1a20',.25),l=mix(y,'#ffffff',.35);
  if(k=='muff')return`<path d="M-28-55Q0-45 28-55L29-45Q0-34-29-45Z" fill="${y}" stroke="${d}" stroke-width="1.3"/>`;return''}
 const furOf=(k,c)=>{if(k=='panda')c='#FBF5EB';if(k=='sheep')c=mix(c,'#FFF6E6',.72);if(k=='penguin')c=mix(c,'#4A5A78',.8);if(k=='frog')c=mix(c,'#93BF66',.8);if(k=='pig')c=mix(c,'#F6B3B0',.82);if(k=='koala')c=mix(c,'#A3A8B8',.8);if(k=='hog')c='#8A6248';return c};
 function critter(k,c,{yarn='#AE3A5B',cloth='#4F86A6',acc='',len=12,knit=true,seed=3,pose='',focus=false,paws=true,sz={}}={}){
- const zz=n=>(sz?.[n]||100)/100,be0=zz('body');EZ=zz('ear');
+ const zz=n=>(sz?.[n]||CUTE[k]?.[n]||100)/100,be0=zz('body');EZ=zz('ear');
  c=furOf(k,c);
  const lum=parseInt(c.slice(1,3),16),dark=lum<110,be=mix(c,'#FFF8EA',dark?.5:.6),inn='#EE9C92',ln=mix(c,'#4a2416',.38),cd=mix(cloth,'#1d1a2b',.24),cl=mix(cloth,'#ffffff',.3),eye='#2A211F';
  const dx=k=='frog'?18:k=='rabbit'?13:14.5,ey=k=='frog'?-101:-74;

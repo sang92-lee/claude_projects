@@ -59,7 +59,9 @@ const tkFit=()=>{const e=$('.chb'),v=window.visualViewport;if(!e)return;const k=
 if(window.visualViewport)for(const q of['resize','scroll'])visualViewport.addEventListener(q,tkFit);
 const tkShut=()=>{$('.chb')?.remove();$('.town')?.classList.remove('chat','kb')};
 // 글을 쓰는 동안만 걷기 단추를 숨긴다. 마을을 만지면 자판이 접히고 창은 남아서 말하며 걸을 수 있다
-for(const q of['focusin','focusout'])document.addEventListener(q,e=>{if(e.target.matches?.('.chb input')){$('.town')?.classList.toggle('kb',q=='focusin');setTimeout(tkFit,60)}});
+// 보내기를 눌러도 자판이 접히지 않게 한다. 접히면 단추가 내려가서 첫 누름이 빗나간다
+document.addEventListener('mousedown',e=>{if(e.target.closest?.('.chs')&&document.activeElement?.matches('.chb input'))e.preventDefault()});
+for(const q of['focusin','focusout'])document.addEventListener(q,e=>{if(e.target.matches?.('.chb input')&&!e.relatedTarget?.matches?.('.chs')){$('.town')?.classList.toggle('kb',q=='focusin');setTimeout(tkFit,60)}});
 document.addEventListener('submit',e=>{if(!e.target.matches('.chb'))return;e.preventDefault();const q=e.target.querySelector('input'),s=q.value.trim();q.focus();if(!s)return;if(LV.ws?.readyState!=1||!LV.ok)return toast(TKX.far);lvSend({c:s});q.value='';hap(6)});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&e.target.closest?.('.chb'))tkShut()});
 Object.assign(WA,{tkOpen(){if(!S.town){joinSheet();return toast('집이 생기면 말할 수 있어요')}if(S.opt.hid&&T.camp==null)return toast('뜨친 창에서 내 모습을 보이게 하면 말할 수 있어요');if(!tkOn()){S.opt.ch=true;save()}if($('.chb'))return tkShut();TK.nw=0;tkDot();$('.town').classList.add('chat');$('.town').insertAdjacentHTML('beforeend',`<form class="chb"><div class="chl" role="log"></div><div class="chi"><input maxlength="40" enterkeyhint="send" autocomplete="off" aria-label="할 말" placeholder="근처 사람에게 말하기"><button class="chs">보내기</button><button type="button" class="chx" data-a="tkShut" aria-label="말하기 닫기">×</button></div><small>근처 사람에게만 보이고 저장하지 않아요. 신고된 말만 확인해요.</small></form>`);tkLog();$('.chb input').focus();tkFit()},tkShut,

@@ -2134,5 +2134,11 @@
 "바늘을 당겨요. 뒤에 있던 실이 동그라미 앞으로 쏙 나와요": "Pull the hook. The yarn from behind pops out through the front of the circle",
 "실 양쪽 끝을 당겨요. 동그라미가 작게 조여져요": "Pull both ends of the yarn. The circle tightens up small",
 "첫 고리 완성! 바늘을 똑바로 들면 이런 모습이에요": "Your first loop is done! Hold the hook level and it looks like this",
-"{0}. 위에서부터 한 칸씩 따라 해요. 화살표대로 움직이면 다음 칸이 돼요. 실이 끊겨 보이는 곳은 다른 실 밑으로 지나가는 곳이에요.": "{0}. Follow one panel at a time from the top. Move along the arrow to get to the next panel. Where the yarn looks broken, it passes under another strand."
+"{0}. 위에서부터 한 칸씩 따라 해요. 화살표대로 움직이면 다음 칸이 돼요. 실이 끊겨 보이는 곳은 다른 실 밑으로 지나가는 곳이에요.": "{0}. Follow one panel at a time from the top. Move along the arrow to get to the next panel. Where the yarn looks broken, it passes under another strand.",
+"뜨숲 55": "Tteusup 55",
+"새 코": "New stitch",
+"바늘을 넣을 코는 잘 보이게 크게 그렸어요.": "The stitch to work into is drawn extra large so you can see it.",
+"{0}. 위에서부터 한 칸씩 따라 해요. 화살표대로 움직이면 다음 칸이 돼요. 실이 끊겨 보이는 곳은 다른 실 밑으로 지나가는 곳이에요.{1}": "{0}. Follow one panel at a time from the top. Move along the arrow to get to the next panel. Where the yarn looks broken, it passes under another strand.{1}",
+"뜨숲 56": "Tteusup 56",
+"근처 사람에게만 보이고 1분 뒤에 사라져요. 신고된 말만 확인해요.": "Only people nearby can see this, and it disappears after 1 minute. Only reported messages are reviewed."
 }

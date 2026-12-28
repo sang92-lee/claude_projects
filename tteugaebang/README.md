@@ -93,3 +93,4 @@
 - v78: 매듭을 고리 하나가 아니라 엇갈려 묶인 모양으로 (learn.js KTN, hand3 knot)
 - v79: 코 잡기 6~15번에도 매듭이 이어짐 (hand3 low().kn, one, lk)
 - v80: 첫 고리·사슬뜨기·매듭 고리 첫 칸에 색 설명(진짜 실은 한 가닥)
+- v81: 실은 한 색, 짧은 실만 밝은 줄무늬 (learn.js FU, hand3 m 105). 수업은 한 칸씩 크게 따라 하기(stPage), 신고는 이유를 골라야 접수(town.js rpSheet, forest.js why)

@@ -19,6 +19,7 @@ def ghost(ev,n,W,H,ol):
         for x,y in S+[(-9,-9)]:
             i,j=int(x),int(y);hid=0<=i<W and 0<=j<H and df[i,j]<12 and a.getpixel((i,j))[3]>200
             if n in('a4','a7') and (y/W*340>(158 if n=='a4' else 999) or n=='a7' and x/W*340<112 and y/W*340>120):hid=False
+            if n=='y4' and M==105:hid=False
             if hid:run.append((x,y));continue
             if len(run)>gap*1.2:
                 c=int(len(run)//gap);o=(len(run)-(c-1)*gap)/2;out+=[(*run[min(len(run)-1,int(o+q*gap))],M) for q in range(c)]

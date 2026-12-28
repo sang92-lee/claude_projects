@@ -1,6 +1,6 @@
-/* ---------- 막힌 단 도움: 먼저 뜬 사람들이 어떻게 넘겼는지 견습소 수업과 첫 컵받침의 단마다 쌓인다 ---------- */
+/* ---------- 막힌 단 도움: 먼저 뜬 사람들이 어떻게 넘겼는지 교실 수업과 첫 컵받침의 단마다 쌓인다 ---------- */
 const HLP={s:'',r:null,d:null,all:0,c:null};
-// 견습소에서 시작한 컵받침인지. 예전에 만든 것도 알아본다
+// 교실에서 시작한 컵받침인지. 예전에 만든 것도 알아본다
 const hpCo=p=>!!p&&p.kind=='coaster'&&p.goal==16&&(p.ed||(p.marks||[]).map(m=>m.row).sort((a,b)=>a-b).join()=='1,5,10,16');
 const hpU=()=>`help?s=${HLP.s}${HLP.r!=null?'&r='+HLP.r:''}&g=${LANG}`;
 const hpBox=(s,r=null)=>{HLP.s=s;HLP.r=r;HLP.d=null;HLP.all=0;hpLoad();return'<h3>먼저 뜬 사람들의 방법</h3><div id="hpb"><p class="muted">불러오는 중이에요</p></div>'};
@@ -22,5 +22,5 @@ Object.assign(A,{hpRow(){hpRowS()},hpAg(){hpLoad()},hpAll(){HLP.all=1;hpDraw()},
  async hpUp(i,e,el){const r=await hpDo({op:'up',i},el);if(!r)return;const q=HLP.d.l.find(q=>q.i==i);q.u=r.u;q.uy=r.uy;const w=HLP.d.me;HLP.d.me=r.me;HLP.d.k=r.k;HLP.d.ok=r.ok;hpDraw();if(r.uy){hap('ok');if(w==1&&r.me==2){hpP(0);toast('넘겼네요! 알려 준 사람에게도 전할게요')}}},
  async hpDel(i,e,el){if(!twice(el,'한 번 더'))return;if(await hpDo({op:'del',i},el)){HLP.d.l=HLP.d.l.filter(q=>q.i!=i);hpDraw();toast('지웠어요')}},
  hpRep(i){const q=HLP.d.l.find(q=>q.i==i),o={s:HLP.s,...HLP.r!=null?{r:HLP.r}:{},g:LANG};if(q)rpSheet('p'+i,q.n,q.x,r=>api('help',{...o,op:'rep',i,...r}))}});
-// 견습소 첫 화면: 수업마다 방법이 몇 개 있는지, 내 방법이 얼마나 도움이 됐는지
+// 교실 첫 화면: 수업마다 방법이 몇 개 있는지, 내 방법이 얼마나 도움이 됐는지
 async function hpSum(){try{const d=await api('help');HLP.c=d}catch(x){}const d=HLP.c;if(!d)return;for(const e of document.querySelectorAll('.edl [data-t]')){const n=d.c[e.dataset.t];if(n){e.textContent=`방법 ${n}`;e.hidden=false}}const m=$('#hpm');if(m&&d.my){m.textContent=`내가 남긴 방법이 ${d.my}번 도움 됐어요`;m.hidden=false}}

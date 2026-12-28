@@ -36,8 +36,8 @@ const trMini=()=>treeSvg(TR.v),trKey=v=>v?`gp${v.n}.${v.r}.${v.d}.${v.hg.slice(0
 /* ---------- 중앙나무공원: 지도 맨 위 가운데. 가운데 길이 여기로 이어진다 ---------- */
 const PKD=(()=>{const R=rnd(77),l=[],tc=['#8FB86A','#A5C77E','#E9A7B0','#F2AFC0','#EBB04E','#B99BD0'];for(let i=0;i<11;i++){l.push(['tree',CW+26+i*79,-PKH+62+(i%2)*18,tc[i%6]])}for(const y of[-600,-470,-340,-210,-90])for(const s of[0,1]){l.push(['tree',s?CW*2-34-R()*16:CW+34+R()*16,y+R()*30,tc[R()*6|0]]);if(R()<.7)l.push(['mush',s?CW*2-92:CW+92,y+34,['#E8694F','#F2C25B','#B99BD0'][R()*3|0]])}
  for(let i=0;i<26;i++){const a=i/26*6.283,x=TX+Math.cos(a)*258,y=TY+18+Math.sin(a)*138;if(Math.abs(x-TX)>58||y<TY)l.push(['fl',x,y,['#ffffff','#F7A6AE','#F2C25B','#B08ACB'][i%4]])}for(const[x,y]of[[-196,150],[196,150],[-300,20],[300,20]])l.push(['bench',TX+x,TY+y]);for(const x of[-74,74])l.push(['lamp',TX+x,-96]);return l.filter(q=>!((q[0]=='tree'||q[0]=='mush')&&q[2]>-150&&q[2]<0))})();
-// 공원 두 건물: 왼쪽은 코코 견습소, 오른쪽은 코코 정보원
-const PKB=[{k:'e',x:TX-300,y:-74,n:'Coco\'s Workshop'},{k:'n',x:TX+300,y:-74,n:'Coco\'s Info Desk'}],pkbAt=k=>PKB.find(b=>b.k==k);
+// 공원 두 건물: 왼쪽은 코코 교실, 오른쪽은 코코 정보원
+const PKB=[{k:'e',x:TX-300,y:-74,n:'Coco\'s Class'},{k:'n',x:TX+300,y:-74,n:'Coco\'s Info Desk'}],pkbAt=k=>PKB.find(b=>b.k==k);
 // 벤치마다 두 자리. 자리에 딱 서 있으면 앉은 것으로 그린다(다른 사람 화면에서도 자리만 보고 똑같이 그려진다)
 const BSEAT=PKD.filter(q=>q[0]=='bench').flatMap(([,x,y],i)=>[-17,17].map(a=>({x:x+a,y:y+2,i}))),seatAt=(x,y)=>y<0?BSEAT.find(q=>Math.abs(q.x-x)<2.5&&Math.abs(q.y-y)<2.5):undefined,seatUp=(x,y)=>seatAt(x,y)?15:0;
 function bnSit(i){const m=T.me,l=BSEAT.filter(q=>q.i==i&&![...LV.m.values()].some(o=>Math.hypot((o.tx??o.x)-q.x,(o.ty??o.y)-q.y)<12)).sort((a,b)=>Math.hypot(a.x-m.x,a.y-m.y)-Math.hypot(b.x-m.x,b.y-m.y))[0];if(!l)return toast('This bench is full');const f=()=>{m.x=l.x;m.y=l.y;m.walk=0;hap('sit')};if(Math.hypot(l.x-m.x,l.y-m.y)<4)f();else go(l.x,l.y,f)}

@@ -32,6 +32,22 @@ async function binDrop(p){for(const g of p.pages||[]){await del('blob',g.b);awai
 async function binClean(){const o=(S.bin||[]).filter(p=>Date.now()-p.del>BIN);if(!o.length)return;S.bin=S.bin.filter(p=>!o.includes(p));save();for(const p of o)await binDrop(p)}
 const binRow=()=>S.bin?.length?`<button class="lk binl" data-a="binS">Deleted projects: ${S.bin.length}</button>`:'';
 function binSheet(){smk('bin',binSheet),sheet(`<h2>Deleted projects</h2><p>Projects stay here for 30 days after you delete them. After that, they're gone for good.</p><div class="grp">${(S.bin||[]).map(p=>`<div class="gr bnr">${workSvg(kindOf(p),hex(p.color||YCOL[0]))}<span><b>${esc(p.name)}</b><small>${p.rows}${(p.rows)==1&&U(p)!='cm'?' row':U(p)}, ${binLeft(p)} day${(binLeft(p))==1?'':'s'} left</small></span><button class="btn" data-a="binUp" data-id="${p.id}">Restore</button><button class="binx" data-a="binX" data-id="${p.id}" aria-label="Delete ${esc(p.name)} for good">×</button></div>`).join('')||'<div class="gr"><span>Nothing here.</span></div>'}</div>`)}
+/* ---------- 뜬 시간 고치기: 켜 둔 채 잊은 시간을 날짜별로 뺀다. 작품의 합계와 달력이 같이 바뀐다 ---------- */
+let TC=null;
+// old: 날짜별로 나눠 적기 전의 기록
+const tcSum=id=>Object.values(S.days).reduce((a,x)=>a+(x?.w?.[id]?.s||0),0),tcMin=(id,k)=>Math.floor((k=='old'?Math.max(0,(P(id)?.sec||0)-tcSum(id)):dayN(k).L.find(q=>q[0]==id)?.[1].s||0)/60),
+ tcNow=()=>TC.e[TC.id+'|'+TC.k]??tcMin(TC.id,TC.k),
+ tcDays=id=>[...new Set([...Object.keys(S.days),dk()])].filter(k=>k<=dk()&&tcMin(id,k)>0).sort().reverse().slice(0,14).concat(tcMin(id,'old')>0?['old']:[]);
+function tcPut(p,k,D){const now=Date.now(),t=S.timer;p.se=now;if(k=='old'){p.sec=Math.max(0,(p.sec||0)+D);return}
+ if(t?.pid==p.id){if(D<0&&k==dk()&&dk(t.start)==k&&(now-t.start)/1000>=-D){t.start-=D*1000;t.last=Math.max(t.last,t.start);t.brk=Math.max(t.brk||0,t.start);return}bank(now);t.start=now}
+ const x=day(k),w=dayP(k,p),over=tcSum(p.id)>(p.sec||0)+60,s=Math.max(0,w.s+D),d=s-w.s;w.s=s;x.sec=Math.max(0,(x.sec||0)+d);w.e=x.e=now;p.sec=over&&d<0?Math.min(p.sec||0,tcSum(p.id)):Math.max(0,(p.sec||0)+d)}
+const tcL=k=>k=='old'?'Older':k==dk()?'Today':k==dk(Date.now()-864e5)?'Yesterday':dayTxt(k).replace(/ [^ ]+$/,'');
+const tcM=t=>hm(t).replace(/(\D)0\D+$/,'$1').trim();
+function tcH(){const{id,k,w,f}=TC,L=f=='c'?[k]:[...new Set([k,...tcDays(id)])].sort((a,b)=>a=='old'?1:b=='old'?-1:a<b?1:-1),v=tcNow(),b=tcMin(id,k),B=(d,t)=>`<button type="button" data-a="tcD" data-id="${d}" ${d<0&&!v?'disabled':''}>${t}</button>`;
+ return`${w.length>1?`<p class="pl">Projects</p><div class="pick">${w.map(i=>`<button type="button" data-a="tcI" data-id="${i}" aria-pressed="${i==id}">${esc(P(i).name)}</button>`).join('')}</div>`:''}<p class="pl">When</p><div class="pick">${L.map(q=>`<button type="button" data-a="tcK" data-id="${q}" aria-pressed="${q==k}">${tcL(q)}</button>`).join('')}</div>
+ <div class="tcv" aria-live="polite"><b>${tcM(v*60)}</b><small>${v==b?k=='old'?'Time from before daily records':'Recorded now':v<b?`${tcM(b*60)} minus ${tcM((b-v)*60)}`:`${tcM(b*60)} plus ${tcM((v-b)*60)}`}</small></div>
+ <div class="tcb">${B(-60,'−1 hr')}${B(-10,'−10 min')}${B(-1,'−1 min')}${B(60,'+1 hr')}${B(10,'+10 min')}${B(1,'+1 min')}</div><button type="button" class="tcl" data-a="tcD" data-id="0" ${v?'':'style="visibility:hidden"'}>Remove all of this time</button><button type="button" class="btn main wd" data-a="tcOk">Save</button>`}
+function tcR(){const e=$('#tc');if(e)e.innerHTML=tcH()}
 Object.assign(A,{ptS:id=>ptSheet(id),ptNew(id,e,el){ptMake(P(id),el.dataset.n)},ptPick(i,e,el){const p=P(el.dataset.p);p.part=p.part==i?'':i;save();panel();hap('tick');ptSheet(p.id)},ptAdd(i,e,el){const p=P(el.dataset.p),q=p.parts.find(q=>q.id==i),d=+el.dataset.d;if(q.v+d<0)return;q.v+=d;hap(d>0?'row':'back');save();panel();ptSheet(p.id)},
  ptEd(i,e,el){const p=P(el.dataset.p),q=p.parts.find(q=>q.id==i);sheet(`<h2>${esc(q.n)}</h2><form data-mf="pe" data-id="${p.id}" data-q="${i}"><label class="f">Name<input name="n" maxlength="14" required value="${esc(q.n)}"></label><p class="pl">Knitted so far (in ${U(p)})</p>${step('v',q.v,1)}<p class="pl">Goal <small>Leave blank if none</small></p>${step('g',q.g,5)}<button class="btn main wd">Save</button><button type="button" class="btn bad wd" style="margin-top:10px" data-a="ptDel" data-id="${i}" data-p="${p.id}">Delete this part</button></form>`)},
  ptDel(i,e,el){const p=P(el.dataset.p);p.parts=p.parts.filter(q=>q.id!=i);if(p.part==i)p.part='';save();panel();ptSheet(p.id)},
@@ -39,7 +55,12 @@ Object.assign(A,{ptS:id=>ptSheet(id),ptNew(id,e,el){ptMake(P(id),el.dataset.n)},
  sideV(id,e,el){const p=P(id),v=el.dataset.v;p.side=v?((p.rows+1)%2==1)==(v=='Right side')?1:2:0;save();hap('ok');panel();openP(id)},
  lkGo(id,e,el){const l=P(id).links[+el.dataset.i],u=l&&lkUrl(l.u);if(u)window.open(u,'_blank','noopener,noreferrer')},lkDel(id,e,el){P(id).links.splice(+el.dataset.i,1);save();keepS(()=>openP(id))},
  rmS:id=>rmSheet(id),rmD(_,e,el){const f=el.closest('form'),v=el.dataset.v;f.d.value=v;el.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b==el));$('#rmT').hidden=!!v;$('#rmK').hidden=$('#rmC').hidden=!v;hap('tick');rmOut()},
- secS(id){const p=P(id),m=Math.round((p.sec||0)/60);sheet(`<h2>Edit knitting time</h2><p>Fix it here if you forgot to start the timer or left it running.</p><form data-mf="se" data-id="${id}"><p class="pl">Hours</p>${step('h',m/60|0,1)}<p class="pl">Minutes</p>${step('m',m%60,5)}<button class="btn main wd">Save</button></form>`)},
+ secS(id,e,el){const k=el?.dataset.k;TC={id,k:k||(tcMin(id,dk())||!tcDays(id).length?dk():tcDays(id)[0]),e:{},f:k?'c':el?.dataset.r?'r':'p',w:k?dayN(k).L.filter(([i,v])=>P(i)&&v.s>=60).map(q=>q[0]):[id]};
+  sheet(`<h2>Edit knitting time</h2><p>Take off time you left running by mistake. Your calendar changes too.</p><div id="tc">${tcH()}</div>`)},
+ tcI(id){TC.id=id;tcR()},tcK(k){TC.k=k;tcR()},tcD(d){const q=TC.id+'|'+TC.k,v=tcNow(),n=d=='0'?0:Math.max(0,Math.min(TC.k=='old'?6e5:1440,v+ +d));TC.e[q]=n;hap('tick');tcR()},
+ tcOk(){let ch=0,off=0;for(const q in TC.e){const[i,k]=q.split('|'),b=tcMin(i,k),d=TC.e[q]-b;if(d&&P(i)){tcPut(P(i),k,d*60);ch++;off+=d}}const{id,f}=TC;TC=null;if(ch){save();twSoon();tmNote()}hap('ok');
+  if(f=='r'){render();const s=dayN(dk()).L.find(q=>q[0]==id)?.[1].s||0;rowsSheet('How much did you knit?',s>=60?`You knitted ${tcM(s)} today.`:'Just note your rows and rest well.')}else if(f=='c'){close();render()}else openP(id);
+  toast(!ch?'Nothing changed':off<0?`Took off ${tcM(-off*60)}`:'Knitting time updated')},
  binS:binSheet,async binUp(id){const p=(S.bin||[]).find(p=>p.id==id);if(!p)return;S.bin=S.bin.filter(q=>q!=p);delete p.del;S.projects.unshift(p);if(!S.cur&&p.status=='ing')S.cur=p.id;save();close();render();hap('ok');toast(`${p.name} is back`)},
  binX(id){const p=S.bin.find(p=>p.id==id);confirmSheet('Delete for good?',`The row count, pattern, and photos for ${esc(p.name)} will all be deleted. This can't be undone.`,'binX2',id)},async binX2(id){const p=S.bin.find(p=>p.id==id);if(!p)return;S.bin=S.bin.filter(q=>q!=p);save();S.bin.length?binSheet():close();render();await binDrop(p)},
  delP(id){confirmSheet('Delete this project?',`Put ${esc(P(id).name)} away? For 30 days, you can restore it from 'Deleted projects' at the bottom of the Projects tab.`,'delP2',id)},
@@ -51,7 +72,7 @@ document.addEventListener('submit',e=>{const f=e.target,k=f.dataset?.mf;if(!k)re
  if(k=='pe'){const q=p.parts.find(q=>q.id==f.dataset.q);Object.assign(q,{n:d.n.trim()||q.n,v:n(d.v),g:n(d.g)});save();panel();hap('ok');ptSheet(p.id)}
  if(k=='lk'){const u=lkUrl(d.u);if(!u)return toast('Please check the address. It needs a dot, like youtube.com');(p.links||=[]).push({u});save();hap('ok');keepS(()=>openP(p.id))}
  if(k=='rm'){const l=rmList(f);if(!l.length)return toast('Please fill in the rest of the blanks');(p.marks||=[]).push(...l);save();panel();hap('ok');openP(p.id);toast(`${l.length} note${(l.length)==1?'':'s'} added`)}
- if(k=='se'){p.sec=n(d.h)*3600+n(d.m)*60;save();hap('ok');openP(p.id);toast('Knitting time updated')}});
+});
 // 안드로이드 앱(위젯이 되는 판) 받기
 Object.assign(A,{apk(){sheet(`<h2>Get the Android app</h2><p>This app has home screen widgets and a 'Knitting' clock. It's still a test version, so some things may feel a little rough.</p><div class="grp"><div class="gr"><b>1. Tap the downloaded file to install it</b><small>If your phone asks about an "unknown app", please allow it for this browser only.</small></div><div class="gr"><b>2. Log in from the app</b><small>${S.acct?`Log in as ${esc(S.acct)} and your current records will move over just as they are.`:'Create an account here first and your current records will move over just as they are.'}</small></div><div class="gr"><b>3. Add a widget from Settings</b><small>Count rows from your home screen without opening the app.</small></div></div><a class="btn main wd" href="tteusup.apk" download>Download app file (1.8MB)</a>`)}});
 binClean();

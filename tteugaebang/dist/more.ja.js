@@ -32,6 +32,22 @@ async function binDrop(p){for(const g of p.pages||[]){await del('blob',g.b);awai
 async function binClean(){const o=(S.bin||[]).filter(p=>Date.now()-p.del>BIN);if(!o.length)return;S.bin=S.bin.filter(p=>!o.includes(p));save();for(const p of o)await binDrop(p)}
 const binRow=()=>S.bin?.length?`<button class="lk binl" data-a="binS">消した作品 ${S.bin.length}個</button>`:'';
 function binSheet(){smk('bin',binSheet),sheet(`<h2>消した作品</h2><p>消した日から30日間ここにあります。そのあとは完全になくなります。</p><div class="grp">${(S.bin||[]).map(p=>`<div class="gr bnr">${workSvg(kindOf(p),hex(p.color||YCOL[0]))}<span><b>${esc(p.name)}</b><small>${p.rows}${U(p)}、あと${binLeft(p)}日</small></span><button class="btn" data-a="binUp" data-id="${p.id}">元に戻す</button><button class="binx" data-a="binX" data-id="${p.id}" aria-label="${esc(p.name)}を完全に消す">×</button></div>`).join('')||'<div class="gr"><span>空っぽです。</span></div>'}</div>`)}
+/* ---------- 뜬 시간 고치기: 켜 둔 채 잊은 시간을 날짜별로 뺀다. 작품의 합계와 달력이 같이 바뀐다 ---------- */
+let TC=null;
+// old: 날짜별로 나눠 적기 전의 기록
+const tcSum=id=>Object.values(S.days).reduce((a,x)=>a+(x?.w?.[id]?.s||0),0),tcMin=(id,k)=>Math.floor((k=='old'?Math.max(0,(P(id)?.sec||0)-tcSum(id)):dayN(k).L.find(q=>q[0]==id)?.[1].s||0)/60),
+ tcNow=()=>TC.e[TC.id+'|'+TC.k]??tcMin(TC.id,TC.k),
+ tcDays=id=>[...new Set([...Object.keys(S.days),dk()])].filter(k=>k<=dk()&&tcMin(id,k)>0).sort().reverse().slice(0,14).concat(tcMin(id,'old')>0?['old']:[]);
+function tcPut(p,k,D){const now=Date.now(),t=S.timer;p.se=now;if(k=='old'){p.sec=Math.max(0,(p.sec||0)+D);return}
+ if(t?.pid==p.id){if(D<0&&k==dk()&&dk(t.start)==k&&(now-t.start)/1000>=-D){t.start-=D*1000;t.last=Math.max(t.last,t.start);t.brk=Math.max(t.brk||0,t.start);return}bank(now);t.start=now}
+ const x=day(k),w=dayP(k,p),over=tcSum(p.id)>(p.sec||0)+60,s=Math.max(0,w.s+D),d=s-w.s;w.s=s;x.sec=Math.max(0,(x.sec||0)+d);w.e=x.e=now;p.sec=over&&d<0?Math.min(p.sec||0,tcSum(p.id)):Math.max(0,(p.sec||0)+d)}
+const tcL=k=>k=='old'?'以前の記録':k==dk()?'今日':k==dk(Date.now()-864e5)?'きのう':dayTxt(k).replace(/ [^ ]+$/,'');
+const tcM=t=>hm(t).replace(/(\D)0\D+$/,'$1').trim();
+function tcH(){const{id,k,w,f}=TC,L=f=='c'?[k]:[...new Set([k,...tcDays(id)])].sort((a,b)=>a=='old'?1:b=='old'?-1:a<b?1:-1),v=tcNow(),b=tcMin(id,k),B=(d,t)=>`<button type="button" data-a="tcD" data-id="${d}" ${d<0&&!v?'disabled':''}>${t}</button>`;
+ return`${w.length>1?`<p class="pl">作品</p><div class="pick">${w.map(i=>`<button type="button" data-a="tcI" data-id="${i}" aria-pressed="${i==id}">${esc(P(i).name)}</button>`).join('')}</div>`:''}<p class="pl">いつ</p><div class="pick">${L.map(q=>`<button type="button" data-a="tcK" data-id="${q}" aria-pressed="${q==k}">${tcL(q)}</button>`).join('')}</div>
+ <div class="tcv" aria-live="polite"><b>${tcM(v*60)}</b><small>${v==b?k=='old'?'日ごとの記録を始める前の時間です':'今の記録です':v<b?`${tcM(b*60)}から${tcM((b-v)*60)}引きました`:`${tcM(b*60)}に${tcM((v-b)*60)}足しました`}</small></div>
+ <div class="tcb">${B(-60,'−1時間')}${B(-10,'−10分')}${B(-1,'−1分')}${B(60,'+1時間')}${B(10,'+10分')}${B(1,'+1分')}</div><button type="button" class="tcl" data-a="tcD" data-id="0" ${v?'':'style="visibility:hidden"'}>この時間を全部引く</button><button type="button" class="btn main wd" data-a="tcOk">保存</button>`}
+function tcR(){const e=$('#tc');if(e)e.innerHTML=tcH()}
 Object.assign(A,{ptS:id=>ptSheet(id),ptNew(id,e,el){ptMake(P(id),el.dataset.n)},ptPick(i,e,el){const p=P(el.dataset.p);p.part=p.part==i?'':i;save();panel();hap('tick');ptSheet(p.id)},ptAdd(i,e,el){const p=P(el.dataset.p),q=p.parts.find(q=>q.id==i),d=+el.dataset.d;if(q.v+d<0)return;q.v+=d;hap(d>0?'row':'back');save();panel();ptSheet(p.id)},
  ptEd(i,e,el){const p=P(el.dataset.p),q=p.parts.find(q=>q.id==i);sheet(`<h2>${esc(q.n)}</h2><form data-mf="pe" data-id="${p.id}" data-q="${i}"><label class="f">名前<input name="n" maxlength="14" required value="${esc(q.n)}"></label><p class="pl">ここまで編んだ${U(p)}</p>${step('v',q.v,1)}<p class="pl">目標 <small>なければ空欄のままで</small></p>${step('g',q.g,5)}<button class="btn main wd">保存</button><button type="button" class="btn bad wd" style="margin-top:10px" data-a="ptDel" data-id="${i}" data-p="${p.id}">このパーツを消す</button></form>`)},
  ptDel(i,e,el){const p=P(el.dataset.p);p.parts=p.parts.filter(q=>q.id!=i);if(p.part==i)p.part='';save();panel();ptSheet(p.id)},
@@ -39,7 +55,12 @@ Object.assign(A,{ptS:id=>ptSheet(id),ptNew(id,e,el){ptMake(P(id),el.dataset.n)},
  sideV(id,e,el){const p=P(id),v=el.dataset.v;p.side=v?((p.rows+1)%2==1)==(v=='表側')?1:2:0;save();hap('ok');panel();openP(id)},
  lkGo(id,e,el){const l=P(id).links[+el.dataset.i],u=l&&lkUrl(l.u);if(u)window.open(u,'_blank','noopener,noreferrer')},lkDel(id,e,el){P(id).links.splice(+el.dataset.i,1);save();keepS(()=>openP(id))},
  rmS:id=>rmSheet(id),rmD(_,e,el){const f=el.closest('form'),v=el.dataset.v;f.d.value=v;el.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b==el));$('#rmT').hidden=!!v;$('#rmK').hidden=$('#rmC').hidden=!v;hap('tick');rmOut()},
- secS(id){const p=P(id),m=Math.round((p.sec||0)/60);sheet(`<h2>編んだ時間を直す</h2><p>時間を計り忘れたときや、つけたまま忘れたときに直してください。</p><form data-mf="se" data-id="${id}"><p class="pl">時間</p>${step('h',m/60|0,1)}<p class="pl">分</p>${step('m',m%60,5)}<button class="btn main wd">保存</button></form>`)},
+ secS(id,e,el){const k=el?.dataset.k;TC={id,k:k||(tcMin(id,dk())||!tcDays(id).length?dk():tcDays(id)[0]),e:{},f:k?'c':el?.dataset.r?'r':'p',w:k?dayN(k).L.filter(([i,v])=>P(i)&&v.s>=60).map(q=>q[0]):[id]};
+  sheet(`<h2>編んだ時間を直す</h2><p>つけっぱなしだった時間を引いてください。カレンダーの記録も一緒に変わります。</p><div id="tc">${tcH()}</div>`)},
+ tcI(id){TC.id=id;tcR()},tcK(k){TC.k=k;tcR()},tcD(d){const q=TC.id+'|'+TC.k,v=tcNow(),n=d=='0'?0:Math.max(0,Math.min(TC.k=='old'?6e5:1440,v+ +d));TC.e[q]=n;hap('tick');tcR()},
+ tcOk(){let ch=0,off=0;for(const q in TC.e){const[i,k]=q.split('|'),b=tcMin(i,k),d=TC.e[q]-b;if(d&&P(i)){tcPut(P(i),k,d*60);ch++;off+=d}}const{id,f}=TC;TC=null;if(ch){save();twSoon();tmNote()}hap('ok');
+  if(f=='r'){render();const s=dayN(dk()).L.find(q=>q[0]==id)?.[1].s||0;rowsSheet('どのくらい編めましたか？',s>=60?`今日は${tcM(s)}編みました。`:'段数だけ書いて、ゆっくり休んでね。')}else if(f=='c'){close();render()}else openP(id);
+  toast(!ch?'時間は変わっていません':off<0?`${tcM(-off*60)}引きました`:'編んだ時間を直しました')},
  binS:binSheet,async binUp(id){const p=(S.bin||[]).find(p=>p.id==id);if(!p)return;S.bin=S.bin.filter(q=>q!=p);delete p.del;S.projects.unshift(p);if(!S.cur&&p.status=='ing')S.cur=p.id;save();close();render();hap('ok');toast(`${p.name}、おかえりなさい`)},
  binX(id){const p=S.bin.find(p=>p.id==id);confirmSheet('完全に消しますか？',`${esc(p.name)}の段数、編み図、写真がすべて消え、元に戻せません。`,'binX2',id)},async binX2(id){const p=S.bin.find(p=>p.id==id);if(!p)return;S.bin=S.bin.filter(q=>q!=p);save();S.bin.length?binSheet():close();render();await binDrop(p)},
  delP(id){confirmSheet('作品を消しますか？',`${esc(P(id).name)}を片づけますか？30日以内なら、「作品」タブの一番下の「消した作品」から元に戻せます。`,'delP2',id)},
@@ -51,7 +72,7 @@ document.addEventListener('submit',e=>{const f=e.target,k=f.dataset?.mf;if(!k)re
  if(k=='pe'){const q=p.parts.find(q=>q.id==f.dataset.q);Object.assign(q,{n:d.n.trim()||q.n,v:n(d.v),g:n(d.g)});save();panel();hap('ok');ptSheet(p.id)}
  if(k=='lk'){const u=lkUrl(d.u);if(!u)return toast('アドレスをもう一度確認してください。youtube.comのように点が必要です');(p.links||=[]).push({u});save();hap('ok');keepS(()=>openP(p.id))}
  if(k=='rm'){const l=rmList(f);if(!l.length)return toast('残りの空欄もうめてください');(p.marks||=[]).push(...l);save();panel();hap('ok');openP(p.id);toast(`メモを${l.length}個入れました`)}
- if(k=='se'){p.sec=n(d.h)*3600+n(d.m)*60;save();hap('ok');openP(p.id);toast('編んだ時間を直しました')}});
+});
 // 안드로이드 앱(위젯이 되는 판) 받기
 Object.assign(A,{apk(){sheet(`<h2>Androidアプリを入手</h2><p>ホーム画面のウィジェットと「編んでいます」タイマーが使えるアプリです。まだテスト版なので、ぎこちないところがあるかもしれません。</p><div class="grp"><div class="gr"><b>1. ダウンロードしたファイルを押してインストールします</b><small>スマホに「提供元不明のアプリ」と聞かれたら、このブラウザだけ許可してください。</small></div><div class="gr"><b>2. アプリでログインします</b><small>${S.acct?`${esc(S.acct)}のアカウントでログインすると、いまの記録がそのまま移ります。`:'先にここでアカウントを作っておくと、いまの記録がそのまま移ります。'}</small></div><div class="gr"><b>3. 設定からウィジェットを置きます</b><small>アプリを開かなくても、ホーム画面で一段書けます。</small></div></div><a class="btn main wd" href="tteusup.apk" download>アプリのファイルを入手（1.8MB）</a>`)}});
 binClean();

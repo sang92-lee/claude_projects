@@ -2140,5 +2140,17 @@
 "바늘을 넣을 코는 잘 보이게 크게 그렸어요.": "The stitch to work into is drawn extra large so you can see it.",
 "{0}. 위에서부터 한 칸씩 따라 해요. 화살표대로 움직이면 다음 칸이 돼요. 실이 끊겨 보이는 곳은 다른 실 밑으로 지나가는 곳이에요.{1}": "{0}. Follow one panel at a time from the top. Move along the arrow to get to the next panel. Where the yarn looks broken, it passes under another strand.{1}",
 "뜨숲 56": "Tteusup 56",
-"근처 사람에게만 보이고 1분 뒤에 사라져요. 신고된 말만 확인해요.": "Only people nearby can see this, and it disappears after 1 minute. Only reported messages are reviewed."
+"근처 사람에게만 보이고 1분 뒤에 사라져요. 신고된 말만 확인해요.": "Only people nearby can see this, and it disappears after 1 minute. Only reported messages are reviewed.",
+"뜨숲 57": "Tteusup 57",
+"화면을 꺼도 돼요. 다음 곡 버튼이 한 단이에요": "You can turn the screen off. The next-track button counts one row",
+"화면 끄고 세기": "Count screen-off",
+"다음 곡을 누르면 한 단": "Next track counts one row",
+"소리를 켤 수 없어서 시작하지 못했어요. 한 번 더 눌러 주세요": "Couldn't start because sound didn't turn on. Please tap once more",
+"화면 끄고 세기를 껐어요": "Screen-off counting is off",
+"이 브라우저는 화면 끄고 세기를 지원하지 않아요": "This browser doesn't support screen-off counting",
+"화면을 꺼도, 앱을 열지 않아도 셀 수 있어요. 음악을 넘길 때 쓰는 버튼으로 세요.": "Count with the screen off, without opening the app. You use the same buttons that skip songs.",
+"<b>한 단 더하기</b>잠금화면에서 다음 곡을 눌러요. 이어폰은 다음 곡으로 넘기는 동작이에요. 보통 두 번 톡톡 치기예요.": "<b>Add a row</b>Press next track on the lock screen. On earbuds, use the gesture that skips to the next song, usually a double tap.",
+"<b>한 단 빼기</b>이전 곡을 눌러요. 이어폰은 보통 세 번 톡톡톡 치기예요.": "<b>Take one off</b>Press previous track. On earbuds it's usually a triple tap.",
+"켜 둔 동안에는 다른 앱의 음악이나 영상이 멈출 수 있어요. 뜨기를 쉬면 저절로 꺼져요.": "While this is on, music or videos in other apps may stop. It turns off by itself when you rest.",
+"켰어요. 이제 화면을 꺼도 돼요": "It's on. You can turn the screen off now"
 }

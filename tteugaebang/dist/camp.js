@@ -44,7 +44,7 @@ function campLay(x,ci,d,f,{I,lab,img,t,now}){const C=CAMPS[ci],here=T.camp===ci&
   const pull=go?Math.max(0,Math.sin(bt*Math.PI/2))**6:0,bx=X+sd*31+pull*sd*-2,by=Y+3-pull*2,hx=X+sd*9*Z,hy=Y-34*Z;for(const[c,w]of[[mix(h.y,'#3a1a28',.45),2.6],[h.y,1.5]]){x.strokeStyle=c;x.lineWidth=w;x.beginPath();x.moveTo(bx-sd*3,by-6);x.quadraticCurveTo(X+sd*25,Y-8-pull*9+Math.sin(t*1.2+ph),hx,hy);x.stroke()}
   x.save();x.translate(bx,by);x.rotate((go?Math.floor(bt/2)*.5+pull*.5:ph)*sd);x.fillStyle=h.y;x.beginPath();x.arc(0,0,8.500,0,7);x.fill();x.strokeStyle=mix(h.y,'#3a1a28',.4);x.lineWidth=1.500;x.stroke();x.lineWidth=1;for(const q of[-4,0,4]){x.beginPath();x.moveTo(-6.500,q-2);x.quadraticCurveTo(0,q-5,6.500,q);x.stroke()}x.restore()}]);
   tags.push([h,X,Y+17,me]);tkSeat(me?S.town?.id:h.id||h.i,X,Y-(isD(h.k)?92:86));const e=me?T.eb&&now-T.eb.t<9000?T.eb.e:null:h.e;if(e!=null&&EMO[e]&&!TK.b.has(me?S.town?.id:h.id||h.i))lab.push([EMO[e],X,Y-(isD(h.k)?98:92)+Math.sin(t*2+s)*2,14.5,'#FFFFFF','#4B3345'])};
- l.forEach((h,s)=>who(h,cx+SEAT[s][0],cy+SEAT[s][1],0,s+1));if(here){const p=cur();who({k:S.me.kind,c:S.me.color,cl:S.me.cloth,ac:S.me.acc,y:pcol(p),hk:/코바늘|crochet|かぎ針/i.test(p?.needle||''),on:!!S.timer,n:S.town?.n||'나'},cx,cy+70,1,0)}
+ l.forEach((h,s)=>who(h,cx+SEAT[s][0],cy+SEAT[s][1],0,s+1));if(here){const p=cur();who({k:S.me.kind,c:S.me.color,cl:S.me.cloth,ac:S.me.acc,y:pcol(p),hk:/코바늘|crochet|かぎ針/i.test(p?.needle||''),on:!!knOn(),n:S.town?.n||'나'},cx,cy+70,1,0)}
  if(T.camp==null)lab.push([C.n+(nn?` ${nn}명`:''),cx,cy+(l.length>4?124:112),15,'#FFE9B0'])}
 // 가까이 갈수록 그곳의 공기가 번진다: 노을, 별, 눈, 비, 꽃잎
 const MOOD=['#8E86C4','#FFF1F2','#FFDDBE','#EDF2FA','#B9C6D0','#767ABF'],rgbs=(c,a)=>c+Math.round(Math.max(0,Math.min(1,a))*255).toString(16).padStart(2,'0');

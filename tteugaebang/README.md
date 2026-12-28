@@ -99,3 +99,5 @@
 - v87: 대바늘 코 잡기는 동그라미를 바늘에 끼우는 쉬운 방법으로(learn.js flK2 p), 코막음 수업 새로(flK2 q, EDU n). 수업 14개. 커피잔은 크게 키워 작은 탁자 위로(cupSide)
 - v88: 수업 1~3 실을 꼭 집는 손(h-f2,f3, hand3/pinch2.py)과 바늘 쥐는 그림(flG), 수업 2는 당겨서 사슬 하나까지. 고리는 모두 두 줄로 이어 그림(YLP), 실 둘레 흰 띠 없앰. 커피잔은 하나를 집어 마시고 내려놓음, 졸 때는 쉼. 숲에서도 뜨는 모습(town, camp, live)
 - v89: 잘못 켜 둔 시간 빼기(more.js TC, tcPut): 날짜별로 고치고 작품 합계와 달력이 같이 바뀜. 기기 합칠 때 나중에 고친 시간이 이김(live.js tcE). 탭 있는 창은 90dvh로 고정, 창 안에서 누르는 동안 줄지 않음(app.js minHeight)
+- v90: 숲 지도를 작은 지도 그대로 크게(town.js mpDraw), 누르면 길 따라 걸어감(trek, walkTo). 커피는 손잡이를 잡고 기울여 톡 내려놓음(work.js cupPh, cupPaws), 어두운 화면에서 하얗게 남던 칸 고침(style.css --grp)
+- v91: 폰이 다크 모드여도 늘 밝은 화면(boot.js, setNight. 브라우저가 색을 억지로 바꿀 때만 night). 아이폰 위쪽 단추 겹침과 작은 아이폰 높이(.alone, .pen, G.E 204)

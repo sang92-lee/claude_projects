@@ -2849,5 +2849,18 @@
 "잘못 켜 둔 시간 빼기": "Take off time left running",
 "어제": "Yesterday",
 "−1분": "−1 min",
-"지금 적힌 시간이에요": "Recorded now"
+"지금 적힌 시간이에요": "Recorded now",
+", {0} {1}명": ", {0} {1}",
+"우리 집": "My home",
+"모두 {0}집이 살아요.": "{0} homes in all.",
+"가고 싶은 곳을 누르면 걸어가요. {0}": "Tap a place to walk there. {0}",
+"<b>중앙나무공원</b>{0}": "<b>Tree Park</b>{0}",
+"가고 싶은 곳을 누르면 걸어가요.": "Tap a place to walk there.",
+"내가 있는 곳": "You are here",
+"지금 {0}명이 뜨고 있어요.": "{0} knitting now.",
+"{0}<b>나</b>": "{0}<b>Me</b>",
+"뜨숲 90": "Knitwood 90",
+"나무 옷 {0}%": "Outfit {0}%",
+"뜨숲 91": "Knitwood 91",
+"뜨숲 92": "Knitwood 92"
 }

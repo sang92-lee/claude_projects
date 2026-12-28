@@ -14,7 +14,7 @@ const oops=e=>(hap('no'),toast)({name:'이미 누가 쓰는 이름이에요. 다
 /* 내 집에 걸 작품 */
 const hangs=()=>{const l=S.projects.filter(p=>p.status!='wait');return(S.hang?S.hang.map(P).filter(Boolean):[...l.filter(p=>p.status=='done'),...l.filter(p=>p.status!='done')]).slice(0,8)};
 const workOut=p=>({i:p.id,n:p.name||WORKS[kindOf(p)][0],k:kindOf(p),c:pcol(p),m:mixOf(p).map(hex).slice(0,3),fz:fzOf(p)?1:0,r:Math.round(p.rows||0),g:+p.goal||0,u:U(p),t:Math.round(p.sec||0),d:p.status=='done'?1:0,y:Y(p.yarn)?.name||'',nd:p.needle||''});
-const faceOut=()=>({k:S.me.kind,c:S.me.color,cl:S.me.cloth,ac:S.me.acc||'',o:S.roof||ROOF[0],dc:S.deco||'00000',ho:S.ho||0}),putOut=()=>({...faceOut(),w:hangs().map(workOut),on:S.timer?1:0,...trOut()});
+const faceOut=()=>({k:S.me.kind,c:S.me.color,cl:S.me.cloth,ac:S.me.acc||'',o:S.roof||ROOF[0],dc:S.deco||'00000',ho:S.ho||0}),putOut=()=>({...faceOut(),w:hangs().map(workOut),on:S.timer?1:0,cp:T.camp==null?0:1,...trOut()});
 let sent='',sentOn=0,sentT=0,sending=0,twA=0,twB=0;
 // 뜨기 시작하거나 쉬면 바로 알린다. 곧 화면을 꺼도 가도록 잠깐만 모았다 보낸다
 const twSoon=()=>{clearTimeout(twB);twB=setTimeout(()=>{twB=0;twSync(2)},400)};

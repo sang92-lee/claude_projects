@@ -1839,5 +1839,12 @@
 "/드문|보물|유니크|희귀|네잎|별똥별|반짝/": "rare|treasure|clover|shooting star|sparkl",
 "뜨숲 49": "Tteusup 49",
 "벤치에 앉기": "Sit on the bench",
-"이 벤치는 자리가 다 찼어요": "This bench is full"
+"이 벤치는 자리가 다 찼어요": "This bench is full",
+"털실 성": "Yarn Castle",
+"털실 성을 지을 수 있어요!": "You can build the Yarn Castle!",
+"네 가지를 모으면 털실 성을 지어요": "Collect four to build the Yarn Castle",
+"{0} 발견! 이제 털실 성을 지을 수 있어요!": "You found: {0}! Now you can build the Yarn Castle!",
+"많이 뜨거나 자주 들르면 숲 길가에 반짝이며 나타나요. 나한테만 보이고, 주울 때까지 기다려 줘요. 네 가지를 모으면 털실 성을 지을 수 있어요.": "They appear sparkling by the path when you knit a lot or visit often. Only you can see them, and they wait until you pick them up. Collect four to build the Yarn Castle.",
+"드문 보물": "Rare treasures",
+"많이 뜨거나 뜨숲에 자주 들르면 숲 길가에 반짝이며 나타나요. 나한테만 보이고, 주울 때까지 기다려 줘요. 네 가지를 모으면 털실 성을 지을 수 있어요.": "They appear sparkling by the path when you knit a lot or visit often. Only you can see them, and they wait until you pick them up. Collect four to build the Yarn Castle."
 }

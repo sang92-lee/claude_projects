@@ -101,3 +101,4 @@
 - v89: 잘못 켜 둔 시간 빼기(more.js TC, tcPut): 날짜별로 고치고 작품 합계와 달력이 같이 바뀜. 기기 합칠 때 나중에 고친 시간이 이김(live.js tcE). 탭 있는 창은 90dvh로 고정, 창 안에서 누르는 동안 줄지 않음(app.js minHeight)
 - v90: 숲 지도를 작은 지도 그대로 크게(town.js mpDraw), 누르면 길 따라 걸어감(trek, walkTo). 커피는 손잡이를 잡고 기울여 톡 내려놓음(work.js cupPh, cupPaws), 어두운 화면에서 하얗게 남던 칸 고침(style.css --grp)
 - v91: 폰이 다크 모드여도 늘 밝은 화면(boot.js, setNight. 브라우저가 색을 억지로 바꿀 때만 night). 아이폰 위쪽 단추 겹침과 작은 아이폰 높이(.alone, .pen, G.E 204)
+- v92: 모임터에 앉은 채 시작·쉬기·인사하면 서버가 바로 알림(forest.js stir, put이 자리 상태도 바꿈). 말풍선은 인사말과 같은 알약, 말하기 칸 300px(live.js tkDraw, style.css)

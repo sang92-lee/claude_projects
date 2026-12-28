@@ -49,23 +49,28 @@ WA.bxNow=async(q,e,el)=>{if(el.dataset.b)return;el.dataset.b=1;const b=el.queryS
  if(ok){hap('ok');toast('保存しました。もうアプリを消しても戻ります')}};
 
 /* ---------- 말하기: 근처에 있는 사람에게만 보인다. 서버는 저장하지 않고 전하기만 한다 ---------- */
-const TK={l:[],b:new Map(),at:new Map(),nw:0},tkOn=()=>S.opt.ch!==false,tkNo=i=>(S.blk||[]).some(q=>q.i==i),tkSeat=(i,X,Y)=>i&&TK.at.set(i,[X,Y,performance.now()]);
+const TK={l:[],b:new Map(),at:new Map(),nw:0,k:0,iv:0},tkOn=()=>S.opt.ch!==false,tkNo=i=>(S.blk||[]).some(q=>q.i==i),tkSeat=(i,X,Y)=>i&&TK.at.set(i,[X,Y,performance.now()]);
 const TKX={link:'リンクや連絡先は送れません',slow:'少しゆっくり話してください',far:'少ししてからもう一度話してください'};
-function tkGet(d){if(d.x){if(d.x=='mute'){tkShut();return toast(`ひどい言葉を何度も使ったため、${d.d}日間話せません`)}return toast(d.x=='bad'?`その言葉は送れません。あと${d.n}回で話せなくなります`:TKX[d.x]||TKX.far)}if(!d.t||!tkOn())return;const[i,n,s]=d.t,me=i==S.town?.id;if(tkNo(i))return;TK.l.push({i,n,s,me});if(TK.l.length>30)TK.l.shift();TK.b.set(i,{s,t:performance.now()});if($('.chb'))tkLog();else if(!me&&tab=='town'){TK.nw=1;tkDot()}}
+function tkGet(d){if(d.x){if(d.x=='mute'){tkShut();return toast(`ひどい言葉を何度も使ったため、${d.d}日間話せません`)}return toast(d.x=='bad'?`その言葉は送れません。あと${d.n}回で話せなくなります`:TKX[d.x]||TKX.far)}if(!d.t||!tkOn())return;const[i,n,s]=d.t,me=i==S.town?.id;if(tkNo(i))return;TK.l.push({i,n,s,me,k:++TK.k,t:Date.now()});tkOld();if(TK.l.length>30)TK.l.shift();TK.b.set(i,{s,t:performance.now()});if($('.chb'))tkLog();else if(!me&&tab=='town'){TK.nw=1;tkDot()}}
 const tkDot=()=>{for(const e of document.querySelectorAll('.tkn'))e.hidden=!TK.nw};
-const tkLog=()=>{const e=$('.chl');if(!e)return;const l=TK.l.slice(-4);e.hidden=!l.length;e.innerHTML=l.map(q=>q.me?`<p class="me"><b>${esc(q.n)}</b><span>${esc(q.s)}</span></p>`:`<button type="button" data-a="tkWho" data-id="${TK.l.indexOf(q)}"><b>${esc(q.n)}</b><span>${esc(q.s)}</span></button>`).join('')};
+// 나눈 말은 1분 뒤에 흐려지며 사라진다
+const TKL=6e4,tkF=q=>Date.now()-q.t>TKL-900?' style="opacity:0"':'';
+function tkOld(){const t=Date.now(),n=TK.l.length;TK.l=TK.l.filter(q=>t-q.t<TKL);if(TK.l.length<n)tkLog();for(const q of TK.l)if(tkF(q)){const e=document.querySelector(`.chl [data-id="${q.k}"]`);if(e)e.style.opacity=0}
+ if(!TK.l.length){clearInterval(TK.iv);TK.iv=0;if(TK.nw){TK.nw=0;tkDot()}}else if(!TK.iv)TK.iv=setInterval(tkOld,500)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tkOld()});
+const tkLog=()=>{const e=$('.chl');if(!e)return;const l=TK.l.slice(-4);e.hidden=!l.length;e.innerHTML=l.map(q=>q.me?`<p class="me" data-id="${q.k}"${tkF(q)}><b>${esc(q.n)}</b><span>${esc(q.s)}</span></p>`:`<button type="button" data-a="tkWho" data-id="${q.k}"${tkF(q)}><b>${esc(q.n)}</b><span>${esc(q.s)}</span></button>`).join('')};
 // 자판이 올라오면 그 바로 위로 옮긴다
 const tkFit=()=>{const e=$('.chb'),v=window.visualViewport;if(!e)return;const k=v?Math.max(0,innerHeight-v.height-v.offsetTop):0,n=$('.town')?.getBoundingClientRect().bottom;e.style.bottom=(k>80?k+8:Math.max(0,innerHeight-(n||innerHeight))+12)+'px'};
 if(window.visualViewport)for(const q of['resize','scroll'])visualViewport.addEventListener(q,tkFit);
 const tkShut=()=>{$('.chb')?.remove();$('.town')?.classList.remove('chat','kb')};
 // 글을 쓰는 동안만 걷기 단추를 숨긴다. 마을을 만지면 자판이 접히고 창은 남아서 말하며 걸을 수 있다
-// 보내기를 눌러도 자판이 접히지 않게 한다. 접히면 단추가 내려가서 첫 누름이 빗나간다
-document.addEventListener('mousedown',e=>{if(e.target.closest?.('.chs')&&document.activeElement?.matches('.chb input'))e.preventDefault()});
-for(const q of['focusin','focusout'])document.addEventListener(q,e=>{if(e.target.matches?.('.chb input')&&!e.relatedTarget?.matches?.('.chs')){$('.town')?.classList.toggle('kb',q=='focusin');setTimeout(tkFit,60)}});
+// 창 안의 단추를 눌러도 자판이 접히지 않게 한다. 접히면 단추가 내려가서 첫 누름이 빗나간다
+document.addEventListener('mousedown',e=>{if(e.target.closest?.('.chb button')&&document.activeElement?.matches('.chb input'))e.preventDefault()});
+for(const q of['focusin','focusout'])document.addEventListener(q,e=>{if(e.target.matches?.('.chb input')&&!e.relatedTarget?.matches?.('.chb button')){$('.town')?.classList.toggle('kb',q=='focusin');setTimeout(tkFit,60)}});
 document.addEventListener('submit',e=>{if(!e.target.matches('.chb'))return;e.preventDefault();const q=e.target.querySelector('input'),s=q.value.trim();q.focus();if(!s)return;if(LV.ws?.readyState!=1||!LV.ok)return toast(TKX.far);lvSend({c:s});q.value='';hap(6)});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&e.target.closest?.('.chb'))tkShut()});
-Object.assign(WA,{tkOpen(){if(!S.town){joinSheet();return toast('家ができると話せます')}if(S.opt.hid&&T.camp==null)return toast('友だちの画面で自分の姿を見えるようにすると話せます');if(!tkOn()){S.opt.ch=true;save()}if($('.chb'))return tkShut();TK.nw=0;tkDot();$('.town').classList.add('chat');$('.town').insertAdjacentHTML('beforeend',`<form class="chb"><div class="chl" role="log"></div><div class="chi"><input maxlength="40" enterkeyhint="send" autocomplete="off" aria-label="話すこと" placeholder="近くの人に話しかける"><button class="chs">送る</button><button type="button" class="chx" data-a="tkShut" aria-label="話すを閉じる">×</button></div><small>近くの人だけに見え、保存しません。通報された言葉だけ確認します。</small></form>`);tkLog();$('.chb input').focus();tkFit()},tkShut,
- tkWho(n){const q=TK.l[n];if(!q)return;TK.q=q;sheet(`<h2>${esc(q.n)}さんの言葉</h2><p class="tkq">${esc(q.s)}</p><div class="grp">${gon('tkHouse','家を見に行く')}${gon('tkBlk','この人の言葉を見ない','設定からいつでも戻せます')}</div><button class="btn wd" data-a="tkRep">通報する</button>`)},
+Object.assign(WA,{tkOpen(){if(!S.town){joinSheet();return toast('家ができると話せます')}if(S.opt.hid&&T.camp==null)return toast('友だちの画面で自分の姿を見えるようにすると話せます');if(!tkOn()){S.opt.ch=true;save()}if($('.chb'))return tkShut();TK.nw=0;tkDot();$('.town').classList.add('chat');$('.town').insertAdjacentHTML('beforeend',`<form class="chb"><div class="chl" role="log"></div><div class="chi"><input maxlength="40" enterkeyhint="send" autocomplete="off" aria-label="話すこと" placeholder="近くの人に話しかける"><button class="chs">送る</button><button type="button" class="chx" data-a="tkShut" aria-label="話すを閉じる">×</button></div><small>近くの人にだけ見え、1分後に消えます。通報された言葉だけ確認します。</small></form>`);tkLog();$('.chb input').focus();tkFit()},tkShut,
+ tkWho(n){const q=TK.l.find(q=>q.k==n);if(!q)return;TK.q=q;$('.chb input')?.blur();sheet(`<h2>${esc(q.n)}さんの言葉</h2><p class="tkq">${esc(q.s)}</p><div class="grp">${gon('tkHouse','家を見に行く')}${gon('tkBlk','この人の言葉を見ない','設定からいつでも戻せます')}</div><button class="btn wd" data-a="tkRep">通報する</button>`)},
  tkHouse(){house(TK.q.i)},tkBlk(){const{i,n}=TK.q;S.blk=[...(S.blk||[]).filter(q=>q.i!=i),{i,n}].slice(-200);TK.l=TK.l.filter(q=>q.i!=i);TK.b.delete(i);save();close();tkLog();toast(`これから${n}さんの言葉は表示されません`)},
  async tkRep(q,e,el){if(!twice(el,'もう一度押すと通報します'))return;el.disabled=true;try{await api('report',{to:TK.q.i,c:1});el.remove();toast('教えてくれてありがとう。確認します')}catch(x){el.disabled=false;oops(x)}},
  tkList(){sheet(`<h2>言葉を見ない人</h2>${(S.blk||[]).map(q=>`<div class="twr"><span><b>${esc(q.n)}</b></span><button class="btn" data-a="tkUn" data-id="${q.i}">また見る</button></div>`).join('')||'<p class="muted">だれもいません。</p>'}`)},tkUn(i){S.blk=(S.blk||[]).filter(q=>q.i!=i);save();WA.tkList()},

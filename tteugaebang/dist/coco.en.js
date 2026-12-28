@@ -7,7 +7,7 @@ function coSay(...l){CO.q=l.filter(Boolean);CO.say=CO.q.shift()||'';CO.st=perfor
 const coLen=s=>2200+s.length*95;
 // 다닐 수 있는 자리: 집과 물을 피하고, 모임터 한가운데로는 들어가지 않는다
 function coFree(x,y){if(y<0)return!blocked(x,y)&&Math.hypot((x-TX)/1.3,y-TY)>70&&!(Math.abs(x-TX)<150&&y<TY);if(x<20||y<40||x>colsN()*CW-20||y>rowsN()*CH-20||blocked(x,y))return false;const f=cellAt(x,y),c=cell(f),w=T.woods.get(f);if(LOTS.some(([a,b],i)=>w?.m.has(i)&&Math.abs(x-c.x-a)<84&&y-c.y>b-150&&y-c.y<b+24||Math.abs(x-c.x-a)<72&&y-c.y>b-66&&y-c.y<b+58))return false;if(Math.abs(x-c.x-262)<80&&y-c.y>410&&y-c.y<540)return false;return Math.hypot((x-c.x-645)/1.65,y-c.y-395)>105}
-function coSpot(a,b){const m=T.me,hid=(x,y)=>decoOf(cellAt(x,Math.max(y,12))).some(d=>d.t=='tree'&&Math.abs(d.x-x)<44&&y<d.y+4&&y>d.y-84);/* 나무 뒤에 숨지 않게 */for(let i=0;i<24;i++){const q=Math.random()*6.283,r=a+Math.random()*(b-a),x=m.x+Math.cos(q)*r,y=m.y+Math.sin(q)*r*.8;if(coFree(x,y)&&(i>20||(Math.abs(x-m.x)>62||y<m.y-88)&&!hid(x,y)))return{x,y}}return null}
+function coSpot(a,b){const m=T.me,hid=(x,y)=>y<0?PKD.some(([k,X,Y])=>k!='fl'&&Math.abs(X-x)<48&&y<Y+4&&y>Y-88):decoOf(cellAt(x,Math.max(y,12))).some(d=>d.t=='tree'&&Math.abs(d.x-x)<44&&y<d.y+4&&y>d.y-84);/* 나무 뒤에 숨지 않게 */for(let i=0;i<24;i++){const q=Math.random()*6.283,r=a+Math.random()*(b-a),x=m.x+Math.cos(q)*r,y=m.y+Math.sin(q)*r*.8;if(coFree(x,y)&&(i>20||(Math.abs(x-m.x)>62||y<m.y-88)&&!hid(x,y)))return{x,y}}return null}
 function coTo(p,sp){if(!p)return;CO.path=route(CO,p);CO.sp=sp}
 function coPut(){const p=coSpot(60,110)||{x:T.me.x+50,y:T.me.y+10};Object.assign(CO,p,{path:[],tr:[],on:1,next:performance.now()+2500})}
 // 지금 서 있는 곳을 보고 할 말을 고른다. 같은 곳에서는 되풀이하지 않는다

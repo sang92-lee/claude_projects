@@ -24,7 +24,7 @@ def ghost(ev,n,W,H,ol):
                 c=int(len(run)//gap);o=(len(run)-(c-1)*gap)/2;out+=[(*run[min(len(run)-1,int(o+q*gap))],M) for q in range(c)]
             run=[]
     for r,c in ((R*1.75,(255,250,235,255)),(R,None)):
-        for x,y,M in out:D.ellipse((x-r,y-r,x+r,y+r),fill=c or ((28,104,150,255) if M==105 else (178,92,10,255)))
+        for x,y,M in out:D.ellipse((x-r,y-r,x+r,y+r),fill=c or ((178,92,10,255)))
     return a
 def run(names,out,cols=3,W=1020,H=870,th=480):
     t=time.time()

@@ -52,7 +52,7 @@ const uqRows=()=>Math.round(Object.values(S.days||{}).reduce((a,d)=>a+(d?.rows||
 const uqNow=()=>UQ.flatMap((u,i)=>!S.dex?.['u'+i]&&uqV(u)>=u[3]?['u'+i]:[]);
 let uqM=[0,[]];const uqL=()=>{const n=Date.now();if(n-uqM[0]>1500)uqM=[n,uqNow()];return uqM[1]};
 // 새로 나타나면 한 번만 알려준다
-function uqTell(w=900){const l=uqNow().filter(k=>!(S.uqt||[]).includes(k));if(!l.length)return;(S.uqt||=[]).push(...l);S.dxn=1;save();uqM=[0,[]];dxDot();setTimeout(()=>toast(S.town?'A rare treasure has appeared by the path in your forest!':'A rare treasure has appeared by a path in Tteusup!'),w)}
+function uqTell(w=900){const l=uqNow().filter(k=>!(S.uqt||[]).includes(k));if(!l.length)return;(S.uqt||=[]).push(...l);S.dxn=1;save();uqM=[0,[]];dxDot();setTimeout(()=>toast(S.town?'A rare treasure has appeared by the path in your forest!':'A rare treasure has appeared by a path in Knitwood!'),w)}
 // 온 날은 하루에 한 번만 센다. 처음에는 뜬 날 수에서 시작한다
 function uqVisit(){const d=dk();if(!S.vis)S.vis={d:'',n:Object.keys(S.days||{}).filter(k=>k!=d&&(S.days[k]?.rows||S.days[k]?.cm)).length};if(S.vis.d!=d){S.vis.d=d;S.vis.n++;save()}uqTell(2500)}
 const uqAt=(k,f)=>{const c=cell(f),y=[330,760,250,880,690,960][k[1]];return{x:c.x+vx(y)+(k[1]%2?30:-30),y:c.y+y}};

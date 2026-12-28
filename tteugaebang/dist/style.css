@@ -393,3 +393,6 @@ a.btn{display:grid;place-items:center;text-decoration:none;box-sizing:border-box
 .edk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:20px 0 16px}.edk button{display:grid;justify-items:center;gap:6px;min-width:0;padding:0;border:0;background:none;color:var(--sub);font:500 13.5px/18px var(--f)}.edk svg{width:52px;height:52px;padding:14px;border-radius:50%;background:#fff;fill:none;stroke:#A93555;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}.edk [aria-selected=true]{color:#A93555;font-weight:700}.edk [aria-selected=true] svg{background:#C24D6B;stroke:#fff}
 .edq{display:flex;align-items:baseline;justify-content:space-between;padding:0 4px;margin-bottom:8px}.edq h3{margin:0}.edq small{font-size:13.5px;color:var(--sub)}#edt .edl{margin-top:0}
 .edw{display:grid}.edw>div{grid-area:1/1;min-width:0;visibility:hidden}.edw>.on{visibility:visible}:root[lang=en] .edk button{letter-spacing:-.03em}
+.twb .fb{white-space:nowrap}.twb .fb svg{flex:none}
+@media(max-width:385px){:root[lang=ja] .twb .pri svg{display:none}}
+@media(max-width:345px){:root[lang=en] .twb .pri svg{display:none}}

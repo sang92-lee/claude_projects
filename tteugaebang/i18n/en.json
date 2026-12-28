@@ -2152,5 +2152,19 @@
 "<b>한 단 더하기</b>잠금화면에서 다음 곡을 눌러요. 이어폰은 다음 곡으로 넘기는 동작이에요. 보통 두 번 톡톡 치기예요.": "<b>Add a row</b>Press next track on the lock screen. On earbuds, use the gesture that skips to the next song, usually a double tap.",
 "<b>한 단 빼기</b>이전 곡을 눌러요. 이어폰은 보통 세 번 톡톡톡 치기예요.": "<b>Take one off</b>Press previous track. On earbuds it's usually a triple tap.",
 "켜 둔 동안에는 다른 앱의 음악이나 영상이 멈출 수 있어요. 뜨기를 쉬면 저절로 꺼져요.": "While this is on, music or videos in other apps may stop. It turns off by itself when you rest.",
-"켰어요. 이제 화면을 꺼도 돼요": "It's on. You can turn the screen off now"
+"켰어요. 이제 화면을 꺼도 돼요": "It's on. You can turn the screen off now",
+"편하게 세기": "Easy count",
+"화면 끄고 세는 중": "Screen off",
+"뜨숲 58": "Tteusup 58",
+"\"{0}\"로 들었어요. \"한 단\"이라고 말해 주세요": "Heard \"{0}\". Please say \"one row\"",
+"잘 돼요! 이렇게 하면 한 단이에요": "It works! That adds one row",
+"잘 돼요! 이렇게 하면 한 단 빼기예요": "It works! That takes one off",
+"잘 돼요": "It works",
+"한번 해 볼까요?": "Want to try it?",
+"이어폰을 두 번 톡톡 쳐 보세요. 지금은 단수에 안 들어가요.": "Double-tap your earbud. It won't be counted yet.",
+"신호를 기다리고 있어요": "Waiting for a tap",
+"아무 반응이 없으면 이어폰 앱에서 두 번 톡톡이 다음 곡으로 되어 있는지 봐 주세요. 이어폰이 없으면 화면을 끄고 잠금화면의 다음 곡을 누르면 돼요.": "If nothing happens, check in your earbud app that a double tap means next track. No earbuds? Turn the screen off and press next track on the lock screen.",
+"다 됐어요": "All set",
+"이제 화면을 꺼도 돼요": "You can turn the screen off now",
+"뜨숲 59": "Tteusup 59"
 }

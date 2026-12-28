@@ -9,14 +9,19 @@ const GIFT=['毛糸ひと玉','あたたかいお茶','クッキー','ボタン'
 const giftSvg=(i,w=44)=>`<svg viewBox="-24 -26 48 48" width="${w}" height="${w}">${GART[i]}</svg>`;
 /* 서버와 이야기하기. 열쇠는 이 폰에만 있다 */
 const fkey=()=>S.fk||=(S.fk=[...crypto.getRandomValues(new Uint8Array(24))].map(b=>b.toString(16).padStart(2,'0')).join(''),save(),S.fk);
-const API='/api/forest/';async function api(p,b,raw,ms=12000){let r;try{r=await fetch(API+p,{method:b===undefined?'GET':'POST',headers:S.fk?{'x-yarn':S.fk}:{},body:b===undefined?undefined:raw?b:JSON.stringify(b),cache:'no-store',signal:AbortSignal.timeout(ms)})}catch(e){throw Error('net')}const j=await r.text().then(t=>JSON.parse(window.SRVT?t.replace(/"(뜨친|이사 간 뜨친|뜨는 중인 것)"/g,(m,k)=>JSON.stringify(SRVT[k])):t)).catch(()=>null);if(r.status==401&&j?.error=='login'&&/^(box|blob)/.test(p)&&S.acct)acLost();if(!r.ok||!j)throw Error(j?.error||'net');return j}
+const API='/api/forest/';async function api(p,b,raw,ms=12000){let r;try{r=await fetch(API+p,{method:b===undefined?'GET':'POST',headers:S.fk?{'x-yarn':S.fk}:{},body:b===undefined?undefined:raw?b:JSON.stringify(b),cache:'no-store',keepalive:p=='put'&&JSON.stringify(b).length<3e4,signal:AbortSignal.timeout(ms)})}catch(e){throw Error('net')}const j=await r.text().then(t=>JSON.parse(window.SRVT?t.replace(/"(뜨친|이사 간 뜨친|뜨는 중인 것)"/g,(m,k)=>JSON.stringify(SRVT[k])):t)).catch(()=>null);if(r.status==401&&j?.error=='login'&&/^(box|blob)/.test(p)&&S.acct)acLost();if(!r.ok||!j)throw Error(j?.error||'net');return j}
 const oops=e=>(hap('no'),toast)({name:'もう使われている名前です。ほかの名前はどうですか？',once:'名前は1回だけ変えられます',net:'森につながりません。インターネットを確認してください',slow:'少しゆっくりめに。しばらくしてからもう一度どうぞ',none:'この家はいま空いています',setup:'森を準備しています。少しあとに来てください',full:'森がいっぱいです',login:'もう一度ログインしてください',busy:'森が少し混みあっています。しばらくしてからもう一度どうぞ'}[e.message]||'うまくいきませんでした。もう一度やってみませんか？');
 /* 내 집에 걸 작품 */
 const hangs=()=>{const l=S.projects.filter(p=>p.status!='wait');return(S.hang?S.hang.map(P).filter(Boolean):[...l.filter(p=>p.status=='done'),...l.filter(p=>p.status!='done')]).slice(0,8)};
 const workOut=p=>({i:p.id,n:p.name||WORKS[kindOf(p)][0],k:kindOf(p),c:pcol(p),m:mixOf(p).map(hex).slice(0,3),fz:fzOf(p)?1:0,r:Math.round(p.rows||0),g:+p.goal||0,u:U(p),t:Math.round(p.sec||0),d:p.status=='done'?1:0,y:Y(p.yarn)?.name||'',nd:p.needle||''});
 const faceOut=()=>({k:S.me.kind,c:S.me.color,cl:S.me.cloth,ac:S.me.acc||'',o:S.roof||ROOF[0],dc:S.deco||'00000',ho:S.ho||0}),putOut=()=>({...faceOut(),w:hangs().map(workOut),on:S.timer?1:0,...trOut()});
-let sent='',sentOn=0,sentT=0,sending=0;async function twSync(force){if(!S.town||sending)return;const o=putOut(),j=JSON.stringify(o),n=Date.now();if(!force&&!(j!=sent&&(o.on!=sentOn||n-sentT>3e4))&&!(o.on&&n-sentT>3e5))return;sending=1;sentT=n;try{const r=await api('put',o);sent=j;sentOn=o.on;if(r.tr)trGave(r.tr);if(r.f!=S.town.f||r.s!=S.town.s){S.town={...S.town,f:r.f,s:r.s};save()}for(const p of hangs())if(S.hph[p.id]===1)await sendPhoto(p);twOld()}catch(e){if(e.message=='join'){S.town=null;save()}if(force)oops(e)}finally{sending=0}}
-setInterval(()=>{if(!document.hidden)twSync()},15000);
+let sent='',sentOn=0,sentT=0,sending=0,twA=0,twB=0;
+// 뜨기 시작하거나 쉬면 바로 알린다. 곧 화면을 꺼도 가도록 잠깐만 모았다 보낸다
+const twSoon=()=>{clearTimeout(twB);twB=setTimeout(()=>{twB=0;twSync(2)},400)};
+async function twSync(force){if(!S.town)return;if(sending){if(force==2)twA=1;return}const o=putOut(),j=JSON.stringify(o),n=Date.now();if(!force&&!(j!=sent&&(o.on!=sentOn||n-sentT>3e4))&&!(o.on&&n-sentT>3e5))return;sending=1;sentT=n;try{const r=await api('put',o);sent=j;sentOn=o.on;if(r.tr)trGave(r.tr);if(r.f!=S.town.f||r.s!=S.town.s){S.town={...S.town,f:r.f,s:r.s};save()}for(const p of hangs())if(S.hph[p.id]===1)await sendPhoto(p);twOld()}catch(e){if(e.message=='join'){S.town=null;save()}if(force&&force!=2)oops(e)}finally{sending=0;if(twA){twA=0;twSoon()}}}
+// 뜨는 중이면 화면이 꺼져 있어도 폰이 허락하는 동안 계속 알린다
+setInterval(()=>{if(!document.hidden||S.timer)twSync()},15000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&twB){clearTimeout(twB);twB=0;twSync(2)}});
 // 사진은 켠 것만, 작게 다시 그려서 보낸다 (찍은 곳 같은 정보가 남지 않는다). 1=보내야 함, 2=보냄
 async function sendPhoto(p){const b=p.photos?.[0]&&await get('blob',p.photos.at(-1));if(!b){delete S.hph[p.id];return}let s=null;for(const m of[900,700,520,400]){s=(await shrink(b,m)).b;if(s.size<150000)break}await api('photo?i='+p.id,s,1);S.hph[p.id]=2;save()}
 /* ---------- 지도 그리기 ---------- */

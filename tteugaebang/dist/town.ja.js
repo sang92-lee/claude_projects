@@ -20,9 +20,9 @@ const faceOut=()=>({k:S.me.kind,c:S.me.color,cl:S.me.cloth,ac:S.me.acc||'',o:S.r
 let sent='',sentOn=0,sentT=0,sending=0,twA=0,twB=0;
 // 뜨기 시작하거나 쉬면 바로 알린다. 곧 화면을 꺼도 가도록 잠깐만 모았다 보낸다
 const twSoon=()=>{clearTimeout(twB);twB=setTimeout(()=>{twB=0;twSync(2)},400)};
-async function twSync(force){if(!S.town)return;if(sending){if(force==2)twA=1;return}const o=putOut(),j=JSON.stringify(o),n=Date.now();if(!force&&!(j!=sent&&(o.on!=sentOn||n-sentT>3e4))&&!(o.on&&n-sentT>3e5))return;sending=1;sentT=n;try{const r=await api('put',o);sent=j;sentOn=o.on;if(r.tr)trGave(r.tr);if(r.cq){chQ.push(...r.cq);chShow()}if(r.f!=S.town.f||r.s!=S.town.s||r.n&&r.n!=S.town.n){S.town={...S.town,f:r.f,s:r.s,n:r.n||S.town.n};save()}for(const p of hangs())if(S.hph[p.id]===1)await sendPhoto(p);twOld()}catch(e){if(e.message=='join'){S.town=null;save()}if(force&&force!=2)oops(e)}finally{sending=0;if(twA){twA=0;twSoon()}}}
+async function twSync(force){if(!S.town)return;if(sending){if(force==2)twA=1;return}const o=putOut(),j=JSON.stringify(o),n=Date.now();if(!force&&!(j!=sent&&(o.on!=sentOn||n-sentT>3e4))&&!(o.on&&n-sentT>3e5))return;sending=1;sentT=n;try{const r=await api('put',o);sent=j;sentOn=o.on;if(r.tr)trGave(r.tr);if(r.cq){chQ.push(...r.cq);chShow()}if(r.f!=S.town.f||r.s!=S.town.s||r.n&&r.n!=S.town.n){S.town={...S.town,f:r.f,s:r.s,n:r.n||S.town.n};save();if(!$('#sheet').open&&!$('#onb'))render()}for(const p of hangs())if(S.hph[p.id]===1)await sendPhoto(p);twOld()}catch(e){if(e.message=='join'){S.town=null;save()}if(force&&force!=2)oops(e)}finally{sending=0;if(twA){twA=0;twSoon()}}}
 // 뜨는 중이면 화면이 꺼져 있어도 폰이 허락하는 동안 계속 알린다
-setInterval(()=>{if(!document.hidden||S.timer)twSync()},15000);
+setInterval(()=>{if(!document.hidden||S.timer)twSync()},15000);setTimeout(()=>{if(!document.hidden)twSync()},2500);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&twB){clearTimeout(twB);twB=0;twSync(2)}});
 // 사진은 켠 것만, 작게 다시 그려서 보낸다 (찍은 곳 같은 정보가 남지 않는다). 1=보내야 함, 2=보냄
 async function sendPhoto(p){const b=p.photos?.[0]&&await get('blob',p.photos.at(-1));if(!b){delete S.hph[p.id];return}let s=null;for(const m of[900,700,520,400]){s=(await shrink(b,m)).b;if(s.size<150000)break}await api('photo?i='+p.id,s,1);S.hph[p.id]=2;save()}

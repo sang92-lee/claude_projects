@@ -163,7 +163,7 @@ function drawKnit(x,k,t,paw,on){const pj=cur(),mx=mixOf(pj).map(roomY),fz=fzOf(p
  if(/코바늘|crochet|かぎ針/i.test(pj?.needle||''))return drawHook(x,k,t,paw,on,cx,hy,z,y,dkc,mx);
  // 바늘과 손
  // 겉뜨기 한 코: 오른 바늘을 코에 넣고 → 실을 감고 → 빼내고 → 왼 바늘에서 넘긴다
- const{u,n:sn,R:rt,L:lf}=stitch(t,on),yw=[cx,hy-3*z],pt=(o,q)=>[(yw[0]+o[0]*z+q[0]*z)*k,(yw[1]+o[1]*z+q[1]*z)*k];
+ const{u,n:sn,k:sk,R:rt,L:lf}=stitch(t,on),yw=[cx,hy-3*z],pt=(o,q)=>[(yw[0]+o[0]*z+q[0]*z)*k,(yw[1]+o[1]*z+q[1]*z)*k];
  const ln=(A,B,c,lw)=>{x.strokeStyle=c;x.lineWidth=lw*z*k;x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.stroke()},at=(A,B,f)=>[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f];
  const Lk=pt([-43,8],[lf[0]*.6,-lf[1]]),Lt=pt([15,-13],lf),Rk=pt([43,8],[rt[0]*.25,-rt[1]*.55]),Rt=pt([-13,-13],rt);
  const needle=(A,B)=>{ln(A,B,'#A9713A',4.4);ln(A,B,'#EBC384',3);x.fillStyle='#B7793C';x.beginPath();x.arc(A[0],A[1],3.6*z*k,0,7);x.fill()};
@@ -181,29 +181,43 @@ function drawKnit(x,k,t,paw,on){const pj=cur(),mx=mixOf(pj).map(roomY),fz=fzOf(p
   for(const[c,lw]of[[dkc,3.1],[y,1.9]]){x.strokeStyle=c;x.lineWidth=lw*z*k;x.beginPath();x.moveTo(from[0],from[1]);x.quadraticCurveTo((from[0]+to[0])/2,Math.min(from[1],to[1])-2.5*z*k,to[0],to[1]);x.stroke()}
   for(const[f,i]of RS)arc(Rk,Rt,f,0,1,dkb(cy(i)));if(wOn)arc(Rk,Rt,wf,0,Math.min(1,wr),dkb(wc));needle(Rk,Rt);for(const[f,i]of RS)arc(Rk,Rt,f,1,2,cy(i),1);if(wOn&&wr>1)arc(Rk,Rt,wf,1,wr,wc,ease((u-.6)/.3))};
  // 넣을 때는 오른 바늘이 뒤로, 빼낼 때는 앞으로 나온다
- if(u>.1&&u<.3){right();left()}else{left();right()}
+ if(sk=='p'?u>.56&&u<.72:u>.1&&u<.3){right();left()}else{left();right()}
  // 손: 오른손은 바늘을 따라가고, 왼손은 코를 밀어주며 살짝만 움직인다
  const pz=(S.me.sz?.paw||100)/100;x.drawImage(paw,(cx-23*z-12*z*pz+lf[0]*.8*z)*k,(hy+1.4*z-10.4*z*pz+lf[1]*.6*z)*k,24*z*k*pz,20.8*z*k*pz);
  x.save();x.translate((cx+23*z+rt[0]*.55*z)*k,(hy+1.4*z+rt[1]*.55*z)*k);x.rotate(rt[1]*.02);x.drawImage(paw,-12*z*k*pz,-10.4*z*k*pz,24*z*k*pz,20.8*z*k*pz);x.restore()}
+// 뜨기 시간표: 여러 뜨기를 몇 코씩 이어 뜨고, 사이사이에 실을 당기거나 코를 센다. [무엇, 몇 코], 코 수가 없으면 몸짓
+const kSeq=(S,D)=>{const P=[];let T=0,N=0;for(const[k,c]of S)for(let i=0;i<(c||1);i++){P.push([T,k,N,!!c]);T+=D[k];if(c)N++}return{P,T,N,D}},
+ kAt=(Q,c)=>{const b=Math.floor(c/Q.T),r=c-b*Q.T;let i=Q.P.length-1;while(i&&Q.P[i][0]>r)i--;const p=Q.P[i];return{k:p[1],u:Math.min(1,(r-p[0])/Q.D[p[1]]),n:b*Q.N+p[2],st:p[3]}},
+ kEz=q=>q<=0?0:q>=1?1:q*q*(3-2*q),kPos=(P,u)=>{let i=1;while(i<P.length-1&&P[i][0]<u)i++;const a=P[i-1],b=P[i],e=kEz((u-a[0])/(b[0]-a[0]));return[a[1]+(b[1]-a[1])*e,a[2]+(b[2]-a[2])*e]},
+ // 몸짓은 부드럽게 시작하고 끝난다. 실 당기기는 두 번, 코 세기는 다섯 번 콕콕
+ kEnv=u=>kEz(u/.14)*kEz((1-u)/.14),kTug=u=>-Math.abs(Math.sin(u*Math.PI*2))*kEnv(u),kHop=u=>{const q=Math.max(0,Math.min(4.999,(u-.12)/.76*5)),j=Math.floor(q),f=q-j;return[j+kEz((f-.55)/.45),Math.abs(Math.sin(f*Math.PI))]};
+const HQ=kSeq([['sc',8],['tug'],['ch',6],['rest'],['dc',5],['count'],['hd',6],['rest']],{sc:1,ch:.72,hd:1.4,dc:2,tug:1.7,count:2.8,rest:.6}),NQ=kSeq([['k',8],['rest'],['p',8],['tug'],['k',8],['count'],['p',8],['tap']],{k:1,p:1.1,tug:1.7,tap:1.5,count:2.8,rest:.7});
 // 코바늘: 코에 넣고 → 실 걸고 → 빼내고 → 다시 걸어서 두 고리를 한 번에 뺀다
 const HP=[[0,13,-8],[.16,3,-7],[.27,-9,0],[.42,-11,-5],[.56,9,-7],[.7,2,-11],[.8,-2,-7],[.93,11,-9],[1,13,-8]];
-function hookFlow(t,on){const c=t/(on?1.45:2.4),g=c%8.6,n=Math.floor(g),b=Math.floor(c/8.6)*8;if(n>7)return b+8;const q=Math.max(0,Math.min(1,(g-n-.55)/.38));return b+n+q*q*(3-2*q)}
-function drawHook(x,k,t,paw,on,cx,hy,z,y,dkc,mx){const c=t/(on?1.45:2.4),g=c%8.6,n0=Math.floor(g),u=!t||n0>7?0:g-n0,n=Math.floor(c/8.6)*8+Math.min(7,n0),wx=cx+(10-(n%5)*4.6)*z;let i=1;while(HP[i][0]<u)i++;const a=HP[i-1],b=HP[i],q=(u-a[0])/(b[0]-a[0]),e=q*q*(3-2*q),dx=a[1]+(b[1]-a[1])*e,dy=a[2]+(b[2]-a[2])*e,P=(X,Y)=>[X*k,Y*k],tip=[wx+dx*z,hy+dy*z],an=.2+dy*.006,co=Math.cos(an),si=Math.sin(an),on1=(d,s=0)=>[tip[0]+(d*co-s*si)*z,tip[1]+(d*si+s*co)*z],dk=c=>mix(c,'#3a1a28',.5),col=j=>mx.length&&j%2?mx[0]:y;x.lineCap=x.lineJoin='round';
+// 뜨기마다: p 바늘 끝의 길, i 코 속에 들어가 있는 때, y 실이 걸려 있는 때, l 바늘에 고리가 더 있는 때
+const HK={sc:{p:HP,i:[.14,.5],y:[[.28,.56],[.68,.95]],l:[[.5,.86]]},
+ ch:{p:[[0,13,-8],[.28,2,-12],[.48,-3,-8],[.8,11,-10],[1,13,-8]],y:[[.26,.88]],l:[]},
+ hd:{p:[[0,13,-8],[.09,2,-13],[.19,10,-9],[.29,-5,-3],[.4,-11,-4],[.54,9,-11],[.64,9,-10],[.75,0,-13],[.93,12,-10],[1,13,-8]],i:[.26,.48],y:[[.06,.17],[.36,.54],[.7,.95]],l:[[.17,.9],[.5,.9]]},
+ dc:{p:[[0,13,-8],[.06,2,-14],[.13,10,-9],[.21,-5,-3],[.29,-11,-4],[.4,9,-14],[.47,9,-12],[.54,0,-14],[.65,11,-12],[.71,10,-11],[.79,0,-14],[.93,12,-11],[1,13,-8]],i:[.19,.35],y:[[.04,.12],[.26,.4],[.51,.66],[.76,.95]],l:[[.12,.64],[.37,.9]]}};
+function hookFlow(t,on){const a=kAt(HQ,t/(on?1.45:2.4));return a.n+(a.st?kEz((a.u-.55)/.38):0)}
+function drawHook(x,k,t,paw,on,cx,hy,z,y,dkc,mx){const c=t/(on?1.45:2.4),{k:kd,u,n,st}=t?kAt(HQ,c):{k:'sc',u:0,n:0,st:1},K=HK[kd]||HK.sc,wm=n%5,wx=cx+(10-(wm+(st?((n+1)%5-wm)*kEz((u-.8)/.2):0))*4.6)*z,tug=kd=='tug'?kTug(u):0;let[dx,dy]=st?kPos(K.p,u):[13,-8+tug*1.5];if(kd=='count'){const[j,h]=kHop(u),e=kEnv(u);dx+=((cx-13*z+j*5.4*z-wx)/z-dx)*e;dy+=(-3-h*5-dy)*e}const wn=q=>st&&q&&u>q[0]&&u<q[1],P=(X,Y)=>[X*k,Y*k],tip=[wx+dx*z,hy+dy*z],an=.2+dy*.006,co=Math.cos(an),si=Math.sin(an),on1=(d,s=0)=>[tip[0]+(d*co-s*si)*z,tip[1]+(d*si+s*co)*z],dk=c=>mix(c,'#3a1a28',.5),col=j=>mx.length&&j%2?mx[0]:y;x.lineCap=x.lineJoin='round';
  const path=(pts,c,w)=>{for(const[cc,ww]of[[dk(c),w+1.5],[c,w]]){x.strokeStyle=cc;x.lineWidth=ww*z*k;x.beginPath();pts.forEach((p,i)=>{const r=P(...p);i?x.lineTo(...r):x.moveTo(...r)});x.stroke()}},loop=(d,c,half)=>{const o=[];for(let j=0;j<=8;j++){const w=(half?0:Math.PI)+j/8*Math.PI;o.push(on1(d+Math.cos(w)*2,-Math.sin(w-Math.PI)*5.2*(half?1:1)))}path(o,half?c:mix(c,'#3a1a28',.25),2)};
  // 윗줄 사슬코
  const chain=()=>{for(let j=-3;j<4;j++){x.beginPath();x.ellipse((cx+j*5.4*z)*k,(hy-.5*z)*k,3.4*z*k,2.3*z*k,-.25,0,7);x.fillStyle=col(j+9);x.fill();x.strokeStyle=dkc;x.lineWidth=1.3*z*k;x.stroke()}};
- const inn=u>.14&&u<.5,L=[],base=(wx+13*z-tip[0])/z/co;L.push([Math.max(3.5,base+1),col(n)]);if(u>.5&&u<.86)L.push([Math.max(2.5,Math.min(8,base-6)),col(n+1)]);
- const fin=[cx-17*z,hy-9*z],yo=u>.28&&u<.56||u>.68&&u<.95;
+ const inn=wn(K.i),L=[],base=(wx+13*z-tip[0])/z/co;L.push([Math.max(3.5,Math.min(20,base+1)),col(n)]);K.l.forEach((q,j)=>{if(wn(q))L.push([Math.max(2.5,Math.min(8,base-6))+(K.l.length>1&&!j?4.6:0),col(n+1+j)])});
+ const fin=[cx-(19-tug*2)*z,hy+(-4+tug*8)*z],yo=K.y.some(wn);
  if(!inn)chain();for(const[d,c]of L)loop(d,c,0);
  // 바늘
  const A=on1(0),B=on1(47),G=on1(24);x.strokeStyle='#5B7F9C';x.lineWidth=5*z*k;x.beginPath();x.moveTo(...P(...on1(1.5,3.2)));x.quadraticCurveTo(...P(...on1(-3.4,2.4)),...P(...on1(-1.4,-.6)));x.lineTo(...P(...B));x.stroke();x.strokeStyle='#BFD8E8';x.lineWidth=2.8*z*k;x.stroke();x.strokeStyle='#A8506A';x.lineWidth=8*z*k;x.beginPath();x.moveTo(...P(...G));x.lineTo(...P(...B));x.stroke();x.strokeStyle='#E58A9A';x.lineWidth=5.6*z*k;x.stroke();
  for(const[d,c]of L)loop(d,c,1);if(inn)chain();
  // 왼손 검지에 걸친 실. 걸 차례에는 바늘 끝을 한 번 감는다
- const to=yo?on1(1,-3):[wx+13*z,hy-10*z],mid=[(fin[0]+to[0])/2,Math.min(fin[1],to[1])-(yo?2:5)*z],Y1=[];for(let j=0;j<=10;j++){const f=j/10,r=1-f;Y1.push([r*r*fin[0]+2*r*f*mid[0]+f*f*to[0],r*r*fin[1]+2*r*f*mid[1]+f*f*to[1]])}path(Y1,y,1.9);if(yo)path([on1(1,-3),on1(2.6,0),on1(1.4,3.4),on1(-1,4)],y,1.9);
- const pz=(S.me.sz?.paw||100)/100,W=24*z*k*pz,H=20.8*z*k*pz,wig=t?Math.sin(c*6.28)*.8:0;x.drawImage(paw,(cx-22*z)*k-W/2,(hy+(1+wig*.5)*z)*k-H/2,W,H);const R=on1(30,3);x.save();x.translate(...P(...R));x.rotate(dy*.02);x.drawImage(paw,-W/2,-H/2,W,H);x.restore()}
+ const to=yo?on1(1,-3):on1(Math.min(...L.map(q=>q[0]))+.6,-4.6),mid=[(fin[0]+to[0])/2,Math.min(fin[1],to[1])-(yo?2:5)*z],Y1=[];for(let j=0;j<=10;j++){const f=j/10,r=1-f;Y1.push([r*r*fin[0]+2*r*f*mid[0]+f*f*to[0],r*r*fin[1]+2*r*f*mid[1]+f*f*to[1]])}path(Y1,y,1.9);if(yo)path([on1(1,-3),on1(2.6,0),on1(1.4,3.4),on1(-1,4)],y,1.9);
+ const pz=(S.me.sz?.paw||100)/100,W=24*z*k*pz,H=20.8*z*k*pz,wig=t?Math.sin(c*6.28)*.8:0;x.drawImage(paw,(cx-(22-tug*2)*z)*k-W/2,(hy+(1+wig*.5+tug*8)*z)*k-H/2,W,H);const R=on1(30,3);x.save();x.translate(...P(...R));x.rotate(dy*.02);x.drawImage(paw,-W/2,-H/2,W,H);x.restore()}
 // 한 코의 어디쯤인지(u)와 두 바늘 끝의 움직임. 사람처럼 여덟 코마다 한 박자 쉰다
 const RP=[[0,0,0],[.14,4,-3],[.3,-7,4],[.42,-6,-3],[.54,-3,-5],[.7,5,5],[.86,8,-5],[1,0,0]],LP=[[0,0,0],[.3,2,-1.5],[.54,1,0],[.72,-2.5,1.5],[.88,2.5,-1],[1,0,0]];
-function stitch(t,on){if(!t)return{u:0,n:0,R:[0,0],L:[0,0]};const c=t/(on?.95:1.55),g=c%8.7,n=Math.floor(g),u=n>7?0:g-n,f=P=>{let i=1;while(P[i][0]<u)i++;const a=P[i-1],b=P[i],q=(u-a[0])/(b[0]-a[0]),e=q*q*(3-2*q);return[a[1]+(b[1]-a[1])*e,a[2]+(b[2]-a[2])*e]};return{u,n:Math.floor(c/8.7)*8+n,R:f(RP),L:f(LP)}}
+// 안뜨기는 바늘이 코 앞으로 들어가 뒤로 빠진다
+const RP2=[[0,0,0],[.14,6,2],[.3,-5,-1],[.42,-8,2],[.54,-5,-6],[.7,3,-3],[.86,8,-5],[1,0,0]];
+function stitch(t,on){if(!t)return{u:0,n:0,R:[0,0],L:[0,0]};const{k,u,n,st}=kAt(NQ,t/(on?.95:1.55));if(st)return{u,n,k,R:kPos(k=='p'?RP2:RP,u),L:kPos(LP,u)};let R=[0,0],L=[0,0];const e=kEnv(u);if(k=='tug'){const g=kTug(u);R=[-g*5,g*8]}else if(k=='tap'){const g=Math.sin(u*Math.PI*3)**2*e;R=[-g*5,-g*1.5];L=[g*5,-g*1.5]}else if(k=='count'){const[j,h]=kHop(u);R=[(4-j*3.4)*e,(1-h*4.5)*e]}return{u:0,n,k,R,L}}
 WA.solo=()=>{S.opt.solo=S.opt.solo===false;save();render()};
 /* ---------- 사진 속 실 색: 비슷한 색끼리 묶어 많은 순서로. 코 사이 그늘은 빼고 밝은 쪽을 쓴다 ---------- */
 const lab=(r,g,b)=>{const f=v=>{v/=255;return v>.04045?((v+.055)/1.055)**2.4:v/12.92},R=f(r),G=f(g),B=f(b),h=t=>t>.008856?Math.cbrt(t):7.787*t+.1379,X=h((R*.4124+G*.3576+B*.1805)/.9505),Y=h(R*.2126+G*.7152+B*.0722),Z=h((R*.0193+G*.1192+B*.9505)/1.089);return[116*Y-16,500*(X-Y),200*(Y-Z)]};

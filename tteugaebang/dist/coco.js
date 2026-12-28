@@ -6,7 +6,7 @@ const coOn=()=>S.opt.co!==false;
 function coSay(...l){CO.q=l.filter(Boolean);CO.say=CO.q.shift()||'';CO.st=performance.now();CO.gap=CO.st}
 const coLen=s=>2200+s.length*95;
 // 다닐 수 있는 자리: 집과 물을 피하고, 모임터 한가운데로는 들어가지 않는다
-function coFree(x,y){if(x<20||y<40||x>colsN()*CW-20||y>rowsN()*CH-20||blocked(x,y))return false;const f=cellAt(x,y),c=cell(f),w=T.woods.get(f);if(LOTS.some(([a,b],i)=>w?.m.has(i)&&Math.abs(x-c.x-a)<84&&y-c.y>b-150&&y-c.y<b+24))return false;return Math.hypot((x-c.x-645)/1.65,y-c.y-395)>105}
+function coFree(x,y){if(y<0)return!blocked(x,y)&&Math.hypot((x-TX)/1.3,y-TY)>70&&!(Math.abs(x-TX)<150&&y<TY);if(x<20||y<40||x>colsN()*CW-20||y>rowsN()*CH-20||blocked(x,y))return false;const f=cellAt(x,y),c=cell(f),w=T.woods.get(f);if(LOTS.some(([a,b],i)=>w?.m.has(i)&&Math.abs(x-c.x-a)<84&&y-c.y>b-150&&y-c.y<b+24))return false;return Math.hypot((x-c.x-645)/1.65,y-c.y-395)>105}
 function coSpot(a,b){const m=T.me;for(let i=0;i<24;i++){const q=Math.random()*6.283,r=a+Math.random()*(b-a),x=m.x+Math.cos(q)*r,y=m.y+Math.sin(q)*r*.8;if(coFree(x,y)&&(i>18||Math.abs(x-m.x)>62||y<m.y-20))return{x,y}}return null}
 function coTo(p,sp){if(!p)return;CO.path=route(CO,p);CO.sp=sp}
 function coPut(){const p=coSpot(60,110)||{x:T.me.x+50,y:T.me.y+10};Object.assign(CO,p,{path:[],tr:[],on:1,next:performance.now()+2500})}
@@ -21,7 +21,7 @@ function coChat(){const h=new Date().getHours(),s=dayN(dk()).sec,L=[],D={밤:['�
  L.push('코가 빠져도 괜찮아요. 저한테 물어봐요','실 라벨은 버리지 말고 모아둬요','두 손가락으로 벌리면 크게 보여요','길을 모르면 저를 톡 눌러요','뜨다 만 것도 예뻐요','열 코마다 표시하면 세기 쉬워요','게이지는 꼭 떠보고 시작해요','데굴데굴, 산책하기 좋네요');
  const N=L.filter(q=>!CO.was.includes(q)),r=(N.length?N:L)[Math.random()*(N.length||L.length)|0];CO.was.push(r);if(CO.was.length>6)CO.was.shift();return r}
 /* 앞장서서 마을을 보여준다 */
-function coTour(){close();if(T.camp!=null)campOut();if(!coOn()){S.opt.co=true;save()}const f=cellAt(T.me.x,T.me.y),c=cell(f),w=T.woods.get(f),A=[];if(!isWood(f))return;if(!CO.on)coPut();
+function coTour(){close();if(T.camp!=null)campOut();if(!coOn()){S.opt.co=true;save()}const f=cellAt(T.me.x,T.me.y),c=cell(f),w=T.woods.get(f),A=[];if(f<0){if(!CO.on)coPut();return coSay('여기는 중앙나무공원이에요','다 같이 뜬 단이 나무 옷이 돼요')}if(!isWood(f))return;if(!CO.on)coPut();
  A.push([{x:c.x+vx(CH/2)+44,y:c.y+hy(CW/2)+22},'여기가 숲 한가운데예요','길을 따라가면 옆 숲으로 이어져요']);const i=(f-1)%6;A.push([{x:c.x+585,y:c.y+546},`저기가 ${CAMPS[i].n}${(CAMPS[i].n.charCodeAt(CAMPS[i].n.length-1)-44032)%28?'이에요':'예요'}`,'가까이 가면 같이 앉아서 뜰 수 있어요']);
  const at=s=>{const l=lot(f,s);return{x:l.x+34,y:Math.min(l.y+92,c.y+CH-24)}},H=w?[...w.m].filter(([,h])=>h.id!=S.town?.id&&!h.hid):[],near=(a,b)=>Math.hypot(lot(f,a).x-c.x-420,lot(f,a).y-c.y-560)-Math.hypot(lot(f,b).x-c.x-420,lot(f,b).y-c.y-560);if(H.length){const[s,h]=H.sort((a,b)=>near(a[0],b[0]))[0];A.push([at(s),`여긴 ${h.n}네 집이에요`,'들어가면 작품을 보고 선물도 둘 수 있어요'])}
  if(w){const e=[...Array(12).keys()].filter(s=>!w.m.has(s)).sort(near);if(S.town?.f==f)A.push([at(S.town.s),'여기가 우리 집!','작품을 걸면 놀러 온 사람이 볼 수 있어요']);else if(e.length)A.push([at(e[0]),'여긴 빈 터예요','마음에 들면 집을 지을 수 있어요'])}
@@ -47,6 +47,7 @@ const coHit=(X,Y)=>coOn()&&CO.on&&Math.abs(X-CO.x)<30&&Y<CO.y+20&&Y>CO.y-64;
 /* ---------- 물어보기: 미리 써둔 답에서 찾는다 ---------- */
 // [대표 질문, 알아듣는 말들, 답, 바로 가기]
 const COQ=[
+['큰 나무는 뭐예요?',[/큰나무|나무(에|는|가|옷|를|의)|옷입히|줄무늬/],'중앙나무공원에 있는, 뜨숲에 한 그루뿐인 나무예요. 단을 세면 내 실 색 줄무늬가 저절로 옷에 붙어요. 길이로 세면 1cm를 3단으로 쳐요. 완성한 작품은 가지에 걸 수 있어요.',['trGo','큰 나무로 가기']],
 ['마을 구경시켜 줘',[/구경|투어|한바퀴|안내해|뭐가있|여기(는|가)?(어디|뭐)|마을(이|은)?뭐/],'제가 앞장설게요. 천천히 따라오시면 돼요.',['coTour','따라가기']],
 ['뜨숲이 뭐예요?',[/뜨숲(이|은)?(뭐|무)|뭐하는(곳|앱|데)|사용법|어떻게써|처음/],'뜬 만큼 단을 적고, 그걸 마을에서 같이 보는 앱이에요. 뜨기 탭에서 한 단 뜰 때마다 가운데 실뭉치를 누르면 돼요.',['coTab','뜨기로 가기','home']],
 ['모임터는 어디예요?',[/모임터|모닥불|같이앉|앉(는|을|고|아)/],'숲마다 하나씩 있어요. 가까이 가면 자리에 앉고, 나까지 일곱 명이 같이 떠요.',['coCamp','모임터로 걸어가기']],
@@ -94,4 +95,4 @@ function coSheet(){CO.say='';CO.q=[];CO.gap=performance.now();sheet(`<div class=
 function coEndS(){const a=[...document.querySelectorAll('.col .coq')].at(-1);if(a)a.scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'})}
 function coAsk(s){s=s.trim();if(!s)return;const e=coFind(s);CO.log.push({me:1,t:s},e?{t:e[2],b:e[3]}:{t:'음, 그건 아직 몰라요. 짧은 말로 다시 물어봐 주시거나 아래에서 골라주세요.'});while(CO.log.length>24)CO.log.shift();const l=$('.col');if(!l)return coSheet();l.innerHTML=CO.log.map(coRow).join('');$('.cop').innerHTML=coMore();backs();hap(6);coEndS()}
 document.addEventListener('submit',e=>{if(!e.target.dataset.co)return;e.preventDefault();const i=e.target.q;coAsk(i.value);i.value=''});
-Object.assign(A,{coS:()=>coSheet(),coAsk:s=>coAsk(s),coTour:()=>coTour(),coTab(k){close();A.tab(k)},coCamp(){close();if(T.camp!=null)return;const f=cellAt(T.me.x,T.me.y),c=cell(f);go(c.x+645,c.y+470,()=>enter(f,'c'))},coHide(){S.opt.co=!coOn();save();close();if(!coOn()){coEnd();CO.on=0;toast('코코는 쉬러 갔어요. 오른쪽 위 단추로 다시 부를 수 있어요')}else{CO.on=0;coPut();coSay('다녀왔어요!')}}});
+Object.assign(A,{coS:()=>coSheet(),coAsk:s=>coAsk(s),coTour:()=>coTour(),coTab(k){close();A.tab(k)},coCamp(){close();if(T.camp!=null)return;const f=Math.max(2*(T.me.y<0),cellAt(T.me.x,T.me.y)),c=cell(f);go(c.x+645,c.y+470,()=>enter(f,'c'))},coHide(){S.opt.co=!coOn();save();close();if(!coOn()){coEnd();CO.on=0;toast('코코는 쉬러 갔어요. 오른쪽 위 단추로 다시 부를 수 있어요')}else{CO.on=0;coPut();coSay('다녀왔어요!')}}});

@@ -338,3 +338,6 @@ a.btn{display:grid;place-items:center;text-decoration:none;box-sizing:border-box
 .dxb{top:calc(114px + var(--st));color:var(--ink)}.dxb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.dxb .dot{position:absolute;right:2px;top:2px}
 :root.night .dxl .no svg,:root.night .dxl .no canvas{filter:brightness(0) invert(1);opacity:.2}
 .mm{position:absolute;left:12px;top:calc(58px + var(--st));width:96px;height:112px;padding:4px;border-radius:18px;background:#FFFAF5c4;box-shadow:0 1px 6px #4d3a4a26;opacity:.92;transition:opacity .35s}.mm canvas{width:88px;height:104px;display:block}.mm.go{opacity:.5}.mm:active,.mm:focus-visible{opacity:1}.town.nomm .mm,.town.sit .mm,.town:not(.nomm) .mpb{display:none}
+.nmm{min-height:22px;margin:0 0 12px!important;font-size:14px;line-height:22px;color:var(--main)!important}.oc .nmm{margin:8px 0 0!important}
+.gon.bxr svg{display:none}
+.town.nomm .tgo{display:none}

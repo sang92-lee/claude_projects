@@ -5,7 +5,7 @@ const TRN=['첫나들이 옷','포근 조끼','꽃밭 망토','바다 줄무늬 
 function trSay(v){const f=v.r/v.g,z=napOf(3);if(v.d)return z=='zz'?'새 옷 입고 쿨쿨…':'다 입었다! 고마워요';if(z=='zz')return'쿨… 따뜻해…';if(z=='up')return'하암, 옷이 더 자랐나?';return f<=0?'아직은 좀 추워요':f<.25?'발끝이 따뜻해요':f<.5?'무릎까지 왔어요':f<.75?'배가 포근해요':f<.92?'가슴까지 왔어요':'목만 남았어요!'}
 async function trGet(force){const n=Date.now();if(!force&&(n<TR.ask||n-TR.at<60000))return TR.v;TR.ask=n+12000;try{TR.v=await api('tree');TR.at=Date.now()}catch(e){}return TR.v}
 // 오늘 뜬 단: 길이로 세는 작품은 1cm를 3단으로 친다
-const trOut=()=>{const k=dk(),d=S.days[k],n=d?Math.round((d.rows||0)+(d.cm||0)*3):0,p=cur()||S.projects.at(-1);return n>0?{kr:[k,Math.min(500,n),p?pcol(p):S.me.color]}:{}};
+const trOut=()=>{const k=dk(),d=S.days[k],n=d?Math.round((d.rows||0)+(d.cm||0)*3):0,p=cur()||S.projects.at(-1);return n>0||S.trk==k?(S.trk=k,{kr:[k,Math.min(500,n),p?pcol(p):S.me.color]}):{}};
 function trGave(n){const k=dk();TR.ask=0;TR.at=0;if(S.trd==k)return;S.trd=k;save();if(!$('#sheet').open)toast(`내가 뜬 ${n}단이 중앙코코나무 옷이 됐어요`)}
 const TRUNK='M-25 0Q-19-34-20-112H20Q19-34 25 0Q0 6-25 0Z',TRH=112;
 // 작품은 사람들 실이 이어진 줄에 매달린다: 아래 줄 다섯, 위 줄 넷

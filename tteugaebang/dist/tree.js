@@ -39,7 +39,7 @@ function pkDraw(x,{I,lab,glow,img,see,m,t}){const nt=dayTone().l>.25;if(see(TX+1
  if(!see(TX,TY,230,420,40))return null;trGet();const v=TR.v,k=trKey(v),hid=T.camp==null&&Math.abs(m.x-TX)<150&&m.y<TY&&m.y>TY-330;I.push([TY,()=>{const a=art(k,()=>treeSvg(v),224*TZ,258*TZ)||tArt.get(trOld)?.c;if(!a)return;if(tArt.get(k)?.c)trOld=k;x.globalAlpha=hid?.45:1;x.drawImage(a,TX-112*TZ,TY-242*TZ,224*TZ,258*TZ);x.globalAlpha=1}]);
  lab.push(['한올나무',TX,TY+27,15,'#F4DDB4']);if(v)lab.push([trSay(v),TX,TY-342,14.5]);if(v?.d)for(const[a,b]of[[-96,-240],[96,-240],[0,-330],[0,-190]])glow.push([TX+a,TY+b]);
  const q=Math.hypot((m.x-TX)/1.5,m.y-TY-20);return q<78?[q,-1,'t',{id:'t',n:'나무'}]:null}
-function pkJump(){jump(2);T.me={x:TX,y:TY+112,walk:0};T.cx=TX-(T.vw||390)/2;T.cy=TY+112-(T.vh||700)*.7;if(CO.on)CO.on=0}
+function pkJump(){jump(2);T.me={x:TX,y:TY+112,walk:0};T.cx=TX-(T.vw||390)/2;T.cy=TY+112-(T.vh||700)*.7;CO.on=0;CO.say='';CO.q=[];CO.next=0}
 const trBar=v=>`<div class="trb" role="progressbar" aria-label="나무 옷" aria-valuemin="0" aria-valuemax="${v.g}" aria-valuenow="${Math.min(v.g,v.r)}"><i style="width:${Math.min(100,v.r/v.g*100)}%"></i></div>`;
 async function treeSheet(){if(!TR.v)sheet('<h2>한올나무</h2><p class="muted">나무한테 가는 중이에요</p>');const v=await trGet(1);if(!v){if($('#sheet').open)close();return toast('나무를 불러오지 못했어요. 인터넷을 확인해 주세요')}
  const me=v.me;sheet(`<h2>한올나무</h2><p class="muted" style="margin-top:-8px">한 올 한 올, 모두가 뜬 실이 이어져 옷이 돼요.</p><div class="trp"><div>${treeSvg(v)}${trMy==null?"":`<em style="top:${((trMy+242)/258*100).toFixed(1)}%">내 실</em>`}</div></div>${trBar(v)}<p class="trn"><b>${trNm(v)}${v.d?' 완성!':''}</b><span>${Math.min(v.r,v.g)} / ${v.g}단</span></p>

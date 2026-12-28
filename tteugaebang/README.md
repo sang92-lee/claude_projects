@@ -91,3 +91,4 @@
 - v76: 코 잡기 그림: 짧은 실 파랑(m105), 매듭(knot), 겹친 곳 끊김(hand3.js 셰이더), 돋보기(make.py zoom)
 - v77: 13개 수업 전부 처음 하는 사람 눈으로 다시 그림(flat f=1~4, flX, flH), 되풀이 번호, 폰 언어 기억(boot.js)
 - v78: 매듭을 고리 하나가 아니라 엇갈려 묶인 모양으로 (learn.js KTN, hand3 knot)
+- v79: 코 잡기 6~15번에도 매듭이 이어짐 (hand3 low().kn, one, lk)

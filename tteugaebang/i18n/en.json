@@ -1835,5 +1835,9 @@
 "<b>드문 보물</b>": "<b>Rare treasures</b>",
 "많이 뜨거나 자주 들르면 숲에 나타나요": "Knit a lot or visit often and they appear",
 "지금까지 {0}단 떴고, {1}일 들렀어요. 쉬었다 와도 줄지 않아요.": "So far: {0} rows knitted, {1} days visited. Breaks never lower it.",
-"이제 {0} 떠요": "Now knitting {0}"
+"이제 {0} 떠요": "Now knitting {0}",
+"/드문|보물|유니크|희귀|네잎|별똥별|반짝/": "rare|treasure|clover|shooting star|sparkl",
+"뜨숲 49": "Tteusup 49",
+"벤치에 앉기": "Sit on the bench",
+"이 벤치는 자리가 다 찼어요": "This bench is full"
 }

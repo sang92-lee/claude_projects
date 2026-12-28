@@ -352,3 +352,5 @@ a.btn{display:grid;place-items:center;text-decoration:none;box-sizing:border-box
 .olg{position:absolute;z-index:2;left:0;right:0;top:calc(var(--st) + 12px);padding-left:10px;display:flex;gap:2px}.olg button{border:0;background:none;color:#4D6B35;font:600 13.5px var(--f);min-height:48px;padding:0 11px;border-radius:24px}.olg [aria-pressed=true]{background:#ffffff9e}
 :root[lang=ja] .pick .wkb{font-size:12px;letter-spacing:-.04em}
 :root[lang=en] .maps b{white-space:normal;font-size:12.5px;line-height:1.2;letter-spacing:-.01em}
+
+.dxu .dxl{grid-template-columns:repeat(3,minmax(0,1fr))}.dxu .dxl div{padding:8px 6px 10px}.dxu .dxl svg,.dxu .dxl canvas{width:54px;height:54px}.dxu .dxh{margin-bottom:12px}.dxu u{display:block;height:5px;border-radius:3px;background:var(--trk);margin:7px 10px 0;overflow:hidden}.dxu s{display:block;height:100%;border-radius:3px;background:#F0B93E}.dxu>.muted{margin:12px 2px 0}

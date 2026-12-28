@@ -1,5 +1,5 @@
 // 쓰는 말: 고른 말, 아니면 폰 언어. 고르기 전부터 쓰던 사람은 한국어 그대로
-window.LANG=(function(){try{var v=localStorage.getItem('tteu-lang');if(/^(ko|en|ja)$/.test(v))return v;if(localStorage.getItem('tteugaebang'))return'ko'}catch(e){}var l=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'']).map(function(x){return x.slice(0,2)}).filter(function(x){return/^(ko|en|ja)$/.test(x)});return l[0]||'en'})();
+window.LANG=(function(){try{var v=localStorage.getItem('tteu-lang');if(/^(ko|en|ja)$/.test(v))return v;if(localStorage.getItem('tteugaebang'))return'ko'}catch(e){}var l=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'']).map(function(x){return x.slice(0,2)}).filter(function(x){return/^(ko|en|ja)$/.test(x)});var w=l[0]||'en';try{localStorage.setItem('tteu-lang',w)}catch(e){}return w})();
 window.LANGS=[['ko','한국어'],['en','English'],['ja','日本語']];
 document.documentElement.lang=LANG;
 // 서버가 붙여 보내는 기본 이름과 화면 밖의 말

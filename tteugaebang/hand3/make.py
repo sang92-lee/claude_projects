@@ -5,7 +5,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 from PIL import ImageDraw
 # 돋보기: 왼쪽 위 빈자리에 실이 겹친 곳을 크게. (가운데 x, y, 반지름) 340칸 기준
-ZM_={'c6':(188,206,31),'c7':(190,204,31),'c8':(181,204,31),'c9':(205,217,33)}
+ZM_={'c7':(176,190,33),'c8':(172,136,33),'c15':(172,176,33),'c9':(205,217,33)}
 def zoom(im,big,x,y,r,cx=59,cy=61,R=55):
     q=big.width/340;S=im.width/340;d=int(2*R*S);c=big.crop((int((x-r)*q),int((y-r)*q),int((x+r)*q),int((y+r)*q))).resize((d,d),Image.LANCZOS)
     b=Image.new('RGBA',(d,d),(255,246,234,255));b.alpha_composite(c);k=Image.new('L',(d*2,d*2),0);ImageDraw.Draw(k).ellipse((4,4,d*2-4,d*2-4),fill=255);k=k.resize((d,d),Image.LANCZOS)

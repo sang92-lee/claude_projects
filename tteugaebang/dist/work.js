@@ -117,10 +117,10 @@ const solo=()=>S.opt.solo!==false;
 const soloZ=()=>Math.max(.8,Math.min(1.72,(G.E-96)/170));
 // 방 안에서 실은 벽 빛을 조금 머금은 색으로
 const roomY=c=>mix(c,skyHour()==22?'#5A5068':'#F1E4D8',.07);
-function drawSolo(x,k,t,art,on){const E=G.E,z=soloZ(),cx=196,y=roomY(pcol(cur())),dkc=mix(y,'#3a1a28',.5),li=mix(y,'#ffffff',.35),hy=E-6-31*z;
+function drawSolo(x,k,t,art,on,nap='',tk=t){const E=G.E,z=soloZ(),cx=196,y=roomY(pcol(cur())),dkc=mix(y,'#3a1a28',.5),li=mix(y,'#ffffff',.35),hy=E-6-31*z;
  // 양옆으로 퍼지는 집중 물결
  x.lineCap=x.lineJoin='round';const fm=on?running()/60:0,fs=fStage(fm),fb=on&&fm>=30&&fm%30<.14?1.6:1;if(on)for(const u of[-1,1]){x.beginPath();const x0=cx+u*50*z,L=cx-50*z-6;for(let i=0;i<=40;i++){const q=i/40,am=(5+15*Math.abs(Math.sin(q*5+u+t*.7)))*Math.min(1,z*.75)*(1-q*.25)*fb,X=x0+u*q*L,Y=E-74*z+Math.sin(q*24-t*6)*am;i?x.lineTo(X*k,Y*k):x.moveTo(X*k,Y*k)}x.strokeStyle=FCOL[fs];x.lineWidth=4*k;x.stroke();if(fs)fBits(x,k,t,fs,u,x0,L,E-74*z)}
- const fr=(t*.23)%1<.035?2:t&&stitch(t,on).u<.55?1:0,bw=art.width/3;x.save();x.translate(cx*k,(E-6)*k);x.scale(1,1+(t?Math.sin(t*(on?2.2:1.5))*(on?.008:.012):0));x.drawImage(art,bw*fr,0,bw,art.height,BOX[0]*z*k,BOX[1]*z*k,BOX[2]*z*k,BOX[3]*z*k);x.restore();
+ const fr=napFr(nap,t,0,(t*.23)%1<.035?2:tk&&stitch(tk,on).u<.55?1:0),bw=art.width/3;x.save();x.translate(cx*k,(E-6)*k);napPose(x,nap,t,0);x.scale(1,1+(t?Math.sin(t*(on?2.2:1.5))*(on?.008:.012):0));x.drawImage(art,bw*fr,0,bw,art.height,BOX[0]*z*k,BOX[1]*z*k,BOX[2]*z*k,BOX[3]*z*k);x.restore();if(nap)napFx(x,nap,(cx+20*z)*k,(E-6-112*z)*k,t,0,1.5*z*k);
  if(!on)return;
  // 글자는 조금씩 떨린다
  const j=t?Math.floor(t*3)%3-1:0;x.save();x.translate(cx*k,Math.max(70,E-6-146*z-26)*k);x.rotate(j*.018);x.font=`${31*k}px Jua,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=9*k;x.strokeStyle='#FFFDF8';x.strokeText('집 중',0,0);x.fillStyle='#5A3650';x.fillText('집 중',0,0);x.restore();

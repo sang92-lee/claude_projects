@@ -1,0 +1,372 @@
+330|Take a closer photo to replace it
+331|Add real photo
+332|Name
+333|Merino wool
+334|Color{0}
+335|How many balls
+336|Brand
+337|Optional
+338|Lot number
+339|It's on the label
+340|Gauge, notes
+341|22 sts, 30 rows per 10cm
+342|Where did you put it?
+343|Blue box on top of the closet
+344|Save
+345|Face
+346|Ears
+347|Eyes
+348|Blush
+349|Hands
+350|Body size
+351|Wiggly
+352|Knitting room
+353|My home
+354|Cream
+355|Gray
+356|Brown
+357|Black
+358|White
+359|Orange
+360|Sky
+361|Rose
+362|Leaf
+363|Butter
+364|Lavender
+365|Milk
+366|Fur color
+367|Sweater
+368|Size
+369|Roll a cute size
+370|Back to original size
+371|Extras
+372|Current weather
+373|Clear
+374|Rain
+375|My location
+376|Weather from where? (Weather data: Open-Meteo)
+377|Just me
+378|A few
+378@stash|A little
+379|Some
+380|Lively
+381|String lights
+382|Show
+383|Hide
+384|Wall color (shows in the daytime)
+385|Outside the window
+386|Blanket friends (for now, they live in the app)
+387|How it looks now
+388|All decorated
+389|Guest
+390|Logged in as {0}
+391|Not logged in yet
+392|Change name
+393|Your name in Tteusup, one change only
+394|Ask if I logged my rows
+395|When no rows are added for a while
+396|Wrist break reminder
+397|While the screen is on
+398|40 min
+399|Buzz on tap
+400|You can also tap the wall clock
+401|Music, background, needles
+402|Show mini map
+403|Put a widget on the home screen
+404|Count a row without opening the app
+405|Install on home screen
+406|Opens right away, like an app
+407|Get the app with widgets
+408|Android test version
+409|Last saved: {0}
+410|Apart from your account, you can also save all your records as a single file.
+411|While knitting
+412|Tteusup village
+413|App
+414|Save separately as a file
+415|Save as file
+416|Load
+417|Go back a few days
+418|Tteusup 43
+419|Adding your pattern
+420|Only the first 60 pages were added
+421|You need internet the first time you add a PDF
+422|Couldn't open {0}
+423|Pattern added. Tap the Pattern button to open it
+424|Scroll
+425|Pen
+426|Highlighter
+427|Eraser
+428|Move row marker
+429|Pattern page {0}
+430|Row marker
+431|Undo
+432|Smaller
+433|Larger
+434|Add pages
+435|Clear pattern
+436|Moves up
+437|Moves down
+438|Row height
+439|Narrower
+440|Wider
+441|Bring to this page
+442|Making your file
+443|Tteusup-{0}.json
+444|This file wasn't saved from Tteusup
+445|Replace with this file?
+446|It has {0} projects and {1} yarns. The records on this device will be replaced with these.
+447|Cancel
+448|Replace
+449|Loaded
+450|You can also install later from Settings
+451|You can install anytime from Settings
+452|Logged only up to your last row
+453|Talk to me now and I'll drop a stitch
+454|One stitch, two stitches…
+455|My hands are flying
+456|Shall we knit a row today?
+457|Knitting: {0}. Sitting here for {1} min
+458|Row {1} of {0}
+459|Cheer on
+460|Chat
+461|{0}, you've got this!
+462|Thank you! That gives me strength
+463|Hehe, let's both keep going
+464|Thanks to you, I'll knit one more row
+465|Chat
+466|Message
+467|Say something?
+468|Send
+469|Once you have a home, you can decorate it too
+470|What shall we knit?
+471|Your photo is up on the wall
+472|Add a photo and it goes up on your wall
+473|Couldn't open this photo
+474|Project photo
+475|Go back
+476|Delete photo
+477|Delete this yarn?
+478|{0} will be taken off the shelf.
+479|This phone can't read your location. Please pick a city
+480|Location access is off, so please pick a city
+481|Clear the pattern?
+482|The pattern and your notes on it will be deleted. Your row count stays.
+483|Clear
+484|Nothing here yet.
+485|The last record of each day you use the app is kept, up to 14 days.
+486|Go back to this day?
+487|Your records will be replaced with the last ones saved on {0}. Deleted patterns and photos won't come back.
+488|Restored
+489|That didn't work. Try once more?
+490|New color!
+491|That's my yarn!
+492|{0} min focused… {1}
+493|Time to rest your wrists. Stretch those shoulders too!
+494|How many cm did you knit?
+495|How many rows did you knit?
+496|length
+497|rows
+498|No {1} logged for {0} min. Want to add what you've knitted so far? The timer is still running.
+499|I'm here! Mind if I sit with you?
+500|Hamster
+501|Cat
+502|Rabbit
+503|Bear
+504|Puppy
+505|Giraffe
+506|Fox
+507|Panda
+508|Chick
+509|Sheep
+510|Penguin
+511|Pig
+512|Frog
+513|Koala
+514|Hedgehog
+515|Pom-pom hat
+516|Bow
+517|Flower
+518|Glasses
+519|Beret
+520|Scarf
+521|Campfire circle
+522|Crackling firewood
+523|Blossom shade
+524|Birdsong and petals
+525|Parasol shade
+526|Ocean waves
+527|Snowy yard
+528|Soft, cozy wind
+529|Rainy eaves
+530|Starry hill
+531|Crickets and stars
+532|Hello
+533|So pretty
+534|You've got this
+535|I'm sleepy
+536|All done
+537|<i></i>{0} here
+538|Move in and you can sit here with us
+539|Once you have a home, you can sit in a circle
+540|On
+541|Turn circle sound {0}
+542|Start
+543|Remove one
+544|Pick a project to knit
+545|Say something
+546|Stand up
+547|Hat
+548|Mittens
+549|Socks
+550|Bag
+551|Blanket
+552|Toy
+553|Coaster
+554|{0} here
+554@ham|{0} members
+555|My home key
+556|If you change phones or reinstall the app, enter this key to come back to your home. Anyone who knows the key can change your home, so please keep it to yourself.
+557|Copy key
+558|The key only brings back your home and Wiggly. To protect your knitting records too, please create an account.
+559|Return with home key
+560|On your old phone, open Tteusup and tap My home, then See home key.
+561|Home key
+562|Return to my home
+563|That key isn't quite right. Please paste all of it, start to end
+564|Couldn't find a home built with this key
+565|Copied. Please paste it somewhere safe
+566|Please use a password of at least 8 characters
+567|Your password contains your ID. Please choose a different one
+568|That password is too easy. Please choose one that's hard to guess
+569|Show password
+570|Your account password was changed or the account was deleted, so you've been logged out. Please log in again
+571|Change password
+572|This logs you out on your other phones
+573|Log out
+574|Saves your records first
+575|Manage account
+576|Logged in as {0}.
+577|Delete account
+578|Changing it logs you out on all your other phones.
+579|Current password
+580|New password
+581|At least 8 characters
+582|That's the same as your current password
+583|One moment
+584|Password changed. Please log in again on your other phones
+585|The current password isn't right
+586|Too many tries, so let's take a short break. Please try again in 10 minutes
+587|Please check your internet connection and tap again
+588|Log out?
+589|We'll save your current records to your account first. Even if you clear them from this phone, they'll come back when you log in again.
+590|Log out, keep records on phone
+591|Log out and clear this phone
+592|Saving
+593|You have so many photos that they didn't all fit in your account. Please log out with records kept on this phone
+594|Couldn't save everything to your account. Please check your internet
+595|Logged out
+596|Delete your account?
+597|Your home, knit pals, gifts, and the records and photos saved to your account will all be deleted from the server. This can't be undone. Records on this phone will stay.
+598|Create an account for my home
+599|Create account
+600|Even if you change phones, this ID brings back your home and records.
+601|Your current records stay as they are and are saved to your account too. They'll come back even if you change phones.
+602|Please enter the ID and password you used to create your account.
+603|2–12 letters or numbers
+604|If you forget your password, we can't recover it. Please choose one you don't use anywhere else. Your knitting records, photos, and patterns are saved to your account too, and only you can see them.
+605|I already have an account
+606|I don't have an account
+607|ID
+608|Password
+609|Welcome, {0}
+610|Your ID should be 2–12 letters or numbers
+611|Log in anyway
+612|The home on this phone has no account. If you log in, you'll need its home key to return to it.
+613|Everything is back, records and all
+614|Account created. Now you can come in from any phone
+615|Logged in. Now try building a home
+616|Someone already uses that ID. Want to try another?
+617|The ID or password isn't right
+618|This home already has an account
+619|Start Tteusup
+620|Create account to protect records
+621|Create account and start
+622|Continue without account
+623|Start without account
+624|Choose your name<br>for Tteusup
+625|A nickname is better than your real name. You can change it once later.
+626|e.g. Yarnball
+627|Edit drawing
+628|Draw my own
+629|Let's make<br>{0}'s Wiggly
+630|Wobbly lines are fine. We'll smooth them out for you.
+631|Or pick one here
+632|Home color
+633|Pick the hat house<br>you'd like to live in
+634|You can decorate the inside after you move in.
+635|Once you move in, people in Tteusup can see your nickname, Wiggly, displayed projects, and whether you're knitting now. Photos stay hidden until you turn them on, and you can move out anytime.
+636|Enter Tteusup
+637|Next
+638|Try it on my own first
+639|Back
+640|Step {0} of 3
+641|This name can't be used. Please try another
+642|Moving in
+643|This is Tree Park!
+644|Home of the Coco Tree, which we all dress together
+645|Hello, I'm Coco!
+646|I'm the ball of yarn who shows you around Tteusup
+647|Curious about something? Just tap me and ask
+648|This lot is empty
+649|If you like it, you can move in
+650|You can build your home here
+651|It's our home!
+652|You can decorate from inside your home
+653|{0} is knitting right now
+654|Shh, {0}'s Wiggly is asleep
+655|{0}'s Wiggly looks sleepy
+656|{0}'s Wiggly just woke up
+657|This is {0}'s home
+658|{0} projects are on display. Want to take a look?
+659|No projects on display yet
+660|This is {0}
+661|{0} sitting here now
+662|Come closer and you can sit and knit
+663|This is {0}!
+664|Up to twelve homes gather in each forest
+665|We all dress the Coco Tree together
+666|Count your rows and yarn puffs bloom in your color
+667|Everything on the branches was really handmade
+668|Tap them one by one to take a look
+669|If you've finished a project, try hanging it up
+670|Together we finished a whole outfit!
+671|
+672|
+673|Now it's getting dressed in this: {0}
+674|The fireflies are out
+675|The window lights are so pretty
+676|It's a misty dawn
+677|I love how quiet dawn is
+678|The sunshine feels warm
+679|Clouds are drifting by
+680|Look at that sunset!
+681|The lights are coming on, one by one
+682|You're knitting. Take it slow
+683|Shall we roll our wrists?
+684|What will you make today?
+685|How about one row before you go?
+686|You've knitted for {0} today. Lovely!
+687|It's late. Rest your eyes a little
+688|Everyone's asleep. Let's tiptoe around
+689|Good morning!
+690|Yawn, everyone's waking up
+691|{0} in Tteusup right now
+692|You have a knit pal request!
+693|I think a gift came to your home!
+694|Shall we build a home on an empty lot?
+695|It's okay to drop a stitch. Just ask me
+696|Keep your yarn labels, don't throw them out
+697|Spread two fingers to zoom in
+698|If you get lost, just tap me
+699|Unfinished projects are pretty too

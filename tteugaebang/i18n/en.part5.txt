@@ -1,0 +1,360 @@
+1430|4
+1431|6/0
+1432|~5
+1433|~6
+1434|7/0
+1435|8
+1436|7.5/0
+1437|~10
+1438|8/0
+1439|~11
+1440|9/0
+1441|13
+1442|10/0
+1443|~15
+1444|Jumbo 7mm
+1445|Jumbo 8mm
+1446|Jumbo 10mm
+1447|{0}, minus {1}
+1448|{0}, plus {1}
+1449|Stitch math
+1450|Glossary
+1451|Needle sizes
+1452|Width
+1453|Repeat
+1454|Drawing of a 10cm swatch
+1455|<b>My 10cm swatch</b>
+1456|Lay a ruler on your swatch and count the stitches across 10cm and the rows up 10cm.
+1457|I want to knit this much
+1458|knit, k2tog, decrease
+1459|Search knitting terms
+1460|The same mm means the same thickness. Size numbers vary a little by country and brand, so matching by mm is most accurate.
+1461|Needles
+1462|Japan size
+1463|US size
+1464|Crochet hook
+1465|Knitting tools
+1466|Changed {1} stitches to {2} to fit the {0}-stitch repeat. The width will be {3}cm.
+1467|Set {0} goal to {1} rows
+1468|Cast on
+1469|<b>{0}<i> sts</i></b>
+1470|Rows to knit
+1471|<b>{0}<i> rows</i></b>
+1472|Fill in stitches, rows, width, and length, and we'll do the math right away.
+1473|No terms found. Try a different word.
+1474|Goal set to {0} rows
+1475|Sprout Blossom Shell Frostflower Maple Lavender Moss Strawberry Conch Softsnow Acorn Grape Clover Peach Wave Icicle Chestnut Violet Pea Cherry Sand Snowflake Pumpkin Hydrangea Mugwort Rose Droplet Frost Hazelnut Lilac
+1476|Tree Park
+1477|Beach
+1478| Forest
+1479|Ball of yarn
+1480|Warm tea
+1481|Cookies
+1482|Button
+1483|Someone already uses that name. How about another?
+1484|You can only change your name once
+1485|Can't reach the forest. Please check your internet
+1486|Let's slow down a little. Try again in a moment?
+1487|This home is empty now
+1488|We're getting the forest ready. Please come back in a bit
+1489|The forest is full
+1490|Please log in again
+1491|The forest is busy for a moment. Try again in a bit?
+1492|Empty lot
+1493|'s
+1494|Sit together
+1495|See the tree
+1496|· Enter
+1497|Move here
+1498|Live here
+1499|Move in
+1500|Tteusup village. Walk with the arrow keys and press Enter to go into a nearby home
+1501|Open forest map
+1502|See where I am
+1503|{0}Map
+1504|Go see the Coco Tree
+1505|{0}Tree
+1506|{0}Pals
+1507|Press and drag to walk. Zoom with two fingers
+1508|Forest map
+1509|Unfolding the map
+1510|{0} here right now.
+1511|{0} knitting now (yellow numbers).
+1512|Everyone's resting right now.
+1513|{0}{1} homes in all. {2}
+1514|Nobody's here yet. Want to be the first home?
+1515|The Coco Tree is all dressed: {0}
+1516|Coco Tree, {0} {1}%, {2} projects
+1517|The Coco Tree we all dress together
+1518| homes
+1519|Empty forest
+1520|circle
+1521|{0} knitting
+1522|<em>My forest</em>
+1523|<b>Show me walking</b><i></i>
+1524|<b>Tree Park</b>
+1525|Knit pals, {0} requests received
+1526|Knit pals
+1527|Couldn't load your knit pals.
+1528|Reload
+1529|Requests received {0}
+1530|Accept
+1531|Decline
+1532|Knit pals {0}
+1533|Requests sent
+1534|Cancel
+1535|Homes you saved before
+1536|Request
+1537|No knit pals yet. Search by name, or send a request from a home you visit.
+1538|Build a home and you can send and receive knit pal requests.
+1539|Invite a friend next door
+1540|Search by name
+1541|Knit pal's name
+1542|Search
+1543|Checking who's around
+1544|Send knit pal request
+1545|Knit pals
+1546|Request sent, cancel
+1547|Accept knit pal request
+1548|and you:
+1549|{0}Knit pals now!
+1550|Request sent. Once they accept, you're knit pals
+1551|Request deleted
+1552|Request canceled
+1553|You're no longer knit pals
+1554|Nobody has that name yet.
+1555|Please enter a new name
+1556|That's already your name
+1557|
+1558|
+1559|Change to {0}
+1560|It's available! Once you change it, you can't change it again.
+1561|You're {0} from now on
+1562|Move here?
+1563|Your whole home will move to an empty lot in {0}. Your displayed projects, gifts, and knit pals all come with you.
+1564|Someone already uses that name. How about '{0}'?
+1565|This is your name in Tteusup. You can only change it once.
+1566|New name
+1567|Check this name
+1568|Your name is <b>{0}</b>{1}. Names can only be changed once, so you can't change it again.
+1569|Got it
+1570|Your home is now in {0}. Press and drag to walk
+1571|({0})
+1572|Move into Tteusup
+1573|Name your knit pals will see
+1574|A nickname, not your real name
+1575|Once you move in, anyone in Tteusup can see your nickname and character, whether you're knitting now, and the name, row count, knitting time, yarn, and needles of your displayed projects{0}. Photos stay hidden until you turn them on. If you move out, it's all deleted.
+1576|Move in here
+1577|Wallpaper
+1578|Stripes
+1579|Polka dots
+1580|Floral
+1581|Crochet lace
+1582|Starry night
+1583|Brick
+1584|Wood
+1584@tree|Tree
+1585|Checkered
+1586|Tile
+1587|Grass
+1588|Next to me
+1589|Plant
+1590|Lamp
+1591|Yarn basket
+1592|Stove
+1593|Far end
+1594|Yard
+1595|Flower bed
+1596|Mailbox
+1597|Pinwheel
+1598|Clay jars
+1599|Snowman
+1600|Knock knock
+1601|Opening the door
+1602|{0}{1} so far
+1603|. Swipe sideways to look around.
+1604|on display.
+1605|Projects: {0}{1}
+1606|No projects on display yet.
+1607|Gifts received: {0}.
+1608|This home was reported several times, so only you can see it for now.
+1609|Gifts received
+1610|Move
+1611|Move your home to another empty lot
+1612|Create account to protect my home
+1613|See home key
+1614|Move out of Tteusup
+1615|Sit in knitting room
+1616|Choose projects
+1617|Invite next door
+1618|Today's gift was delivered. You can give another in twelve hours.
+1619|Leave a gift at the door
+1620|Go to front door
+1621|Report this home
+1622|Move in next door
+1623|{0}'s gallery
+1624|Photo of {0}
+1625|, finished
+1626|, in progress
+1627|(goal {0}{1})
+1628|Needles
+1629|No real photo on display yet.
+1630|To {0}'s gallery
+1631|Type
+1632|Couldn't load the photo
+1633|Hung up
+1634|Hang
+1635|Please create a project first.
+1636|Projects for your gallery
+1637|You can hang up to eight. The top one is displayed the largest. If you turn on photos, anyone can see them.
+1638|All set
+1639|(visible from outside)
+1640|Moved to {0}
+1641|Someone just moved in there. How about the lot next to it?
+1642|Stand in front of an empty lot and a move button will appear
+1643|Our forest is full. Try another forest on the map
+1644|Tap again to stop being knit pals
+1645|The knit pal or request list is full
+1646|That request is gone now
+1647|You left a gift: {0}
+1648|You've already given a gift today
+1649|Tap again to report
+1650|Thanks for letting us know
+1651|Tap again to delete your home, your account, and the records saved to it
+1652|You've moved out. Your knitting records are still here
+1653|You can only hang up to eight
+1654|Come visit next door to {0}
+1655|First Outing Outfit
+1656|Cozy Vest
+1657|Flower Garden Cape
+1658|Sea Stripe Outfit
+1659|Acorn Coat
+1660|Snowflake Sweater
+1661|Starry Pajamas
+1662|Strawberry Cardigan
+1663|Autumn Leaf Scarf
+1664|Cotton Candy Dress
+1665|Outfit no. {0}
+1666|Zzz… in my new outfit…
+1667|All dressed! Thank you
+1668|Zzz… so warm…
+1669|Yawn, did my outfit grow?
+1670|I'm still a bit chilly
+1671|My toes are warm
+1672|It's up to my knees
+1673|My tummy feels cozy
+1674|It's up to my chest
+1675|Only my neck is left!
+1676|Your {0} rows are now part of the Coco Tree's outfit
+1677|Coco Tree
+1678|Tree outfit
+1679|On the way to the tree
+1680|Couldn't load the tree. Please check your internet
+1681|My yarn</em>
+1682|is done!
+1683|A new outfit starts soon.
+1684|You added <b>{0} rows</b>.{1}
+1685|You don't have a stripe yet. Count just one row in Knit and it'll appear.
+1686|Build a home and the rows you knit will join the tree too.
+1687|Hang my project
+1688|{0}'s
+1689|{0} projects on the tree
+1690|Projects on the tree
+1691|Still empty. Be the first to hang a finished project.
+1692|{0} <b>{1} rows</b>
+1693|Knitted together by {0}
+1694|Strand by strand, the yarn we all knit joins into one outfit.
+1695|{0} / {1} rows
+1696|Back to the Coco Tree
+1697|{0}'s {1}, {2}{3}{4}
+1698|Visit {0}
+1699|Take down
+1700|No finished projects yet. Mark a project as Done and it'll show up here.
+1701|Projects for the tree
+1702|You can hang up to three finished projects. Anyone can see them, and you can take them down anytime.
+1703|Taken down from the Coco Tree
+1704|Now it's dangling from the Coco Tree
+1705|You can hang up to three. Please take one down first
+1706|Take down from Coco Tree
+1707|Hang on Coco Tree
+1708|Other
+1709|{0} finished picture, {1}%
+1710|My project
+1711|No goal
+1712|Not sure
+1713|Minus {0}
+1714|Plus {0}
+1715|Edit project
+1716|What shall we knit?
+1717|Add photo or PDF
+1718|Add a PDF and we'll try to fill in the type, length, and needles from it. You can also add it later.
+1719|By rows
+1720|By length
+1721|Use colors below
+1722|Smooth
+1723|Fluffy
+1724|Start knitting
+1725|How far will you knit?
+1726|Mix up to three
+1727|Tap to mix
+1728|Yarn feel
+1729|Add name and notes
+1730|How many rows per pattern repeat?
+1731|Notes
+1732|Size M, second number in parentheses
+1733|My yarn
+1734|Color
+1735|Knit in this color
+1736|Measure from the cast-on edge to just below the needle.
+1737|How many cm now?
+1738|How many rows so far?
+1739|Match color by photo
+1740|This is how far I am
+1741|Stockinette (V shapes)
+1742|Garter (wavy ridges)
+1743|Fit the box to the part to count
+1744|Line up the top with just below the needle and the bottom with the cast-on edge.
+1745|Stitch type
+1746|Rotate
+1747|Count
+1748|It's hard to see, so we're not very sure. Please check that the lines match your rows.
+1749|This is an estimate. Check that there's a yellow line every five rows, and fix it if needed.
+1750|Add to {0} rows
+1751|Set to {0} rows
+1752|{0} selected. Choose again
+1753|We'll keep the photo pattern so you can view it as is.
+1754|Reading the pattern…
+1755|Found in the pattern: {0}. Please check that it's right.
+1756|Couldn't read the text. Please choose below.
+1757|The rows are hard to see. Try again a little closer, somewhere bright?
+1758|If the rows are clear, as in stockinette or garter, we'll count them for you too.
+1759|Take a photo of it now
+1760|Take a photo and the yarn color and feel will change to match.{0}
+1761|It works best somewhere bright, with your knitting large and centered. Your photo never leaves your phone.
+1762|Still {0}{1}
+1763|Added {0}{1}. Now {2}{3}!
+1764|Changed to {0}{1}
+1765|
+1766|
+1767|Focus
+1768| min
+1769|Count rows too
+1770|Count rows (may be hard to see)
+1771|Matched to your photo
+1772|These are the yarn colors found in your photo. Tap to fix any that look off. You can mix up to three.
+1773|Pick from photo or make my own
+1774|Choose
+1775|Saturation
+1776|Brightness
+1777|Choose a color
+1778|The left is the color you chose. The right is how it looks in the knitting room.
+1779|Color code
+1780|Use this color
+1781|Similar colors
+1782|Can't open this photo
+1783|Touch a spot in the photo where the yarn looks bright. Drag and it'll follow.
+1784|Knit without a goal
+1785|Set a goal to see how far you've come. You can change it anytime.
+1786|Set this goal
+1787|{0}{1} to go. Take it slow
+1788|You've already reached your goal

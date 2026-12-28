@@ -87,11 +87,13 @@ const COQ=[
 ['손목이 아파요',[/손목|아파|어깨|저려|통증/],'오늘은 여기까지 하고 쉬어요. 30분마다 손을 풀고, 실을 꽉 쥐지 않게 해보세요. 며칠 쉬어도 아프거나 저리면 병원에 가보는 게 좋아요.',['set','쉬기 알림 켜기']],
 ['코코는 누구예요?',[/코코|너(는|가)?누구|누구(야|세요|예요)|ai|에이아이|사람이/],'뜨숲을 굴러다니는 안내 실뭉치예요. 사람은 아니고, 미리 준비한 답 안에서만 말해요. 여기 적은 말은 어디에도 보내지 않아요.'],
 ['고마워요',[/고마|감사|땡큐|최고|귀여/],'헤헤, 저도 고마워요. 한 단 더 뜨러 갈까요?'],
+['이름은 어떻게 바꿔요?',[/이름|별명|닉네임/],'설정 맨 위에서 한 번 바꿀 수 있어요. 다른 사람이 쓰고 있는 이름은 고를 수 없어요.'],
+['알람은 어떻게 맞춰요?',[/알람|시계|깨워|타이머/],'뜨기 화면의 벽시계를 눌러 보세요. 몇 분 뒤나 정한 시각에 울려 드려요.',['alSheet','알람 맞추기']],
 ['안녕!',[/안녕|하이|hello|ㅎㅇ/],'안녕하세요! 오늘은 뭐 뜨고 있어요?']];
 const COT=['마을 구경시켜 줘','코가 빠졌어요','바늘은 몇 mm로 해요?','코 줄이기','모임터는 어디예요?','함께 뜨기는 뭐예요?'];
 function coFind(s){const q=s.toLowerCase().replace(/[\s?!.,~]/g,''),e=COQ.find(e=>e[0].toLowerCase().replace(/[\s?!.,~]/g,'')==q);if(e)return e;let b=null,n=0;for(const e of COQ){let v=0;for(const r of e[1])for(const m of q.matchAll(new RegExp(r.source,'g')))v+=m[0].length;if(v>n){n=v;b=e}}return b}
 const coRow=o=>o.me?`<p class="coq">${esc(o.t)}</p>`:`<div class="coa"><p>${esc(o.t)}</p>${o.b?`<button class="btn" data-a="${o.b[0]}" ${o.b[2]?`data-id="${o.b[2]}"`:''}>${o.b[1]}</button>`:''}</div>`;
-const coMore=()=>{const u=CO.log.filter(o=>o.me).map(o=>o.t),l=[...COT,...COQ.map(e=>e[0]).filter(t=>!COT.includes(t)&&!/^(고마|안녕)/.test(t))].filter(t=>!u.includes(t));return l.slice(0,6).map(t=>`<button type="button" data-a="coAsk" data-id="${esc(t)}">${t}</button>`).join('')};
+const coMore=()=>{const u=CO.log.filter(o=>o.me).map(o=>o.t),l=[...COT,...COQ.map(e=>e[0]).filter(t=>!COT.includes(t)&&!/^(고마|안녕|thank|hello|hi\b|ありがと|こんにち)/i.test(t))].filter(t=>!u.includes(t));return l.slice(0,6).map(t=>`<button type="button" data-a="coAsk" data-id="${esc(t)}">${t}</button>`).join('')};
 function coSheet(){CO.say='';CO.q=[];CO.gap=performance.now();sheet(`<div class="coh">${coS()}<span><h2>코코</h2><small>뜨숲 안내 실뭉치</small></span></div><div class="col" role="log" aria-live="polite">${(CO.log.length?CO.log:[{t:'무엇이든 물어보세요. 뜨개질도, 뜨숲 쓰는 법도 좋아요.'}]).map(coRow).join('')}</div><div class="pick cop">${coMore()}</div><form class="cf cof" data-co="1"><input name="q" maxlength="60" autocomplete="off" placeholder="코코에게 물어보기" aria-label="코코에게 물어보기"><button class="btn main">묻기</button></form><p class="coz"><button type="button" class="lk" data-a="coHide">${coOn()?'코코 쉬게 하기':'코코 다시 부르기'}</button></p>`);if(CO.log.length)coEndS()}
 function coEndS(){const a=[...document.querySelectorAll('.col .coq')].at(-1);if(a)a.scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'})}
 function coAsk(s){s=s.trim();if(!s)return;const e=coFind(s);CO.log.push({me:1,t:s},e?{t:e[2],b:e[3]}:{t:'음, 그건 아직 몰라요. 짧은 말로 다시 물어봐 주시거나 아래에서 골라주세요.'});while(CO.log.length>24)CO.log.shift();const l=$('.col');if(!l)return coSheet();l.innerHTML=CO.log.map(coRow).join('');$('.cop').innerHTML=coMore();backs();hap(6);coEndS()}

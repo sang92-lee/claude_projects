@@ -32,3 +32,6 @@ function daySky(x,P,t,x0,y0,vw,vh){
  if(P.ra>.03){x.save();for(let i=0;i<4;i++){const X=x0+vw*(.02+i*.27)+Math.sin(t*.12+i)*10,w=34+i%2*22,g=x.createLinearGradient(0,y0,0,y0+vh*.8);g.addColorStop(0,`rgba(255,240,190,${.3*P.ra})`);g.addColorStop(1,'rgba(255,240,190,0)');x.fillStyle=g;x.beginPath();x.moveTo(X,y0-10);x.lineTo(X+w,y0-10);x.lineTo(X+w-vh*.34,y0+vh*.8);x.lineTo(X-vh*.34-20,y0+vh*.8);x.fill()}x.restore()}
  if(P.mi>.03)for(let i=0;i<5;i++){const W=vw+420,X=x0-210+(((i*233+t*(6+i)-x0*.9)%W)+W)%W,H=vh+160,Y=y0-80+(((i*191-y0)%H)+H)%H;x.save();x.translate(X,Y);x.scale(1,.3);const g=x.createRadialGradient(0,0,10,0,0,190);g.addColorStop(0,`rgba(245,248,255,${.5*P.mi})`);g.addColorStop(1,'rgba(245,248,255,0)');x.fillStyle=g;x.beginPath();x.arc(0,0,190,0,7);x.fill();x.restore()}
  if(P.fl>.05)for(let i=0;i<16;i++){const W=vw+80,H=vh+80,X=x0-40+(((i*131.7+Math.sin(t*.31+i*2)*26-x0)%W)+W)%W,Y=y0-40+(((i*217.3+Math.cos(t*.27+i)*20-y0)%H)+H)%H,a=P.fl*(t?Math.max(0,Math.sin(t*1.1+i*1.9)):.6);x.fillStyle=`rgba(255,240,150,${a*.24})`;x.beginPath();x.arc(X,Y,9,0,7);x.fill();x.fillStyle=`rgba(255,250,205,${a})`;x.beginPath();x.arc(X,Y,2.400,0,7);x.fill()}}
+
+// 벽 색 이름 (저장된 값은 한국어 그대로, 보여주는 말만 바뀐다)
+const WALLN=['살구','크림','세이지','저녁 파랑'];

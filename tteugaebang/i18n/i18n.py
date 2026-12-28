@@ -6,7 +6,9 @@
 """
 import re,glob,os,json,sys
 HERE=os.path.dirname(os.path.abspath(__file__));KO=re.compile('[가-힣]')
-SKIP={'boot','hello','mini','sw'}   # 글이 없거나 따로 다루는 파일
+SKIP={'boot','hello','sw','load'}   # 글이 없거나 따로 다루는 파일
+DAY={'밤','새벽','아침','낮','노을','땅거미'}
+KEEP={'nap':DAY,'dex':DAY,'coco':DAY,'art':{'살구','크림','세이지','저녁 파랑','자두','겨자','이끼','하늘'},'app':{'살구','자두'}}   # 저장되는 값이라 바꾸면 안 되는 말
 INL=re.compile(r'</?(?:b|br|em|i|strong|wbr)>');TAG=re.compile(r'<[a-zA-Z/!][^<>]*>');ATT=re.compile(r'\b(placeholder|aria-label|title|alt|label|content|value)="([^"]*)"')
 def scan(s,i=0,end=None):
     """i부터 읽어 (글자열/틀) 목록과 끝 자리를 준다. 틀 안의 ${}는 안쪽 목록을 따로 갖는다"""
@@ -61,7 +63,7 @@ def runs(t):
 def show(u):
     k={};return HR.sub(lambda m:'{%d}'%k.setdefault(m.group(),len(k)),u),list(k)
 class Tr:
-    def __init__(s,src,name,fn):s.s,s.name,s.fn=src,name,fn
+    def __init__(s,src,name,fn,en=0):s.s,s.name,s.fn,s.en=src,name,fn,en
     def conv(s,t,q,ex):
         o='';p=0
         for a,b in runs(t):
@@ -76,33 +78,61 @@ class Tr:
         o='';p=a
         for k in l:
             o+=s.s[p:k[1]];p=k[2];r=s.s[k[1]:k[2]]
-            if k[0]=='s':o+=r[0]+s.conv(r[1:-1],r[0],{})+r[0] if KO.search(r) else r
-            elif k[0]=='r':o+=r
+            if k[0]=='s' and r[1:-1] in KEEP.get(s.name,()):o+=r
+            elif k[0]=='s':o+=r[0]+s.conv(r[1:-1],r[0],{})+r[0] if KO.search(r) else r
+            elif k[0]=='r':   # 말을 알아듣는 규칙: 원래 규칙에 그 나라 말을 덧붙인다 (코코와 꼬물이의 대답)
+                v=s.fn(r,s.name,['규칙']) if KO.search(r) and s.name in('coco','app') and not r.startswith('/^') else None
+                o+=r if not v else '/(?:'+r[1:r.rindex('/')]+')|'+v.strip('/')+'/i'
             else:
                 t='';ex={};src={}
                 for q in k[3]:
                     if len(q)==2:t+=s.s[q[0]:q[1]]
                     else:h=H(len(ex));t+=h;ex[h]=s.out(q[2],q[0],q[1]);src[h]=s.s[q[0]:q[1]]
-                t=s.conv(t,'`',src);t=HR.sub(lambda m:m.group(),t)
+                t=s.conv(t,'`',src)
+                if s.en:   # 1 rows → 1 row. 값을 바꾸는 식(=, ++, await)은 건드리지 않는다
+                    ok=lambda h:h in ex and not re.search(r'[^=!<>]=[^=>]|\+\+|--|await|\(\)',src[h]) 
+                    def one(m):
+                        if not ok(m[1]):return m[0]
+                        h=H(len(ex));ex[h]=f"({ex[m[1]]})==1?'':'s'";return m[1]+m[2]+h
+                    t=re.sub('([\ue000-\ue7fe])((?:</b>)? (?:row|ball|day|project|yarn|member|note|photo|home|request))s\\b',one,t)
+                    def unit(m):
+                        if not ok(m[1]) or not re.fullmatch(r'(U|unT)\([^()]*\)',src.get(m[2],'')):return m[0]
+                        h=H(len(ex));ex[h]=f"({ex[m[1]]})==1&&{ex[m[2]]}!='cm'?' row':{ex[m[2]]}";return m[1]+h
+                    t=re.sub('([\ue000-\ue7fe])([\ue000-\ue7fe])',unit,t)
+                t=HR.sub(lambda m:m.group(),t)
                 o+='`'+re.sub('([\ue000-\ue7fe])(\ue7ff?)',lambda m:'${'+(f"String({ex[m[1]]}).padStart(2,'0')" if m[2] else ex[m[1]])+'}',t)+'`'
         return o+s.s[p:b]
     def run(s):return s.out(scan(s.s)[0],0,len(s.s))
 def files(d):return [f for f in sorted(glob.glob(d+'/*.js')) if re.fullmatch(r'[a-z]+',os.path.basename(f)[:-3]) and os.path.basename(f)[:-3] not in SKIP]
+def lines(d):
+    U={}
+    def fn(k,name,ex):
+        u=U.setdefault(k,[k,[],[]]);name not in u[1] and u[1].append(name)
+        if not u[2] and ex:u[2]=[e[:44].replace('\n',' ') for e in ex]
+    for f in files(d):Tr(open(f).read(),os.path.basename(f)[:-3],fn).run()
+    return list(U.values())
 if __name__=='__main__':
-    d=sys.argv[2]
-    if sys.argv[1]=='units':
-        U={}
-        def fn(k,name,ex):
-            u=U.setdefault(k,{'k':k,'f':[],'x':[]});name not in u['f'] and u['f'].append(name)
-            if not u['x'] and ex:u['x']=[e[:48] for e in ex]
-        for f in files(d):Tr(open(f).read(),os.path.basename(f)[:-3],fn).run()
-        json.dump(list(U.values()),open(HERE+'/units.json','w'),ensure_ascii=False,indent=0);print(len(U),'개',sum(len(k) for k in U),'글자')
+    d=sys.argv[2];U=lines(d)
+    if sys.argv[1]=='units':   # 아직 안 옮긴 글만 번호를 매겨 적는다
+        L=sys.argv[3] if len(sys.argv)>3 else '';p=f'{HERE}/{L}.json';D=json.load(open(p)) if L and os.path.exists(p) else {};V=[u for u in U if u[0] not in D]
+        open(f'{HERE}/todo{L and "."+L}.txt','w').write(''.join(f"{i}|{','.join(f)}|{k.replace(chr(10),'⏎')}{'   «'+' ; '.join(x)+'»' if x else ''}\n" for i,(k,f,x) in enumerate(V)));json.dump([u[0] for u in V],open(f'{HERE}/todo{L and "."+L}.json','w'),ensure_ascii=False);print(len(V),'개',sum(len(u[0]) for u in V),'글자')
+    elif sys.argv[1]=='merge':   # 번호|옮긴 글 → <언어>.json
+        L=sys.argv[3];K=json.load(open(sys.argv[5] if len(sys.argv)>5 else f'{HERE}/todo.json'));p=f'{HERE}/{L}.json';D=json.load(open(p)) if os.path.exists(p) else {};bad=0;seen=set()
+        for n,l in enumerate(open(sys.argv[4],encoding='utf-8')):
+            l=l.rstrip('\n')
+            if not l.strip():continue
+            m=re.match(r'(\d+)(?:@([a-z]+))?\|(.*)$',l)
+            if not m or int(m[1])>=len(K):print('줄이 이상함',n+1,l[:60]);bad+=1;continue
+            k=K[int(m[1])];v=m[3].replace('⏎','\n');a=set(re.findall(r'\{(\d+)',k));b=set(re.findall(r'\{(\d+)',v));seen.add(int(m[1]))
+            if b-a:print('없는 자리를 씀',m[1],k[:50],'→',v[:50]);bad+=1
+            elif a-b and not k.startswith('/'):print('자리가 빠짐(일부러면 괜찮음)',m[1],k[:50],'→',v[:50])
+            if KO.search(v):print('한글이 남음',m[1],v[:60]);bad+=1
+            if len(INL.findall(k))!=len(INL.findall(v)):print('꼬리표 수가 다름',m[1],k[:50],'→',v[:50]);bad+=1
+            D[(m[2]+'::' if m[2] else '')+k]=v
+        json.dump(D,open(p,'w'),ensure_ascii=False,indent=0);mi=[i for i in range(len(K)) if i not in seen];print(L,len(D),'개, 고칠 것',bad,', 빠진 번호',len(mi),mi[:60])
     else:
         L=sys.argv[3];D=json.load(open(f'{HERE}/{L}.json'));miss=set()
         def fn(k,name,ex):
-            v=D.get(name+'::'+k,D.get(k))
-            if v is None:miss.add(k)
-            elif set(re.findall(r'\{(\d+)',v))-set(re.findall(r'\{(\d+)',k)):raise SystemExit(f'없는 자리: {k} → {v}')
-            return v
-        for f in files(d):open(f[:-3]+f'.{L}.js','w').write(Tr(open(f).read(),os.path.basename(f)[:-3],fn).run())
+            v=D.get(name+'::'+k,D.get(k));v is None and miss.add(k);return v
+        for f in files(d):open(f[:-3]+f'.{L}.js','w').write(Tr(open(f).read(),os.path.basename(f)[:-3],fn,L=='en').run())
         print(L,'안 옮긴 글',len(miss));[print('  ',m) for m in list(miss)[:40]]

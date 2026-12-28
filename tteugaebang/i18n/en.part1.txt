@@ -1,0 +1,333 @@
+0|AM
+1|PM
+2|{0} min
+3|{1} {0}{2}
+4|{0} hr{1}
+5|Rings even when the app is closed. If your phone is on silent, you'll only see the notification.
+6|For now it only rings while Tteusup is open. Add it to your home screen and it'll ring when closed too.
+7|In this app, alarms only ring while Tteusup is open.
+8|Turn on Tteusup notifications in your phone settings and it'll ring even when closed. For now it only rings while open.
+9|Ring even when closed
+10|Every day
+11|In {0}
+12|Once, off
+13|Delete {0} alarm
+14|{0} alarm
+15|Your alarms
+16|10 min
+17|20 min
+18|30 min
+19|1 hour
+20|Once
+21|Alarm
+22|It's {0} now.
+23|In a little while
+24|Pick a time
+25|Alarm time
+26|What's this alarm for
+27|What's it for? (optional)
+28|Set alarm
+29|You can have up to ten alarms. Please delete one you don't use
+30|Rings in {0}, at {1}
+31|Please pick a time
+32|Rings in {0}
+33|Alarm deleted
+34|Ring ring, it's time
+35|Off
+35@alarm|Stop
+36|Again in 10 min
+37|You missed your {0} alarm
+38|{0} hr {1} min
+39|Please check your storage space. Some of your records may not have been saved.
+40|Tteusup has been updated
+41|<b>Refresh</b>
+42|Scarf done! Your neck feels warm already.
+43|Hat done! Pop it on your head.
+44|Mittens done! Tuck both hands in.
+45|Socks done! Your toes are thrilled.
+46|Sweater done! That's truly amazing.
+47|Vest done! So snug around the tummy.
+48|Bag done! What goes in first?
+49|Blanket done! Time to snuggle under it.
+50|Shawl done! Drape it softly over your shoulders.
+51|Toy done! Give it a name first.
+52|Coaster done! Set a cup of tea on it.
+53|Congrats on finishing!
+54|Knitting at dawn has its charm
+55|"Just this row," and look how far you got
+56|Rest your eyes for a second, then knit on
+57|Even your needles are sleepy. Let's knit again tomorrow
+58|Morning knitting, what a good start
+59|Look how much you've done already
+60|How about a sip of warm water?
+61|Feels like the day's work is already done!
+62|You're doing great
+63|A sip of water, and a look out the window
+64|You've knitted so much today
+65|Knitting time at the end of the day
+66|One row calls for another
+67|Give your shoulders a good stretch
+68|You've knitted so much today. Sleep tight
+69|Close
+70|{0} min focused…
+71|Knitting {0}
+72|Knitting since {1}:{2|02} {0}. {3}{4}
+73|Add length
+74|1 row
+75|Rest
+76|Here we go! Nice and slow
+77|How much did you knit?
+78|Length
+79|Rows
+80|You knitted for {0}. Just fill this in and rest up: {1}.
+81|Rest well
+82|You knitted for {0}. Rest well!
+83|Still knitting?
+84|The timer has been running for {0}. Your last row was counted {1} ago.
+85|Yes, kept knitting
+86|Only up to the last row
+87|Tteusup has arrived!
+88|Wow! All done? Congrats!
+89|{0}{1} already!
+90|Wow, it's gotten so long
+91|{0}{1}, congrats!
+92|Music
+93|None
+94|Piano
+95|Music box
+96|Background sound
+97|Match the weather
+98|Rain
+99|Fireplace
+100|Needle sounds
+101|Soft little clicks
+102|Tap sound when counting rows
+103|Sound
+104|Tap one to hear it right away. Once you close this, sounds only play while you knit.
+105|<b>Volume</b>
+106|OK
+107|Tofu Barley Bean Mocha Mochi Spud Salt Walnut Magnolia Chestnut Cloud Yuzu Summer Panpan Peep Button Sunset Latte Cotton Acorn Dumpling Haru Bomi Sesame Milky Butter Plum Merry Wiggle Fluffy Lime Dallae Clover Cherry Cheese Tori Star Toasty Jelly Peachy Coco Grassy Dawn Tangy Popo
+108|baby blanket
+109|cable scarf
+110|dog sweater
+111|net bag
+112|gloves
+113|teddy bear
+114|bucket hat
+115|six coasters
+116|very long scarf
+117|pair of socks
+118|Shawl
+119|pouch
+120|leg warmers
+121|lunch bag
+122|mini hat
+123|patchwork blanket
+124|cardigan
+125|keyring
+126|Vest
+127|doll clothes
+128|I think I dropped a stitch… oh, never mind
+129|Your tea's getting cold, take a sip
+130|This yarn is so squishy
+131|I like how quiet it is
+132|One more row, then bed
+133|What a pretty color
+134|Shall we roll our shoulders?
+135|I had to frog what I just did… sniff
+136|Today's goal: ten rows!
+137|What's everyone making?
+138|I spent all day sorting yarn
+139|I knit so well sitting here
+140|tired|exhausted|wrist|hurts|sore|achy
+141|Even one row is plenty today
+142|Put it down for a bit and have some tea
+143|Give your wrists a roll and rest a little
+144|frog|ripped|unravel|dropped|mistake|messedup|messed up|wrong
+145|I just frogged mine too. Let's start again together
+146|It'll be even prettier the second time
+147|Picking up stitches is a skill too
+148|finished|done|complete
+149|Wow! Congrats on finishing!
+150|Be sure to hang a photo on the wall
+151|pretty|cute|love|nice|beautiful
+152|Right? That made my day
+153|Hehe, thank you
+154|goodnight|good night|bye|seeyou|see you|gottago|gotta go|bedtime
+155|Take care, see you tomorrow
+156|Sleep snug
+157|making|knitting|whatcha|workingon|working on
+158|My project right now: @
+159|It's a @! Still a long way to go
+160|hello|hiya|heythere|hey there|hithere|hi there|goodmorning|good morning|imhere|i'm here
+161|Welcome!
+162|You're here? I kept your seat warm
+163|Hello! What are you making today?
+164|Haha, I laughed so hard I dropped a stitch
+165|{0} is already at {1}{2}
+166|What will you make today?
+167|Yes, exactly
+168|Oh, I see
+169|I was thinking the same thing
+170|Let's take it slow
+171|Want to say hi first?
+172|Be together
+173|Be alone
+174|Go to Tteusup
+175|<i></i>{0} knitting
+176|You're here? Let's knit a row
+177|I was waiting for you
+178|Nice and slow today too
+179|You're here? Come sit by me
+180|You came again, so good to see you
+181|Seoul
+182|Suwon
+183|Incheon
+184|Gangneung
+185|Daejeon
+186|Daegu
+187|Gwangju
+188|Busan
+189|Jeju
+190|clear
+191|a few clouds
+192|cloudy
+193|foggy
+194|rainy
+195|snowy
+196|thunderstorms
+197|The view outside is the weather you picked in Decorate
+198|{0} {1}°C, {2}
+199|Couldn't get the weather yet
+200| min
+200@more|Minutes
+201|Me
+202|Hi
+203|Yarn
+203@stash|Yarn
+204|What shall we start with?
+205|Pick what you're knitting right now.<br>Every row you knit makes it grow here too.
+206|Pick first project
+207|{0}{1} to go
+208|All done!
+209|Pattern repeat {0}, {1}/{2}
+210|Add length
+211|Add several
+212|Pattern
+213|Add pattern
+214|1cm done
+215|Row done
+216|Start knitting
+217|View finished picture
+218|{0}, switch project
+219|Change yarn color
+220|Yarn color
+221|Details
+222|Remove one row
+223|Knitted so far, tap to add several
+224|Count by photo
+225|Set a goal
+226|Add one
+227|{0}? Tap!</em>
+228|Now: {0}
+229|In {0}{1}: {2}
+230|Next row: {0}
+231|Knitting freely
+232|Knit
+233|Projects
+234|Tteusup
+235|Calendar
+236|Wigglies knitting together under one big blanket
+237|Account and settings
+238|Sounds while you knit
+239|Decorate
+240|Knitting
+241|On a break
+242|Done
+243|No projects here yet.
+244|It's okay to go slow
+245|Tools
+246|New project
+247|Real photo
+248|Photo
+249|View real photo
+250|Real photo of {0}
+251|Add photo
+252|Picture
+253|SMTWTFS
+254|{0}/{1}
+255| rows
+256|Today
+257|Knitting now,
+258|Just started
+259|Not timed
+260|, deleted project
+261|No rows yet
+262|Also
+263|Total
+264|Recorded before rows were split by project
+265|Total {0}
+266|No knitting yet today.
+267|This day hasn't come yet.
+268|You rested this day.
+269|, {0} rows
+270|{0}/{1}{2}
+271|You knitted on {0} days this month
+272|Shall we knit this month's first row?
+273|{1}/{0}
+274|Last month
+275|Next month
+276|Days
+277|<b>{0}</b>
+278|Knitting time
+279|Rows
+280|<b>{0}</b>
+281|Log in
+282|Install app
+283|Close install guide
+284|Install it as an app?
+285|Your phone will ask once more after you tap. Choose <b>Install</b> and it'll appear on your home screen.
+286|Install now
+287|Install on iPhone
+288|Tap the share button at the bottom of Safari{0}
+289|Scroll down and choose ‘Add to Home Screen’{0}
+290|Tap ‘Add’ at the top right
+291|iPhone doesn't allow one-tap installs, so you'll need to do it yourself. Once installed, open it from the home screen icon to log your knitting. If this option isn't in the share menu, please open the page in Safari.
+292|Install on Galaxy
+293|This window can't install it directly. Open it in Chrome and you'll see an install button.
+294|Open in Chrome
+295|If Chrome doesn't show the button either
+296|Tap the three dots at the top right{0}
+297|Choose ‘Add to Home screen’ or ‘Install app’{0}
+298|Install on a computer
+299|Click the install icon on the right of Chrome's address bar, or open this address on your phone to install.
+300|Installed! Open it from your home screen
+301|{2}{3} of {0}{1}
+302|Use another photo
+303|Use a finished photo
+304|Use the picture
+305|Edit knitting time
+306|Total {0}
+307|No limit
+308|To go
+309|Goal
+310|Edit yarn left
+311|View pattern
+312|View photo
+313|Matched the yarn color to your photo.
+314|Back to chosen color
+315|Delete row {0} note
+316|Knit this
+317|Don't forget
+318|At (in {0})
+319|To do
+320|Decrease both sides
+321|Add
+322|Add a note every few {0}
+323|Status
+324|Edit
+325|Delete
+326|Copy in a new color
+327|Edit yarn
+328|Add yarn
+329|Looks blurry. Take a closer photo

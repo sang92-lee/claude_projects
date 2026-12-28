@@ -1,0 +1,371 @@
+1060|2 weeks
+1061|4 weeks
+1062|8 weeks
+1063|Open room
+1064|Room name
+1065|Winter scarf together
+1066|Pattern name
+1067|Pattern link
+1068|Where to buy the pattern
+1069|Pattern files can't be uploaded. Everyone should get their own from the designer.
+1070|{0}{1} in total
+1071|{0} cheered for you <b>{1} {2}</b>
+1072|, view
+1073|The pattern we're knitting
+1074|<i>Me</i>
+1075|Just starting
+1076|Cheered
+1077|Cheer
+1078|Cheer for {0}
+1079|View {0}'s photo
+1080|Change photo
+1081|Post today's photo
+1082|Switch project
+1083|Choose my project
+1084|Pick the project you're knitting and its rows will show up here on their own.
+1085|Edit room
+1086|Remove someone
+1087|Invite friends
+1088|Leave
+1089|We're knitting <b>{0}</b> together.
+1090|Knitting together, each from our own home.
+1091|This knit-along has already ended.
+1092|This room is full.
+1093|People in the room can see your name, Wiggly, row count, and the photos you post.
+1094|A knit-along started by {0}. {1}
+1095|Cheer sent
+1096|Delete posted photo
+1097|Show the room how your knitting is going. Posting a new photo deletes the previous one.
+1098|<b>Please keep the pattern out of the photo</b>
+1099|Patterns belong to their designers, so please don't show any written instructions or charts.
+1100|Take photo
+1101|From album
+1102|Uploading
+1103|Photo posted
+1104|{0}'s knitting photo
+1105|Back to room
+1106|Please create a project first
+1107|The room will see the row count of the project you choose.
+1108|Knit "{0}" with me
+1109|Tteusup knit-along
+1110|Leave this room?
+1111|Your row count and photo in this room will be deleted. Your own project records stay as they are.
+1112|You've left the room
+1113|Remove
+1114|Anyone you remove can't come back to this room.
+1115|Tap again to remove
+1116|Please check the link. It has to start with https
+1117|Your room is open. Now invite some friends
+1118|You're in! Let's knit together
+1119|{0} joined '{1}'
+1120|{0} cheered: {1}
+1121|{0} sent you a knit pal request
+1122|You and {0} are now knit pals
+1123|<i></i>{0} here now
+1124|{0}/{1}
+1125|{0} {2}:{3|02} {1}
+1126|Save now
+1127|. You have lots of photos, so some are only on this phone
+1128|Last saved {0}{1}
+1129|Save records to account too
+1130|Only you can see them, and they come back when you log in on another phone
+1131|Your records are only in this app on this phone. Create an account and they'll come back even if you change phones or delete the app.
+1132|Create account to protect records
+1133|I have an account, log in
+1134|Password, log out
+1135|Saving
+1136|Saved. Your records will come back even if you delete the app
+1137|Head
+1138|Body
+1139|Left arm
+1140|Right arm
+1141|Left leg
+1142|Right leg
+1143|Base
+1143@town|Floor
+1144|Sides
+1145|Handle
+1146|Back
+1147|Front
+1148|Left sleeve
+1149|Right sleeve
+1150|Neckline
+1151|Ribbing
+1152|Start
+1153|Middle
+1154|Finishing
+1155|Choose the part you're knitting, and each row you tap counts toward both the part and the whole.
+1156|When you knit in parts, like fronts and sleeves, each one gets its own count. The total keeps going up too.
+1157|Knitting now
+1158|Tap to count this part
+1159|Remove one from {0}
+1160|Edit {0}
+1161|Add one to {0}
+1162|Just count the whole thing
+1163|Count by part
+1164|Add a part
+1165|Type my own
+1166|Pocket
+1167|{0} is done! Please pick the next part
+1168|Right side
+1169|Wrong side
+1170|YouTube video
+1171|Naver Blog
+1172|Ravelry pattern
+1173|Instagram
+1174|Pinterest
+1175|Link
+1176|Now
+1177|For counting fronts, sleeves, and so on separately
+1178|Show right or wrong side
+1179|Next row: {0}
+1180|When you lose track of which side you're on
+1181|Delete {0} link
+1182|Pattern and video links
+1183|Paste a link
+1184|Something else
+1185|First at (in {0})
+1186|Repeat every (in {0})
+1187|How many times
+1188|Stitches each time
+1189|How many stitches now? Fill this in to see what's left
+1190|Repeating note
+1191|When the stitch count changes every few {0}, as with sleeves or hats, just write it once and we'll remind you each time.
+1192|Note
+1193|Turn the cable
+1194|Add these
+1195| sts
+1196|, then {0} sts
+1197|Fill in the blanks to see your reminders here.
+1198|Deleted projects: {0}
+1199|{0}{1}, {2} days left
+1200|Restore
+1201|Delete {0} for good
+1202|Nothing here.
+1203|Deleted projects
+1204|Projects stay here for 30 days after you delete them. After that, they're gone for good.
+1205|Knitted so far (in {0})
+1206|Leave blank if none
+1207|Delete this part
+1208|Don't show
+1209|You've knitted {0} rows, so next is row {1}. Which side will this row be?
+1210|You'll see something like "Next row: Right side" above the row count on the first screen. You don't need this for knitting in the round, since the right side always faces you.
+1211|Fix it here if you forgot to start the timer or left it running.
+1212|Hours
+1213|{0} is back
+1214|Delete for good?
+1215|The row count, pattern, and photos for {0} will all be deleted. This can't be undone.
+1216|Delete this project?
+1217|Put {0} away? For 30 days, you can restore it from 'Deleted projects' at the bottom of the Projects tab.
+1218|Deleted. You can restore it within 30 days
+1219|Please check the address. It needs a dot, like youtube.com
+1220|Please fill in the rest of the blanks
+1221|{0} notes added
+1222|Knitting time updated
+1223|Log in as {0} and your current records will move over just as they are.
+1224|Create an account here first and your current records will move over just as they are.
+1225|Get the Android app
+1226|This app has home screen widgets and a 'Knitting' clock. It's still a test version, so some things may feel a little rough.
+1227|<b>1. Tap the downloaded file to install it</b>
+1228|If your phone asks about an "unknown app", please allow it for this browser only.
+1229|<b>2. Log in from the app</b>
+1230|<b>3. Add a widget from Settings</b>
+1231|Count rows from your home screen without opening the app.
+1232|Download app file (1.8MB)
+1233|Mmm… I wasn't sleeping!
+1234|Yawn, you're here?
+1235|I was knitting in my dreams too
+1236|Yawn
+1237|Day
+1238|Sunset
+1239|Apricot
+1240|Sage
+1241|Evening blue
+1242|Added {0}{1} from your widget
+1243|Saved as a file
+1244|Couldn't save the file
+1245|Ivory
+1246|Light gray
+1247|Black
+1248|Dark brown
+1249|Beige
+1250|Light pink
+1251|Apricot cream
+1252|Lilac
+1253|Pale blue
+1254|Mint
+1255|Lime
+1256|Dark green
+1257|Khaki
+1258|Ink blue
+1259|Dusty purple
+1260|Dusty pink
+1261|Light yellow
+1262|Wine
+1263|Magenta
+1264|Mustard
+1265|Olive
+1266|Light green
+1267|Green
+1268|Teal
+1269|Navy
+1270|Blue
+1271|Deep purple
+1272|{0} & {1}
+1273|Fluffy Yarn
+1274|left
+1275|All used up
+1276|Fluffy
+1277|Smooth
+1278|<em>Blurry photo</em>
+1279|It helps to note how many balls you have
+1280|{0} yarns, {1} balls. Tap one to see its photo and notes.
+1281|Suggest matching colors
+1282|Take one photo of all your yarn<br>and each ball will land in your basket.
+1283|Add by photo
+1284|View {0} used up or removed yarns
+1285|You can never have too much yarn
+1286|Add by hand
+1287|By photo
+1288|Looking at your photo
+1289|Claude is tracing each ball of yarn one by one. It usually takes under a minute.
+1290|Don't wait, find on phone
+1291|Switch to this photo?
+1292|The name and amount left stay the same. Only the photo and color change.
+1293|New photo
+1294|Retake
+1295|Found {0} balls of yarn
+1296|Couldn't find any yarn
+1297|Claude has reached today's photo limit, so your phone did the looking.
+1298|Claude didn't answer, so your phone did the looking.
+1299|Please check that these are right. The number of balls is a guess based on size.
+1300|Please show us yourself, as described below.
+1301|This is all one yarn
+1302|Remove
+1303|Add
+1304|Left out. Tap to put it back
+1305|These looked alike, so {0} balls are grouped
+1306|Add separately
+1307|Already added
+1308|Add photo only
+1309|Add to ball count
+1310|As new yarn
+1311|Looks like "{0}" on your shelf
+1312|Fewer
+1313|More
+1314|{1} no. {0}
+1315|etc.
+1316|Take out of basket
+1317|Leave as is
+1318|{0} yarns not in the photo ({1}{2})
+1319|Add {0} to basket
+1320|Please choose yarn to add
+1321|Photo with the found yarns numbered
+1322|<b>If something's wrong, draw a circle around the yarn with your finger.</b> Tap to add or remove.
+1323|Please draw all the way around the yarn
+1324|Removed yarn
+1325|Used up yarn
+1326|Used up or removed yarn
+1327|Tap one to update its ball count and put it back in your basket.
+1328|Take a close-up
+1329|Fill the screen with one ball of yarn, somewhere bright. That way the strands and mixed colors show, so it won't get confused with similar yarn.
+1330|Photo changed
+1331|Add yarn by photo
+1332|Take a photo of your yarn and we'll see whether there's one or several, cut each out just as it looks, and put them in your basket.
+1333|Careful search with Claude
+1334|Cuts out overlapping, small, and fluffy yarn by shape
+1335|When this is on, your photo is sent to Anthropic, the maker of Claude. Tteusup's server doesn't keep it, but Anthropic may store it for up to 30 days. When it's off, your photo never leaves your phone.
+1336|For best results, take the yarn out of its wrapper, place it on a plain surface, and shoot from above. Your photo never leaves your phone.
+1337|{0} yarns added
+1338|{0} ball counts updated
+1339|{0} photos added
+1340|{0} removed
+1341|Tiny bit
+1342|½ ball
+1343|1 ball
+1344| balls
+1345|+ balls
+1346|½ balls
+1347|This yarn is probably used up. If there's some left, tap the ball to fix it
+1348|One ball is probably used up. {0} left
+1349|You've probably used about {0} balls of yarn
+1350|You've probably used about one ball. We've started a new one
+1351|From now on, one ball counts as about {0}{1}
+1352|Remove one ball
+1353|<b>{0} balls</b>
+1354|Add one ball
+1355|Unopened new balls
+1356|I started a new ball
+1357|Yarn left
+1358|This goes down by a rough estimate as you knit. If it doesn't match the ball in your hand, please adjust it. Each time you do, the estimate fits this project better.
+1359|Current ball
+1360|How many {0} per ball?
+1361|Use up yarn as I knit
+1362|Calm
+1363|Cozy
+1364|Bold
+1365|Fresh
+1366|<em>{0} of my yarns</em>
+1367|Matching colors
+1368|Which yarn will you use?
+1369|Tap one you like to start a new project in these colors
+1370|These are colors that go well together on the color wheel. If you have similar yarn on your shelf, we show it in that color.
+1371|Starting with a new ball
+1372|Adjusted
+1373|Cast on
+1374|Making the first stitches on your needle
+1375|Bind off
+1376|Finishing the last stitches so they don't unravel
+1377|Knit
+1378|Yarn in back, insert front to back and pull through
+1379|Purl
+1380|Yarn in front, insert back to front and pull through
+1381|Yarn over
+1382|Wrap the yarn once around the needle to add a stitch. Makes lace holes
+1383|Knit two together
+1384|Knit two stitches at once. Leans right
+1385|Slip, slip, knit
+1386|A decrease that leans left
+1387|Make one
+1388|Lift the strand between stitches to add one stitch
+1389|Decrease
+1390|Join two stitches into one
+1391|Slip a stitch
+1392|Move it to the right needle without knitting it
+1393|Stockinette stitch
+1394|Knit on the right side, purl on the wrong side
+1395|Garter stitch
+1396|Knit on both sides. Doesn't curl
+1397|Ribbing
+1398|Alternate knit and purl. Nice and stretchy
+1399|Knitting in the round
+1400|Join on a circular needle and go round and round
+1401|Stitch marker
+1402|Place or move a ring that marks your spot
+1403|Right side, wrong side
+1404|The side that shows and the side inside
+1405|Chain stitch
+1406|Where crochet begins. Hook the yarn and pull through
+1407|Slip stitch
+1408|For joining without adding height
+1409|Single crochet
+1410|sc (UK dc)
+1411|The tightest crochet stitch
+1412|Half double crochet
+1413|hdc (UK htr)
+1414|Between single and double crochet in height
+1415|Double crochet
+1416|dc (UK tr)
+1417|Yarn over once, then pull through in two steps
+1418|Treble crochet
+1419|tr (UK dtr)
+1420|Yarn over twice, then pull through in three steps
+1421|Magic ring
+1422|An adjustable loop for starting in the round
+1423|Repeat
+1424|Repeat what's between the asterisks
+1425|2/0
+1426|3/0
+1427|4/0
+1428|3
+1429|5/0

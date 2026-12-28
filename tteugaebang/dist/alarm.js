@@ -1,7 +1,7 @@
 /* ---------- 알람: 벽시계를 누르면 맞춘다. 앱이 열려 있으면 앱이, 닫혀 있으면 서버가 폰을 깨워서 울린다 ---------- */
 // 알람은 폰마다 따로다. 이름은 이 폰에만 두고, 서버에는 울릴 시각만 보낸다
 let AL=(()=>{try{const a=JSON.parse(localStorage.getItem('tteu-al'));if(Array.isArray(a?.l))return a}catch(e){}return{l:[],p:0}})(),alR=null,alS=0,alQ=0;
-const alT=m=>{const h=Math.floor(m/60);return`${h<12?'오전':'오후'} ${h%12||12}시${m%60?` ${m%60}분`:''}`},alM=t=>{const d=new Date(t);return d.getHours()*60+d.getMinutes()};
+const alT=m=>{const h=Math.floor(m/60);return m%60?`${h<12?'오전':'오후'} ${h%12||12}시 ${m%60}분`:`${h<12?'오전':'오후'} ${h%12||12}시`},alM=t=>{const d=new Date(t);return d.getHours()*60+d.getMinutes()};
 const alNext=(m,n=Date.now())=>{const d=new Date(n);d.setHours(Math.floor(m/60),m%60,0,0);if(d<=n)d.setDate(d.getDate()+1);return+d};
 const alOns=()=>AL.l.filter(a=>a.on).sort((a,b)=>a.at-b.at),alCan=()=>'Notification'in window&&'PushManager'in window&&!!navigator.serviceWorker;
 const alIn=t=>{const m=Math.max(1,Math.round((t-Date.now())/6e4)),h=Math.floor(m/60);return h?`${h}시간${m%60?` ${m%60}분`:''}`:`${m}분`};

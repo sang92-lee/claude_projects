@@ -2,7 +2,7 @@
 import json,base64,io,sys
 from PIL import Image
 from playwright.sync_api import sync_playwright
-D=sys.argv[1];N='a1 a2 a3 a4 a5 a6 a7 c1 c2 c3 c4 c6 c7 c8 c9 c13 c10 c11 c12'.split();T=0;OV={}
+D=sys.argv[1];N='a1 a2 a8 a3 a9 a4 a5 a6 a7 c1 c2 c3 c4 c6 c7 c8 c9 c13 c10 c11 c12'.split();T=0;OV={}
 with sync_playwright() as p:
     b=p.chromium.launch(channel='chrome',args=['--use-angle=metal','--enable-gpu']);g=b.new_page();g.on('pageerror',lambda e:print('ERR',str(e)[:500]));g.goto('about:blank');g.add_script_tag(path='h3/hand3.js');g.add_script_tag(path='h3/sc.js')
     for n in N:

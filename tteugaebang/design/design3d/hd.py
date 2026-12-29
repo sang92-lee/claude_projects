@@ -26,7 +26,7 @@ def chains(xp,nc):
 def wrapring(h0,x):return SCN.ring_hook(h0,x,x-6,x+8)
 def state(kind,k):
     """kind 'h' 긴뜨기(사슬 2) / 'd' 한길긴뜨기(사슬 3). k: 1 줄 끝+사슬 / 2 뒤집고 실 감기 / 3 고리 3개 / 4 실 걸기 / 5 (d) 고리 2개+실 걸기 / 9 완성"""
-    nc=2 if kind=='h' else 3
+    nc=2
     F,xm=fabric();xp=xm[-1];C,cx,cy=chains(xp,nc);xT,yT=cx[-1],cy[-1]
     mk=dict(xp=xp,tv0=(xm[-2]-G,Y2-1.4*r,ZL+.7*r),tv1=(xm[-2]+G,Y2-1.4*r,ZL-.7*r),t0=(xp-G,Y2,ZL),yT=yT)
     if k==1:
@@ -56,6 +56,7 @@ def state(kind,k):
         Wb=[(xn+3.4*r,yW+1.6*r,ZL2-R_-2*r),(xn+a,yW,ZL2-a),(xn+R_,yW,ZL2),(xn+a,yW,ZL2+a),(xn,yW,ZL2+R_),(xn-a,yW,ZL2+a),(xn-R_,yW,ZL2),(xn-a,yW,ZL2-a),(xn-1*r,yW+2*r,ZL2-R_-2.4*r)]
         dnp=[(xn+.3*L,YS2-.5*r,ZL-5.6*r)]
         if k==5:
+            hy=hy-28;h,h0=mkhook(tx,hy,hz,gl=318);mk['hy']=hy;fg=[(tx+48,hy-64,zb),(tx+32,hy-146,zb),(tx+24,hy-236,zb),(tx+20,hy-316,zb)];mk['fp']=fg[0]
             # 고리 2개: 처음 두 고리(끌어올린 실+감은 실)를 빠져나온 새 고리 A와 원래 고리 N
             VA=(yt-2.3*r)-(hy+8);pu=zm2(pull_up(xn,YS_,H1,VA))[:-1];pd=zm2(pull_dn(xn,YS_,H1,VA))[1:]
             Nr=SCN.ring_hook(h0,xW,xW-6,xW+8)
@@ -86,7 +87,7 @@ def state(kind,k):
 CAMF=(1.55,-74,152)
 def run(kind,k,S=6,name=None,cam=None):
     letter={'h':'f','d':'g'}[kind];name=name or '%s_%d'%(letter,k)
-    SCN.ZM,SCN.OX,SCN.OY=cam or (((1.55,49,150) if k==1 else CAMF) if kind=='h' else ((1.55,49,124) if k==1 else (1.55,-74,106) if k==9 else (1.55,-74,126)))
+    SCN.ZM,SCN.OX,SCN.OY=cam or (((1.55,49,150) if k==1 else CAMF) if kind=='h' else ((1.55,49,150) if k==1 else (1.55,-74,112) if k==9 else (1.55,-74,132) if k==5 else CAMF))
     ctrl,h,mk=state(kind,k);P,pin=resample(ctrl,r/3);N=len(P);I=lambda p:idx(P,p)
     kn=lambda p:p if k==1 else (2*mk['xp']-p[0],p[1],2*ZL-p[2])
     ik0=I(kn((X1+.02*L-6,yc+2.25*r,.2*r)));ik1=I(kn((X1-.36*L,yc-2.0*r,-1.6*r)));iT0,iN=I(mk['t0']),I(mk['n0']);iF=I(mk['fp'])

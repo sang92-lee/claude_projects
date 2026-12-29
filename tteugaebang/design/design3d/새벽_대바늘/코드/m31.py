@@ -5,6 +5,7 @@ from dk import *
 import fab;HERE=os.path.dirname(os.path.abspath(__file__))
 from scipy import ndimage as ndi
 A=np.array
+N2=eval(os.environ.get('N2','None')) or [(424,362,3),(434,374,-6),(430,390,-20),(416,398,-28),(432,440,-28),(480,496,-16),(560,565),(612,608),(660,650)]
 h=np.array(Image.open(HERE+'/손/h-k3.webp').convert('RGBA')).astype(np.float32);lab,_=ndi.label(h[...,3]>40);R2=ndi.binary_dilation(lab==2,iterations=3)&(lab!=1)
 yy,xx=np.mgrid[:754,:884];right=h.copy();right[~R2]=0;h[R2]=0
 G=(xx>229)&(xx<440)&(yy<490)|(xx>212)&(xx<440)&(yy>345)&(yy<440)|(xx>370)&(xx<640)&(yy>370)&(yy<640)&(yy>330+.55*(xx-370))&~((xx>606)&(yy>598))&(yy>.95*(xx-370)+300);h[G]=0
@@ -19,8 +20,10 @@ for i in range(n-1,-1,-1):C+=F.cast(i,-1,-1)
 m0=[]
 for i in range(n):m0.append(len(C));C+=F.onneedle(i,1,1,-1,0)
 m0.append(len(C));C=[Rr(p) for p in C]
-e=C[-1];C+=[e+A([10,6,-4]),fx(452,470),fx(500,515),fx(560,565),fx(612,608),fx(660,650)]
-S_,_=resample([tuple(p) for p in C],r/3);b0=near(S_,C[m0[-2]+1],len(S_)//2) if NM!='tm17y' else near(S_,C[m0[0]],len(S_)//3)
+e=C[-1]
+if NM=='tm17n2':C+=[fx(*p) for p in N2]
+else:C+=[e+A([10,6,-4]),fx(452,470),fx(500,515),fx(560,565),fx(612,608),fx(660,650)]
+S_,_=resample([tuple(p) for p in C],r/3);b0=near(S_,C[m0[-2]+1],len(S_)//2) if NM not in('tm17y','tm17n2') else near(S_,C[m0[0]],len(S_)//3)
 cols=bands(S_,[b0],[CREAM,YEL],3)
 if NM=='tm4':
     # 앞 장면 tm3 와 같은 코(매듭 고리 1 + 감아 코 9). 바늘 굵기만 손 그림에 맞춘다

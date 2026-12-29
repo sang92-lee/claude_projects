@@ -3261,5 +3261,7 @@
 "지울 곳을 문질러요. 문지른 만큼만 지워져요.": "Rub to erase. Only what you rub goes away.",
 "선 말고 빈 자리를 눌러 주세요": "Tap an empty spot, not a line",
 "뜨숲 160": "Knitwood 134",
-"칠할 자리를 콕 누르면 채워져요. 빙 둘러 그려도 돼요.": "Tap a spot to fill it. You can also draw around it."
+"칠할 자리를 콕 누르면 채워져요. 빙 둘러 그려도 돼요.": "Tap a spot to fill it. You can also draw around it.",
+"뜨숲 161": "Knitwood 134",
+"지울 곳을 문질러요. 선은 문지른 만큼만, 칠한 색은 콕 누르면 지워져요.": "Rub to erase. Lines go only where you rub; tap a filled color to remove it."
 }

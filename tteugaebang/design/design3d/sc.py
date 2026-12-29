@@ -53,13 +53,27 @@ def s5():
     h=HA();Y=yo3(h)
     P=base()+loop2_start()+ring(h,x6+10-214,x6+4-214,x6+18-214)+loop2_end()+hole_up()+ring(h,x4+.7*L-214,x4+.52*L-214,x4+.9*L-214)+hole_down()
     P+=[(x4+.8*L-10,yc-w-34,-5.6*r),(214+56,286+46,-3.6*r)]+Y+[(214+26,286-50,-6*r)]+FING[2:];return P,h,dict(yo2=Y[3])
+def s5b():
+    # 5번과 6번 사이: 갈고리가 실을 문 채 고리 2개의 구멍을 지나 오른쪽으로 빠져나온 순간.
+    # 고리 2개는 바늘에서 벗겨져 바늘 끝 왼쪽에 서 있다(왼쪽 테두리가 앞, 오른쪽 테두리가 뒤). 실의 두 다리는 두 구멍 가운데를 지난다
+    import math
+    c2=x6+10;c1=x4+.7*L;U2=-62;h=ohook((c2-U2,294.,4.0),(1,0,0),gl=318);RR=34.;vv=np.array([-.94,0,.34]);u1=U2-(c2-c1);q=QT
+    def rg(u,dz):
+        C=np.array(h.W((u,6,dz)));return [tuple(C+RR*(math.cos(math.radians(t))*np.array([0,1.,0])+math.sin(math.radians(t))*vv))+((1,) if k%2==0 else ()) for k,t in enumerate([20,55,90,125,160,200,235,270,305,340])]
+    R2=rg(U2,0);R1=rg(u1,-20)
+    A=[(u1-40,40,-42),(u1-32,22,-32),(u1,16,-20),((u1+U2)/2,16,-10),(U2,16,0),(-38,17,12),(-18,18,19),(0,19,19),(18,15,q*.95),(29,9.5,q*.55),(34,7,0)]
+    Bq=[(29,9,-q*.55),(16,7,-q*1.1),(3,4,-21),(-14,0,-8),(-32,-5,6),(U2,-4,0),((u1+U2)/2,-4,-10),(u1,-4,-20),(u1-30,-10,-30),(u1-44,-34,-42)]
+    P=base()+loop2_start()+R2+loop2_end()+hole_up()+R1+hole_down()
+    P+=[tuple(h.W(p)) for p in A+Bq]+FING[2:]
+    return P,h,dict(noshrink=True,r2=(R2[0][:3],R2[-1][:3]),r1=(R1[0][:3],R1[-1][:3]),thr=tuple(h.W((34,7,0))))
 DARK=hexc('#CFAE74');SOFF6=52;ORG=hexc('#ECA83C')
 def solve(name):
     """-> Q(이완된 중심선), h(바늘), cf(색 함수), info"""
+    SCN_=sys.modules['scene'];SCN_.OX=88+(36 if name=='5b' else 0)
     if name in('4','6'):
         nm='a' if name=='4' else 'b';P,pin,h,s0=build(nm);ex={}
     else:
-        ctrl,h,ex=dict(zip('1235',(s1,s2,s3,s5)))[name]();P,pin=resample(ctrl,r/3)
+        ctrl,h,ex=(s5b() if name=='5b' else dict(zip('1235',(s1,s2,s3,s5)))[name]());P,pin=resample(ctrl,r/3)
     N=len(P);i2=idx(P,(x6,yc-.34*w,-1.4*r));fp=(FING[2][0]-FSH,)+FING[2][1:] if name=='6' else FING[2]
     if name in '1235' and 'fp' in ex:fp=ex['fp']
     iF=idx(P,fp)
@@ -69,7 +83,7 @@ def solve(name):
         iE=idx(P,(x4+.86*L,HOLE_Y,-4.8*r));iH=idx(P,(x4+.62*L,HOLE_Y,-1.6*r));iD=idx(P,(x4+1.06*L,HOLE_Y+2,-4.6*r));iX=idx(P,BM['exit'])
         sh+=[(i2,iE,.45,1.07),(iH,iD,.45,1.05),(iD,iF-30,.5)];gw=np.ones(N);gw[i2:iX+8]=SQ
     else:
-        sh+=[(i2,idx(P,L2E[4]),L2F)] if ex.get('loop2only') else [(i2,iF-30,.5)]
+        sh+=[] if ex.get('noshrink') else [(i2,idx(P,L2E[4]),L2F)] if ex.get('loop2only') else [(i2,iF-30,.5)]
         if 'yo2' in ex:ia=idx(P,ex['yo2']);info['iy']=(ia,ia)
         if 'yo' in ex:
             ia,ib=[idx(P,p) for p in ex['yo']];hw=np.ones(N);hw[max(ia-10,0):ia+14]=.35;info['iy']=(ia,ib)
@@ -88,6 +102,13 @@ def solve(name):
         j0=idx(P,(xs[3],yc-.34*w,-1.4*r));j1=idx(P,(xs[4],yc-.34*w,-1.4*r));s0,s1_=dQ[j0],dQ[j1]
         def cf(s):
             c=c0(s);k=(np.clip((s-s0)/8+.5,0,1)*np.clip((s1_-s)/8+.5,0,1))[:,None];return c*(1-k)+DARK*k
+    elif name=='5b':
+        # 바늘에서 벗겨진 고리 2개(곧 코가 될 고리)만 조금 진한 주황
+        rr=[(dQ[idx(P,a)],dQ[idx(P,b)]) for a,b in (ex['r2'],ex['r1'])];info['thr']=idx(P,ex['thr'])
+        def cf(s):
+            c=c0(s)
+            for a,b in rr:k=(np.clip((s-a+14)/8+.5,0,1)*np.clip((b-s+14)/8+.5,0,1))[:,None];c=c*(1-k)+ORG*k
+            return c
     else:cf=c0
     return Q,h,cf,info
 def draw(name,Q,h,cf,S=6):

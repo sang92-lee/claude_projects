@@ -86,7 +86,7 @@ function talk(){
  const g=guests();
  if(!g.length){e.hidden=true;return}e.hidden=false;
  const l=S.chat.at(-1);
- e.innerHTML=`<i></i>${g.length+1}명 뜨는 중`
+ e.innerHTML='담요 친구들'
 }
 function catchup(){
  if(solo())return void setTimeout(()=>say('me',pickOne(['왔어요? 한 단 떠볼까요','기다리고 있었어요','오늘도 천천히 떠요'])),1300);

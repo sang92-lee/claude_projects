@@ -28,7 +28,9 @@ async function flush(){
   await put('kv','state',c);
   await put('kv','snap:'+dk(),c);
   const o=(await keys('kv')).filter(k=>k.startsWith('snap:')).sort(),d=o.filter(k=>/^snap:[\d-]{10}$/.test(k)),x=o.filter(k=>!d.includes(k));
-  for(const k of[...d.slice(0,-14),...x.slice(0,-6)])await del('kv',k)
+  const g={};
+  for(const k of x)(g[k.replace(/^snap:\S+ (\d\d:\d\d:\d\d )?/,'')]||=[]).push(k);
+  for(const k of[...d.slice(0,-14),...Object.values(g).flatMap(l=>l.slice(0,-6))])await del('kv',k)
  }catch(e){toast('저장 공간을 확인해 주세요. 기록이 덜 저장됐을 수 있어요.')}
 }
 async function load(){

@@ -316,7 +316,7 @@ const COQ=[
  ['How do I set an alarm?',[/(?:알람|시계|깨워|타이머)|alarm|clock|wakeme|timer|remind/i],'Tap the wall clock on the Knit screen. It can ring in a few minutes or at a time you pick.',['alSheet','Set alarm']],
  ['Hello!',[/(?:안녕|하이|hello|ㅎㅇ)|hello|hithere|heythere|hicoco|heycoco|goodmorning|goodevening/i],'Hello! What are you making today?']
 ];
-const COT=['Show me around the village','I\'m stuck on a row','I dropped a stitch','What size needles should I use?','How to decrease','Where are the circles?','What is a knit-along?'];
+const COT=['Show me around the village','How do I learn crochet?','I\'m stuck on a row','I dropped a stitch','What size needles should I use?','How to decrease','Where are the circles?','What is a knit-along?'];
 function coFind(s){
  const q=s.toLowerCase().replace(/[\s?!.,~]/g,''),e=COQ.find(e=>e[0].toLowerCase().replace(/[\s?!.,~]/g,'')==q);
  if(e)return e;

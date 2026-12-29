@@ -20,7 +20,7 @@ function render(){
  }
  if(tab=='work'){
   setTimeout(hmLoad,60);
-  v.innerHTML=`<div class="page"><div class="head"><h1>작품</h1><button class="btn" data-a="tools">도구</button><button class="btn main" data-a="editP">새 작품</button></div>${hamCard()}${S.projects.length?wkSrch()+`<div id="wkl">${wkList()}</div>`:`<div class="empty"><svg viewBox="-66 -150 132 172">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,sz:S.me.sz,len:16})}</svg><p>아직 적어둔 작품이 없어요.</p><button class="btn main" data-a="editP">첫 작품 고르기</button></div>`}${binRow()}${peek('천천히 떠도 괜찮아요')}</div>`
+  v.innerHTML=`<div class="page"><div class="head"><h1>작품</h1><button class="btn" data-a="tools">도구</button><button class="btn main" data-a="editP">새 작품</button></div>${hamCard()}${S.projects.length?wkSrch()+`<div id="wkl">${wkList()}</div>`:`<div class="empty"><svg viewBox="-66 -150 132 172">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,sz:S.me.sz,len:16})}</svg><p>아직 적어둔 작품이 없어요.</p><button class="btn main" data-a="editP">첫 작품 고르기</button><button class="btn newb" data-a="edu">뜨개가 처음이에요, 배울래요</button></div>`}${binRow()}${peek('천천히 떠도 괜찮아요')}</div>`
  }
  if(tab=='town'){townTab()}
  if(tab=='yarn'){v.innerHTML=yarnTab();pile()}

@@ -57,7 +57,9 @@ async function flush(){
   await put('kv','state',c);
   await put('kv','snap:'+dk(),c);
   const o=(await keys('kv')).filter(k=>k.startsWith('snap:')).sort(),d=o.filter(k=>/^snap:[\d-]{10}$/.test(k)),x=o.filter(k=>!d.includes(k));
-  for(const k of[...d.slice(0,-14),...x.slice(0,-6)])await del('kv',k)
+  const g={};
+  for(const k of x)(g[k.replace(/^snap:\S+ (\d\d:\d\d:\d\d )?/,'')]||=[]).push(k);
+  for(const k of[...d.slice(0,-14),...Object.values(g).flatMap(l=>l.slice(0,-6))])await del('kv',k)
  }catch(e){toast('Please check your storage space. Some of your records may not have been saved.')}
 }
 async function load(){
@@ -763,7 +765,7 @@ function talk(){
  const g=guests();
  if(!g.length){e.hidden=true;return}e.hidden=false;
  const l=S.chat.at(-1);
- e.innerHTML=`<i></i>${g.length+1} knitting`
+ e.innerHTML='Blanket friends'
 }
 function catchup(){
  if(solo())return void setTimeout(()=>say('me',pickOne(['You\'re here? Let\'s knit a row','I was waiting for you','Nice and slow today too'])),1300);
@@ -1349,7 +1351,7 @@ function panel(){
  const p=cur();
  if(!p){
   el.dataset.k='';
-  el.innerHTML=`<div class="card"><h2>What shall we start with?</h2><p>Pick what you're knitting right now.<br>Every row you knit makes it grow here too.</p><button class="btn main" data-a="${S.projects.some(q=>q.status!='done')?'pickP">Choose a project':'editP">Choose your first project'}</button></div>`;
+  el.innerHTML=`<div class="card nw0"><h2>What shall we start with?</h2><p>Pick what you're knitting right now.<br>Every row you knit makes it grow here too.</p><button class="btn main" data-a="${S.projects.some(q=>q.status!='done')?'pickP">Choose a project':'editP">Choose your first project'}</button>${S.projects.length?'':'<button class="btn newb" data-a="edu">I\'m new to this, teach me</button>'}</div>`;
   return
  }
  const nx=(p.marks||[]).filter(m=>m.row>p.rows).sort((a,b)=>a.row-b.row)[0],
@@ -1357,7 +1359,7 @@ function panel(){
  run=S.timer,
  y=pcol(p),
  sub=[
-  p.goal?(p.rows<p.goal?`${p.goal-p.rows}${(p.goal-p.rows)==1&&U(p)!='cm'?' row':U(p)} to go`:'All done!'):'',
+  p.goal?(p.rows<p.goal?`${r1(p.goal-p.rows)}${(r1(p.goal-p.rows))==1&&U(p)!='cm'?' row':U(p)} to go`:'All done!'):'',
   p.rep>1?`Pattern repeat ${p.rows?Math.ceil(p.rows/p.rep):1}, ${p.rows?(p.rows-1)%p.rep+1:0}/${p.rep}`:''
  ].filter(Boolean).join(', ');
  if(!el.querySelector('.count')||el.dataset.k!=[p.id,p.name,p.kind,p.unit,p.pic,y+mixOf(p),!!run,p.pages?.length,p.hs,p.due&&p.status!='done'?p.due+dk():''].join()){
@@ -1397,7 +1399,7 @@ function panel(){
   x.fillRect(0,0,2,2)
  }
  works(el);
- $('.mk',el).innerHTML=!now&&ttOn(p)?fvTtb(p):now?`<span class="mark go">Now: ${esc(now.text)}</span>`:nx?`<span class="mark">In ${nx.row-p.rows}${(nx.row-p.rows)==1&&U(p)!='cm'?' row':U(p)}: ${esc(nx.text)}</span>`:`<span class="mark soft">${[sideOf(p)&&`Next row: ${sideOf(p)}`,sub].filter(Boolean).join(', ')||'Knitting freely'}</span>`
+ $('.mk',el).innerHTML=!now&&ttOn(p)?fvTtb(p):now?`<span class="mark go">Now: ${esc(now.text)}</span>`:nx?`<span class="mark">In ${r1(nx.row-p.rows)}${(r1(nx.row-p.rows))==1&&U(p)!='cm'?' row':U(p)}: ${esc(nx.text)}</span>`:`<span class="mark soft">${[sideOf(p)&&`Next row: ${sideOf(p)}`,sub].filter(Boolean).join(', ')||'Knitting freely'}</span>`
 }
 /* ---------- 화면 ---------- */
 const IC={
@@ -1421,7 +1423,7 @@ function render(){
  }
  if(tab=='work'){
   setTimeout(hmLoad,60);
-  v.innerHTML=`<div class="page"><div class="head"><h1>Projects</h1><button class="btn" data-a="tools">Tools</button><button class="btn main" data-a="editP">New project</button></div>${hamCard()}${S.projects.length?wkSrch()+`<div id="wkl">${wkList()}</div>`:`<div class="empty"><svg viewBox="-66 -150 132 172">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,sz:S.me.sz,len:16})}</svg><p>No projects here yet.</p><button class="btn main" data-a="editP">Pick first project</button></div>`}${binRow()}${peek('It\'s okay to go slow')}</div>`
+  v.innerHTML=`<div class="page"><div class="head"><h1>Projects</h1><button class="btn" data-a="tools">Tools</button><button class="btn main" data-a="editP">New project</button></div>${hamCard()}${S.projects.length?wkSrch()+`<div id="wkl">${wkList()}</div>`:`<div class="empty"><svg viewBox="-66 -150 132 172">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,sz:S.me.sz,len:16})}</svg><p>No projects here yet.</p><button class="btn main" data-a="editP">Pick first project</button><button class="btn newb" data-a="edu">I'm new to this, teach me</button></div>`}${binRow()}${peek('It\'s okay to go slow')}</div>`
  }
  if(tab=='town'){townTab()}
  if(tab=='yarn'){v.innerHTML=yarnTab();pile()}
@@ -1629,7 +1631,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>Account and settings</h2><div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'Guest')}</b><small>${S.acct?`Logged in as ${esc(S.acct)}`:'Not logged in yet'}</small></span></div>${S.town?gon('nameS','Change name','Your name in Knitwood, one change only'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','See home key')+gon('twLeave','Move out of Knitwood','Leave your house and move out'):''}</div>
  <h3>While knitting</h3><div class="grp">${grw('Ask if I logged my rows','When no rows are added for a while',pick('opt.ask',o.ask,[[0,'Off'],[20,'20 min'],[30,'30 min'],[60,'1 hour']]))}${grw('Wrist break reminder','While the screen is on',pick('opt.brk',o.brk,[[0,'Off'],[20,'20 min'],[40,'40 min'],[60,'1 hour']]))}${swr('opt.hap',o.hap!==false,'Buzz on tap')}${gon('alSheet','Alarm','You can also tap the wall clock')}${gon('snd','Sound','Music, background, needles')}</div>
  <h3>Knitwood village</h3><div class="grp">${swr('opt.mm',o.mm!==false,'Show mini map')}${swr('opt.ch',o.ch!==false,'Show what others say')}${S.blk?.length?gon('tkList','People you muted',`${S.blk.length} here`):''}</div>
- <h3>App</h3><div class="grp">${gon('voc','Send feedback','Tell us what\'s awkward or what you\'d like')}${grw('Language','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','Put a widget on the home screen','Count a row without opening the app'):'':(AND?'':gon('install','Install on home screen','Opens right away, like an app'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','Install the app','Widgets and a knitting timer notification'):''}<details class="gr fz"><summary>Save separately as a file</summary><p class="muted">${S.backup?`Last saved: ${dk(S.backup)}`:'Apart from your account, you can also save all your records as a single file.'}</p><div class="row"><button class="btn" data-a="backup">Save as file</button><button class="btn" data-a="restore">Load</button></div><button class="btn wd" data-a="snaps">Go back a few days</button></details></div><p class="muted ver">${'Knitwood'} 182</p>`)
+ <h3>App</h3><div class="grp">${gon('voc','Send feedback','Tell us what\'s awkward or what you\'d like')}${grw('Language','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','Put a widget on the home screen','Count a row without opening the app'):'':(AND?'':gon('install','Install on home screen','Opens right away, like an app'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','Install the app','Widgets and a knitting timer notification'):''}<details class="gr fz"><summary>Save separately as a file</summary><p class="muted">${S.backup?`Last saved: ${dk(S.backup)}`:'Apart from your account, you can also save all your records as a single file.'}</p><div class="row"><button class="btn" data-a="backup">Save as file</button><button class="btn" data-a="restore">Load</button></div><button class="btn wd" data-a="snaps">Go back a few days</button></details></div><p class="muted ver">${'Knitwood'} 183</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -1955,7 +1957,7 @@ const A={
   setTimeout(()=>gsay(g,pickOne(['Thank you! That gives me strength','Hehe, let\'s both keep going','Thanks to you, I\'ll knit one more row'])),1400)
  },
  chat(){
-  sheet(`<h2>Chat</h2><div id="clog">${clog()}</div><form data-f="c" class="cf"><input name="t" maxlength="120" autocomplete="off" aria-label="Message" placeholder="Say something?"><button class="btn main">Send</button></form>`);
+  sheet(`<h2>Chat</h2><p class="muted" style="margin-top:-8px">These blanket friends live in the app. You can meet real people in Knitwood village.</p><div id="clog">${clog()}</div><form data-f="c" class="cf"><input name="t" maxlength="120" autocomplete="off" aria-label="Message" placeholder="Say something?"><button class="btn main">Send</button></form>`);
   $('#clog').scrollTop=1e6
  },
  yc(){ycSheet()},

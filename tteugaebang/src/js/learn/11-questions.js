@@ -71,7 +71,7 @@ function stPage(){
  ST.L=xSteps();
  {const w=STM[EDU[ED.i].i];if(w&&ST.k==w[0]&&stQ()!=w[1]){const n=ST.L.findIndex(l=>w[1]&&l[1].includes('data-q="'+w[1]+'"'));ST.k=n<0?0:n}}
  ST.k=Math.min(ST.k,ST.L.length-1);
- smk('st',stPage),sheet(`<h2>${EDU[ED.i].t}</h2><div class="stb"><i><b></b></i><span></span></div><div class="sph"></div><div class="stc" data-a="stNx"><div class="stg"></div><div class="stt"><p aria-live="polite"></p><div class="stq"></div></div></div><div class="row str"><button class="btn" data-a="stPv">이전</button><button class="btn main" data-a="stNx"></button></div><div class="grp"><button type="button" class="gr swr" role="switch" aria-checked="${!!S.opt.sr}" data-a="stRd"><span>소리로 읽어 주기</span><i></i></button></div>`);
+ smk('st',stPage),sheet(`<h2>${EDU[ED.i].t}</h2><div class="stb"><i><b></b></i><span></span></div><div class="sph"></div><div class="stc" data-a="stNx"><div class="stg"></div><div class="stt"><p aria-live="polite"></p><div class="stq"></div></div></div><div class="row str"><button class="btn" data-a="stPv">이전</button><button class="btn main" data-a="stNx"></button></div><div class="grp"><button type="button" class="gr swr" role="switch" aria-checked="${!!S.opt.sr}" data-a="stRd"><span>소리로 읽어 주기</span><i></i></button><button type="button" class="gr swr" role="switch" aria-checked="${!!S.opt.lf}" data-a="stLf"><span>왼손잡이로 보기</span><i></i></button></div>`);
  stDraw()
 }
 function stDraw(){
@@ -109,6 +109,7 @@ Object.assign(A,{
   edPage();
   ($('#sheet .edb')||$('#sheet [data-a=edOk]')).scrollIntoView({block:'center'})
  },
+ stLf(q,e,el){S.opt.lf=S.opt.lf?0:1;save();el.setAttribute('aria-checked',!!S.opt.lf);ST.L=xSteps();stDraw()},
  stRd(q,e,el){S.opt.sr=S.opt.sr?0:1;save();el.setAttribute('aria-checked',!!S.opt.sr);stDraw()}
 });
 const WHY={

@@ -1046,7 +1046,7 @@ Object.assign(WA,{
   // 사진을 모두 저장한 다음에 바구니를 바꾼다. 도중에 실패해서 다시 눌러도 두 번 들어가지 않는다
   const R=[];
   for(const g of L.reverse())try{R.push([g,await shot(g)])}catch(e){for(const[,i]of R)await del('blob',i).catch(()=>{});throw e}
-  go.forEach(y=>y.out=1);
+  go.forEach(y=>{y=Y(y.id);if(y)y.out=1});
   for(const[g,img]of R){
    const y=g.do!='new'&&Y(g.old);
    if(y){

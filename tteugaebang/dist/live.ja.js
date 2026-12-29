@@ -116,7 +116,7 @@ const bxIds=s=>{
 };
 async function bxPack(){
  const{fk,fko,acct,town,timer,...s}=JSON.parse(JSON.stringify(S)),o={app:'tteugaebang',s,st:{}};
- for(const p of s.projects)for(const g of p.pages||[]){const q=await get('kv','st:'+g.b).catch(()=>0);if(q?.length)o.st[g.b]=q}
+ for(const p of[...s.projects,...s.bin||[]])for(const g of p.pages||[]){const q=await get('kv','st:'+g.b).catch(()=>0);if(q?.length)o.st[g.b]=q}
  let j=JSON.stringify(o);
  // 다 못 담으면 오래된 작품의 도안 표시부터 빼고, 뺐다는 것을 기억한다
  const q=Object.keys(o.st);
@@ -198,7 +198,7 @@ async function bxPull(){
  if(n.projects&&S.timer&&!n.projects.some(p=>p.id==S.timer.pid)){const p=P(S.timer.pid);p?n.projects.push(p):mine.timer=null}
  const mix=!clean&&!bxEmpty(S);
  adopt({...n,...mine});
- for(const[k,v]of Object.entries(o.st||{}))if(/^[a-z0-9]+$/i.test(k)&&Array.isArray(v)){const h=await get('kv','st:'+k);if(!h?.length||clean||eqJ(h,c?.st?.[k]))await put('kv','st:'+k,v)}
+ for(const[k,v]of Object.entries(o.st||{}))if(/^[a-z0-9]+$/i.test(k)&&Array.isArray(v)){const h=await get('kv','st:'+k);if(!h?.length||(c?eqJ(h,c.st?.[k]):clean))await put('kv','st:'+k,v)}
  save();
  const t=S.t;
  await flush();
@@ -248,7 +248,7 @@ async function bxSync(now){
    bxKeep();
    break
   }
-  try{BX.more=await bxPhotos()>=12?1:0}catch(e){BX.more=e.message=='full'?0:1;BX.full=e.message=='full'?1:0}
+  try{BX.more=await bxPhotos()>=12?1:0;if(!BX.more)BX.full=0}catch(e){BX.more=e.message=='full'?0:1;BX.full=e.message=='full'?1:0}
   bxKeep();
   return 1
  }catch(e){if(now)oops(e);return 0}finally{bxB=0}

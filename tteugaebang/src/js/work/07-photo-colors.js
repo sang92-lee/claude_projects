@@ -84,7 +84,7 @@ function yarnColors(src,box=[.22,.22,.78,.78]){
 let found=[];
 async function dye(p,src,box,ask=true){
  let i=src;
- if(src instanceof Blob){const u=URL.createObjectURL(src);i=new Image();i.src=u;await i.decode();URL.revokeObjectURL(u)}
+ if(src instanceof Blob){const u=URL.createObjectURL(src);i=new Image();i.src=u;await i.decode();URL.revokeObjectURL(u);p=P(p.id)||p}
  found=yarnColors(i,box);
  if(!found.length)return;
  const pick3=found.filter(o=>o.on).slice(0,3).map(o=>o.c);

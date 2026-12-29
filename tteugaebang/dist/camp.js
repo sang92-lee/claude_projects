@@ -711,7 +711,7 @@ Object.assign(WA,{
  oPick(k){S.me.kind=k;save();onbDraw()},
  oRoof(c){S.roof=c;save();onbDraw()},
  oDraw(){const i=S.doos.findIndex(d=>d.k==S.me.kind);i>=0?dOpen(dDec(S.me.kind)||[],S.doos[i].n,i):dOpen([],obx.n)},
- oAlone(){onbEnd();tab='home';render()},
+ oAlone(){S.me.name=obx.n;onbEnd();tab='home';render()},
  async oNext(){
   if(obx.again)return onbEnd();
   if(obx.s<3){

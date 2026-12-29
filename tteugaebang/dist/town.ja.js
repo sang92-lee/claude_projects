@@ -1122,7 +1122,7 @@ async function moveIn(n,o){
 function joinSheet(at){
  T.jat=Array.isArray(at)?at:null;
  const l=hangs();
- sheet(`<h2>あみもりに引っ越してくる</h2><form data-tw="join"><label class="dn"><span class="pl">編みともが呼ぶ名前</span><input name="n" maxlength="8" autocomplete="off" placeholder="本名ではなくニックネームで" required></label><p class="pl">家の色</p>${roofs(S.roof||ROOF[0])}<p class="muted">引っ越してくると、ニックネーム、キャラクター、かざった作品${l.length?` ${l.length}個`:''}の名前と段数、編んだ時間、毛糸、針、そしていま編んでいるかどうかが、あみもりに来ただれにでも見えます。写真は別にオンにするまで見えません。引っ越して出ると、すべて消えます。</p><button class="btn main" style="width:100%">ここに引っ越してくる</button></form><button class="lk" data-a="acIn">もうアカウントがあります</button>`)
+ sheet(`<h2>あみもりに引っ越してくる</h2><form data-tw="join"><label class="dn"><span class="pl">編みともが呼ぶ名前</span><input name="n" maxlength="8" autocomplete="off" placeholder="本名ではなくニックネームで" value="${esc(S.me.name||'')}" required></label><p class="pl">家の色</p>${roofs(S.roof||ROOF[0])}<p class="muted">引っ越してくると、ニックネーム、キャラクター、かざった作品${l.length?` ${l.length}個`:''}の名前と段数、編んだ時間、毛糸、針、そしていま編んでいるかどうかが、あみもりに来ただれにでも見えます。写真は別にオンにするまで見えません。引っ越して出ると、すべて消えます。</p><button class="btn main" style="width:100%">ここに引っ越してくる</button></form><button class="lk" data-a="acIn">もうアカウントがあります</button>`)
 }
 /* ---------- 집 안 전시관 ---------- */
 let HS=null;

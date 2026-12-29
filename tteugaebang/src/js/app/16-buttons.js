@@ -57,7 +57,7 @@ const A={
   setTimeout(()=>gsay(g,pickOne(['고마워요! 힘이 나요','헤헤, 같이 힘내요','덕분에 한 단 더 뜰래요'])),1400)
  },
  chat(){
-  sheet(`<h2>수다</h2><div id="clog">${clog()}</div><form data-f="c" class="cf"><input name="t" maxlength="120" autocomplete="off" aria-label="할 말" placeholder="한마디 해볼까요?"><button class="btn main">보내기</button></form>`);
+  sheet(`<h2>수다</h2><p class="muted" style="margin-top:-8px">여기 있는 담요 친구들은 앱 속 친구들이에요. 진짜 사람들은 뜨숲 마을에서 만날 수 있어요.</p><div id="clog">${clog()}</div><form data-f="c" class="cf"><input name="t" maxlength="120" autocomplete="off" aria-label="할 말" placeholder="한마디 해볼까요?"><button class="btn main">보내기</button></form>`);
   $('#clog').scrollTop=1e6
  },
  yc(){ycSheet()},

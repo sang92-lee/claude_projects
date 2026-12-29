@@ -1122,7 +1122,7 @@ async function moveIn(n,o){
 function joinSheet(at){
  T.jat=Array.isArray(at)?at:null;
  const l=hangs();
- sheet(`<h2>Move into Knitwood</h2><form data-tw="join"><label class="dn"><span class="pl">Name your knit pals will see</span><input name="n" maxlength="8" autocomplete="off" placeholder="A nickname, not your real name" required></label><p class="pl">Home color</p>${roofs(S.roof||ROOF[0])}<p class="muted">Once you move in, anyone in Knitwood can see your nickname and character, whether you're knitting now, and the name, row count, knitting time, yarn, and needles of your displayed projects${l.length?` (${l.length})`:''}. Photos stay hidden until you turn them on. If you move out, it's all deleted.</p><button class="btn main" style="width:100%">Move in here</button></form><button class="lk" data-a="acIn">I already have an account</button>`)
+ sheet(`<h2>Move into Knitwood</h2><form data-tw="join"><label class="dn"><span class="pl">Name your knit pals will see</span><input name="n" maxlength="8" autocomplete="off" placeholder="A nickname, not your real name" value="${esc(S.me.name||'')}" required></label><p class="pl">Home color</p>${roofs(S.roof||ROOF[0])}<p class="muted">Once you move in, anyone in Knitwood can see your nickname and character, whether you're knitting now, and the name, row count, knitting time, yarn, and needles of your displayed projects${l.length?` (${l.length})`:''}. Photos stay hidden until you turn them on. If you move out, it's all deleted.</p><button class="btn main" style="width:100%">Move in here</button></form><button class="lk" data-a="acIn">I already have an account</button>`)
 }
 /* ---------- 집 안 전시관 ---------- */
 let HS=null;

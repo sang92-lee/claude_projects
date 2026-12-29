@@ -133,7 +133,7 @@ function panel(){
  const p=cur();
  if(!p){
   el.dataset.k='';
-  el.innerHTML=`<div class="card"><h2>무엇부터 떠볼까요?</h2><p>지금 뜨고 있는 걸 골라주세요.<br>한 단 뜰 때마다 여기서도 같이 길어져요.</p><button class="btn main" data-a="${S.projects.some(q=>q.status!='done')?'pickP">작품 고르기':'editP">첫 작품 고르기'}</button></div>`;
+  el.innerHTML=`<div class="card nw0"><h2>무엇부터 떠볼까요?</h2><p>지금 뜨고 있는 걸 골라주세요.<br>한 단 뜰 때마다 여기서도 같이 길어져요.</p><button class="btn main" data-a="${S.projects.some(q=>q.status!='done')?'pickP">작품 고르기':'editP">첫 작품 고르기'}</button>${S.projects.length?'':'<button class="btn newb" data-a="edu">뜨개가 처음이에요, 배울래요</button>'}</div>`;
   return
  }
  const nx=(p.marks||[]).filter(m=>m.row>p.rows).sort((a,b)=>a.row-b.row)[0],
@@ -141,7 +141,7 @@ function panel(){
  run=S.timer,
  y=pcol(p),
  sub=[
-  p.goal?(p.rows<p.goal?`${p.goal-p.rows}${U(p)} 남았어요`:'다 떴어요!'):'',
+  p.goal?(p.rows<p.goal?`${r1(p.goal-p.rows)}${U(p)} 남았어요`:'다 떴어요!'):'',
   p.rep>1?`무늬 ${p.rows?Math.ceil(p.rows/p.rep):1}번째 ${p.rows?(p.rows-1)%p.rep+1:0}/${p.rep}`:''
  ].filter(Boolean).join(', ');
  if(!el.querySelector('.count')||el.dataset.k!=[p.id,p.name,p.kind,p.unit,p.pic,y+mixOf(p),!!run,p.pages?.length,p.hs,p.due&&p.status!='done'?p.due+dk():''].join()){
@@ -181,5 +181,5 @@ function panel(){
   x.fillRect(0,0,2,2)
  }
  works(el);
- $('.mk',el).innerHTML=!now&&ttOn(p)?fvTtb(p):now?`<span class="mark go">지금 ${esc(now.text)}</span>`:nx?`<span class="mark">${nx.row-p.rows}${U(p)} 뒤에 ${esc(nx.text)}</span>`:`<span class="mark soft">${[sideOf(p)&&`다음 단은 ${sideOf(p)}`,sub].filter(Boolean).join(', ')||'자유롭게 뜨는 중이에요'}</span>`
+ $('.mk',el).innerHTML=!now&&ttOn(p)?fvTtb(p):now?`<span class="mark go">지금 ${esc(now.text)}</span>`:nx?`<span class="mark">${r1(nx.row-p.rows)}${U(p)} 뒤에 ${esc(nx.text)}</span>`:`<span class="mark soft">${[sideOf(p)&&`다음 단은 ${sideOf(p)}`,sub].filter(Boolean).join(', ')||'자유롭게 뜨는 중이에요'}</span>`
 }

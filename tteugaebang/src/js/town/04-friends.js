@@ -198,5 +198,5 @@ async function moveIn(n,o){
 function joinSheet(at){
  T.jat=Array.isArray(at)?at:null;
  const l=hangs();
- sheet(`<h2>뜨숲으로 이사 오기</h2><form data-tw="join"><label class="dn"><span class="pl">뜨친들이 부를 이름</span><input name="n" maxlength="8" autocomplete="off" placeholder="본명 말고 별명으로" required></label><p class="pl">집 색</p>${roofs(S.roof||ROOF[0])}<p class="muted">이사 오면 별명, 캐릭터, 걸어둔 작품${l.length?` ${l.length}개`:''}의 이름과 단수, 뜬 시간, 실, 바늘, 그리고 지금 뜨는 중인지가 뜨숲에 온 누구에게나 보여요. 사진은 따로 켜기 전에는 안 보여요. 이사 가면 모두 지워져요.</p><button class="btn main" style="width:100%">여기로 이사 오기</button></form><button class="lk" data-a="acIn">이미 계정이 있어요</button>`)
+ sheet(`<h2>뜨숲으로 이사 오기</h2><form data-tw="join"><label class="dn"><span class="pl">뜨친들이 부를 이름</span><input name="n" maxlength="8" autocomplete="off" placeholder="본명 말고 별명으로" value="${esc(S.me.name||'')}" required></label><p class="pl">집 색</p>${roofs(S.roof||ROOF[0])}<p class="muted">이사 오면 별명, 캐릭터, 걸어둔 작품${l.length?` ${l.length}개`:''}의 이름과 단수, 뜬 시간, 실, 바늘, 그리고 지금 뜨는 중인지가 뜨숲에 온 누구에게나 보여요. 사진은 따로 켜기 전에는 안 보여요. 이사 가면 모두 지워져요.</p><button class="btn main" style="width:100%">여기로 이사 오기</button></form><button class="lk" data-a="acIn">이미 계정이 있어요</button>`)
 }

@@ -16,7 +16,7 @@ function ptSheet(id){
  if(!p)return;
  const l=p.parts||[],u=U(p),sg=PT[ptKind(kindOf(p))].filter(n=>!l.some(q=>q.n==n));
  smk('pt',()=>P(id)?ptSheet(id):close()),sheet(`<h2>パーツごとに数える</h2><p>${l.length?'いま編むパーツを選んでおくと、「1段」を押したとき全体といっしょに増えます。':'前身ごろやそでのように分けて編むとき、パーツごとに別々に数えます。全体の段数もそのまま増えます。'}</p>
- ${l.length?`<div class="grp ptl">${l.map(q=>`<div class="gr pt${q.id==p.part?' on':''}"><button class="ptn" data-a="ptPick" data-id="${q.id}" data-p="${id}" aria-pressed="${q.id==p.part}"><i></i><span><b>${esc(q.n)}</b><small>${q.g?q.v>=q.g?'編めました':`あと${q.g-q.v}${u}です`:q.id==p.part?'いま編んでいます':'押すとこのパーツを数えます'}</small></span></button><button class="pts" data-a="ptAdd" data-id="${q.id}" data-p="${id}" data-d="-1" aria-label="${esc(q.n)}をひとつ減らす">−</button><button class="ptv" data-a="ptEd" data-id="${q.id}" data-p="${id}" aria-label="${esc(q.n)}を直す">${q.v}${q.g?`<small>/${q.g}</small>`:''}</button><button class="pts" data-a="ptAdd" data-id="${q.id}" data-p="${id}" data-d="1" aria-label="${esc(q.n)}をひとつ足す">+</button></div>`).join('')}</div>${p.part?`<button class="lk" data-a="ptPick" data-id="" data-p="${id}">パーツなしで全体だけ数える</button>`:''}`:''}
+ ${l.length?`<div class="grp ptl">${l.map(q=>`<div class="gr pt${q.id==p.part?' on':''}"><button class="ptn" data-a="ptPick" data-id="${q.id}" data-p="${id}" aria-pressed="${q.id==p.part}"><i></i><span><b>${esc(q.n)}</b><small>${q.g?q.v>=q.g?'編めました':`あと${r1(q.g-q.v)}${u}です`:q.id==p.part?'いま編んでいます':'押すとこのパーツを数えます'}</small></span></button><button class="pts" data-a="ptAdd" data-id="${q.id}" data-p="${id}" data-d="-1" aria-label="${esc(q.n)}をひとつ減らす">−</button><button class="ptv" data-a="ptEd" data-id="${q.id}" data-p="${id}" aria-label="${esc(q.n)}を直す">${q.v}${q.g?`<small>/${q.g}</small>`:''}</button><button class="pts" data-a="ptAdd" data-id="${q.id}" data-p="${id}" data-d="1" aria-label="${esc(q.n)}をひとつ足す">+</button></div>`).join('')}</div>${p.part?`<button class="lk" data-a="ptPick" data-id="" data-p="${id}">パーツなしで全体だけ数える</button>`:''}`:''}
  <h3>パーツを足す</h3>${sg.length?`<div class="pick">${sg.map(n=>`<button type="button" data-a="ptNew" data-id="${id}" data-n="${n}">${n}</button>`).join('')}</div>`:''}<form data-mf="pt" data-id="${id}"><div class="mrow m2"><label class="f">自分で書く<input name="n" maxlength="14" required placeholder="ポケット"></label><button class="btn">追加</button></div></form>`)
 }
 function ptMake(p,n){const q={id:uid(),n,v:0,g:0};(p.parts||=[]).push(q);if(!ptNow(p))p.part=q.id;save();panel();hap('ok');ptSheet(p.id)}
@@ -142,7 +142,7 @@ Object.assign(A,{
  ptAdd(i,e,el){
   const p=P(el.dataset.p),q=p.parts.find(q=>q.id==i),d=+el.dataset.d;
   if(q.v+d<0)return;
-  q.v+=d;
+  q.v=r1(q.v+d);
   hap(d>0?'row':'back');
   save();
   panel();
@@ -150,7 +150,7 @@ Object.assign(A,{
  },
  ptEd(i,e,el){
   const p=P(el.dataset.p),q=p.parts.find(q=>q.id==i);
-  sheet(`<h2>${esc(q.n)}</h2><form data-mf="pe" data-id="${p.id}" data-q="${i}"><label class="f">名前<input name="n" maxlength="14" required value="${esc(q.n)}"></label><p class="pl">ここまで編んだ${U(p)}</p>${step('v',q.v,1)}<p class="pl">目標 <small>なければ空欄のままで</small></p>${step('g',q.g,5)}<button class="btn main wd">保存</button><button type="button" class="btn bad wd" style="margin-top:10px" data-a="ptDel" data-id="${i}" data-p="${p.id}">このパーツを消す</button></form>`)
+  sheet(`<h2>${esc(q.n)}</h2><form data-mf="pe" data-id="${p.id}" data-q="${i}"><label class="f">名前<input name="n" maxlength="14" required value="${esc(q.n)}"></label><p class="pl">ここまで編んだ${U(p)}</p>${step('v',q.v,1,U(p)=='cm')}<p class="pl">目標 <small>なければ空欄のままで</small></p>${step('g',q.g,5)}<button class="btn main wd">保存</button><button type="button" class="btn bad wd" style="margin-top:10px" data-a="ptDel" data-id="${i}" data-p="${p.id}">このパーツを消す</button></form>`)
  },
  ptDel(i,e,el){
   if(!el.dataset.y)return void(el.dataset.y=1,el.textContent='もう一度押すと消えます');
@@ -240,7 +240,11 @@ document.addEventListener('submit',e=>{
  const d=Object.fromEntries(new FormData(f)),p=P(f.dataset.id),n=x=>Math.max(0,Math.floor(+x||0));
  if(!p)return;
  if(k=='pt'&&d.n.trim())ptMake(p,d.n.trim());
- if(k=='pe'){const q=p.parts.find(q=>q.id==f.dataset.q);Object.assign(q,{n:d.n.trim()||q.n,v:n(d.v),g:n(d.g)});save();panel();hap('ok');ptSheet(p.id)}
+ if(k=='pe'){
+  // 이 창을 여는 동안 이어폰이나 위젯으로 센 단은 그대로 둔다. 숫자를 직접 고쳤을 때만 바꾼다
+  const q=p.parts.find(q=>q.id==f.dataset.q),v0=f.elements.namedItem('v').defaultValue;
+  Object.assign(q,{n:d.n.trim()||q.n,g:n(d.g),...(d.v!==v0?{v:U(p)=='cm'?r1(Math.max(0,+d.v||0)):n(d.v)}:{})});
+  save();panel();hap('ok');ptSheet(p.id)}
  if(k=='lk'){
   const u=lkUrl(d.u);
   if(!u)return toast('アドレスをもう一度確認してください。youtube.comのように点が必要です');

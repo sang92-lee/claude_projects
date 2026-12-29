@@ -38,16 +38,16 @@ function nvOps(){
   const p=P(id);
   if(!p)continue;
   if(k=='row'){
-   p.rows+=1;
+   p.rows=r1(p.rows+1);
    rowsUp(p,1);
    p.lt=Math.max(p.lt||0,t);
    const q=ptNow(p);
-   if(q)q.v+=1;
+   if(q)q.v=r1(q.v+1);
    const d=dk(t),uk=U(p)=='cm'?'cm':'rows',w=dayP(d,p),x=day(d);
    okAdd(p,1,t);
-   x[uk]=(x[uk]||0)+1;
+   x[uk]=r1((x[uk]||0)+1);
    S.ok.s=okSum();
-   w.r+=1;
+   w.r=r1(w.r+1);
    useYarn(p,1);
    if(S.timer)S.timer.last=t;
    n++;
@@ -55,13 +55,15 @@ function nvOps(){
   }
   else if(k=='back'){
    if(p.rows<1)continue;
-   p.rows-=1;
+   p.rows=r1(p.rows-1);
    rowsUp(p,-1);
+   const q=ptNow(p);
+   if(q)q.v=Math.max(0,r1(q.v-1));
    const d=dk(t),uk=U(p)=='cm'?'cm':'rows',w=dayP(d,p),x=day(d);
    okAdd(p,-1,t);
-   x[uk]=Math.max(0,(x[uk]||0)-1);
+   x[uk]=Math.max(0,r1((x[uk]||0)-1));
    S.ok.s=okSum();
-   w.r=Math.max(0,w.r-1);
+   w.r=Math.max(0,r1(w.r-1));
    useYarn(p,-1);
    n--
   }

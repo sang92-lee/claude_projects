@@ -11,10 +11,12 @@ async function shotIn(f){
  c.getContext('2d').drawImage(i,0,0,c.width,c.height);
  URL.revokeObjectURL(u);
  sc={img:c,box:[.25,.15,.75,.85],st:sc?.st||1,n:0};
- const p=cur(),q=rowPeriod(c,[.25,.2,.75,.8]);
+ let p=cur();
+ const q=rowPeriod(c,[.25,.2,.75,.8]);
  sc.clear=!!q&&q.conf>=.15;
  const o=await shrink(f,1400),id=uid();
  await put('blob',id,o.b);
+ p=P(p.id)||p;
  (p.photos||=[]).push(id);
  p.fz=fluffy(c,q);
  save();

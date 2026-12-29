@@ -16,7 +16,7 @@ function ptSheet(id){
  if(!p)return;
  const l=p.parts||[],u=U(p),sg=PT[ptKind(kindOf(p))].filter(n=>!l.some(q=>q.n==n));
  smk('pt',()=>P(id)?ptSheet(id):close()),sheet(`<h2>부위별로 세기</h2><p>${l.length?'지금 뜨는 부위를 골라두면, 한 단 누를 때 전체랑 같이 올라가요.':'앞판, 소매처럼 나눠 뜰 때 부위마다 따로 세어드려요. 전체 단수도 그대로 올라가요.'}</p>
- ${l.length?`<div class="grp ptl">${l.map(q=>`<div class="gr pt${q.id==p.part?' on':''}"><button class="ptn" data-a="ptPick" data-id="${q.id}" data-p="${id}" aria-pressed="${q.id==p.part}"><i></i><span><b>${esc(q.n)}</b><small>${q.g?q.v>=q.g?'다 떴어요':`${q.g-q.v}${u} 남았어요`:q.id==p.part?'지금 뜨는 중':'누르면 이 부위를 세요'}</small></span></button><button class="pts" data-a="ptAdd" data-id="${q.id}" data-p="${id}" data-d="-1" aria-label="${esc(q.n)} 하나 빼기">−</button><button class="ptv" data-a="ptEd" data-id="${q.id}" data-p="${id}" aria-label="${esc(q.n)} 고치기">${q.v}${q.g?`<small>/${q.g}</small>`:''}</button><button class="pts" data-a="ptAdd" data-id="${q.id}" data-p="${id}" data-d="1" aria-label="${esc(q.n)} 하나 더하기">+</button></div>`).join('')}</div>${p.part?`<button class="lk" data-a="ptPick" data-id="" data-p="${id}">부위 없이 전체만 셀게요</button>`:''}`:''}
+ ${l.length?`<div class="grp ptl">${l.map(q=>`<div class="gr pt${q.id==p.part?' on':''}"><button class="ptn" data-a="ptPick" data-id="${q.id}" data-p="${id}" aria-pressed="${q.id==p.part}"><i></i><span><b>${esc(q.n)}</b><small>${q.g?q.v>=q.g?'다 떴어요':`${r1(q.g-q.v)}${u} 남았어요`:q.id==p.part?'지금 뜨는 중':'누르면 이 부위를 세요'}</small></span></button><button class="pts" data-a="ptAdd" data-id="${q.id}" data-p="${id}" data-d="-1" aria-label="${esc(q.n)} 하나 빼기">−</button><button class="ptv" data-a="ptEd" data-id="${q.id}" data-p="${id}" aria-label="${esc(q.n)} 고치기">${q.v}${q.g?`<small>/${q.g}</small>`:''}</button><button class="pts" data-a="ptAdd" data-id="${q.id}" data-p="${id}" data-d="1" aria-label="${esc(q.n)} 하나 더하기">+</button></div>`).join('')}</div>${p.part?`<button class="lk" data-a="ptPick" data-id="" data-p="${id}">부위 없이 전체만 셀게요</button>`:''}`:''}
  <h3>부위 더하기</h3>${sg.length?`<div class="pick">${sg.map(n=>`<button type="button" data-a="ptNew" data-id="${id}" data-n="${n}">${n}</button>`).join('')}</div>`:''}<form data-mf="pt" data-id="${id}"><div class="mrow m2"><label class="f">직접 적기<input name="n" maxlength="14" required placeholder="주머니"></label><button class="btn">추가</button></div></form>`)
 }
 function ptMake(p,n){const q={id:uid(),n,v:0,g:0};(p.parts||=[]).push(q);if(!ptNow(p))p.part=q.id;save();panel();hap('ok');ptSheet(p.id)}
@@ -142,7 +142,7 @@ Object.assign(A,{
  ptAdd(i,e,el){
   const p=P(el.dataset.p),q=p.parts.find(q=>q.id==i),d=+el.dataset.d;
   if(q.v+d<0)return;
-  q.v+=d;
+  q.v=r1(q.v+d);
   hap(d>0?'row':'back');
   save();
   panel();
@@ -150,7 +150,7 @@ Object.assign(A,{
  },
  ptEd(i,e,el){
   const p=P(el.dataset.p),q=p.parts.find(q=>q.id==i);
-  sheet(`<h2>${esc(q.n)}</h2><form data-mf="pe" data-id="${p.id}" data-q="${i}"><label class="f">이름<input name="n" maxlength="14" required value="${esc(q.n)}"></label><p class="pl">지금까지 뜬 ${U(p)}</p>${step('v',q.v,1)}<p class="pl">목표 <small>없으면 비워두세요</small></p>${step('g',q.g,5)}<button class="btn main wd">저장</button><button type="button" class="btn bad wd" style="margin-top:10px" data-a="ptDel" data-id="${i}" data-p="${p.id}">이 부위 지우기</button></form>`)
+  sheet(`<h2>${esc(q.n)}</h2><form data-mf="pe" data-id="${p.id}" data-q="${i}"><label class="f">이름<input name="n" maxlength="14" required value="${esc(q.n)}"></label><p class="pl">지금까지 뜬 ${U(p)}</p>${step('v',q.v,1,U(p)=='cm')}<p class="pl">목표 <small>없으면 비워두세요</small></p>${step('g',q.g,5)}<button class="btn main wd">저장</button><button type="button" class="btn bad wd" style="margin-top:10px" data-a="ptDel" data-id="${i}" data-p="${p.id}">이 부위 지우기</button></form>`)
  },
  ptDel(i,e,el){
   if(!el.dataset.y)return void(el.dataset.y=1,el.textContent='한 번 더 누르면 지워요');
@@ -240,7 +240,11 @@ document.addEventListener('submit',e=>{
  const d=Object.fromEntries(new FormData(f)),p=P(f.dataset.id),n=x=>Math.max(0,Math.floor(+x||0));
  if(!p)return;
  if(k=='pt'&&d.n.trim())ptMake(p,d.n.trim());
- if(k=='pe'){const q=p.parts.find(q=>q.id==f.dataset.q);Object.assign(q,{n:d.n.trim()||q.n,v:n(d.v),g:n(d.g)});save();panel();hap('ok');ptSheet(p.id)}
+ if(k=='pe'){
+  // 이 창을 여는 동안 이어폰이나 위젯으로 센 단은 그대로 둔다. 숫자를 직접 고쳤을 때만 바꾼다
+  const q=p.parts.find(q=>q.id==f.dataset.q),v0=f.elements.namedItem('v').defaultValue;
+  Object.assign(q,{n:d.n.trim()||q.n,g:n(d.g),...(d.v!==v0?{v:U(p)=='cm'?r1(Math.max(0,+d.v||0)):n(d.v)}:{})});
+  save();panel();hap('ok');ptSheet(p.id)}
  if(k=='lk'){
   const u=lkUrl(d.u);
   if(!u)return toast('주소를 다시 봐주세요. youtube.com처럼 점이 들어가야 해요');

@@ -3214,5 +3214,21 @@
 "{0}, 지났어요": "{0}, overdue",
 "{0}, 내일": "{0}, tomorrow",
 "{0}, {1}일 남음": "{0}, {1} days left",
-"{0}, 오늘": "{0}, today"
+"{0}, 오늘": "{0}, today",
+"뜨숲 149": "Knitwood 134",
+"바늘을 목록에서 뺐어요": "Needle removed from the list",
+"바늘 고치기": "Edit needle",
+"바늘을 고쳤어요": "Needle updated",
+"줄바늘": "Circular",
+"목록에서 빼기": "Remove from list",
+"바늘 넣기": "Add a needle",
+"대나무, 두 벌": "Bamboo, two sets",
+"바늘을 넣었어요": "Needle added",
+"바늘 종류": "Needle type",
+"가진 바늘을 적어 두면 같은 바늘을 또 사지 않아요.": "List the needles you own so you don't buy the same one twice.",
+"은색": "Silver",
+"{0}개 더 있어요": "{0} more",
+"대나무색": "Bamboo",
+"바늘통": "Needle jar",
+"뜨숲 150": "Knitwood 134"
 }

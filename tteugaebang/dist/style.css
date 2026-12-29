@@ -481,3 +481,5 @@ a.btn{display:grid;place-items:center;text-decoration:none;box-sizing:border-box
 .flt.mvon>g>:not(image):not(.mvg){visibility:hidden}.flt.mvon .mvp{display:none}.flt.mvon .mvs{display:inline}
 
 .snb{top:calc(166px + var(--st));color:var(--hi)}.snb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
+
+.gear.twh{display:none}.town .cob{top:calc(10px + var(--st))}.town .dxb{top:calc(62px + var(--st))}.town .snb{top:calc(114px + var(--st))}

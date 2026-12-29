@@ -66,16 +66,38 @@ def state(k):
     P=C+ls+W+le+[BK,ENT]+HU+[(HU[-1][0],yr-2*r,Z)]+ring(h,64,58,70,flip=True)+[(HD[0][0],yr-2*r,Z)]+HD+[(xh+4,yt-30,-6.2*r)]+fingf(xh+4,yt-30)
     mk.update(xh=xh,yt=yt,w0=W[0],w1=W[-1],hy=yr-56);return P,h,mk
 CAM=(1.55,100,150)
+DN=float(os.environ.get('DN','1.5'));FP=int(os.environ.get('FP','1'));FD=int(os.environ.get('FD','1'));PA_=int(os.environ.get('PA','8'));LOCK=int(os.environ.get('LOCK','1'))
+def under(P,pin,h,Q2=None):
+    # 둘째 사슬의 연한 다리 둘은 바늘 아래(뒤)로: 바늘을 앞에서 덮는 점을 바늘 아래쪽으로 내려 놓고 굳힌다
+    C=chain();P=P.copy();pin=pin.copy();a=np.array(h.W((0,0,0)));d=nrm(np.array(h.W((200,0,0)))-a)
+    f=np.array([0,0,1.]);f=nrm(f-(f@d)*d);n=np.cross(f,d);n=n if n[1]>0 else -n
+    hs=h.samples(3);i0=idx(P,C[73]);i1=idx(P,C[89]);ia=idx(P,B((X1+L,yc-.34*w,-1.4*r)));ib=idx(P,B((X1+5*L,yc-.34*w,-1.4*r)))
+    if Q2 is not None:P[ia+PA_:ib]=Q2[ia+PA_:ib]
+    D=np.zeros((len(P),3));hit=np.zeros(len(P),bool)
+    for i in range(i0,i1+1):
+        q=P[i]-a;t=q@d;b=q@f;c=q@n
+        if t<-8:continue
+        R=hs[np.argmin(np.abs((hs[:,:3]-a)@d-t)),3]+r+DN
+        if b>-R and c<R:D[i]=(R-c)*n;hit[i]=True
+    G=D.copy()
+    for _ in range(12):G[1:-1]=(G[:-2]+2*G[1:-1]+G[2:])/4;G[hit]=D[hit]
+    P+=G
+    if Q2 is not None:pin[(i1 if FP else ia+PA_):ib]=True
+    elif LOCK:pin|=hit
+    print('내린 점',hit.sum(),'최대 %.0f'%np.linalg.norm(D,axis=1).max());return P,pin
+def fre(P):
+    return (idx(P,B((X1+.16*L,yc-1.15*r,.6*r))),idx(P,B((X1+L,yc-.34*w,-1.4*r)))) if FD else None
 def run(k,S=6):
     name='h_%d'%k;SCN.ZM,SCN.OX,SCN.OY=CAM
-    ctrl,h,mk=state(k);P,pin=resample(ctrl,r/3);I=lambda p:idx(P,p)
+    ctrl,h,mk=state(k);P,pin=resample(ctrl,r/3);P_=P;I=lambda p:idx(P_,p)
+    if k in(2,3):P,pin=under(P,pin,h,np.load('다리.npy'))
     ik0=I(B((X1+.02*L-6,yc+2.25*r,.2*r)));ik1=I(B((X1-.36*L,yc-2.0*r,-1.6*r)));iN=I(mk['n0'])
-    Q=relax(P,pin,r,h,it=700,smooth=.12,shrink=[(min(ik0,ik1),max(ik0,ik1),.6)])
+    Q=relax(P,pin,r,h,it=700,smooth=.12,shrink=[(min(ik0,ik1),max(ik0,ik1),.6)],free=fre(P_) if k in(2,3) else None)
     dQ=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Q,axis=0),axis=1))];sN=dQ[iN];sA=dQ[I(B((X1+.16*L,yc-1.15*r,.6*r)))];sB=dQ[I(B((X1+L,yc-.34*w,-1.4*r)))]
     st=lambda s,a,b:(np.clip((s-a)/6+.5,0,1)*np.clip((b-s)/6+.5,0,1))[:,None]
     def cf(s):
         c=np.tile(CREAM,(len(s),1));t=np.clip((s-sN)/6+.5,0,1)[:,None];c=c*(1-t)+YEL*t
-        if k>1 or os.environ.get('ALLO'):t=st(s,sN,dQ[I(mk.get('end',LE[-1]))]);c=c*(1-t)+ORG*t
+        if k>2 or os.environ.get('ALLO'):t=st(s,sN,dQ[I(mk.get('end',LE[-1]))]);c=c*(1-t)+ORG*t
         t=st(s,sA,sB);c=c*(1-t)+DARK*t   # 첫 사슬만 살짝 진하게(어느 사슬 속을 지나는지 보이게)
         return c
     zm=SCN.ZM;im,d=render(700,500,S,[(SCN.view(Q),r*zm,lambda s:cf(s/zm))],SCN.viewhook(h),lw_in=1.0);im.save(name+'_raw.png')

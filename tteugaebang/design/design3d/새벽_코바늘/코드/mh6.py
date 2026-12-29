@@ -35,16 +35,21 @@ def frame(k):
     P=[tuple((1-f)*np.array(a[:3])+f*np.array(b[:3]))+tuple(a[3:]) for a,b in zip(cT,cB)];hp=[(1-f)*a+f*b for a,b in zip(hT,hB)];return P,ohook(hp[:3],(1,0,0),gl=hp[3])
 def run(ks):
     SCN.ZM,SCN.OX,SCN.OY=SL.CAM;ref=None
-    for k in [1]+[k for k in ks if k!=1]:
-        ctrl,h=frame(k);P,pin=resample(ctrl,r/3);I=lambda p:idx(P,p);iN=I(state(5)[2]['ls'][1] if k>4 else LS[0]);iK=I(state(5)[2]['end'] if k>4 else BK if k>2 else LE[-1])
+    # 0: 사슬 모양의 기준(옛 1번) -> 2: 연한 다리 자리의 기준 -> 1: 그 자리에 다리를 두고 다시 푼다
+    leg=None
+    for k0 in [0,2]+[k for k in ks if k!=2]:
+        k=k0 or 1
+        ctrl,h=frame(k);P,pin=resample(ctrl,r/3);P_=P.copy();I=lambda p:idx(P_,p);iN=I(state(5)[2]['ls'][1] if k>4 else LS[0]);iK=I(state(5)[2]['end'] if k>4 else BK if k>2 else LE[-1])
         ik0=I(B((X1+.02*L-6,yc+2.25*r,.2*r)));ik1=I(B((X1-.36*L,yc-2.0*r,-1.6*r)));sh=[(min(ik0,ik1),max(ik0,ik1),.6)]
         iA=I(B((X1+.16*L,yc-1.15*r,.6*r)));iB=I(B((X1+L,yc-.34*w,-1.4*r)));p0=I(B((X1+2*L,yc-.34*w,-1.4*r)));p1=I(B((X1+5*L,yc-.34*w,-1.4*r)));pk=min(ik0,ik1)-10
         if ref is not None:
             # 바늘이 지나는 첫 사슬과 끝 사슬만 풀어 두고, 나머지 사슬과 짧은 실은 1번에서 푼 모양으로 굳힌다
             P[p0:p1]=ref[p0:p1];pin[p0:p1]=True;P[:pk]=ref[:pk];pin[:pk]=True
-        Q=relax(P,pin,r,h,it=700,smooth=.12,shrink=sh)
+        if k0==1:P,pin=under(P,pin,h,leg)
+        Q=relax(P,pin,r,h,it=700,smooth=.12,shrink=sh,free=fre(P_) if k0==1 else None)
         if ref is None:ref=Q
-        if k not in ks:continue
+        if k0==2:leg=Q;np.save('다리.npy',Q)
+        if k0==0 or k not in ks:continue
         dQ=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Q,axis=0),axis=1))];sN=dQ[iN];sK=dQ[iK];sA=dQ[iA];sB=dQ[iB]
         st=lambda s,a,b:(np.clip((s-a)/6+.5,0,1)*np.clip((b-s)/6+.5,0,1))[:,None]
         def cf(s):

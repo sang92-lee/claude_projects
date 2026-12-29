@@ -5,7 +5,7 @@ import l2,l2ch
 from l2ch import *
 import sc as _sc
 import c as CC
-S_=int(os.environ.get('S','6'))
+S_=int(os.environ.get('S','6'));MODE=os.environ.get('MODE','a')      # a: 손 있는 a_4~a_6 / c: 손 없이 가까이 본 c_4~c_6
 XR=X1+.5*L+13;CX=XR+4;YH=286.;VV=np.array([-.94,0,.34]);CY=YH+18
 TIPS={2:CX-93,3:CX-22,4:CX+84,5:CX+35,6:CX-25}
 RING={2:(CX,CY,46.),3:(CX,CY,46.),4:(CX,CY,46.),5:(CX+2,YH+34,38.),6:(CX-8,YH+60,29.)}
@@ -47,31 +47,41 @@ def solve_m(k,fo,ref=None):
     return Q,h,dict(i2=i2,iF=iF,ib=ib)
 def solve7(fo):
     n=1;xe=X1+L;xr=xe+10;h=ohook((xr-OFF,YH,4.0),(1,0,0),gl=318);fing=[l2.W((720,560),-30),l2.W((660,470),-26)]+fo
-    ctrl,ex=l2ch.work(n,h,YH,fing,fp=fo[1]);P,pin=resample(ctrl,r/3);N=len(P)
+    if MODE=='c':fing=[(X1+L-30,yc-70,-5*r),(X1+L-90,yc-170,-6*r),(X1+L-150,yc-300,-6*r),(X1+L-180,yc-420,-6*r)]
+    ctrl,ex=l2ch.work(n,h,YH,fing,fp=(fing[1] if MODE=='c' else fo[1]));P,pin=resample(ctrl,r/3);N=len(P)
     i2=idx(P,ex['i2p']);iF=idx(P,ex['fp'][:3]);ik1=idx(P,(X1-.36*L,yc-2.0*r,-1.6*r))
     K=np.load('knot0.npy');J=min(len(K),ik1+1);P[:J]=K[:J];pin[:J]=True
     Q=relax(P,pin,r,h,it=520,smooth=.18,shrink=[(i2,iF-30,.5)],free=(iF-30,N-1))
     return Q,h,dict(i2=i2,iF=iF,P0=P)
 NF=7
 def run(ks):
-    CC.hand();fo,S=l2.finger_over();h3=[l2.H.layer('f3',**l2.F3)];t3=[l2.H.layer('f3t',**l2.F3)]
-    if os.path.exists('m_ref.npz'):z=np.load('m_ref.npz');ref=z['ref'];tail=z['tail']
+    C=MODE=='c';pre='m_c4' if C else 'm_a5';rf='m_ref_c.npz' if C else 'm_ref.npz'
+    if C:CC.big();fo=CC.fup(ohook((X1+.5*L+13-OFF,286.,4.0),(1,0,0)));js=1
+    else:CC.hand();fo,S=l2.finger_over();h3=[l2.H.layer('f3',**l2.F3)];t3=[l2.H.layer('f3t',**l2.F3)];js=2
+    if os.path.exists(rf):z=np.load(rf);ref=z['ref'];tail=z['tail']
     else:
-        Q2,h,info=solve_m(2,fo);ref=Q2;j=idx(Q2,fo[2]);tail=Q2[j:];np.savez('m_ref.npz',ref=ref,tail=tail)
+        Q2,h,info=solve_m(2,fo);ref=Q2;j=idx(Q2,fo[js]);tail=Q2[j:];np.savez(rf,ref=ref,tail=tail)
     for k in ks:
-        name='m_a5_%d'%k
-        if k==1:Q,h,info=l2ch.solve(0,fo,over=True,fp=fo[1],new=True)      # a_4 카드와 같은 모양
+        name='%s_%d'%(pre,k)
+        if k==1:Q,h,info=l2ch.solve(0,fo,over=True,fp=fo[1],new=True)      # a_4(c_4) 카드와 같은 모양
         elif k<7:Q,h,info=solve_m(k,fo,ref)
         else:Q,h,info=solve7(fo)
-        j=idx(Q,fo[2]);Q=np.r_[Q[:j],tail]      # 검지를 넘어 실뭉치로 가는 실은 모든 장에서 같은 자리
+        if not(C and k==7):j=idx(Q,fo[js]);Q=np.r_[Q[:j],tail]      # 실뭉치로 가는 실은 모든 장에서 같은 자리
         dQ=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Q,axis=0),axis=1))];info['dQ']=dQ
         cf=CC.tint5(info) if k<7 else CC.tint(info,1)
-        draw(Q,h,cf,name,S=S_);jj=idx(Q,fo[4]);l2.comp(name,under=h3,over=t3,split=dQ[jj])
+        if C:
+            # 지나감을 당하는 고리(곧 사슬이 될 고리)는 진한 주황, 걸린 실은 노랑
+            from r3d import hexc;LC=hexc('#D4792A');P0=info.get('P0')
+            a,b=(dQ[info['i2']],dQ[info['ib']]) if k<7 else (dQ[idx(P0,(X1+.16*L,yc-1.15*r,.6*r))],dQ[idx(P0,(X1+L,yc-.34*w,-1.4*r))])
+            cf=lambda s,a=a,b=b:(lambda t:YEL*(1-t)+LC*t)((np.clip((s-a)/8+.5,0,1)*np.clip((b-s+SOFF)/8+.5,0,1))[:,None])
+        draw(Q,h,cf,name,S=S_)
+        if C:im=Image.open(name+'_3d.png');(im if im.size==(1400,1000) else im.resize((1400,1000),Image.LANCZOS)).save(name+'_raw.png')
+        else:jj=idx(Q,fo[4]);l2.comp(name,under=h3,over=t3,split=dQ[jj])
         pickle.dump(dict(Q=Q,tip=h.tip,info={a:b for a,b in info.items() if a not in('P0','P')}),open(name+'_info.pkl','wb'));print(name,'끝',flush=True)
 def sheet():
     c=Image.new('RGB',(600*NF,430*2),'white')
     for i in range(NF):
-        im=Image.open('m_a5_%d_raw.png'%(i+1));c.paste(im.resize((600,430)),(i*600,0));c.paste(im.crop((500,180,1100,610)),(i*600,430))
+        im=Image.open(('m_c4' if MODE=='c' else 'm_a5')+'_%d_raw.png'%(i+1));c.paste(im.resize((600,430)),(i*600,0));c.paste(im.crop((500,180,1100,610)),(i*600,430))
     c.save('zm_all.png')
 if __name__=='__main__':
     run([int(a) for a in sys.argv[1:]] or list(range(1,NF+1)));sheet()

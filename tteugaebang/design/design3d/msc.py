@@ -141,7 +141,36 @@ def run_pull(ks):
             Q=relax(P,pin,r,h,it=800,smooth=.12,shrink=[(i2,iE,.45,1.07),(iH,iD,.45,1.05),(iD,iF-30,.5)],free=(iF-30,N-1),gapw=gw)
         if not hasattr(h,'tip'):h.tip=None;h.ex=None
         fin(name,P,Q,h,idx(P,(x6,yc-.34*w,-1.4*r)))
+# ---- 실 걸어 사슬 밖으로 꺼내기 (sc2 -> sc4): 1 sc2 / 2 실 걸림(sc3) / 3 걸린 실이 코 구멍 속 / 4 코 밖으로 나옴 / 5·6 바늘이 제자리로, 새 고리가 바늘대로 / 7 sc4
+def cf_out(P,dQ,i2):
+    c0=colfn(dQ[i2]);s0,s1_=dQ[idx(P,(xs[3],yc-.34*w,-1.4*r))],dQ[idx(P,(xs[4],yc-.34*w,-1.4*r))];sb=dQ[idx(P,loop2_end()[4])]
+    def cf(s):
+        c=c0(s);k=(np.clip((s-s0)/8+.5,0,1)*np.clip((s1_-s)/8+.5,0,1))[:,None];c=c*(1-k)+DARK*k
+        m=(np.clip((s-dQ[i2]+SOFF)/6+.5,0,1)*np.clip((sb-s)/8+.5,0,1))[:,None];return c*(1-m)+LOOPC*m
+    return cf
+def genA(h,u2,u1,flip=False,thr=False):
+    # sc4와 같은 순서: 고리 2(바늘대) -> 사슬 뒤 -> 코 구멍으로 올라와 -> 고리 1 -> 구멍으로 내려가 -> 검지
+    q=QT;W=lambda p:tuple(h.W(p))
+    R2=ring(h,u2,u2-6,u2+8,toward=(x6+8,yc-w,0),flip=flip)
+    R1=[W(p) for p in [(-8,12,16),(18,15,q*.95),(29,9.5,q*.55),(34,7,0),(29,9,-q*.55),(16,7,-q*1.1),(-6,0,-18)]] if thr else ring(h,u1,u1-9,u1+10,toward=(x4+.7*L,yc-w,6.),flip=flip)
+    return base()+loop2_start()+R2+loop2_end()+hole_up()+R1+hole_down()+[(x4+.8*L,yc-w-30,-6.2*r)]+FING
+def run_out(ks):
+    SCN.OX=88;h1=HB();P1,ref,_,_=relax_(base()+loop2_start()+r2(h1)+L2E+TOF+FING,h1);jf=idx(P1,(xs[2],yc-.34*w,-1.4*r));q=QT
+    TT=PTH+25*DD;TA=np.array([214.,286.,4.])
+    for k in ks:
+        if k==1:h=HB();ctrl=base()+loop2_start()+r2(h)+L2E+TOF+FING
+        elif k==2:h=HB();ctrl,_,_=s3()
+        elif k==3:
+            h=ohook(PTH-34*DD,DD,gl=330);u=34+NRP
+            ctrl=base()+loop2_start()+ring(h,u,u-6,u+8,toward=(x6+8,yc-w,0),flip=FLIP)+L2E+[(x5+20,yc+.25*w,-4.4*r)]+[tuple(h.W(p)) for p in [(-10,14,14),(18,15,q*.95),(29,9.5,q*.55),(34,7,0),(29,9,-q*.55),(16,7,-q*1.1),(-8,0,-18)]]+[(x4+.45*L,yc-w-24,-6.0*r)]+FING
+        elif k==4:h=ohook(TT,DD,gl=330);ctrl=genA(h,-25+NRP,0,flip=FLIP,thr=True)
+        elif k in(5,6):
+            f={5:.4,6:.75}[k];d=nrm((1-f)*DD+f*np.array([1.,0,0]));tip=(1-f)*TT+f*TA+np.array([0,-22*math.sin(math.pi*f),0]);h=ohook(tip,d,gl=(1-f)*330+f*318)
+            pv=(1-f)*RA+f*PA;u2=float((pv-tip)@d);ctrl=genA(h,u2,(1-f)*46+f*(x4+.7*L-214))
+        else:h=HA();ctrl=genA(h,x6+10-214,x4+.7*L-214)
+        P,Q,dQ,i2=relax_(ctrl,h,ref,jf);out('m_sc3_%d'%k,Q,h,cf_out(P,dQ,i2))
 if __name__=='__main__':
     what=sys.argv[1];ks=[int(a) for a in sys.argv[2:]]
     if what=='ins':run_ins(ks or [1,2,3,4,5])
     if what=='pull':run_pull(ks or [1,2,3,4,5,6,7])
+    if what=='out':run_out(ks or [1,2,3,4,5,6,7])

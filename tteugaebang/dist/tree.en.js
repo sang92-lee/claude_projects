@@ -5,7 +5,7 @@ const TRN=['First Outing Outfit','Cozy Vest','Flower Garden Cape','Sea Stripe Ou
 function trSay(v){const f=v.r/v.g,z=napOf(3);if(v.d)return z=='zz'?'Zzz… in my new outfit…':'All dressed! Thank you';if(z=='zz')return'Zzz… so warm…';if(z=='up')return'Yawn, did my outfit grow?';return f<=0?'I\'m still a bit chilly':f<.25?'My toes are warm':f<.5?'It\'s up to my knees':f<.75?'My tummy feels cozy':f<.92?'It\'s up to my chest':'Only my neck is left!'}
 async function trGet(force){const n=Date.now();if(!force&&(n<TR.ask||n-TR.at<60000))return TR.v;TR.ask=n+12000;try{TR.v=await api('tree');TR.at=Date.now()}catch(e){}return TR.v}
 // 오늘 뜬 단: 길이로 세는 작품은 1cm를 3단으로 친다
-const trOut=()=>{const k=dk(),d=S.days[k],n=d?Math.round((d.rows||0)+(d.cm||0)*3):0,p=cur()||S.projects.at(-1);return n>0||S.trk==k?(S.trk=k,{kr:[k,Math.min(500,n),p?pcol(p):S.me.color]}):{}};
+const trOut=()=>{const k=dk(),d=S.days[k],n=d?Math.round((d.rows||0)+(d.cm||0)*3):0,p=cur()||S.projects.at(-1);return n>0||S.trk==k?(S.trk=k,{kr:[k,Math.min(500,n),p?pcol(p):S.me.color],...(S.tru>0?{ku:S.tru}:{})}):S.tru>0?{ku:S.tru}:{}};let trN=-1;
 function trGave(n){const k=dk();TR.ask=0;TR.at=0;if(S.trd==k)return;S.trd=k;save();if(!$('#sheet').open)toast(`Your ${n} row${(n)==1?'':'s'} are now part of the Coco Tree's outfit`)}
 const TRUNK='M-25 0Q-19-34-20-112H20Q19-34 25 0Q0 6-25 0Z',TRH=112;
 // 작품은 사람들 실이 이어진 줄에 매달린다: 아래 줄 다섯, 위 줄 넷

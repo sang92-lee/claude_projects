@@ -18,8 +18,10 @@ def ctrlT(shaft):
 def frame(k):
     if k==1:P,h,mk=state(3);return P,h
     if k==2:
-        h=ohook(PTH-34*DDh,DDh,gl=330);u=34+NR;R2=ring(h,u,u-6,u+8,toward=(E[0]+4,E[1],0),flip=True)
-        P=chain()+LS+R2+LE+[B((X1+(TURN+.1)*L,yc+.25*w,-4.4*r))]+[tuple(h.W(p)) for p in [(-10,14,14)]+BG(QT)[1:6]+[(-8,0,-18)]]+[(PTH[0]-12,PTH[1]-48,-6.0*r)]+fingf(PTH[0]-6,PTH[1]-60);return P,h
+        T2=float(os.environ.get('T2','16'));h=ohook(PTH+T2*DDh,DDh,gl=330);u=NR-T2;R2=ring(h,u,u-6,u+8,toward=(E[0]+4,E[1],0),flip=True)
+        # 바늘 머리가 사슬 밖으로 막 나온 모습: 걸린 실의 두 가닥이 사슬 구멍 속으로 이어진다
+        bk=PTH-30*DDh
+        P=chain()+LS+R2+LE+[B((X1+(TURN+.1)*L,yc+.25*w,-4.4*r))]+[(bk[0],bk[1]+7,bk[2]+4)]+[tuple(h.W(p)) for p in BG(QT)[1:6]]+[(bk[0],bk[1]-7,bk[2]-4)]+[(PTH[0]-12,PTH[1]-48,-6.0*r)]+fingf(PTH[0]-6,PTH[1]-60);return P,h
     if k==3:P,h,mk=state(4);return P,h
     if k==4:P,hp=ctrlT(False);return P,ohook(hp[:3],(1,0,0),gl=318)
     if k==7:P,h,mk=state(5);return P,h

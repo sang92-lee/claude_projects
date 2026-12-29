@@ -530,3 +530,7 @@ a.btn{display:grid;place-items:center;text-decoration:none;box-sizing:border-box
 
 .mlr.nw{border-color:var(--main);background:#FFF3E3}
 .mln{float:right;font-style:normal;font-weight:800;font-size:12px;line-height:20px;min-width:20px;text-align:center;border-radius:10px;background:var(--main);color:#FFFDF8}
+
+.sqm.sit>canvas{animation:sqsit 1.6s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes sqsit{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+@media(prefers-reduced-motion:reduce){.sqm.sit>canvas{animation:none}}

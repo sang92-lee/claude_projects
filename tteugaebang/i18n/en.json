@@ -3292,5 +3292,16 @@
 "가랜드": "Garland",
 "책 더미": "Book stack",
 "선반": "Shelf",
-"{0}단을 뜨면 생겨요": "Unlocks after knitting {0} rows"
+"{0}단을 뜨면 생겨요": "Unlocks after knitting {0} rows",
+"{0}×{1} 방이에요. 뜨친이 되면 들어가서 같이 놀 수 있어요.": "A {0}×{1} room.",
+"뜨숲 163": "Knitwood 134",
+"바닥을 누르면 걸어가요.": "Tap the floor to walk.",
+"{0} 님이 놀러 왔어요": "{0} came to visit",
+"꾸미기 끝": "Done decorating",
+"똑똑, {0}네 방에 놀러 왔어요": "Knock knock, you're visiting {0}'s room",
+"방이 꽉 찼어요. 지금은 구경만 해요": "The room is full. You can only look for now",
+"방 안에서 말하기": "Say something in the room",
+"바닥을 누르면 걸어가요. 뜨친이 놀러 올 수 있어요.": "Tap the floor to walk. Knit friends can drop by.",
+"뜨친만 들어올 수 있어요": "Only knit friends can come in",
+"방에 놀러 가기": "Visit the room"
 }

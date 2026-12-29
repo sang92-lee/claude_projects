@@ -10,7 +10,7 @@ const shRow=q=>`<div class="twr"><span class="shi"><b>${esc(q.m)}</b><small>${es
 Object.assign(A,{shS:id=>shSheet(id),shV:()=>{const id=view.id;A.closeV();return shSheet(id)},
  shTo(i,e,el){for(const b of document.querySelectorAll('.shr'))b.setAttribute('aria-checked',b==el)},
  async shGo(id,e,el){const to=$('.shr[aria-checked=true]')?.dataset.id,p=P(id);if(!to)return toast('受け取る編みともを選んでください');if(!$('#shok').checked)return toast('分けてもよい編み図か確かめて、チェックを入れてください');if(SHP)return;SHP=1;el.disabled=true;const L=(p.pages||[]).slice(0,SHM);let i=0;
-  try{const B=[];for(const g of L){const b=await get('blob',g.b);if(b)B.push([g,b])}
+  try{const B=[];for(const g of L){const b=await get('blob',g.b);if(b)B.push([g,b])}if(B.length<L.length){el.disabled=false;el.textContent='送る';return toast('まだこのスマホに届いていないページがあります。少ししてからもう一度送ってください')}
    i=(await api('pat',{op:'new',to,m:p.name,k:p.kind,r:B.map(([g])=>g.r),u:(p.links||[]).slice(0,10).map(l=>[l.u,l.t||''])})).i;
    for(let n=0;n<B.length;n++){el.textContent=`${B.length}ページ中 ${n+1}ページ目を送っています`;let o;for(const m of[1600,1350,1100,900,700]){o=(await shrink(B[n][1],m)).b;if(o.size<=300000)break}await api(`patpg?i=${i}&n=${n}`,o,1,40000)}
    await api('pat',{op:'done',i});hap('ok');close();toast('編み図を送りました。受け取ると編みともの作品に入ります')}

@@ -135,4 +135,4 @@ if __name__=='__main__':
         def fn(k,name,ex):
             v=D.get(name+'::'+k,D.get(k));v is None and miss.add(k);return v
         for f in files(d):open(f[:-3]+f'.{L}.js','w').write(Tr(open(f).read(),os.path.basename(f)[:-3],fn,L=='en').run())
-        print(L,'안 옮긴 글',len(miss));[print('  ',m) for m in list(miss)[:40]]
+        print(L,'안 옮긴 글',len(miss));[print('  ',m) for m in sorted(miss)]

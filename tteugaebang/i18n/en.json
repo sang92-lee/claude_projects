@@ -3263,5 +3263,8 @@
 "뜨숲 160": "Knitwood 134",
 "칠할 자리를 콕 누르면 채워져요. 빙 둘러 그려도 돼요.": "Tap a spot to fill it. You can also draw around it.",
 "뜨숲 161": "Knitwood 134",
-"지울 곳을 문질러요. 선은 문지른 만큼만, 칠한 색은 콕 누르면 지워져요.": "Rub to erase. Lines go only where you rub; tap a filled color to remove it."
+"지울 곳을 문질러요. 선은 문지른 만큼만, 칠한 색은 콕 누르면 지워져요.": "Rub to erase. Lines go only where you rub; tap a filled color to remove it.",
+"자리가 너무 좁아요. 문질러서 칠해 보세요": "That spot is too small. Try rubbing to color it",
+"색연필처럼 문질러 칠해요. 막힌 자리는 콕 누르면 한 번에 채워져요.": "Rub to color like a crayon. Tap a closed spot to fill it all at once.",
+"여기는 막힌 자리가 아니에요. 문질러서 칠해 보세요": "This spot isn't closed off. Try rubbing to color it"
 }

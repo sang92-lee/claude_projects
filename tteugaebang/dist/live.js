@@ -124,30 +124,65 @@ async function bxPack(){
  while(q.length&&new Blob([j]).size>1.1e6){BX.nst=1;for(const i of q.splice(-Math.ceil(q.length/4)))delete o.st[i];j=JSON.stringify(o)}
  return j
 }
-// 두 기록을 합친다. 어느 쪽에만 있는 것은 모두 남기고, 같은 작품은 더 많이 뜬 쪽을 남긴다
+// 두 기록(a 이 폰, b 계정)을 합친다. c는 마지막으로 두 쪽이 같았던 기록이다. 어느 쪽에만 있는 것은 모두 남긴다.
+// 같은 작품이면 칸마다 본다: 한쪽만 고친 칸은 고친 쪽을, 둘 다 고친 칸은 더 많이 뜬 쪽을 남긴다
 const tcE=(a,b,k)=>(a.e||0)==(b.e||0)?Math.max(a[k]||0,b[k]||0):((a.e||0)>(b.e||0)?a:b)[k]||0;
-const dayW=(a,b)=>{const o={...b,...a};for(const i in o)if(a[i]&&b[i])o[i]={...b[i],...a[i],s:tcE(a[i],b[i],'s'),r:!!a[i].u==!!b[i].u?Math.max(a[i].r||0,b[i].r||0):a[i].r||0};return o};
+// 하루치 작품별 기록. 한쪽만 단↔센티를 바꿨으면 합친 작품의 단위(U)와 같은 쪽을 남긴다
+const dayW=(a,b,U)=>{
+ const o={...b,...a};
+ for(const i in o)if(a[i]&&b[i]){
+  const e=!!a[i].u==!!b[i].u,q=!e&&!!b[i].u==U(i)?b[i]:a[i];
+  o[i]={...b[i],...a[i],s:tcE(a[i],b[i],'s'),u:e?a[i].u??b[i].u:q.u,r:e?Math.max(a[i].r||0,b[i].r||0):q.r||0}
+ }
+ return o
+};
+// 하루 합계에서, 합치며 버린 단위로 적힌 만큼을 뺀다 (u: 0 단, 1 센티)
+const odW=(x,W,u)=>(x[u?'cm':'rows']||0)-Object.entries(x.w||{}).reduce((t,[i,e])=>t+(!!e.u!=!!W[i].u&&!!e.u==!!u?e.r||0:0),0);
 const eqJ=(x,y)=>JSON.stringify(x)===JSON.stringify(y),nilV=v=>!v||typeof v=='object'&&!Object.keys(v).length;
 function bxMix(a,b,c){
- const by=(x=[],y=[],pick,z)=>{
+ // 사진과 도안 쪽: 새로 넣은 것은 모두 남기고, 한쪽에서 지운 것은 지운다
+ const lst=(x=[],y=[],z=[],id=v=>v)=>{
+  const X=x.map(id),Y=y.map(id),Z=z.map(id);
+  return[...x,...y.filter(v=>!X.includes(id(v)))].filter(v=>{const i=id(v);return!Z.includes(i)||X.includes(i)&&Y.includes(i)})
+ },
+ // 한쪽만 고친 칸은 고친 쪽 것으로. 단위가 다르면 단수에 딸린 칸은 한 덩어리로 둔다
+ fld=(n,p,q,o)=>{
+  if(!o)return n;
+  n={...n};
+  const un=(p.unit||'row')!=(q.unit||'row');
+  for(const k of new Set([...Object.keys(p),...Object.keys(q)])){
+   if(/^(id|photos|pages)$/.test(k)||un&&/^(rows|unit|goal|marks|parts|cal|bq)$/.test(k))continue;
+   const i=eqJ(p[k],o[k]);
+   if(i!=eqJ(q[k],o[k]))n[k]=i?q[k]:p[k]
+  }
+  if(p.photos||q.photos)n.photos=lst(p.photos,q.photos,o.photos);
+  if(p.pages||q.pages)n.pages=lst(p.pages,q.pages,o.pages,g=>g.b);
+  return n
+ },
+ by=(x=[],y=[],pick,z)=>{
   const m=new Map(x.map(v=>[v.id,v])),o=new Map((z||[]).map(v=>[v.id,v]));
-  for(const v of y){const w=m.get(v.id),q=o.get(v.id);if(w)m.set(v.id,q&&eqJ(q,w)?v:q&&eqJ(q,v)?w:pick?pick(w,v):w);else if(!q||!eqJ(q,v))m.set(v.id,v)}
+  for(const v of y){const w=m.get(v.id),q=o.get(v.id);if(w)m.set(v.id,q&&eqJ(q,w)?v:q&&eqJ(q,v)?w:fld(pick?pick(w,v):w,w,v,q));else if(!q||!eqJ(q,v))m.set(v.id,v)}
   for(const w of x)if(o.has(w.id)&&eqJ(o.get(w.id),w)&&!y.some(v=>v.id==w.id))m.delete(w.id);
   return[...m.values()]
  },
  un=i=>[a,b].flatMap(s=>[...(s.projects||[]),...(s.bin||[])]).find(p=>p.id==i)?.unit=='cm'?'cm':'row',
  sm=(w,k,u)=>Object.entries(w||{}).reduce((t,[i,x])=>t+(!u||(x.u==null?un(i):x.u?'cm':'row')==u?x[k]||0:0),0);
- const days={...a.days};
+ const pj=by(a.projects,b.projects,(p,q)=>({
+   ...((q.rows||0)>(p.rows||0)?{...p,...q,photos:[...new Set([...(p.photos||[]),...(q.photos||[])])],pages:(q.pages?.length||0)>=(p.pages?.length||0)?q.pages:p.pages}:{...p,photos:[...new Set([...(p.photos||[]),...(q.photos||[])])],pages:p.pages?.length?p.pages:q.pages}),
+   ...((p.se||0)!=(q.se||0)?{sec:((p.se||0)>(q.se||0)?p:q).sec||0,se:Math.max(p.se||0,q.se||0)}:{})
+  }),c?.projects),
+ uc=i=>{const p=pj.find(p=>p.id==i);return(p?p.unit:un(i))=='cm'},
+ days={...a.days};
  for(const[k,v]of Object.entries(b.days||{})){
-  const w=days[k];
+  const w=days[k],W=w&&dayW(w.w||{},v.w||{},uc);
   days[k]=w?{
    ...v,
    ...w,
-   ...(w.w||v.w?{w:dayW(w.w||{},v.w||{})}:{}),
+   ...(w.w||v.w?{w:W}:{}),
    sec:tcE(w,v,'sec'),
    ...(w.e||v.e?{e:Math.max(w.e||0,v.e||0)}:{}),
-   rows:Math.max(w.rows||0,v.rows||0),
-   ...(w.cm||v.cm?{cm:Math.max(w.cm||0,v.cm||0)}:{})
+   rows:Math.max(odW(w,W,0),odW(v,W,0)),
+   ...(w.cm||v.cm?{cm:r1(Math.max(odW(w,W,1),odW(v,W,1)))}:{})
   }:v;
   if(w){
    const d=days[k];
@@ -159,10 +194,7 @@ function bxMix(a,b,c){
  const dk=(x=[],y=[])=>[...x,...y.filter(q=>!x.some(p=>p.k==q.k))].slice(0,24),
  n={
   ...a,
-  projects:by(a.projects,b.projects,(p,q)=>({
-   ...((q.rows||0)>(p.rows||0)?{...p,...q,photos:[...new Set([...(p.photos||[]),...(q.photos||[])])],pages:(q.pages?.length||0)>=(p.pages?.length||0)?q.pages:p.pages}:{...p,photos:[...new Set([...(p.photos||[]),...(q.photos||[])])],pages:p.pages?.length?p.pages:q.pages}),
-   ...((p.se||0)!=(q.se||0)?{sec:((p.se||0)>(q.se||0)?p:q).sec||0,se:Math.max(p.se||0,q.se||0)}:{})
-  }),c?.projects),
+  projects:pj,
   yarns:by(a.yarns,b.yarns,0,c?.yarns),
   days,
   ...(a.dex||b.dex?{dex:[a.dex||{},b.dex||{}].reduce((o,q)=>{for(const k in q)o[k]=Math.max(o[k]||0,q[k]);return o},{})}:{}),
@@ -185,6 +217,11 @@ function bxMix(a,b,c){
  return n
 }
 const bxEmpty=s=>!s.projects?.length&&!s.yarns?.length&&!Object.keys(s.days||{}).length;
+// 도안 표시도 합친다: 새로 그린 것은 모두 남기고, 한쪽에서 지운 것은 지운다. 그리던 선이 맨 뒤에 있어야 해서 받은 것을 앞에 둔다
+const stMix=(h,v,c)=>{
+ const J=l=>new Set(l.map(q=>JSON.stringify(q))),H=J(h),V=J(v),C=J(c),s=q=>JSON.stringify(q);
+ return[...v.filter(q=>!H.has(s(q))&&!C.has(s(q))),...h.filter(q=>V.has(s(q))||!C.has(s(q)))]
+};
 async function bxPull(){
  const r=await api('box?v='+(BX.v||0));
  if(r.same||!r.v){BX.v=r.v||0;BX.ok=1;bxKeep();if(r.same)bxGet();return 0}
@@ -192,20 +229,32 @@ async function bxPull(){
  try{o=JSON.parse(r.s)}catch(e){throw Error('box')}if(o?.app!='tteugaebang'||!Array.isArray(o.s?.projects))throw Error('box');
  bxUp(r.s);
  let c=null;
- try{c=JSON.parse(await get('kv','bxb'))}catch(e){}if(!(BX.ok&&BX.t===S.t))try{await put('kv',snapAt()+' 합치기 전',JSON.parse(JSON.stringify(S)))}catch(e){}
+ try{c=JSON.parse(await get('kv','bxb'))}catch(e){}
+ // 계정을 지우고 새로 만들었으면 예전 짝과 견주지 않는다
+ if(c&&!BX.ok){const I=new Set([...o.s.projects,...o.s.bin||[]].map(p=>p.id));if(!c.s.projects.some(p=>I.has(p.id)))c=null}
+ if(!(BX.ok&&BX.t===S.t))try{await put('kv',snapAt()+' 합치기 전',JSON.parse(JSON.stringify(S)))}catch(e){}
  const mine={fk:S.fk,fko:S.fko,acct:S.acct,town:S.town,timer:S.timer},clean=BX.ok&&BX.t===S.t,was=S.me;
  let n=bxEmpty(S)||clean?{...o.s}:bxMix(S,o.s,c?.s);
  if(S.town&&!clean)n.me={...o.s.me,...was};
  if(n.projects&&S.timer&&!n.projects.some(p=>p.id==S.timer.pid)){const p=P(S.timer.pid);p?n.projects.push(p):mine.timer=null}
- const mix=!clean&&!bxEmpty(S);
+ // 작품은 없어도 수업, 퀴즈, 바늘, 그린 꼬물이가 있으면 계정 것과 합친다
+ if(!clean&&bxEmpty(S)){const m=bxMix(S,o.s,c?.s);for(const k of['doos','pals','ndl','edu','edc','qz','qp','dex','blk','mvd'])if(m[k]!=null)n[k]=m[k]}
+ const mix=!clean;
+ let mk=0,vc=0;
  adopt({...n,...mine});
- for(const[k,v]of Object.entries(o.st||{}))if(/^[a-z0-9]+$/i.test(k)&&Array.isArray(v)){const h=await get('kv','st:'+k);if(!Array.isArray(h)||(c?eqJ(h,c.st?.[k]||[]):clean))await put('kv','st:'+k,v)}
+ for(const[k,v]of Object.entries(o.st||{}))if(/^[a-z0-9]+$/i.test(k)&&Array.isArray(v)){
+  const l0=await get('kv','st:'+k),l=view&&strokes[k],h=l||l0,m=Array.isArray(h)?stMix(h,v,c?.st?.[k]||[]):v;
+  if(!eqJ(m,v))mk=1;
+  if(l&&!eqJ(l,m)){strokes[k]=m;view.hist=view.hist.filter(q=>q[0]!=k);vc=1}
+  await put('kv','st:'+k,m)
+ }
+ if(view)await vPull(vc);
  save();
  const t=S.t;
  await flush();
- try{await put('kv','bxb',r.s)}catch(e){}BX.v=r.v;
+ try{await put('kv','bxb',r.s);await put('kv','bxu',S.acct)}catch(e){}BX.v=r.v;
  BX.ok=1;
- BX.t=mix?0:t;
+ BX.t=mix||mk?0:t;
  bxKeep();
  render();
  bxGet();
@@ -218,7 +267,7 @@ async function bxGet(){
  for(const i of bxIds(S))if(!h.has(i))try{
   const r=await fetch(API+'blob?i='+i,{headers:{'x-yarn':S.fk}});
   if(r.ok){await put('blob',i,await r.blob());(BX.up||=[]).push(i);bxKeep();n++}
- }catch(e){break}if(n&&!$('#sheet').open)render()
+ }catch(e){break}if(n&&view)fillImgs($('#viewer'));if(n&&!$('#sheet').open)render()
 }
 // 서버는 올라간 기록에 없는 사진을 지운다. 보냈다는 표시도 같이 지워야, 되돌리기로 사진이 돌아왔을 때 다시 보낸다
 const bxUp=j=>{BX.up=(BX.up||[]).filter(i=>j.includes('"'+i+'"'))};
@@ -244,7 +293,7 @@ async function bxSync(now){
   for(let k=0;k<3;k++){
    const t=S.t,j=await bxPack();
    if(j!==bxJ){
-    try{const r=await api('box?v='+(BX.v||0),new Blob([j]),1);BX.v=r.v;bxJ=j;bxUp(j);try{await put('kv','bxb',j)}catch(e){}}catch(e){if(e.message!='old')throw e;await bxPull();continue}
+    try{const r=await api('box?v='+(BX.v||0),new Blob([j]),1);BX.v=r.v;bxJ=j;bxUp(j);try{await put('kv','bxb',j);await put('kv','bxu',S.acct)}catch(e){}}catch(e){if(e.message!='old')throw e;await bxPull();continue}
    }
    BX.t=t;
    BX.at=Date.now();
@@ -258,7 +307,7 @@ async function bxSync(now){
  }catch(e){if(now)oops(e);return 0}finally{bxB=0}
 }
 let bxJ='';
-async function bxStart(){BX={u:S.acct,on:1,v:0,ok:0,up:[]};bxKeep();try{await del('kv','bxb')}catch(e){}await bxSync(1);return BX.ok&&BX.at}
+async function bxStart(){BX={u:S.acct,on:1,v:0,ok:0,up:[]};bxKeep();try{if(await get('kv','bxu')!==S.acct)await del('kv','bxb')}catch(e){}await bxSync(1);return BX.ok&&BX.at}
 setInterval(()=>{if(!document.hidden)bxSync()},15000);
 function bxHi(){if(bxOn()&&BX.ok&&!bxB&&typeof S!='undefined'&&!$('#sheet').open&&!view){bxB=1;bxPull().catch(()=>{}).finally(()=>bxB=0)}}
 document.addEventListener('visibilitychange',()=>document.hidden?void bxSync():bxHi());

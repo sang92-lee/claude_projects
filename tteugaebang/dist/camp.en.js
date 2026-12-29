@@ -534,7 +534,7 @@ document.addEventListener('submit',async e=>{
   await api('acct',{m:'id',o:S.acct,id,k});
   S.fk=k;
   S.acct=id;
-  if(BX.u)BX.u=id;
+  if(BX.u){BX.u=id;try{await put('kv','bxu',id)}catch(e){}}
   bxKeep();
   save();
   await flush();
@@ -558,6 +558,8 @@ const acOut=()=>sheet(`<h2>Log out?</h2><p>We'll save your current records to yo
 async function acOut2(m,e,el){
  el.disabled=true;
  el.textContent='Saving';
+ // 재던 시간은 계정에 안 올라가므로, 지우기 전에 기록에 적는다
+ if(m=='wipe'&&S.timer){commit();wake(0);sound();save()}
  let ok=0;
  try{
   for(let i=0;i<30&&bxB;i++)await new Promise(r=>setTimeout(r,200));

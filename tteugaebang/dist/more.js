@@ -74,5 +74,5 @@ document.addEventListener('submit',e=>{const f=e.target,k=f.dataset?.mf;if(!k)re
  if(k=='rm'){const l=rmList(f);if(!l.length)return toast('빈칸을 마저 채워주세요');(p.marks||=[]).push(...l);save();panel();hap('ok');openP(p.id);toast(`메모 ${l.length}개를 넣었어요`)}
 });
 // 안드로이드 앱(위젯이 되는 판) 받기
-Object.assign(A,{apk(){sheet(`<h2>안드로이드 앱 받기</h2><p>홈 화면 위젯과 '뜨는 중' 시계가 되는 앱이에요. 아직 시험판이라 어색한 곳이 있을 수 있어요.</p><div class="grp"><div class="gr"><b>1. 받은 파일을 눌러 설치해요</b><small>폰이 "출처를 알 수 없는 앱"이라고 물어보면, 이 브라우저만 허용해 주세요.</small></div><div class="gr"><b>2. 앱에서 로그인해요</b><small>${S.acct?`${esc(S.acct)} 계정으로 로그인하면 지금 기록이 그대로 옮겨져요.`:'먼저 여기서 계정을 만들어두면 지금 기록이 그대로 옮겨져요.'}</small></div><div class="gr"><b>3. 설정에서 위젯을 놓아요</b><small>앱을 안 열고도 홈 화면에서 한 단을 적어요.</small></div></div><a class="btn main wd" href="tteusup.apk" download>앱 파일 받기 (1.8MB)</a>`)}});
+Object.assign(A,{apk(){sheet(`<h2>안드로이드 앱 받기</h2><p>홈 화면 위젯과 '뜨는 중' 시계가 되는 앱이에요. 안드로이드에서는 이 앱 하나만 쓰면 돼요.</p><div class="grp"><div class="gr"><b>1. 받은 파일을 눌러 설치해요</b><small>폰이 "출처를 알 수 없는 앱"이라고 물어보면, 이 브라우저만 허용해 주세요.</small></div><div class="gr"><b>2. 앱에서 로그인해요</b><small>${S.acct?`${esc(S.acct)} 계정으로 로그인하면 지금 기록이 그대로 옮겨져요.`:'먼저 여기서 계정을 만들어두면 지금 기록이 그대로 옮겨져요.'}</small></div><div class="gr"><b>3. 설정에서 위젯을 놓아요</b><small>앱을 안 열고도 홈 화면에서 한 단을 적어요.</small></div></div><a class="btn main wd" href="tteusup.apk" download>앱 파일 받기 (1.8MB)</a>`)}});
 binClean();

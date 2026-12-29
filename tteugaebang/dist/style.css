@@ -491,3 +491,5 @@ a.btn{display:grid;place-items:center;text-decoration:none;box-sizing:border-box
 .ndj{background:var(--card);border-radius:20px;margin-bottom:10px;box-shadow:var(--sd);padding:6px 0 2px}.ndj svg{display:block;width:100%;max-width:330px;margin:0 auto}.ndj p{text-align:center;margin:0 0 8px}.ndj g[data-a]{cursor:pointer}.ndd{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;box-shadow:inset 0 0 0 1px #0000002e;vertical-align:1px}.ndc{flex:1;display:flex;gap:9px;flex-wrap:wrap}.ndc button{width:38px;height:38px;border-radius:50%;box-shadow:inset 0 0 0 1.5px #00000026;padding:0}.ndc button[aria-pressed=true]{outline:3px solid var(--hi);outline-offset:2px}
 
 .ndq{margin:0 0 6px;font-size:13px}.pick[data-n=nd]{margin-bottom:12px}.pick[data-n=nd] small{color:var(--sub);font-size:12px;margin-left:3px}.ndls small.ndu{color:var(--hi);font-weight:600}
+
+.ezt.yst{margin:0 0 14px}.ndj{background:none;box-shadow:none;padding:4px 0 0;margin-bottom:4px}.ndj svg{max-width:340px}.ndj+.ptx{margin-bottom:14px}

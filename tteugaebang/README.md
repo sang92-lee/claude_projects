@@ -156,3 +156,4 @@
 - v149: 실 탭 아래 내 바늘 목록(more.js ndBox/ndSheet, S.ndl: t 종류 k/r/c, mm, len, note). 작품의 바늘 칸과는 아직 안 이어짐
 - v150: 바늘 색(NDC 8색, n.c)과 바늘통 그림(ndJar), 뜨는 화면 바늘 색(ndColP: 작품 needle 글의 종류와 mm가 같은 내 바늘 색, 없으면 기본색)
 - v151: 작품 고치기 창에서 내 바늘 고르기(p.nd, ndPickP/ndKeep), 뜨는 중인 작품에 물린 바늘은 통에서 흐리게·목록에 작품 이름(ndUse)
+- v152: 실 탭 맨 위 실/바늘 전환(ysV, ysSeg, ndPage). 바늘 칸은 실 목록 아래에서 뺌. 바늘통을 바구니 그림체(굵은 테두리, 얼굴)로

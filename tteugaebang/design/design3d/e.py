@@ -4,7 +4,7 @@ import scene as SCN
 from scene import *
 import row as RW
 from row import G,ZL,ZF,legs,pull_up,pull_dn,vhead,chain_base,rise
-from sc import ohook,yo2
+from sc import ohook,yo2,yo3
 from r3d import relax,render,resample
 NCH=9
 YS=yc-w;YT=YS-5.55*r;Y2=YT-2.3*r           # 첫 줄: 다리 높이, 누운 V 높이
@@ -55,7 +55,7 @@ def state(k):
         zb=ZL-2.1*r-7*r;fg=[(tx+48,hy-64,zb),(tx+32,hy-146,zb),(tx+24,hy-236,zb),(tx+20,hy-316,zb)]
         if k==3:P+=[(xn+.06*L,YS2-30,zb+r),(tx+104,hy+32,zb-r),(tx+74,hy-24,zb-2*r)]+fg;mk['fp']=fg[0]
         else:
-            Y=yo2(h,42);P+=[(tx+78,hy+50,hz-1.5*r)]+Y[1:]+[(tx+30,hy-50,hz-6*r)]+fg;mk['fp']=fg[0];mk['yo']=Y[3]
+            Y=yo3(h);P+=[(tx+56,hy+46,hz-3.6*r)]+Y+[(tx+26,hy-50,hz-6*r)]+fg;mk['fp']=fg[0];mk['yo']=Y[3]
         mk['tip']=tx;mk['hy']=hy;return P,h,mk
     ZL2=ZL+2.1*r+ZL-r;h,h0=mkhook(xn-64,Y22-52,ZL2)
     V0=[(xT-G,YTc-3*r,ZL+1*r),(xT-G+2,Y22+1.6*r,ZL2+1.2*r)]+zm2(vhead(xn,Y22))+[(xT+G+2,Y22+1.8*r,ZL2-1.6*r),(xT+G,YTc-3*r,ZL+.6*r)]

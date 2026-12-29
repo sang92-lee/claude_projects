@@ -19,12 +19,16 @@ def work(n,h,yh,fing,over=False,fp=None,pre=None,pull=False,big=None,new=False):
         xr=x0+.5*L+13
         if pull:   # 빠져나오는 순간: 원래 고리는 바늘에서 벗겨져 바늘 머리 바로 왼쪽에서 실 두 가닥을 감싼다
             R0=h.R;h.R=(21.0 if new else 30.0);rg=ring(h,-30,-34,-24);h.R=R0
-            if new:rg=[(p[0]+.3*(p[2]-4.0)-6,p[1]+15,p[2]) for p in rg]   # 벗겨진 고리가 보는 쪽으로 열려 보이게
+            if new:
+                # 원래 고리를 보는 쪽으로 벌려 구멍이 보이게: 왼쪽 테두리는 앞, 오른쪽 테두리는 뒤
+                import math;C=np.array(h.W((-84,6,0)));RR=46.;vv=np.array([-.94,0,.34])
+                rg=[tuple(C+RR*(math.cos(math.radians(t))*np.array([0,1.,0])+math.sin(math.radians(t))*vv))+((1,) if k%2==0 else ()) for k,t in enumerate([20,55,90,125,160,200,235,270,305,340])]   # 벗겨진 고리가 보는 쪽으로 열려 보이게
         elif big:   # 바늘에 맞게 줄이기 전의 큰 고리
             R0=h.R;h.R=big;rg=ring(h,xr-h.tip[0],xr-6-h.tip[0],xr+8-h.tip[0]);h.R=R0;rg=[(p[0]+.5*(p[2]-4.0),p[1],p[2]) for p in rg];rg=[p+(1,) if i in(1,3,5) else p for i,p in enumerate(rg)]   # 고리가 보는 쪽으로 조금 돌아 열려 보이게
         else:rg=ring(h,xr-h.tip[0],xr-6-h.tip[0],xr+8-h.tip[0])
-        P+=[(x0+.16*L,yc-1.15*r,.6*r),(x0+.34*L,yc-.6*w,1.6*r),(x0+.5*L,yc-w-1.6*r,2.5*r)]+rg
-        P+=[(x0+.5*L+26,yc-w-1.6*r,2.6*r),(x0+.5*L+15,yc-.1*w,2.3*r),(x0+.3*L,yc+.5*w,1.6*r),(x0+.16*L,yc+1.15*r,.6*r),(x0-.2*L,yc+1.1*r,.1*r),(x0-.46*L,yc+1.6*r,-1.2*r),(x0-.2*L,yc+.42*w,-3.3*r)]
+        NP=pull and new
+        P+=[(x0+.16*L,yc-1.15*r,.6*r),(x0+.34*L,yc-.6*w,1.6*r)]+([] if NP else [(x0+.5*L,yc-w-1.6*r,2.5*r)])+rg
+        P+=([] if NP else [(x0+.5*L+26,yc-w-1.6*r,2.6*r)])+[(x0+.5*L+15,yc-.1*w,2.3*r),(x0+.3*L,yc+.5*w,1.6*r),(x0+.16*L,yc+1.15*r,.6*r),(x0-.2*L,yc+1.1*r,.1*r),(x0-.46*L,yc+1.6*r,-1.2*r),(x0-.2*L,yc+.42*w,-3.3*r)]
         ex['i2p']=(x0+.16*L,yc-1.15*r,.6*r);ex['back']=P[-1]
     else:
         P+=first_loop(x0)
@@ -36,7 +40,7 @@ def work(n,h,yh,fing,over=False,fp=None,pre=None,pull=False,big=None,new=False):
             import sc as _sc;Y=_sc.yo3(h);P+=[(h.tip[0]+60,yh+70,-3.6*r-6)]+Y+[(h.tip[0]+24,yh-52,-6*r)];ex['yo2']=Y[3][:3]
         elif new:
             # 빼는 순간: 앞 다리(뜬 쪽)와 뒷 다리(검지 쪽)가 모두 원래 고리 속을 지나 바늘코에 걸려 있다
-            import sc as _sc;q=_sc.QT;Y=[tuple(h.W(p)) for p in [(-8,19,q*.9),(12,17,q*1.05),(28,11,q*.6),(34,7,0),(28,11,-q*.6),(12,16,-q*1.05),(-8,16,-q*.9)]];P+=[tuple(h.W((-58,36,-4))),tuple(h.W((-34,20,7)))]+Y+[tuple(h.W((-34,12,-9)))];ex['yo']=(Y[1][:3],Y[5][:3])
+            import sc as _sc;q=_sc.QT;Y=[tuple(h.W(p)) for p in [(-55,17,16),(-25,18,20),(0,19,19),(18,15,q*.95),(29,9.5,q*.55),(34,7,0),(29,9,-q*.55),(16,7,-q*1.1),(3,4,-21),(-16,0,-8),(-42,-6,7)]];P+=[tuple(h.W((-122,78,-36))),tuple(h.W((-132,44,-30))),tuple(h.W((-112,20,-15))),tuple(h.W((-84,16,0)))]+Y+[tuple(h.W((-84,-4,0))),tuple(h.W((-112,-8,-15))),tuple(h.W((-132,-22,-28)))];ex['yo']=(Y[4][:3],Y[8][:3])
         else:
             Y=yo(h,36);P+=(pre if pre is not None else [(xr-40,yh+60,-4.4*r)])
             if pull:P+=[tuple(h.W((-16,15,-9)))]+Y+[tuple(h.W((-16,-17,-11)))]
@@ -48,7 +52,7 @@ def solve(n,fing,over=False,yh=286.,fp=None,pre=None,pull=False,off=None,big=Non
     xe=X1+L*n;xr=(X1+.5*L+13) if n==0 else xe+10;h=ohook((xr-(OFF if off is None else off),yh,4.0),(1,0,0),gl=318)
     ctrl,ex=work(n,h,yh,fing,over,fp,pre,pull,big,new);P,pin=resample(ctrl,r/3);N=len(P)
     i2=idx(P,ex['i2p']);iF=idx(P,ex['fp'][:3]);ik0=idx(P,(X1+.02*L-6,yc+2.25*r,.2*r));ik1=idx(P,(X1-.36*L,yc-2.0*r,-1.6*r))
-    sh=[(ik0,ik1,.6),((idx(P,ex['back']) if pull else i2),iF-30,.5)]+([(i2,idx(P,ex['back'])-4,.72)] if pull else []);hw=None;sh=sh[:1] if big else sh;info=dict(i2=i2,iF=iF,ib=idx(P,ex['back']),xr=xr)
+    sh=[(ik0,ik1,.6),((idx(P,ex['back']) if pull else i2),iF-30,(.92 if (pull and new) else .5))]+([(i2,idx(P,ex['back'])-4,.72)] if pull and not new else []);hw=None;sh=sh[:1] if big else sh;info=dict(i2=i2,iF=iF,ib=idx(P,ex['back']),xr=xr)
     if over and 'yo' in ex:
         ia,ib=[idx(P,p) for p in ex['yo']];hw=np.ones(N);hw[max(ia-10,0):ia+14]=.35;info['iy']=(ia,ib)
     import os

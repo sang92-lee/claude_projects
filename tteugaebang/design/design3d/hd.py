@@ -4,7 +4,7 @@ import scene as SCN
 from scene import *
 import row as RW
 from row import G,ZL,ZF,legs,pull_up,pull_dn,vhead
-from sc import ohook,yo2
+from sc import ohook,yo2,yo3
 from r3d import relax,render,resample
 from e import fabric,flip,zm2,fingL,mkhook,Y2,YS2,RHO,DARK,ORG
 DH=4.2*r;A=.7*RHO
@@ -48,7 +48,7 @@ def state(kind,k):
         P=base+Wr+[(xn+.3*L,YS2-.5*r,ZL-5.6*r)]+up+SCN.ring_hook(h0,xLp,xLp-.18*L,xLp+.2*L)+dn
         if k==3:P+=[(xn+.06*L,YS2-30,zb+r),(tx+104,hy+32,zb-r),(tx+74,hy-24,zb-2*r)]+fg
         else:
-            Y=yo2(h,42);P+=[(tx+78,hy+50,hz-1.5*r)]+Y[1:]+[(tx+30,hy-50,hz-6*r)]+fg;mk['yo']=Y[3]
+            Y=yo3(h);P+=[(tx+56,hy+46,hz-3.6*r)]+Y+[(tx+26,hy-50,hz-6*r)]+fg;mk['yo']=Y[3]
         return P,h,mk
     if kind=='d' and k in(5,9):
         H1=3*r;YS_=YS2;yt=YS_-5.55*r-H1;yW=yt-2.0*r;ZL2=ZL+2.1*r+ZL-r;a=.7*2.5*r;R_=2.5*r
@@ -60,8 +60,8 @@ def state(kind,k):
             # 고리 2개: 처음 두 고리(끌어올린 실+감은 실)를 빠져나온 새 고리 A와 원래 고리 N
             VA=(yt-2.3*r)-(hy+8);pu=zm2(pull_up(xn,YS_,H1,VA))[:-1];pd=zm2(pull_dn(xn,YS_,H1,VA))[1:]
             Nr=SCN.ring_hook(h0,xW,xW-6,xW+8)
-            Y=yo2(h,42);mk['yo']=Y[3]
-            P=F+Nin+Nr+Nout+Wb+dnp+lg+pu+SCN.ring_hook(h0,xLp,xLp-.18*L,xLp+.2*L)+pd+[(tx+78,hy+50,hz-1.5*r)]+Y[1:]+[(tx+30,hy-50,hz-6*r)]+fg
+            Y=yo3(h);mk['yo']=Y[3]
+            P=F+Nin+Nr+Nout+Wb+dnp+lg+pu+SCN.ring_hook(h0,xLp,xLp-.18*L,xLp+.2*L)+pd+[(tx+56,hy+46,hz-3.6*r)]+Y+[(tx+26,hy-50,hz-6*r)]+fg
             return P,h,mk
         VA=5*r;y2A=yt-2.3*r-VA;yV=y2A-1.2*r;y2=yV-2.3*r;g=.6*G
         h,h0=mkhook(xn-64,y2-52,ZL2)

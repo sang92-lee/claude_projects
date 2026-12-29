@@ -483,3 +483,5 @@ a.btn{display:grid;place-items:center;text-decoration:none;box-sizing:border-box
 .snb{top:calc(166px + var(--st));color:var(--hi)}.snb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round}
 
 .gear.twh{display:none}.town .cob{top:calc(10px + var(--st))}.town .dxb{top:calc(62px + var(--st))}.town .snb{top:calc(114px + var(--st))}
+
+.card.hm{position:relative}.dpl{position:absolute;left:14px;top:-13px;height:26px;padding:0 11px 0 6px;border-radius:13px;background:#FFFDF8;color:#8A4A5E;font-size:12px;font-weight:700;display:flex;align-items:center;gap:1px;box-shadow:0 1px 4px #4d3a4a2e;white-space:nowrap;z-index:2}.dpl:before{content:'';position:absolute;inset:-9px -6px}.dpl svg{width:17px;height:17px;flex:none}.dpl.hot{background:#C24D6B;color:#fff}.dpl.hot svg path{stroke:#fff}

@@ -3205,5 +3205,14 @@
 "앱 설치하기": "Install the app",
 "뜨숲 146": "Knitwood 134",
 "지금 내가 있는 곳을 보고 있어요": "You are already looking at your spot",
-"뜨숲 147": "Knitwood 134"
+"뜨숲 147": "Knitwood 134",
+"뜨숲 148": "Knitwood 134",
+"마감 {0}, 지났어요": "Due {0}, overdue",
+"마감 {0}, 내일": "Due {0}, tomorrow",
+"마감 {0}, {1}일 남음": "Due {0}, {1} days left",
+"마감 {0}, 오늘": "Due {0}, today",
+"{0}, 지났어요": "{0}, overdue",
+"{0}, 내일": "{0}, tomorrow",
+"{0}, {1}일 남음": "{0}, {1} days left",
+"{0}, 오늘": "{0}, today"
 }

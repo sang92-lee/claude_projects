@@ -96,7 +96,7 @@ Object.assign(A,{
   const go=()=>{
    if(!v.isConnected||n>=D.length*2)return mvOff();
    m.setAttribute('href',U[i]);
-   say.textContent=(C.filter(q=>q[0]<=i+1).at(-1)||[0,'그만 보기'])[1];
+   say.textContent=LR((C.filter(q=>q[0]<=i+1).at(-1)||[0,'그만 보기'])[1]);
    MVT=setTimeout(go,D[i]);
    i=(i+1)%D.length;
    n++

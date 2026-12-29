@@ -2,8 +2,8 @@
 const L=new URL(location).searchParams.get('l')||'ko',
 X=L=='ko'?'':'.'+L,
 C='tteugaebang-v90',
-// 미리 받아 두는 수업 그림. 여기 없는 그림은 볼 때 받는다. 번호는 tools/build.py가 붙인다
-PICS='tk1 tk2 tk2b tk3 tk3b tk4 tk5 tk6 tk7 tk7b tk8a tk8 tk9 tk9b tk10 tl1 tl2 tl3 tl4 tl5 tl6 tl7 tl8 tl8b tl8c tl9 tl9b tl10 tm1 tm2 tm2b tm3 tm4 tm5 tm6 tm7 tm7b tm8 tm8a tm8b tm9 tm10a tm10 tm11 tm11b tm12a tm12 tm13a tm13 tm13b tm14 tm15a tm15b tm15c tm15 tm16 tm17a tm17b tm17 tm18 tn1 tn2 tn3 tn4 tn5 tn6a tn6 tn7a tn7 tn8 tn8a tn8b tn9 tn10 tn10b tn11a tn11 tn12a tn12 tn12b tn13 tn14 tn15 ta1 ta2 ta3 ta3a ta4 ta4a ta4w ta4x ta5 ta5b ta6 tb1 tb10 tb11 tb12 tb13 tb2 tb2a tb2b tb3 tb4 tb5 tb6 tb7 tb8 tb9 tc2 tc4 tc4b tc5 tc5b tc6 tc7 td1 td1x td1y td2 td3 td3b td3c td4 td5 td5a td5b td5c td6 td6n te0 te0a te0b te0x te1 te1m te2 te2a te2b te2i te2x te3 te3a te3b te3x te4 te4b te4c te5 tf0a tf0b tf0c tf0x tf1 tf1c tf1m tf1u tf1v tf1y tf2 tf2a tf2b tf2i tf2x tf3 tf3a tf3b tf4 tf4b tf4c tf5 tg0a tg0b tg0c tg0d tg0e tg0f tg0x tg0y tg1 tg1c tg1m tg4 tg4b tg4c tg5 tg5b tg5c tg6 th1 th1b th1c th2 th3 th3b th3c th4 th4c th5 ti1 ti1a ti1b ti2 ti2b ti2c ti3 ti4 ti5 ti6 ti7 ti8 tj1 tj2 tq1u tq1v tq1y tq2 tq2a tq2b tq2i tq2x tq3 tq3a tq3b ts1 ts2 ts2a ts2b ts2f ts2x q1 q2 q3 q4 q5 q6 tc6b tf2p tg2p tn6p tm15d tm15e tm15f tm15g tm15h tm17n tk3c tn16 tn17 tn18 tn19 tn20 tn20b tn21',
+// 수업 그림. 처음 깔 때는 받지 않고 수업을 열 때 받는다(첫 데이터를 7MB쯤 아낀다). 새 판이 나와도 여기 있는 번호 그대로면 지우지 않는다. 번호는 tools/build.py가 붙인다
+PICS='@그림목록@',
 F=[
  './',
  'index.html',
@@ -15,14 +15,13 @@ F=[
  ...['art','doodle','work','stash','draw','nap','town','room','tree','dex','mini','camp','live','app','more','ham','nat','coco','alarm','learn','share','help'].map(n=>n+X+'.js?v=@판@'),
  'manifest'+X+'.webmanifest',
  X?'hello'+X+'.jpg?v=@판@':'hello.jpg?v=66',
- ...PICS.split(' ').map(n=>(n=n.split('.'),'h-'+n[0]+'.webp?v='+n[1])),
  'icon-192.png?v=@판@',
  'icon-192.png',
  'icon-512.png',
- 'icon-mask.png',
- 'knit.m4a?v=@소리:knit@',
- 'fire.m4a?v=@소리:fire@'
+ 'icon-mask.png'
 ],
+// 수업 그림과 소리는 쓸 때 받는다. 받은 뒤에는 번호가 바뀔 때까지 폰에 둔다
+LZ=['knit.m4a?v=@소리:knit@','fire.m4a?v=@소리:fire@',...PICS.split(' ').map(n=>(n=n.split('.'),'h-'+n[0]+'.webp?v='+n[1]))],
 MH='@움직임번호@',
 HD=/\.(webp|m4a)$/;
 // 그림과 소리는 주소에 내용 번호가 붙는다. 이미 받은 것은 다시 받지 않는다
@@ -30,7 +29,7 @@ const full=u=>new URL(u,location),ok=u=>HD.test(full(u).pathname);
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(async c=>{const N=[];for(const u of F)if(!ok(u)||!await c.match(u))N.push(u);await c.addAll(N)}).then(()=>self.skipWaiting())));
 // 지난 판의 파일은 폰에서 지운다
 const old=async()=>{
- const c=await caches.open(C),K=new Set(F.map(u=>full(u).href));
+ const c=await caches.open(C),K=new Set([...F,...LZ].map(u=>full(u).href));
  for(const r of await c.keys()){
   const u=new URL(r.url),v=u.searchParams.get('v'),m=/\/m-(\w+)-\d+\.webp$/.exec(u.pathname);
   if(u.origin==location.origin&&v&&!K.has(u.href)&&!(m&&MH[m[1]]==v))await c.delete(r)

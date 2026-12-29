@@ -384,7 +384,7 @@ Object.assign(WA,{
   $('[data-a=ysSave]').disabled=true;
   const go=ys.out?miss():[];
   go.forEach(y=>y.out=1);
-  const big=g=>g.pk.reduce((m,q)=>q.r>m.r?q:m),shot=async g=>{const id=uid();await put('blob',id,await cutBlob(Z.img,g,big(g)));return id};
+  const big=g=>g.pk.reduce((m,q)=>q.r>m.r?q:m),shot=async g=>{const id=uid();await put('blob',id,await cutBlob(Z.img,g,big(g))).catch(e=>{const b=$('[data-a=ysSave]');if(b)b.disabled=false;throw e});return id};
   for(const g of L.reverse()){
    const img=await shot(g),y=g.do!='new'&&Y(g.old);
    if(y){

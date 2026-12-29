@@ -1671,12 +1671,16 @@ function ask(accept,multi,cam){
   f.click()
  })
 }
+// 폰에 자리가 없어서 못 넣었으면 그렇게 알린다
+const full=e=>e?.name=='QuotaExceededError'&&(toast('スマホの空き容量が足りません。使わない写真やアプリを消してから、もう一度入れてください'),1);
+// 사진을 넣다가 아무도 안 챙긴 실패가 조용히 묻히지 않게 한다
+addEventListener('unhandledrejection',e=>{const r=e.reason;full(r)||r?.ph&&toast('この写真は開けませんでした')});
 async function shrink(file,max){
  const u=URL.createObjectURL(file);
  try{
   const i=new Image();
   i.src=u;
-  await i.decode();
+  await i.decode().catch(e=>{e.ph=1;throw e});
   const k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');
   c.width=Math.round(i.naturalWidth*k);
   c.height=Math.round(i.naturalHeight*k);
@@ -1736,7 +1740,7 @@ async function addPages(p,fs){
    if(d.numPages>60)toast('60ページまで入れました')
   }
   else{const o=await shrink(f,2000),id=uid();await put('blob',id,o.b);p.pages.push({b:id,r:o.r})}
- }catch(e){toast(e.message=='net'?'PDFをはじめて入れるときはインターネットが必要です':`${f.name}を開けませんでした`)}
+ }catch(e){full(e)||toast(e.message=='net'?'PDFをはじめて入れるときはインターネットが必要です':`${f.name}を開けませんでした`)}
  save();
  if(stay){panel();if(p.pages.length)toast('編み図を入れました。編み図ボタンを押すと開きます')}else if(p.pages.length)openV(p.id)
 }
@@ -1986,7 +1990,7 @@ const A={
   let dy=0;
   sc=null;
   const p=P(id),fs=await ask('image/*',true);
-  for(const f of fs)try{const o=await shrink(f,1400),k=uid();await put('blob',k,o.b);(p.photos||=[]).push(k);await dye(p,o.b,undefined,false);dy=1}catch(e){toast('この写真は開けませんでした')}save();
+  for(const f of fs)try{const o=await shrink(f,1400),k=uid();await put('blob',k,o.b);(p.photos||=[]).push(k);await dye(p,o.b,undefined,false);dy=1}catch(e){full(e)||toast('この写真は開けませんでした')}save();
   render();
   dy?dyeSheet(p):openP(id)
  },

@@ -20,7 +20,7 @@ const fmW=(t,z=14)=>{
  }catch(e){return String(t).length*z*.8}
 },
 fmX=(x,t)=>{const w=fmW(t)/2+5;return w>=170?170:Math.max(w,Math.min(340-w,x))};
-const flT=(x,y,t)=>`<text transform="translate(${+fmX(x,t).toFixed(1)} ${y})${S.opt.lf?' scale(-1 1)':''}" text-anchor="middle" class="flx">${LANG=='en'?String(t??'').replace(/^./,c=>c.toUpperCase()):t}</text>`;
+const flT=(x,y,t)=>`<text transform="translate(${+fmX(x,t).toFixed(1)} ${y})${S.opt.lf?' scale(-1 1)':''}" text-anchor="middle" class="flx">${(t=LR(String(t??'')),LANG=='en'?t.replace(/^./,c=>c.toUpperCase()):t)}</text>`;
 // 한 장면: 그림 파일(h-이름.webp) 위에 점선, 번호, 이름표, 화살표를 얹는다. 움직임이 있으면 아래에 단추 자리를 더 둔다
 function flH(id,say){
  const q=PIC[id],f=q.p||id;

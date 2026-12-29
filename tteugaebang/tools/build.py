@@ -27,21 +27,20 @@ def join(path):
 def js_obj(d): return '{' + ','.join(f"{k}:'{v}'" for k, v in d.items()) + '}'
 
 
-def picture_numbers(files, learn, sw):
+def picture_numbers(files, learn):
     """그림 내용으로 만든 다섯 글자. 내용이 같으면 번호도 같다"""
     num = lambda *f: hashlib.md5(b''.join(open(f'{files}/{x}', 'rb').read() for x in f)).hexdigest()[:5]
-    order = re.search(r"PICS='([^']*)'", sw)[1].split()   # 미리 받아 두는 차례
     have = sorted(f[2:-5] for f in os.listdir(files) if re.fullmatch(r'h-\w+\.webp', f))
-    miss = [n for n in order if n not in have]
-    if miss: sys.exit(f'없는 그림: {miss}')
-    pics = {n: num(f'h-{n}.webp') for n in order + [n for n in have if n not in order]}
+    idle = [n for n in have if not re.search(r'\b%s\b' % n, learn)]
+    if idle: print('아무 장면도 안 쓰는 그림:', *idle)
+    pics = {n: num(f'h-{n}.webp') for n in have}
     body = re.search(r'const MVF=\{(.*?)\n?\}[,;]', learn, re.S)[1]
     same = dict(re.findall(r'"?(\w+)"?:[\'"](\w+)[\'"]', (re.search(r'MVA=(\{[^}]*\})', learn) or ['', ''])[1]))
     moves = {}
     for name, times in re.findall(r'"?(\w+)"?:\[([\d,\s]*)\]', body):
         name = same.get(name, name)
         moves[name] = num(*[f'm-{name}-{i + 1}.webp' for i in range(times.count(',') + 1)])
-    return order, pics, moves
+    return pics, moves
 
 
 def strip_notes(js):
@@ -87,9 +86,9 @@ def build(out):
     v = read(SRC + '/VERSION').strip()
     shutil.rmtree(out, ignore_errors=True); shutil.copytree(SRC + '/files', out)
     js = {n.split('.')[0]: join(f'{SRC}/js/{n}') for n in sorted(os.listdir(SRC + '/js')) if not n.startswith('.')}
-    order, pics, moves = picture_numbers(SRC + '/files', js['learn'], js['sw'])
+    pics, moves = picture_numbers(SRC + '/files', js['learn'])
     js['learn'] = js['learn'].replace("'@그림번호@'", js_obj(pics)).replace("'@움직임번호@'", js_obj(moves))
-    js['sw'] = re.sub(r"PICS='[^']*'", "PICS='" + ' '.join(f'{n}.{pics[n]}' for n in order) + "'", js['sw']).replace("'@움직임번호@'", js_obj(moves))
+    js['sw'] = js['sw'].replace('@그림목록@', ' '.join(f'{n}.{k}' for n, k in pics.items())).replace("'@움직임번호@'", js_obj(moves))
     js['roomart'] = room_art()
     sound = lambda m: hashlib.md5(open(f'{out}/{m[1]}.m4a', 'rb').read()).hexdigest()[:5]
     for name, s in js.items():

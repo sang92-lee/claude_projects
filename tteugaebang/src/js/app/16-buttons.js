@@ -101,7 +101,7 @@ const A={
   let dy=0;
   sc=null;
   const p=P(id),fs=await ask('image/*',true);
-  for(const f of fs)try{const o=await shrink(f,1400),k=uid();await put('blob',k,o.b);(p.photos||=[]).push(k);await dye(p,o.b,undefined,false);dy=1}catch(e){toast('이 사진은 열지 못했어요')}save();
+  for(const f of fs)try{const o=await shrink(f,1400),k=uid();await put('blob',k,o.b);(p.photos||=[]).push(k);await dye(p,o.b,undefined,false);dy=1}catch(e){full(e)||toast('이 사진은 열지 못했어요')}save();
   render();
   dy?dyeSheet(p):openP(id)
  },

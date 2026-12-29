@@ -3154,5 +3154,16 @@
 "코 수": "Stitches",
 "사슬 수": "Chains",
 "{0}사진 붙이기": "{0}Add a photo",
-"{0}사진 고르기": "{0}Choose a photo"
+"{0}사진 고르기": "{0}Choose a photo",
+"하루 만에 떴어요": "Made in one day",
+"코코 주민은 까다로워요. 여러 사람에게 도움이 된 글에만 좋아요를 눌러요.": "Coco's residents are picky. They only like posts that helped several people.",
+"{0}일 걸렸어요": "Took {0} days",
+"{0}월 {1}일에 시작해서 {2}월 {3}일에 완성했어요": "Started {0}/{1}, finished {2}/{3}",
+"{0}, {1}<i>{2}</i><i>맞힌 사람 {3}</i>{4}": "{0}, {1}<i>{2}</i><i>Solved by {3}</i>",
+"코코 주민은 까다로워요. 여러 사람이 한 번에 맞힌 또렷한 문제에만 좋아요를 눌러요.": "Coco's residents are picky. They only like clear questions that several people got right first time.",
+"뜨숲 134": "Knitwood 134",
+"주민 좋아요 {0}</i>": "Resident likes {0}</i>",
+"<b>주민 좋아요 {0}/3</b>": "<b>Resident likes {0}/3</b>",
+"{0}, {1}<i>답글 {2}</i><i>고마워요 {3}</i>{4}": "{0}, {1}<i>Replies {2}</i><i>Thanks {3}</i>{4}",
+"뜨숲 135": "Knitwood 134"
 }

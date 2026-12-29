@@ -62,12 +62,12 @@ def make(name):
         j=int(np.argmin(((Q-(PT+np.array([-2,-21,6])))**2).sum(1)));labs+=[((130,470),'위쪽 가닥 밑으로',px(Q[j]+np.array([0,-3,8])),'r2')]
     if name=='3':
         arrow(img,Z,[Wh(u) for u in np.arange(60,SC.u2of()-24,4)],13+2.5)
-        iy=info['iy'][0];labs+=[((170,880),'실 걸기',px(Q[iy]+np.array([-10,4,6])),'r2'),((900,890),'사슬 밖으로 꺼내기',None,'l')]
+        labs+=[((170,925),'실 걸기',(702,872),'r2'),((900,890),'사슬 밖으로 꺼내기',None,'l')]   # 걸린 실은 사슬 아래로 보이는 노란 가닥
     if name=='4':
         for k,x in enumerate([x4+.7*L,x6+10]):labs.append(((px((x,286-13-8-30,4))[0]+(-20 if k==0 else 30),px((x,286-13-8-30,4))[1]-60),'고리 %d'%(k+1),None,'m'))
     if name=='5':
         arrow(img,Z,[Wh(u) for u in np.arange(64,x6+10-214+50,4)],13+2.5)
-        iy=info['iy'][0];t=px(Q[iy]+np.array([4,12,8]));labs+=[((t[0]-330,t[1]+110),'실 걸기',t,'r2'),((560,230),'고리 2개 속으로 한 번에',None,'l')]
+        iy=info['iy'][0];t=px(Q[iy]+np.array([4,12,8]));print('sc5 실 걸기 끝점',t);labs+=[((t[0]-330,t[1]+110),'실 걸기',t,'r2'),((560,230),'고리 2개 속으로 한 번에',None,'l')]
     if name=='6':
         SCN.sceneB();itop=info['itop'];ex_=np.array(SCN.BM['exit']);j=int(np.argmin(((Q-ex_)**2).sum(1)));Vq=view(Q[info['i2']:j])*2;rr=r*ZM*2
         x1=float(Vq[:,0].max()+rr+26);ju=int(np.argmin(((Q-np.array(SCN.BM['up']))**2).sum(1)));y0=float(view(Q[ju:ju+1])[0,1]*2-rr*1.6);y1=float(Vq[:,1].max()+rr-10);brk.append((x1,y0,y1))

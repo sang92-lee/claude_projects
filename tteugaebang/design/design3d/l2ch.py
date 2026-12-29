@@ -18,7 +18,8 @@ def work(n,h,yh,fing,over=False,fp=None,pre=None,pull=False,big=None,new=False):
     if n==0:
         xr=x0+.5*L+13
         if pull:   # 빠져나오는 순간: 원래 고리는 바늘에서 벗겨져 바늘 머리 바로 왼쪽에서 실 두 가닥을 감싼다
-            R0=h.R;h.R=25.0;rg=ring(h,-16,-20,-10);h.R=R0
+            R0=h.R;h.R=30.0;rg=ring(h,-30,-34,-24);h.R=R0
+            if new:rg=[(p[0]+.5*(p[2]-4.0),p[1],p[2]) for p in rg]   # 벗겨진 고리가 보는 쪽으로 열려 보이게
         elif big:   # 바늘에 맞게 줄이기 전의 큰 고리
             R0=h.R;h.R=big;rg=ring(h,xr-h.tip[0],xr-6-h.tip[0],xr+8-h.tip[0]);h.R=R0;rg=[(p[0]+.5*(p[2]-4.0),p[1],p[2]) for p in rg];rg=[p+(1,) if i in(1,3,5) else p for i,p in enumerate(rg)]   # 고리가 보는 쪽으로 조금 돌아 열려 보이게
         else:rg=ring(h,xr-h.tip[0],xr-6-h.tip[0],xr+8-h.tip[0])
@@ -35,7 +36,7 @@ def work(n,h,yh,fing,over=False,fp=None,pre=None,pull=False,big=None,new=False):
             Y=yo2(h,42);P+=[(h.tip[0]+56,yh+74,-8.)]+Y;ex['yo2']=Y[3][:3]
         elif new:
             # 빼는 순간: 앞 다리(뜬 쪽)와 뒷 다리(검지 쪽)가 모두 원래 고리 속을 지나 바늘코에 걸려 있다
-            Y=yo2(h,30,q=8.6+r+.5);P+=[tuple(h.W((-40,30,-6))),tuple(h.W((-16,13,8)))]+Y[1:5]+[tuple(h.W((-16,-17,-11)))];ex['yo']=(Y[1][:3],Y[4][:3])
+            Y=yo2(h,30,q=8.6+r+.5);P+=[tuple(h.W((-52,34,-6))),tuple(h.W((-30,12,5)))]+Y[1:5]+[tuple(h.W((-30,-10,-7)))];ex['yo']=(Y[1][:3],Y[4][:3])
         else:
             Y=yo(h,36);P+=(pre if pre is not None else [(xr-40,yh+60,-4.4*r)])
             if pull:P+=[tuple(h.W((-16,15,-9)))]+Y+[tuple(h.W((-16,-17,-11)))]
@@ -50,7 +51,12 @@ def solve(n,fing,over=False,yh=286.,fp=None,pre=None,pull=False,off=None,big=Non
     sh=[(ik0,ik1,.6),((idx(P,ex['back']) if pull else i2),iF-30,.5)]+([(i2,idx(P,ex['back'])-4,.72)] if pull else []);hw=None;sh=sh[:1] if big else sh;info=dict(i2=i2,iF=iF,ib=idx(P,ex['back']),xr=xr)
     if over and 'yo' in ex:
         ia,ib=[idx(P,p) for p in ex['yo']];hw=np.ones(N);hw[max(ia-10,0):ia+14]=.35;info['iy']=(ia,ib)
+    import os
+    if n==0 and os.path.exists('knot0.npy'):
+        # 매듭은 한 번 조여 둔 모양을 모든 칸에서 그대로 쓴다(칸마다 크기·모양이 달라지지 않게)
+        K=np.load('knot0.npy');J=min(len(K),ik1+1);P[:J]=K[:J];pin[:J]=True;sh=sh[1:]
     Q=relax(P,pin,r,h,it=520,smooth=.18,shrink=sh,free=(iF-30,N-1),hookw=hw)
+    info['ik1']=ik1
     info['dQ']=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Q,axis=0),axis=1))];info['P']=P
     return Q,h,info
 def cam(zm,ox,oy):

@@ -21,6 +21,10 @@ def yo(h,u):
     # 실 걸기: (뜬 쪽에서) 바늘 뒤 아래 -> 홈 속을 지나 앞으로 -> 앞으로 올라가 위를 넘어 -> 뒤로(검지 쪽)
     q=8.6+r+.5
     return [tuple(h.W(p)) for p in [(u+4,13,-q-8),(u+1,10.5,-q*.45),(u,10,q*.45),(u-1,2,q*1.0),(u-2,-4.5-q*.72,q*.72),(u-2,-4.5-q,0),(u-3,-4.5-q*.72,-q*.72),(u-4,-8,-q-6)]]
+def yo2(h,u,q=None):
+    # 실 걸기(실제 동작): 바늘 머리가 실 뒤로 지나가 실 너머로 나온다 -> 뜬 쪽에서 온 실이 바늘대 앞을 올라가 위를 넘어 뒤(검지 쪽)로 간다
+    q=q or (11.5+r+.5)
+    return [tuple(h.W(p)) for p in [(u+5,q+26,q*.7),(u+2,8,q+1.5),(u+1,-q*.68,q*.74),(u,-q-1,0),(u-2,-q*.8,-q*.72),(u-14,-q-10,-q-12)]]
 HA=lambda:ohook((214,286,4.0),(1,0,0),gl=318)
 # 2·3번 바늘: 1번 칸의 바늘에서 끝만 왼쪽 아래로 숙여 꽂은 모습. 바늘대는 줄 끝 바로 위(고리 2 자리)를 지난다
 PTH=np.array([x4+.76*L,yc-.2*w,1.0*r]);RA=np.array([x6+10,292.,57.]);DD=nrm(RA-PTH);TIPB=101
@@ -35,13 +39,13 @@ def r2(h):u=u2of();return ring(h,u,u-6,u+8,toward=(x6+8,yc-w,0),flip=FLIP)
 def s2():
     h=HB();P=base()+loop2_start()+r2(h)+L2E+TOF+FING;return P,h,{}
 def s3():
-    h=HB();Y=yo(h,36)
-    # 줄 끝 뒤에서 사슬 뒤를 따라 짧게 가서 바늘 홈에 걸리고, 위를 넘어 검지 쪽으로
-    P=base()+loop2_start()+r2(h)+L2E+[(x5+20,yc+.25*w,-4.4*r)]+Y+[(x4+.45*L,yc-w-24,-6.0*r)]+FING;return P,h,dict(yo=(Y[1],Y[5]))
+    h=HB();Y=yo2(h,42)
+    # 줄 끝 뒤에서 사슬 뒤를 따라 짧게 가서, 사슬 뒤로 나온 바늘대 앞을 올라가 위를 넘어 검지 쪽으로. 바늘 머리는 실 너머로 나와 있다
+    P=base()+loop2_start()+r2(h)+L2E+[(x5+20,yc+.25*w,-4.4*r)]+Y+[(x4+.45*L,yc-w-24,-6.0*r)]+FING;return P,h,dict(yo2=Y[3])
 def s5():
-    h=HA();Y=yo(h,36)
+    h=HA();Y=yo2(h,42)
     P=base()+loop2_start()+ring(h,x6+10-214,x6+4-214,x6+18-214)+loop2_end()+hole_up()+ring(h,x4+.7*L-214,x4+.52*L-214,x4+.9*L-214)+hole_down()
-    P+=[(x4+.8*L-10,yc-w-34,-5.6*r),(214+70,286+40,-4.2*r)]+Y+[(214+30,286-50,-6*r)]+FING[2:];return P,h,dict(yo=(Y[1],Y[5]))
+    P+=[(x4+.8*L-10,yc-w-34,-5.6*r),(214+86,286+47,-1.8*r)]+Y[1:]+[(214+30,286-50,-6*r)]+FING[2:];return P,h,dict(yo2=Y[3])
 DARK=hexc('#CFAE74');SOFF6=52;ORG=hexc('#ECA83C')
 def solve(name):
     """-> Q(이완된 중심선), h(바늘), cf(색 함수), info"""
@@ -59,6 +63,7 @@ def solve(name):
         sh+=[(i2,iE,.45,1.07),(iH,iD,.45,1.05),(iD,iF-30,.5)];gw=np.ones(N);gw[i2:iX+8]=SQ
     else:
         sh+=[(i2,idx(P,L2E[4]),L2F)] if ex.get('loop2only') else [(i2,iF-30,.5)]
+        if 'yo2' in ex:ia=idx(P,ex['yo2']);info['iy']=(ia,ia)
         if 'yo' in ex:
             ia,ib=[idx(P,p) for p in ex['yo']];hw=np.ones(N);hw[max(ia-10,0):ia+14]=.35;info['iy']=(ia,ib)
     Q=relax(P,pin,r,h,it=800 if name=='6' else 520,smooth=.12 if name=='6' else .18,shrink=sh,free=(iF-30,N-1),gapw=gw,hookw=hw)

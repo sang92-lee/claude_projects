@@ -5,9 +5,20 @@ from scene import *
 import sc as SC
 from sc import ohook,ring,yo,nrm
 from r3d import relax,render,resample
-OFF=95.0           # 바늘 끝에서 고리까지
+KNF='knot1.npy';OFF=95.0           # 바늘 끝에서 고리까지
 def L2S(xe):return [(xe,yc-.34*w,-1.4*r),(xe+3,yc-.38*w,2.1*r),(xe-3,yc-w-1.6*r,2.5*r)]
 def L2Eh(xe):return [(xe+23,yc-w-1.6*r,2.6*r),(xe+19,yc-.1*w,2.5*r),(xe+11,yc+.36*w,2.1*r),(xe+5,yc+.34*w,-1.4*r),(xe-8,yc+.2*w,-3.2*r)]
+# 풀매듭(첫 고리용): 고리의 두 다리가 매듭 위쪽으로 나란히 나오고, 짧은 실이 두 다리를 한 바퀴 남짓 감싼다. 축 a=고리 쪽, b=옆
+KC=np.array([X1+6.,yc]);KA_=np.array([.65,-.76]);KB_=np.array([.76,.65]);KQT=3.35*r;KQZ=2.3*r
+def KP(s,t,z,pin=0):
+    p=KC+s*KA_+t*KB_;return (float(p[0]),float(p[1]),z)+((1,) if pin else ())
+def knotA():
+    qt,qz=KQT,KQZ
+    return [(30,470,0,1),(64,446,0),KP(-24,qt+10,.4*r),KP(-9,qt,.2*r),KP(-6,0,qz+.3*r),KP(-2,-qt,.2*r),KP(3,0,-qz),KP(8,qt,.2*r),KP(12,.2*qt,qz+.3*r),KP(14,-.9*qt,.4*qz),
+            KP(8,-qt-.8*r,-qz-.6*r),KP(-14,-2.7*r,-4.3*r),KP(-31,-2.3*r,-2.6*r),KP(-36,-1.4*r,-.3*r),KP(-24,-1.1*r,.3*r),KP(2,-1.1*r,.3*r),KP(30,-1.1*r,.6*r)]
+def knotB():
+    return [KP(30,1.1*r,.6*r),KP(2,1.1*r,.3*r),KP(-18,1.3*r,-.6*r),KP(-27,1.0*r,-2.6*r),KP(-22,.2*r,-4.9*r)]
+KM0=KP(-9,KQT,.2*r);KM1=KP(-24,-1.1*r,.3*r);KM2=KP(-12,-1.1*r,.3*r);KM3=KP(-8,1.15*r,.1*r)
 def yo2(h,u,q=None):
     # 실 걸기(실제 동작): 바늘 머리가 실의 뒤로 지나가 실 너머로 나온다 -> 뜬 쪽에서 올라온 실이 바늘대 '앞'을 지나 위를 넘어 뒤(검지 쪽)로 간다
     q=q or (11.5+r+.5)
@@ -24,12 +35,12 @@ def work(n,h,yh,fing,over=False,fp=None,pre=None,pull=False,big=None,new=False):
                 import math;C=np.array(h.W((-84,6,0)));RR=46.;vv=np.array([-.94,0,.34])
                 rg=[tuple(C+RR*(math.cos(math.radians(t))*np.array([0,1.,0])+math.sin(math.radians(t))*vv))+((1,) if k%2==0 else ()) for k,t in enumerate([20,55,90,125,160,200,235,270,305,340])]   # 벗겨진 고리가 보는 쪽으로 열려 보이게
         elif big:   # 바늘에 맞게 줄이기 전의 큰 고리
-            R0=h.R;h.R=big;rg=ring(h,xr-h.tip[0],xr-6-h.tip[0],xr+8-h.tip[0]);h.R=R0;rg=[(p[0]+.5*(p[2]-4.0),p[1],p[2]) for p in rg];rg=[p+(1,) if i in(1,3,5) else p for i,p in enumerate(rg)]   # 고리가 보는 쪽으로 조금 돌아 열려 보이게
+            R0=h.R;h.R=big;rg=ring(h,xr-h.tip[0],xr-6-h.tip[0],xr+8-h.tip[0]);h.R=R0;rg=[(p[0]-1.0*(p[2]-4.0),p[1],p[2]) for p in rg];rg=[p+(1,) if i in(1,3,5) else p for i,p in enumerate(rg)]   # 고리가 보는 쪽으로 조금 돌아 열려 보이게
         else:rg=ring(h,xr-h.tip[0],xr-6-h.tip[0],xr+8-h.tip[0])
         NP=pull and new
-        P+=[(x0+.16*L,yc-1.15*r,.6*r),(x0+.34*L,yc-.6*w,1.6*r)]+([] if NP else [(x0+.5*L,yc-w-1.6*r,2.5*r)])+rg
-        P+=([] if NP else [(x0+.5*L+26,yc-w-1.6*r,2.6*r)])+[(x0+.5*L+15,yc-.1*w,2.3*r),(x0+.3*L,yc+.5*w,1.6*r),(x0+.16*L,yc+1.15*r,.6*r),(x0-.2*L,yc+1.1*r,.1*r),(x0-.46*L,yc+1.6*r,-1.2*r),(x0-.2*L,yc+.42*w,-3.3*r)]
-        ex['i2p']=(x0+.16*L,yc-1.15*r,.6*r);ex['back']=P[-1]
+        P=knotA()+([] if (NP or big) else [(x0+.5*L,yc-w-1.6*r,2.5*r)])+rg
+        P+=([] if (NP or big) else [(x0+.5*L+26,yc-w-1.6*r,2.6*r)])+knotB()
+        ex['i2p']=KM2;ex['back']=P[-1]
     else:
         P+=first_loop(x0)
         for i in range(1,n):P+=chain_loop(X1+L*i)
@@ -51,14 +62,14 @@ def work(n,h,yh,fing,over=False,fp=None,pre=None,pull=False,big=None,new=False):
 def solve(n,fing,over=False,yh=286.,fp=None,pre=None,pull=False,off=None,big=None,new=False):
     xe=X1+L*n;xr=(X1+.5*L+13) if n==0 else xe+10;h=ohook((xr-(OFF if off is None else off),yh,4.0),(1,0,0),gl=318)
     ctrl,ex=work(n,h,yh,fing,over,fp,pre,pull,big,new);P,pin=resample(ctrl,r/3);N=len(P)
-    i2=idx(P,ex['i2p']);iF=idx(P,ex['fp'][:3]);ik0=idx(P,(X1+.02*L-6,yc+2.25*r,.2*r));ik1=idx(P,(X1-.36*L,yc-2.0*r,-1.6*r))
+    i2=idx(P,ex['i2p']);iF=idx(P,ex['fp'][:3]);ik0=idx(P,KM0 if n==0 else (X1+.02*L-6,yc+2.25*r,.2*r));ik1=idx(P,KM1 if n==0 else (X1-.36*L,yc-2.0*r,-1.6*r))
     sh=[(ik0,ik1,.6),((idx(P,ex['back']) if pull else i2),iF-30,(.92 if (pull and new) else .5))]+([(i2,idx(P,ex['back'])-4,.72)] if pull and not new else []);hw=None;sh=sh[:1] if big else sh;info=dict(i2=i2,iF=iF,ib=idx(P,ex['back']),xr=xr)
     if over and 'yo' in ex:
         ia,ib=[idx(P,p) for p in ex['yo']];hw=np.ones(N);hw[max(ia-10,0):ia+14]=.35;info['iy']=(ia,ib)
     import os
-    if n==0 and os.path.exists('knot0.npy'):
+    if n==0 and os.path.exists(KNF):
         # 매듭은 한 번 조여 둔 모양을 모든 칸에서 그대로 쓴다(칸마다 크기·모양이 달라지지 않게)
-        K=np.load('knot0.npy');J=min(len(K),ik1+1);P[:J]=K[:J];pin[:J]=True;sh=sh[1:]
+        K=np.load(KNF);J=min(len(K),ik1+1);P[:J]=K[:J];pin[:J]=True;sh=sh[1:]
     Q=relax(P,pin,r,h,it=520,smooth=.18,shrink=sh,free=(iF-30,N-1),hookw=hw)
     info['ik1']=ik1
     info['dQ']=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Q,axis=0),axis=1))];info['P']=P

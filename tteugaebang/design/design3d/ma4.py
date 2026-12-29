@@ -1,7 +1,7 @@
 # 움직임: 사슬뜨기 3번 '검지에서 내려온 실 밑으로 바늘을 넣어 실 걸기' (a_3 상태 -> a_4 상태). 왼손은 모든 장에 그대로
 import sys,os,math,pickle,numpy as np
 from PIL import Image
-import l2,l2ch
+import l2,l2ch;KNF=l2ch.KNF
 from l2ch import *
 import sc as _sc
 import c as CC
@@ -23,8 +23,8 @@ def run(ks):
         name='m_a4_%d'%k
         if k==5:Q,h,info=l2ch.solve(0,fo,over=True,fp=fo[1],new=True)
         else:
-            ctrl,h,ex=build(k,fo);P,pin=resample(ctrl,r/3);N=len(P);i2=idx(P,ex['i2p']);iF=idx(P,ex['fp'][:3]);ib=idx(P,ex['back']);ik1=idx(P,(X1-.36*L,yc-2.0*r,-1.6*r))
-            K=np.load('knot0.npy');J=min(len(K),ik1+1);P[:J]=K[:J];pin[:J]=True
+            ctrl,h,ex=build(k,fo);P,pin=resample(ctrl,r/3);N=len(P);i2=idx(P,ex['i2p']);iF=idx(P,ex['fp'][:3]);ib=idx(P,ex['back']);ik1=idx(P,l2ch.KM1)
+            K=np.load(KNF);J=min(len(K),ik1+1);P[:J]=K[:J];pin[:J]=True
             Q=relax(P,pin,r,h,it=520,smooth=.18,shrink=[(i2,iF-30,.5)],free=(iF-30,N-1));info=dict(i2=i2,iF=iF,ib=ib)
         j=idx(Q,fo[2]);Q=np.r_[Q[:j],tail];dQ=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Q,axis=0),axis=1))];info['dQ']=dQ
         draw(Q,h,CC.tint5(info),name,S=S_);jj=idx(Q,fo[4]);l2.comp(name,under=h3,over=t3,split=dQ[jj]);print(name,'끝',flush=True)

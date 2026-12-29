@@ -1,14 +1,14 @@
 # 움직임: 사슬뜨기 '실 걸고 당겨 빼기' 7장 (a_4 -> a_6). 같은 시점·손·매듭, 바늘과 관련된 실만 움직인다
 import sys,os,math,pickle,numpy as np
 from PIL import Image
-import l2,l2ch
+import l2,l2ch;KNF=l2ch.KNF
 from l2ch import *
 import sc as _sc
 import c as CC
 S_=int(os.environ.get('S','6'));MODE=os.environ.get('MODE','a')      # a: 손 있는 a_4~a_6 / c: 손 없이 가까이 본 c_4~c_6
 XR=X1+.5*L+13;CX=XR+4;YH=286.;VV=np.array([-.94,0,.34]);CY=YH+18
-TIPS={2:CX-93,3:CX-22,4:CX+84,5:CX+35,6:CX-25}
-RING={2:(CX,CY,46.),3:(CX,CY,46.),4:(CX,CY,46.),5:(CX+2,YH+34,38.),6:(CX-8,YH+60,29.)}
+TIPS={2:CX-93,3:CX-22,4:CX+84,5:CX+35,6:CX-25,7:CX-72}
+RING={2:(CX,CY,46.),3:(CX,CY,46.),4:(CX,CY,46.),5:(CX+2,YH+34,38.),6:(CX-8,YH+60,29.),7:(CX-10,YH+66,27.)}
 def ringpts(k):
     cx,cy,RR=RING[k];C=np.array([cx,cy,4.0]);out=[]
     for t in [50,90,125,160,200,235,270,310]:
@@ -16,11 +16,11 @@ def ringpts(k):
         out.append(tuple(p)+((1,) if t in(50,90,200,270,310) else ()))
     return out
 def build(k,fo):
-    x0=X1;h=ohook((TIPS[k],YH,4.0),(1,0,0),gl=318);W=lambda p:tuple(h.W(p));q=_sc.QT;P=tail_knot();ex={}
+    x0=X1;h=ohook((TIPS[k],YH,4.0),(1,0,0),gl=318);W=lambda p:tuple(h.W(p));q=_sc.QT;P=l2ch.knotA();ex={}
     cx,cy,RR=RING[k];Cr=lambda p:(cx+p[0],cy+p[1],4.0+p[2])
-    P+=[(x0+.16*L,yc-1.15*r,.6*r),(x0+.34*L,yc-.6*w,1.6*r)]+ringpts(k)
-    P+=[(x0+.5*L+15,yc-.1*w,2.3*r),(x0+.3*L,yc+.5*w,1.6*r),(x0+.16*L,yc+1.15*r,.6*r),(x0-.2*L,yc+1.1*r,.1*r),(x0-.46*L,yc+1.6*r,-1.2*r),(x0-.2*L,yc+.42*w,-3.3*r)]
-    ex['i2p']=(x0+.16*L,yc-1.15*r,.6*r);ex['back']=P[-1]
+    P+=ringpts(k)
+    P+=l2ch.knotB()
+    ex['i2p']=l2ch.KM2;ex['back']=P[-1]
     if k==2:
         Y=_sc.yo3(h);P+=[(h.tip[0]+60,YH+70,-3.6*r-6)]+Y+[(h.tip[0]+24,YH-52,-6*r)]
     elif k==3:
@@ -31,26 +31,26 @@ def build(k,fo):
         P+=[W((-122,78,-36)),W((-132,44,-30)),W((-112,20,-15)),W((-84,16,0))]+Y+[W((-84,-4,0)),W((-112,-8,-15)),W((-132,-22,-28))]
     else:
         # 새 고리가 턱에서 바늘대로 올라앉고, 원래 고리는 두 다리를 감싼 채 오므라들며 내려간다
-        u=48;f=RR/38.;rg=_sc.ring(h,u,u-6,u+8,toward=Cr((0,0,0)))
+        u=95 if k==7 else 48;f=RR/38.;rg=_sc.ring(h,u,u-6,u+8,toward=Cr((0,0,0)))
         P+=[Cr((-38*f,60*f+8,-36)),Cr((-44*f,34*f,-30)),Cr((-26*f,12,-15)),Cr((0,9,0))]+rg+[Cr((0,-9,0)),Cr((-26*f,-14,-15)),Cr((-46*f,-30*f,-28))]
         ex['rg']=(rg[0],rg[-1])
     P+=list(fo);ex['fp']=fo[1]
     return P,h,ex
 def solve_m(k,fo,ref=None):
     ctrl,h,ex=build(k,fo);P,pin=resample(ctrl,r/3);N=len(P)
-    i2=idx(P,ex['i2p']);iF=idx(P,ex['fp'][:3]);ib=idx(P,ex['back']);ik1=idx(P,(X1-.36*L,yc-2.0*r,-1.6*r))
-    K=np.load('knot0.npy');J=min(len(K),ik1+1);P[:J]=K[:J];pin[:J]=True
+    i2=idx(P,ex['i2p']);iF=idx(P,ex['fp'][:3]);ib=idx(P,ex['back']);ik1=idx(P,l2ch.KM1)
+    i3=idx(P,l2ch.KM3);K=np.load(KNF);J=min(len(K),ik1+1);P[:J]=K[:J];pin[:J]=True
     if ref is not None and k in(2,3,4):
         P[:ib-8]=ref[:ib-8];pin[:ib-8]=True      # 원래 고리는 2번 장에서 푼 모양 그대로
-    sh=[(ib,iF-30,(.5 if k==2 else .92))]
+    sh=[(ib+12,iF-30,(.5 if k==2 else .92))]
     Q=relax(P,pin,r,h,it=520,smooth=.18,shrink=sh,free=(iF-30,N-1))
-    return Q,h,dict(i2=i2,iF=iF,ib=ib)
+    return Q,h,dict(i2=i2,iF=iF,ib=ib,i3=i3)
 def solve7(fo):
     n=1;xe=X1+L;xr=xe+10;h=ohook((xr-OFF,YH,4.0),(1,0,0),gl=318);fing=[l2.W((720,560),-30),l2.W((660,470),-26)]+fo
     if MODE=='c':fing=[(X1+L-30,yc-70,-5*r),(X1+L-90,yc-170,-6*r),(X1+L-150,yc-300,-6*r),(X1+L-180,yc-420,-6*r)]
     ctrl,ex=l2ch.work(n,h,YH,fing,fp=(fing[1] if MODE=='c' else fo[1]));P,pin=resample(ctrl,r/3);N=len(P)
-    i2=idx(P,ex['i2p']);iF=idx(P,ex['fp'][:3]);ik1=idx(P,(X1-.36*L,yc-2.0*r,-1.6*r))
-    K=np.load('knot0.npy');J=min(len(K),ik1+1);P[:J]=K[:J];pin[:J]=True
+    i2=idx(P,ex['i2p']);iF=idx(P,ex['fp'][:3]);ik1=idx(P,l2ch.KM1)
+    K=np.load(KNF);J=min(len(K),ik1+1);P[:J]=K[:J];pin[:J]=True
     Q=relax(P,pin,r,h,it=520,smooth=.18,shrink=[(i2,iF-30,.5)],free=(iF-30,N-1))
     return Q,h,dict(i2=i2,iF=iF,P0=P)
 NF=7
@@ -64,16 +64,12 @@ def run(ks):
     for k in ks:
         name='%s_%d'%(pre,k)
         if k==1:Q,h,info=l2ch.solve(0,fo,over=True,fp=fo[1],new=True)      # a_4(c_4) 카드와 같은 모양
-        elif k<7:Q,h,info=solve_m(k,fo,ref)
-        else:Q,h,info=solve7(fo)
-        if not(C and k==7):j=idx(Q,fo[js]);Q=np.r_[Q[:j],tail]      # 실뭉치로 가는 실은 모든 장에서 같은 자리
+        else:Q,h,info=solve_m(k,fo,ref)
+        if True:j=idx(Q,fo[js]);Q=np.r_[Q[:j],tail]      # 실뭉치로 가는 실은 모든 장에서 같은 자리
         dQ=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Q,axis=0),axis=1))];info['dQ']=dQ
-        cf=CC.tint5(info) if k<7 else CC.tint(info,1)
-        if C:
-            # 지나감을 당하는 고리(곧 사슬이 될 고리)는 진한 주황, 걸린 실은 노랑
-            from r3d import hexc;LC=hexc('#D4792A');P0=info.get('P0')
-            a,b=(dQ[info['i2']],dQ[info['ib']]) if k<7 else (dQ[idx(P0,(X1+.16*L,yc-1.15*r,.6*r))],dQ[idx(P0,(X1+L,yc-.34*w,-1.4*r))])
-            cf=lambda s,a=a,b=b:(lambda t:YEL*(1-t)+LC*t)((np.clip((s-a)/8+.5,0,1)*np.clip((b-s+SOFF)/8+.5,0,1))[:,None])
+        from r3d import hexc;LC=hexc('#D4792A') if C else _sc.ORG;P0=info.get('P',info.get('P0'))
+        a=dQ[info['i2']];b=dQ[info['i3']] if 'i3' in info else dQ[idx(P0,l2ch.KM3)]
+        cf=lambda s,a=a,b=b:(lambda t:YEL*(1-t)+LC*t)((np.clip((s-a)/8+.5,0,1)*np.clip((b-s)/8+.5,0,1))[:,None])
         draw(Q,h,cf,name,S=S_)
         if C:im=Image.open(name+'_3d.png');(im if im.size==(1400,1000) else im.resize((1400,1000),Image.LANCZOS)).save(name+'_raw.png')
         else:jj=idx(Q,fo[4]);l2.comp(name,under=h3,over=t3,split=dQ[jj])

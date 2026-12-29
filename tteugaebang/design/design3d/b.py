@@ -40,7 +40,7 @@ def grip():
     l2.comp(name,under=[H.layer('f2',**F2)],over=[H.layer('f2t',**F2)]);pickle.dump(dict(tip=h.tip,F2=F2,g=g),open(name+'_info.pkl','wb'));print(name,'끝',V2(h.tip),g)
 JOBS={'b_1':lambda:runflat('b_1',st=1),'b_2':lambda:runflat('b_2',st=2),'b_3':lambda:runflat('b_3',st=3),
  'b_5':lambda:runflat('b_5',st=3,t=1.95),'b_6':lambda:runflat('b_6',st=3,t=2.75),
- 'b_8':lambda:runflat('b_8',st=3,t=4.9,C=(700,420),R=72,tail=(210,860),bw=62),
+ 'b_8':lambda:runflat('b_8',st=3,t=352.8/40,C=(700,420),R=40,tail=(210,860),bw=52),
  'b_9':lambda:runloop('b_9',-3000,40.),'b_11':lambda:runloop('b_11',-75,40.),'b_12':lambda:runloop('b_12',95,40.),'b_10':grip,'b_13':lambda:runloop('b_13',None,None)}
 if __name__=='__main__':
     for nm in sys.argv[1:]:JOBS[nm]()

@@ -3,11 +3,11 @@ import sys,os,pickle,shutil,numpy as np
 import b as B
 from b import *
 S_=int(os.environ.get('S','6'))
-A=dict(C=(610,365),R=188,tail=(290,905),bw=75.2,tipx=610+2.75*188);Z=dict(C=(700,420),R=72,tail=(210,860),bw=62,tipx=700+4.9*72)
+A=dict(C=(610,365),R=188,tail=(290,905),bw=75.2,tipx=610+2.75*188);Z=dict(C=(700,420),R=40,tail=(210,860),bw=52,tipx=700+4.9*72)
 def mid(f):
     C=tuple((1-f)*np.array(A['C'])+f*np.array(Z['C']));R=(1-f)*A['R']+f*Z['R'];tx=(1-f)*A['tipx']+f*Z['tipx']
     return dict(st=3,C=C,R=R,tail=tuple((1-f)*np.array(A['tail'])+f*np.array(Z['tail'])),bw=(1-f)*A['bw']+f*Z['bw'],t=(tx-C[0])/R)
-FR={1:dict(st=3),2:dict(st=3,t=1.52,bw=.29*188),3:dict(st=3,t=1.95),4:dict(st=3,t=2.75),5:mid(.4),6:mid(.75),7:dict(st=3,t=4.9,C=(700,420),R=72,tail=(210,860),bw=62)}
+FR={1:dict(st=3),2:dict(st=3,t=1.52,bw=.29*188),3:dict(st=3,t=1.95),4:dict(st=3,t=2.75),5:mid(.4),6:mid(.75),7:dict(st=3,t=352.8/40,C=(700,420),R=40,tail=(210,860),bw=52)}
 def run(ks):
     cam(1.1,-180,89.5)
     for k in ks:

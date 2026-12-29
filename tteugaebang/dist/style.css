@@ -495,3 +495,5 @@ a.btn{display:grid;place-items:center;text-decoration:none;box-sizing:border-box
 .ezt.yst{margin:0 0 14px}.ndj{background:none;box-shadow:none;padding:4px 0 0;margin-bottom:4px}.ndj svg{max-width:340px}.ndj+.ptx{margin-bottom:14px}
 
 .idu.far{color:var(--sub)}
+
+.hm .nm{white-space:normal;text-align:left;margin:0;min-height:0;padding:1px 0;line-height:1.25}.hm .nm:before{content:'';position:absolute;inset:-9px 0}.hm .mk{margin-top:2px}.dpl+.ha{margin-top:7px}.hm .nm span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;overflow-wrap:anywhere;min-width:0}.hm .nm svg{flex:none}

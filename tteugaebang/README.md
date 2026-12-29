@@ -163,3 +163,4 @@
 - v156: 두 문장 넘는 설명 문단은 화면에 나올 때 문장마다 줄바꿈(more.js brkP, MutationObserver). 40자 미만, 사람이 쓴 메모, 단추·링크 든 문단은 그대로
 - v157: 단을 줄이면 중앙코코나무도 바로 줄어듦. 앱: 줄이면 twSoon, 나무 캐시 비움(trN), 지난 날 몫은 S.tru→ku로 보냄. 서버(forest.js): put에 ku 받으면 treeSub (dev135 뒤 첫 서버 변경)
 - v158: 숲에 막 들어왔거나 앱으로 돌아온 직후에도 말이 감. 보낼 때 내 자리를 같이 실음(tkOut), 연결 중이면 8초까지 들고 있다 보냄(TKQ, tkPut, tkFlush). 서버는 157과 같음
+- v159: 모임터 온기. 앉아서 올린 단이 자리(r:g)에 쌓임(서버 this.F, 저장 안 함, 사람 없고 10분 뒤 0). put에서 fd를 fire에 더하고 같은 자리 사람에게 {fr:[id,n,d]} 알림, camp 응답에 f. 앱 camp.js FR, fireAdd/fireSet/fireGet/fireFx/fireSp. 10·30·60단 알림, 100단마다 폴짝

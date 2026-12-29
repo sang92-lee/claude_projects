@@ -8,7 +8,7 @@ const db=()=>dbp||=new Promise((ok,no)=>{
 });
 const dbdo=async(st,mode,fn)=>{
  const d=await db();
- return new Promise((ok,no)=>{const t=d.transaction(st,mode),q=fn(t.objectStore(st));t.oncomplete=()=>ok(q?.result);t.onerror=t.onabort=()=>no(t.error)})
+ return new Promise((ok,no)=>{const t=d.transaction(st,mode),q=fn(t.objectStore(st));t.oncomplete=()=>ok(q?.result);t.onerror=t.onabort=e=>no(t.error||e.target.error)})
 };
 const put=(st,k,v)=>dbdo(st,'readwrite',o=>o.put(v,k)),
 get=(st,k)=>dbdo(st,'readonly',o=>o.get(k)),
@@ -27,8 +27,8 @@ async function flush(){
   const c=JSON.parse(JSON.stringify(S));
   await put('kv','state',c);
   await put('kv','snap:'+dk(),c);
-  const o=(await keys('kv')).filter(k=>k.startsWith('snap:')).sort();
-  for(const k of o.slice(0,-14))await del('kv',k)
+  const o=(await keys('kv')).filter(k=>k.startsWith('snap:')).sort(),d=o.filter(k=>/^snap:[\d-]{10}$/.test(k)),x=o.filter(k=>!d.includes(k));
+  for(const k of[...d.slice(0,-14),...x.slice(0,-6)])await del('kv',k)
  }catch(e){toast('저장 공간을 확인해 주세요. 기록이 덜 저장됐을 수 있어요.')}
 }
 async function load(){
@@ -36,8 +36,10 @@ async function load(){
  try{a=JSON.parse(localStorage.getItem('tteugaebang'))}catch(e){}try{b=await get('kv','state')}catch(e){}const n=!a?b:!b?a:a.t>=b.t?a:b;
  if(n)adopt(n)
 }
+// 같은 날 두 번 되돌려도 처음 기록이 덮이지 않게 시각까지 적는다
+const snapAt=()=>'snap:'+dk()+' '+new Date().toTimeString().slice(0,8);
 async function swapS(n){
- await put('kv','snap:'+dk()+' 바꾸기 전',JSON.parse(JSON.stringify(S)));
+ await put('kv',snapAt()+' 바꾸기 전',JSON.parse(JSON.stringify(S)));
  const{fk,fko,acct,town,timer:t}=S;
  adopt(n);
  if(fk)Object.assign(S,{fk,fko,acct,town});

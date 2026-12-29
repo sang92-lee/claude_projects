@@ -4,6 +4,7 @@ const PCX=new Set;   // 못 받은 그림
 document.addEventListener('error',e=>{
  const m=e.target,u=m?.getAttribute?.('href');
  if(m?.tagName!='image'||!/^h-/.test(u))return;
+ for(const x of PCX)if(!x.isConnected)PCX.delete(x);
  if(!PCX.size)toast('그림을 못 받아 왔어요. 인터넷을 확인해 주세요');
  PCX.add(m)
 },true);

@@ -37,7 +37,7 @@ const db=()=>dbp||=new Promise((ok,no)=>{
 });
 const dbdo=async(st,mode,fn)=>{
  const d=await db();
- return new Promise((ok,no)=>{const t=d.transaction(st,mode),q=fn(t.objectStore(st));t.oncomplete=()=>ok(q?.result);t.onerror=t.onabort=()=>no(t.error)})
+ return new Promise((ok,no)=>{const t=d.transaction(st,mode),q=fn(t.objectStore(st));t.oncomplete=()=>ok(q?.result);t.onerror=t.onabort=e=>no(t.error||e.target.error)})
 };
 const put=(st,k,v)=>dbdo(st,'readwrite',o=>o.put(v,k)),
 get=(st,k)=>dbdo(st,'readonly',o=>o.get(k)),
@@ -56,8 +56,8 @@ async function flush(){
   const c=JSON.parse(JSON.stringify(S));
   await put('kv','state',c);
   await put('kv','snap:'+dk(),c);
-  const o=(await keys('kv')).filter(k=>k.startsWith('snap:')).sort();
-  for(const k of o.slice(0,-14))await del('kv',k)
+  const o=(await keys('kv')).filter(k=>k.startsWith('snap:')).sort(),d=o.filter(k=>/^snap:[\d-]{10}$/.test(k)),x=o.filter(k=>!d.includes(k));
+  for(const k of[...d.slice(0,-14),...x.slice(0,-6)])await del('kv',k)
  }catch(e){toast('Please check your storage space. Some of your records may not have been saved.')}
 }
 async function load(){
@@ -65,8 +65,10 @@ async function load(){
  try{a=JSON.parse(localStorage.getItem('tteugaebang'))}catch(e){}try{b=await get('kv','state')}catch(e){}const n=!a?b:!b?a:a.t>=b.t?a:b;
  if(n)adopt(n)
 }
+// 같은 날 두 번 되돌려도 처음 기록이 덮이지 않게 시각까지 적는다
+const snapAt=()=>'snap:'+dk()+' '+new Date().toTimeString().slice(0,8);
 async function swapS(n){
- await put('kv','snap:'+dk()+' Before the change',JSON.parse(JSON.stringify(S)));
+ await put('kv',snapAt()+' Before the change',JSON.parse(JSON.stringify(S)));
  const{fk,fko,acct,town,timer:t}=S;
  adopt(n);
  if(fk)Object.assign(S,{fk,fko,acct,town});
@@ -350,16 +352,17 @@ function bump(p,d){
  p.lt=Date.now();
  if(!S.timer&&!sentOn)twSoon();
  const was=p.rows;
- p.rows+=d;
+ p.rows=r1(p.rows+d);
+ rowsUp(p,d);
  const k=day(dk());
  const uk=U(p)=='cm'?'cm':'rows';
  okFix();
  okL=okAdd(p,d);
- k[uk]=Math.max(0,(k[uk]||0)+d);
+ k[uk]=Math.max(0,r1((k[uk]||0)+d));
  S.ok.s=okSum();
  if(d==1)okTap(d,okL);
  if(d<0)twSoon();
- {const w=dayP(dk(),p);w.r=Math.max(0,w.r+d)}
+ {const w=dayP(dk(),p);w.r=Math.max(0,r1(w.r+d))}
  if(S.timer)S.timer.last=Date.now();
  const g=p.guide;
  if(g?.on&&p.pages?.length)g.y=Math.min(1-g.h,Math.max(0,g.y+(g.up?-1:1)*d*g.h));
@@ -556,8 +559,8 @@ const setVol=()=>{if(mst)mst.gain.setTargetAtTime((S.opt.vol??60)/60,ac().curren
 // 진짜 녹음 (freesound, CC0). 앞뒤를 겹쳐 이어서 끊김 없이 돈다
 const recs={};
 let recBad=false;
-async function rec(c,n){
- if(recs[n])return recs[n];
+const rec=(c,n)=>recs[n]||=recGet(c,n).catch(e=>{delete recs[n];throw e});
+async function recGet(c,n){
  const x=await(await fetch(n+'.m4a?v='+({knit:'a737e',fire:'5fabc'}[n]||23))).arrayBuffer(),
  b=await new Promise((ok,no)=>c.decodeAudioData(x,ok,no)),
  d=b.getChannelData(0),
@@ -569,7 +572,7 @@ async function rec(c,n){
  y=o.getChannelData(0);
  y.set(d.subarray(h,h+L));
  for(let i=0;i<f;i++){const k=i/f*Math.PI/2;y[i]=d[h+i]*Math.sin(k)+d[h+L+i]*Math.cos(k)}
- return recs[n]=o
+ return o
 }
 async function sound(){
  const my=++sndN,
@@ -584,13 +587,14 @@ async function sound(){
  try{
   const c=ac();
   if(!mst){mst=c.createGain();mst.gain.value=(S.opt.vol??60)/60;mst.connect(c.destination)}
-  for(const k of['clk','amb','mus']){
+  // 바늘 소리는 받아 와야 해서 맨 뒤. 음악과 배경이 그걸 기다리지 않게
+  for(const k of['amb','mus','clk']){
    if(play[k]?.id==want[k])continue;
    if(play[k]){const{s,g}=play[k];g.gain.setTargetAtTime(0,c.currentTime,.25);s.stop(c.currentTime+1.4);play[k]=null}
    const v=want[k];
    if(v=='none')continue;
    let real=v=='knit'||v=='fire',b=null;
-   if(real)try{b=await rec(c,v)}catch(e){real=false;if(v=='knit'){recBad=true;continue}}
+   if(real)try{b=await rec(c,v);if(v=='knit')recBad=false}catch(e){real=false;if(v=='knit'){recBad=true;continue}}
    b=b||(v=='piano'?await piano():v=='box'?orgel(c):/lake|night|birds/.test(v)?placeS(c,v):/breeze|wind|storm|snow/.test(v)?air(c,v):v=='rain'?rainS(c):noise(c,v=='fire'));
    if(my!=sndN)return;
    const s=c.createBufferSource(),g=c.createGain();
@@ -1625,7 +1629,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>Account and settings</h2><div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'Guest')}</b><small>${S.acct?`Logged in as ${esc(S.acct)}`:'Not logged in yet'}</small></span></div>${S.town?gon('nameS','Change name','Your name in Knitwood, one change only'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','See home key')+gon('twLeave','Move out of Knitwood','Leave your house and move out'):''}</div>
  <h3>While knitting</h3><div class="grp">${grw('Ask if I logged my rows','When no rows are added for a while',pick('opt.ask',o.ask,[[0,'Off'],[20,'20 min'],[30,'30 min'],[60,'1 hour']]))}${grw('Wrist break reminder','While the screen is on',pick('opt.brk',o.brk,[[0,'Off'],[20,'20 min'],[40,'40 min'],[60,'1 hour']]))}${swr('opt.hap',o.hap!==false,'Buzz on tap')}${gon('alSheet','Alarm','You can also tap the wall clock')}${gon('snd','Sound','Music, background, needles')}</div>
  <h3>Knitwood village</h3><div class="grp">${swr('opt.mm',o.mm!==false,'Show mini map')}${swr('opt.ch',o.ch!==false,'Show what others say')}${S.blk?.length?gon('tkList','People you muted',`${S.blk.length} here`):''}</div>
- <h3>App</h3><div class="grp">${gon('voc','Send feedback','Tell us what\'s awkward or what you\'d like')}${grw('Language','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','Put a widget on the home screen','Count a row without opening the app'):'':(AND?'':gon('install','Install on home screen','Opens right away, like an app'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','Install the app','Widgets and a knitting timer notification'):''}<details class="gr fz"><summary>Save separately as a file</summary><p class="muted">${S.backup?`Last saved: ${dk(S.backup)}`:'Apart from your account, you can also save all your records as a single file.'}</p><div class="row"><button class="btn" data-a="backup">Save as file</button><button class="btn" data-a="restore">Load</button></div><button class="btn wd" data-a="snaps">Go back a few days</button></details></div><p class="muted ver">Knitwood 178</p>`)
+ <h3>App</h3><div class="grp">${gon('voc','Send feedback','Tell us what\'s awkward or what you\'d like')}${grw('Language','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','Put a widget on the home screen','Count a row without opening the app'):'':(AND?'':gon('install','Install on home screen','Opens right away, like an app'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','Install the app','Widgets and a knitting timer notification'):''}<details class="gr fz"><summary>Save separately as a file</summary><p class="muted">${S.backup?`Last saved: ${dk(S.backup)}`:'Apart from your account, you can also save all your records as a single file.'}</p><div class="row"><button class="btn" data-a="backup">Save as file</button><button class="btn" data-a="restore">Load</button></div><button class="btn wd" data-a="snaps">Go back a few days</button></details></div><p class="muted ver">${'Knitwood'} 182</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -1708,7 +1712,9 @@ async function addPages(p,fs){
  fs||=await ask('image/*,application/pdf',true);
  if(!fs.length)return;
  toast('Adding your pattern');
- p.pages||=[];
+ // 넣는 사이에 다른 폰의 기록이 와서 작품이 새로 바뀔 수 있다. 다 모은 다음 지금 작품에 붙인다
+ const N=[];
+ let pic='';
  for(const f of fs)try{
   if(f.type=='application/pdf'||/\.pdf$/i.test(f.name)){
    const d=await pdfOpen(f);
@@ -1717,7 +1723,7 @@ async function addPages(p,fs){
     c.width=v.width;
     c.height=v.height;
     await g.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
-    if(i<3&&!p.pic&&!p.noAuto)try{
+    if(i<3&&!p.pic&&!pic&&!p.noAuto)try{
      const q=await coverBox(g,v);
      if(q){
       const m=document.createElement('canvas'),s=Math.min(1,900/Math.max(q.w,q.h));
@@ -1726,7 +1732,7 @@ async function addPages(p,fs){
       m.getContext('2d').drawImage(c,q.x,q.y,q.w,q.h,0,0,m.width,m.height);
       const k=uid();
       await put('blob',k,await new Promise(r=>m.toBlob(r,'image/jpeg',.9)));
-      p.pic=k
+      pic=k
      }
     }catch(e){}const links=(await g.getAnnotations()).filter(a=>/^https?:/i.test(a.url||'')).map(a=>{
      const q=v.convertToViewportRectangle(a.rect);
@@ -1734,13 +1740,16 @@ async function addPages(p,fs){
     });
     const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.88)),id=uid();
     await put('blob',id,b);
-    p.pages.push({b:id,r:c.height/c.width,links});
+    N.push({b:id,r:c.height/c.width,links});
     c.width=c.height=0
    }
    if(d.numPages>60)toast('Only the first 60 pages were added')
   }
-  else{const o=await shrink(f,2000),id=uid();await put('blob',id,o.b);p.pages.push({b:id,r:o.r})}
+  else{const o=await shrink(f,2000),id=uid();await put('blob',id,o.b);N.push({b:id,r:o.r})}
  }catch(e){full(e)||toast(e.message=='net'?'You need internet the first time you add a PDF':`Couldn't open ${f.name}`)}
+ p=P(p.id)||p;
+ (p.pages||=[]).push(...N);
+ if(pic&&!p.pic)p.pic=pic;
  save();
  if(stay){panel();if(p.pages.length)toast('Pattern added. Tap the Pattern button to open it')}else if(p.pages.length)openV(p.id)
 }
@@ -1889,6 +1898,9 @@ async function restore(){
 }
 /* ---------- 버튼 ---------- */
 const confirmSheet=(t,m,a,id,b='Delete')=>sheet(`<h2>${t}</h2><p>${m}</p><div class="row"><button class="btn" data-a="close">Cancel</button><button class="btn bad" data-a="${a}" data-id="${id}">${b}</button></div>`);
+// 되돌리기 목록의 이름: 날짜, 있으면 시각까지
+const snapNm=k=>k.slice(5).replace(/(\d\d:\d\d):\d\d/,'$1');
+let tmTap=-1e4;
 const A={
  ...WA,
  lang(k){
@@ -1918,7 +1930,8 @@ const A={
  },
  inc:()=>bump(view?P(view.id):cur(),1),
  dec:()=>bump(view?P(view.id):cur(),-1),
- timer:()=>{if(S.timer)return stop();start(cur())},
+ // 두 번 톡톡 눌러도 켜자마자 꺼지거나, 쉬자마자 다시 켜지지 않게
+ timer(){const n=performance.now();if(n-tmTap<700)return;tmTap=n;if(S.timer)return stop();start(cur())},
  keep(){if(S.timer){S.timer.last=Date.now();save()}close()},
  trim(){if(!S.timer)return close();const t=S.timer.last;commit(t);wake(0);sound();save();close();render();toast('Logged only up to your last row')},
  poke(_,e){
@@ -1989,8 +2002,9 @@ const A={
  async addPhoto(id){
   let dy=0;
   sc=null;
-  const p=P(id),fs=await ask('image/*',true);
-  for(const f of fs)try{const o=await shrink(f,1400),k=uid();await put('blob',k,o.b);(p.photos||=[]).push(k);await dye(p,o.b,undefined,false);dy=1}catch(e){full(e)||toast('Couldn\'t open this photo')}save();
+  const fs=await ask('image/*',true);
+  let p=P(id);
+  for(const f of fs)try{const o=await shrink(f,1400),k=uid();await put('blob',k,o.b);p=P(id)||p;(p.photos||=[]).push(k);save();await dye(p,o.b,undefined,false);dy=1}catch(e){full(e)||toast('Couldn\'t open this photo')}p=P(id)||p;save();
   render();
   dy?dyeSheet(p):openP(id)
  },
@@ -2108,9 +2122,9 @@ const A={
  restore,
  async snaps(){
   const k=(await keys('kv')).filter(k=>k.startsWith('snap:')).sort().reverse();
-  sheet(`<h2>Go back a few days</h2><p class="muted">The last record of each day you use the app is kept, up to 14 days.</p><div class="list">${k.map(x=>`<button class="btn" data-a="snap" data-id="${x}">${x.slice(5)}</button>`).join('')||'Nothing here yet.'}</div>`)
+  sheet(`<h2>Go back a few days</h2><p class="muted">The last record of each day you use the app is kept, up to 14 days.</p><div class="list">${k.map(x=>`<button class="btn" data-a="snap" data-id="${x}">${snapNm(x)}</button>`).join('')||'Nothing here yet.'}</div>`)
  },
- snap(k){confirmSheet('Go back to this day?',`Your records will be replaced with the last ones saved on ${k.slice(5)}. Deleted patterns and photos won't come back.`,'snap2',k,'Undo')},
+ snap(k){confirmSheet('Go back to this day?',`Your records will be replaced with the last ones saved on ${snapNm(k)}. Deleted patterns and photos won't come back.`,'snap2',k,'Undo')},
  async snap2(k){const o=await get('kv',k);if(o){await swapS(o);save();sound();close();render();toast('Restored')}}
 };
 document.addEventListener('click',e=>{
@@ -2118,7 +2132,7 @@ document.addEventListener('click',e=>{
  if(!el||e.target.closest('label')==sw0&&sw0)return;
  if(!/^(inc|dec|poke)$/.test(el.dataset.a)&&el.tagName=='BUTTON')hap();
  const f=A[el.dataset.a];
- if(f)new Promise(r=>r(f(el.dataset.id,e,el))).catch(()=>toast('That didn\'t work. Try once more?'))
+ if(f)new Promise(r=>r(f(el.dataset.id,e,el))).catch(e=>full(e)||toast(e?.ph?'Couldn\'t open this photo':'That didn\'t work. Try once more?'))
 });
 document.addEventListener('submit',e=>{
  const f=e.target,k=f.dataset.f;
@@ -2140,7 +2154,8 @@ document.addEventListener('submit',e=>{
     const cm=pv('unit')=='cm',x=Math.min(99999,Math.max(0,+d.nrow||0));
     const o=p.rows;
     p.rows=cm?Math.round(x*10)/10:Math.round(x);
-    for(const m of p.marks||[])m.row=Math.max(1,Math.round(m.row*p.rows/o))
+    for(const m of p.marks||[])m.row=Math.max(1,Math.round(m.row*p.rows/o));
+    for(const q of p.parts||[]){const v=q.v*p.rows/o;q.v=cm?r1(v):Math.round(v);if(q.g)q.g=Math.max(1,Math.round(q.g*p.rows/o))}
    }
   }
   if(nw){p={id:uid(),rows:0,sec:0,status:'ing',marks:[],photos:[],pages:[],created:Date.now()};S.projects.unshift(p)}
@@ -2179,7 +2194,7 @@ document.addEventListener('submit',e=>{
   return
  }
  if(k=='d'){const p=P(id);dyeKeep(p);sc=null;close();render();say('me','That\'s my yarn!')}
- if(k=='r'){const p=P(id);if(d.rows===''&&p.rows)return toast('Please enter the number of rows');close();setRows(p,n(d.rows))}
+ if(k=='r'){const p=P(id);if(d.rows===''&&p.rows)return toast('Please enter the number of rows');close();setRows(p,U(p)=='cm'?r1(Math.max(0,+d.rows||0)):n(d.rows))}
  if(k=='y'){
   let y=Y(id);
   if(!d.name.trim())return;

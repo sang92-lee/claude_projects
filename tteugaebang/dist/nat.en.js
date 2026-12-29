@@ -39,6 +39,7 @@ function nvOps(){
   if(!p)continue;
   if(k=='row'){
    p.rows+=1;
+   rowsUp(p,1);
    p.lt=Math.max(p.lt||0,t);
    const q=ptNow(p);
    if(q)q.v+=1;
@@ -55,6 +56,7 @@ function nvOps(){
   else if(k=='back'){
    if(p.rows<1)continue;
    p.rows-=1;
+   rowsUp(p,-1);
    const d=dk(t),uk=U(p)=='cm'?'cm':'rows',w=dayP(d,p),x=day(d);
    okAdd(p,-1,t);
    x[uk]=Math.max(0,(x[uk]||0)-1);

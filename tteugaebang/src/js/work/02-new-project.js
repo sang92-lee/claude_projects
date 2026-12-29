@@ -5,7 +5,8 @@ let dft=[],nameAuto=true,mixSel=[];
 const autoName=k=>{const b=k=='etc'?'내 작품':WORKS[k][0];let n=b,i=2;while(S.projects.some(p=>p.name==n))n=b+' '+i++;return n};
 const goalPick=(k,g,u)=>pick('goal',g||0,[[0,'안 정함'],...(u=='cm'?CMG[k]||[20,40,60]:WORKS[k][1]).map(n=>[n,n+(u=='cm'?'cm':'단')])]);
 const needPick=(t,v)=>{const o=NEED[t].map(n=>[`${t} ${n}mm`,n]);if(v&&!o.some(x=>x[0]==v))o.unshift([v,esc(v)]);return pick('needle',v,[['','모름'],...o])};
-const step=(n,v,d)=>`<div class="stp"><button type="button" data-a="stp" data-id="${n}" data-d="-${d}" aria-label="${d} 빼기">−</button><input name="${n}" type="number" inputmode="numeric" min="0" max="99999" value="${v||''}" placeholder="0" aria-label="단수"><button type="button" data-a="stp" data-id="${n}" data-d="${d}" aria-label="${d} 더하기">+</button></div>`;
+// cm 자리에는 20.7처럼 소수도 적을 수 있다
+const step=(n,v,d,cm)=>`<div class="stp"><button type="button" data-a="stp" data-id="${n}" data-d="-${d}" aria-label="${d} 빼기">−</button><input name="${n}" type="number" inputmode="${cm?'decimal':'numeric'}"${cm?' step="any"':''} min="0" max="99999" value="${v||''}" placeholder="0" aria-label="단수"><button type="button" data-a="stp" data-id="${n}" data-d="${d}" aria-label="${d} 더하기">+</button></div>`;
 function editP(id){
  const p=P(id)||{},k=id?kindOf(p):'scarf',nt=/코바늘|crochet|かぎ針/i.test(p.needle||'')?'코바늘':'대바늘',col=hex(p.shot||p.color||YCOL[0]);
  dft=[];

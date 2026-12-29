@@ -118,7 +118,11 @@ async function bxPack(){
  const{fk,fko,acct,town,timer,...s}=JSON.parse(JSON.stringify(S)),o={app:'tteugaebang',s,st:{}};
  for(const p of s.projects)for(const g of p.pages||[]){const q=await get('kv','st:'+g.b).catch(()=>0);if(q?.length)o.st[g.b]=q}
  let j=JSON.stringify(o);
- if(new Blob([j]).size>1.1e6){o.st={};j=JSON.stringify(o)}return j
+ // 다 못 담으면 오래된 작품의 도안 표시부터 빼고, 뺐다는 것을 기억한다
+ const q=Object.keys(o.st);
+ BX.nst=0;
+ while(q.length&&new Blob([j]).size>1.1e6){BX.nst=1;for(const i of q.splice(-Math.ceil(q.length/4)))delete o.st[i];j=JSON.stringify(o)}
+ return j
 }
 // 두 기록을 합친다. 어느 쪽에만 있는 것은 모두 남기고, 같은 작품은 더 많이 뜬 쪽을 남긴다
 const tcE=(a,b,k)=>(a.e||0)==(b.e||0)?Math.max(a[k]||0,b[k]||0):((a.e||0)>(b.e||0)?a:b)[k]||0;
@@ -187,7 +191,7 @@ async function bxPull(){
  let o;
  try{o=JSON.parse(r.s)}catch(e){throw Error('box')}if(o?.app!='tteugaebang'||!Array.isArray(o.s?.projects))throw Error('box');
  let c=null;
- try{c=JSON.parse(await get('kv','bxb'))}catch(e){}if(!(BX.ok&&BX.t===S.t))try{await put('kv','snap:'+dk()+' 合わせる前',JSON.parse(JSON.stringify(S)))}catch(e){}
+ try{c=JSON.parse(await get('kv','bxb'))}catch(e){}if(!(BX.ok&&BX.t===S.t))try{await put('kv',snapAt()+' 合わせる前',JSON.parse(JSON.stringify(S)))}catch(e){}
  const mine={fk:S.fk,fko:S.fko,acct:S.acct,town:S.town,timer:S.timer},clean=BX.ok&&BX.t===S.t,was=S.me;
  let n=bxEmpty(S)||clean?{...o.s}:bxMix(S,o.s,c?.s);
  if(S.town&&!clean)n.me={...o.s.me,...was};
@@ -259,7 +263,7 @@ const bxTx=()=>{
  return BX.at?`${dk(BX.at)==dk()?'今日':`${d.getMonth()+1}月${d.getDate()}日`} ${h<12?'午前':'午後'}${h%12||12}時${d.getMinutes()}分`:''
 };
 // 저장과 계정 줄. 눌러도 줄은 그대로 두고 글자만 바꾼다 (다시 그리면 단추가 사라져 보인다)
-const bxLb=()=>bxOn()&&BX.at?['いま保存',`最後の保存 ${bxTx()}${BX.full?'。写真が多いので、一部はこのスマホだけにあります':''}`]:['記録もアカウントに保存する','自分だけが見られて、ほかのスマホでログインすると戻ります'];
+const bxLb=()=>bxOn()&&BX.at?['いま保存',`最後の保存 ${bxTx()}${BX.full?'。写真が多いので、一部はこのスマホだけにあります':BX.nst?'。編み図の書き込みが多いので、一部はこのスマホだけにあります':''}`]:['記録もアカウントに保存する','自分だけが見られて、ほかのスマホでログインすると戻ります'];
 const bxRow=man=>!S.acct?`<div class="gr bxr"><p class="muted">いまの記録は、このスマホのこのアプリにだけあります。アカウントを作ると、スマホを変えてもアプリを消しても戻ります。</p><button class="btn main wd" data-a="acNew">アカウントを作って記録を守る</button><button class="btn wd" data-a="acIn">アカウントがあるのでログイン</button></div>`:gon('bxNow',...bxLb()).replace('gr gon','gr gon bxr')+(man?'':gon('acMan','アカウント管理','パスワード、ログアウト'));
 WA.bxNow=async(q,e,el)=>{
  if(el.dataset.b)return;
@@ -275,7 +279,7 @@ WA.bxNow=async(q,e,el)=>{
    if(ok&&Date.now()-t0<500)await new Promise(r=>setTimeout(r,500))
   }
  }finally{delete el.dataset.b;[b.textContent,s.textContent]=bxLb()}
- if(ok){hap('ok');toast('保存しました。もうアプリを消しても戻ります')}
+ if(ok){hap('ok');toast(BX.full||BX.nst?'記録は保存しました。でも一部はこのスマホだけにあるので、アプリを消さないでください':BX.more?'記録は保存しました。写真はまだ送っているところです':'保存しました。もうアプリを消しても戻ります')}
 };
 
 /* ---------- 말하기: 근처에 있는 사람에게만 보인다. 서버는 저장하지 않고 전하기만 한다 ---------- */

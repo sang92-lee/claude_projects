@@ -46,7 +46,7 @@ async function qpLoad(more){
  }catch(x){const e=$('#qpl');if(e)e.innerHTML='<p class="muted">문제를 불러오지 못했어요. 인터넷을 확인해 주세요.</p>'}
 }
 function qzSheet(){
- const[q,a,tip]=QZ[QQ.i],sh=QQ.ok||S.qz?.[QQ.i],no=QQ.i+1;
+ const[q,a,tp]=QZ[QQ.i],tip=LR(tp),sh=QQ.ok||S.qz?.[QQ.i],no=QQ.i+1;
  smk('qz',qzSheet),sheet(`<h2>코코가 낸 문제 ${no}</h2><p class="muted" style="margin-top:-8px">틀려도 괜찮아요. 몇 번이든 다시 세면 돼요.</p>${flH('q'+no+(sh?'a':''),q)}<p class="qzq"><b>${q}</b></p>${sh?`<p class="qzr ok"><b>정답은 ${a}!</b> ${tip}</p>`:`<div class="qzs"><button class="btn" data-a="qzV" data-id="-1" aria-label="하나 줄이기">−</button><output aria-live="polite">${QQ.v}</output><button class="btn" data-a="qzV" data-id="1" aria-label="하나 늘리기">+</button></div>${QQ.w?`<p class="qzr">${QQ.w>1?QQ.v<a?QZM:QZL:''}${tip}</p>`:''}<button class="btn main wd" data-a="qzOk">이 숫자로 답하기</button>`}<div class="qzn" role="group" aria-label="문제 고르기">${QZ.map((_,i)=>`<button data-a="qzGo" data-id="${i}" aria-pressed="${i==QQ.i}"${S.qz?.[i]?' class="ok"':''}>${i+1}</button>`).join('')}</div><button class="btn wd" data-a="qzHub">퀴즈 목록</button>`)
 }
 function qpPage(){

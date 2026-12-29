@@ -564,10 +564,10 @@ async function acOut2(m,e,el){
   if(!bxOn())BX={u:S.acct,on:1,v:0,ok:0,up:[]};
   for(let i=0;i<20;i++){ok=await bxSync(1);if(!ok||!BX.more)break}
  }catch(x){ok=0}
- if(!ok||m=='wipe'&&(BX.more||BX.full||!BX.at)){
+ if(!ok||m=='wipe'&&(BX.more||BX.full||BX.nst||!BX.at)){
   el.disabled=false;
   el.textContent=m=='wipe'?'このスマホの記録も消してログアウト':'記録をスマホに残してログアウト';
-  return toast(BX.full?'写真が多くて、アカウントに入りきりませんでした。記録をスマホに残してログアウトしてください':'アカウントに全部は保存できませんでした。インターネットを確認してください')
+  return toast(!ok?'アカウントに全部は保存できませんでした。インターネットを確認してください':BX.full?'写真が多くて、アカウントに入りきりませんでした。記録をスマホに残してログアウトしてください':BX.nst?'編み図の書き込みが多くて、アカウントに入りきりませんでした。記録をスマホに残してログアウトしてください':'アカウントに全部は保存できませんでした。インターネットを確認してください')
  }
  if(m=='wipe'){
   for(const k of await keys('blob'))await del('blob',k);

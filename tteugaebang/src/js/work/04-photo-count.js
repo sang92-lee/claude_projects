@@ -174,7 +174,7 @@ function cntKeep(add){const p=cur(),n=sc.n;sc=null;close();setRows(p,(add?p.rows
 const WA={
  stp(n,e,el){
   const f=el.closest('form'),i=f.elements.namedItem(n);
-  i.value=Math.max(0,Math.min(99999,(+i.value||0)+ +el.dataset.d));
+  i.value=Math.max(0,Math.min(99999,r1((+i.value||0)+ +el.dataset.d)));
   if(n=='goal')syncGoal(f)
  },
  async pickPat(_,e,el){
@@ -233,8 +233,9 @@ const WA={
  async goalPic(id){
   const f=(await ask('image/*'))[0];
   if(!f)return;
-  const p=P(id),o=await shrink(f,900),k=uid(),old=p.pic;
+  const o=await shrink(f,900),k=uid();
   await put('blob',k,o.b);
+  const p=P(id),old=p.pic;
   p.pic=k;
   save();
   if(old)await del('blob',old);
@@ -244,7 +245,7 @@ const WA={
  async noPic(id){const p=P(id),o=p.pic;p.pic='';p.noAuto=1;save();render();openP(id);await del('blob',o)}
 };
 function setRows(p,n){
- const d=n-p.rows,u=U(p);
+ const d=r1(n-p.rows),u=U(p);
  if(!d)return toast(`${n}${u} 그대로예요`);
  bump(p,d);
  const c=u=='cm'?3:1,k=Math.round((d*c-okL)/c*10)/10;

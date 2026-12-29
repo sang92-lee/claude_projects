@@ -564,10 +564,10 @@ async function acOut2(m,e,el){
   if(!bxOn())BX={u:S.acct,on:1,v:0,ok:0,up:[]};
   for(let i=0;i<20;i++){ok=await bxSync(1);if(!ok||!BX.more)break}
  }catch(x){ok=0}
- if(!ok||m=='wipe'&&(BX.more||BX.full||!BX.at)){
+ if(!ok||m=='wipe'&&(BX.more||BX.full||BX.nst||!BX.at)){
   el.disabled=false;
   el.textContent=m=='wipe'?'이 폰의 기록도 지우고 로그아웃':'기록은 폰에 두고 로그아웃';
-  return toast(BX.full?'사진이 많아 계정에 다 못 담았어요. 기록은 폰에 두고 로그아웃해 주세요':'계정에 다 저장하지 못했어요. 인터넷을 확인해 주세요')
+  return toast(!ok?'계정에 다 저장하지 못했어요. 인터넷을 확인해 주세요':BX.full?'사진이 많아 계정에 다 못 담았어요. 기록은 폰에 두고 로그아웃해 주세요':BX.nst?'도안에 그린 표시가 많아 계정에 다 못 담았어요. 기록은 폰에 두고 로그아웃해 주세요':'계정에 다 저장하지 못했어요. 인터넷을 확인해 주세요')
  }
  if(m=='wipe'){
   for(const k of await keys('blob'))await del('blob',k);

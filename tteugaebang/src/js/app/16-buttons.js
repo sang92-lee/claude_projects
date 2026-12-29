@@ -1,5 +1,8 @@
 /* ---------- 버튼 ---------- */
 const confirmSheet=(t,m,a,id,b='지우기')=>sheet(`<h2>${t}</h2><p>${m}</p><div class="row"><button class="btn" data-a="close">그만두기</button><button class="btn bad" data-a="${a}" data-id="${id}">${b}</button></div>`);
+// 되돌리기 목록의 이름: 날짜, 있으면 시각까지
+const snapNm=k=>k.slice(5).replace(/(\d\d:\d\d):\d\d/,'$1');
+let tmTap=-1e4;
 const A={
  ...WA,
  lang(k){
@@ -29,7 +32,8 @@ const A={
  },
  inc:()=>bump(view?P(view.id):cur(),1),
  dec:()=>bump(view?P(view.id):cur(),-1),
- timer:()=>{if(S.timer)return stop();start(cur())},
+ // 두 번 톡톡 눌러도 켜자마자 꺼지거나, 쉬자마자 다시 켜지지 않게
+ timer(){const n=performance.now();if(n-tmTap<700)return;tmTap=n;if(S.timer)return stop();start(cur())},
  keep(){if(S.timer){S.timer.last=Date.now();save()}close()},
  trim(){if(!S.timer)return close();const t=S.timer.last;commit(t);wake(0);sound();save();close();render();toast('마지막 단까지만 기록했어요')},
  poke(_,e){
@@ -100,8 +104,9 @@ const A={
  async addPhoto(id){
   let dy=0;
   sc=null;
-  const p=P(id),fs=await ask('image/*',true);
-  for(const f of fs)try{const o=await shrink(f,1400),k=uid();await put('blob',k,o.b);(p.photos||=[]).push(k);await dye(p,o.b,undefined,false);dy=1}catch(e){full(e)||toast('이 사진은 열지 못했어요')}save();
+  const fs=await ask('image/*',true);
+  let p=P(id);
+  for(const f of fs)try{const o=await shrink(f,1400),k=uid();await put('blob',k,o.b);p=P(id)||p;(p.photos||=[]).push(k);save();await dye(p,o.b,undefined,false);dy=1}catch(e){full(e)||toast('이 사진은 열지 못했어요')}p=P(id)||p;save();
   render();
   dy?dyeSheet(p):openP(id)
  },
@@ -219,9 +224,9 @@ const A={
  restore,
  async snaps(){
   const k=(await keys('kv')).filter(k=>k.startsWith('snap:')).sort().reverse();
-  sheet(`<h2>며칠 전으로 되돌리기</h2><p class="muted">쓴 날마다 마지막 기록을 14일치까지 남겨둬요.</p><div class="list">${k.map(x=>`<button class="btn" data-a="snap" data-id="${x}">${x.slice(5)}</button>`).join('')||'아직 없어요.'}</div>`)
+  sheet(`<h2>며칠 전으로 되돌리기</h2><p class="muted">쓴 날마다 마지막 기록을 14일치까지 남겨둬요.</p><div class="list">${k.map(x=>`<button class="btn" data-a="snap" data-id="${x}">${snapNm(x)}</button>`).join('')||'아직 없어요.'}</div>`)
  },
- snap(k){confirmSheet('이날로 되돌릴까요?',`${k.slice(5)}에 마지막으로 저장된 기록으로 바뀌어요. 지운 도안과 사진은 돌아오지 않아요.`,'snap2',k,'되돌리기')},
+ snap(k){confirmSheet('이날로 되돌릴까요?',`${snapNm(k)}에 마지막으로 저장된 기록으로 바뀌어요. 지운 도안과 사진은 돌아오지 않아요.`,'snap2',k,'되돌리기')},
  async snap2(k){const o=await get('kv',k);if(o){await swapS(o);save();sound();close();render();toast('되돌렸어요')}}
 };
 document.addEventListener('click',e=>{
@@ -229,7 +234,7 @@ document.addEventListener('click',e=>{
  if(!el||e.target.closest('label')==sw0&&sw0)return;
  if(!/^(inc|dec|poke)$/.test(el.dataset.a)&&el.tagName=='BUTTON')hap();
  const f=A[el.dataset.a];
- if(f)new Promise(r=>r(f(el.dataset.id,e,el))).catch(()=>toast('잘 안 됐어요. 한 번만 다시 해볼까요?'))
+ if(f)new Promise(r=>r(f(el.dataset.id,e,el))).catch(e=>full(e)||toast(e?.ph?'이 사진은 열지 못했어요':'잘 안 됐어요. 한 번만 다시 해볼까요?'))
 });
 document.addEventListener('submit',e=>{
  const f=e.target,k=f.dataset.f;
@@ -251,7 +256,8 @@ document.addEventListener('submit',e=>{
     const cm=pv('unit')=='cm',x=Math.min(99999,Math.max(0,+d.nrow||0));
     const o=p.rows;
     p.rows=cm?Math.round(x*10)/10:Math.round(x);
-    for(const m of p.marks||[])m.row=Math.max(1,Math.round(m.row*p.rows/o))
+    for(const m of p.marks||[])m.row=Math.max(1,Math.round(m.row*p.rows/o));
+    for(const q of p.parts||[]){const v=q.v*p.rows/o;q.v=cm?r1(v):Math.round(v);if(q.g)q.g=Math.max(1,Math.round(q.g*p.rows/o))}
    }
   }
   if(nw){p={id:uid(),rows:0,sec:0,status:'ing',marks:[],photos:[],pages:[],created:Date.now()};S.projects.unshift(p)}
@@ -290,7 +296,7 @@ document.addEventListener('submit',e=>{
   return
  }
  if(k=='d'){const p=P(id);dyeKeep(p);sc=null;close();render();say('me','내 실이다!')}
- if(k=='r'){const p=P(id);if(d.rows===''&&p.rows)return toast('몇 단인지 적어 주세요');close();setRows(p,n(d.rows))}
+ if(k=='r'){const p=P(id);if(d.rows===''&&p.rows)return toast('몇 단인지 적어 주세요');close();setRows(p,U(p)=='cm'?r1(Math.max(0,+d.rows||0)):n(d.rows))}
  if(k=='y'){
   let y=Y(id);
   if(!d.name.trim())return;

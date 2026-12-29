@@ -356,11 +356,15 @@ Object.assign(WA,{
   sheet(`<h2>가까이 찍기</h2><p>실뭉치 하나가 화면에 가득 차게, 밝은 곳에서 찍어주세요. 가닥과 섞인 색까지 보여서 비슷한 실과 헷갈리지 않아요.</p><div class="row"><button class="btn main" data-a="reCam" data-id="${id}">사진 찍기</button><button class="btn" data-a="reAlb" data-id="${id}">앨범에서</button></div>`)
  },
  async reOk(){
-  const n=reN,y=n&&Y(n.id);
-  reN=null;
-  if(!y)return close();
+  const n=reN;
+  let y=n&&Y(n.id);
+  if(!y){reN=null;return close()}
+  if(n.w)return;
+  n.w=1;
   const id=uid(),old=y.img;
-  await put('blob',id,n.b);
+  await put('blob',id,n.b).catch(e=>{n.w=0;throw e});   // 자리가 없어 실패하면 다시 누를 수 있게
+  y=Y(n.id)||y;
+  reN=null;
   Object.assign(y,{img:id,color:n.o.hex,mix:n.o.mix,fz:n.o.fz,cut:n.o.pk[0].poly?1:0,px:n.px});
   if(old)await del('blob',old);
   save();
@@ -383,10 +387,13 @@ Object.assign(WA,{
   const L=ys.g.filter(g=>g.on&&(g.do!='skip'||!Y(g.old)?.img)),used=new Set(S.yarns.map(y=>y.name)),Z=ys;
   $('[data-a=ysSave]').disabled=true;
   const go=ys.out?miss():[];
-  go.forEach(y=>y.out=1);
   const big=g=>g.pk.reduce((m,q)=>q.r>m.r?q:m),shot=async g=>{const id=uid();await put('blob',id,await cutBlob(Z.img,g,big(g))).catch(e=>{const b=$('[data-a=ysSave]');if(b)b.disabled=false;throw e});return id};
-  for(const g of L.reverse()){
-   const img=await shot(g),y=g.do!='new'&&Y(g.old);
+  // 사진을 모두 저장한 다음에 바구니를 바꾼다. 도중에 실패해서 다시 눌러도 두 번 들어가지 않는다
+  const R=[];
+  for(const g of L.reverse())try{R.push([g,await shot(g)])}catch(e){for(const[,i]of R)await del('blob',i).catch(()=>{});throw e}
+  go.forEach(y=>y.out=1);
+  for(const[g,img]of R){
+   const y=g.do!='new'&&Y(g.old);
    if(y){
     if(g.do=='add'){y.qty=String(r4((+y.qty||0)+g.n));y.ov=0;noCal(y.id);b++}else k++;
     if(!y.img)Object.assign(y,{img,color:g.hex,mix:g.mix,fz:g.fz,cut:big(g).poly?1:0,px:pxOf(Z.img,big(g))});

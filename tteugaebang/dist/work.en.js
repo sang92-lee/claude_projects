@@ -194,7 +194,8 @@ let dft=[],nameAuto=true,mixSel=[];
 const autoName=k=>{const b=k=='etc'?'My project':WORKS[k][0];let n=b,i=2;while(S.projects.some(p=>p.name==n))n=b+' '+i++;return n};
 const goalPick=(k,g,u)=>pick('goal',g||0,[[0,'No goal'],...(u=='cm'?CMG[k]||[20,40,60]:WORKS[k][1]).map(n=>[n,n+(u=='cm'?'cm':' rows')])]);
 const needPick=(t,v)=>{const o=NEED[t].map(n=>[`${t} ${n}mm`,n]);if(v&&!o.some(x=>x[0]==v))o.unshift([v,esc(v)]);return pick('needle',v,[['','Not sure'],...o])};
-const step=(n,v,d)=>`<div class="stp"><button type="button" data-a="stp" data-id="${n}" data-d="-${d}" aria-label="Minus ${d}">−</button><input name="${n}" type="number" inputmode="numeric" min="0" max="99999" value="${v||''}" placeholder="0" aria-label="Rows"><button type="button" data-a="stp" data-id="${n}" data-d="${d}" aria-label="Plus ${d}">+</button></div>`;
+// cm 자리에는 20.7처럼 소수도 적을 수 있다
+const step=(n,v,d,cm)=>`<div class="stp"><button type="button" data-a="stp" data-id="${n}" data-d="-${d}" aria-label="Minus ${d}">−</button><input name="${n}" type="number" inputmode="${cm?'decimal':'numeric'}"${cm?' step="any"':''} min="0" max="99999" value="${v||''}" placeholder="0" aria-label="Rows"><button type="button" data-a="stp" data-id="${n}" data-d="${d}" aria-label="Plus ${d}">+</button></div>`;
 function editP(id){
  const p=P(id)||{},k=id?kindOf(p):'scarf',nt=/코바늘|crochet|かぎ針/i.test(p.needle||'')?'Crochet hook':'Needles',col=hex(p.shot||p.color||YCOL[0]);
  dft=[];
@@ -275,12 +276,14 @@ function ycSheet(){
  mixShow()
 }
 /* ---------- 몰아서 적기 ---------- */
+// 창이 열린 동안 위젯이나 이어폰으로 센 단도 창의 숫자에 더한다
+const rowsUp=(p,d)=>{const f=$('#sheet').open&&$('#sheet form[data-f=r]');if(f&&f.dataset.id==p.id){const i=f.elements.namedItem('rows');i.value=Math.max(0,r1((+i.value||0)+d))}};
 function rowsSheet(ttl,sub='',tc){
  const p=cur();
  if(!p)return;
  const cm=U(p)=='cm';
  if(cm&&!sub)sub='Measure from the cast-on edge to just below the needle.';
- sheet(`<h2>${ttl||(cm?'How many cm now?':'How many rows so far?')}</h2>${sub?`<p class="muted" style="margin-top:-8px">${sub}</p>`:''}${tc?`<button class="tcl" data-a="secS" data-id="${tc}" data-r="1">Take off time left running</button>`:''}<form data-f="r" data-id="${p.id}">${step('rows',p.rows,1)}<div class="pick add">${(cm?[1,3,5,10]:[2,5,10,20]).map(n=>`<button type="button" data-a="stp" data-id="rows" data-d="${n}">+${n}</button>`).join('')}</div><button class="btn main" style="width:100%">This is how far I am</button><button type="button" class="btn" style="width:100%;margin-top:10px" data-a="shoot">${cm?'Match color by photo':'Count by photo'}</button></form>`)
+ sheet(`<h2>${ttl||(cm?'How many cm now?':'How many rows so far?')}</h2>${sub?`<p class="muted" style="margin-top:-8px">${sub}</p>`:''}${tc?`<button class="tcl" data-a="secS" data-id="${tc}" data-r="1">Take off time left running</button>`:''}<form data-f="r" data-id="${p.id}">${step('rows',p.rows,1,cm)}<div class="pick add">${(cm?[1,3,5,10]:[2,5,10,20]).map(n=>`<button type="button" data-a="stp" data-id="rows" data-d="${n}">+${n}</button>`).join('')}</div><button class="btn main" style="width:100%">This is how far I am</button><button type="button" class="btn" style="width:100%;margin-top:10px" data-a="shoot">${cm?'Match color by photo':'Count by photo'}</button></form>`)
 }
 /* ---------- 사진으로 단 세기: 폰 안에서만 계산하고 사진은 어디에도 보내지 않는다 ---------- */
 let sc=null;
@@ -458,7 +461,7 @@ function cntKeep(add){const p=cur(),n=sc.n;sc=null;close();setRows(p,(add?p.rows
 const WA={
  stp(n,e,el){
   const f=el.closest('form'),i=f.elements.namedItem(n);
-  i.value=Math.max(0,Math.min(99999,(+i.value||0)+ +el.dataset.d));
+  i.value=Math.max(0,Math.min(99999,r1((+i.value||0)+ +el.dataset.d)));
   if(n=='goal')syncGoal(f)
  },
  async pickPat(_,e,el){
@@ -517,8 +520,9 @@ const WA={
  async goalPic(id){
   const f=(await ask('image/*'))[0];
   if(!f)return;
-  const p=P(id),o=await shrink(f,900),k=uid(),old=p.pic;
+  const o=await shrink(f,900),k=uid();
   await put('blob',k,o.b);
+  const p=P(id),old=p.pic;
   p.pic=k;
   save();
   if(old)await del('blob',old);
@@ -528,7 +532,7 @@ const WA={
  async noPic(id){const p=P(id),o=p.pic;p.pic='';p.noAuto=1;save();render();openP(id);await del('blob',o)}
 };
 function setRows(p,n){
- const d=n-p.rows,u=U(p);
+ const d=r1(n-p.rows),u=U(p);
  if(!d)return toast(`Still ${n}${u}`);
  bump(p,d);
  const c=u=='cm'?3:1,k=Math.round((d*c-okL)/c*10)/10;

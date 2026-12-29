@@ -564,10 +564,10 @@ async function acOut2(m,e,el){
   if(!bxOn())BX={u:S.acct,on:1,v:0,ok:0,up:[]};
   for(let i=0;i<20;i++){ok=await bxSync(1);if(!ok||!BX.more)break}
  }catch(x){ok=0}
- if(!ok||m=='wipe'&&(BX.more||BX.full||!BX.at)){
+ if(!ok||m=='wipe'&&(BX.more||BX.full||BX.nst||!BX.at)){
   el.disabled=false;
   el.textContent=m=='wipe'?'Log out and clear this phone':'Log out, keep records on phone';
-  return toast(BX.full?'You have so many photos that they didn\'t all fit in your account. Please log out with records kept on this phone':'Couldn\'t save everything to your account. Please check your internet')
+  return toast(!ok?'Couldn\'t save everything to your account. Please check your internet':BX.full?'You have so many photos that they didn\'t all fit in your account. Please log out with records kept on this phone':BX.nst?'You have so many marks on your patterns that they didn\'t all fit in your account. Please log out with records kept on this phone':'Couldn\'t save everything to your account. Please check your internet')
  }
  if(m=='wipe'){
   for(const k of await keys('blob'))await del('blob',k);

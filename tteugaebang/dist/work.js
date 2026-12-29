@@ -194,7 +194,8 @@ let dft=[],nameAuto=true,mixSel=[];
 const autoName=k=>{const b=k=='etc'?'내 작품':WORKS[k][0];let n=b,i=2;while(S.projects.some(p=>p.name==n))n=b+' '+i++;return n};
 const goalPick=(k,g,u)=>pick('goal',g||0,[[0,'안 정함'],...(u=='cm'?CMG[k]||[20,40,60]:WORKS[k][1]).map(n=>[n,n+(u=='cm'?'cm':'단')])]);
 const needPick=(t,v)=>{const o=NEED[t].map(n=>[`${t} ${n}mm`,n]);if(v&&!o.some(x=>x[0]==v))o.unshift([v,esc(v)]);return pick('needle',v,[['','모름'],...o])};
-const step=(n,v,d)=>`<div class="stp"><button type="button" data-a="stp" data-id="${n}" data-d="-${d}" aria-label="${d} 빼기">−</button><input name="${n}" type="number" inputmode="numeric" min="0" max="99999" value="${v||''}" placeholder="0" aria-label="단수"><button type="button" data-a="stp" data-id="${n}" data-d="${d}" aria-label="${d} 더하기">+</button></div>`;
+// cm 자리에는 20.7처럼 소수도 적을 수 있다
+const step=(n,v,d,cm)=>`<div class="stp"><button type="button" data-a="stp" data-id="${n}" data-d="-${d}" aria-label="${d} 빼기">−</button><input name="${n}" type="number" inputmode="${cm?'decimal':'numeric'}"${cm?' step="any"':''} min="0" max="99999" value="${v||''}" placeholder="0" aria-label="단수"><button type="button" data-a="stp" data-id="${n}" data-d="${d}" aria-label="${d} 더하기">+</button></div>`;
 function editP(id){
  const p=P(id)||{},k=id?kindOf(p):'scarf',nt=/코바늘|crochet|かぎ針/i.test(p.needle||'')?'코바늘':'대바늘',col=hex(p.shot||p.color||YCOL[0]);
  dft=[];
@@ -275,12 +276,14 @@ function ycSheet(){
  mixShow()
 }
 /* ---------- 몰아서 적기 ---------- */
+// 창이 열린 동안 위젯이나 이어폰으로 센 단도 창의 숫자에 더한다
+const rowsUp=(p,d)=>{const f=$('#sheet').open&&$('#sheet form[data-f=r]');if(f&&f.dataset.id==p.id){const i=f.elements.namedItem('rows');i.value=Math.max(0,r1((+i.value||0)+d))}};
 function rowsSheet(ttl,sub='',tc){
  const p=cur();
  if(!p)return;
  const cm=U(p)=='cm';
  if(cm&&!sub)sub='시작한 코부터 바늘 바로 아래까지 재요.';
- sheet(`<h2>${ttl||(cm?'지금 몇 cm예요?':'몇 단까지 떴어요?')}</h2>${sub?`<p class="muted" style="margin-top:-8px">${sub}</p>`:''}${tc?`<button class="tcl" data-a="secS" data-id="${tc}" data-r="1">잘못 켜 둔 시간 빼기</button>`:''}<form data-f="r" data-id="${p.id}">${step('rows',p.rows,1)}<div class="pick add">${(cm?[1,3,5,10]:[2,5,10,20]).map(n=>`<button type="button" data-a="stp" data-id="rows" data-d="${n}">+${n}</button>`).join('')}</div><button class="btn main" style="width:100%">이만큼 떴어요</button><button type="button" class="btn" style="width:100%;margin-top:10px" data-a="shoot">${cm?'사진으로 색 맞추기':'사진으로 세기'}</button></form>`)
+ sheet(`<h2>${ttl||(cm?'지금 몇 cm예요?':'몇 단까지 떴어요?')}</h2>${sub?`<p class="muted" style="margin-top:-8px">${sub}</p>`:''}${tc?`<button class="tcl" data-a="secS" data-id="${tc}" data-r="1">잘못 켜 둔 시간 빼기</button>`:''}<form data-f="r" data-id="${p.id}">${step('rows',p.rows,1,cm)}<div class="pick add">${(cm?[1,3,5,10]:[2,5,10,20]).map(n=>`<button type="button" data-a="stp" data-id="rows" data-d="${n}">+${n}</button>`).join('')}</div><button class="btn main" style="width:100%">이만큼 떴어요</button><button type="button" class="btn" style="width:100%;margin-top:10px" data-a="shoot">${cm?'사진으로 색 맞추기':'사진으로 세기'}</button></form>`)
 }
 /* ---------- 사진으로 단 세기: 폰 안에서만 계산하고 사진은 어디에도 보내지 않는다 ---------- */
 let sc=null;
@@ -458,7 +461,7 @@ function cntKeep(add){const p=cur(),n=sc.n;sc=null;close();setRows(p,(add?p.rows
 const WA={
  stp(n,e,el){
   const f=el.closest('form'),i=f.elements.namedItem(n);
-  i.value=Math.max(0,Math.min(99999,(+i.value||0)+ +el.dataset.d));
+  i.value=Math.max(0,Math.min(99999,r1((+i.value||0)+ +el.dataset.d)));
   if(n=='goal')syncGoal(f)
  },
  async pickPat(_,e,el){
@@ -517,8 +520,9 @@ const WA={
  async goalPic(id){
   const f=(await ask('image/*'))[0];
   if(!f)return;
-  const p=P(id),o=await shrink(f,900),k=uid(),old=p.pic;
+  const o=await shrink(f,900),k=uid();
   await put('blob',k,o.b);
+  const p=P(id),old=p.pic;
   p.pic=k;
   save();
   if(old)await del('blob',old);
@@ -528,7 +532,7 @@ const WA={
  async noPic(id){const p=P(id),o=p.pic;p.pic='';p.noAuto=1;save();render();openP(id);await del('blob',o)}
 };
 function setRows(p,n){
- const d=n-p.rows,u=U(p);
+ const d=r1(n-p.rows),u=U(p);
  if(!d)return toast(`${n}${u} 그대로예요`);
  bump(p,d);
  const c=u=='cm'?3:1,k=Math.round((d*c-okL)/c*10)/10;

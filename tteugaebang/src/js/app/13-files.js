@@ -48,7 +48,9 @@ async function addPages(p,fs){
  fs||=await ask('image/*,application/pdf',true);
  if(!fs.length)return;
  toast('도안을 넣는 중이에요');
- p.pages||=[];
+ // 넣는 사이에 다른 폰의 기록이 와서 작품이 새로 바뀔 수 있다. 다 모은 다음 지금 작품에 붙인다
+ const N=[];
+ let pic='';
  for(const f of fs)try{
   if(f.type=='application/pdf'||/\.pdf$/i.test(f.name)){
    const d=await pdfOpen(f);
@@ -57,7 +59,7 @@ async function addPages(p,fs){
     c.width=v.width;
     c.height=v.height;
     await g.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
-    if(i<3&&!p.pic&&!p.noAuto)try{
+    if(i<3&&!p.pic&&!pic&&!p.noAuto)try{
      const q=await coverBox(g,v);
      if(q){
       const m=document.createElement('canvas'),s=Math.min(1,900/Math.max(q.w,q.h));
@@ -66,7 +68,7 @@ async function addPages(p,fs){
       m.getContext('2d').drawImage(c,q.x,q.y,q.w,q.h,0,0,m.width,m.height);
       const k=uid();
       await put('blob',k,await new Promise(r=>m.toBlob(r,'image/jpeg',.9)));
-      p.pic=k
+      pic=k
      }
     }catch(e){}const links=(await g.getAnnotations()).filter(a=>/^https?:/i.test(a.url||'')).map(a=>{
      const q=v.convertToViewportRectangle(a.rect);
@@ -74,13 +76,16 @@ async function addPages(p,fs){
     });
     const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.88)),id=uid();
     await put('blob',id,b);
-    p.pages.push({b:id,r:c.height/c.width,links});
+    N.push({b:id,r:c.height/c.width,links});
     c.width=c.height=0
    }
    if(d.numPages>60)toast('60쪽까지만 넣었어요')
   }
-  else{const o=await shrink(f,2000),id=uid();await put('blob',id,o.b);p.pages.push({b:id,r:o.r})}
+  else{const o=await shrink(f,2000),id=uid();await put('blob',id,o.b);N.push({b:id,r:o.r})}
  }catch(e){full(e)||toast(e.message=='net'?'PDF를 처음 넣을 때는 인터넷이 필요해요':`${f.name} 파일을 열지 못했어요`)}
+ p=P(p.id)||p;
+ (p.pages||=[]).push(...N);
+ if(pic&&!p.pic)p.pic=pic;
  save();
  if(stay){panel();if(p.pages.length)toast('도안을 넣었어요. 도안 단추를 누르면 열려요')}else if(p.pages.length)openV(p.id)
 }

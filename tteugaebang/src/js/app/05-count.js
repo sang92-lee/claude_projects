@@ -96,16 +96,17 @@ function bump(p,d){
  p.lt=Date.now();
  if(!S.timer&&!sentOn)twSoon();
  const was=p.rows;
- p.rows+=d;
+ p.rows=r1(p.rows+d);
+ rowsUp(p,d);
  const k=day(dk());
  const uk=U(p)=='cm'?'cm':'rows';
  okFix();
  okL=okAdd(p,d);
- k[uk]=Math.max(0,(k[uk]||0)+d);
+ k[uk]=Math.max(0,r1((k[uk]||0)+d));
  S.ok.s=okSum();
  if(d==1)okTap(d,okL);
  if(d<0)twSoon();
- {const w=dayP(dk(),p);w.r=Math.max(0,w.r+d)}
+ {const w=dayP(dk(),p);w.r=Math.max(0,r1(w.r+d))}
  if(S.timer)S.timer.last=Date.now();
  const g=p.guide;
  if(g?.on&&p.pages?.length)g.y=Math.min(1-g.h,Math.max(0,g.y+(g.up?-1:1)*d*g.h));

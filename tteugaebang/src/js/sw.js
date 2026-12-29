@@ -26,13 +26,24 @@ MH='@움직임번호@',
 HD=/\.(webp|m4a)$/;
 // 그림과 소리는 주소에 내용 번호가 붙는다. 이미 받은 것은 다시 받지 않는다
 const full=u=>new URL(u,location),ok=u=>HD.test(full(u).pathname);
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(async c=>{const N=[];for(const u of F)if(!ok(u)||!await c.match(u))N.push(u);await c.addAll(N)}).then(()=>self.skipWaiting())));
-// 지난 판의 파일은 폰에서 지운다
+// 새 판에서 바뀐 수업 그림: 이 폰에 있던 것만 새로 받아 둔다. 그래야 인터넷 없이도 보던 수업이 그대로 열린다
+const redo=async c=>{
+ const Q=[];
+ for(const r of await c.keys()){
+  const m=/\/(h-\w+\.webp)$/.exec(new URL(r.url).pathname),n=m&&LZ.find(x=>x.startsWith(m[1]+'?'));
+  if(n&&!Q.includes(n)&&!await c.match(n))Q.push(n);
+  const q=/\/m-(\w+)-(\d+)\.webp$/.exec(new URL(r.url).pathname),w=q&&MH[q[1]]&&`m-${q[1]}-${q[2]}.webp?v=${MH[q[1]]}`;
+  if(w&&!Q.includes(w)&&!await c.match(w))Q.push(w)
+ }
+ for(const n of Q)await c.add(n).catch(()=>{})
+};
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(async c=>{const N=[];for(const u of F)if(!ok(u)||!await c.match(u))N.push(u);await c.addAll(N);await redo(c).catch(()=>{})}).then(()=>self.skipWaiting())));
+// 지난 판의 파일은 폰에서 지운다. 새 그림을 아직 못 받았으면 옛 그림을 남겨 둔다
 const old=async()=>{
  const c=await caches.open(C),K=new Set([...F,...LZ].map(u=>full(u).href));
  for(const r of await c.keys()){
-  const u=new URL(r.url),v=u.searchParams.get('v'),m=/\/m-(\w+)-\d+\.webp$/.exec(u.pathname);
-  if(u.origin==location.origin&&v&&!K.has(u.href)&&!(m&&MH[m[1]]==v))await c.delete(r)
+  const u=new URL(r.url),v=u.searchParams.get('v'),m=/\/m-(\w+)-(\d+)\.webp$/.exec(u.pathname),h=/\/(h-\w+\.webp)$/.exec(u.pathname),n=h?LZ.find(x=>x.startsWith(h[1]+'?')):m&&MH[m[1]]&&`m-${m[1]}-${m[2]}.webp?v=${MH[m[1]]}`;
+  if(u.origin==location.origin&&v&&!K.has(u.href)&&!(m&&MH[m[1]]==v)&&!(n&&!await c.match(n)))await c.delete(r)
  }
 };
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('tteugaebang-')&&x!=C).map(x=>caches.delete(x)))).then(old).catch(()=>{}).then(()=>self.clients.claim())));
@@ -42,7 +53,7 @@ self.addEventListener('fetch',e=>{
  const mine=u.origin==location.origin,lib=/cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com/.test(u.host);
  if(!mine&&!lib)return;
  const net=()=>fetch(r).then(x=>{if(x.ok){const y=x.clone();e.waitUntil(caches.open(C).then(c=>c.put(r,y)))}return x});
- if(mine&&HD.test(u.pathname)&&u.searchParams.has('v'))return e.respondWith(caches.match(r).then(x=>x||net()));
+ if(mine&&HD.test(u.pathname)&&u.searchParams.has('v'))return e.respondWith(caches.match(r).then(x=>x||net().catch(z=>caches.match(r,{ignoreSearch:true}).then(y=>{if(y)return y;throw z}))));
  e.respondWith(mine?net().catch(()=>caches.match(r,{ignoreSearch:true}).then(x=>x||caches.match('./'))):caches.match(r).then(x=>x||net()))
 });
 // 알람: 신호만 오면 이 폰에 적어둔 알람에서 지금 것을 찾아 보여준다

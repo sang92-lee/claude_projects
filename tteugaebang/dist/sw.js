@@ -3,36 +3,47 @@ const L=new URL(location).searchParams.get('l')||'ko',
 X=L=='ko'?'':'.'+L,
 C='tteugaebang-v90',
 // 수업 그림. 처음 깔 때는 받지 않고 수업을 열 때 받는다(첫 데이터를 7MB쯤 아낀다). 새 판이 나와도 여기 있는 번호 그대로면 지우지 않는다. 번호는 tools/build.py가 붙인다
-PICS='q1.bd0f4 q2.c5fb1 q3.c7621 q4.b9dc2 q5.ac3cf q6.bddb0 ta1.f9d9b ta2.3b40e ta3.cf474 ta3a.4a5f1 ta4.899c8 ta4a.28729 ta4w.597a6 ta4x.705ff ta5.6f224 ta5b.18050 ta6.e5b37 tb1.6458f tb10.ec676 tb11.71b08 tb12.ff036 tb13.3c2bc tb2.0eb8b tb2a.f16c5 tb2b.1c926 tb3.c110f tb4.989b5 tb5.90b7d tb6.c3c52 tb7.c3c52 tb8.9e8cf tb9.5cee5 tc2.62c40 tc4.a03ae tc4b.805a6 tc5.783f1 tc5b.69c36 tc6.b1fe1 tc6b.6da86 tc7.3568c td1.772c7 td1x.4e501 td1y.5dbb7 td2.59b72 td3.9672b td3b.2aaea td3c.7772c td4.6093b td5.818d7 td5a.4d0c2 td5b.97144 td5c.7ee10 td6.2636e td6n.2636e te0.fd1f7 te0a.105c1 te0b.6c76e te0x.81699 te1.a3aa6 te1g.5049d te1m.03ba8 te2.f7958 te2a.4ccfa te2b.74d6f te2h.d1558 te2i.86c0e te2x.a5f85 te3.6aaf8 te3a.80d04 te3b.802bf te3x.e9974 te4.217ee te4b.3bdfc te4c.a00b2 te5.b620e tf0a.c6980 tf0b.2974e tf0c.51014 tf0x.64e2c tf1.c868b tf1c.cccbe tf1g.a2aa0 tf1m.8f462 tf1u.272ca tf1v.15ef0 tf1y.8160c tf2.3ea1e tf2a.9f5f5 tf2b.d1fe0 tf2h.0a69c tf2i.7b3db tf2p.94328 tf2x.4ad95 tf3.c8b2c tf3a.d5fe3 tf3b.bf989 tf4.6142b tf4b.b1977 tf4c.e5fda tf5.e5dbe tg0a.40589 tg0b.8af0a tg0c.0559f tg0d.24510 tg0e.31c70 tg0f.cb6f3 tg0x.d5ba0 tg0y.edb0d tg1.ed7f7 tg1c.2e513 tg1g.8bb5d tg1m.8c252 tg2h.40c51 tg2p.2d434 tg4.60c8b tg4b.7b1bb tg4c.d1528 tg5.a7feb tg5b.bd4d8 tg5c.2a1fd tg6.1d4b4 th0a.e625f th0b.f15b1 th0c.8af55 th1.b5358 th1b.c4067 th1c.94e63 th2.55f43 th3.0be7c th3b.9ef42 th3c.9af43 th4.c38e5 th4c.bf60c th5.2283e ti1.8c322 ti1a.d0eea ti1b.d517b ti2.6174f ti2b.de34b ti2c.930f8 ti3.45919 ti4.b462b ti5.e47be ti5a.104a8 ti5b.a9286 ti6.3a1f3 ti6a.0b55e ti6b.0256b ti7.92dd7 ti7b.4dd7d ti8.dcab7 ti9a.3461a ti9b.68975 ti9c.0387f ti9d.364f7 ti9e.26cec ti9g.10ba0 tj1.27139 tj2.d2c5d tj2a.a117e tk1.f0bec tk10.9c3d4 tk2.f0bec tk2b.d85eb tk3.e9aa6 tk3b.2a195 tk3c.1daa4 tk4.4286b tk5.a9d5b tk6.d2c99 tk7.84d47 tk7b.db8b2 tk8.be8af tk8a.b6a87 tk9.8c56f tk9b.c8f80 tl1.7513f tl10.57c79 tl2.f2c5c tl3.b7cc4 tl4.fc805 tl5.4c88c tl6.74dbf tl7.81352 tl8.2f34c tl8b.7561a tl8c.cdb15 tl9.a0a37 tl9b.60051 tm1.c881d tm10.0a25e tm10a.f8219 tm11.95483 tm11b.c79dc tm12.3d581 tm12a.cf8b5 tm13.e5bcf tm13a.58077 tm13b.6b6ae tm14.84290 tm15.0476d tm15a.45262 tm15b.4acb0 tm15c.55971 tm15d.59f9e tm15e.a73b1 tm15f.ce96b tm15g.fe795 tm15h.6621d tm16.84ffa tm17.15be0 tm17a.94593 tm17b.d1512 tm17n.8b509 tm18.d9251 tm2.85b65 tm2b.948d7 tm3.be0ba tm4.e0c47 tm5.e077e tm6.8006d tm7.f4d02 tm7b.f7212 tm8.6083d tm8a.160bb tm8b.db347 tm8h.15be9 tm9.a6f41 tm9h.dbf95 tn1.13664 tn10.542dd tn10b.9ccc9 tn11.1bb13 tn11a.f4198 tn12.1ec6c tn12a.2503b tn12b.76ff7 tn13.8674e tn14.10b0b tn15.346c5 tn16.6bc28 tn17.59820 tn18.93eb8 tn19.05914 tn2.bf80a tn20.46dc3 tn20b.6d25e tn21.71f02 tn22a.a85e7 tn22b.cab89 tn22c.30fbc tn22d.92511 tn3.82117 tn4.99cb5 tn5.e9117 tn6.0e978 tn6a.35137 tn6p.7f046 tn7.0b282 tn7a.89368 tn8.b4081 tn8a.151c3 tn8b.ebf31 tn9.12e77 tq1u.06902 tq1v.3fb11 tq1y.89ada tq2.5e922 tq2a.4e6be tq2b.e58d3 tq2i.d88dd tq2x.967de tq3.cc62a tq3a.68b7d tq3b.6ae10 ts1.37b25 ts2.8119e ts2a.40ca9 ts2b.e99d6 ts2f.8119e ts2x.6c4a1',
+PICS='q1.bd0f4 q2.c5fb1 q3.c7621 q4.b9dc2 q5.ac3cf q6.bddb0 ta1.f9d9b ta2.3b40e ta3.cf474 ta3a.4a5f1 ta4.899c8 ta4a.28729 ta4w.597a6 ta4x.705ff ta5.6f224 ta5b.18050 ta6.e5b37 tb1.6458f tb10.ec676 tb11.71b08 tb12.ff036 tb13.3c2bc tb2.0eb8b tb2a.f16c5 tb2b.1c926 tb3.c110f tb4.989b5 tb5.90b7d tb6.c3c52 tb7.c3c52 tb8.9e8cf tb9.5cee5 tc2.62c40 tc4.a03ae tc4b.805a6 tc5.783f1 tc5b.69c36 tc6.b1fe1 tc6b.6da86 tc7.3568c td1.772c7 td1x.4e501 td1y.5dbb7 td2.59b72 td3.9672b td3b.2aaea td3c.7772c td4.6093b td5.818d7 td5a.4d0c2 td5b.97144 td5c.7ee10 td6.2636e td6n.2636e te0.fd1f7 te0a.105c1 te0b.6c76e te0x.81699 te1.a3aa6 te1g.5049d te1m.03ba8 te2.f7958 te2a.4ccfa te2b.74d6f te2h.d1558 te2i.86c0e te2x.a5f85 te3.6aaf8 te3a.80d04 te3b.802bf te3x.e9974 te4.217ee te4b.3bdfc te4c.a00b2 te5.b620e tf0a.c6980 tf0b.2974e tf0c.51014 tf0x.64e2c tf1.c868b tf1c.cccbe tf1g.a2aa0 tf1m.8f462 tf1u.272ca tf1v.15ef0 tf1y.8160c tf2.3ea1e tf2a.9f5f5 tf2b.d1fe0 tf2h.0a69c tf2i.7b3db tf2p.94328 tf2x.4ad95 tf3.c8b2c tf3a.d5fe3 tf3b.bf989 tf4.6142b tf4b.b1977 tf4c.e5fda tf5.76693 tg0a.40589 tg0b.8af0a tg0c.0559f tg0d.24510 tg0e.31c70 tg0f.cb6f3 tg0x.d5ba0 tg0y.edb0d tg1.ed7f7 tg1c.2e513 tg1g.8bb5d tg1m.8c252 tg2h.40c51 tg2p.2d434 tg4.60c8b tg4b.7b1bb tg4c.d1528 tg5.a7feb tg5b.bd4d8 tg5c.2a1fd tg6.8c308 th0a.e625f th0b.f15b1 th0c.8af55 th1.b5358 th1b.c4067 th1c.94e63 th2.55f43 th3.f06bd th3b.76e9b th3c.d4048 th4.b7feb th4c.6b73d th5.ec400 ti1.8c322 ti1a.d0eea ti1b.d517b ti2.e3484 ti2b.21f9d ti2c.930f8 ti3.45919 ti4.b462b ti5.e47be ti5a.104a8 ti5b.a9286 ti6.3a1f3 ti6a.0b55e ti6b.52b5e ti7.da513 ti7b.4dd7d ti8.dcab7 ti9a.3461a ti9b.68975 ti9c.0387f ti9d.827c0 ti9e.bef39 ti9g.10ba0 tj1.635d1 tj1a.a5ff7 tj1b.d2a99 tj1c.3aaa8 tj1d.32c63 tj1e.cd58a tj1f.66424 tj1g.ef059 tj1h.6b438 tj1i.e4d31 tj1j.ad13c tj1k.f5473 tj1l.85eb1 tj1m.c6db3 tj1n.4a3c8 tj1o.3ea1f tj1p.22c79 tj1q.95171 tj1r.8eeb2 tj1r2.909da tj1s.84380 tj1t.7cfbe tj1u.d370f tj2.3915a tj2a.f0f8f tk1.f0bec tk10.9c3d4 tk2.f0bec tk2b.d85eb tk3.e9aa6 tk3b.2a195 tk3c.1daa4 tk4.4286b tk5.a9d5b tk6.d2c99 tk7.84d47 tk7b.db8b2 tk8.be8af tk8a.b6a87 tk9.8c56f tk9b.c8f80 tl1.7513f tl10.f25c4 tl2.f2c5c tl3.f4ffa tl4.4f5a9 tl5.4cb02 tl6.21c30 tl7.d905a tl8.43d5f tl8b.3f444 tl8c.da736 tl9.7e2b9 tl9b.830fb tm1.60ca3 tm10.ee3b0 tm10a.623f8 tm11.070b4 tm11b.1a669 tm12.13e84 tm12a.2e66d tm13.9d718 tm13a.06ff4 tm13b.ad3f0 tm14.31332 tm15.6968d tm15a.4e689 tm15b.c0080 tm15c.9d17a tm15d.3c516 tm15e.6f1b4 tm15f.f4e34 tm15g.a4751 tm15h.f1ceb tm16.2b35e tm17.7f73a tm17a.aabde tm17b.57121 tm17n.8b509 tm18.d9251 tm2.7b7ae tm2b.ef9a2 tm3.4d978 tm4.deed9 tm5.1e971 tm6.1eee0 tm7.e646f tm7b.763e2 tm8.dd9d6 tm8a.caa04 tm8b.4d238 tm8h.0b8b4 tm9.9ade2 tm9h.727dc tn1.13664 tn10.542dd tn10b.9ccc9 tn11.1bb13 tn11a.f4198 tn12.1ec6c tn12a.2503b tn12b.76ff7 tn13.8674e tn14.10b0b tn15.346c5 tn16.6bc28 tn17.59820 tn18.93eb8 tn19.05914 tn2.bf80a tn20.46dc3 tn20b.6d25e tn21.71f02 tn22a.a85e7 tn22b.cab89 tn22c.30fbc tn22d.92511 tn3.82117 tn4.99cb5 tn5.e9117 tn6.0e978 tn6a.35137 tn6p.7f046 tn7.0b282 tn7a.89368 tn8.b4081 tn8a.151c3 tn8b.ebf31 tn9.12e77 tq1u.06902 tq1v.3fb11 tq1y.89ada tq2.5e922 tq2a.4e6be tq2b.e58d3 tq2i.d88dd tq2x.967de tq3.cc62a tq3a.68b7d tq3b.6ae10 ts1.37b25 ts2.8119e ts2a.40ca9 ts2b.e99d6 ts2f.8119e ts2x.6c4a1',
 F=[
  './',
  'index.html',
- 'style.css?v=181',
- 'boot.js?v=181',
- 'hello.js?v=181',
- 'load.js?v=181',
- 'roomart.js?v=181',
- ...['art','doodle','work','stash','draw','nap','town','room','tree','dex','mini','camp','live','app','more','ham','nat','coco','alarm','learn','share','help'].map(n=>n+X+'.js?v=181'),
+ 'style.css?v=182',
+ 'boot.js?v=182',
+ 'hello.js?v=182',
+ 'load.js?v=182',
+ 'roomart.js?v=182',
+ ...['art','doodle','work','stash','draw','nap','town','room','tree','dex','mini','camp','live','app','more','ham','nat','coco','alarm','learn','share','help'].map(n=>n+X+'.js?v=182'),
  'manifest'+X+'.webmanifest',
- X?'hello'+X+'.jpg?v=181':'hello.jpg?v=66',
- 'icon-192.png?v=181',
+ X?'hello'+X+'.jpg?v=182':'hello.jpg?v=66',
+ 'icon-192.png?v=182',
  'icon-192.png',
  'icon-512.png',
  'icon-mask.png'
 ],
 // 수업 그림과 소리는 쓸 때 받는다. 받은 뒤에는 번호가 바뀔 때까지 폰에 둔다
 LZ=['knit.m4a?v=a737e','fire.m4a?v=5fabc',...PICS.split(' ').map(n=>(n=n.split('.'),'h-'+n[0]+'.webp?v='+n[1]))],
-MH={ta3:'17107',ta4:'eef20',ta5:'fe6d2',td2:'815fa',tb5:'bef29',td5b:'7f767',td3:'07ed3',th4:'f3b19',tf4:'c6aef',tg4:'96fcf',tg5:'e3140',ti2:'a9e33',tc4:'87cca',te1:'94639',tb2:'6b87b',te2a:'125aa',te3:'ae664',te4:'36dbd',tf2a:'8068f',tf2s:'f05bb',tf3:'9efb1',tq2s:'e57de',tq2a:'68325',tq3:'a5e74',tk7:'1d26e',tl6:'34ebd',tm9:'a6e3b',tm12:'c4159',tm14:'36f1a',tn7:'e4df4'},
+MH={ta3:'17107',ta4:'eef20',ta5:'fe6d2',td2:'815fa',tb5:'bef29',td5b:'7f767',td3:'07ed3',th4:'a1b4b',tf4:'c6aef',tg4:'96fcf',tg5:'e3140',ti2:'41948',tj1d:'25db1',tc4:'87cca',te1:'94639',tb2:'6b87b',te2a:'125aa',te3:'ae664',te4:'36dbd',tf2a:'8068f',tf2s:'f05bb',tf3:'9efb1',tq2s:'e57de',tq2a:'68325',tq3:'a5e74',tk7:'1d26e',tl6:'e3530',tm9:'0aa85',tm12:'47015',tm14:'0012f',tn7:'e4df4'},
 HD=/\.(webp|m4a)$/;
 // 그림과 소리는 주소에 내용 번호가 붙는다. 이미 받은 것은 다시 받지 않는다
 const full=u=>new URL(u,location),ok=u=>HD.test(full(u).pathname);
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(async c=>{const N=[];for(const u of F)if(!ok(u)||!await c.match(u))N.push(u);await c.addAll(N)}).then(()=>self.skipWaiting())));
-// 지난 판의 파일은 폰에서 지운다
+// 새 판에서 바뀐 수업 그림: 이 폰에 있던 것만 새로 받아 둔다. 그래야 인터넷 없이도 보던 수업이 그대로 열린다
+const redo=async c=>{
+ const Q=[];
+ for(const r of await c.keys()){
+  const m=/\/(h-\w+\.webp)$/.exec(new URL(r.url).pathname),n=m&&LZ.find(x=>x.startsWith(m[1]+'?'));
+  if(n&&!Q.includes(n)&&!await c.match(n))Q.push(n);
+  const q=/\/m-(\w+)-(\d+)\.webp$/.exec(new URL(r.url).pathname),w=q&&MH[q[1]]&&`m-${q[1]}-${q[2]}.webp?v=${MH[q[1]]}`;
+  if(w&&!Q.includes(w)&&!await c.match(w))Q.push(w)
+ }
+ for(const n of Q)await c.add(n).catch(()=>{})
+};
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(async c=>{const N=[];for(const u of F)if(!ok(u)||!await c.match(u))N.push(u);await c.addAll(N);await redo(c).catch(()=>{})}).then(()=>self.skipWaiting())));
+// 지난 판의 파일은 폰에서 지운다. 새 그림을 아직 못 받았으면 옛 그림을 남겨 둔다
 const old=async()=>{
  const c=await caches.open(C),K=new Set([...F,...LZ].map(u=>full(u).href));
  for(const r of await c.keys()){
-  const u=new URL(r.url),v=u.searchParams.get('v'),m=/\/m-(\w+)-\d+\.webp$/.exec(u.pathname);
-  if(u.origin==location.origin&&v&&!K.has(u.href)&&!(m&&MH[m[1]]==v))await c.delete(r)
+  const u=new URL(r.url),v=u.searchParams.get('v'),m=/\/m-(\w+)-(\d+)\.webp$/.exec(u.pathname),h=/\/(h-\w+\.webp)$/.exec(u.pathname),n=h?LZ.find(x=>x.startsWith(h[1]+'?')):m&&MH[m[1]]&&`m-${m[1]}-${m[2]}.webp?v=${MH[m[1]]}`;
+  if(u.origin==location.origin&&v&&!K.has(u.href)&&!(m&&MH[m[1]]==v)&&!(n&&!await c.match(n)))await c.delete(r)
  }
 };
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('tteugaebang-')&&x!=C).map(x=>caches.delete(x)))).then(old).catch(()=>{}).then(()=>self.clients.claim())));
@@ -42,7 +53,7 @@ self.addEventListener('fetch',e=>{
  const mine=u.origin==location.origin,lib=/cdnjs\.cloudflare\.com|fonts\.(googleapis|gstatic)\.com/.test(u.host);
  if(!mine&&!lib)return;
  const net=()=>fetch(r).then(x=>{if(x.ok){const y=x.clone();e.waitUntil(caches.open(C).then(c=>c.put(r,y)))}return x});
- if(mine&&HD.test(u.pathname)&&u.searchParams.has('v'))return e.respondWith(caches.match(r).then(x=>x||net()));
+ if(mine&&HD.test(u.pathname)&&u.searchParams.has('v'))return e.respondWith(caches.match(r).then(x=>x||net().catch(z=>caches.match(r,{ignoreSearch:true}).then(y=>{if(y)return y;throw z}))));
  e.respondWith(mine?net().catch(()=>caches.match(r,{ignoreSearch:true}).then(x=>x||caches.match('./'))):caches.match(r).then(x=>x||net()))
 });
 // 알람: 신호만 오면 이 폰에 적어둔 알람에서 지금 것을 찾아 보여준다

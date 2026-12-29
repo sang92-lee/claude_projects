@@ -171,8 +171,8 @@ const setVol=()=>{if(mst)mst.gain.setTargetAtTime((S.opt.vol??60)/60,ac().curren
 // 진짜 녹음 (freesound, CC0). 앞뒤를 겹쳐 이어서 끊김 없이 돈다
 const recs={};
 let recBad=false;
-async function rec(c,n){
- if(recs[n])return recs[n];
+const rec=(c,n)=>recs[n]||=recGet(c,n).catch(e=>{delete recs[n];throw e});
+async function recGet(c,n){
  const x=await(await fetch(n+'.m4a?v='+({knit:'@소리:knit@',fire:'@소리:fire@'}[n]||23))).arrayBuffer(),
  b=await new Promise((ok,no)=>c.decodeAudioData(x,ok,no)),
  d=b.getChannelData(0),
@@ -184,7 +184,7 @@ async function rec(c,n){
  y=o.getChannelData(0);
  y.set(d.subarray(h,h+L));
  for(let i=0;i<f;i++){const k=i/f*Math.PI/2;y[i]=d[h+i]*Math.sin(k)+d[h+L+i]*Math.cos(k)}
- return recs[n]=o
+ return o
 }
 async function sound(){
  const my=++sndN,
@@ -199,13 +199,14 @@ async function sound(){
  try{
   const c=ac();
   if(!mst){mst=c.createGain();mst.gain.value=(S.opt.vol??60)/60;mst.connect(c.destination)}
-  for(const k of['clk','amb','mus']){
+  // 바늘 소리는 받아 와야 해서 맨 뒤. 음악과 배경이 그걸 기다리지 않게
+  for(const k of['amb','mus','clk']){
    if(play[k]?.id==want[k])continue;
    if(play[k]){const{s,g}=play[k];g.gain.setTargetAtTime(0,c.currentTime,.25);s.stop(c.currentTime+1.4);play[k]=null}
    const v=want[k];
    if(v=='none')continue;
    let real=v=='knit'||v=='fire',b=null;
-   if(real)try{b=await rec(c,v)}catch(e){real=false;if(v=='knit'){recBad=true;continue}}
+   if(real)try{b=await rec(c,v);if(v=='knit')recBad=false}catch(e){real=false;if(v=='knit'){recBad=true;continue}}
    b=b||(v=='piano'?await piano():v=='box'?orgel(c):/lake|night|birds/.test(v)?placeS(c,v):/breeze|wind|storm|snow/.test(v)?air(c,v):v=='rain'?rainS(c):noise(c,v=='fire'));
    if(my!=sndN)return;
    const s=c.createBufferSource(),g=c.createGain();

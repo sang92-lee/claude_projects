@@ -1,0 +1,115 @@
+# 실을 3D 관으로: 중심선(스플라인) -> 이완(밀어내기+길이+부드럽게) -> 구를 깊이 버퍼에 찍어 그림
+import numpy as np
+from scipy.spatial import cKDTree
+from scipy import ndimage as ndi
+from PIL import Image
+def catmull(P,ds):
+    P=np.asarray(P,float);n=len(P);out=[]
+    for i in range(n-1):
+        p0=P[max(i-1,0)];p1=P[i];p2=P[i+1];p3=P[min(i+2,n-1)]
+        m=max(2,int(np.linalg.norm(p2-p1)/ds*3))
+        t=np.linspace(0,1,m,endpoint=False)[:,None]
+        out.append(.5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t**3))
+    out.append(P[-1:]);Q=np.vstack(out)
+    d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Q,axis=0),axis=1))]
+    s=np.arange(0,d[-1],ds);R=np.c_[[np.interp(s,d,Q[:,k]) for k in range(3)]].T
+    return R,d,Q
+def resample(ctrl,ds):
+    """ctrl: [(x,y,z,pin)] -> pts(N,3), pin mask"""
+    C=np.array([c[:3] for c in ctrl],float);R,d,Q=catmull(C,ds)
+    pin=np.zeros(len(R),bool)
+    for c in ctrl:
+        if len(c)>3 and c[3]:pin[np.argmin(((R-np.array(c[:3]))**2).sum(1))]=True
+    pin[0]=pin[-1]=True
+    return R,pin
+class Hook:
+    """축 점들과 반지름: [(x,y,z,R)] 의 캡슐 묶음"""
+    def __init__(s,segs):s.segs=[np.array(a,float) for a in segs]   # 각 seg: (n,4)
+    def samples(s,step=1.5):
+        out=[]
+        for a in s.segs:
+            d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(a[:,:3],axis=0),axis=1))];t=np.arange(0,d[-1]+step,step)
+            out.append(np.c_[[np.interp(t,d,a[:,k]) for k in range(4)]].T)
+        return np.vstack(out)
+def relax(P,pin,r,hook=None,it=200,gap=2.0,skip=None,smooth=.25,log=True):
+    P=P.copy();N=len(P);l0=np.linalg.norm(np.diff(P,axis=0),axis=1);ds=l0.mean();skip=skip or int(3.2*r/ds)
+    P0=P[pin].copy();hs=hook.samples(3) if hook is not None else None;ht=cKDTree(hs[:,:3]) if hs is not None else None
+    for k in range(it):
+        # 부드럽게(굽힘)
+        Q=P.copy();Q[1:-1]+=smooth*((P[:-2]+P[2:])/2-P[1:-1]);P=Q
+        # 실끼리 밀어내기
+        t=cKDTree(P);pr=t.query_pairs(gap*r,output_type='ndarray')
+        if len(pr):
+            pr=pr[np.abs(pr[:,0]-pr[:,1])>skip]
+            if len(pr):
+                d=P[pr[:,1]]-P[pr[:,0]];L=np.linalg.norm(d,axis=1)+1e-9;push=((gap*r-L)/2)[:,None]*d/L[:,None]*.6
+                np.add.at(P,pr[:,1],push);np.add.at(P,pr[:,0],-push)
+        # 바늘에서 밀어내기
+        if ht is not None:
+            dd,ii=ht.query(P);R=hs[ii,3]+r;m=dd<R
+            if m.any():
+                v=P[m]-hs[ii[m],:3];P[m]+=v/(dd[m,None]+1e-9)*(R[m]-dd[m])[:,None]*.8
+        # 길이 지키기
+        for _ in range(4):
+            d=P[1:]-P[:-1];L=np.linalg.norm(d,axis=1)+1e-9;c=((L-l0)/L/2)[:,None]*d
+            P[:-1]+=c;P[1:]-=c;P[pin]=P0
+    if log:
+        t=cKDTree(P);pr=t.query_pairs(2*r,output_type='ndarray');pr=pr[np.abs(pr[:,0]-pr[:,1])>skip] if len(pr) else pr
+        deep=0;worst=2*r
+        if len(pr):
+            L=np.linalg.norm(P[pr[:,1]]-P[pr[:,0]],axis=1);worst=L.min();deep=int((L<1.5*r).sum())
+        hk=0
+        if ht is not None:
+            dd,ii=ht.query(P);hk=int((dd<hs[ii,3]+r*.6).sum())
+        print('이완 뒤: 가장 가까운 두 중심선 %.1f (지름 %.1f), 반지름의 1.5배보다 가까운 쌍 %d, 바늘 속으로 든 점 %d'%(worst,2*r,deep,hk))
+    return P
+def hexc(h):return np.array([int(h[i:i+2],16) for i in (1,3,5)],float)
+def render(W,H,S,strands,hook,bg='#FFF6E6',tilt=0,out=None,labels=None):
+    """strands: [(P(N,3), r, colfn(s)->rgb array)]"""
+    w,h=W*S,H*S;Z=np.full((h,w),-1e9);ID=np.zeros((h,w),np.int16);NX=np.zeros((h,w));NY=np.zeros((h,w));NZ=np.ones((h,w));SS=np.zeros((h,w));UU=np.zeros((h,w));RR=np.ones((h,w))
+    ct,st=np.cos(tilt),np.sin(tilt)
+    def proj(P):
+        y=P[:,1]*ct-P[:,2]*st;z=P[:,1]*st+P[:,2]*ct;return np.c_[P[:,0],y,z]
+    def splat(c,R,idv,s,tx,ty):
+        cx,cy,cz=c[0]*S,c[1]*S,c[2]*S;Rp=R*S;x0=int(max(0,np.floor(cx-Rp)));x1=int(min(w,np.ceil(cx+Rp)+1));y0=int(max(0,np.floor(cy-Rp)));y1=int(min(h,np.ceil(cy+Rp)+1))
+        if x0>=x1 or y0>=y1:return
+        yy,xx=np.mgrid[y0:y1,x0:x1];dx=xx-cx;dy=yy-cy;d2=dx*dx+dy*dy;m=d2<Rp*Rp
+        zz=cz+np.sqrt(np.maximum(Rp*Rp-d2,0));m&=zz>Z[y0:y1,x0:x1]
+        if not m.any():return
+        Z[y0:y1,x0:x1][m]=zz[m];ID[y0:y1,x0:x1][m]=idv;NX[y0:y1,x0:x1][m]=(dx/Rp)[m];NY[y0:y1,x0:x1][m]=(dy/Rp)[m];NZ[y0:y1,x0:x1][m]=(np.sqrt(np.maximum(Rp*Rp-d2,0))/Rp)[m]
+        SS[y0:y1,x0:x1][m]=(s+(dx*tx+dy*ty)/S)[m];UU[y0:y1,x0:x1][m]=((-dx*ty+dy*tx)/Rp)[m];RR[y0:y1,x0:x1][m]=R
+    cols={}
+    for k,(P,r,cf) in enumerate(strands):
+        Q=proj(P);d=np.r_[0,np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))];T=np.gradient(Q,axis=0);n2=np.linalg.norm(T[:,:2],axis=1)+1e-9
+        for i in range(len(Q)):splat(Q[i],r,10+k,d[i],T[i,0]/n2[i],T[i,1]/n2[i])
+        cols[10+k]=cf
+    if hook is not None:
+        hs=hook.samples(1.2);Q=proj(hs[:,:3])
+        for i in range(len(Q)):splat(Q[i],hs[i,3],1,hs[i,0],1,0)
+    img=np.zeros((h,w,3));img[:]=hexc(bg);fg=ID>0
+    L=np.array([-.45,-.6,.66]);L/=np.linalg.norm(L);dif=NX*L[0]+NY*L[1]+NZ*L[2]
+    sm=lambda x,a,b:np.clip((x-a)/(b-a),0,1)**2*(3-2*np.clip((x-a)/(b-a),0,1))
+    for idv,cf in cols.items():
+        m=ID==idv
+        if not m.any():continue
+        base=cf(SS[m]);r=RR[m];sh=.80+.20*sm(dif[m],-.1,.55);c=base*sh[:,None]
+        hl=sm(dif[m],.80,.93)*.35;c=c+(255-c)*hl[:,None]
+        ph=(SS[m]/(1.9*r)+UU[m]*.55)%1.0;tw=(np.abs(ph-.5)<.07)&(np.abs(UU[m])<.86);c[tw]*=.86   # 꼬임 줄
+        img[m]=c
+    m=ID==1
+    if m.any():
+        x=SS[m];base=np.where((x>hook.handle)[:,None],hexc('#A98BE0'),hexc('#CFC6EE'));sh=.82+.18*sm(dif[m],-.1,.5);c=base*sh[:,None];hl=sm(dif[m],.86,.95)*.6;img[m]=c+(255-c)*hl[:,None]
+    # 접촉 그늘: 바로 옆에 더 앞에 있는 것이 있으면 조금 어둡게
+    zf=np.where(fg,Z,np.nan);zb=np.where(fg,Z,Z[fg].min()-20*S if fg.any() else 0);g=ndi.gaussian_filter(zb,5*S/2);ao=np.clip((g-zb)/(14*S),0,1)*.38
+    img[fg]*=(1-ao[fg])[:,None]
+    # 윤곽선: 깊이가 뚝 끊기는 곳(앞쪽 물체의 가장자리)에만
+    t=int(1.1*S);zmin=ndi.minimum_filter(Z,size=2*t+1);edge=fg&((Z-zmin)>5.5*S)
+    oc=np.zeros((h,w,3));oc[:]=hexc('#8A5A1E');oc[ID==1]=hexc('#5B4A86')
+    for idv,cf in cols.items():
+        m=(ID==idv)&edge
+        if m.any():oc[m]=cf(SS[m])*.52
+    img[edge]=oc[edge]
+    # 바탕 쪽 얇은 테두리(실루엣 바깥 1px 부드럽게)
+    im=Image.fromarray(np.clip(img,0,255).astype(np.uint8)).resize((w*2//S if S%2==0 else w//S*2,h*2//S if S%2==0 else h//S*2),Image.LANCZOS)
+    if out:im.save(out)
+    return im,dict(Z=Z,ID=ID)

@@ -11,18 +11,18 @@ def chain_base(n):
     return P
 def rise(xe):return [(xe,yc-.34*w,-1.4*r),(xe+3,yc-.38*w,2.1*r),(xe-3,yc-w-1.6*r,2.5*r)]
 def vhead(xm,y2):return [(xm+1.6*r,y2,ZL+2.1*r),(xm-1.4*r,y2-.2*r,ZL+2.1*r),(xm-3.2*r,y2-.2*r,ZL),(xm-1.4*r,y2-.2*r,ZL-2.1*r),(xm+1.6*r,y2,ZL-2.1*r)]
-def legs(xm,YS=None):
+def legs(xm,YS=None,H=0):
     # 구멍으로 올라와(앞) 다리 둘이 서고 다시 구멍으로 내려간다. YS = 밑에 깔린 가닥(사슬 윗가닥)의 높이
-    YS=yc-w if YS is None else YS;yt=YS-5.55*r;HY=YS+.54*w
+    YS=yc-w if YS is None else YS;yt=YS-5.55*r-H;HY=YS+.54*w
     up=[(xm+.12*L,HY,-4.8*r),(xm-.12*L,HY,-1.6*r),(xm-.18*L,YS+.44*w,1.6*r),(xm-.22*L,YS-.4*r,3.3*r),(xm-.24*L,YS-2.4*r,3.2*r)]
     lp=[(xm-2.6*r,yt+2.4*r,ZF),(xm-3.1*r,yt+1.0*r,ZF),(xm-2.2*r,yt-.5*r,ZF-.4*r),(xm,yt-.9*r,ZF-.8*r),(xm+2.2*r,yt-.5*r,ZF-.4*r),(xm+3.1*r,yt+1.0*r,ZF),(xm+2.6*r,yt+2.4*r,ZF)]
     dn=[(xm+.18*L,YS-2.4*r,3.2*r),(xm+.19*L,YS-.4*r,3.3*r),(xm+.21*L,YS+.44*w,1.6*r),(xm+.26*L,HY,-1.6*r),(xm+.32*L,HY+2,-4.6*r)]
     return up+lp+dn
-def pull_up(xm,YS=None):
-    YS=yc-w if YS is None else YS;yt=YS-5.55*r;y2=yt-2.3*r;xL=xm-G
+def pull_up(xm,YS=None,H=0,V=0):
+    YS=yc-w if YS is None else YS;yt=YS-5.55*r-H;y2=yt-2.3*r-V;xL=xm-G
     return [(xm+.22*L,YS-1.0*r,-5.4*r),(xL+3,yt+2.9*r,-3.6*r),(xL,yt+1.7*r,-.6*r),(xL,yt+1.3*r,ZF),(xL,yt+.2*r,ZL+.2*r),(xL,y2,ZL)]
-def pull_dn(xm,YS=None):
-    YS=yc-w if YS is None else YS;yt=YS-5.55*r;y2=yt-2.3*r;xR=xm+G
+def pull_dn(xm,YS=None,H=0,V=0):
+    YS=yc-w if YS is None else YS;yt=YS-5.55*r-H;y2=yt-2.3*r-V;xR=xm+G
     return [(xR,y2,ZL),(xR,yt+.2*r,ZL+.2*r),(xR,yt+1.3*r,ZF),(xR,yt+1.7*r,-.6*r),(xR-6,yt+1.0*r,-4.2*r)]
 def row1(n,m=None,hookgl=420):
     """사슬 n개(줄 끝 xe=X1+L*n), 줄 끝에서 둘째 사슬부터 매듭 쪽으로 m코. 마지막 코 위 고리는 바늘에. -> 점, 바늘, 표시"""

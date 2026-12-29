@@ -9,7 +9,7 @@ def finger_layer(lay,ang,pv=None,w=78,a0=-10,a1=25):
     """lay: 1400x1000 RGBA 손 그림. 검지 부분을 떼어 ang만큼 돌려 다시 얹는다"""
     if abs(ang)<1e-6:return lay
     pv=BASE if pv is None else pv;A=np.asarray(lay).astype(np.float32);H,W=A.shape[:2];yy,xx=np.mgrid[0:H,0:W];px=np.stack([xx,yy],-1).astype(np.float32)
-    t=(px-BASE)@D;u=(px-BASE)@NV;inside=(np.abs(u)<w)
+    t=(px-BASE)@D;u=(px-BASE)@NV;inside=(u>-w)&(u<w+45)
     wgt=np.clip((t-a0)/(a1-a0),0,1)*inside            # 뿌리에서 0 -> 손가락 쪽 1
     fin=A.copy();fin[...,3]*=wgt;rest=A.copy();rest[...,3]*=(1-np.clip((t-a0)/(a1-a0),0,1)*inside)
     F=Image.fromarray(fin.astype(np.uint8),'RGBA').rotate(-ang,resample=Image.BICUBIC,center=(float(pv[0]),float(pv[1])))

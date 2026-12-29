@@ -11,15 +11,19 @@ Y0=[W((640,520),-34),W((520,380),-42),W((380,230),-48),W((240,90),-50),W((110,-4
 def fover(ang):
     C=FG.rot2(l2.C,ang,PV);a=np.radians(ang);R=np.array([[np.cos(a),-np.sin(a)],[np.sin(a),np.cos(a)]]);d=R@np.array(l2.d);nv=R@np.array(l2.nv);S=C+nv*50
     return [W(C-nv*62+d*(-14),14),W(C-nv*30+d*(-4),30,1),W(C,34,1),W(C+nv*30+d*2,26,1),W(S+d*2,2,1),W(S+nv*40+d*4,-30),W((300,170),-45),W((170,60),-50),W((40,-50),-50),W((-90,-160),-50)]
+import ma4
 def run(ks):
-    CC.hand();lay=l2.H.layer('f3',**l2.F3);t3=[l2.H.layer('f3t',**l2.F3)]
+    CC.hand();lay=l2.H.layer('f3',**l2.F3);t3=[l2.H.layer('f3t',**l2.F3)];fo0,_=l2.finger_over()
     for k in ks:
         name='m_a3_%d'%k
         if k==5:
             for e in('_raw.png','_3d.png'):shutil.copy('m_a4_1'+e,name+e)       # 마지막 장 = 4번 재생의 첫 장(같은 그림)
             print(name,'= m_a4_1');continue
-        if k<=3:Q,h,info=l2ch.solve(0,Y0,fp=Y0[1],off=50);sp=None if k==3 else info['dQ'][info['ib']]+40
+        if k<=3:
+            ctrl,h,ex=ma4.build(1,fo0);ctrl=ctrl[:ctrl.index(ex['back'])+1]+Y0;Q,info=ma4.solve_ctrl(ctrl,h,ex,Y0[1])
+            dQ=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Q,axis=0),axis=1))];sp=None if k==3 else dQ[info['ib']]+8
         else:
-            fo=fover(ANG[k]);Q,h,info=l2ch.solve(0,[W((690,570),-30),W((640,470),-26)]+fo,fp=fo[1],off=50);sp=info['dQ'][idx(Q,fo[4])]
-        l2ch.draw(Q,h,CC.tint5(info),name,S=S_);l2.comp(name,under=[FG.finger_layer(lay,ANG[k],pv=PV)],over=t3,split=sp);print(name,'끝',flush=True)
+            fo=fover(ANG[k]);ctrl,h,ex=ma4.build(1,fo);Q,info=ma4.solve_ctrl(ctrl,h,ex,fo[1])
+            dQ=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Q,axis=0),axis=1))];sp=dQ[idx(Q,fo[4])]
+        l2ch.draw(Q,h,ma4.YELf,name,S=S_);l2.comp(name,under=[FG.finger_layer(lay,ANG[k],pv=PV)],over=t3,split=sp);print(name,'끝',flush=True)
 if __name__=='__main__':run([int(a) for a in sys.argv[1:]] or [1,2,3,4,5])

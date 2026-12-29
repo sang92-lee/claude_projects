@@ -88,4 +88,5 @@ function nest({room,hour,stash,frames,E,h}){const k=sky(hour,room.sky),nt=k.n,ev
 const pawOf=(k,c,s)=>{if(isD(k))return`<svg viewBox="-15 -13 30 26"><g transform="translate(-21 31)">${dHand(1,dFill(k),s)}</g></svg>`;const f=furOf(k,c);return`<svg viewBox="-15 -13 30 26"><path d="${fuzz(0,0,11.5,9.5,12,1.6,s)}" fill="${f}" stroke="${mix(f,'#4a2416',.4)}" stroke-width="1.3"/></svg>`};
 // 한 마리를 세 자세(왼손, 오른손, 웃는 눈)로 나란히
 const BOX=[-66,-168,132,194];
+const sheet6=(k,c,o)=>`<svg viewBox="0 0 ${BOX[2]*6} ${BOX[3]}">${['L','R','b','U','TL','TR'].map((q,i)=>`<svg x="${BOX[2]*i}" width="${BOX[2]}" height="${BOX[3]}" viewBox="${BOX.join(' ')}">${critter(k,c,{...o,pose:q})}</svg>`).join('')}</svg>`;
 const sheetOf=(k,c,o)=>`<svg viewBox="0 0 ${BOX[2]*3} ${BOX[3]}">${['L','R','b'].map((q,i)=>`<svg x="${BOX[2]*i}" width="${BOX[2]}" height="${BOX[3]}" viewBox="${BOX.join(' ')}">${critter(k,c,{...o,pose:q})}</svg>`).join('')}</svg>`;

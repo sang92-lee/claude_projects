@@ -72,8 +72,15 @@ def state(nm):
     if nm.startswith('m'):
         k=int(nm[1:]);m['lp']=(LP2[0],LP2[-1])
         if k in(1,2):
-            t=(xe+74,Y2-2.6*r-52) if k==1 else (xe+108,Y2-2.6*r-120);h=ohook((t[0],t[1],Z+(4 if k==2 else 0)),(1,0,0),gl=420)
-            dr=FN.hk3(h)+[h.W((38,44,-FN.QT-3)),h.W((46,74,-FN.QT-5))];return U0+LP2+D0+ST2+([(xe+62,Y2-70,Z+6)] if k==2 else [])+[tuple(p) for p in dr],h,m
+            from wr import fl_
+            if k==1:
+                # 막 고리를 빠져나온 순간: 고리 속에 두 가닥(판에서 나온 실 + 되돌아가 왼쪽 위 자른 끝으로 가는 실)
+                h=ohook((xe+78,Y2-2.6*r-62,Z),(1,0,0),gl=420);LP1=[(LP2[0])]+[(xe+(x-xe)*1.06,Y2+(y-Y2)*1.12,z) for x,y,z in LP2[1:-1]]+[LP2[-1]];m['lp']=(LP1[0],LP1[-1]);y1,y3=Y2-3.1*r,Y2-6.1*r
+                A=[(xe-10,y2A+1*r,Z-5.8*r),(xe-54,Y2-.4*r,Z-4*r),(xe-54,Y2-2.4*r,Z-3.6*r),(xe-30,y1,Z-2.7*r),(xe,y1,Z),(xe+30,y1,Z+2.6*r),(xe+70,y1-1,Z+.4*r),(xe+100,y1-10,Z-2*r)]
+                Bk=[(xe+92,Y2-6.4*r,Z+3.3*r),(xe+62,y3+4,Z+3.4*r),(xe+30,y3,Z+2.6*r),(xe,y3,Z),(xe-30,y3-1,Z-2.6*r),(xe-58,Y2-62,Z-3.4*r),(xe-80,Y2-84,Z-3.4*r),(xe-96,Y2-112,Z-3.4*r),(xe-107,Y2-140,Z-3.4*r)]
+                m['end']=Bk[-1];return U0+LP1+D0+A+[tuple(p) for p in fl_(FN.hk3(h),h)]+Bk,h,m
+            t=(xe+108,Y2-2.6*r-120);h=ohook((t[0],t[1],Z+4),(1,0,0),gl=420)
+            dr=fl_(FN.hk3(h),h)+[h.W((37,44,FN.QT+3)),h.W((43,72,FN.QT+3)),h.W((46,92,FN.QT+2)),h.W((47,106,FN.QT))];return U0+LP2+D0+ST2+[(xe+62,Y2-70,Z-4)]+[tuple(p) for p in dr],h,m
         if k==6:m['lp']=KK;m['kn']=1;return KN+TL,None,m
         f={3:0.,4:.4,5:.75}[k];A=LP2+D0+ST2+TL;B=rs(LP3,8)+D0+[ST3[0]]+rs(ST3[:3],3)[1:]+ST3[2:]+TL;assert len(A)==len(B)
         M=[tuple((1-f)*np.array(a[:3])+f*np.array(b[:3])) for a,b in zip(A,B)];m['lp']=(M[0],M[7]);return U0+M,None,m

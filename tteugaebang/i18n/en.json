@@ -3185,5 +3185,9 @@
 "사이즈": "Size",
 "마감일이에요": "Due today",
 "{0}, 오늘까지예요": "{0}, due today",
-"{0}, {1}일 남았어요": "{0}, {1} days left"
+"{0}, {1}일 남았어요": "{0}, {1} days left",
+"움직임 보기": "Watch it move",
+"그림을 못 받아 왔어요. 인터넷을 확인해 주세요": "Couldn't load the pictures. Please check your connection",
+"그만 보기": "Stop",
+"뜨숲 137": "Knitwood 134"
 }

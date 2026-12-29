@@ -135,7 +135,7 @@ def render(W,H,S,strands,hook,bg='#FFF6E6',tilt=0,out=None,labels=None,lw_out=1.
         img[m]=c;oc[m]=base*.52
     m=ID==1
     if m.any():
-        x=SS[m];tt=np.clip((x-hook.handle)/(3*S)+.5,0,1)[:,None];base=hexc('#CFC6EE')*(1-tt)+hexc('#A98BE0')*tt;sh=.82+.18*sm(dif[m],-.1,.5);c=base*sh[:,None];hl=sm(dif[m],.86,.95)*.6;img[m]=c+(255-c)*hl[:,None];oc[m]=hexc('#5B4A86')
+        x=SS[m];tt=np.clip((x-hook.handle)/(3*S)+.5,0,1)[:,None];base=hexc('#CFC6EE')*(1-tt)+hexc('#A98BE0')*tt;base=base if getattr(hook,'col',None) is None else np.tile(hook.col,(len(x),1));sh=.82+.18*sm(dif[m],-.1,.5);c=base*sh[:,None];hl=sm(dif[m],.86,.95)*.6;img[m]=c+(255-c)*hl[:,None];oc[m]=hexc('#5B4A86') if getattr(hook,'ocol',None) is None else hook.ocol
     # 접촉 그늘(1차 그대로)
     zb=np.where(fg,Z,Z[fg].min()-20*S if fg.any() else 0);g=ndi.gaussian_filter(zb,5*S/2);ao=np.clip((g-zb)/(14*S),0,1)*.38
     img[fg]*=(1-ao[fg])[:,None]

@@ -527,3 +527,6 @@ a.btn{display:grid;place-items:center;text-decoration:none;box-sizing:border-box
 .sqc input{flex:1;min-width:0;font-size:16px;border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card);color:var(--ink)}
 .sqv button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--main);background:rgba(255,255,255,.28)}
 .dcs button.sqno{opacity:.55}.dcs button.sqno small{font-size:11px;line-height:1.25}
+
+.mlr.nw{border-color:var(--main);background:#FFF3E3}
+.mln{float:right;font-style:normal;font-weight:800;font-size:12px;line-height:20px;min-width:20px;text-align:center;border-radius:10px;background:var(--main);color:#FFFDF8}

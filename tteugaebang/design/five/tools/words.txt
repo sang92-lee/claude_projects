@@ -1,0 +1,49 @@
+한국어|영어|일본어
+{0} 님이 떴어요|Knitted by {0}|{0}さんが編みました
+고친 점|What I changed|変えたところ
+완성 기록 카드|Finished card|完成カード
+뜰 예정|To knit|編む予定
+이름, 실, 메모로 찾기|Search name, yarn or note|名前、糸、メモでさがす
+작품 찾기|Search projects|作品をさがす
+컵받침|Coaster|コースター
+작은 인형|Little toy|小さなあみぐるみ
+인형 모자|Doll hat|人形の帽子
+작은 파우치|Little pouch|小さなポーチ
+사진으로 저장|Save as photo|写真で保存
+저장하거나 보내기|Save or send|保存・送る
+자랑하기|Share|見せる
+완성 사진을 넣으면 그림 대신 사진이 들어가요.|Add a photo and it takes the place of the drawing.|写真を入れると、絵のかわりに写真が入ります。
+{0} 완성 기록 카드|{0}, finished card|{0} 完成カード
+소매를 3cm 줄였어요|Made the sleeves 3cm shorter|袖を3cm短くしました
+카드에 넣기|Put on card|カードに入れる
+모두 뜬 만큼|Total knitted|編んだ長さ
+{0}월 {1}일 ~ {2}월 {3}일|{0}/{1} ~ {2}/{3}|{0}月{1}日 ~ {2}月{3}日
+오랜만이에요|Hello again|おひさしぶり
+사 둔 실, 도안 주소|Yarn you bought, pattern link|買った糸、編み図のリンク
+<b>뜰 예정 적어 두기</b>{0}|<b>Note something to knit</b>{0}|<b>編む予定をメモする</b>{0}
+그런 작품은 없어요.|No project like that.|そんな作品はありません。
+사 두고 아직 안 뜬 실이나 도안이 있으면 적어 둬요.|Jot down yarn or patterns you have but haven't started.|まだ編んでいない糸や編み図をメモしておきましょう。
+무엇을 뜰 거예요?|What will you knit?|何を編みますか？
+아기 모자|Baby hat|赤ちゃんの帽子
+적어 둘 것|Notes|メモ
+적어 두기|Save it|メモする
+1cm만|Just 1cm|1cmだけ
+한 단만|Just one row|1段だけ
+1cm만 뜨기|Knit just 1cm|1cmだけ編む
+한 단만 뜨기|Knit just one row|1段だけ編む
+작은 걸로 기분 바꾸기|Try something small for a change|小さなもので気分転換
+금방 끝나는 걸 먼저 떠요|Knit something quick first|すぐできるものを先に編みます
+잠깐 쉬게 하기|Let it rest for a while|少しお休みさせる
+쉬는 중으로 옮겨 둬요. 언제든 다시 꺼내요|Moves to On a break. Bring it back anytime|お休み中に移します。いつでも戻せます
+기다리고 있었어요!|I was waiting for you!|待っていました！
+<b>{0}, {1}{2}까지 떴어요</b>|<b>{0}, {1}{2} so far</b>|<b>{0}、{1}{2}まで編みました</b>
+{0} 떠도 충분해요.|{0} is plenty.|{0}でも十分です。
+{0}, {1}단쯤|{0}, about {1} rows|{0}、{1}段くらい
+고르면 바로 새 작품으로 시작해요. 뜨던 건 그대로 있어요.|Pick one to start right away. Your current project stays as it is.|選ぶとすぐ新しい作品として始まります。今の作品はそのままです。
+3일 전|3 days before|3日前
+하루 전|1 day before|前日
+3일 전과 하루 전 아침 10시에 알려 줘요|We'll remind you 3 days and 1 day before, at 10am|3日前と前日の朝10時にお知らせします
+하루 전 아침 10시에 알려 줘요|We'll remind you 1 day before, at 10am|前日の朝10時にお知らせします
+마감이 가까우면 뜨숲을 열 때 알려 줘요|We'll tell you when you open the app near the due date|締め切りが近いと、アプリを開いたときにお知らせします
+<b>하루에 {0}{1}씩 뜨면 돼요</b>|<b>Knit {0}{1} a day to make it</b>|<b>1日{0}{1}ずつで間に合います</b>
+{0}마감 전에 알려 주기|{0}Remind me before it's due|{0}締め切り前に知らせる

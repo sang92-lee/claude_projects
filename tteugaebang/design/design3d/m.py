@@ -8,11 +8,12 @@ import c as CC
 S_=int(os.environ.get('S','6'));MODE=os.environ.get('MODE','a')      # a: 손 있는 a_4~a_6 / c: 손 없이 가까이 본 c_4~c_6
 XR=X1+.5*L+13;CX=XR+4;YH=286.;VV=np.array([-.94,0,.34]);CY=YH+18
 TIPS={2:CX-93,3:CX-22,4:CX+84,5:CX+35,6:CX-25,7:CX-72}
-RING={2:(CX,CY,46.),3:(CX,CY,46.),4:(CX,CY,46.),5:(CX+2,YH+34,38.),6:(CX-8,YH+60,29.),7:(CX-10,YH+66,27.)}
+RING={2:(CX,CY,46.),3:(CX,CY,46.),4:(CX,CY,46.),5:(CX-3,YH+34,38.),6:(CX-9,YH+54,30.),7:(CX-11,YH+60,26.)}
 def ringpts(k):
     cx,cy,RR=RING[k];C=np.array([cx,cy,4.0]);out=[]
     for t in [50,90,125,160,200,235,270,310]:
         sn=math.sin(math.radians(t));p=C+RR*(math.cos(math.radians(t))*np.array([0,1.,0])+sn*VV)+np.array([0,0,-5*max(0,-sn)])   # 오른쪽 테두리는 바늘대 뒤로 확실히
+        if p[1]>l2ch.KMA[1]-(30 if k<5 else 8):continue      # 매듭에서 올라온 두 다리 끝보다 아래로는 내려가지 않는다
         out.append(tuple(p)+((1,) if t in(50,90,200,270,310) else ()))
     return out
 def build(k,fo):
@@ -39,7 +40,7 @@ def build(k,fo):
 def solve_m(k,fo,ref=None):
     ctrl,h,ex=build(k,fo);P,pin=resample(ctrl,r/3);N=len(P)
     i2=idx(P,ex['i2p']);iF=idx(P,ex['fp'][:3]);ib=idx(P,ex['back']);ik1=idx(P,l2ch.KM1)
-    i2,i3,ib=l2ch.freeze(P,pin,ex['back'])
+    i2,i3,ib=l2ch.freeze(P,pin,ex['back'],soft=14)
     if ref is not None and k in(2,3,4):
         P[:ib-8]=ref[:ib-8];pin[:ib-8]=True      # 원래 고리는 2번 장에서 푼 모양 그대로
     sh=[(ib+12,iF-30,(.5 if k==2 else .92))]

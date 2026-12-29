@@ -6,7 +6,7 @@ from l2ch import *
 import hands as H
 cam(1.1,-180,89.5)
 KN=V2((X1,yc,0));print('매듭 화소',KN)
-K3=1.724;F3=dict(k=K3,mir=1,ang=-24,ax=float(KN[0])-6,ay=float(KN[1])+4)      # 집는 손(f3): 앱과 같은 배율·각도, 집는 점을 매듭에
+K3=1.724;F3=dict(k=K3,mir=1,ang=-24,ax=float(KN[0])+8,ay=float(KN[1])+4)      # 집는 손(f3): 앱과 같은 배율·각도, 집는 점을 매듭에
 f3=H.T(**F3);TIP=np.array(f3(292,24));BASE=np.array(f3(500,190));d=(TIP-BASE)/np.linalg.norm(TIP-BASE);nv=np.array([d[1],-d[0]]);nv=nv if nv[0]<0 else -nv
 C=TIP-d*150;print('검지 끝',TIP,'실이 넘는 자리',C)
 W=lambda p,z,pin=0:unview(p[0],p[1],z)+(z,)+((1,) if pin else ())
@@ -41,7 +41,7 @@ def run(k):
     draw(Q,h,YELf,name);dQ=info['dQ']
     if k in(3,4):
         j=int(np.argmin(((Q-np.array(fo[4][:3]))**2).sum(1)));sp=dQ[j]
-    if k==2:sp=dQ[info['ib']]+40
+    if k==2:sp=dQ[info['ib']]+8
     if k==1:
         # 바늘 쥔 손(f2): 손잡이 위에. 바늘이 화면에서 살짝 오른쪽 위로 올라가므로 그만큼 돌린다
         g=np.array(V2(h.W((300,0,0))));g2=np.array(V2(h.W((200,0,0))));ang=float(np.degrees(np.arctan2(g[1]-g2[1],g[0]-g2[0])));F2=dict(k=1.39,mir=0,ang=ang,ax=float(g[0]),ay=float(g[1]))

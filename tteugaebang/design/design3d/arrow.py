@@ -23,8 +23,8 @@ def arrow(name,pts,out,W=15,col=(228,87,46),behind=None):
     A[...,3]*=(1-ym);lay=Image.fromarray(A.astype(np.uint8),'RGBA');lay.save(out+'_arrow.png')
     base=Image.open(name+'_raw.png').convert('RGBA');base.alpha_composite(lay);base.convert('RGB').save(out+'_0_raw.png')
 if __name__=='__main__':
-    arrow('m_a3_1',[(440,350),(500,470),(630,470),(640,300)],'m_a3')
-    arrow('m_a4_1',[(722,505),(660,560),(590,540),(570,440)],'m_a4')
+    arrow('m_a3_1',[(454,350),(514,470),(644,470),(654,300)],'m_a3')
+    arrow('m_a4_1',[(736,505),(674,560),(604,540),(584,440)],'m_a4')
     c=Image.new('RGB',(1400,740),'white')
     for i,p in enumerate(('m_a3','m_a4')):c.paste(Image.open(p+'_0_raw.png').crop((300,50,1000,790)),(i*700,0))
     c.save('zm_a.png')

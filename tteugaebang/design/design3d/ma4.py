@@ -6,7 +6,7 @@ from l2ch import *
 import sc as _sc
 import c as CC
 S_=int(os.environ.get('S','6'));XR=X1+.5*L+13;YH=286.
-FR={1:(0,0),2:(.55,0),3:(1.1,0),4:(1.45,0),5:(1,1)}       # (바늘이 온 정도, 실이 걸린 정도)
+FR={1:(0,0),2:(.55,0),3:(1.1,0),4:(1.45,0),5:(1.3,1),6:(1,1)}       # 5: 실이 홈으로 떨어진 순간(바늘은 아직 깊이), 6: 바늘을 당겨 a_4 모습       # (바늘이 온 정도, 실이 걸린 정도)
 def even(pts,n):
     A=np.array([p[:3] for p in pts],float);s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(A,axis=0),axis=1))];t=np.linspace(0,s[-1],n+2)[1:-1]
     return [tuple(np.array([np.interp(v,s,A[:,k]) for k in range(3)])) for v in t]
@@ -25,10 +25,10 @@ def run(ks):
     CC.hand();fo,S=l2.finger_over();h3=[l2.H.layer('f3',**l2.F3)];t3=[l2.H.layer('f3t',**l2.F3)];tail=np.load('m_ref.npz')['tail']
     for k in ks:
         name='m_a4_%d'%k
-        if k==5:Q,h,info=l2ch.solve(0,fo,over=True,fp=fo[1],new=True)
+        if k>=5:Q,h,info=l2ch.solve(0,fo,over=True,fp=fo[1],new=True,off=(None if k==6 else 50+(OFF-50)*FR[k][0]))
         else:
             ctrl,h,ex=build(k,fo);Q,info=solve_ctrl(ctrl,h,ex,fo[1])
         j=idx(Q,fo[2]);Q=np.r_[Q[:j],tail];dQ=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Q,axis=0),axis=1))];info['dQ']=dQ
         draw(Q,h,YELf,name,S=S_);jj=idx(Q,fo[4]);l2.comp(name,under=h3,over=t3,split=dQ[jj]);print(name,'끝',flush=True)
 YELf=lambda s:np.tile(YEL,(len(s),1))
-if __name__=='__main__':run([int(a) for a in sys.argv[1:]] or [1,2,3,4,5])
+if __name__=='__main__':run([int(a) for a in sys.argv[1:]] or [1,2,3,4,5,6])

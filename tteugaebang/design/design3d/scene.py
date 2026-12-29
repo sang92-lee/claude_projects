@@ -3,16 +3,31 @@ import sys,numpy as np
 from r3d import *
 r=8.0;yc=385.0;L=52.0;w=3.2*r;X1=150.0
 xs=[X1+L*i for i in range(6)]   # 사슬 1~5의 밑동, xs[5]=사슬 5의 머리 자리(줄 끝)
+# 사슬·편물 그림의 매듭: 첫 고리 수업(l2ch)과 같은 풀매듭을 사슬 방향(오른쪽)으로 눕힌 것. 감은 줄 한 줄이 첫 사슬의 두 다리를 앞에서 가로질러 덮는다
+KCX=X1-.08*L;K_L=1.9*r;K_QT=K_L+2.05*r;K_QZ=2.3*r
+def KPc(s,t,z,pin=0):return (KCX+s,yc+t,z)+((1,) if pin else ())
+def tail_knot0():
+    qt,qz,kl=K_QT,K_QZ,K_L
+    return [(30,470,0,1),(64,446,0),(KCX-48,yc+12,-1.0*r),KPc(-36,-qt-8,-1.2*r),KPc(-16,-qt+2,-qz*.9),KPc(-5,0,-qz-.2*r),KPc(1,qt,-.1*r),KPc(6,0,qz+.3*r),KPc(11,-.92*qt,.3*qz),
+            KPc(7,-qt-.6*r,-qz-.8*r),KPc(-12,-3.4*r,-4.4*r),KPc(-26,-2.9*r,-3.0*r),KPc(-31,-2.0*r,-1.2*r),KPc(-24,-kl,.1*r),KPc(-10,-kl,.3*r,1),KPc(4,-kl,.3*r,1)]
+def first_loop0(x0):
+    kl=K_L;P=chain_loop(x0);P[0]=KPc(14,-kl,.4*r);P[1]=(x0+.34*L,yc-.62*w,1.6*r)
+    P[9]=(x0+.34*L,yc+.62*w,1.6*r);P[10]=KPc(14,kl,.4*r)
+    return P[:11]+[KPc(4,kl,.3*r,1),KPc(-10,kl,.2*r,1),KPc(-21,kl,-.4*r),KPc(-29,1.3*r,-2.4*r),KPc(-22,.5*r,-5.0*r)]+P[12:]
+# 한 번 풀어 굳힌 작은 매듭(mkknot_s.py가 만든다). 모든 사슬·편물 그림이 같은 점을 쓴다. 매듭 부분은 촘촘히 고정
+_KS=None
+def _ks():
+    global _KS
+    if _KS is None:
+        import os;f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'knot_s.npz');_KS=dict(np.load(f)) if os.path.exists(f) and not os.environ.get('MKKNOT') else {}
+    return _KS
 def tail_knot():
-    # 짧은 실 -> 첫 고리(사슬 1이 된 고리)의 두 다리 목을 감아 조인 매듭 -> 첫 고리 다리. 첫 매듭 수업과 같은 순서: 짧은 실이 만든 동그라미 속으로 실뭉치 쪽 실의 고리가 지나간다
-    x0=X1;xk=x0+.02*L;q=2.25*r;zc=.2*r
-    return [(30,470,0,1),(64,446,0),(xk-16,yc+q+20,zc+.4*r),(xk-6,yc+q,zc),(xk-5,yc,zc+q),(xk-4,yc-q,zc),(xk-2,yc,zc-q),(xk+1,yc+q,zc),(xk+3,yc,zc+q),(xk+5,yc-q,zc),(xk+3,yc-q*.6,zc-q*.9),
-            (x0-.36*L,yc-2.0*r,-1.6*r),(x0-.44*L,yc-1.2*r,-.4*r),(x0-.2*L,yc-1.1*r,.1*r)]
+    k=_ks()
+    return [tuple(p)+(1,) for p in k['A'].tolist()] if k else tail_knot0()
 def first_loop(x0):
-    P=chain_loop(x0);P[0]=(x0+.16*L,yc-1.15*r,.6*r);P[1]=(x0+.3*L,yc-.5*w,1.6*r)
-    P[9]=(x0+.3*L,yc+.5*w,1.6*r);P[10]=(x0+.16*L,yc+1.15*r,.6*r)
-    P[11]=(x0-.2*L,yc+1.1*r,.1*r);P.insert(12,(x0-.46*L,yc+1.6*r,-1.2*r));P[13]=(x0-.2*L,yc+.42*w,-3.3*r)
-    return P
+    k=_ks();P=first_loop0(x0)
+    if not k:return P
+    return P[2:9]+[tuple(p)+(1,) for p in k['B'].tolist()]+P[16:]
 def chain_loop(x0,bump=True):
     P=[(x0,yc-.34*w,-1.4*r),(x0+.14*L,yc-.38*w,2.1*r),(x0+.42*L,yc-.86*w,1.7*r),(x0+.72*L,yc-w,1.0*r),(x0+L+.04*L,yc-.82*w,.1*r),(x0+L+.30*L,yc,-.1*r,1),(x0+L+.04*L,yc+.82*w,.1*r),
        (x0+.72*L,yc+w,1.0*r),(x0+.42*L,yc+.86*w,1.7*r),(x0+.14*L,yc+.38*w,2.1*r),(x0,yc+.34*w,-1.4*r)]

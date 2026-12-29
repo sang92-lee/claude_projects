@@ -30,9 +30,9 @@ def run(ks):
             wd=V[:,0].max()-V[:,0].min();ht=V[:,1].max()-V[:,1].min();SCN.ZM=min(.95,640/wd,440/ht);SCN.OX=(V[:,0].min()+V[:,0].max())/2-350/SCN.ZM;SCN.OY=(V[:,1].max()+24)-500/SCN.ZM;print('cam',SCN.ZM,SCN.OX,SCN.OY,wd,ht)
         if k not in ks:continue
         dQ=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Q,axis=0),axis=1))];st=lambda s,a,b:(np.clip((s-a)/6+.5,0,1)*np.clip((b-s)/6+.5,0,1))[:,None]
-        sK=dQ[max(ik0,ik1)]+30;sT0,sT1,sN=dQ[iT0],dQ[iT1],dQ[iN]
+        KS_=SCN._ks();sK=dQ[I(R(tuple(KS_['A'][-1]),th))]+4;sB0,sB1=dQ[I(R(tuple(KS_['B'][0]),th))]-4,dQ[I(R(tuple(KS_['B'][-1]),th))]+4;sT0,sT1,sN=dQ[iT0],dQ[iT1],dQ[iN]
         def cf(s):
             cc=np.tile(CREAM,(len(s),1));t=np.clip((s-sN)/6+.5,0,1)[:,None];cc=cc*(1-t)+YEL*t
-            t=st(s,sT0,sN);cc=cc*(1-t)+E.ORG*t;t=np.clip((sK-s)/6+.5,0,1)[:,None];return cc*(1-t)+KC*t
+            t=st(s,sT0,sN);cc=cc*(1-t)+E.ORG*t;t=np.maximum(np.clip((sK-s)/6+.5,0,1)[:,None],st(s,sB0,sB1));return cc*(1-t)+KC*t
         name='m_e1_%d'%k;RW.draw(Q,h,cf,name,S=S_);im=Image.open(name+'_3d.png');(im if im.size==(1400,1000) else im.resize((1400,1000),Image.LANCZOS)).save(name+'_raw.png');print(name,'끝',flush=True)
 if __name__=='__main__':run([int(a) for a in sys.argv[1:]] or [1,2,3,4,5,6,7])

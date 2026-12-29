@@ -39,7 +39,7 @@ with sync_playwright() as p:
     except OSError: src=''
     if src:  # 앱의 캔버스 그리기로도 같은 그림이 나오는지
         a=src.index('async function bake(');e=src.index('\n',src.index('return c}',a)) if 'return c}' in src[a:] else None
-        g.add_script_tag(content=src[a:e])
+        g.add_script_tag(content='const '+re.search(r'INH=[^;]*?\][^;,]*',src)[0]+';'+src[a:e])
         g.evaluate('h=>{document.body.outerHTML=h}',H('<div id="z" style="display:flex;gap:14px"></div>'))
         g.evaluate("async()=>{for(const c of['#F6D9D4','#3A3560']){const s=neu(c,1);const v=await bake(s.replace(' xmlns=\"http://www.w3.org/2000/svg\"',''),690,888);v.style.width='345px';z.append(v);const d=document.createElement('div');d.style.width='345px';d.innerHTML=s;z.append(d)}}")
         g.screenshot(path='/private/tmp/claude-501/-Users-sanghyeok-claude-projects/c740cc1e-67a9-4f7a-a107-567c74e3fa39/scratchpad/bake_cmp.png')

@@ -7,15 +7,23 @@ from sc import ohook,yo3,hk3,ring,nrm
 from r3d import relax,render,resample,hexc
 from e import RHO
 ORG=hexc('#ECA83C');DARK=hexc('#CFAE74')
-import os;TURN=float(os.environ.get('TURN','6.5'))
+import os;TURN=float(os.environ.get('TURN','7.0'))
 NC=6;KS=1.18;KV=.8;CIR=TURN*L*KS;RC=CIR/(2*np.pi);CX,CY=330.,372.;T0=np.radians(80);XE=X1+NC*L;HOLE_Y=yc-.46*w
 def B(p):
     """곧은 사슬 좌표 -> 동그랗게 만 좌표. 사슬이 진행하면 위에서 왼쪽으로 돈다(위쪽 가닥이 바깥)"""
     th=T0+(p[0]-X1)*KS/RC;R=RC+(yc-p[1])*KV;return (CX+R*np.cos(th),CY-R*np.sin(th),p[2])+tuple(p[3:])
 BL=lambda P:[B(p) for p in P]
 Xm=lambda d:X1+TURN*L+1.44*L-d          # 첫 사슬의 구멍 자리(한 바퀴 돌아온 좌표, 좌우를 뒤집어 놓는다)
+KZ=float(os.environ.get('KZ','-10'));KSH=float(os.environ.get('KSH','0'))      # 매듭을 고리 뒤쪽으로 / 사슬 반대쪽으로 옮긴 만큼
+_kc=np.array([X1-14.,yc,0.]);_kb=np.array(B((_kc[0]-KSH,yc,0))[:3]);_e=1e-2;_th=T0+(_kc[0]-KSH-X1)*KS/RC;_ut=np.array([-np.sin(_th),-np.cos(_th),0]);_uo=np.array([np.cos(_th),-np.sin(_th),0])
+def BK_(p):
+    # 매듭은 휘거나 눌리지 않게 통째로 옮긴다(다른 그림과 같은 모양)
+    d=np.array(p[:3])-_kc;q=_kb+d[0]*_ut-d[1]*_uo+np.array([0,0,d[2]+KZ]);return tuple(q)+tuple(p[3:])
 def chain():
-    P=chain_base(NC);return [(CX+190,CY+70,-2*r,1),(CX+110,CY+30,-6*r),(CX+40,CY-6,-5*r)]+BL(P[2:])
+    A=tail_knot();F=first_loop(X1);nb=len(F)-9;R=[p for p in A if p[0]>X1-62]
+    P=chain_base(NC)[len(A)+len(F):];k0=np.array(BK_(R[0])[:3]);dd=k0-np.array(BK_(R[2])[:3]);dd/=np.linalg.norm(dd)
+    t1=k0+dd*16;TL=[tuple(t1+np.array([112,58,2*r]))+(1,),tuple(t1+np.array([62,26,0])),tuple(t1)]
+    return TL+[BK_(p) for p in R]+BL(F[:7])+[BK_(p) for p in F[7:7+nb]]+BL(F[7+nb:])+BL(P)
 LS=BL([(XE,yc-.34*w,-1.4*r),(XE-3,yc-.38*w,2.1*r),(XE+3,yc-w-1.6*r,2.5*r)])
 LE=BL([(XE-23,yc-w-1.6*r,2.6*r),(XE-19,yc-.1*w,2.5*r),(XE-11,yc+.36*w,2.1*r),(XE-5,yc+.34*w,-1.4*r),(XE+8,yc+.2*w,-3.2*r)])
 HU=BL([(Xm(.62*L),HOLE_Y,-1.6*r),(Xm(.56*L),yc-.56*w,1.6*r),(Xm(.52*L),yc-w-.4*r,3.3*r),(Xm(.50*L),yc-w-2.4*r,3.2*r)])
@@ -26,7 +34,7 @@ def fingf(ax,ay):return [(ax-30,ay-11,-7.5*r),(ax-60,ay-67,-9.5*r),(ax-86,ay-149
 def state(k):
     C=chain();mk=dict(n0=LS[0])
     if k==1:
-        xr=E[0]+6;h=ohook((xr-148,E[1]-70,4.0),(1,0,0),gl=318)
+        xr=E[0]+6;h=ohook((xr-148,E[1]-84,4.0),(1,0,0),gl=318)
         P=C+LS+ring(h,148,142,156)+LE+[BK,(PTH[0]-30,PTH[1]-20,-5.8*r),(PTH[0]-60,PTH[1]-40,-6.2*r)]+fingf(PTH[0]-60,PTH[1]-40);return P,h,mk
     if k in(2,3):
         RA=np.array([E[0]+10,E[1]-67,57.]);DD=nrm(RA-PTH);TIPB=101;h=ohook(PTH-TIPB*DD,DD,gl=330);u=TIPB+float(np.linalg.norm(RA-PTH))

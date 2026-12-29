@@ -43,6 +43,7 @@ def relax(P,pin,r,hook=None,it=200,gap=2.0,skip=None,smooth=.25,log=True,shrink=
     tgt={};ini={}
     for k in range(it):
         # 조이기: 구간 안에서 실이 미끄러지게(점을 고르게 다시 놓고) 목표 길이를 조금씩 줄인다. 팽팽해지면(늘어남 3%) 멈춘다
+        if k==0:shrink=[c for c in shrink if c[1]-c[0]>4 and pin[c[0]:c[1]+1].mean()<.25]   # 이미 굳혀 둔(촘촘히 고정된) 매듭 구간은 다시 조이지 않는다
         for j,sec in enumerate(shrink):
             i0,i1,fmin=sec[:3];stn=sec[3] if len(sec)>3 else strain
             seg=P[i0:i1+1];dl=np.linalg.norm(np.diff(seg,axis=0),axis=1);cur=dl.sum()

@@ -82,7 +82,66 @@ def run_pull(ks):
             rr=[(dQ[idx(P,a)],dQ[idx(P,b)]) for a,b in (ex['r2'],ex['r1'])];out('m_sc6_%d'%k,Q,h,cfp(P,dQ,i2,rr))
     if 6 in ks:
         Q,h,cf,info=SC.solve('6');im,d=SC.draw('6',Q,h,cf,S=S_);im.save('m_sc6_6_raw.png');print('m_sc6_6 끝')
+# ---- 고리 두 개 빼기(다시): 고리는 벌리지 않는다. 바늘이 오른쪽으로 빠지며 고리가 하나씩 벗겨지고, 벗겨진 두 고리가 코 머리로 내려앉는다
+LOOPC=hexc('#D4792A')
+HY2=286.;TIP2={2:C1-55.,3:C1+14.,4:C2+20.};TIPT=C2+26.
+def loops2(h,on1=True,on2=True,hx=None):
+    # sc5와 같은 두 고리(바늘대 축을 감싼 고리). 바늘이 빠진 뒤에도 같은 자리에 선다
+    hA=HA();R2=ring(hA,x6+10-214,x6+4-214,x6+18-214);R1=ring(hA,x4+.7*L-214,x4+.52*L-214,x4+.9*L-214)
+    return R2,R1
+def legsA(xend):
+    P=[(352,332,-44),(318,306,-30),(322,294,-8),(341,294,5)]
+    if xend>390:P+=[(382,294,4),(420,294,4)]
+    return P
+def legsB(xend):
+    P=[]
+    if xend>390:P+=[(420,278,4),(382,278,4)]
+    return P+[(341,278,3),(322,277,-8),(308,268,-30),(288,255,-60),(264,252,-9.5*r)]
+def ctrl2(k):
+    tx=TIP2[k];h=ohook((tx,HY2,4.0),(1,0,0),gl=318);W=lambda p:tuple(h.W(p));q=QT;R2,R1=loops2(h)
+    P=base()+loop2_start()+R2+loop2_end()+hole_up()+R1+hole_down()
+    if k==2:
+        Y=yo3(h);P+=[(x4+.8*L-10,yc-w-34,-5.6*r),(tx+56,HY2+46,-3.6*r)]+Y+[(tx+26,HY2-50,-6*r)]
+    else:
+        P+=legsA(tx)+[W(p) for p in [(-8,12,16),(18,15,q*.95),(29,9.5,q*.55),(34,7,0),(29,9,-q*.55),(16,7,-q*1.1),(-6,0,-18)]]+legsB(tx)
+    return P+FING[2:],h
+def ctrlT():
+    # 사이 장면의 출발점: 새 고리가 턱에서 바늘대로 올라앉은 모습(점 개수와 순서를 sc6과 똑같이 맞춘다)
+    tx=TIPT;q=13+r+.5;xl=tx+64;R2,R1=loops2(None)
+    P=base()+loop2_start()+R2+[(x6+21,yc-w-1.6*r+20,-8.)]+loop2_end()+hole_up()+R1+hole_down()
+    P+=legsA(999)+[(xl-34,HY2+9,4+q*.8),(xl-10,HY2+5,4+q),(xl,HY2-q*.72,4+q*.72),(xl+1,HY2-q,4.),(xl+2,HY2-q*.72,4-q*.72),(xl-10,HY2-5,4-q),(xl-34,HY2-9,4-q*.8)]+legsB(999)+FING[2:]
+    return P,(tx,HY2,4.0,318.)
+def ctrlB():
+    P,h=sceneB();yt=315.0;xm=x4+.74*L;return P,(xm-64,yt-2.3*r-52,5.1*r,420.)
+def colf2(dQ,i2,il):
+    sa,sb=dQ[i2],dQ[il]
+    def cf(s):
+        t=np.clip((s-sa+SOFF)/6+.5,0,1)[:,None];c=CREAM*(1-t)+LOOPC*t;y=np.clip((s-sb)/8+.5,0,1)[:,None];return c*(1-y)+YEL*y
+    return cf
+def run_pull(ks):
+    SCN.OX=88;Q1,h1,cf1,info1=SC.solve('5');SCN.OX=88
+    c5,_,_=s5();P5,_=resample(c5,r/3);i25=idx(P5,(x6,yc-.34*w,-1.4*r));jf=i25-6;HDE=hole_down()[-1]
+    def fin(name,P,Q,h,i2):
+        dQ=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Q,axis=0),axis=1))];out(name,Q,h,colf2(dQ,i2,idx(P,HDE)))
+    for k in ks:
+        name='m_sc6_%d'%k
+        if k==1:fin(name,P5,Q1,h1,i25);continue
+        if k in(2,3,4):
+            ctrl,h=ctrl2(k);P,pin=resample(ctrl,r/3);N=len(P);iF=idx(P,FING[2]);ihd=idx(P,HDE);jz=ihd-8;P[:jz]=Q1[:jz];pin[:jz]=True      # 두 고리도 sc5에서 푼 모양 그대로
+            Q=relax(P,pin,r,h,it=520,smooth=.18,shrink=([(ihd,iF-30,.5)] if k==2 else [(ihd,iF-30,.9)]),free=(iF-30,N-1))
+        elif k in(5,6):
+            f={5:.34,6:.68}[k];cT,hT=ctrlT();cB,hB=ctrlB();assert len(cT)==len(cB),(len(cT),len(cB))
+            ctrl=[tuple((1-f)*np.array(a[:3])+f*np.array(b[:3]))+tuple(a[3:]) for a,b in zip(cT,cB)];hp=[(1-f)*a+f*b for a,b in zip(hT,hB)]
+            h=hook(hp[0],hp[1],hp[2],gl=hp[3]);P,pin=resample(ctrl,r/3);N=len(P);fp=tuple((1-f)*np.array(FING[2])+f*np.array((FING[2][0]-FSH,)+FING[2][1:]));iF=idx(P,fp);P[:jf]=Q1[:jf];pin[:jf]=True
+            i2=idx(P,(x6,yc-.34*w,-1.4*r));Q=relax(P,pin,r,h,it=520,smooth=.18,shrink=[(i2,idx(P,tuple((1-f)*np.array(a)+f*np.array(b) for a,b in zip(cT[-12-7-6-1][:3],cB[-12-7-6-1][:3]))),.7-.15*f)],free=(iF-30,N-1))
+        else:
+            P,pin,h,s0=build('b');N=len(P);i2=idx(P,(x6,yc-.34*w,-1.4*r));fp=(FING[2][0]-FSH,)+FING[2][1:];iF=idx(P,fp)
+            iE=idx(P,(x4+.86*L,HOLE_Y,-4.8*r));iH=idx(P,(x4+.62*L,HOLE_Y,-1.6*r));iD=idx(P,(x4+1.06*L,HOLE_Y+2,-4.6*r));iX=idx(P,BM['exit'])
+            P[:jf]=Q1[:jf];pin[:jf]=True;gw=np.ones(N);gw[i2:iX+8]=SQ
+            Q=relax(P,pin,r,h,it=800,smooth=.12,shrink=[(i2,iE,.45,1.07),(iH,iD,.45,1.05),(iD,iF-30,.5)],free=(iF-30,N-1),gapw=gw)
+        if not hasattr(h,'tip'):h.tip=None;h.ex=None
+        fin(name,P,Q,h,idx(P,(x6,yc-.34*w,-1.4*r)))
 if __name__=='__main__':
     what=sys.argv[1];ks=[int(a) for a in sys.argv[2:]]
     if what=='ins':run_ins(ks or [1,2,3,4,5])
-    if what=='pull':run_pull(ks or [1,2,3,4,5,6])
+    if what=='pull':run_pull(ks or [1,2,3,4,5,6,7])

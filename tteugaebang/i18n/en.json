@@ -736,10 +736,10 @@
 "/뜨숲(이|은)?(뭐|무)|뭐하는(곳|앱|데)|사용법|어떻게써|처음/": "whatisknitwood|what'sknitwood|whatistteusup|what'stteusup|whatisthisapp|howtouse|howdoiuse|howdoesthiswork|gettingstarted",
 "뜬 만큼 단을 적고, 그걸 마을에서 같이 보는 앱이에요. 뜨기 탭에서 한 단 뜰 때마다 가운데 실뭉치를 누르면 돼요.": "It's an app where you log each row you knit and share your progress in a little village. On the Knit tab, tap the ball of yarn in the middle every time you finish a row.",
 "뜨기로 가기": "Go to Knit",
-"모임터는 어디예요?": "Where are the circles?",
+"모임터는 어디예요?": "Where is the campfire circle?",
 "/모임터|모닥불|같이앉|앉(는|을|고|아)/": "circles|campfire|sittogether|wheretosit|canisit|sitdown",
 "숲마다 하나씩 있어요. 가까이 가면 자리에 앉고, 나까지 일곱 명이 같이 떠요.": "There's one in every forest. Walk up to it to take a seat, and up to seven of you can knit together.",
-"모임터로 걸어가기": "Walk to the circle",
+"모임터로 걸어가기": "Walk to the campfire circle",
 "함께 뜨기는 뭐예요?": "What is a knit-along?",
 "/함께뜨|함뜨|같이뜨|친구랑/": "knit-along|knitalong|knittogether|withfriends|withafriend|withmyfriend",
 "친구랑 같은 걸 각자 집에서 뜨면서 서로 얼마나 떴는지 보는 방이에요. 작품 탭 맨 위에 있어요.": "It's a room where you and your friends make the same thing at your own homes and see how far everyone's come. It's at the top of the Projects tab.",
@@ -3390,5 +3390,6 @@
 "뜨개가 처음이에요, 배울래요": "I'm new to this, teach me",
 "담요 친구들": "Blanket friends",
 "여기 있는 담요 친구들은 앱 속 친구들이에요. 진짜 사람들은 뜨숲 마을에서 만날 수 있어요.": "These blanket friends live in the app. You can meet real people in Knitwood village.",
-"왼손잡이로 보기": "Left-handed view"
+"왼손잡이로 보기": "Left-handed view",
+"자주색 매듭이 오른쪽으로 왔어요": "Purple knot is now on the right"
 }

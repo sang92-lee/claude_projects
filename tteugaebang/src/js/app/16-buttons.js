@@ -199,7 +199,7 @@ const A={
  closeV(){save();view=null;$('#viewer').hidden=true;$('#viewer').innerHTML='';document.body.style.overflow='';render()},
  tool(id){view.tool=id;vdraw()},
  undo(){const h=view.hist.pop();if(!h)return;strokes[h[0]]=h[2];put('kv','st:'+h[0],h[2]);ink(h[1])},
- zoom(id){view.z=Math.max(1,Math.min(3,view.z+ +id*.5));P(view.id).zoom=view.z;vdraw()},
+ zoom(id){const a=$('.vs'),h=a.clientHeight/2,m=a.scrollTop+h,o=view.z;view.z=Math.max(1,Math.min(3,o+ +id*.5));P(view.id).zoom=view.z;vdraw();$('.vs').scrollTop=m*view.z/o-h},
  guide(){const g=P(view.id).guide;g.on=!g.on;if(g.on){A.gp(1)}save();vdraw()},
  gp(q){
   const g=P(view.id).guide,i=seen(),r=$(`.pg[data-i="${i}"]`).getBoundingClientRect(),s=$('.vs').getBoundingClientRect();
@@ -252,12 +252,23 @@ document.addEventListener('submit',e=>{
   if(p&&(pv('unit')||'row')!=(p.unit||'row')){
    delete p.cal;
    delete p.bq;
+   let k=1;
    if(p.rows&&d.nrow!==''&&d.nrow!=null){
     const cm=pv('unit')=='cm',x=Math.min(99999,Math.max(0,+d.nrow||0));
     const o=p.rows;
     p.rows=cm?Math.round(x*10)/10:Math.round(x);
     for(const m of p.marks||[])m.row=Math.max(1,Math.round(m.row*p.rows/o));
     for(const q of p.parts||[]){const v=q.v*p.rows/o;q.v=cm?r1(v):Math.round(v);if(q.g)q.g=Math.max(1,Math.round(q.g*p.rows/o))}
+    k=p.rows/o
+   }
+   const cm=pv('unit')=='cm',x=S.days[dk()],w=x?.w?.[p.id];
+   if(w?.r&&!!w.u!=cm){
+    const v=cm?r1(w.r*k):Math.round(w.r*k),[a,b]=cm?['rows','cm']:['cm','rows'];
+    x[a]=Math.max(0,r1((x[a]||0)-w.r));
+    x[b]=r1((x[b]||0)+v);
+    w.r=v;
+    w.u=cm?1:0;
+    if(S.ok)S.ok.s=okSum()
    }
   }
   if(nw){p={id:uid(),rows:0,sec:0,status:'ing',marks:[],photos:[],pages:[],created:Date.now()};S.projects.unshift(p)}

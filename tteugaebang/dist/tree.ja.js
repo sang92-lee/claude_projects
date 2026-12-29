@@ -266,13 +266,13 @@ async function treeSheet(){
  if(!v){if($('#sheet').open)close();return toast('木を読み込めませんでした。インターネットを確認してください')}
  const me=v.me;
  smk('tr',treeSheet),sheet(`<h2>ココの木</h2><p class="muted" style="margin-top:-8px">ひと目ひと目、みんなが編んだ毛糸がつながって服になります。</p><div class="trp"><div>${treeSvg(v)}${trMy==null?"":`<em style="top:${((trMy+242)/258*100).toFixed(1)}%">わたしの毛糸</em>`}</div></div>${trBar(v)}<p class="trn"><b>${trNm(v)}${v.d?' 完成！':''}</b><span>${Math.min(v.r,v.g)} / ${v.g}段</span></p>
- <p class="trm">${me?me.r?`わたしは<b>${me.r}段</b>編み足しました。${v.d?' 新しい服はもうすぐ始まります。':''}`:'まだ自分のしま模様がありません。「編む」で一段数えるだけでつきます。':'家を建てると、自分が編んだ段も木につきます。'}</p><button class="btn main wd" data-a="${me?'trPick':'twJoin'}">${me?'自分の作品をかける':'あみもりに引っ越してくる'}</button>
+ <p class="trm">${me?me.r?`わたしは<b>${me.r}段</b>編み足しました。${v.d?' 新しい服はもうすぐ始まります。':''}`:'まだ自分のしま模様がありません。「編む」で一段数えるだけでつきます。':'家を建てると、自分が編んだ段も木につきます。'}</p><button class="btn main wd" data-a="${me?'trPick':'twJoin'}">${me?'自分の作品をかける':'あみもりに引っ越す'}</button>
  <div class="sec">${v.hc?`かかっている作品 ${v.hc}個`:'かかっている作品'}</div><div class="trg">${v.hg.map((w,i)=>`<button data-a="trOne" data-id="${i}">${workSvg(w.k,w.c)}<b>${esc(w.n)}</b><small>${esc(w.hn)}の家</small></button>`).join('')}${v.hg.length<9?`<button data-a="trCo">${workSvg(COW.k,COW.c)}<b>${COW.n}</b><small>ココがかけました</small></button>`:''}</div>
  ${v.by.length?`<div class="sec">いっしょに編んだ人 ${v.cnt}人</div><div class="trw">${v.by.map(h=>`<button data-a="twIn" data-id="${h.id}">${esc(h.n)} <b>${h.r}段</b></button>`).join('')}</div>`:''}`)
 }
 function trCo(){
  const on=TR.v?.me;
- sheet(`<button class="lk" data-a="trS">ココの木へ</button><div class="wks"><svg viewBox="-60 -60 120 120">${workArt(COW.k,COW.c,0,COW.m,COW.fz)}${workFace(COW.k,true)}</svg></div><h2>${COW.n}</h2><p class="muted">ココが最初にひとつかけました。となりは、できあがった作品を待っています。</p><button class="btn main wd" data-a="${on?'trPick':'twJoin'}">${on?'自分の作品をかける':'あみもりに引っ越してくる'}</button>`)
+ sheet(`<button class="lk" data-a="trS">ココの木へ</button><div class="wks"><svg viewBox="-60 -60 120 120">${workArt(COW.k,COW.c,0,COW.m,COW.fz)}${workFace(COW.k,true)}</svg></div><h2>${COW.n}</h2><p class="muted">ココが最初にひとつかけました。となりは、できあがった作品を待っています。</p><button class="btn main wd" data-a="${on?'trPick':'twJoin'}">${on?'自分の作品をかける':'あみもりに引っ越す'}</button>`)
 }
 function treeOne(i){
  const w=TR.v?.hg[i];

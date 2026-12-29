@@ -1074,7 +1074,7 @@ NQ=kSeq([['k',5],['tug'],['p',5],['sway'],['k',5],['cup'],['p',5],['count'],['up
 const STR={e:0,d:1,k:'str',n:0};// 오래 뜨면 같이 스트레칭: 50분에 한 번만, 말풍선으로 조용히
 function strGo(d=11000){STR.k='str';STR.d=d;STR.e=performance.now()+d}
 setInterval(()=>{
- if(!S.timer)return void(STR.n=0);
+ if(typeof S=='undefined'||!S.timer)return void(STR.n=0);
  const n=Math.floor(running()/3000);
  if(!STR.n&&n&&running()%3000>120)STR.n=n;
  if(n<=STR.n||document.hidden||tab!='home'||view||$('#sheet').open)return;

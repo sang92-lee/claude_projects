@@ -238,11 +238,12 @@ function uqDraw(x,f,I,img,m,t,glow){
 }
 const uqN=()=>UQ.filter((_,i)=>S.dex?.['u'+i]).length,
 uqSec=()=>{
- const n=uqN(),ok=n>=CAS,on=S.ho==5;
- return`<section class="dxg dxu${ok?' ok':''}"><div class="dxh">${houseS(S.roof||ROOF[0],1,5).replace('<svg','<svg aria-hidden="true"')}<span><b>드문 보물</b><small>${ok?'털실 성을 지을 수 있어요!':'네 가지를 모으면 털실 성을 지어요'}</small></span><em>${n}/${UQ.length}</em></div><div class="dxl">${UQ.map((u,i)=>{const k='u'+i,h=S.dex?.[k],v=uqV(u),on=!h&&v>=u[3];return`<div class="${h?'':'no'}">${dxS(k)}<small>${h?u[0]:on?'길가에 있어요!':u[2]=='r'?`${u[3]}단 뜨기`:u[2]=='q'?`퀴즈 ${u[3]}개 맞히기`:`${u[3]}일 들르기`}</small>${h||on?'':`<u role="progressbar" aria-valuemin="0" aria-valuemax="${u[3]}" aria-valuenow="${Math.min(v,u[3])}" aria-label="${u[2]=='r'?`지금 ${v}단`:u[2]=='q'?`지금 ${v}개`:`지금 ${v}일`}"><s style="width:${Math.min(100,v/u[3]*100)}%"></s></u>`}</div>`}).join('')}</div><p class="muted">지금까지 ${uqRows()}단 떴고, ${uqDays()}일 들렀어요. 쉬었다 와도 줄지 않아요.</p>${S.ok.x>=1?`<details class="okd"><summary>적은 단보다 적게 보여요</summary><p>작품 기록에는 적은 대로 다 남아 있어요. 보물, 방 가구, 나무에는 뜰 만한 시간이 지난 단만 세요.</p><p>뜨기 시작을 누르고 뜨면 뜬 시간만큼 다 세요. 안 누르고 나중에 적으면 하루에 60단까지 세요. 하루에 세는 단은 모두 200단까지예요.</p></details>`:''}${ok?`<button class="btn wd ${on?'on':'main'}" data-a="dxHo" data-id="${on?0:5}">${on?'모자 집으로 돌아가기':'이 집으로 바꾸기'}</button>`:''}</section>`
+ const n=uqN(),ok=n>=CAS,on=S.ho==5,ur=uqRows(),ud=uqDays();
+ return`<section class="dxg dxu${ok?' ok':''}"><div class="dxh">${houseS(S.roof||ROOF[0],1,5).replace('<svg','<svg aria-hidden="true"')}<span><b>드문 보물</b><small>${ok?'털실 성을 지을 수 있어요!':'네 가지를 모으면 털실 성을 지어요'}</small></span><em>${n}/${UQ.length}</em></div><div class="dxl">${UQ.map((u,i)=>{const k='u'+i,h=S.dex?.[k],v=uqV(u),on=!h&&v>=u[3];return`<div class="${h?'':'no'}">${dxS(k)}<small>${h?u[0]:on?'길가에 있어요!':u[2]=='r'?`${u[3]}단 뜨기`:u[2]=='q'?`퀴즈 ${u[3]}개 맞히기`:`${u[3]}일 들르기`}</small>${h||on?'':`<u role="progressbar" aria-valuemin="0" aria-valuemax="${u[3]}" aria-valuenow="${Math.min(v,u[3])}" aria-label="${u[2]=='r'?`지금 ${v}단`:u[2]=='q'?`지금 ${v}개`:`지금 ${v}일`}"><s style="width:${Math.min(100,v/u[3]*100)}%"></s></u>`}</div>`}).join('')}</div><p class="muted">지금까지 ${ur}단 떴고, ${ud}일 들렀어요. 쉬었다 와도 줄지 않아요.</p>${S.ok.x>=1?`<details class="okd"><summary>적은 단보다 적게 보여요</summary><p>작품 기록에는 적은 대로 다 남아 있어요. 보물, 방 가구, 나무에는 뜰 만한 시간이 지난 단만 세요.</p><p>뜨기 시작을 누르고 뜨면 뜬 시간만큼 다 세요. 안 누르고 나중에 적으면 하루에 60단까지 세요. 하루에 세는 단은 모두 200단까지예요.</p></details>`:''}${ok?`<button class="btn wd ${on?'on':'main'}" data-a="dxHo" data-id="${on?0:5}">${on?'모자 집으로 돌아가기':'이 집으로 바꾸기'}</button>`:''}</section>`
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(uqVisit,1500)});
-setTimeout(uqVisit,2600);
+// 인터넷이 느리면 app.js가 2.6초보다 늦게 온다. 조각이 다 온 뒤부터 잰다
+document.addEventListener('DOMContentLoaded',()=>setTimeout(uqVisit,2600));
 /* 어디에 떨어져 있나: 날짜, 숲, 때로 정해진다. 주운 것은 그날 다시 나오지 않는다 */
 const dxBand=()=>{const n=dayTone().n;return n=='밤'||n=='땅거미'?3:n=='새벽'||n=='아침'?2:0};
 const dxMemo=new Map();

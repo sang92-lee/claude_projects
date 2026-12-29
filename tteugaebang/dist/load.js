@@ -2,6 +2,8 @@
 (function(){
  var W={en:['Menu','View pattern','Pick a color'],ja:['メニュー','編み図を見る','色を選ぶ']}[LANG];
  W&&['tabs','viewer','cp'].forEach(function(i,k){document.getElementById(i).setAttribute('aria-label',W[k])});
+ var sp=document.getElementById('splash');
+ if(sp&&LANG!='ko')sp.setAttribute('aria-label',LANG=='ja'?'あみもり':'Knitwood');
  var L=LANG=='ko'?'':'.'+LANG,V=document.currentScript.src.split('?')[1];
  if(L){
   document.querySelector('link[rel=manifest]').href='manifest'+L+'.webmanifest';

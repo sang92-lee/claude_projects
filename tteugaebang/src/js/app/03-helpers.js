@@ -75,4 +75,4 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id=='sheet')close()});
 $('#sheet').addEventListener('click',e=>{const d=e.currentTarget;if(d.open)d.style.minHeight=`min(${d.offsetHeight}px,90dvh)`},true);
 const day=k=>S.days[k]||={sec:0,rows:0};
 // 그날 작품마다 뜬 단과 시간. 이름과 색도 적어둬서 작품을 지워도 무엇이었는지 남는다
-const dayP=(k,p)=>{const w=(day(k).w||={})[p.id]||={s:0,r:0};w.n=p.name;w.k=p.kind;w.c=p.shot||p.color;w.u=U(p)=='cm'?1:0;return w};
+const dayP=(k,p)=>{const w=(day(k).w||={})[p.id]||={s:0,r:0};w.n=p.name;w.k=p.kind;w.c=p.shot||p.color;if(!w.r||w.u==null)w.u=U(p)=='cm'?1:0;return w};

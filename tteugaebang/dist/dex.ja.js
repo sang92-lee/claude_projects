@@ -238,11 +238,12 @@ function uqDraw(x,f,I,img,m,t,glow){
 }
 const uqN=()=>UQ.filter((_,i)=>S.dex?.['u'+i]).length,
 uqSec=()=>{
- const n=uqN(),ok=n>=CAS,on=S.ho==5;
- return`<section class="dxg dxu${ok?' ok':''}"><div class="dxh">${houseS(S.roof||ROOF[0],1,5).replace('<svg','<svg aria-hidden="true"')}<span><b>めずらしい宝物</b><small>${ok?'毛糸のお城を建てられます！':'4つ集めると毛糸のお城が建ちます'}</small></span><em>${n}/${UQ.length}</em></div><div class="dxl">${UQ.map((u,i)=>{const k='u'+i,h=S.dex?.[k],v=uqV(u),on=!h&&v>=u[3];return`<div class="${h?'':'no'}">${dxS(k)}<small>${h?u[0]:on?'道ばたに！':u[2]=='r'?`${u[3]}段編む`:u[2]=='q'?`クイズを${u[3]}問当てる`:`${u[3]}日来る`}</small>${h||on?'':`<u role="progressbar" aria-valuemin="0" aria-valuemax="${u[3]}" aria-valuenow="${Math.min(v,u[3])}" aria-label="${u[2]=='r'?`いま${v}段`:u[2]=='q'?`いま${v}問`:`いま${v}日`}"><s style="width:${Math.min(100,v/u[3]*100)}%"></s></u>`}</div>`}).join('')}</div><p class="muted">これまで${uqRows()}段編んで、${uqDays()}日来ました。お休みしても減りません。</p>${S.ok.x>=1?`<details class="okd"><summary>書いた段より少なく見えます</summary><p>作品の記録には書いたとおり全部残っています。宝物、部屋の家具、木には、編めるだけの時間がたった段だけ数えます。</p><p>「はじめる」を押して編むと、編んだ時間のぶんを全部数えます。押さずにあとから書くと、1日60段まで数えます。1日に数えるのは合わせて200段までです。</p></details>`:''}${ok?`<button class="btn wd ${on?'on':'main'}" data-a="dxHo" data-id="${on?0:5}">${on?'ぼうしの家に戻す':'この家に変える'}</button>`:''}</section>`
+ const n=uqN(),ok=n>=CAS,on=S.ho==5,ur=uqRows(),ud=uqDays();
+ return`<section class="dxg dxu${ok?' ok':''}"><div class="dxh">${houseS(S.roof||ROOF[0],1,5).replace('<svg','<svg aria-hidden="true"')}<span><b>めずらしい宝物</b><small>${ok?'毛糸のお城を建てられます！':'4つ集めると毛糸のお城が建ちます'}</small></span><em>${n}/${UQ.length}</em></div><div class="dxl">${UQ.map((u,i)=>{const k='u'+i,h=S.dex?.[k],v=uqV(u),on=!h&&v>=u[3];return`<div class="${h?'':'no'}">${dxS(k)}<small>${h?u[0]:on?'道ばたに！':u[2]=='r'?`${u[3]}段編む`:u[2]=='q'?`クイズを${u[3]}問当てる`:`${u[3]}日来る`}</small>${h||on?'':`<u role="progressbar" aria-valuemin="0" aria-valuemax="${u[3]}" aria-valuenow="${Math.min(v,u[3])}" aria-label="${u[2]=='r'?`いま${v}段`:u[2]=='q'?`いま${v}問`:`いま${v}日`}"><s style="width:${Math.min(100,v/u[3]*100)}%"></s></u>`}</div>`}).join('')}</div><p class="muted">これまで${ur}段編んで、${ud}日来ました。お休みしても減りません。</p>${S.ok.x>=1?`<details class="okd"><summary>書いた段より少なく見えます</summary><p>作品の記録には書いたとおり全部残っています。宝物、部屋の家具、木には、編めるだけの時間がたった段だけ数えます。</p><p>「はじめる」を押して編むと、編んだ時間のぶんを全部数えます。押さずにあとから書くと、1日60段まで数えます。1日に数えるのは合わせて200段までです。</p></details>`:''}${ok?`<button class="btn wd ${on?'on':'main'}" data-a="dxHo" data-id="${on?0:5}">${on?'ぼうしの家に戻す':'この家に変える'}</button>`:''}</section>`
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(uqVisit,1500)});
-setTimeout(uqVisit,2600);
+// 인터넷이 느리면 app.js가 2.6초보다 늦게 온다. 조각이 다 온 뒤부터 잰다
+document.addEventListener('DOMContentLoaded',()=>setTimeout(uqVisit,2600));
 /* 어디에 떨어져 있나: 날짜, 숲, 때로 정해진다. 주운 것은 그날 다시 나오지 않는다 */
 const dxBand=()=>{const n=dayTone().n;return n=='밤'||n=='땅거미'?3:n=='새벽'||n=='아침'?2:0};
 const dxMemo=new Map();

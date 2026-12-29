@@ -112,8 +112,10 @@ async function twSync(force){
  }catch(e){if(e.message=='join'){S.town=null;save()}if(force&&force!=2)oops(e)}finally{sending=0;if(twA){twA=0;twSoon()}}
 }
 // 뜨는 중이면 화면이 꺼져 있어도 폰이 허락하는 동안 계속 알린다
-setInterval(()=>{if(!document.hidden||S.timer)twSync()},15000);
-setTimeout(()=>{if(!document.hidden)twSync()},2500);
+document.addEventListener('DOMContentLoaded',()=>{
+ setInterval(()=>{if(!document.hidden||S.timer)twSync()},15000);
+ setTimeout(()=>{if(!document.hidden)twSync()},2500)
+});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&twB){clearTimeout(twB);twB=0;twSync(2)}});
 // 사진은 켠 것만, 작게 다시 그려서 보낸다 (찍은 곳 같은 정보가 남지 않는다). 1=보내야 함, 2=보냄
 async function sendPhoto(p){
@@ -1122,7 +1124,7 @@ async function moveIn(n,o){
 function joinSheet(at){
  T.jat=Array.isArray(at)?at:null;
  const l=hangs();
- sheet(`<h2>あみもりに引っ越してくる</h2><form data-tw="join"><label class="dn"><span class="pl">編みともが呼ぶ名前</span><input name="n" maxlength="8" autocomplete="off" placeholder="本名ではなくニックネームで" value="${esc(S.me.name||'')}" required></label><p class="pl">家の色</p>${roofs(S.roof||ROOF[0])}<p class="muted">引っ越してくると、ニックネーム、キャラクター、かざった作品${l.length?` ${l.length}個`:''}の名前と段数、編んだ時間、毛糸、針、そしていま編んでいるかどうかが、あみもりに来ただれにでも見えます。写真は別にオンにするまで見えません。引っ越して出ると、すべて消えます。</p><button class="btn main" style="width:100%">ここに引っ越してくる</button></form><button class="lk" data-a="acIn">もうアカウントがあります</button>`)
+ sheet(`<h2>あみもりに引っ越す</h2><form data-tw="join"><label class="dn"><span class="pl">編みともが呼ぶ名前</span><input name="n" maxlength="8" autocomplete="off" placeholder="本名ではなくニックネームで" value="${esc(S.me.name||'')}" required></label><p class="pl">家の色</p>${roofs(S.roof||ROOF[0])}<p class="muted">引っ越してくると、ニックネーム、キャラクター、かざった作品${l.length?` ${l.length}個`:''}の名前と段数、編んだ時間、毛糸、針、そしていま編んでいるかどうかが、あみもりに来ただれにでも見えます。写真は別にオンにするまで見えません。あみもりから引っ越すと、これらはすべて消えます。</p><button class="btn main" style="width:100%">ここに引っ越す</button></form><button class="lk" data-a="acIn">もうアカウントがあります</button>`)
 }
 /* ---------- 집 안 전시관 ---------- */
 let HS=null;
@@ -1203,7 +1205,7 @@ async function house(id){
  if(mine){S.town.n=h.n;S.town.gs=h.cnt.reduce((a,b)=>a+b,0);save();twDot(T.gift=S.town.gs)}
  const fr=palTx[h.pal||0],tot=h.cnt.reduce((a,b)=>a+b,0),RM=sqHtml(h,!mine);
  smk('hs',()=>house(HS.id)),sheet(`<h2>${esc(h.n)}の部屋</h2><p class="muted" id="sqh" style="margin-top:-8px">${mine||h.pal==1?rmHow():h.bot?'壁の額を押すと作品が見られます。':'編みともになると、入っていっしょに遊べます。'}</p>${RM}${h.hid?'<p class="muted">通報が何度かあったため、いまは自分にだけ見えます。</p>':''}${h.bot?'<p class="muted"><b class="fkt">'+FKN+'</b> '+(FOLKT[h.bot-1]||'')+' '+FKC+'</p>':''}${mine?`<button class="btn" style="width:100%" data-a="hsMore">家の管理</button>`
- :(S.town?`${h.bot||h.pal==1?'':`<button class="btn ${fr[1]}" style="width:100%;margin-bottom:16px" data-a="twFr">${fr[0]}</button>`}${h.sent?'<p class="muted">今日の贈りものは届けました。</p>':`<p class="pl">ドアの前にプレゼントを置いていく</p><div class="gifts">${GIFT.map((g,i)=>`<button data-a="twGift" data-id="${i}">${giftSvg(i)}<small>${g}</small></button>`).join('')}</div>`}${h.bot?'':`<button class="btn" style="width:100%;margin-top:14px" data-a="hsMore">もっと見る</button>`}`:`<button class="btn main" style="width:100%" data-a="twJoin" data-id="${h.id}">このとなりに引っ越してくる</button>`)}`);
+ :(S.town?`${h.bot||h.pal==1?'':`<button class="btn ${fr[1]}" style="width:100%;margin-bottom:16px" data-a="twFr">${fr[0]}</button>`}${h.sent?'<p class="muted">今日の贈りものは届けました。</p>':`<p class="pl">ドアの前にプレゼントを置いていく</p><div class="gifts">${GIFT.map((g,i)=>`<button data-a="twGift" data-id="${i}">${giftSvg(i)}<small>${g}</small></button>`).join('')}</div>`}${h.bot?'':`<button class="btn" style="width:100%;margin-top:14px" data-a="hsMore">もっと見る</button>`}`:`<button class="btn main" style="width:100%" data-a="twJoin" data-id="${h.id}">このとなりに引っ越す</button>`)}`);
  sqGo();
 }
 function moreSheet(){
@@ -1458,7 +1460,7 @@ Object.assign(WA,{
    T.ask={};
    T.gift=0;
    render();
-   toast(ac?'アカウントを削除しました。編み物の記録はこのスマホに残っています':'引っ越して出ました。編みものの記録はそのまま残っています')
+   toast(ac?'アカウントを削除しました。編み物の記録はこのスマホに残っています':'あみもりから引っ越しました。編みものの記録はそのまま残っています')
   }catch(x){oops(x)}
  },
  twPut(id){

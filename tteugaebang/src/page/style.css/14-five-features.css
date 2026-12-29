@@ -41,7 +41,7 @@
 :root[lang=ja] :is(.stc p,.crl li>p>span>.crx,.wqs p,.phs i,.yls b,.stq button,.wqs summary){word-break:normal;word-break:auto-phrase}
 :root[lang=ja] .pick.add button{padding:0 6px;font-size:13px;white-space:nowrap}
 :root:is([lang=en],[lang=ja]) .card:not(.hm){height:auto;padding-bottom:18px}
-@media(max-width:385px){:root[lang=en] .acts .fst{font-size:13px;padding:4px 11px}}
+@media(max-width:385px){:root:is([lang=en],[lang=ja]) .acts .fst{font-size:13px;padding:4px 11px}}
 .sph:empty{display:none}
 .phs{display:flex;gap:4px;margin:0 0 8px}
 .phs i{flex:1 1 auto;min-width:0;padding:6px 4px;border-radius:10px;background:var(--trk);color:var(--sub);font:600 13px/1.25 var(--f);text-align:center;word-break:keep-all}

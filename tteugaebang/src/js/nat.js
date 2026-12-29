@@ -139,7 +139,7 @@ function tpCol(){
 }
 if(!window.TteuNative?.bar){
  let c0='';
- const m=$('meta[name="theme-color"]'),f=()=>{if(document.hidden)return;const c=tpCol();if(c&&c!=c0)m.content=c0=c};
+ const m=$('meta[name="theme-color"]'),f=()=>{if(document.hidden||typeof BC=='undefined')return;const c=tpCol();if(c&&c!=c0)m.content=c0=c};
  let t=0;
  new MutationObserver(()=>{clearTimeout(t);t=setTimeout(f,200)}).observe(document.body,{childList:true,attributes:true,attributeFilter:['class']});
  setInterval(f,4000);

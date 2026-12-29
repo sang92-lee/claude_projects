@@ -233,7 +233,7 @@ const COQ=[
   'It\'s an app where you log each row you knit and share your progress in a little village. On the Knit tab, tap the ball of yarn in the middle every time you finish a row.',
   ['coTab','Go to Knit','home']
  ],
- ['Where are the circles?',[/(?:모임터|모닥불|같이앉|앉(는|을|고|아))|circles|campfire|sittogether|wheretosit|canisit|sitdown/i],'There\'s one in every forest. Walk up to it to take a seat, and up to seven of you can knit together.',['coCamp','Walk to the circle']],
+ ['Where is the campfire circle?',[/(?:모임터|모닥불|같이앉|앉(는|을|고|아))|circles|campfire|sittogether|wheretosit|canisit|sitdown/i],'There\'s one in every forest. Walk up to it to take a seat, and up to seven of you can knit together.',['coCamp','Walk to the campfire circle']],
  ['What is a knit-along?',[/(?:함께뜨|함뜨|같이뜨|친구랑)|knit-along|knitalong|knittogether|withfriends|withafriend|withmyfriend/i],'It\'s a room where you and your friends make the same thing at your own homes and see how far everyone\'s come. It\'s at the top of the Projects tab.',['hamS','Open knit-alongs']],
  ['How do I build a home?',[/(?:이사|빈터|집(을|은)?(어떻|짓|지|만|옮)|내집)|movein|moving|emptylot|buildahome|buildahouse|buildhome|buildmy|myhome|myhouse/i],'Stand in front of an empty lot and a button will appear. Just pick a name and a home color, and you\'re done. You can move to another lot later.'],
  ['How do I make knit pals?',[/(?:뜨친|친구(추가|요청|맺|찾))|knitpal|addfriend|addafriend|friendrequest|findfriend|findafriend|makefriends/i],'Tap the Pals button below, search by name, and send a request. Once they accept, you\'re knit pals.',['twPals','Open knit pals']],
@@ -316,7 +316,7 @@ const COQ=[
  ['How do I set an alarm?',[/(?:알람|시계|깨워|타이머)|alarm|clock|wakeme|timer|remind/i],'Tap the wall clock on the Knit screen. It can ring in a few minutes or at a time you pick.',['alSheet','Set alarm']],
  ['Hello!',[/(?:안녕|하이|hello|ㅎㅇ)|hello|hithere|heythere|hicoco|heycoco|goodmorning|goodevening/i],'Hello! What are you making today?']
 ];
-const COT=['Show me around the village','How do I learn crochet?','I\'m stuck on a row','I dropped a stitch','What size needles should I use?','How to decrease','Where are the circles?','What is a knit-along?'];
+const COT=['Show me around the village','How do I learn crochet?','I\'m stuck on a row','I dropped a stitch','What size needles should I use?','How to decrease','Where is the campfire circle?','What is a knit-along?'];
 function coFind(s){
  const q=s.toLowerCase().replace(/[\s?!.,~]/g,''),e=COQ.find(e=>e[0].toLowerCase().replace(/[\s?!.,~]/g,'')==q);
  if(e)return e;

@@ -112,8 +112,10 @@ async function twSync(force){
  }catch(e){if(e.message=='join'){S.town=null;save()}if(force&&force!=2)oops(e)}finally{sending=0;if(twA){twA=0;twSoon()}}
 }
 // 뜨는 중이면 화면이 꺼져 있어도 폰이 허락하는 동안 계속 알린다
-setInterval(()=>{if(!document.hidden||S.timer)twSync()},15000);
-setTimeout(()=>{if(!document.hidden)twSync()},2500);
+document.addEventListener('DOMContentLoaded',()=>{
+ setInterval(()=>{if(!document.hidden||S.timer)twSync()},15000);
+ setTimeout(()=>{if(!document.hidden)twSync()},2500)
+});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&twB){clearTimeout(twB);twB=0;twSync(2)}});
 // 사진은 켠 것만, 작게 다시 그려서 보낸다 (찍은 곳 같은 정보가 남지 않는다). 1=보내야 함, 2=보냄
 async function sendPhoto(p){

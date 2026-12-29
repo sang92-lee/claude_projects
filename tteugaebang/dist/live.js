@@ -116,7 +116,7 @@ const bxIds=s=>{
 };
 async function bxPack(){
  const{fk,fko,acct,town,timer,...s}=JSON.parse(JSON.stringify(S)),o={app:'tteugaebang',s,st:{}};
- for(const p of[...s.projects,...s.bin||[]])for(const g of p.pages||[]){const q=await get('kv','st:'+g.b).catch(()=>0);if(q?.length)o.st[g.b]=q}
+ for(const p of[...s.projects,...s.bin||[]])for(const g of p.pages||[]){const q=await get('kv','st:'+g.b).catch(()=>0);if(Array.isArray(q))o.st[g.b]=q}
  let j=JSON.stringify(o);
  // 다 못 담으면 오래된 작품의 도안 표시부터 빼고, 뺐다는 것을 기억한다
  const q=Object.keys(o.st);
@@ -126,7 +126,7 @@ async function bxPack(){
 }
 // 두 기록을 합친다. 어느 쪽에만 있는 것은 모두 남기고, 같은 작품은 더 많이 뜬 쪽을 남긴다
 const tcE=(a,b,k)=>(a.e||0)==(b.e||0)?Math.max(a[k]||0,b[k]||0):((a.e||0)>(b.e||0)?a:b)[k]||0;
-const dayW=(a,b)=>{const o={...b,...a};for(const i in o)if(a[i]&&b[i])o[i]={...b[i],...a[i],s:tcE(a[i],b[i],'s'),r:Math.max(a[i].r||0,b[i].r||0)};return o};
+const dayW=(a,b)=>{const o={...b,...a};for(const i in o)if(a[i]&&b[i])o[i]={...b[i],...a[i],s:tcE(a[i],b[i],'s'),r:!!a[i].u==!!b[i].u?Math.max(a[i].r||0,b[i].r||0):a[i].r||0};return o};
 const eqJ=(x,y)=>JSON.stringify(x)===JSON.stringify(y),nilV=v=>!v||typeof v=='object'&&!Object.keys(v).length;
 function bxMix(a,b,c){
  const by=(x=[],y=[],pick,z)=>{
@@ -136,7 +136,7 @@ function bxMix(a,b,c){
   return[...m.values()]
  },
  un=i=>[a,b].flatMap(s=>[...(s.projects||[]),...(s.bin||[])]).find(p=>p.id==i)?.unit=='cm'?'cm':'row',
- sm=(w,k,u)=>Object.entries(w||{}).reduce((t,[i,x])=>t+(!u||un(i)==u?x[k]||0:0),0);
+ sm=(w,k,u)=>Object.entries(w||{}).reduce((t,[i,x])=>t+(!u||(x.u==null?un(i):x.u?'cm':'row')==u?x[k]||0:0),0);
  const days={...a.days};
  for(const[k,v]of Object.entries(b.days||{})){
   const w=days[k];
@@ -190,6 +190,7 @@ async function bxPull(){
  if(r.same||!r.v){BX.v=r.v||0;BX.ok=1;bxKeep();if(r.same)bxGet();return 0}
  let o;
  try{o=JSON.parse(r.s)}catch(e){throw Error('box')}if(o?.app!='tteugaebang'||!Array.isArray(o.s?.projects))throw Error('box');
+ bxUp(r.s);
  let c=null;
  try{c=JSON.parse(await get('kv','bxb'))}catch(e){}if(!(BX.ok&&BX.t===S.t))try{await put('kv',snapAt()+' 합치기 전',JSON.parse(JSON.stringify(S)))}catch(e){}
  const mine={fk:S.fk,fko:S.fko,acct:S.acct,town:S.town,timer:S.timer},clean=BX.ok&&BX.t===S.t,was=S.me;
@@ -198,7 +199,7 @@ async function bxPull(){
  if(n.projects&&S.timer&&!n.projects.some(p=>p.id==S.timer.pid)){const p=P(S.timer.pid);p?n.projects.push(p):mine.timer=null}
  const mix=!clean&&!bxEmpty(S);
  adopt({...n,...mine});
- for(const[k,v]of Object.entries(o.st||{}))if(/^[a-z0-9]+$/i.test(k)&&Array.isArray(v)){const h=await get('kv','st:'+k);if(!h?.length||(c?eqJ(h,c.st?.[k]):clean))await put('kv','st:'+k,v)}
+ for(const[k,v]of Object.entries(o.st||{}))if(/^[a-z0-9]+$/i.test(k)&&Array.isArray(v)){const h=await get('kv','st:'+k);if(!Array.isArray(h)||(c?eqJ(h,c.st?.[k]||[]):clean))await put('kv','st:'+k,v)}
  save();
  const t=S.t;
  await flush();
@@ -219,6 +220,8 @@ async function bxGet(){
   if(r.ok){await put('blob',i,await r.blob());(BX.up||=[]).push(i);bxKeep();n++}
  }catch(e){break}if(n&&!$('#sheet').open)render()
 }
+// 서버는 올라간 기록에 없는 사진을 지운다. 보냈다는 표시도 같이 지워야, 되돌리기로 사진이 돌아왔을 때 다시 보낸다
+const bxUp=j=>{BX.up=(BX.up||[]).filter(i=>j.includes('"'+i+'"'))};
 async function bxPhotos(){
  const h=new Set(await keys('blob')),up=new Set(BX.up||[]);
  let n=0;
@@ -241,13 +244,14 @@ async function bxSync(now){
   for(let k=0;k<3;k++){
    const t=S.t,j=await bxPack();
    if(j!==bxJ){
-    try{const r=await api('box?v='+(BX.v||0),new Blob([j]),1);BX.v=r.v;bxJ=j;try{await put('kv','bxb',j)}catch(e){}}catch(e){if(e.message!='old')throw e;await bxPull();continue}
+    try{const r=await api('box?v='+(BX.v||0),new Blob([j]),1);BX.v=r.v;bxJ=j;bxUp(j);try{await put('kv','bxb',j)}catch(e){}}catch(e){if(e.message!='old')throw e;await bxPull();continue}
    }
    BX.t=t;
    BX.at=Date.now();
    bxKeep();
    break
   }
+  if(!BX.uq){BX.up=[];BX.uq=1}
   try{BX.more=await bxPhotos()>=12?1:0;if(!BX.more)BX.full=0}catch(e){BX.more=e.message=='full'?0:1;BX.full=e.message=='full'?1:0}
   bxKeep();
   return 1

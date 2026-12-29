@@ -11,8 +11,7 @@ async function openV(id){
  vdraw();
  document.body.style.overflow='hidden';
  const s=$('.vs');
- s.scrollTop=p.scroll||0;
- s.addEventListener('scroll',()=>{p.scroll=s.scrollTop;p.zoom=view?.z||1})
+ s.scrollTop=p.scroll||0
 }
 function vdraw(){
  const p=P(view.id),v=$('#viewer'),old=$('.vs')?.scrollTop;
@@ -21,7 +20,10 @@ function vdraw(){
  <div class="vs ${view.tool!='hand'?'draw':''}">${p.pages.map((g,i)=>`<div class="pg" data-i="${i}" style="width:${view.z*100}%;max-width:${view.z*900}px;aspect-ratio:${1/g.r}"><img data-b="${g.b}" alt="도안 ${i+1}쪽"><svg viewBox="0 0 1000 ${1000*g.r}"></svg>${p.guide.on&&p.guide.p==i?`<div class="guide"></div><div class="grip" role="slider" tabindex="0" aria-label="단 표시줄 옮기기" aria-valuenow="0">↕</div>`:''}</div>`).join('')}</div><div class="vb"></div>`;
  p.pages.forEach((g,i)=>ink(i));
  fillImgs(v);
- if(old)$('.vs').scrollTop=old;
+ const s=$('.vs');
+ if(old)s.scrollTop=old;
+ // 단추를 누를 때마다 새로 그리므로, 보던 자리 기억하기도 그때마다 다시 건다
+ s.addEventListener('scroll',()=>{const q=view&&P(view.id);if(q){q.scroll=s.scrollTop;q.zoom=view.z}});
  vbar();
  nav()
 }

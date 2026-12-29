@@ -69,7 +69,7 @@ async function campsGet(){
  T.campsT=Date.now();
  try{const q=await api('camps');for(const l of q.l)for(const h of l)h.t0=Date.now()-(h.tm||0)*1e3;T.camps=q}catch(e){}finally{T.campsB=0}
 }
-setInterval(()=>{if(tab=='town'&&T.camp==null&&!document.hidden&&!$('#sheet').open)campsGet()},5000);
+setInterval(()=>{if(typeof tab!='undefined'&&tab=='town'&&T.camp==null&&!document.hidden&&!$('#sheet').open)campsGet()},5000);
 function campNear(q,m){
  const a=q&&q[0]<230?Math.min(1,(230-q[0])/140):0,s=a>0?CAMPS[q[1]].s:null;
  if(s!=T.amb){T.amb=s;T.amp=a;sound()}else if(s&&Math.abs(a-T.amp)>.04){T.amp=a;ambVol()}if(!q)return;

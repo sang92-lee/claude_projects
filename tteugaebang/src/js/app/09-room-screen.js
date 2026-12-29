@@ -163,7 +163,9 @@ function panel(){
   b.textContent=m?'화면 끄고 세는 중':'편하게 세기';
   b.setAttribute('aria-pressed',m)
  }
- nb.parentNode.style.fontSize=p.rows>999?'44px':p.rows>99?'56px':'';
+ // 32.5처럼 글자가 길면 줄이고, 작품 이름이 두 줄이면 메모와 겹치지 않게 조금 줄인다
+ const nl=String(p.rows).length;
+ nb.parentNode.style.fontSize=p.rows>999||nl>5?'44px':nl>2?'56px':$('.nm',el)?.offsetHeight>34?'72px':'';
  {
   const f=p.goal?Math.min(1,p.rows/p.goal):0,q=$('.pg',el);
   q.hidden=!p.goal;

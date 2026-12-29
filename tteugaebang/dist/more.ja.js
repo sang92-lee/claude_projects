@@ -104,3 +104,9 @@ const ysSeg=()=>`<div class="ezt yst" role="tablist">${[['y','毛糸'],['n','針
 Object.assign(A,{ysTab(k){ysV=k=='n'?'n':'y';render()}});
 
 const ndDot=p=>{const c=ndColP(p);return c?`<i class="ndd" style="background:${c}"></i>`:''};
+
+// 설명 글 줄 나누기: 회색 설명 문단에 문장이 둘 넘으면 문장 끝마다 줄을 바꾼다. 사람이 쓴 글과 단추가 든 문단은 건드리지 않는다
+const BRK='p.muted,p.ptx,p.sbt,.empty p,#sheet>p:not([class]),.card>p:not([class])';
+function brkP(p){if(p.dataset.nb||p.style.whiteSpace||p.querySelector('br,button,input,select,textarea,a,img,svg,canvas'))return;if(p.textContent.trim().length<40)return;const re=/([.?!]["”’)]?)\s+(?=\S)|(。)(?=[^\s。」）)])/g,w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT),L=[];while(w.nextNode())L.push(w.currentNode);for(const n of L){const a=n.nodeValue.replace(re,(m,x,y)=>(x||y)+'\u0001').split('\u0001');if(a.length<2)continue;const fr=document.createDocumentFragment();a.forEach((t,i)=>{if(i)fr.appendChild(document.createElement('br'));fr.appendChild(document.createTextNode(t))});n.replaceWith(fr)}}
+const brkAll=r=>{if(r.nodeType!=1)return;if(r.matches(BRK))brkP(r);r.querySelectorAll(BRK).forEach(brkP)};
+new MutationObserver(M=>{for(const m of M){for(const n of m.addedNodes)brkAll(n);if(m.target.nodeType==1&&m.target.matches(BRK))brkP(m.target)}}).observe(document.documentElement,{childList:true,subtree:true});brkAll(document.body);

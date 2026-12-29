@@ -168,7 +168,7 @@ function drawKnit(x,k,t,paw,on){const pj=cur(),mx=mixOf(pj).map(roomY),fz=fzOf(p
  const{u,n:sn,k:sk,R:rt,L:lf}=stitch(t,on),yw=[cx,hy-3*z],pt=(o,q)=>[(yw[0]+o[0]*z+q[0]*z)*k,(yw[1]+o[1]*z+q[1]*z)*k];
  const ln=(A,B,c,lw)=>{x.strokeStyle=c;x.lineWidth=lw*z*k;x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.stroke()},at=(A,B,f)=>[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f];
  const Lk=pt([-43,8],[lf[0]*.6,-lf[1]]),Lt=pt([15,-13],lf),Rk=pt([43,8],[rt[0]*.25,-rt[1]*.55]),Rt=pt([-13,-13],rt);
- const needle=(A,B)=>{ln(A,B,'#A9713A',4.4);ln(A,B,'#EBC384',3);x.fillStyle='#B7793C';x.beginPath();x.arc(A[0],A[1],3.6*z*k,0,7);x.fill()};
+ const NC=ndColP(pj),needle=(A,B)=>{ln(A,B,NC?mix(NC,'#3a1a28',.38):'#A9713A',4.4);ln(A,B,NC?mix(NC,'#ffffff',.16):'#EBC384',3);x.fillStyle=NC?mix(NC,'#3a1a28',.26):'#B7793C';x.beginPath();x.arc(A[0],A[1],3.6*z*k,0,7);x.fill()};
  // 고리 하나는 바늘을 감는다: 뒤쪽 반은 바늘보다 먼저, 앞쪽 반은 나중에 그린다. ph 0은 아래, 1은 위(뒤로 돌아서), 2는 다시 아래(앞으로 넘어와서)
  const cy=i=>mx.length&&i%2?mx[0]:y,dir=(A,B)=>{const dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy),sg=dx>0?1:-1;return[dx/l*sg,dy/l*sg]};
  const rp=(A,B,f,ph)=>{const c=at(A,B,f),[ex,ey]=dir(A,B),a=ph*Math.PI,n=Math.cos(a)*4.1*z*k,e=(ph<1?-1:1)*Math.abs(Math.sin(a))*1.7*z*k+Math.cos(a)*-.9*z*k;return[c[0]-ey*n+ex*e,c[1]+ex*n+ey*e]};
@@ -247,7 +247,7 @@ function drawHook(x,k,t,paw,on,cx,hy,z,y,dkc,mx,LY,hy0){const c=t/(on?1.45:1.9),
  const fin=[cx-(19-tug*2)*z,hy+(-4+tug*8)*z],yo=K.y.some(wn);
  if(!inn)chain();for(const[d,c]of L)loop(d,c,0);
  // 바늘
- const A=on1(0),B=on1(47),G=on1(24);x.strokeStyle='#5B7F9C';x.lineWidth=5*z*k;x.beginPath();x.moveTo(...P(...on1(1.5,3.2)));x.quadraticCurveTo(...P(...on1(-3.4,2.4)),...P(...on1(-1.4,-.6)));x.lineTo(...P(...B));x.stroke();x.strokeStyle='#BFD8E8';x.lineWidth=2.8*z*k;x.stroke();x.strokeStyle='#A8506A';x.lineWidth=8*z*k;x.beginPath();x.moveTo(...P(...G));x.lineTo(...P(...B));x.stroke();x.strokeStyle='#E58A9A';x.lineWidth=5.6*z*k;x.stroke();
+ const A=on1(0),B=on1(47),G=on1(24);const HC=ndColP(cur());x.strokeStyle=HC?mix(HC,'#3a1a28',.38):'#5B7F9C';x.lineWidth=5*z*k;x.beginPath();x.moveTo(...P(...on1(1.5,3.2)));x.quadraticCurveTo(...P(...on1(-3.4,2.4)),...P(...on1(-1.4,-.6)));x.lineTo(...P(...B));x.stroke();x.strokeStyle=HC?mix(HC,'#ffffff',.2):'#BFD8E8';x.lineWidth=2.8*z*k;x.stroke();x.strokeStyle='#A8506A';x.lineWidth=8*z*k;x.beginPath();x.moveTo(...P(...G));x.lineTo(...P(...B));x.stroke();x.strokeStyle='#E58A9A';x.lineWidth=5.6*z*k;x.stroke();
  for(const[d,c]of L)loop(d,c,1);if(inn)chain();
  // 왼손 검지에 걸친 실. 걸 차례에는 바늘 끝을 한 번 감는다
  const to=yo?on1(1,-3):on1(Math.min(...L.map(q=>q[0]))+.6,-4.6),mid=[(fin[0]+to[0])/2,Math.min(fin[1],to[1])-(yo?2:5)*z],Y1=[];for(let j=0;j<=10;j++){const f=j/10,r=1-f;Y1.push([r*r*fin[0]+2*r*f*mid[0]+f*f*to[0],r*r*fin[1]+2*r*f*mid[1]+f*f*to[1]])}path(Y1,y,1.9);if(yo)path([on1(1,-3),on1(2.6,0),on1(1.4,3.4),on1(-1,4)],y,1.9);

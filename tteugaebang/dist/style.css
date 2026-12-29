@@ -534,3 +534,6 @@ a.btn{display:grid;place-items:center;text-decoration:none;box-sizing:border-box
 .sqm.sit>canvas{animation:sqsit 1.6s ease-in-out infinite;transform-origin:50% 90%}
 @keyframes sqsit{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
 @media(prefers-reduced-motion:reduce){.sqm.sit>canvas{animation:none}}
+
+.crl li>p>span>.crx{display:block;font-weight:500;line-height:1.5;margin-top:7px;text-wrap:pretty;word-break:keep-all}
+.crl li>p>span>.crx.c0{font-weight:700;margin-top:0}

@@ -21,9 +21,9 @@ def run(name):
     if name=='c_2':
         big();Q,h,info=solve(0,fplain());draw(Q,h,YELf,name);shutil.copy(name+'_3d.png',name+'_raw.png')
     if name=='c_4':
-        big();hh=ohook((X1+.5*L+13-OFF,286.,4.0),(1,0,0));Q,h,info=solve(0,fup(hh),over=True);draw(Q,h,YELf,name);shutil.copy(name+'_3d.png',name+'_raw.png')
+        big();hh=ohook((X1+.5*L+13-OFF,286.,4.0),(1,0,0));Q,h,info=solve(0,fup(hh),over=True,new=True);draw(Q,h,YELf,name);shutil.copy(name+'_3d.png',name+'_raw.png')
     if name=='c_5':
-        big();hh=ohook((X1+.5*L+13+16,286.,4.0),(1,0,0));Q,h,info=solve(0,fup(hh),over=True,pull=True,off=-16);draw(Q,h,YELf,name);shutil.copy(name+'_3d.png',name+'_raw.png')
+        big();hh=ohook((X1+.5*L+13+16,286.,4.0),(1,0,0));Q,h,info=solve(0,fup(hh),over=True,pull=True,off=-16,new=True);draw(Q,h,YELf,name);shutil.copy(name+'_3d.png',name+'_raw.png')
     if name=='c_6':
         big();Q,h,info=solve(1,[(X1+L-30,yc-70,-5*r),(X1+L-90,yc-170,-6*r),(X1+L-150,yc-300,-6*r),(X1+L-180,yc-420,-6*r)]);info['P0']=info['P'];draw(Q,h,tint(info,1),name);shutil.copy(name+'_3d.png',name+'_raw.png')
     if name=='c_7':
@@ -32,7 +32,7 @@ def run(name):
         cf=lambda s:(lambda t:CREAM*(1-t)+YEL*t)(np.clip((s-s0+SOFF)/6+.5,0,1)[:,None]);draw(Q,h,cf,name);shutil.copy(name+'_3d.png',name+'_raw.png')
     if name in('a_5','a_6'):
         hand();fo,S=l2.finger_over();h3=[l2.H.layer('f3',**l2.F3)];t3=[l2.H.layer('f3t',**l2.F3)]
-        if name=='a_5':Q,h,info=solve(0,fo,over=True,fp=fo[1],pre=[l2.W((700,600),-34)],pull=True,off=-16);cf=YELf
+        if name=='a_5':Q,h,info=solve(0,fo,over=True,fp=fo[1],pull=True,off=-16,new=True);cf=YELf
         else:
             Q,h,info=solve(1,[l2.W((720,560),-30),l2.W((660,470),-26)]+fo,fp=fo[1]);info['P0']=info['P'];cf=tint(info,1)
         draw(Q,h,cf,name);j=int(np.argmin(((Q-np.array(fo[4][:3]))**2).sum(1)));l2.comp(name,under=h3,over=t3,split=info['dQ'][j])

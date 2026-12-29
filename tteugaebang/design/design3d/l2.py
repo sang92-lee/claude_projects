@@ -35,9 +35,9 @@ def run(k):
     base_f=[W((640,520),-34),W((520,380),-42),W((380,230),-48),W((240,90),-50),W((110,-40),-50),W((-20,-170),-50)]
     if k in(1,2):Q,h,info=solve(0,base_f)
     if k==3:
-        fo,S=finger_over();fing=[W((690,570),-30),W((640,470),-26)]+fo;Q,h,info=solve(0,fing,fp=fo[1])
+        fo,S=finger_over();fing=[W((690,570),-30),W((640,470),-26)]+fo;Q,h,info=solve(0,fing,fp=fo[1],off=50)
     if k==4:
-        fo,S=finger_over();Q,h,info=solve(0,fo,over=True,fp=fo[1],pre=[W((700,600),-34)])
+        fo,S=finger_over();Q,h,info=solve(0,fo,over=True,fp=fo[1],new=True)
     draw(Q,h,YELf,name);dQ=info['dQ']
     if k in(3,4):
         j=int(np.argmin(((Q-np.array(fo[4][:3]))**2).sum(1)));sp=dQ[j]

@@ -3,7 +3,7 @@ import sys,pickle,shutil,numpy as np
 import scene as SCN
 from scene import *
 from row import G,ZL,ZF,pull_dn
-from sc import ohook,yo2
+from sc import ohook,yo2,yo3,hk3,QT
 from r3d import relax,render,resample,Hook,hexc
 from e import fabric,mkhook,Y2,YT
 LG=360.
@@ -17,13 +17,13 @@ def needle(tip,d,side=(0,1,0)):
 def state(k):
     F,xm=fabric();xp=xm[-1];PD=pull_dn(xp);q=13+r+.5;mk=dict(xp=xp,n0=F[-1])
     if k==1:
-        tx=xp-100;hy=Y2-52;h,h0=mkhook(tx,hy,ZL);Y=yo2(h,42)
-        P=F+SCN.ring_hook(h0,xp,xp-G,xp+G)+PD+[(xp-18,YT,ZL-4*r),(tx+78,hy+50,ZL-1.5*r)]+Y[1:]+[(tx+30,hy-50,ZL-6*r),(tx+16,hy-100,ZL-8*r),(tx+6,hy-170,ZL-9*r),(tx,hy-300,ZL-9*r)]
+        tx=xp-100;hy=Y2-52;h,h0=mkhook(tx,hy,ZL);Y=yo3(h)
+        P=F+SCN.ring_hook(h0,xp,xp-G,xp+G)+PD+[(xp-18,YT,ZL-4*r),(tx+56,hy+46,ZL-3.6*r)]+Y+[(tx+30,hy-50,ZL-6*r),(tx+16,hy-100,ZL-8*r),(tx+6,hy-170,ZL-9*r),(tx,hy-300,ZL-9*r)]
         mk.update(tip=tx,hy=hy,yo=Y[3]);return P,h,mk
     if k==2:
         h,h0=mkhook(xp+74,Y2-2.6*r-52,ZL)
         lp=[(xp-3,Y2-2.6*r,ZL+2.4*r),(xp,Y2-5*r,ZL),(xp+3,Y2-2.6*r,ZL-2.4*r)]
-        dr=[h.W(p) for p in[(39,q+20,q*.7),(37,6,q+1),(36,-q*.7,q*.7),(36,-q-1,0),(36,-q*.7,-q*.7),(37,8,-q-1),(40,q+18,-q-3)]]
+        dr=hk3(h)+[h.W((38,44,-QT-3)),h.W((46,74,-QT-5))]   # 갈고리 턱에 물려 끌려온 실, 끝은 짧게 늘어진다
         P=F+lp+PD+[(xp-10,YT,ZL-4.5*r),(xp-30,Y2-1*r,ZL-2*r),(xp-26,Y2-2.6*r,ZL),(xp-8,Y2-2.6*r,ZL),(xp+16,Y2-2.6*r,ZL)]+[tuple(p) for p in dr]
         mk.update(tip=xp+74,hy=Y2-2.6*r-52);return P,h,mk
     lp=[(xp-2,Y2-1.6*r,ZL+1.5*r),(xp,Y2-3*r,ZL),(xp+2,Y2-1.6*r,ZL-1.5*r)]

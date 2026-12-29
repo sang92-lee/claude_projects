@@ -21,8 +21,9 @@ def chain_loop(x0,bump=True):
 def hook(xt,yh,zh=4.0,gl=282):
     R=13.0
     # 머리는 둥글고, 목 아래쪽이 비스듬히 파여 홈이 된다. 입술은 머리 아래에서 뒤(오른쪽)로 뻗는다
-    shaft=[(xt+gl+540,yh,zh,R),(xt+150,yh,zh,R),(xt+78,yh,zh,R),(xt+62,yh-1.5,zh,11.5),(xt+46,yh-4.5,zh,8.6),(xt+30,yh-4.5,zh,8.6),(xt+18,yh-2,zh,11),(xt+9,yh+1,zh,12.5),(xt+3,yh+3,zh,11.5)]
-    lip=[(xt+4,yh+5,zh,10.5),(xt+12,yh+11,zh,8.2),(xt+24,yh+14.5,zh,6.4),(xt+36,yh+14.5,zh,5.0),(xt+42,yh+13.5,zh,4.2)]
+    # 홈을 깊게: 목은 가늘고 위로, 입술(턱)은 아래로 더 내려와 실 한 가닥(지름 16)이 홈 안에 물린다
+    shaft=[(xt+gl+540,yh,zh,R),(xt+150,yh,zh,R),(xt+82,yh,zh,R),(xt+66,yh-2,zh,11),(xt+50,yh-6,zh,7),(xt+30,yh-7,zh,6),(xt+18,yh-4,zh,9),(xt+9,yh+1,zh,12.5),(xt+3,yh+4,zh,12)]
+    lip=[(xt+4,yh+7,zh,11),(xt+11,yh+14,zh,8.5),(xt+20,yh+18.5,zh,6),(xt+30,yh+19.5,zh,4.6),(xt+37,yh+19,zh,3.8)]
     grip=[(xt+gl+540,yh,zh,17.5),(xt+gl+10,yh,zh,17.5),(xt+gl,yh,zh,14)]
     h=Hook([shaft,lip,grip]);h.handle=xt+gl-2;h.yh=yh;h.zh=zh;h.R=R;return h
 def ring_hook(h,x,a,b):

@@ -25,6 +25,13 @@ def yo2(h,u,q=None):
     # 실 걸기(실제 동작): 바늘 머리가 실 뒤로 지나가 실 너머로 나온다 -> 뜬 쪽에서 온 실이 바늘대 앞을 올라가 위를 넘어 뒤(검지 쪽)로 간다
     q=q or (11.5+r+.5)
     return [tuple(h.W(p)) for p in [(u+5,q+26,q*.7),(u+2,8,q+1.5),(u+1,-q*.68,q*.74),(u,-q-1,0),(u-2,-q*.8,-q*.72),(u-14,-q-10,-q-12)]]
+UT=33;QT=6+r+.5;YN=-7
+def yo3(h,u=UT):
+    # 실 걸기(갈고리에 낚인 실): 뜬 쪽에서 온 실이 바늘 뒤 아래에서 홈 속(목 아래, 턱 위)을 지나 앞으로 -> 앞을 올라가 목 위를 넘어 -> 뒤로(검지 쪽)
+    q=QT;return [tuple(h.W(p)) for p in [(u+6,16,-q-10),(u+2,8.5,-q*.5),(u,7.5,q*.45),(u-1,0,q*.95),(u-2,YN-q*.72,q*.72),(u-2,YN-q,0),(u-3,YN-q*.72,-q*.72),(u-5,YN-4,-q-8)]]
+def hk3(h,u=UT):
+    # 갈고리 턱에 걸려 끌려오는 고리의 꼭대기: 앞다리 -> 홈 속(턱 위) -> 뒷다리
+    q=QT;return [tuple(h.W(p)) for p in [(u+1,26,q),(u,13,q*.9),(u,7.5,q*.42),(u,7,0),(u,7.5,-q*.42),(u,13,-q*.9),(u+1,26,-q)]]
 HA=lambda:ohook((214,286,4.0),(1,0,0),gl=318)
 # 2·3번 바늘: 1번 칸의 바늘에서 끝만 왼쪽 아래로 숙여 꽂은 모습. 바늘대는 줄 끝 바로 위(고리 2 자리)를 지난다
 PTH=np.array([x4+.76*L,yc-.2*w,1.0*r]);RA=np.array([x6+10,292.,57.]);DD=nrm(RA-PTH);TIPB=101
@@ -39,18 +46,18 @@ def r2(h):u=u2of();return ring(h,u,u-6,u+8,toward=(x6+8,yc-w,0),flip=FLIP)
 def s2():
     h=HB();P=base()+loop2_start()+r2(h)+L2E+TOF+FING;return P,h,{}
 def s3():
-    h=HB();Y=yo2(h,42)
+    h=HB();Y=yo3(h)
     # 줄 끝 뒤에서 사슬 뒤를 따라 짧게 가서, 사슬 뒤로 나온 바늘대 앞을 올라가 위를 넘어 검지 쪽으로. 바늘 머리는 실 너머로 나와 있다
     P=base()+loop2_start()+r2(h)+L2E+[(x5+20,yc+.25*w,-4.4*r)]+Y+[(x4+.45*L,yc-w-24,-6.0*r)]+FING;return P,h,dict(yo2=Y[3])
 def s5():
-    h=HA();Y=yo2(h,42)
+    h=HA();Y=yo3(h)
     P=base()+loop2_start()+ring(h,x6+10-214,x6+4-214,x6+18-214)+loop2_end()+hole_up()+ring(h,x4+.7*L-214,x4+.52*L-214,x4+.9*L-214)+hole_down()
-    P+=[(x4+.8*L-10,yc-w-34,-5.6*r),(214+86,286+47,-1.8*r)]+Y[1:]+[(214+30,286-50,-6*r)]+FING[2:];return P,h,dict(yo2=Y[3])
+    P+=[(x4+.8*L-10,yc-w-34,-5.6*r),(214+56,286+46,-3.6*r)]+Y+[(214+26,286-50,-6*r)]+FING[2:];return P,h,dict(yo2=Y[3])
 DARK=hexc('#CFAE74');SOFF6=52;ORG=hexc('#ECA83C')
 def solve(name):
     """-> Q(이완된 중심선), h(바늘), cf(색 함수), info"""
     if name in('4','6'):
-        nm='a' if name=='4' else 'b';P,pin,h,s0=build(nm)
+        nm='a' if name=='4' else 'b';P,pin,h,s0=build(nm);ex={}
     else:
         ctrl,h,ex=dict(zip('1235',(s1,s2,s3,s5)))[name]();P,pin=resample(ctrl,r/3)
     N=len(P);i2=idx(P,(x6,yc-.34*w,-1.4*r));fp=(FING[2][0]-FSH,)+FING[2][1:] if name=='6' else FING[2]

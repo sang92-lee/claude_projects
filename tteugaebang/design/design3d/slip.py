@@ -6,20 +6,21 @@ from row import chain_base
 from sc import ohook,yo3,hk3,ring,nrm
 from r3d import relax,render,resample,hexc
 from e import RHO
-ORG=hexc('#ECA83C')
-NC=6;KS=1.18;KV=.8;CIR=6.5*L*KS;RC=CIR/(2*np.pi);CX,CY=330.,372.;T0=np.radians(80);XE=X1+NC*L;HOLE_Y=yc-.46*w
+ORG=hexc('#ECA83C');DARK=hexc('#CFAE74')
+import os;TURN=float(os.environ.get('TURN','6.5'))
+NC=6;KS=1.18;KV=.8;CIR=TURN*L*KS;RC=CIR/(2*np.pi);CX,CY=330.,372.;T0=np.radians(80);XE=X1+NC*L;HOLE_Y=yc-.46*w
 def B(p):
     """곧은 사슬 좌표 -> 동그랗게 만 좌표. 사슬이 진행하면 위에서 왼쪽으로 돈다(위쪽 가닥이 바깥)"""
     th=T0+(p[0]-X1)*KS/RC;R=RC+(yc-p[1])*KV;return (CX+R*np.cos(th),CY-R*np.sin(th),p[2])+tuple(p[3:])
 BL=lambda P:[B(p) for p in P]
-Xm=lambda d:X1+6.5*L+1.44*L-d          # 첫 사슬의 구멍 자리(한 바퀴 돌아온 좌표, 좌우를 뒤집어 놓는다)
+Xm=lambda d:X1+TURN*L+1.44*L-d          # 첫 사슬의 구멍 자리(한 바퀴 돌아온 좌표, 좌우를 뒤집어 놓는다)
 def chain():
     P=chain_base(NC);return [(CX+190,CY+70,-2*r,1),(CX+110,CY+30,-6*r),(CX+40,CY-6,-5*r)]+BL(P[2:])
 LS=BL([(XE,yc-.34*w,-1.4*r),(XE-3,yc-.38*w,2.1*r),(XE+3,yc-w-1.6*r,2.5*r)])
 LE=BL([(XE-23,yc-w-1.6*r,2.6*r),(XE-19,yc-.1*w,2.5*r),(XE-11,yc+.36*w,2.1*r),(XE-5,yc+.34*w,-1.4*r),(XE+8,yc+.2*w,-3.2*r)])
 HU=BL([(Xm(.62*L),HOLE_Y,-1.6*r),(Xm(.56*L),yc-.56*w,1.6*r),(Xm(.52*L),yc-w-.4*r,3.3*r),(Xm(.50*L),yc-w-2.4*r,3.2*r)])
 HD=BL([(Xm(.92*L),yc-w-2.4*r,3.2*r),(Xm(.93*L),yc-w-.4*r,3.3*r),(Xm(.95*L),yc-.56*w,1.6*r),(Xm(1.0*L),HOLE_Y,-1.6*r),(Xm(1.06*L),HOLE_Y+2,-4.6*r)])
-BK=B((X1+6.55*L,yc-.1*w,-5.0*r));ENT=B((Xm(.86*L),HOLE_Y,-4.8*r))
+BK=B((X1+(TURN+.05)*L,yc-.1*w,-5.0*r));ENT=B((Xm(.86*L),HOLE_Y,-4.8*r))
 E=np.array(B((XE,yc-w,0)));PTH=np.array(B((Xm(.76*L),yc-.2*w,1.0*r)))
 def fingf(ax,ay):return [(ax-30,ay-11,-7.5*r),(ax-60,ay-67,-9.5*r),(ax-86,ay-149,-10*r),(ax-102,ay-239,-10*r),(ax-110,ay-329,-10*r),(ax-114,ay-409,-10*r)]
 def state(k):
@@ -32,7 +33,7 @@ def state(k):
         R2=ring(h,u,u-6,u+8,toward=(E[0]+4,E[1],0),flip=True)
         if k==2:P=C+LS+R2+LE+[BK,(PTH[0]+8,PTH[1]-35,-5.8*r),(PTH[0]+2,PTH[1]-55,-6.2*r)]+fingf(PTH[0]+2,PTH[1]-55)
         else:
-            Y=yo3(h);mk['yo']=Y[3];P=C+LS+R2+LE+[B((X1+6.6*L,yc+.25*w,-4.4*r))]+Y+[(PTH[0]-12,PTH[1]-48,-6.0*r)]+fingf(PTH[0]-6,PTH[1]-60)
+            Y=yo3(h);mk['yo']=Y[3];P=C+LS+R2+LE+[B((X1+(TURN+.1)*L,yc+.25*w,-4.4*r))]+Y+[(PTH[0]-12,PTH[1]-48,-6.0*r)]+fingf(PTH[0]-6,PTH[1]-60)
         mk['pth']=tuple(PTH);return P,h,mk
     xh=(HU[-1][0]+HD[0][0])/2;yt=min(HU[-1][1],HD[0][1])
     if k==4:
@@ -51,11 +52,12 @@ def run(k,S=6):
     ctrl,h,mk=state(k);P,pin=resample(ctrl,r/3);I=lambda p:idx(P,p)
     ik0=I(B((X1+.02*L-6,yc+2.25*r,.2*r)));ik1=I(B((X1-.36*L,yc-2.0*r,-1.6*r)));iN=I(mk['n0'])
     Q=relax(P,pin,r,h,it=700,smooth=.12,shrink=[(min(ik0,ik1),max(ik0,ik1),.6)])
-    dQ=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Q,axis=0),axis=1))];sN=dQ[iN]
+    dQ=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Q,axis=0),axis=1))];sN=dQ[iN];sA=dQ[I(B((X1+.16*L,yc-1.15*r,.6*r)))];sB=dQ[I(B((X1+L,yc-.34*w,-1.4*r)))]
     st=lambda s,a,b:(np.clip((s-a)/6+.5,0,1)*np.clip((b-s)/6+.5,0,1))[:,None]
     def cf(s):
         c=np.tile(CREAM,(len(s),1));t=np.clip((s-sN)/6+.5,0,1)[:,None];c=c*(1-t)+YEL*t
         if k==5:t=st(s,dQ[I(mk['w0'])],dQ[I(mk['w1'])]);c=c*(1-t)+ORG*t
+        t=st(s,sA,sB);c=c*(1-t)+DARK*t   # 첫 사슬만 살짝 진하게(어느 사슬 속을 지나는지 보이게)
         return c
     zm=SCN.ZM;im,d=render(700,500,S,[(SCN.view(Q),r*zm,lambda s:cf(s/zm))],SCN.viewhook(h),lw_in=1.0);im.save(name+'_raw.png')
     V=lambda p:(SCN.view(np.array([p[:3]],float))[0,:2]*2).round().tolist()

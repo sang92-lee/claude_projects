@@ -22,9 +22,10 @@ def state(k):
         mk.update(tip=tx,hy=hy,yo=Y[3]);return P,h,mk
     if k==2:
         h,h0=mkhook(xp+74,Y2-2.6*r-52,ZL)
-        lp=[(xp-3,Y2-2.6*r,ZL+2.4*r),(xp,Y2-5*r,ZL),(xp+3,Y2-2.6*r,ZL-2.4*r)]
+        # 고리를 보는 쪽으로 벌린다: 왼쪽 테두리는 앞, 오른쪽 테두리는 뒤. 실은 그 가운데를 왼쪽 뒤 -> 오른쪽 앞으로 지난다
+        lp=[(xp-10,Y2-.8*r,ZL+1.0*r),(xp-27,Y2-3.0*r,ZL+1.4*r),(xp-27,Y2-6.0*r,ZL+1.2*r),(xp-12,Y2-8.2*r,ZL+.5*r),(xp+12,Y2-8.2*r,ZL-.5*r),(xp+27,Y2-6.0*r,ZL-1.2*r),(xp+27,Y2-3.0*r,ZL-1.4*r),(xp+10,Y2-.8*r,ZL-1.0*r)];mk['l0']=lp[0];mk['l1']=lp[-1]
         dr=hk3(h)+[h.W((38,44,-QT-3)),h.W((46,74,-QT-5))]   # 갈고리 턱에 물려 끌려온 실, 끝은 짧게 늘어진다
-        P=F+lp+PD+[(xp-10,YT,ZL-4.5*r),(xp-30,Y2-1*r,ZL-2*r),(xp-26,Y2-2.6*r,ZL),(xp-8,Y2-2.6*r,ZL),(xp+16,Y2-2.6*r,ZL)]+[tuple(p) for p in dr]
+        P=F+lp+PD+[(xp-10,YT,ZL-4.5*r),(xp-54,Y2-1*r,ZL-4*r),(xp-52,Y2-3.8*r,ZL-3.4*r),(xp-30,Y2-4.6*r,ZL-2.6*r),(xp,Y2-4.6*r,ZL),(xp+30,Y2-4.6*r,ZL+2.6*r)]+[tuple(p) for p in dr]
         mk.update(tip=xp+74,hy=Y2-2.6*r-52);return P,h,mk
     lp=[(xp-2,Y2-1.6*r,ZL+1.5*r),(xp,Y2-3*r,ZL),(xp+2,Y2-1.6*r,ZL-1.5*r)]
     K=F+lp+PD+[(xp-10,YT,ZL-4.5*r),(xp-28,Y2-.6*r,ZL-2*r),(xp-22,Y2-1.6*r,ZL),(xp,Y2-1.5*r,ZL),(xp+20,Y2-1.8*r,ZL)]
@@ -68,6 +69,7 @@ def run(k,S=6):
     def cf(s):
         c=np.tile(CREAM,(len(s),1))
         if k<8:t=np.clip((s-sN)/6+.5,0,1)[:,None];c=c*(1-t)+YEL*t
+        if 'l0' in mk:t=(np.clip((s-dQ[I(mk['l0'])])/6+.5,0,1)*np.clip((dQ[I(mk['l1'])]-s)/6+.5,0,1))[:,None];c=c*(1-t)+hexc('#ECA83C')*t
         return c
     zm=SCN.ZM;g=None
     if h is not None:

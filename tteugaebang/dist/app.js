@@ -1351,7 +1351,7 @@ function panel(){
  const p=cur();
  if(!p){
   el.dataset.k='';
-  el.innerHTML=`<div class="card nw0"><h2>무엇부터 떠볼까요?</h2><p>지금 뜨고 있는 걸 골라주세요.<br>한 단 뜰 때마다 여기서도 같이 길어져요.</p><button class="btn main" data-a="${S.projects.some(q=>q.status!='done')?'pickP">작품 고르기':'editP">첫 작품 고르기'}</button>${S.projects.length?'':'<button class="btn newb" data-a="edu">뜨개가 처음이에요, 배울래요</button>'}</div>`;
+  el.innerHTML=`<div class="card nw0">${S.projects.length&&S.projects.every(q=>q.status=='done')?'<h2>다음엔 무엇을 떠볼까요?</h2><p>다 뜬 작품은 작품 탭에 그대로 있어요.<br>새로 뜰 것을 골라주세요.</p><button class="btn main" data-a="editP">새 작품 고르기</button>':`<h2>무엇부터 떠볼까요?</h2><p>지금 뜨고 있는 걸 골라주세요.<br>한 단 뜰 때마다 여기서도 같이 길어져요.</p><button class="btn main" data-a="${S.projects.length?'pickP">작품 고르기':'editP">첫 작품 고르기'}</button>`}${S.projects.length?'':'<button class="btn newb" data-a="edu">뜨개가 처음이에요, 배울래요</button>'}</div>`;
   return
  }
  const nx=(p.marks||[]).filter(m=>m.row>p.rows).sort((a,b)=>a.row-b.row)[0],
@@ -1425,7 +1425,7 @@ function render(){
  }
  if(tab=='work'){
   setTimeout(hmLoad,60);
-  v.innerHTML=`<div class="page"><div class="head"><h1>작품</h1><button class="btn" data-a="tools">도구</button><button class="btn main" data-a="editP">새 작품</button></div>${hamCard()}${S.projects.length?wkSrch()+`<div id="wkl">${wkList()}</div>`:`<div class="empty"><svg viewBox="-66 -150 132 172">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,sz:S.me.sz,len:16})}</svg><p>아직 적어둔 작품이 없어요.</p><button class="btn main" data-a="editP">첫 작품 고르기</button><button class="btn newb" data-a="edu">뜨개가 처음이에요, 배울래요</button></div>`}${binRow()}${peek('천천히 떠도 괜찮아요')}</div>`
+  v.innerHTML=`<div class="page"><div class="head"><h1>작품</h1><button class="btn" data-a="tools">도구</button><button class="btn main" data-a="editP">새 작품</button></div>${hamCard()}${S.projects.length?wkSrch()+`<div id="wkl">${wkList()}</div><button class="hmc" style="margin-top:16px" data-a="edu"><span class="hmi"><svg class="hf" viewBox="-24 -24 48 48" aria-hidden="true">${ball('#E0A83C',18)}</svg></span><span class="hmt"><b>뜨개 배우기</b><small>그림을 보며 한 칸씩 따라 해요</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`:`<div class="empty"><svg viewBox="-66 -150 132 172">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,sz:S.me.sz,len:16})}</svg><p>아직 적어둔 작품이 없어요.</p><button class="btn main" data-a="editP">첫 작품 고르기</button><button class="btn newb" data-a="edu">뜨개가 처음이에요, 배울래요</button></div>`}${binRow()}${peek('천천히 떠도 괜찮아요')}</div>`
  }
  if(tab=='town'){townTab()}
  if(tab=='yarn'){v.innerHTML=yarnTab();pile()}
@@ -1633,7 +1633,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>계정과 설정</h2><div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'손님')}</b><small>${S.acct?`${esc(S.acct)} 계정으로 로그인했어요`:'아직 로그인하지 않았어요'}</small></span></div>${S.town?gon('nameS','이름 바꾸기','뜨숲에서 부르는 이름, 한 번만'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','집 열쇠 보기')+gon('twLeave','뜨숲에서 이사 가기','집을 비우고 나가요'):''}</div>
  <h3>뜨는 동안</h3><div class="grp">${grw('단 적었는지 물어보기','뜨는 중에 한동안 단을 안 적으면',pick('opt.ask',o.ask,[[0,'끄기'],[20,'20분'],[30,'30분'],[60,'1시간']]))}${grw('손목 쉬기 알림','화면을 켜둔 동안',pick('opt.brk',o.brk,[[0,'끄기'],[20,'20분'],[40,'40분'],[60,'1시간']]))}${swr('opt.hap',o.hap!==false,'누를 때 톡 진동')}${gon('alSheet','알람','벽시계를 눌러도 열려요')}${gon('snd','소리','음악, 배경 소리, 바늘 소리')}</div>
  <h3>뜨숲 마을</h3><div class="grp">${swr('opt.mm',o.mm!==false,'작은 지도 보이기')}${swr('opt.ch',o.ch!==false,'다른 사람 말 보이기')}${S.blk?.length?gon('tkList','말을 안 보는 사람',`${S.blk.length}명`):''}</div>
- <h3>앱</h3><div class="grp">${gon('voc','의견 보내기','불편한 점이나 바라는 것을 알려 주세요')}${grw('언어 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','홈 화면에 위젯 놓기','앱을 안 열고도 한 단을 적어요'):'':(AND?'':gon('install','홈 화면에 설치하기','앱처럼 바로 열려요'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','앱 설치하기','위젯과 뜨는 중 알림이 돼요'):''}<details class="gr fz"><summary>파일로 따로 저장하기</summary><p class="muted">${S.backup?`마지막 저장: ${dk(S.backup)}`:'계정과 별도로, 모든 기록을 파일 하나로 받아둘 수 있어요.'}</p><div class="row"><button class="btn" data-a="backup">파일로 저장</button><button class="btn" data-a="restore">불러오기</button></div><button class="btn wd" data-a="snaps">며칠 전으로 되돌리기</button></details></div><p class="muted ver">${'뜨숲'} 186</p>`)
+ <h3>앱</h3><div class="grp">${gon('voc','의견 보내기','불편한 점이나 바라는 것을 알려 주세요')}${grw('언어 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','홈 화면에 위젯 놓기','앱을 안 열고도 한 단을 적어요'):'':(AND?'':gon('install','홈 화면에 설치하기','앱처럼 바로 열려요'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','앱 설치하기','위젯과 뜨는 중 알림이 돼요'):''}<details class="gr fz"><summary>파일로 따로 저장하기</summary><p class="muted">${S.backup?`마지막 저장: ${dk(S.backup)}`:'계정과 별도로, 모든 기록을 파일 하나로 받아둘 수 있어요.'}</p><div class="row"><button class="btn" data-a="backup">파일로 저장</button><button class="btn" data-a="restore">불러오기</button></div><button class="btn wd" data-a="snaps">며칠 전으로 되돌리기</button></details></div><p class="muted ver">${'뜨숲'} 187</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -1711,6 +1711,26 @@ function pdfjs(){
   document.head.append(s)
  })
 }
+// 길게 이어 찍은 도안은 글자가 뭉개지지 않게 여러 쪽으로 나눈다. 자른 자리의 줄이 사라지지 않게 조금씩 겹친다
+async function cutTall(f){
+ const u=URL.createObjectURL(f),i=new Image();
+ i.src=u;
+ try{await i.decode()}catch(e){return[f]}finally{URL.revokeObjectURL(u)}
+ const w=i.naturalWidth,h=i.naturalHeight;
+ if(h<w*2.6)return[f];
+ const n=Math.min(60,Math.ceil(h/w/1.6)),L=[];
+ for(let k=0;k<n;k++){
+  const y=Math.max(0,Math.round(h*k/n)-(k?Math.round(w*.06):0)),c=document.createElement('canvas');
+  c.width=w;
+  c.height=Math.round(h*(k+1)/n)-y;
+  const x=c.getContext('2d');
+  x.fillStyle='#fff';
+  x.fillRect(0,0,c.width,c.height);
+  x.drawImage(i,0,-y);
+  L.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.92)))
+ }
+ return L
+}
 async function addPages(p,fs){
  const stay=!!fs;
  fs||=await ask('image/*,application/pdf',true);
@@ -1749,7 +1769,7 @@ async function addPages(p,fs){
    }
    if(d.numPages>60)toast('60쪽까지만 넣었어요')
   }
-  else{const o=await shrink(f,2000),id=uid();await put('blob',id,o.b);N.push({b:id,r:o.r})}
+  else for(const q of await cutTall(f)){const o=await shrink(q,2000),id=uid();await put('blob',id,o.b);N.push({b:id,r:o.r})}
  }catch(e){full(e)||toast(e.message=='net'?'PDF를 처음 넣을 때는 인터넷이 필요해요':`${f.name} 파일을 열지 못했어요`)}
  p=P(p.id)||p;
  (p.pages||=[]).push(...N);
@@ -1770,10 +1790,13 @@ async function openV(id){
  vdraw();
  document.body.style.overflow='hidden';
  const s=$('.vs');
- s.scrollTop=p.scroll||0
+ // 폰을 눕혔거나 다른 폰에서 봤으면 쪽 너비가 다르다. 너비에 맞춰 같은 자리를 찾는다
+ const w=$('.vs .pg').offsetWidth;
+ s.scrollTop=(p.scroll||0)*w/(p.sw||w);
+ window.bxMiss?.()
 }
 function vdraw(){
- const p=P(view.id),v=$('#viewer'),old=$('.vs')?.scrollTop;
+ const p=P(view.id),v=$('#viewer'),old=$('.vs')?.scrollTop,ol=$('.vs')?.scrollLeft;
  v.hidden=false;
  v.innerHTML=`<div class="vt"><button data-a="closeV" aria-label="닫기" style="font-size:24px">‹</button><button data-a="guide" aria-pressed="${p.guide.on}">단 표시줄</button>${[['hand','넘기기'],['pen','펜'],['hl','형광펜'],['er','지우개']].map(([k,n])=>`<button data-a="tool" data-id="${k}" aria-pressed="${view.tool==k}">${n}</button>`).join('')}<button data-a="undo">되돌리기</button><button data-a="zoom" data-id="-1" aria-label="작게">−</button><button data-a="zoom" data-id="1" aria-label="크게">+</button><button data-a="addPg">쪽 넣기</button><button data-a="shV">뜨친에게</button><button data-a="clearPg">도안 비우기</button></div>
  <div class="vs ${view.tool!='hand'?'draw':''}">${p.pages.map((g,i)=>`<div class="pg" data-i="${i}" style="width:${view.z*100}%;max-width:${view.z*900}px;aspect-ratio:${1/g.r}"><img data-b="${g.b}" alt="도안 ${i+1}쪽"><svg viewBox="0 0 1000 ${1000*g.r}"></svg>${p.guide.on&&p.guide.p==i?`<div class="guide"></div><div class="grip" role="slider" tabindex="0" aria-label="단 표시줄 옮기기" aria-valuenow="0">↕</div>`:''}</div>`).join('')}</div><div class="vb"></div>`;
@@ -1781,8 +1804,9 @@ function vdraw(){
  fillImgs(v);
  const s=$('.vs');
  if(old)s.scrollTop=old;
+ if(ol)s.scrollLeft=ol;
  // 단추를 누를 때마다 새로 그리므로, 보던 자리 기억하기도 그때마다 다시 건다
- s.addEventListener('scroll',()=>{const q=view&&P(view.id);if(q){q.scroll=s.scrollTop;q.zoom=view.z}});
+ s.addEventListener('scroll',()=>{const q=view&&P(view.id);if(q){q.scroll=s.scrollTop;q.sw=$('.vs .pg').offsetWidth;q.zoom=view.z}});
  vbar();
  nav()
 }
@@ -1793,13 +1817,18 @@ async function vPull(ch){
  if(!p?.pages?.length)return A.closeV();
  p.guide||={on:false,p:0,y:.8,h:.03,up:true};
  for(const g of p.pages)if(!strokes[g.b])strokes[g.b]=await get('kv','st:'+g.b)||[];
- if(!view||!ch&&[...document.querySelectorAll('.vs .pg img')].map(e=>e.dataset.b).join()==p.pages.map(g=>g.b).join())return;
+ if(!view)return;
+ // 단수와 단 표시줄도 다른 폰에서 바뀐 대로 맞춘다
+ const q=$('.vs .guide');
+ if((q?+q.closest('.pg').dataset.i:-1)!=(p.guide.on?p.guide.p:-1))ch=1;
+ if(!vBusy())vbar();
+ if(!ch&&[...document.querySelectorAll('.vs .pg img')].map(e=>e.dataset.b).join()==p.pages.map(g=>g.b).join())return;
  if(vBusy())view.re=1;else vdraw()
 }
 function ink(i){
  const g=P(view.id).pages[i],s=$(`.pg[data-i="${i}"] svg`);
  if(!s)return;
- s.innerHTML=(view.tool=='hand'?(g.links||[]).map(l=>`<a href="${esc(l.u)}" target="_blank" rel="noopener noreferrer"><rect x="${l.x*1000}" y="${l.y*1000*g.r}" width="${l.w*1000}" height="${l.h*1000*g.r}" fill="#3F6457" fill-opacity=".1" stroke="#3F6457" stroke-width="1.5"/></a>`).join(''):'')+(strokes[g.b]||[]).map(k=>`<polyline points="${k.p.map(q=>q.join()).join(' ')}" fill="none" stroke="${k.t=='hl'?'#F5C518':'#C22F55'}" stroke-width="${k.t=='hl'?22:4}" stroke-opacity="${k.t=='hl'?.42:1}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')
+ s.innerHTML=(view.tool=='hand'?(g.links||[]).map(l=>`<a href="${esc(l.u)}" target="_blank" rel="noopener noreferrer"><rect x="${l.x*1000}" y="${l.y*1000*g.r}" width="${l.w*1000}" height="${l.h*1000*g.r}" fill="#3F6457" fill-opacity=".1" stroke="#3F6457" stroke-width="1.5"/></a>`).join(''):'')+(strokes[g.b]||[]).map(k=>`<polyline points="${(k.p[1]?k.p:[k.p[0],k.p[0]]).map(q=>q.join()).join(' ')}" fill="none" stroke="${k.t=='hl'?'#F5C518':'#C22F55'}" stroke-width="${k.t=='hl'?22:4}" stroke-opacity="${k.t=='hl'?.42:1}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')
 }
 function vbar(){
  const p=P(view.id),g=p.guide,e=$('.vb');
@@ -1859,12 +1888,12 @@ const seen=()=>{
   else{d.k={t:view.tool,p:[at(e,el,g.r)]};strokes[g.b]=[...strokes[g.b],d.k];ink(i)}
  });
  v.addEventListener('pointermove',e=>{
-  if(!d||e.pointerId!=d.id)return;
+  if(!d||e.pointerId!=d.id||!view)return;
   const p=P(view.id);
   if(d.grip){const g=p.guide;g.y=Math.max(0,Math.min(1-g.h,d.y+(e.clientY-d.o)/d.el.getBoundingClientRect().height));gpos()}else if(view.tool=='er')rub(e);
   else{d.k.p.push(at(e,d.el,d.g.r));$('svg',d.el).lastElementChild.setAttribute('points',d.k.p.map(q=>q.join()).join(' '))}
  });
- const end=e=>{if(!d||e.pointerId!=d.id)return;if(d.g)put('kv','st:'+d.g.b,strokes[d.g.b]);else save();d=null;if(view?.re){view.re=0;vdraw()}};
+ const end=e=>{if(!d||e.pointerId!=d.id)return;if(!d.g)save();else if(strokes[d.g.b])put('kv','st:'+d.g.b,strokes[d.g.b]);d=null;if(view?.re){view.re=0;vdraw()}};
  v.addEventListener('pointerup',end);
  v.addEventListener('pointercancel',end);
  v.addEventListener('keydown',e=>{
@@ -2012,7 +2041,7 @@ const A={
    render();
    openP(id);
    hap('win');
-   toast(`${DONE[kindOf(p)]||DONE.etc} ${p.photos?.length?'사진을 방 벽에 걸었어요':'사진을 넣으면 방 벽에 걸려요'}`)
+   toast(`${DONE[kindOf(p)]||DONE.etc} ${p.photos?.length?'사진은 작품 탭에서 볼 수 있어요':'사진을 넣으면 작품 탭에 같이 보여요'}`)
   }else{if(!S.cur&&p.status=='ing')S.cur=id;save();render();openP(id)}
  },
  delM(id,e,el){if(!twice(el,'지우기'))return;P(id).marks.splice(+el.dataset.i,1);save();panel();openP(id)},
@@ -2033,7 +2062,11 @@ const A={
   if(!el.dataset.y)return void(el.dataset.y=1,el.textContent='한 번 더 누르면 지워요');
   const id=el.dataset.p,p=P(id);
   p.photos=p.photos.filter(x=>x!=b);
+  // 숲에 보여 주던 사진이면 숲에서도 내린다
+  const q=S.hph[id];
+  if(q&&(q===b||q<3))S.hph[id]=-1;
   save();
+  if(S.hph[id]<0)twSync(2);
   await del('blob',b);
   render();
   openP(id)
@@ -2114,8 +2147,8 @@ const A={
  closeV(){save();view=null;$('#viewer').hidden=true;$('#viewer').innerHTML='';document.body.style.overflow='';render()},
  tool(id){view.tool=id;vdraw()},
  undo(){const h=view.hist.pop();if(!h)return;strokes[h[0]]=h[2];put('kv','st:'+h[0],h[2]);ink(h[1])},
- zoom(id){const a=$('.vs'),h=a.clientHeight/2,m=a.scrollTop+h,o=view.z;view.z=Math.max(1,Math.min(3,o+ +id*.5));P(view.id).zoom=view.z;vdraw();$('.vs').scrollTop=m*view.z/o-h},
- guide(){const g=P(view.id).guide;g.on=!g.on;if(g.on){A.gp(1)}save();vdraw()},
+ zoom(id){const a=$('.vs'),h=a.clientHeight/2,m=a.scrollTop+h,c=a.clientWidth/2,x=a.scrollLeft+c,o=view.z;view.z=Math.max(1,Math.min(3,o+ +id*.5));P(view.id).zoom=view.z;vdraw();const b=$('.vs');b.scrollTop=m*view.z/o-h;b.scrollLeft=x*view.z/o-c},
+ guide(){const g=P(view.id).guide;g.on=!g.on;if(g.on&&!(g.at&&g.p==seen()))A.gp(1);g.at=1;save();vdraw();if(g.on)$('.vs .guide')?.scrollIntoView({block:'nearest',inline:'nearest'})},
  gp(q){
   const g=P(view.id).guide,i=seen(),r=$(`.pg[data-i="${i}"]`).getBoundingClientRect(),s=$('.vs').getBoundingClientRect();
   g.p=i;
@@ -2130,6 +2163,8 @@ const A={
   const p=P(id),o=p.pages;
   p.pages=[];
   p.guide=null;
+  p.scroll=0;
+  p.zoom=1;
   save();
   close();
   A.closeV();

@@ -189,6 +189,7 @@ function uqTell(w=900){
 }
 // 온 날은 하루에 한 번만 센다. 처음에는 뜬 날 수에서 시작한다
 function uqVisit(){
+ if(typeof S=='undefined')return;
  const d=dk();
  if(!S.vis)S.vis={d:'',n:Object.keys(S.days||{}).filter(k=>k!=d&&(S.days[k]?.rows||S.days[k]?.cm)).length};
  if(S.vis.d!=d){S.vis.d=d;S.vis.n++;save()}uqTell(2500)

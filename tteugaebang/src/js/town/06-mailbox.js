@@ -43,7 +43,7 @@ Object.assign(WA,{
   el.disabled=true;
   try{await api('mail',{op:'send',to:MLW.id,s});hap('ok');close();toast('우편함에 쪽지를 넣었어요')}catch(x){
    el.disabled=false;
-   const m={bad:'쪽지로 보내기 어려운 말이 있어요. 고쳐서 다시 넣어 주세요',none:'뜨친끼리만 쪽지를 넣을 수 있어요',slow:'쪽지를 많이 넣었어요. 조금 뒤에 다시 넣어 주세요'}[x.message];
+   const m={bad:'쪽지로 보내기 어려운 말이 있어요. 고쳐서 다시 넣어 주세요',none:'뜨친끼리만 쪽지를 넣을 수 있어요',slow:'쪽지를 많이 넣었어요. 조금 뒤에 다시 넣어 주세요',full:'그 뜨친의 우편함이 가득 찼어요. 뜨친이 쪽지를 꺼낸 뒤에 다시 넣어 주세요'}[x.message];
    m?toast(m):oops(x)
   }
  }

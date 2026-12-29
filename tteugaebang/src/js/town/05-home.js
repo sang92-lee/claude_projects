@@ -155,9 +155,10 @@ WA.wkCh=async(q,e,el)=>{
   x.message=='sent'?toast('조금 전에 붙였어요. 다음 응원은 세 시간 뒤에 붙일 수 있어요'):oops(x)
  }
 };
+const hphOn=i=>!!S.hph[i]&&S.hph[i]!==-1;
 function hangSheet(){
  const on=new Set(hangs().map(p=>p.id));
- sheet(`<h2>방에 걸 작품</h2><p class="muted" style="margin-top:-8px">여덟 개까지 걸 수 있어요. 맨 위 작품부터 벽에 걸려요. 사진을 켜면 누구나 그 사진을 볼 수 있어요.</p>${S.projects.length?[...hangs(),...S.projects.filter(p=>!on.has(p.id))].map(p=>`<div class="twr">${workSvg(kindOf(p),pcol(p))}<span><b>${esc(p.name||WORKS[kindOf(p)][0])}</b><small>${p.status=='done'?'완성':Math.round(p.rows)+U(p)}</small></span><button class="btn ${on.has(p.id)?'on':''}" aria-pressed="${on.has(p.id)}" data-a="twPut" data-id="${p.id}">${on.has(p.id)?'걸림':'걸기'}</button>${on.has(p.id)&&p.photos?.length?`<button class="btn ${S.hph[p.id]?'on':''}" aria-pressed="${!!S.hph[p.id]}" data-a="twPh" data-id="${p.id}">사진</button>`:''}</div>`).join(''):'<p class="muted">작품을 먼저 하나 만들어 주세요.</p>'}<button class="btn main" style="width:100%;margin-top:14px" data-a="twDone">다 걸었어요</button>`)
+ sheet(`<h2>방에 걸 작품</h2><p class="muted" style="margin-top:-8px">여덟 개까지 걸 수 있어요. 맨 위 작품부터 벽에 걸려요. 사진을 켜면 누구나 그 사진을 볼 수 있어요.</p>${S.projects.length?[...hangs(),...S.projects.filter(p=>!on.has(p.id))].map(p=>`<div class="twr">${workSvg(kindOf(p),pcol(p))}<span><b>${esc(p.name||WORKS[kindOf(p)][0])}</b><small>${p.status=='done'?'완성':Math.round(p.rows)+U(p)}</small></span><button class="btn ${on.has(p.id)?'on':''}" aria-pressed="${on.has(p.id)}" data-a="twPut" data-id="${p.id}">${on.has(p.id)?'걸림':'걸기'}</button>${on.has(p.id)&&p.photos?.length?`<button class="btn ${hphOn(p.id)?'on':''}" aria-pressed="${hphOn(p.id)}" data-a="twPh" data-id="${p.id}">사진</button>`:''}</div>`).join(''):'<p class="muted">작품을 먼저 하나 만들어 주세요.</p>'}<button class="btn main" style="width:100%;margin-top:14px" data-a="twDone">다 걸었어요</button>`)
 }
 // 꾸미는 동안은 위에 전시관이 바로 바뀌어 보인다
 let dcH=null;
@@ -345,7 +346,7 @@ Object.assign(WA,{
   $('#sheet').scrollTop=y
  },
  async twPh(id){
-  if(S.hph[id]){try{await api('photo?i='+id,new Blob([]),1)}catch(e){if(e.message!='none')return oops(e)}delete S.hph[id];save()}else{S.hph[id]=1;save();twSync(2)}const y=$('#sheet').scrollTop;
+  if(hphOn(id)){try{await api('photo?i='+id,new Blob([]),1)}catch(e){if(e.message!='none')return oops(e)}delete S.hph[id];save()}else{S.hph[id]=1;save();twSync(2)}const y=$('#sheet').scrollTop;
   hangSheet();
   $('#sheet').scrollTop=y
  },

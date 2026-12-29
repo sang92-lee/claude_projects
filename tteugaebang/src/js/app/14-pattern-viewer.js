@@ -11,10 +11,13 @@ async function openV(id){
  vdraw();
  document.body.style.overflow='hidden';
  const s=$('.vs');
- s.scrollTop=p.scroll||0
+ // 폰을 눕혔거나 다른 폰에서 봤으면 쪽 너비가 다르다. 너비에 맞춰 같은 자리를 찾는다
+ const w=$('.vs .pg').offsetWidth;
+ s.scrollTop=(p.scroll||0)*w/(p.sw||w);
+ window.bxMiss?.()
 }
 function vdraw(){
- const p=P(view.id),v=$('#viewer'),old=$('.vs')?.scrollTop;
+ const p=P(view.id),v=$('#viewer'),old=$('.vs')?.scrollTop,ol=$('.vs')?.scrollLeft;
  v.hidden=false;
  v.innerHTML=`<div class="vt"><button data-a="closeV" aria-label="닫기" style="font-size:24px">‹</button><button data-a="guide" aria-pressed="${p.guide.on}">단 표시줄</button>${[['hand','넘기기'],['pen','펜'],['hl','형광펜'],['er','지우개']].map(([k,n])=>`<button data-a="tool" data-id="${k}" aria-pressed="${view.tool==k}">${n}</button>`).join('')}<button data-a="undo">되돌리기</button><button data-a="zoom" data-id="-1" aria-label="작게">−</button><button data-a="zoom" data-id="1" aria-label="크게">+</button><button data-a="addPg">쪽 넣기</button><button data-a="shV">뜨친에게</button><button data-a="clearPg">도안 비우기</button></div>
  <div class="vs ${view.tool!='hand'?'draw':''}">${p.pages.map((g,i)=>`<div class="pg" data-i="${i}" style="width:${view.z*100}%;max-width:${view.z*900}px;aspect-ratio:${1/g.r}"><img data-b="${g.b}" alt="도안 ${i+1}쪽"><svg viewBox="0 0 1000 ${1000*g.r}"></svg>${p.guide.on&&p.guide.p==i?`<div class="guide"></div><div class="grip" role="slider" tabindex="0" aria-label="단 표시줄 옮기기" aria-valuenow="0">↕</div>`:''}</div>`).join('')}</div><div class="vb"></div>`;
@@ -22,8 +25,9 @@ function vdraw(){
  fillImgs(v);
  const s=$('.vs');
  if(old)s.scrollTop=old;
+ if(ol)s.scrollLeft=ol;
  // 단추를 누를 때마다 새로 그리므로, 보던 자리 기억하기도 그때마다 다시 건다
- s.addEventListener('scroll',()=>{const q=view&&P(view.id);if(q){q.scroll=s.scrollTop;q.zoom=view.z}});
+ s.addEventListener('scroll',()=>{const q=view&&P(view.id);if(q){q.scroll=s.scrollTop;q.sw=$('.vs .pg').offsetWidth;q.zoom=view.z}});
  vbar();
  nav()
 }
@@ -34,13 +38,18 @@ async function vPull(ch){
  if(!p?.pages?.length)return A.closeV();
  p.guide||={on:false,p:0,y:.8,h:.03,up:true};
  for(const g of p.pages)if(!strokes[g.b])strokes[g.b]=await get('kv','st:'+g.b)||[];
- if(!view||!ch&&[...document.querySelectorAll('.vs .pg img')].map(e=>e.dataset.b).join()==p.pages.map(g=>g.b).join())return;
+ if(!view)return;
+ // 단수와 단 표시줄도 다른 폰에서 바뀐 대로 맞춘다
+ const q=$('.vs .guide');
+ if((q?+q.closest('.pg').dataset.i:-1)!=(p.guide.on?p.guide.p:-1))ch=1;
+ if(!vBusy())vbar();
+ if(!ch&&[...document.querySelectorAll('.vs .pg img')].map(e=>e.dataset.b).join()==p.pages.map(g=>g.b).join())return;
  if(vBusy())view.re=1;else vdraw()
 }
 function ink(i){
  const g=P(view.id).pages[i],s=$(`.pg[data-i="${i}"] svg`);
  if(!s)return;
- s.innerHTML=(view.tool=='hand'?(g.links||[]).map(l=>`<a href="${esc(l.u)}" target="_blank" rel="noopener noreferrer"><rect x="${l.x*1000}" y="${l.y*1000*g.r}" width="${l.w*1000}" height="${l.h*1000*g.r}" fill="#3F6457" fill-opacity=".1" stroke="#3F6457" stroke-width="1.5"/></a>`).join(''):'')+(strokes[g.b]||[]).map(k=>`<polyline points="${k.p.map(q=>q.join()).join(' ')}" fill="none" stroke="${k.t=='hl'?'#F5C518':'#C22F55'}" stroke-width="${k.t=='hl'?22:4}" stroke-opacity="${k.t=='hl'?.42:1}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')
+ s.innerHTML=(view.tool=='hand'?(g.links||[]).map(l=>`<a href="${esc(l.u)}" target="_blank" rel="noopener noreferrer"><rect x="${l.x*1000}" y="${l.y*1000*g.r}" width="${l.w*1000}" height="${l.h*1000*g.r}" fill="#3F6457" fill-opacity=".1" stroke="#3F6457" stroke-width="1.5"/></a>`).join(''):'')+(strokes[g.b]||[]).map(k=>`<polyline points="${(k.p[1]?k.p:[k.p[0],k.p[0]]).map(q=>q.join()).join(' ')}" fill="none" stroke="${k.t=='hl'?'#F5C518':'#C22F55'}" stroke-width="${k.t=='hl'?22:4}" stroke-opacity="${k.t=='hl'?.42:1}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')
 }
 function vbar(){
  const p=P(view.id),g=p.guide,e=$('.vb');
@@ -100,12 +109,12 @@ const seen=()=>{
   else{d.k={t:view.tool,p:[at(e,el,g.r)]};strokes[g.b]=[...strokes[g.b],d.k];ink(i)}
  });
  v.addEventListener('pointermove',e=>{
-  if(!d||e.pointerId!=d.id)return;
+  if(!d||e.pointerId!=d.id||!view)return;
   const p=P(view.id);
   if(d.grip){const g=p.guide;g.y=Math.max(0,Math.min(1-g.h,d.y+(e.clientY-d.o)/d.el.getBoundingClientRect().height));gpos()}else if(view.tool=='er')rub(e);
   else{d.k.p.push(at(e,d.el,d.g.r));$('svg',d.el).lastElementChild.setAttribute('points',d.k.p.map(q=>q.join()).join(' '))}
  });
- const end=e=>{if(!d||e.pointerId!=d.id)return;if(d.g)put('kv','st:'+d.g.b,strokes[d.g.b]);else save();d=null;if(view?.re){view.re=0;vdraw()}};
+ const end=e=>{if(!d||e.pointerId!=d.id)return;if(!d.g)save();else if(strokes[d.g.b])put('kv','st:'+d.g.b,strokes[d.g.b]);d=null;if(view?.re){view.re=0;vdraw()}};
  v.addEventListener('pointerup',end);
  v.addEventListener('pointercancel',end);
  v.addEventListener('keydown',e=>{

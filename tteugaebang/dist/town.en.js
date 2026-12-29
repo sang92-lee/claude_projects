@@ -107,7 +107,7 @@ async function twSync(force){
   if(o.kr){if(trN>o.kr[1]){TR.ask=0;TR.at=0}trN=o.kr[1]}
   if(r.tr)trGave(r.tr);
   if(r.cq){chQ.push(...r.cq);chShow()}if(r.f!=S.town.f||r.s!=S.town.s||r.n&&r.n!=S.town.n){S.town={...S.town,f:r.f,s:r.s,n:r.n||S.town.n};save();if(!$('#sheet').open&&!$('#onb'))render()}
-  for(const p of hangs())if(S.hph[p.id]===1)await sendPhoto(p);
+  for(const p of hangs()){const q=S.hph[p.id];if(q===1||q&&(q<0||!p.photos?.length||typeof q=='string'&&!p.photos.includes(q)))await sendPhoto(p)}
   twOld()
  }catch(e){if(e.message=='join'){S.town=null;save()}if(force&&force!=2)oops(e)}finally{sending=0;if(twA){twA=0;twSoon()}}
 }
@@ -117,13 +117,18 @@ document.addEventListener('DOMContentLoaded',()=>{
  setTimeout(()=>{if(!document.hidden)twSync()},2500)
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&twB){clearTimeout(twB);twB=0;twSync(2)}});
-// 사진은 켠 것만, 작게 다시 그려서 보낸다 (찍은 곳 같은 정보가 남지 않는다). 1=보내야 함, 2=보냄
+// 사진은 켠 것만, 작게 다시 그려서 보낸다 (찍은 곳 같은 정보가 남지 않는다)
+// 1=보내야 함, -1=내려야 함, 글자=그 사진을 보냄 (예전 판은 2)
 async function sendPhoto(p){
- const b=p.photos?.[0]&&await get('blob',p.photos.at(-1));
- if(!b){delete S.hph[p.id];return}let s=null;
+ const k=S.hph[p.id]===1&&p.photos?.at(-1),b=k&&await get('blob',k),
+ off=async()=>{await api('photo?i='+p.id,new Blob([]),1);if(S.hph[p.id]!==1||!p.photos?.length){delete S.hph[p.id];save()}};
+ if(!b)return off();
+ let s=null;
  for(const m of[900,700,520,400]){s=(await shrink(b,m)).b;if(s.size<150000)break}
  await api('photo?i='+p.id,s,1);
- S.hph[p.id]=2;
+ // 보내는 사이에 껐으면 다시 내린다
+ if(S.hph[p.id]!==1)return off();
+ S.hph[p.id]=k;
  save()
 }
 /* ---------- 지도 그리기 ---------- */
@@ -1283,9 +1288,10 @@ WA.wkCh=async(q,e,el)=>{
   x.message=='sent'?toast('You left one a moment ago. You can leave another in three hours'):oops(x)
  }
 };
+const hphOn=i=>!!S.hph[i]&&S.hph[i]!==-1;
 function hangSheet(){
  const on=new Set(hangs().map(p=>p.id));
- sheet(`<h2>Works to hang in your room</h2><p class="muted" style="margin-top:-8px">You can hang up to eight. They go on the wall from the top of the list. If you turn on photos, anyone can see them.</p>${S.projects.length?[...hangs(),...S.projects.filter(p=>!on.has(p.id))].map(p=>`<div class="twr">${workSvg(kindOf(p),pcol(p))}<span><b>${esc(p.name||WORKS[kindOf(p)][0])}</b><small>${p.status=='done'?'Done':Math.round(p.rows)+U(p)}</small></span><button class="btn ${on.has(p.id)?'on':''}" aria-pressed="${on.has(p.id)}" data-a="twPut" data-id="${p.id}">${on.has(p.id)?'Hung up':'Hang'}</button>${on.has(p.id)&&p.photos?.length?`<button class="btn ${S.hph[p.id]?'on':''}" aria-pressed="${!!S.hph[p.id]}" data-a="twPh" data-id="${p.id}">Photo</button>`:''}</div>`).join(''):'<p class="muted">Please create a project first.</p>'}<button class="btn main" style="width:100%;margin-top:14px" data-a="twDone">All set</button>`)
+ sheet(`<h2>Works to hang in your room</h2><p class="muted" style="margin-top:-8px">You can hang up to eight. They go on the wall from the top of the list. If you turn on photos, anyone can see them.</p>${S.projects.length?[...hangs(),...S.projects.filter(p=>!on.has(p.id))].map(p=>`<div class="twr">${workSvg(kindOf(p),pcol(p))}<span><b>${esc(p.name||WORKS[kindOf(p)][0])}</b><small>${p.status=='done'?'Done':Math.round(p.rows)+U(p)}</small></span><button class="btn ${on.has(p.id)?'on':''}" aria-pressed="${on.has(p.id)}" data-a="twPut" data-id="${p.id}">${on.has(p.id)?'Hung up':'Hang'}</button>${on.has(p.id)&&p.photos?.length?`<button class="btn ${hphOn(p.id)?'on':''}" aria-pressed="${hphOn(p.id)}" data-a="twPh" data-id="${p.id}">Photo</button>`:''}</div>`).join(''):'<p class="muted">Please create a project first.</p>'}<button class="btn main" style="width:100%;margin-top:14px" data-a="twDone">All set</button>`)
 }
 // 꾸미는 동안은 위에 전시관이 바로 바뀌어 보인다
 let dcH=null;
@@ -1473,7 +1479,7 @@ Object.assign(WA,{
   $('#sheet').scrollTop=y
  },
  async twPh(id){
-  if(S.hph[id]){try{await api('photo?i='+id,new Blob([]),1)}catch(e){if(e.message!='none')return oops(e)}delete S.hph[id];save()}else{S.hph[id]=1;save();twSync(2)}const y=$('#sheet').scrollTop;
+  if(hphOn(id)){try{await api('photo?i='+id,new Blob([]),1)}catch(e){if(e.message!='none')return oops(e)}delete S.hph[id];save()}else{S.hph[id]=1;save();twSync(2)}const y=$('#sheet').scrollTop;
   hangSheet();
   $('#sheet').scrollTop=y
  },
@@ -1530,7 +1536,7 @@ Object.assign(WA,{
   el.disabled=true;
   try{await api('mail',{op:'send',to:MLW.id,s});hap('ok');close();toast('Your note is in the mailbox')}catch(x){
    el.disabled=false;
-   const m={bad:'Some words can\'t go in a note. Please change them and try again.',none:'Only knit pals can leave notes',slow:'You\'ve left a lot of notes. Try again a little later.'}[x.message];
+   const m={bad:'Some words can\'t go in a note. Please change them and try again.',none:'Only knit pals can leave notes',slow:'You\'ve left a lot of notes. Try again a little later.',full:'Your knit pal\'s mailbox is full. Please try again after they have read their notes'}[x.message];
    m?toast(m):oops(x)
   }
  }

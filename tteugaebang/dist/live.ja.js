@@ -107,7 +107,7 @@ WA.lvHid=()=>{S.opt.hid=S.opt.hid?0:1;save();document.querySelector('.lvh')?.set
 /* ---------- 기록 상자: 뜨개 기록과 사진을 내 계정에 함께 저장한다. 폰을 바꾸거나 앱을 다시 깔아도 돌아온다 ---------- */
 let BX={},bxB=0;
 try{BX=JSON.parse(localStorage.getItem('tteu-box')||'{}')}catch(e){}
-const bxKeep=()=>{try{localStorage.setItem('tteu-box',JSON.stringify(BX))}catch(e){}},bxOn=()=>!!S.acct&&BX.u===S.acct&&!!BX.on;
+const bxKeep=()=>{try{localStorage.setItem('tteu-box',JSON.stringify(BX))}catch(e){}},bxOn=()=>typeof S!='undefined'&&!!S.acct&&BX.u===S.acct&&!!BX.on;
 const bxIds=s=>{
  const t=new Set();
  for(const p of[...s.projects||[],...s.bin||[]]){for(const g of p.pages||[])t.add(g.b);for(const b of p.photos||[])t.add(b);if(p.pic)t.add(p.pic)}
@@ -128,11 +128,12 @@ async function bxPack(){
 // 같은 작품이면 칸마다 본다: 한쪽만 고친 칸은 고친 쪽을, 둘 다 고친 칸은 더 많이 뜬 쪽을 남긴다
 const tcE=(a,b,k)=>(a.e||0)==(b.e||0)?Math.max(a[k]||0,b[k]||0):((a.e||0)>(b.e||0)?a:b)[k]||0;
 // 하루치 작품별 기록. 한쪽만 단↔센티를 바꿨으면 합친 작품의 단위(U)와 같은 쪽을 남긴다
-const dayW=(a,b,U)=>{
+const dayW=(a,b,U,c={})=>{
+ const on=(x,y,z,f)=>z==null?f:x==z?y:y==z?x:f;
  const o={...b,...a};
  for(const i in o)if(a[i]&&b[i]){
   const e=!!a[i].u==!!b[i].u,q=!e&&!!b[i].u==U(i)?b[i]:a[i];
-  o[i]={...b[i],...a[i],s:tcE(a[i],b[i],'s'),u:e?a[i].u??b[i].u:q.u,r:e?Math.max(a[i].r||0,b[i].r||0):q.r||0}
+  o[i]={...b[i],...a[i],s:on(a[i].s||0,b[i].s||0,c[i]&&(c[i].s||0),tcE(a[i],b[i],'s')),u:e?a[i].u??b[i].u:q.u,r:e?on(a[i].r||0,b[i].r||0,c[i]&&!!c[i].u==!!a[i].u?c[i].r||0:null,Math.max(a[i].r||0,b[i].r||0)):q.r||0}
  }
  return o
 };
@@ -155,6 +156,14 @@ function bxMix(a,b,c){
    const i=eqJ(p[k],o[k]);
    if(i!=eqJ(q[k],o[k]))n[k]=i?q[k]:p[k]
   }
+  // 한쪽이 단↔센티를 바꿨으면 단수에 딸린 칸은 바꾼 쪽 것을 통째로 쓴다. 같으면 알림, 영상 주소, 조각을 하나씩 합친다
+  if(un){
+   const G=['rows','unit','goal','marks','parts','cal','bq'],g=x=>JSON.stringify(G.map(k=>x[k]??0)),w=g(p)==g(o)?q:g(q)==g(o)?p:(q.rows||0)>(p.rows||0)?q:p;
+   for(const k of G)n[k]=w[k]
+  }else{
+   for(const k of['marks','links'])if(p[k]||q[k])n[k]=lst(p[k],q[k],o[k],v=>JSON.stringify(v));
+   if(p.parts||q.parts)n.parts=lst(p.parts,q.parts,o.parts,g=>g.id).map(g=>{const[x,y,z]=[p,q,o].map(l=>l.parts?.find(v=>v.id==g.id));return x&&y?fld((y.v||0)>(x.v||0)?y:x,x,y,z):g})
+  }
   if(p.photos||q.photos)n.photos=lst(p.photos,q.photos,o.photos);
   if(p.pages||q.pages)n.pages=lst(p.pages,q.pages,o.pages,g=>g.b);
   return n
@@ -174,7 +183,7 @@ function bxMix(a,b,c){
  uc=i=>{const p=pj.find(p=>p.id==i);return(p?p.unit:un(i))=='cm'},
  days={...a.days};
  for(const[k,v]of Object.entries(b.days||{})){
-  const w=days[k],W=w&&dayW(w.w||{},v.w||{},uc);
+  const w=days[k],W=w&&dayW(w.w||{},v.w||{},uc,c?.days?.[k]?.w);
   days[k]=w?{
    ...v,
    ...w,
@@ -185,13 +194,23 @@ function bxMix(a,b,c){
    ...(w.cm||v.cm?{cm:r1(Math.max(odW(w,W,1),odW(v,W,1)))}:{})
   }:v;
   if(w){
-   const d=days[k];
-   d.rows=Math.max(d.rows,sm(d.w,'r','row'));
-   if(d.cm)d.cm=Math.max(d.cm,sm(d.w,'r','cm'));
-   if((w.e||0)==(v.e||0))d.sec=Math.max(d.sec,sm(d.w,'s'))
+   // 하루 합계는 작품별 기록을 더한 것에, 작품으로 나뉘지 않은 옛 기록을 보탠다
+   const d=days[k],re=(f,u,g)=>Math.max(0,...[w,v].map(x=>(x[f]||0)-sm(x.w,g,u)));
+   d.rows=r1(sm(d.w,'r','row')+re('rows','row','r'));
+   if(w.cm||v.cm)d.cm=r1(sm(d.w,'r','cm')+re('cm','cm','r'));
+   d.sec=sm(d.w,'s')+re('sec',0,'s')
   }
  }
- const dk=(x=[],y=[])=>[...x,...y.filter(q=>!x.some(p=>p.k==q.k))].slice(0,24),
+ // 두 쪽 다 시간이 바뀐 작품은 합친 하루 기록에서 다시 더한다
+ const ts=(D,i)=>Object.values(D||{}).reduce((t,x)=>t+(x?.w?.[i]?.s||0),0);
+ for(const p of pj){
+  const[x,y,z]=[a,b,c].map(s=>s?.projects?.find(q=>q.id==p.id));
+  if(x&&y&&z&&x.sec!==z.sec&&y.sec!==z.sec&&x.sec!==y.sec){
+   const[l,m,o]=[[x,a],[y,b],[z,c]].map(([q,s])=>Math.max(0,(q.sec||0)-ts(s.days,p.id)));
+   p.sec=ts(days,p.id)+(l==o?m:m==o?l:Math.max(l,m))
+  }
+ }
+ const dk=(x=[],y=[],z=[])=>lst(x,y,z,q=>q.k).map(q=>{const f=l=>l.find(v=>v.k==q.k),X=f(x),Y=f(y),Z=f(z);return X&&Y&&Z&&eqJ(X,Z)?Y:q}).slice(0,24),
  n={
   ...a,
   projects:pj,
@@ -199,12 +218,18 @@ function bxMix(a,b,c){
   days,
   ...(a.dex||b.dex?{dex:[a.dex||{},b.dex||{}].reduce((o,q)=>{for(const k in q)o[k]=Math.max(o[k]||0,q[k]);return o},{})}:{}),
   ho:a.ho||b.ho||0,
-  doos:dk(a.doos,b.doos),
-  pals:dk(a.pals,b.pals)
+  doos:dk(a.doos,b.doos,c?.doos),
+  pals:dk(a.pals,b.pals,c?.pals)
  };
  if(a.blk||b.blk)n.blk=[...(a.blk||[]),...(b.blk||[]).filter(q=>!(a.blk||[]).some(p=>p.i==q.i))].slice(-200);
  if(a.mvd||b.mvd)n.mvd=[...new Set([...(a.mvd||[]),...(b.mvd||[])])];
  for(const k of new Set([...Object.keys(a),...Object.keys(b)]))if(!/^(projects|yarns|days|dex|ho|doos|pals|blk|mvd|bin|cur|t|ndl|edu|qz|qp|hm|ok|me|rmo)$/.test(k)&&b[k]!==undefined&&(c?eqJ(a[k],c[k]):nilV(a[k])||eqJ(a[k],fresh()[k])))n[k]=b[k];
+ // 설정과 방은 칸마다 본다
+ if(c)for(const k of['opt','room'])if(a[k]&&b[k]){
+  const o=c[k]||{};
+  n[k]={...b[k],...a[k]};
+  for(const i in n[k])if(eqJ(a[k][i],o[i])&&b[k][i]!==undefined)n[k][i]=b[k][i]
+ }
  if(a.ndl||b.ndl)n.ndl=by(a.ndl,b.ndl,0,c?.ndl);
  for(const k of['edu','qz','qp','hm'])if(a[k]||b[k])n[k]={...b[k],...a[k]};
  for(const k in c?.hm||{})if(!a.hm?.[k]||!b.hm?.[k])delete n.hm?.[k];
@@ -224,12 +249,13 @@ const stMix=(h,v,c)=>{
 };
 async function bxPull(){
  const r=await api('box?v='+(BX.v||0));
- if(r.same||!r.v){BX.v=r.v||0;BX.ok=1;bxKeep();if(r.same)bxGet();return 0}
+ if(r.same||!r.v){BX.v=r.v||0;BX.ok=1;BX.sd=0;bxKeep();if(r.same)bxGet();return 0}
  let o;
  try{o=JSON.parse(r.s)}catch(e){throw Error('box')}if(o?.app!='tteugaebang'||!Array.isArray(o.s?.projects))throw Error('box');
  bxUp(r.s);
  let c=null;
- try{c=JSON.parse(await get('kv','bxb'))}catch(e){}
+ // 보냈는데 답을 못 받은 기록이 서버에 그대로 있으면, 그것이 마지막으로 같았던 기록이다
+ try{const q=await get('kv','bxp');c=JSON.parse(q===r.s?q:await get('kv','bxb'))}catch(e){}
  // 계정을 지우고 새로 만들었으면 예전 짝과 견주지 않는다
  if(c&&!BX.ok){const I=new Set([...o.s.projects,...o.s.bin||[]].map(p=>p.id));if(!c.s.projects.some(p=>I.has(p.id)))c=null}
  if(!(BX.ok&&BX.t===S.t))try{await put('kv',snapAt()+' 合わせる前',JSON.parse(JSON.stringify(S)))}catch(e){}
@@ -242,19 +268,23 @@ async function bxPull(){
  const mix=!clean;
  let mk=0,vc=0;
  adopt({...n,...mine});
+ const t0=S.t;
  for(const[k,v]of Object.entries(o.st||{}))if(/^[a-z0-9]+$/i.test(k)&&Array.isArray(v)){
   const l0=await get('kv','st:'+k),l=view&&strokes[k],h=l||l0,m=Array.isArray(h)?stMix(h,v,c?.st?.[k]||[]):v;
   if(!eqJ(m,v))mk=1;
-  if(l&&!eqJ(l,m)){strokes[k]=m;view.hist=view.hist.filter(q=>q[0]!=k);vc=1}
+  if(l&&!eqJ(l,m)){strokes[k]=m;for(const q of view.hist)if(q[0]==k)q[2]=stMix(q[2],v,c?.st?.[k]||[]);vc=1}
   await put('kv','st:'+k,m)
  }
  if(view)await vPull(vc);
+ // 받는 사이에 센 단은 아직 안 보낸 것이다
+ const ch=S.t!==t0;
  save();
  const t=S.t;
  await flush();
- try{await put('kv','bxb',r.s);await put('kv','bxu',S.acct)}catch(e){}BX.v=r.v;
+ try{await put('kv','bxb',r.s);await put('kv','bxu',bxL())}catch(e){}BX.v=r.v;
  BX.ok=1;
- BX.t=mix||mk?0:t;
+ BX.sd=0;
+ BX.t=mix||mk||ch?0:t;
  bxKeep();
  render();
  bxGet();
@@ -268,6 +298,12 @@ async function bxGet(){
   const r=await fetch(API+'blob?i='+i,{headers:{'x-yarn':S.fk}});
   if(r.ok){await put('blob',i,await r.blob());(BX.up||=[]).push(i);bxKeep();n++}
  }catch(e){break}if(n&&view)fillImgs($('#viewer'));if(n&&!$('#sheet').open)render()
+}
+// 도안을 열 때 아직 못 받은 쪽이 있으면 다시 받아 본다
+async function bxMiss(){
+ if(!bxOn()||!navigator.onLine)return;
+ const h=new Set(await keys('blob'));
+ if(bxIds(S).some(i=>!h.has(i)))bxGet()
 }
 // 서버는 올라간 기록에 없는 사진을 지운다. 보냈다는 표시도 같이 지워야, 되돌리기로 사진이 돌아왔을 때 다시 보낸다
 const bxUp=j=>{BX.up=(BX.up||[]).filter(i=>j.includes('"'+i+'"'))};
@@ -289,11 +325,15 @@ async function bxSync(now){
  if(!now&&BX.ok&&BX.t===S.t&&!BX.more)return 1;
  bxB=1;
  try{
-  if(!BX.ok)await bxPull();
+  if(!BX.ok||BX.sd)await bxPull();
   for(let k=0;k<3;k++){
    const t=S.t,j=await bxPack();
    if(j!==bxJ){
-    try{const r=await api('box?v='+(BX.v||0),new Blob([j]),1);BX.v=r.v;bxJ=j;bxUp(j);try{await put('kv','bxb',j);await put('kv','bxu',S.acct)}catch(e){}}catch(e){if(e.message!='old')throw e;await bxPull();continue}
+    // 답이 안 올 수도 있으니, 보내기 전에 무엇을 보냈는지 적어 둔다
+    try{await put('kv','bxp',j)}catch(e){}
+    BX.sd=1;
+    bxKeep();
+    try{const r=await api('box?v='+(BX.v||0),new Blob([j]),1);BX.v=r.v;BX.sd=0;bxJ=j;bxUp(j);try{await put('kv','bxb',j);await put('kv','bxu',bxL())}catch(e){}}catch(e){if(e.message!='old')throw e;await bxPull();continue}
    }
    BX.t=t;
    BX.at=Date.now();
@@ -307,7 +347,9 @@ async function bxSync(now){
  }catch(e){if(now)oops(e);return 0}finally{bxB=0}
 }
 let bxJ='';
-async function bxStart(){BX={u:S.acct,on:1,v:0,ok:0,up:[]};bxKeep();try{if(await get('kv','bxu')!==S.acct)await del('kv','bxb')}catch(e){}await bxSync(1);return BX.ok&&BX.at}
+// 마지막으로 같았던 기록이 누구 것인지. 아이디를 바꿔도 집은 그대로다
+const bxL=()=>[S.acct,S.town?.id||''];
+async function bxStart(){BX={u:S.acct,on:1,v:0,ok:0,up:[]};bxKeep();try{const u=[].concat(await get('kv','bxu')||[]);if(!u.some(x=>x&&bxL().includes(x)))await del('kv','bxb')}catch(e){}await bxSync(1);return BX.ok&&BX.at}
 setInterval(()=>{if(!document.hidden)bxSync()},15000);
 function bxHi(){if(bxOn()&&BX.ok&&!bxB&&typeof S!='undefined'&&!$('#sheet').open&&!view){bxB=1;bxPull().catch(()=>{}).finally(()=>bxB=0)}}
 document.addEventListener('visibilitychange',()=>document.hidden?void bxSync():bxHi());
@@ -377,6 +419,8 @@ const tkLog=()=>{
 };
 // 자판이 올라오면 그 바로 위로 옮긴다
 const tkFit=()=>{
+ // 아직 다 켜지지 않았을 때 화면 크기가 바뀌면 넘어간다
+ if(typeof $=='undefined')return;
  const e=$('.chb'),v=window.visualViewport;
  if(!e)return;
  const k=v?Math.max(0,innerHeight-v.height-v.offsetTop):0,n=$('.town')?.getBoundingClientRect().bottom;
@@ -446,7 +490,7 @@ Object.assign(WA,{
   try{
    const r=await api('voc');
    const e=$('#vcl');
-   if(r.own&&e)e.innerHTML=`<h3>届いた意見 ${r.l.length}件</h3>${r.l.map(q=>`<div class="twr vcr"><span><b>${esc(q.n||'お客さん')}${q.k=='r'?' （通報）':''}</b><small>${new Date(q.t).toLocaleString()}</small><p>${esc(q.x)}</p></span><button class="btn" data-a="vocDel" data-id="${q.i}">消す</button></div>`).join('')}`
+   if(r.own&&e)e.innerHTML=`<h3>届いた意見 ${r.l.length}件</h3>${r.l.map(q=>`<div class="twr vcr"><span><b>${esc(q.n||'お客さん')}${q.k=='r'?' （通報）':''}</b><small>${new Date(q.t).toLocaleString()}</small><p>${esc(q.x)}</p></span><button class="btn" data-a="vocDel" data-id="${q.i}">消す</button>${q.hd?`<button class="btn" data-a="vocShow" data-id="${q.id}">この家をまた表示する</button>`:''}</div>`).join('')}`
   }catch(x){}
  },
  async vocGo(q,e,el){
@@ -455,6 +499,7 @@ Object.assign(WA,{
   el.disabled=true;
   try{await api('voc',{x:v});close();toast('受け取りました。ありがとう！');hap('ok')}catch(x){el.disabled=false;x.message=='slow'?toast('少ししてからもう一度送ってください'):oops(x)}
  },
+ async vocShow(i,e,el){if(!twice(el,'もう一度'))return;try{await api('voc',{show:i});WA.voc()}catch(x){oops(x)}},
  async vocDel(i,e,el){if(!twice(el,'もう一度'))return;try{await api('voc',{del:i});el.closest('.twr').remove()}catch(x){oops(x)}}
 });
 // 말풍선: 확대해도 같은 크기. 가까이 겹치면 위로 올린다

@@ -517,7 +517,7 @@ const WA={
  cntAdd:()=>cntKeep(1),
  shoot(){
   const c=U(cur())=='cm';
-  sheet(`<h2>いまの姿を撮る</h2><p>撮ると、毛糸の色と質感がそのまま変わります。${c?'':' メリヤスやガーターのように段がはっきりしていれば、段数も数えます。'}</p><div class="row"><button class="btn main" data-a="shotCam">写真を撮る</button><button class="btn" data-a="shotAlb">アルバムから</button></div><p class="muted">編み地がまんなかに大きく写るように、明るいところで撮るとよく合います。写真はスマホの外に出ません。</p>`)
+  sheet(`<h2>いまの姿を撮る</h2><p>撮ると、毛糸の色と質感がそのまま変わります。${c?'':' メリヤスやガーターのように段がはっきりしていれば、段数も数えます。'}</p><div class="row"><button class="btn main" data-a="shotCam">写真を撮る</button><button class="btn" data-a="shotAlb">アルバムから</button></div><p class="muted">編み地がまんなかに大きく写るように、明るいところで撮るとよく合います。${S.acct?'写真は自分のアカウントにも保存されます。自分で見せないかぎり、見られるのは自分だけです。':'写真はスマホの外に出ません。'}</p>`)
  },
  async goalPic(id){
   const f=(await ask('image/*'))[0];

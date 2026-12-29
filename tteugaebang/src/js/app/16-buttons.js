@@ -97,7 +97,7 @@ const A={
    render();
    openP(id);
    hap('win');
-   toast(`${DONE[kindOf(p)]||DONE.etc} ${p.photos?.length?'사진을 방 벽에 걸었어요':'사진을 넣으면 방 벽에 걸려요'}`)
+   toast(`${DONE[kindOf(p)]||DONE.etc} ${p.photos?.length?'사진은 작품 탭에서 볼 수 있어요':'사진을 넣으면 작품 탭에 같이 보여요'}`)
   }else{if(!S.cur&&p.status=='ing')S.cur=id;save();render();openP(id)}
  },
  delM(id,e,el){if(!twice(el,'지우기'))return;P(id).marks.splice(+el.dataset.i,1);save();panel();openP(id)},
@@ -118,7 +118,11 @@ const A={
   if(!el.dataset.y)return void(el.dataset.y=1,el.textContent='한 번 더 누르면 지워요');
   const id=el.dataset.p,p=P(id);
   p.photos=p.photos.filter(x=>x!=b);
+  // 숲에 보여 주던 사진이면 숲에서도 내린다
+  const q=S.hph[id];
+  if(q&&(q===b||q<3))S.hph[id]=-1;
   save();
+  if(S.hph[id]<0)twSync(2);
   await del('blob',b);
   render();
   openP(id)
@@ -199,8 +203,8 @@ const A={
  closeV(){save();view=null;$('#viewer').hidden=true;$('#viewer').innerHTML='';document.body.style.overflow='';render()},
  tool(id){view.tool=id;vdraw()},
  undo(){const h=view.hist.pop();if(!h)return;strokes[h[0]]=h[2];put('kv','st:'+h[0],h[2]);ink(h[1])},
- zoom(id){const a=$('.vs'),h=a.clientHeight/2,m=a.scrollTop+h,o=view.z;view.z=Math.max(1,Math.min(3,o+ +id*.5));P(view.id).zoom=view.z;vdraw();$('.vs').scrollTop=m*view.z/o-h},
- guide(){const g=P(view.id).guide;g.on=!g.on;if(g.on){A.gp(1)}save();vdraw()},
+ zoom(id){const a=$('.vs'),h=a.clientHeight/2,m=a.scrollTop+h,c=a.clientWidth/2,x=a.scrollLeft+c,o=view.z;view.z=Math.max(1,Math.min(3,o+ +id*.5));P(view.id).zoom=view.z;vdraw();const b=$('.vs');b.scrollTop=m*view.z/o-h;b.scrollLeft=x*view.z/o-c},
+ guide(){const g=P(view.id).guide;g.on=!g.on;if(g.on&&!(g.at&&g.p==seen()))A.gp(1);g.at=1;save();vdraw();if(g.on)$('.vs .guide')?.scrollIntoView({block:'nearest',inline:'nearest'})},
  gp(q){
   const g=P(view.id).guide,i=seen(),r=$(`.pg[data-i="${i}"]`).getBoundingClientRect(),s=$('.vs').getBoundingClientRect();
   g.p=i;
@@ -215,6 +219,8 @@ const A={
   const p=P(id),o=p.pages;
   p.pages=[];
   p.guide=null;
+  p.scroll=0;
+  p.zoom=1;
   save();
   close();
   A.closeV();

@@ -1029,7 +1029,7 @@ Object.assign(WA,{
  },
  async yarnPic(){
   if(S.fk&&!aiOn)try{aiOn=(await api('yarn')).on}catch(e){}const ai=aiOn&&S.fk;
-  sheet(`<h2>사진으로 실 넣기</h2><p>실을 찍으면 한 개인지 여러 개인지 보고, 사진 속 모습 그대로 오려서 바구니에 넣어드려요.</p>`+'<div class="row"><button class="btn main" data-a="ysCam">사진 찍기</button><button class="btn" data-a="ysAlb">앨범에서</button></div>'+(ai?`<div class="grp" style="margin-top:16px">${swr('opt.ai',S.opt.ai!==false,'클로드가 꼼꼼히 찾기','겹친 실, 작은 실, 털실도 모양대로 오려요')}</div><p class="muted">켜두면 이 사진이 클로드를 만든 Anthropic으로 보내져요. 뜨숲 서버에는 남기지 않지만 Anthropic은 최대 30일 보관할 수 있어요. 끄면 사진이 폰 밖으로 나가지 않아요.</p>`:'<p class="muted">비닐에서 꺼내고, 민무늬 바닥에 놓고, 위에서 찍으면 제일 잘 찾아요. 사진은 폰 밖으로 나가지 않아요.</p>'))
+  sheet(`<h2>사진으로 실 넣기</h2><p>실을 찍으면 한 개인지 여러 개인지 보고, 사진 속 모습 그대로 오려서 바구니에 넣어드려요.</p>`+'<div class="row"><button class="btn main" data-a="ysCam">사진 찍기</button><button class="btn" data-a="ysAlb">앨범에서</button></div>'+(ai?`<div class="grp" style="margin-top:16px">${swr('opt.ai',S.opt.ai!==false,'클로드가 꼼꼼히 찾기','겹친 실, 작은 실, 털실도 모양대로 오려요')}</div><p class="muted">켜두면 이 사진이 클로드를 만든 Anthropic으로 보내져요. ${S.acct?'Anthropic은 최대 30일 보관할 수 있어요. 끄면 보내지 않아요. 오려 낸 실 사진은 내 계정에도 저장돼요.':'뜨숲 서버에는 남기지 않지만 Anthropic은 최대 30일 보관할 수 있어요. 끄면 사진이 폰 밖으로 나가지 않아요.'}</p>`:`<p class="muted">비닐에서 꺼내고, 민무늬 바닥에 놓고, 위에서 찍으면 제일 잘 찾아요. ${S.acct?'사진은 내 계정에도 저장돼요. 내가 따로 보여 주지 않으면 나만 볼 수 있어요.':'사진은 폰 밖으로 나가지 않아요.'}</p>`))
  },
  async ysCam(){yarnShot((await ask('image/*',false,true))[0])},
  async ysAlb(){yarnShot((await ask('image/*'))[0])},

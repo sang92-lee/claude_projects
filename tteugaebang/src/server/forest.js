@@ -126,7 +126,14 @@ export function see(s) {
  if (/([^\sㅋㅎㅠㅜㅡ.~!?♡♥ㆍ^-])\1{14,}/.test(z) || /(.{2,12}?)\1{7,}/.test(z.replace(/[\sㅋㅎㅠㅜ.~!?-]/g, ''))) return 'spam';
  return '';
 }
-const nice = (s, n, d) => { const t = text(s, n); return !t || BAD.test(t.replace(/\s/g, '')) || ['bad', 'adult', 'ad'].includes(see(t)) ? d : t; };
+// IPv6는 한 집(회선)이 앞 네 마디를 통째로 쓴다. 뒷마디만 바꿔 가며 제한을 피하지 못하게 앞 네 마디로 센다
+const ipOf = req => {
+ const v = req.headers.get('cf-connecting-ip') || '';
+ if (!v.includes(':') || v.includes('.')) return v.split(':').pop();
+ const [a, b] = v.split('::').map(x => x ? x.split(':') : []);
+ return (b ? [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill('0'), ...b] : a).slice(0, 4).map(x => parseInt(x, 16) || 0).join(':');
+};
+const nice = (s, n, d) => { const t = text(s, n); return /^[\s\p{DI}\u2800]*$/u.test(t) || BAD.test(t.replace(/[\s\p{DI}]/gu, '')) || ['bad', 'adult', 'ad'].includes(see(t)) ? d : t; };
 const num = (v, m) => { v = Math.floor(+v); return v > 0 ? Math.min(v, m) : 0; };
 // 그린 캐릭터는 정해진 모양의 글자만 받는다 (앱의 dDec과 같은 규칙)
 export function okKind(k) {
@@ -319,7 +326,7 @@ export class Forest {
  }
  // 이름은 숲에서 하나뿐. 띄어쓰기, 대소문자, 문장부호만 다른 것도 같은 이름으로 본다
  taken(n, not) {
-   const f = v => { v = v.normalize('NFKC').toLowerCase().replace(/\s/g, ''); return v.replace(/[\p{P}\p{S}]/gu, '') || v; }, k = f(n);
+   const f = v => { v = v.normalize('NFKC').toLowerCase().replace(/[\s\p{DI}]/gu, ''); return v.replace(/[\p{P}\p{S}]/gu, '') || v; }, k = f(n);
   for (const h of this.H.values()) if (h.id !== not && f(h.n) === k) return true;
   return false;
  }
@@ -548,7 +555,7 @@ export class Forest {
   const id = String(d.id || '').normalize('NFC').toLowerCase(),
   k = String(d.k || ''),
   nw = d.m === 'new',
-  ip = await hash(req.headers.get('cf-connecting-ip') || '');
+  ip = await hash(ipOf(req));
   if (!/^[0-9a-z가-힣ぁ-んァ-ヶー一-龠_]{2,12}$/.test(id) || !/^[0-9a-f]{48}$/.test(k)) return out({error: 'bad'}, 400);
   const u = await hash('id:' + id), na = await hash(k);
   if (d.m === 'pw') return this.repass(d, a, me, u, na);
@@ -644,7 +651,7 @@ export class Forest {
    return out({ok: 1, pal: 0});
   }
   if (m === 'undo') { h.rq = rm(h.rq, me.id); await this.save(h); this.ping(h.id, {q: 'off'}); return out({ok: 1, pal: this.link(me, h)}); }
-  if (m === 'cut') { me.fr = rm(me.fr, h.id); h.fr = rm(h.fr, me.id); await this.save(me); await this.save(h); return out({ok: 1, pal: 0}); }
+  if (m === 'cut') { me.fr = rm(me.fr, h.id); h.fr = rm(h.fr, me.id); await this.save(me); await this.save(h); this.roomOut(me, h); this.roomOut(h, me); return out({ok: 1, pal: 0}); }
   return out({error: 'bad'}, 400);
  }
  // 기록 상자: 계정 주인만 넣고 꺼낸다. 다른 폰이 먼저 고쳤으면(v가 다르면) 거절해서 덮어쓰지 않게 한다
@@ -922,7 +929,7 @@ export class Forest {
  async live(req, u) {
   if ((req.headers.get('upgrade') || '').toLowerCase() !== 'websocket') return out({error: 'upgrade'}, 426);
   if (req.headers.get('origin') && new URL(req.headers.get('origin')).host !== u.host) return out({error: 'origin'}, 403);
-  if ((this.state.getWebSockets?.() || []).length >= 1500 || this.slow('ws' + await hash(req.headers.get('cf-connecting-ip') || ''), 90, 6e5)) return out({error: 'slow'}, 429);
+  if ((this.state.getWebSockets?.() || []).length >= 1500 || this.slow('ws' + await hash(ipOf(req)), 90, 6e5)) return out({error: 'slow'}, 429);
   const [c, w] = Object.values(new WebSocketPair());
   this.state.acceptWebSocket(w);
   this.state.setWebSocketAutoResponse?.(new WebSocketRequestResponsePair('ping', 'pong'));
@@ -945,7 +952,12 @@ export class Forest {
   return f;
  }
  stir(q, yes, t) { if (yes && t - (q.ct || 0) > 1500) { q.ct = t; this.sat(); } }
- sat() { this.tell({c: 1}, b => b.p || b.s); }  // 누가 앉거나 일어나면 숲을 보는 사람에게 바로 알린다
+ // 누가 앉거나 일어나면 숲을 보는 사람에게 바로 알린다. 받은 폰마다 요청을 하나씩 보내니 신호는 4초에 한 번만 간다
+ sat() {
+  if (this.sQ) return;
+  const go = () => { this.sQ = 0; this.sT = Date.now(); this.tell({c: 1}, b => b.p || b.s); }, w = (this.sT || 0) + 4000 - Date.now();
+  if (w > 0) this.sQ = setTimeout(go, w); else go();
+ }
  count(not) {
    const n = new Set();
   for (const w of this.socks()) if (w !== not) { const a = w.deserializeAttachment(); n.add(a.id || a.q); }
@@ -981,6 +993,18 @@ export class Forest {
   }
   if ('r' in d || d.rp) { this.sqRoom(ws, a, h, d); a = ws.deserializeAttachment(); }
   if (typeof d.c === 'string') await this.talk(ws, a, h, d.c);
+ }
+ // 뜨친을 끊으면 o의 방에 들어와 있던 g를 바로 내보낸다
+ roomOut(o, g) {
+  for (const w of this.socks()) {
+   const b = w.deserializeAttachment();
+   if (b.id !== g.id || b.r !== o.id) continue;
+   b.r = null;
+   b.rp = null;
+   w.serializeAttachment(b);
+   this.tell({ro: g.id}, q => q.r === o.id, w);
+   try { w.send('{"rx":"no"}'); } catch (e) {}
+  }
  }
  // 방: 주인과 뜨친만 들어온다. 같은 방에 있는 사람끼리만 자리와 말을 주고받는다 (여섯까지, 저장하지 않는다)
  sqRoom(ws, a, h, d) {
@@ -1291,7 +1315,7 @@ export class Forest {
    }) : out({error: 'none'}, 404);
   }
   if (G && p === 'live') return this.live(req, u);
-  if (G && this.slow('g' + await hash(req.headers.get('cf-connecting-ip') || ''), 1500, 6e4)) return out({error: 'slow'}, 429);
+  if (G && this.slow('g' + await hash(ipOf(req)), 1500, 6e4)) return out({error: 'slow'}, 429);
   const {a, h: me} = await this.who(req);
   if (p === 'box' || p === 'blob') { if (!G && req.method !== 'POST') return out({error: 'method'}, 405); return this.box(req, p, u, a, G); }
   if (G && p === 'kal') return this.kal(req, u, null, me, t, true);
@@ -1299,7 +1323,7 @@ export class Forest {
   if (G && p === 'voc') {
     if (!me || !OWN.includes(me.id)) return out({own: 0});
    const l = [...(await this.st.list({prefix: 'vo:'})).values()].sort((x, y) => y.t - x.t);
-   return out({own: 1, l});
+   return out({own: 1, l: l.map(q => this.H.get(q.id)?.hid ? {...q, hd: 1} : q)});
   }
   if (G && p === 'help') {
    const l = [...(await this.hp()).values()].filter(q => !this.H.get(q.w)?.hid && (q.rp.length < 3 || (me && q.w === me.id))),
@@ -1480,7 +1504,7 @@ export class Forest {
   try { d = JSON.parse(raw || '{}'); } catch (e) { return out({error: 'json'}, 400); }
   if (!d || typeof d !== 'object') return out({error: 'json'}, 400);
   if (p === 'alarm') {
-   if (this.slow('al' + await hash(req.headers.get('cf-connecting-ip') || ''), 120, 36e5)) return out({error: 'slow'}, 429);
+   if (this.slow('al' + await hash(ipOf(req)), 120, 36e5)) return out({error: 'slow'}, 429);
    let h = '';
    try { const x = new URL(d.ep); if (x.protocol === 'https:' && !x.port && d.ep.length < 1000) h = x.hostname; } catch (e) {}
    if (!PUSH.test(h)) return out({error: 'bad'}, 400);
@@ -1496,12 +1520,22 @@ export class Forest {
    return out({ok: 1, n: l.length});
   }
   if (p === 'voc') {
+   // 신고로 가려진 집을 만든 사람이 다시 보이게 한다. 그 뒤 30일은 신고만으로 가려지지 않는다
+   if (d.show) {
+    const h = me && OWN.includes(me.id) && this.H.get(d.show);
+    if (!h) return out({error: 'none'}, 404);
+    h.hid = 0;
+    h.rp = [];
+    h.ok = t;
+    await this.save(h);
+    return out({ok: 1});
+   }
    if (d.del) {
      if (!me || !OWN.includes(me.id) || !/^vo:[0-9]{14}[a-z0-9]{10}$/.test(d.del)) return out({error: 'none'}, 404);
     await this.st.delete(d.del);
     return out({ok: 1});
    }
-   if (this.slow('vo' + await hash(req.headers.get('cf-connecting-ip') || ''), 5, 36e5)) return out({error: 'slow'}, 429);
+   if (this.slow('vo' + await hash(ipOf(req)), 5, 36e5)) return out({error: 'slow'}, 429);
    const x = text(d.x, 400);
    if (!x) return out({error: 'bad'}, 400);
    await this.vocAdd('v', me, x, t);
@@ -1512,7 +1546,7 @@ export class Forest {
    if (me) return out({id: me.id, f: me.f, s: me.s});
    if (this.H.size >= 6000) return out({error: 'full'}, 503);
    // 같은 인터넷 주소에서 한 시간에 30집까지 (주소는 저장하지 않는다)
-   if (this.slow('ip' + await hash(req.headers.get('cf-connecting-ip') || ''), 30, 36e5)) return out({error: 'slow'}, 429);
+   if (this.slow('ip' + await hash(ipOf(req)), 30, 36e5)) return out({error: 'slow'}, 429);
    if (!okKind(d.k)) return out({error: 'kind'}, 400);
    let nm = nice(d.n, 8, '뜨친');
    if (nm === '뜨친') nm = this.freeName(nm);
@@ -1684,8 +1718,11 @@ export class Forest {
     if (!to || to.id === me.id || me.hid || !(me.fr || []).includes(to.id)) return out({error: 'none'}, 404);
     const s = nice(d.s, 120, '');
     if (!s) return out({error: 'bad'}, 400);
+    const ol = live(to.ml), un = q => q.t > (to.mr || 0);
+    if (ol.filter(q => q.id === me.id && un(q)).length >= 10 || ol.filter(un).length >= 30) return out({error: 'full'}, 409);
     if (this.slow('ml' + me.id, 12, 36e5)) return out({error: 'slow'}, 429);
-    to.ml = [...live(to.ml), {k: t.toString(36) + Math.random().toString(36).slice(2, 6), id: me.id, s, t}].slice(-30);
+    while (ol.length >= 30) ol.splice(ol.findIndex(q => !un(q)), 1);  // 이미 읽은 쪽지만 오래된 것부터 자리를 내준다
+    to.ml = [...ol, {k: t.toString(36) + Math.random().toString(36).slice(2, 6), id: me.id, s, t}];
     await this.save(to);
     this.tell({ml: 1}, b => b.id === to.id);
     return out({ok: 1});
@@ -1693,7 +1730,7 @@ export class Forest {
    me.ml = live(me.ml);
    if (d.op === 'del') me.ml = me.ml.filter(q => q.k !== String(d.k));
    const mr0 = me.mr || 0;
-   me.mr = t;
+   if (d.op !== 'del') me.mr = t;
    await this.save(me);
    return out({
     l: me.ml.slice().reverse().map(q => ({
@@ -1735,11 +1772,13 @@ export class Forest {
   if (p === 'report') {
    if (!to || to.id === me.id) return out({error: 'none'}, 404);
    if (to.bot) return out({ok: 1});
-   if (!to.rp.includes(me.id)) to.rp.push(me.id);
-   if (to.rp.filter(i => t - (this.H.get(i)?.b || t) > DAY).length >= 3) to.hid = 1;
+   // 한 곳(인터넷 주소)에서는 한 집에 한 번만 센다. 주소는 저장하지 않는다
+   if (!to.rp.includes(me.id) && !this.slow('rh' + await hash(ipOf(req)) + to.id, 1, 30 * DAY)) to.rp.push(me.id);
+   const nh = !to.hid && t - (to.ok || 0) > 30 * DAY && to.rp.filter(i => t - (this.H.get(i)?.b || t) > DAY).length >= 3;
+   if (nh) to.hid = 1;
    await this.save(to);
    const sd = (this.said.get(to.id) || []).map(q => q[1]), one = text(d.x, 60);
-   if ((d.c || why(d)) && !this.slow('rt' + me.id, 5, 36e5)) await this.vocAdd('r', to, why(d) + (d.c ? (one ? (sd.includes(one) ? '신고된 말: ' : '신고된 말(서버에 안 남아 확인 안 됨): ') + one + ' / ' : '') + '마지막 말: ' + (sd.join(' / ') || '(남은 말 없음)') : '집 신고'), t);
+   if (nh || (d.c || why(d)) && !this.slow('rt' + me.id, 5, 36e5)) await this.vocAdd('r', to, why(d) + (d.c ? (one ? (sd.includes(one) ? '신고된 말: ' : '신고된 말(서버에 안 남아 확인 안 됨): ') + one + ' / ' : '') + '마지막 말: ' + (sd.join(' / ') || '(남은 말 없음)') : '집 신고'), t);
    return out({ok: 1});
   }
   return out({error: 'path'}, 404);

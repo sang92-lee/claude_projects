@@ -202,7 +202,7 @@ function sqGo(){if(!SQ||!$('.sqv'))return;const{h,ro,live}=SQ,F=sqFree();sqDraw(
  const yarn=w=>w?[w.c,/코바늘/.test(w.nd||'')?1:0]:[];
  if(live||!ro)sqMan([S.town?.id||'me',S.town?.n||h.n,S.me.kind,S.me.color,S.me.cloth,S.me.acc||'',F[0],rmYo(F[1]),...yarn(hangs().map(workOut)[0])]);
  else sqMan([h.id,h.n,h.k,h.c,h.cl,h.ac||'',F[0],rmYo(F[1]),...yarn(h.on&&h.w[0])]);
- if(!ro){const N=rmNews();if(N===null)setTimeout(()=>$('.sqv')&&toast('Your room has a new look. Tap Decorate'),900);else if(N.length)setTimeout(()=>$('.sqv')&&toast(N.length>2?`You got ${N.length} new things. Tap Decorate`:`New for your room: ${N.join(', ')}`),900)}
+ if(!ro){const N=rmNews();if(N===null)setTimeout(()=>$('.sqv')&&toast('This is your room. Tap Decorate to make it yours'),900);else if(N.length)setTimeout(()=>$('.sqv')&&toast(N.length>2?`You got ${N.length} new things. Tap Decorate`:`New for your room: ${N.join(', ')}`),900)}
  if(live){const me=SQ,go=()=>{if(SQ!=me)return clearInterval(me.tm);if(!$('.sqv')||!$('#sheet').open)return sqBye();
   if(SQ.q?.length&&performance.now()-SQ.qt>9000){const t=$('.sqc textarea'),q=SQ.q.join(' ');SQ.q=[];if(t&&!t.value)t.value=q.slice(0,40);toast('Your connection is slow, so your message hasn\'t been sent yet. Please send it again.')}
   if(SQ.on&&SQ.ws!=LV.ws){SQ.on=SQ.in=0;for(const[i,p]of SQ.pp)if(i!=S.town?.id)sqGone(i,p)}

@@ -534,7 +534,7 @@ document.addEventListener('submit',async e=>{
   await api('acct',{m:'id',o:S.acct,id,k});
   S.fk=k;
   S.acct=id;
-  if(BX.u){BX.u=id;try{await put('kv','bxu',id)}catch(e){}}
+  if(BX.u){BX.u=id;try{await put('kv','bxu',bxL())}catch(e){}}
   bxKeep();
   save();
   await flush();

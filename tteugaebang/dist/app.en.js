@@ -1351,7 +1351,7 @@ function panel(){
  const p=cur();
  if(!p){
   el.dataset.k='';
-  el.innerHTML=`<div class="card nw0"><h2>What shall we start with?</h2><p>Pick what you're knitting right now.<br>Every row you knit makes it grow here too.</p><button class="btn main" data-a="${S.projects.some(q=>q.status!='done')?'pickP">Choose a project':'editP">Choose your first project'}</button>${S.projects.length?'':'<button class="btn newb" data-a="edu">I\'m new to this, teach me</button>'}</div>`;
+  el.innerHTML=`<div class="card nw0">${S.projects.length&&S.projects.every(q=>q.status=='done')?'<h2>What shall we make next?</h2><p>Your finished projects are safe in the Projects tab.<br>Pick something new to make.</p><button class="btn main" data-a="editP">Pick a new project</button>':`<h2>What shall we start with?</h2><p>Pick what you're knitting right now.<br>Every row you knit makes it grow here too.</p><button class="btn main" data-a="${S.projects.length?'pickP">Choose a project':'editP">Choose your first project'}</button>`}${S.projects.length?'':'<button class="btn newb" data-a="edu">I\'m new to this, teach me</button>'}</div>`;
   return
  }
  const nx=(p.marks||[]).filter(m=>m.row>p.rows).sort((a,b)=>a.row-b.row)[0],
@@ -1425,7 +1425,7 @@ function render(){
  }
  if(tab=='work'){
   setTimeout(hmLoad,60);
-  v.innerHTML=`<div class="page"><div class="head"><h1>Projects</h1><button class="btn" data-a="tools">Tools</button><button class="btn main" data-a="editP">New project</button></div>${hamCard()}${S.projects.length?wkSrch()+`<div id="wkl">${wkList()}</div>`:`<div class="empty"><svg viewBox="-66 -150 132 172">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,sz:S.me.sz,len:16})}</svg><p>No projects here yet.</p><button class="btn main" data-a="editP">Pick first project</button><button class="btn newb" data-a="edu">I'm new to this, teach me</button></div>`}${binRow()}${peek('It\'s okay to go slow')}</div>`
+  v.innerHTML=`<div class="page"><div class="head"><h1>Projects</h1><button class="btn" data-a="tools">Tools</button><button class="btn main" data-a="editP">New project</button></div>${hamCard()}${S.projects.length?wkSrch()+`<div id="wkl">${wkList()}</div><button class="hmc" style="margin-top:16px" data-a="edu"><span class="hmi"><svg class="hf" viewBox="-24 -24 48 48" aria-hidden="true">${ball('#E0A83C',18)}</svg></span><span class="hmt"><b>Learn to crochet and knit</b><small>Follow the pictures one step at a time</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`:`<div class="empty"><svg viewBox="-66 -150 132 172">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,sz:S.me.sz,len:16})}</svg><p>No projects here yet.</p><button class="btn main" data-a="editP">Pick first project</button><button class="btn newb" data-a="edu">I'm new to this, teach me</button></div>`}${binRow()}${peek('It\'s okay to go slow')}</div>`
  }
  if(tab=='town'){townTab()}
  if(tab=='yarn'){v.innerHTML=yarnTab();pile()}
@@ -1633,7 +1633,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>Account and settings</h2><div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'Guest')}</b><small>${S.acct?`Logged in as ${esc(S.acct)}`:'Not logged in yet'}</small></span></div>${S.town?gon('nameS','Change name','Your name in Knitwood, one change only'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','See home key')+gon('twLeave','Move out of Knitwood','Leave your house and move out'):''}</div>
  <h3>While knitting</h3><div class="grp">${grw('Ask if I logged my rows','When no rows are added for a while',pick('opt.ask',o.ask,[[0,'Off'],[20,'20 min'],[30,'30 min'],[60,'1 hour']]))}${grw('Wrist break reminder','While the screen is on',pick('opt.brk',o.brk,[[0,'Off'],[20,'20 min'],[40,'40 min'],[60,'1 hour']]))}${swr('opt.hap',o.hap!==false,'Buzz on tap')}${gon('alSheet','Alarm','You can also tap the wall clock')}${gon('snd','Sound','Music, background, needles')}</div>
  <h3>Knitwood village</h3><div class="grp">${swr('opt.mm',o.mm!==false,'Show mini map')}${swr('opt.ch',o.ch!==false,'Show what others say')}${S.blk?.length?gon('tkList','People you muted',`${S.blk.length} here`):''}</div>
- <h3>App</h3><div class="grp">${gon('voc','Send feedback','Tell us what\'s awkward or what you\'d like')}${grw('Language','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','Put a widget on the home screen','Count a row without opening the app'):'':(AND?'':gon('install','Install on home screen','Opens right away, like an app'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','Install the app','Widgets and a knitting timer notification'):''}<details class="gr fz"><summary>Save separately as a file</summary><p class="muted">${S.backup?`Last saved: ${dk(S.backup)}`:'Apart from your account, you can also save all your records as a single file.'}</p><div class="row"><button class="btn" data-a="backup">Save as file</button><button class="btn" data-a="restore">Load</button></div><button class="btn wd" data-a="snaps">Go back a few days</button></details></div><p class="muted ver">${'Knitwood'} 186</p>`)
+ <h3>App</h3><div class="grp">${gon('voc','Send feedback','Tell us what\'s awkward or what you\'d like')}${grw('Language','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','Put a widget on the home screen','Count a row without opening the app'):'':(AND?'':gon('install','Install on home screen','Opens right away, like an app'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','Install the app','Widgets and a knitting timer notification'):''}<details class="gr fz"><summary>Save separately as a file</summary><p class="muted">${S.backup?`Last saved: ${dk(S.backup)}`:'Apart from your account, you can also save all your records as a single file.'}</p><div class="row"><button class="btn" data-a="backup">Save as file</button><button class="btn" data-a="restore">Load</button></div><button class="btn wd" data-a="snaps">Go back a few days</button></details></div><p class="muted ver">${'Knitwood'} 187</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -1711,6 +1711,26 @@ function pdfjs(){
   document.head.append(s)
  })
 }
+// 길게 이어 찍은 도안은 글자가 뭉개지지 않게 여러 쪽으로 나눈다. 자른 자리의 줄이 사라지지 않게 조금씩 겹친다
+async function cutTall(f){
+ const u=URL.createObjectURL(f),i=new Image();
+ i.src=u;
+ try{await i.decode()}catch(e){return[f]}finally{URL.revokeObjectURL(u)}
+ const w=i.naturalWidth,h=i.naturalHeight;
+ if(h<w*2.6)return[f];
+ const n=Math.min(60,Math.ceil(h/w/1.6)),L=[];
+ for(let k=0;k<n;k++){
+  const y=Math.max(0,Math.round(h*k/n)-(k?Math.round(w*.06):0)),c=document.createElement('canvas');
+  c.width=w;
+  c.height=Math.round(h*(k+1)/n)-y;
+  const x=c.getContext('2d');
+  x.fillStyle='#fff';
+  x.fillRect(0,0,c.width,c.height);
+  x.drawImage(i,0,-y);
+  L.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.92)))
+ }
+ return L
+}
 async function addPages(p,fs){
  const stay=!!fs;
  fs||=await ask('image/*,application/pdf',true);
@@ -1749,7 +1769,7 @@ async function addPages(p,fs){
    }
    if(d.numPages>60)toast('Only the first 60 pages were added')
   }
-  else{const o=await shrink(f,2000),id=uid();await put('blob',id,o.b);N.push({b:id,r:o.r})}
+  else for(const q of await cutTall(f)){const o=await shrink(q,2000),id=uid();await put('blob',id,o.b);N.push({b:id,r:o.r})}
  }catch(e){full(e)||toast(e.message=='net'?'You need internet the first time you add a PDF':`Couldn't open ${f.name}`)}
  p=P(p.id)||p;
  (p.pages||=[]).push(...N);
@@ -1770,10 +1790,13 @@ async function openV(id){
  vdraw();
  document.body.style.overflow='hidden';
  const s=$('.vs');
- s.scrollTop=p.scroll||0
+ // 폰을 눕혔거나 다른 폰에서 봤으면 쪽 너비가 다르다. 너비에 맞춰 같은 자리를 찾는다
+ const w=$('.vs .pg').offsetWidth;
+ s.scrollTop=(p.scroll||0)*w/(p.sw||w);
+ window.bxMiss?.()
 }
 function vdraw(){
- const p=P(view.id),v=$('#viewer'),old=$('.vs')?.scrollTop;
+ const p=P(view.id),v=$('#viewer'),old=$('.vs')?.scrollTop,ol=$('.vs')?.scrollLeft;
  v.hidden=false;
  v.innerHTML=`<div class="vt"><button data-a="closeV" aria-label="Close" style="font-size:24px">‹</button><button data-a="guide" aria-pressed="${p.guide.on}">Row marker</button>${[['hand','Scroll'],['pen','Pen'],['hl','Highlighter'],['er','Eraser']].map(([k,n])=>`<button data-a="tool" data-id="${k}" aria-pressed="${view.tool==k}">${n}</button>`).join('')}<button data-a="undo">Undo</button><button data-a="zoom" data-id="-1" aria-label="Smaller">−</button><button data-a="zoom" data-id="1" aria-label="Larger">+</button><button data-a="addPg">Add pages</button><button data-a="shV">To a pal</button><button data-a="clearPg">Clear pattern</button></div>
  <div class="vs ${view.tool!='hand'?'draw':''}">${p.pages.map((g,i)=>`<div class="pg" data-i="${i}" style="width:${view.z*100}%;max-width:${view.z*900}px;aspect-ratio:${1/g.r}"><img data-b="${g.b}" alt="Pattern page ${i+1}"><svg viewBox="0 0 1000 ${1000*g.r}"></svg>${p.guide.on&&p.guide.p==i?`<div class="guide"></div><div class="grip" role="slider" tabindex="0" aria-label="Move row marker" aria-valuenow="0">↕</div>`:''}</div>`).join('')}</div><div class="vb"></div>`;
@@ -1781,8 +1804,9 @@ function vdraw(){
  fillImgs(v);
  const s=$('.vs');
  if(old)s.scrollTop=old;
+ if(ol)s.scrollLeft=ol;
  // 단추를 누를 때마다 새로 그리므로, 보던 자리 기억하기도 그때마다 다시 건다
- s.addEventListener('scroll',()=>{const q=view&&P(view.id);if(q){q.scroll=s.scrollTop;q.zoom=view.z}});
+ s.addEventListener('scroll',()=>{const q=view&&P(view.id);if(q){q.scroll=s.scrollTop;q.sw=$('.vs .pg').offsetWidth;q.zoom=view.z}});
  vbar();
  nav()
 }
@@ -1793,13 +1817,18 @@ async function vPull(ch){
  if(!p?.pages?.length)return A.closeV();
  p.guide||={on:false,p:0,y:.8,h:.03,up:true};
  for(const g of p.pages)if(!strokes[g.b])strokes[g.b]=await get('kv','st:'+g.b)||[];
- if(!view||!ch&&[...document.querySelectorAll('.vs .pg img')].map(e=>e.dataset.b).join()==p.pages.map(g=>g.b).join())return;
+ if(!view)return;
+ // 단수와 단 표시줄도 다른 폰에서 바뀐 대로 맞춘다
+ const q=$('.vs .guide');
+ if((q?+q.closest('.pg').dataset.i:-1)!=(p.guide.on?p.guide.p:-1))ch=1;
+ if(!vBusy())vbar();
+ if(!ch&&[...document.querySelectorAll('.vs .pg img')].map(e=>e.dataset.b).join()==p.pages.map(g=>g.b).join())return;
  if(vBusy())view.re=1;else vdraw()
 }
 function ink(i){
  const g=P(view.id).pages[i],s=$(`.pg[data-i="${i}"] svg`);
  if(!s)return;
- s.innerHTML=(view.tool=='hand'?(g.links||[]).map(l=>`<a href="${esc(l.u)}" target="_blank" rel="noopener noreferrer"><rect x="${l.x*1000}" y="${l.y*1000*g.r}" width="${l.w*1000}" height="${l.h*1000*g.r}" fill="#3F6457" fill-opacity=".1" stroke="#3F6457" stroke-width="1.5"/></a>`).join(''):'')+(strokes[g.b]||[]).map(k=>`<polyline points="${k.p.map(q=>q.join()).join(' ')}" fill="none" stroke="${k.t=='hl'?'#F5C518':'#C22F55'}" stroke-width="${k.t=='hl'?22:4}" stroke-opacity="${k.t=='hl'?.42:1}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')
+ s.innerHTML=(view.tool=='hand'?(g.links||[]).map(l=>`<a href="${esc(l.u)}" target="_blank" rel="noopener noreferrer"><rect x="${l.x*1000}" y="${l.y*1000*g.r}" width="${l.w*1000}" height="${l.h*1000*g.r}" fill="#3F6457" fill-opacity=".1" stroke="#3F6457" stroke-width="1.5"/></a>`).join(''):'')+(strokes[g.b]||[]).map(k=>`<polyline points="${(k.p[1]?k.p:[k.p[0],k.p[0]]).map(q=>q.join()).join(' ')}" fill="none" stroke="${k.t=='hl'?'#F5C518':'#C22F55'}" stroke-width="${k.t=='hl'?22:4}" stroke-opacity="${k.t=='hl'?.42:1}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')
 }
 function vbar(){
  const p=P(view.id),g=p.guide,e=$('.vb');
@@ -1859,12 +1888,12 @@ const seen=()=>{
   else{d.k={t:view.tool,p:[at(e,el,g.r)]};strokes[g.b]=[...strokes[g.b],d.k];ink(i)}
  });
  v.addEventListener('pointermove',e=>{
-  if(!d||e.pointerId!=d.id)return;
+  if(!d||e.pointerId!=d.id||!view)return;
   const p=P(view.id);
   if(d.grip){const g=p.guide;g.y=Math.max(0,Math.min(1-g.h,d.y+(e.clientY-d.o)/d.el.getBoundingClientRect().height));gpos()}else if(view.tool=='er')rub(e);
   else{d.k.p.push(at(e,d.el,d.g.r));$('svg',d.el).lastElementChild.setAttribute('points',d.k.p.map(q=>q.join()).join(' '))}
  });
- const end=e=>{if(!d||e.pointerId!=d.id)return;if(d.g)put('kv','st:'+d.g.b,strokes[d.g.b]);else save();d=null;if(view?.re){view.re=0;vdraw()}};
+ const end=e=>{if(!d||e.pointerId!=d.id)return;if(!d.g)save();else if(strokes[d.g.b])put('kv','st:'+d.g.b,strokes[d.g.b]);d=null;if(view?.re){view.re=0;vdraw()}};
  v.addEventListener('pointerup',end);
  v.addEventListener('pointercancel',end);
  v.addEventListener('keydown',e=>{
@@ -2012,7 +2041,7 @@ const A={
    render();
    openP(id);
    hap('win');
-   toast(`${DONE[kindOf(p)]||DONE.etc} ${p.photos?.length?'Your photo is up on the wall':'Add a photo and it goes up on your wall'}`)
+   toast(`${DONE[kindOf(p)]||DONE.etc} ${p.photos?.length?'You can see your photo in the Projects tab':'Add a photo and it shows up in the Projects tab too'}`)
   }else{if(!S.cur&&p.status=='ing')S.cur=id;save();render();openP(id)}
  },
  delM(id,e,el){if(!twice(el,'Delete'))return;P(id).marks.splice(+el.dataset.i,1);save();panel();openP(id)},
@@ -2033,7 +2062,11 @@ const A={
   if(!el.dataset.y)return void(el.dataset.y=1,el.textContent='Tap again to delete');
   const id=el.dataset.p,p=P(id);
   p.photos=p.photos.filter(x=>x!=b);
+  // 숲에 보여 주던 사진이면 숲에서도 내린다
+  const q=S.hph[id];
+  if(q&&(q===b||q<3))S.hph[id]=-1;
   save();
+  if(S.hph[id]<0)twSync(2);
   await del('blob',b);
   render();
   openP(id)
@@ -2114,8 +2147,8 @@ const A={
  closeV(){save();view=null;$('#viewer').hidden=true;$('#viewer').innerHTML='';document.body.style.overflow='';render()},
  tool(id){view.tool=id;vdraw()},
  undo(){const h=view.hist.pop();if(!h)return;strokes[h[0]]=h[2];put('kv','st:'+h[0],h[2]);ink(h[1])},
- zoom(id){const a=$('.vs'),h=a.clientHeight/2,m=a.scrollTop+h,o=view.z;view.z=Math.max(1,Math.min(3,o+ +id*.5));P(view.id).zoom=view.z;vdraw();$('.vs').scrollTop=m*view.z/o-h},
- guide(){const g=P(view.id).guide;g.on=!g.on;if(g.on){A.gp(1)}save();vdraw()},
+ zoom(id){const a=$('.vs'),h=a.clientHeight/2,m=a.scrollTop+h,c=a.clientWidth/2,x=a.scrollLeft+c,o=view.z;view.z=Math.max(1,Math.min(3,o+ +id*.5));P(view.id).zoom=view.z;vdraw();const b=$('.vs');b.scrollTop=m*view.z/o-h;b.scrollLeft=x*view.z/o-c},
+ guide(){const g=P(view.id).guide;g.on=!g.on;if(g.on&&!(g.at&&g.p==seen()))A.gp(1);g.at=1;save();vdraw();if(g.on)$('.vs .guide')?.scrollIntoView({block:'nearest',inline:'nearest'})},
  gp(q){
   const g=P(view.id).guide,i=seen(),r=$(`.pg[data-i="${i}"]`).getBoundingClientRect(),s=$('.vs').getBoundingClientRect();
   g.p=i;
@@ -2130,6 +2163,8 @@ const A={
   const p=P(id),o=p.pages;
   p.pages=[];
   p.guide=null;
+  p.scroll=0;
+  p.zoom=1;
   save();
   close();
   A.closeV();

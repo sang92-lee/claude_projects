@@ -43,6 +43,26 @@ function pdfjs(){
   document.head.append(s)
  })
 }
+// 길게 이어 찍은 도안은 글자가 뭉개지지 않게 여러 쪽으로 나눈다. 자른 자리의 줄이 사라지지 않게 조금씩 겹친다
+async function cutTall(f){
+ const u=URL.createObjectURL(f),i=new Image();
+ i.src=u;
+ try{await i.decode()}catch(e){return[f]}finally{URL.revokeObjectURL(u)}
+ const w=i.naturalWidth,h=i.naturalHeight;
+ if(h<w*2.6)return[f];
+ const n=Math.min(60,Math.ceil(h/w/1.6)),L=[];
+ for(let k=0;k<n;k++){
+  const y=Math.max(0,Math.round(h*k/n)-(k?Math.round(w*.06):0)),c=document.createElement('canvas');
+  c.width=w;
+  c.height=Math.round(h*(k+1)/n)-y;
+  const x=c.getContext('2d');
+  x.fillStyle='#fff';
+  x.fillRect(0,0,c.width,c.height);
+  x.drawImage(i,0,-y);
+  L.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.92)))
+ }
+ return L
+}
 async function addPages(p,fs){
  const stay=!!fs;
  fs||=await ask('image/*,application/pdf',true);
@@ -81,7 +101,7 @@ async function addPages(p,fs){
    }
    if(d.numPages>60)toast('60쪽까지만 넣었어요')
   }
-  else{const o=await shrink(f,2000),id=uid();await put('blob',id,o.b);N.push({b:id,r:o.r})}
+  else for(const q of await cutTall(f)){const o=await shrink(q,2000),id=uid();await put('blob',id,o.b);N.push({b:id,r:o.r})}
  }catch(e){full(e)||toast(e.message=='net'?'PDF를 처음 넣을 때는 인터넷이 필요해요':`${f.name} 파일을 열지 못했어요`)}
  p=P(p.id)||p;
  (p.pages||=[]).push(...N);

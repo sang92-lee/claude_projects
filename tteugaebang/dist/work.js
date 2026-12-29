@@ -517,7 +517,7 @@ const WA={
  cntAdd:()=>cntKeep(1),
  shoot(){
   const c=U(cur())=='cm';
-  sheet(`<h2>지금 모습 찍기</h2><p>찍으면 실 색이랑 느낌이 그대로 바뀌어요.${c?'':' 메리야스나 가터처럼 단이 또렷하면 단수도 세어드려요.'}</p><div class="row"><button class="btn main" data-a="shotCam">사진 찍기</button><button class="btn" data-a="shotAlb">앨범에서</button></div><p class="muted">편물이 가운데 크게 오게, 밝은 곳에서 찍으면 잘 맞아요. 사진은 폰 밖으로 나가지 않아요.</p>`)
+  sheet(`<h2>지금 모습 찍기</h2><p>찍으면 실 색이랑 느낌이 그대로 바뀌어요.${c?'':' 메리야스나 가터처럼 단이 또렷하면 단수도 세어드려요.'}</p><div class="row"><button class="btn main" data-a="shotCam">사진 찍기</button><button class="btn" data-a="shotAlb">앨범에서</button></div><p class="muted">편물이 가운데 크게 오게, 밝은 곳에서 찍으면 잘 맞아요. ${S.acct?'사진은 내 계정에도 저장돼요. 내가 따로 보여 주지 않으면 나만 볼 수 있어요.':'사진은 폰 밖으로 나가지 않아요.'}</p>`)
  },
  async goalPic(id){
   const f=(await ask('image/*'))[0];

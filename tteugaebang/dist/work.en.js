@@ -517,7 +517,7 @@ const WA={
  cntAdd:()=>cntKeep(1),
  shoot(){
   const c=U(cur())=='cm';
-  sheet(`<h2>Take a photo of it now</h2><p>Take a photo and the yarn color and feel will change to match.${c?'':' If the rows are clear, as in stockinette or garter, we\'ll count them for you too.'}</p><div class="row"><button class="btn main" data-a="shotCam">Take photo</button><button class="btn" data-a="shotAlb">From album</button></div><p class="muted">It works best somewhere bright, with your knitting large and centered. Your photo never leaves your phone.</p>`)
+  sheet(`<h2>Take a photo of it now</h2><p>Take a photo and the yarn color and feel will change to match.${c?'':' If the rows are clear, as in stockinette or garter, we\'ll count them for you too.'}</p><div class="row"><button class="btn main" data-a="shotCam">Take photo</button><button class="btn" data-a="shotAlb">From album</button></div><p class="muted">It works best somewhere bright, with your knitting large and centered. ${S.acct?'Your photo is saved to your account too. Only you can see it unless you choose to show it.':'Your photo never leaves your phone.'}</p>`)
  },
  async goalPic(id){
   const f=(await ask('image/*'))[0];

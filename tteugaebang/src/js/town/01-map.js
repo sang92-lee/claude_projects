@@ -107,7 +107,7 @@ async function twSync(force){
   if(o.kr){if(trN>o.kr[1]){TR.ask=0;TR.at=0}trN=o.kr[1]}
   if(r.tr)trGave(r.tr);
   if(r.cq){chQ.push(...r.cq);chShow()}if(r.f!=S.town.f||r.s!=S.town.s||r.n&&r.n!=S.town.n){S.town={...S.town,f:r.f,s:r.s,n:r.n||S.town.n};save();if(!$('#sheet').open&&!$('#onb'))render()}
-  for(const p of hangs())if(S.hph[p.id]===1)await sendPhoto(p);
+  for(const p of hangs()){const q=S.hph[p.id];if(q===1||q&&(q<0||!p.photos?.length||typeof q=='string'&&!p.photos.includes(q)))await sendPhoto(p)}
   twOld()
  }catch(e){if(e.message=='join'){S.town=null;save()}if(force&&force!=2)oops(e)}finally{sending=0;if(twA){twA=0;twSoon()}}
 }
@@ -117,12 +117,17 @@ document.addEventListener('DOMContentLoaded',()=>{
  setTimeout(()=>{if(!document.hidden)twSync()},2500)
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&twB){clearTimeout(twB);twB=0;twSync(2)}});
-// 사진은 켠 것만, 작게 다시 그려서 보낸다 (찍은 곳 같은 정보가 남지 않는다). 1=보내야 함, 2=보냄
+// 사진은 켠 것만, 작게 다시 그려서 보낸다 (찍은 곳 같은 정보가 남지 않는다)
+// 1=보내야 함, -1=내려야 함, 글자=그 사진을 보냄 (예전 판은 2)
 async function sendPhoto(p){
- const b=p.photos?.[0]&&await get('blob',p.photos.at(-1));
- if(!b){delete S.hph[p.id];return}let s=null;
+ const k=S.hph[p.id]===1&&p.photos?.at(-1),b=k&&await get('blob',k),
+ off=async()=>{await api('photo?i='+p.id,new Blob([]),1);if(S.hph[p.id]!==1||!p.photos?.length){delete S.hph[p.id];save()}};
+ if(!b)return off();
+ let s=null;
  for(const m of[900,700,520,400]){s=(await shrink(b,m)).b;if(s.size<150000)break}
  await api('photo?i='+p.id,s,1);
- S.hph[p.id]=2;
+ // 보내는 사이에 껐으면 다시 내린다
+ if(S.hph[p.id]!==1)return off();
+ S.hph[p.id]=k;
  save()
 }

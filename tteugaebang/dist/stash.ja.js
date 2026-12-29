@@ -1029,7 +1029,7 @@ Object.assign(WA,{
  },
  async yarnPic(){
   if(S.fk&&!aiOn)try{aiOn=(await api('yarn')).on}catch(e){}const ai=aiOn&&S.fk;
-  sheet(`<h2>写真で毛糸を入れる</h2><p>毛糸を撮ると、ひとつかいくつもあるかを見て、写真の姿のまま切り抜いてかごに入れます。</p>`+'<div class="row"><button class="btn main" data-a="ysCam">写真を撮る</button><button class="btn" data-a="ysAlb">アルバムから</button></div>'+(ai?`<div class="grp" style="margin-top:16px">${swr('opt.ai',S.opt.ai!==false,'Claudeがていねいに探す','重なった毛糸、小さな毛糸、毛足の長い毛糸も形どおりに切り抜きます')}</div><p class="muted">オンにすると、この写真がClaudeを作ったAnthropicに送られます。あみもりのサーバーには残しませんが、Anthropicは最大30日保管することがあります。オフにすると、写真はスマホの外に出ません。</p>`:'<p class="muted">袋から出して、無地の床に置き、上から撮ると一番よく見つかります。写真はスマホの外に出ません。</p>'))
+  sheet(`<h2>写真で毛糸を入れる</h2><p>毛糸を撮ると、ひとつかいくつもあるかを見て、写真の姿のまま切り抜いてかごに入れます。</p>`+'<div class="row"><button class="btn main" data-a="ysCam">写真を撮る</button><button class="btn" data-a="ysAlb">アルバムから</button></div>'+(ai?`<div class="grp" style="margin-top:16px">${swr('opt.ai',S.opt.ai!==false,'Claudeがていねいに探す','重なった毛糸、小さな毛糸、毛足の長い毛糸も形どおりに切り抜きます')}</div><p class="muted">オンにすると、この写真がClaudeを作ったAnthropicに送られます。${S.acct?'Anthropicは最大30日保管することがあります。オフにすると送りません。切り抜いた毛糸の写真は自分のアカウントにも保存されます。':'あみもりのサーバーには残しませんが、Anthropicは最大30日保管することがあります。オフにすると、写真はスマホの外に出ません。'}</p>`:`<p class="muted">袋から出して、無地の床に置き、上から撮ると一番よく見つかります。${S.acct?'写真は自分のアカウントにも保存されます。自分で見せないかぎり、見られるのは自分だけです。':'写真はスマホの外に出ません。'}</p>`))
  },
  async ysCam(){yarnShot((await ask('image/*',false,true))[0])},
  async ysAlb(){yarnShot((await ask('image/*'))[0])},

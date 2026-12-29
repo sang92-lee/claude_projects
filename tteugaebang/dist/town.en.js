@@ -301,9 +301,52 @@ const RA=(()=>{
  const shelf=`<g transform="translate(3 6)">${ws('M-36 10H36V20H-36Z')}</g>`+P('M-24 16L-24 28L-14 16ZM24 16L24 28L14 16Z',W.d,OL,2.5)
   +ball(-22,-4,12,PK.m,PK.d)+ball(-2,-1,10,BL.m,BL.d)+P('M12-8L14 8H28L30-8Z',W.m,OL,2.5)+P('M21-8Q14-22 10-20Q12-12 21-8ZM21-8Q26-24 32-22Q30-12 21-8Z',GR.m,OL,2.5)+E(21,-8,9,2.5,W.l,OL,2.5)
   +P(rr(-36,6,72,12,3),W.m,OL,3)+P('M-34 7H34V11H-34Z',W.l)+P('M-33 15.500H33',0,W.d,2);
+ // ───── 뜨개방 가구 (2차). 번호는 기존 뒤에 붙는다: 바닥 13~18, 벽 6~8
+ const vs=(x0,x1,y,c,w=2)=>{let d='';for(let x=x0;x<=x1-6;x+=7)d+=`M${N(x)} ${N(y)}l3 4l3-4`;return P(d,0,c,w)},KC=[PK,YE,BL,GR],
+  hank=(x,y,c)=>P(`M${N(x)} ${N(y-17)}Q${N(x-9)} ${N(y-10)} ${N(x-6)} ${N(y)}Q${N(x-9)} ${N(y+10)} ${N(x)} ${N(y+17)}Q${N(x+9)} ${N(y+10)} ${N(x+6)} ${N(y)}Q${N(x+9)} ${N(y-10)} ${N(x)} ${N(y-17)}Z`,c.m,OL,2.5)+P(`M${N(x-5)} ${N(y-9)}L${N(x+5)} ${N(y-4)}M${N(x-5)} ${N(y+4)}L${N(x+5)} ${N(y+9)}`,0,c.d,2)+P(`M${N(x-3)} ${N(y-12)}Q${N(x-6)} ${N(y-7)} ${N(x-4)} ${N(y-3)}`,0,'#FFFFFF',2,op(0.550))+P(`M${N(x-6)} ${N(y-2)}H${N(x+6)}V${N(y+2)}H${N(x-6)}Z`,CR.l,OL,1.5);
+ const yshelf=sh(40,10)+box(76,70,10,W.l,W.m,W.d,4,0,0)+[0,1,2].map(r=>[0,1,2].map(q=>{const x=-33+q*23,y=-66+r*22,c=KC[(r*2+q)%4];
+   return P(rr(x,y,20,18,2),'#6E4A3C',OL,2)+P(`M${x} ${y}H${x+20}V${y+5}H${x}Z`,'#3A2540',0,0,op(0.350))+((r+q)%3==1?hank(x+10,y+9,c).replace('<path','<path transform="rotate(90 '+(x+10)+' '+(y+9)+')"'):ball(x+10,y+10,7.5,c.m,c.d))}).join('')).join('');
+ const yshelf2=sh(40,10)+box(76,70,10,W.l,W.m,W.d,4,0,0)+[0,1,2].map(r=>[0,1,2].map(q=>{const x=-33+q*23,y=-66+r*22,c=KC[(r*2+q)%4],c2=KC[(r*2+q+1)%4];
+   return P(rr(x,y,20,18,2),'#6E4A3C',OL,2)+P(`M${x} ${y}H${x+20}V${y+5}H${x}Z`,'#3A2540',0,0,op(0.350))+((r+q)%3==1?ball(x+6,y+11,5.5,c.m,c.d)+ball(x+14,y+11,5.5,c2.m,c2.d):ball(x+10,y+10,7.5,c.m,c.d))}).join('')).join('')
+  +ball(-22,-86,8,PK.m,PK.d)+ball(-8,-85,7,BL.m,BL.d)+P('M10-80L12-92H26L28-80Z',CR.m,OL,2.5)+P('M14-92L12-100M19-92V-102M24-92L27-100',0,OL,2.5)+C(12,-100,2,PK.m,OL,1.5)+C(19,-102,2,YE.m,OL,1.5)+C(27,-100,2,GR.m,OL,1.5);
+ const kchair=sh(42,10)+P('M-28-6V0M28-6V0',0,OL,8)+P(rr(-31,-80,62,52,13),YE.m,OL,3)+P('M-24-72Q-27-56-24-40',0,'#FFFFFF',3,op(0.500))+P('M-18-62Q0-66 18-62M-18-48Q0-52 18-48',0,YE.d,2,op(0.600))
+  +box(58,14,14,YE.l,YE.m,YE.d,5,0,-4)+P(rr(-40,-48,15,44,7),YE.m,OL,3)+P(rr(25,-48,15,44,7),YE.m,OL,3)+P('M-38-42Q-38-46-33-46Q-28-46-28-42V-38H-38ZM27-42Q27-46 32-46Q37-46 37-42V-38H27Z',YE.l)+P('M33-38H40V-10Q40-4 33-4Z',YE.d,0,0,op(0.450))
+  +P('M-6-83Q14-88 33-80L36-50Q31-45 27-50Q22-44 17-50Q12-44 7-50Q2-44-3-50Z',PK.m,OL,3)+P('M-5-76Q14-81 33-73M-4-67Q14-72 34-64M-4-58Q14-63 35-56',0,PK.l,3)+vs(0,30,-72,PK.d,1.5)+vs(0,30,-62,PK.d,1.5)
+  +P('M-10-88L22-80M-8-78L26-90',0,OL,4.5)+P('M-10-88L22-80M-8-78L26-90',0,CR.l,2)+C(-10,-88,3,YE.m,OL,2)+C(-8,-78,3,YE.m,OL,2)
+  +P('M33-50Q41-40 36-24Q32-12 34-8',0,PK.m,3)+ball(31,-7,8,PK.m,PK.d);
+ const winder=sh(40,9)+box(70,8,12,W.l,W.m,W.d,4,0,0)+P('M-4-16L2-52M22-16L8-52',0,OL,8)+P('M-4-16L2-52M22-16L8-52',0,W.m,4)
+  +C(5,-54,27,0,OL,10)+C(5,-54,27,0,W.m,5)+C(5,-54,20,0,PK.m,8)+P('M-9-66A20 20 0 0 1 12-73M22-44A20 20 0 0 1 2-34',0,PK.l,3)+P('M-12-50A18 18 0 0 0 0-37M20-66A18 18 0 0 1 23-52',0,PK.d,2)
+  +P('M5-78V-30M-19-54H29M-12-71L22-37M-12-37L22-71',0,OL,4.5)+P('M5-78V-30M-19-54H29M-12-71L22-37M-12-37L22-71',0,W.l,2)+C(5,-54,6,W.d,OL,2.5)+C(5,-54,2,YE.m)
+  +P('M26-66L34-74',0,OL,5)+C(35,-75,4,YE.m,OL,2)+P('M-13-44Q-30-36-27-22',0,PK.m,3)+ball(-26,-16,10,PK.m,PK.d)+P('M-18-12Q-8-6-12 2',0,PK.m,3);
+ const rug=(()=>{let f='';for(let i=0;i<=18;i++){const t=Math.PI*(-0.060+1.120*i/18),cx=-Math.cos(t),sy=Math.sin(t);f+=`M${N(cx*40)} ${N(-13+sy*15)}L${N(cx*46)} ${N(-13+sy*15+2+sy*4)}`}
+  return E(3,-11,45,17,'#4D2F45',0,0,op(0.200))+P(f,0,OL,4.5)+P(f,0,CR.l,2)+P('M-41-17V-13A41 15 0 0 0 41-13V-17Z',PK.d,OL,3)+E(0,-17,41,15,PK.m,OL,3)+E(0,-17,33,12,CR.l,PK.d,2)+E(0,-17,25,9,YE.m,YE.d,2)+E(0,-17,17,6,BL.m,BL.d,2)+E(0,-17,8,2.8,PK.m,PK.d,2)
+   +P('M-36-20Q-30-27-18-30',0,'#FFFFFF',2.5,op(0.500))+P('M-29-17l3-2M-22-24l3-1M22-24l-3-1M29-17l-3-2M-12-9l2-2M12-9l-2-2M0-28v2M0-7v-2',0,OL,1.5,op(0.400))})();
+ const sbasket=sh(40,10)+P('M-4-36L-22-82M6-36L20-84',0,OL,5)+P('M-4-36L-22-82M6-36L20-84',0,CR.l,2.5)+C(-22,-83,3.5,PK.m,OL,2)+C(20,-85,3.5,PK.m,OL,2)
+  +P('M-20-58Q-2-50 14-60L18-34H-22Z',BL.m,OL,3)+P('M-20-50Q-2-42 16-51',0,CR.l,4)+vs(-16,12,-44,BL.d,1.5)+ball(22,-38,11,YE.m,YE.d)
+  +P('M-35-30L-29-5Q-28 0-22 0H22Q28 0 29-5L35-30Z',W.m,OL,3)+P('M16-30L14 0H22Q28 0 29-5L35-30Z',W.d,0,0,op(0.500))+P('M-32-21H32M-30-12H30M-18-29L-16-1M0-29V-1M18-29L16-1',0,W.d,2)
+  +P('M-37-34V-29A37 7 0 0 0 37-29V-34',W.d,OL,3)+P('M-37-34A37 7 0 0 0 37-34',0,OL,3)+P('M-30-27L-26-8',0,'#FFFFFF',2.5,op(0.400))
+  +P('M-36-34Q-46-34-45-18L-44 4Q-38 8-33 4Q-28 8-22 4L-21-22Q-20-32-12-36Z',BL.m,OL,3)+P('M-44-22L-22-24M-44-10L-22-12',0,CR.l,4)+vs(-41,-25,-18,BL.d,1.5)+vs(-41,-25,-6,BL.d,1.5)+P('M-42 4V10M-36 6V12M-30 5V11M-24 5V10',0,OL,3)+P('M-42 4V10M-36 6V12M-30 5V11M-24 5V10',0,CR.l,1.5);
+ const kcush=(y,w,c,dx)=>P(`M${N(dx-w/2)} ${N(y-12)}V${N(y-5)}Q${N(dx-w/2)} ${N(y)} ${N(dx-w/2+8)} ${N(y)}H${N(dx+w/2-8)}Q${N(dx+w/2)} ${N(y)} ${N(dx+w/2)} ${N(y-5)}V${N(y-12)}Z`,c.d,OL,3)+vs(dx-w/2+6,dx+w/2-4,y-7,c.m,1.5)
+  +P(rr(dx-w/2,y-26,w,18,8),c.m,OL,3)+P(`M${N(dx-w/2+8)} ${N(y-22)}H${N(dx+w/4)}`,0,c.l,3)+vs(dx-w/2+8,dx+w/2-6,y-17,c.d,1.5)+C(dx,y-17,2.5,c.d,OL,1.5);
+ const cpile=sh(42,10)+kcush(0,78,BL,0)+kcush(-17,70,YE,-3)+kcush(-34,60,PK,3)+P('M22-58Q34-60 40-50',0,GR.m,3)+ball(-24,-66,8,GR.m,GR.d);
+ // 고양이(6번, 자리 그대로): 털실 뭉치를 안고 있다. 등 쪽에 밝은 띠를 더해 덩어리감을 준다
+ const catK=cat+P('M0-32Q18-32 27-20',0,'#FFE3B0',3,op(0.450))+P('M2-8Q18-2 30-6',0,OL,2,op(0.300))+ball(2,-11,12,PK.m,PK.d)+P('M12-6Q22-2 20 2Q30 4 36 0',0,PK.m,3)
+  +P('M-14-14Q-12-22-5-20Q-1-16-4-10Q-10-8-14-14Z',CR.l,OL,2.5)+P('M10-20Q16-24 20-18Q20-12 14-11Q9-14 10-20Z',CR.l,OL,2.5);
+ // 벽
+ const tapestry=`<g transform="translate(4 5)">${ws('M-26-22H26V12H-26Z')}</g>`+[-21,-13,-5,3,11,19].map((x,i)=>P(`M${x} 14V${i%2?27:30}`,0,OL,5)+P(`M${x} 14V${i%2?27:30}`,0,[PK.m,YE.m,BL.m,CR.l,GR.m,PK.m][i],2.5)).join('')
+  +P('M-26-22H26V10Q13 22 0 16Q-13 22-26 10Z',CR.m,OL,3)+P('M-26-14H26V-6H-26Z',PK.m)+P('M-26 0H26V6H-26Z',BL.m)+P('M-26-6H26M-26-14H26M-26 0H26M-26 6H26',0,OL,1.5,op(0.500))+vs(-23,24,-12,PK.d,1.5)+vs(-23,24,2,BL.d,1.5)
+  +P('M-20-3l4-2l4 2l4-2l4 2l4-2l4 2l4-2l4 2l4-2l4 2',0,YE.d,2)+P('M-10 11L0 7L10 11',0,GR.m,3)+P('M20-22H26V10Q23 13 20 14Z',CR.d,0,0,op(0.500))
+  +P('M-33-24H33',0,OL,7)+P('M-33-24H33',0,W.m,3.5)+C(-33,-24,4,W.l,OL,2.5)+C(33,-24,4,W.l,OL,2.5)+P('M-22-27Q0-40 22-27',0,OL,2);
+ const npocket=`<g transform="translate(4 5)">${ws(rr(-26,-14,52,42,5))}</g>`+P('M-18-12L-20-30M-9-12V-34M0-12L2-28M10-12L9-33M19-12L22-29',0,OL,5)+P('M-18-12L-20-30',0,PK.m,2.5)+P('M-9-12V-34',0,CR.l,2.5)+P('M0-12L2-28',0,YE.m,2.5)+P('M10-12L9-33',0,CR.l,2.5)+P('M19-12L22-29',0,BL.m,2.5)
+  +C(-9,-35,3.5,PK.m,OL,2)+C(9,-34,3.5,GR.m,OL,2)+P('M-22-31Q-20-35-17-32M0-29Q3-33 5-29M20-30Q23-34 25-30',0,OL,2.5)
+  +P(rr(-26,-14,52,42,5),CR.m,OL,3)+P('M-26-8H26',0,CR.d,2)+P(rr(-22,2,44,24,4),PK.m,OL,2.5)+P('M-22 8H22',0,PK.d,2)+vs(-18,20,13,PK.d,1.5)+P('M0 2V26',0,PK.d,2)+P('M20-12H26V24Q26 28 22 28H20Z',CR.d,0,0,op(0.500))
+  +C(-11,5,2,YE.m,OL,1.5)+C(11,5,2,YE.m,OL,1.5)+P('M-18-11H10',0,'#FFFFFF',2,op(0.600));
+ const pegs=`<g transform="translate(4 5)">${ws(rr(-34,-28,68,14,4))+ws('M-28-12Q-31 6-22 14Q-13 6-16-12ZM-6-12Q-9 8 0 16Q9 8 6-12ZM16-12Q13 6 22 14Q31 6 28-12Z')}</g>`
+  +P(rr(-34,-28,68,14,4),W.m,OL,3)+P('M-32-27H32V-23H-32Z',W.l)+P('M-31-17.500H31',0,W.d,2)
+  +hank(-22,1,PK)+hank(0,3,YE)+hank(22,1,BL)+P('M-22-16V-20M0-14V-20M22-16V-20',0,OL,2.5)+C(-22,-21,4,W.l,OL,2.5)+C(0,-21,4,W.l,OL,2.5)+C(22,-21,4,W.l,OL,2.5);
  // 이름·순서·잠금 조건은 지금 SQF/SQW와 같다. 새 가구 4개는 뒤에 붙임(잠금 조건은 정해 주세요)
- const SQF=[['Clear'],['Cushion',cushion],['Plant',pot],['Yarn basket',basket,'r',100],['Lamp',lamp,'d',7],['Table',table,'r',300],['Cat',cat,'d',30],['Stove',stove,'r',1000],['Book stack',books,'f',1],['Bed',bed],['Wardrobe',wardrobe],['Desk',desk],['Rocking chair',rocker]];
- const SQW=[['Clear'],['Window',win],['Garland',garland,'r',50],['Clock',clock,'d',3],['Picture frame',frame,'f',1],['Shelf',shelf,'r',500]];
+ const SQF=[['Clear'],['Cushion',cushion],['Plant',pot],['Yarn basket',basket,'r',100],['Lamp',lamp,'d',7],['Table',table,'r',300],['Cat',catK,'d',30],['Stove',stove,'r',1000],['Book stack',books,'f',1],['Bed',bed],['Wardrobe',wardrobe],['Desk',desk],['Rocking chair',rocker],['Yarn shelf',yshelf2],['Knitting chair',kchair],['Yarn swift',winder],['Crochet rug',rug],['Scarf basket',sbasket],['Stack of knit cushions',cpile]];
+ const SQW=[['Clear'],['Window',win],['Garland',garland,'r',50],['Clock',clock,'d',3],['Picture frame',frame,'f',1],['Shelf',shelf,'r',500],['Tapestry',tapestry],['Needle pocket',npocket],['Yarn hank rack',pegs]];
  // ───── 방 껍데기. wallColor: 벽지 바탕색(#rrggbb), floorKind: 0 나무 1 밝은 나무 2 회청 3 풀빛
  const T=12,U=10,R=320-T,OUT='#2B1C30';   // 옆벽 두께, 윗벽 두께
  // 옆벽·아랫벽 윗면. 가구를 그린 뒤 한 번 더 덮어 그리면 가구가 벽을 뚫고 나가지 않는다
@@ -338,7 +381,7 @@ const RA=(()=>{
   o.f.forEach((v,i)=>{if(v)s+=`<g transform="translate(${N(cl((i%n+0.5)*c,40*k))} ${N(96+(Math.floor(i/n)+0.900)*ch)}) scale(${N(k)})">${SQF[v][1]}</g>`});
   return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 380">${s+sqShellFront(wall)}</svg>`}
  return{SQF,SQW,sqShell,sqShellFront,sqRoom}})();
-const SQF=RA.SQF,SQW=RA.SQW;[['f',2],['r',2000],['d',14],['r',3000]].forEach((q,i)=>SQF[9+i]&&SQF[9+i].push(...q));
+const SQF=RA.SQF,SQW=RA.SQW;[['f',2],['r',2000],['d',14],['r',3000],['r',600],['d',21],['r',1500],['r',30],['d',2],['r',200]].forEach((q,i)=>SQF[9+i]&&SQF[9+i].push(...q));[['f',2],['d',5],['r',150]].forEach((q,i)=>SQW[6+i]&&SQW[6+i].push(...q));
 const sqFin=()=>S.projects.filter(p=>p.status=='done'&&p.photos?.length).length,sqN=()=>{const f=sqFin();return f>=3?5:f>=1?4:3},sqV=k=>k=='r'?uqRows():k=='d'?uqDays():sqFin(),sqHas=it=>!it[2]||sqV(it[2])>=it[3],sqWhy=it=>it[2]=='r'?`Unlocks after knitting ${it[3]} row${(it[3])==1?'':'s'}`:it[2]=='d'?`Unlocks after ${it[3]} day${(it[3])==1?'':'s'} of visits`:`Unlocks with ${it[3]} finished-work photo(s)`;
 function sqDec(v,L){const n=+String(v||'')[0];if(!(n>=2&&n<=5)||String(v).length<1+n*n+n)return{n:3,f:Array(9).fill(0),w:[0,0,0]};const g=c=>parseInt(c,36)||0;return{n,f:[...v.slice(1,1+n*n)].map(c=>SQF[g(c)]?g(c):0),w:[...v.slice(1+n*n,1+n*n+n)].map(c=>SQW[g(c)]||g(c)>=10&&g(c)<18?g(c):0)}}
 function sqWk(h,j){const w=h.w?.[j];if(!w)return'';const fc=w.d?['#D9A441','#A9762A']:['#B98A66','#7F5A3E'];return`<path d="M-64-64H78V80H-64Z" fill="#4D2F45" opacity=".2"/><path d="M-70-72H70V72H-70Z" fill="${fc[0]}" stroke="#5A3650" stroke-width="6" stroke-linejoin="round"/><path d="M-60-62H60V62H-60Z" fill="#FFFDF8" stroke="${fc[1]}" stroke-width="2"/><g transform="scale(.92)">${workPart(w,j)}</g>`}

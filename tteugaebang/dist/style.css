@@ -503,7 +503,7 @@ a.btn{display:grid;place-items:center;text-decoration:none;box-sizing:border-box
 #dwrap>.dbot{display:flex;flex-direction:column}#dwrap>.dbot>*{flex:none}
 .dbot.has>.dtools,.dbot.has>#dsel,.dbot.has>#dwt,.dbot.has>#dnow,.dbot.has>.dcol,.dbot.has>#drec{order:-1}
 
-.sqv{position:relative;background:#2B1C30;height:min(46dvh,415px);max-width:100%;margin-left:auto;margin-right:auto;aspect-ratio:320/380;border-radius:18px;overflow:hidden;margin-bottom:14px;background:#F3E3C8;border:3px solid var(--line)}
+.sqv{position:relative;background:#2B1C30;width:min(100%,calc(62dvh*.842));margin-left:auto;margin-right:auto;aspect-ratio:320/380;border-radius:18px;overflow:hidden;margin-bottom:14px;background:#F3E3C8;border:3px solid var(--line)}
 .sqv>i{position:absolute;inset:0;display:block}.sqv>i>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .sqt,.sqw,.sqf{z-index:900}
 .sqw,.sqf{position:absolute;left:0;right:0;display:grid}

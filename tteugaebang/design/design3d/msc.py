@@ -1,0 +1,88 @@
+# 움직임: 짧은뜨기 '코에 바늘 넣기'(sc1 -> sc2)와 '고리 두 개를 한 번에 빼기'(sc5 -> sc6). 카메라·사슬은 카드와 같은 자리
+import sys,os,math,pickle,numpy as np
+from PIL import Image
+import sc as SC
+from sc import *
+S_=int(os.environ.get('S','6'))
+PA=np.array([x6+10,286.,4.0]);UA=x6+10-214.;NRP=float(np.linalg.norm(RA-PTH))
+def relax_(ctrl,h,ref=None,jfix=None,sh2=.5,noshrink=False):
+    P,pin=resample(ctrl,r/3);N=len(P);i2=idx(P,(x6,yc-.34*w,-1.4*r));iF=idx(P,FING[2])
+    ik0=idx(P,(X1+.02*L-6,yc+2.25*r,.2*r));ik1=idx(P,(X1-.36*L,yc-2.0*r,-1.6*r));sh=[(ik0,ik1,.6)]+([] if noshrink else [(i2,iF-30,sh2)])
+    if ref is not None:P[:jfix]=ref[:jfix];pin[:jfix]=True;sh=sh[1:]
+    Q=relax(P,pin,r,h,it=520,smooth=.18,shrink=sh,free=(iF-30,N-1));dQ=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Q,axis=0),axis=1))]
+    return P,Q,dQ,i2
+def cf123(P,dQ,i2):
+    c0=colfn(dQ[i2]);s0,s1_=dQ[idx(P,(xs[3],yc-.34*w,-1.4*r))],dQ[idx(P,(xs[4],yc-.34*w,-1.4*r))]
+    def cf(s):
+        c=c0(s);k=(np.clip((s-s0)/8+.5,0,1)*np.clip((s1_-s)/8+.5,0,1))[:,None];return c*(1-k)+DARK*k
+    return cf
+def out(name,Q,h,cf):
+    im,d=SC.draw('2',Q,h,cf,S=S_);im=im if im.size==(1400,1000) else im.resize((1400,1000),Image.LANCZOS);im.save(name+'_raw.png');pickle.dump(dict(Q=Q,tip=h.tip,ex=h.ex),open(name+'_info.pkl','wb'));print(name,'끝',flush=True)
+# ---- 코에 바늘 넣기: 1 sc1과 같음 / 2 바늘을 숙여 코 앞으로 / 3 바늘 끝이 구멍 입구 / 4 머리가 구멍 속 / 5 sc2와 같음
+INS={2:('mid',.55),3:('line',-18.),4:('line',42.),5:('line',float(TIPB))}
+def hook_ins(k):
+    if k==1:return HA(),None
+    m,a=INS[k]
+    if m=='mid':
+        d=nrm((1-a)*np.array([1.,0,0])+a*DD);pv=(1-a)*PA+a*RA+np.array([0,-34.,0]);return ohook(pv-150*d,d,gl=330),150.
+    return ohook(PTH-a*DD,DD,gl=330),a+NRP
+def run_ins(ks):
+    SCN.OX=88;ref=None;jf=None
+    for k in ks:
+        h,u=hook_ins(k)
+        if k==1:rg=ring(h,x6+10-214,x6+4-214,x6+18-214)
+        else:rg=ring(h,u,u-6,u+8,toward=(x6+8,yc-w,0),flip=FLIP)
+        ctrl=base()+loop2_start()+rg+L2E+TOF+FING
+        if ref is None:
+            h1=HA();P1,ref,_,_=relax_(base()+loop2_start()+ring(h1,x6+10-214,x6+4-214,x6+18-214)+L2E+TOF+FING,h1);jf=idx(P1,(xs[2],yc-.34*w,-1.4*r))   # 바늘에서 먼 사슬·매듭은 1번에서 푼 모양으로 굳힌다
+        P,Q,dQ,i2=relax_(ctrl,h,ref,jf);out('m_sc2_%d'%k,Q,h,cf123(P,dQ,i2))
+# ---- 고리 두 개를 한 번에 빼기: 1 sc5와 같음 / 2 두 고리가 벌어지고 바늘코가 입구로 / 3 첫 고리 속 / 4 둘째 고리 속 / 5 둘 다 빠져나옴 / 6 sc6과 같음
+C1=x4+.7*L;C2=x6+10;HY=294.;RRP=34.;VVP=np.array([-.94,0,.34])
+TIPP={2:C1-87,3:C1-13,4:C2-13,5:C2+46}
+def ringw(cx):
+    C=np.array([cx,HY+6,4.0]);o=[]
+    for t in [50,90,125,160,200,235,270,310]:
+        sn=math.sin(math.radians(t));p=C+RRP*(math.cos(math.radians(t))*np.array([0,1.,0])+sn*VVP)+np.array([0,0,-5*max(0,-sn)]);o.append(tuple(p)+((1,) if t in(50,90,200,270,310) else ()))
+    return o
+def build_pull(k):
+    tx=TIPP[k];h=ohook((tx,HY,4.0),(1,0,0),gl=318);W=lambda p:tuple(h.W(p));q=QT;U2=C2-tx;u1=C1-tx;R2=ringw(C2);R1=ringw(C1)
+    P=base()+loop2_start()+R2+loop2_end()+hole_up()+R1+hole_down();hd=P[-1][:3]
+    AP=[(18,15,q*.95),(29,9.5,q*.55),(34,7,0),(29,9,-q*.55),(16,7,-q*1.1)]      # 턱에 걸린 꼭대기
+    if k==2:
+        Y=yo3(h);Lg=[(x4+.8*L-10,yc-w-34,-5.6*r),(tx+56,HY+46,-3.6*r)]+Y+[(tx+26,HY-50,-6*r)]
+    elif k==3:
+        Lg=[W(p) for p in [(u1-40,60,-36),(u1-44,34,-30),(-19,26,-8),(-4,23,6),(8,19,15)]+AP+[(3,3,-21),(-10,-2,-21),(-19,-8,-19),(-40,-24,-27)]]
+    elif k==4:
+        Lg=[W(p) for p in [(u1-40,40,-36),(u1-32,22,-26),(u1,16,0),(-19,26,-6),(-4,23,6),(8,19,15)]+AP+[(3,3,-21),(-10,-2,-21),(-19,-8,-17),(u1,-4,0),(u1-30,-10,-12),(u1-44,-34,-30)]]
+    else:
+        Lg=[W(p) for p in [(u1-40,40,-36),(u1-32,22,-26),(u1,16,0),((u1+U2)/2,16,0),(U2,16,0),(-26,17,10),(-10,18,17),(4,19,19)]+AP+[(3,4,-21),(-12,0,-10),(-28,-4,2),(U2,-4,0),((u1+U2)/2,-4,0),(u1,-4,0),(u1-30,-10,-12),(u1-44,-34,-30)]]
+    P+=Lg+FING[2:]
+    return P,h,dict(r2=(R2[0][:3],R2[-1][:3]),r1=(R1[0][:3],R1[-1][:3]),hd=hd,l0=Lg[0][:3])
+def cfp(P,dQ,i2,rr):
+    c0=colfn(dQ[i2])
+    def cf(s):
+        c=c0(s)
+        for a,b in rr:k=(np.clip((s-a+14)/8+.5,0,1)*np.clip((b-s+14)/8+.5,0,1))[:,None];c=c*(1-k)+ORG*k
+        return c
+    return cf
+def run_pull(ks):
+    SCN.OX=88;Q1,h1,cf1,info1=SC.solve('5');SCN.OX=88
+    c5,h5,_=s5();P5,_=resample(c5,r/3);jf=idx(P5,(xs[3],yc-.34*w,-1.4*r))
+    if 1 in ks:
+        dQ=info1['dQ'];a=x6+10-214;b=x4+.7*L-214;rr=[(dQ[idx(Q1,h1.W((a,-21,0)))]-40,dQ[idx(Q1,h1.W((a,-21,0)))]+40),(dQ[idx(Q1,h1.W((b,-21,0)))]-40,dQ[idx(Q1,h1.W((b,-21,0)))]+40)]
+        out('m_sc6_1',Q1,h1,cf1)
+    ref2=None
+    for k in [2]+[k for k in ks if k in(3,4,5)]:
+        ctrl,h,ex=build_pull(k);P,pin=resample(ctrl,r/3);N=len(P);i2=idx(P,(x6,yc-.34*w,-1.4*r));iF=idx(P,FING[2]);ihd=idx(P,ex['hd'])
+        P[:jf]=Q1[:jf];pin[:jf]=True
+        if ref2 is not None:P[:ihd-8]=ref2[:ihd-8];pin[:ihd-8]=True
+        Q=relax(P,pin,r,h,it=520,smooth=.18,shrink=([(ihd,iF-30,.5)] if k==2 else []),free=(iF-30,N-1));dQ=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Q,axis=0),axis=1))]
+        if k==2:ref2=Q
+        if k in ks:
+            rr=[(dQ[idx(P,a)],dQ[idx(P,b)]) for a,b in (ex['r2'],ex['r1'])];out('m_sc6_%d'%k,Q,h,cfp(P,dQ,i2,rr))
+    if 6 in ks:
+        Q,h,cf,info=SC.solve('6');im,d=SC.draw('6',Q,h,cf,S=S_);im.save('m_sc6_6_raw.png');print('m_sc6_6 끝')
+if __name__=='__main__':
+    what=sys.argv[1];ks=[int(a) for a in sys.argv[2:]]
+    if what=='ins':run_ins(ks or [1,2,3,4,5])
+    if what=='pull':run_pull(ks or [1,2,3,4,5,6])

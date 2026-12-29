@@ -102,3 +102,5 @@ function ndPickP(p){const L=S.ndl||[];if(!L.length)return'';return`<p class="mut
 let ysV='y';
 const ysSeg=()=>`<div class="ezt yst" role="tablist">${[['y','Yarn'],['n','Needles']].map(([k,t])=>`<button type="button" role="tab" data-a="ysTab" data-id="${k}" aria-selected="${k==ysV}">${t}</button>`).join('')}</div>`,ndPage=()=>`<div class="page"><div class="head"><h1>Needles</h1><span class="hb"><button class="btn main" data-a="ndEd">Add a needle</button></span></div>${ysSeg()}${ndBox()}${peek('You can never have too many needles')}</div>`;
 Object.assign(A,{ysTab(k){ysV=k=='n'?'n':'y';render()}});
+
+const ndDot=p=>{const c=ndColP(p);return c?`<i class="ndd" style="background:${c}"></i>`:''};

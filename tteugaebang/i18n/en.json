@@ -2967,5 +2967,14 @@
 "실 걸기": "Yarn over",
 "실을 한 번 더 걸어요. 고리 2개 속으로 한 번에 빼요": "Yarn over once more. Pull through both loops at once",
 "남은 고리 1개": "1 loop left",
-"뜨숲 116": "Knitwood 116"
+"뜨숲 116": "Knitwood 116",
+"뜨숲 117": "Knitwood 117",
+"매듭은 안 세요": "Don't count the knot",
+"고리 속으로": "Through the loop",
+"검지에 걸친 실": "Yarn over the finger",
+"바늘코에 걸린 실": "Yarn caught on the hook",
+"방금 뜬 사슬 1개": "1 chain just made",
+"고리는 안 세요": "Don't count the loop",
+"걸린 실 = 새 고리": "Caught yarn = new loop",
+"당겨요": "Pull"
 }

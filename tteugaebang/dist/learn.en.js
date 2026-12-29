@@ -1,350 +1,1753 @@
 'use strict';
 /* ---------- 소리로 읽어 주기: 폰에 있는 읽기 기능만 쓴다. 마이크는 쓰지 않는다 ---------- */
-let spkT=0,spkN=0;const spk=(t,cb)=>{const k=++spkN;try{const s=window.speechSynthesis;if(!s||!t)return;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=LANG=='en'?'en-US':LANG=='ja'?'ja-JP':'ko-KR';u.rate=.95;spkT=performance.now()+1500+t.length*220;u.onend=u.onerror=()=>{spkT=performance.now()+500;if(cb&&k==spkN){spkN++;cb()}};s.speak(u)}catch(e){}},spkOff=()=>{spkN++;try{speechSynthesis.cancel()}catch(e){}};
+let spkT=0,spkN=0;
+const spk=(t,cb)=>{
+ const k=++spkN;
+ try{
+  const s=window.speechSynthesis;
+  if(!s||!t)return;
+  s.cancel();
+  const u=new SpeechSynthesisUtterance(t);
+  u.lang=LANG=='en'?'en-US':LANG=='ja'?'ja-JP':'ko-KR';
+  u.rate=.95;
+  spkT=performance.now()+1500+t.length*220;
+  u.onend=u.onerror=()=>{spkT=performance.now()+500;if(cb&&k==spkN){spkN++;cb()}};
+  s.speak(u)
+ }catch(e){}
+},
+spkOff=()=>{spkN++;try{speechSynthesis.cancel()}catch(e){}};
 /* ---------- 크게 세기: 두 손이 바쁠 때 화면 아무 데나 톡 치면 한 단 ---------- */
 let BC=null,bcT=0;
 const agoT=t=>{const m=Math.floor((Date.now()-t)/6e4);return m<1?'just now':m<60?`${m} min ago`:m<1440?`${Math.floor(m/60)} hr ago`:`${Math.floor(m/1440)} day${(Math.floor(m/1440))==1?'':'s'} ago`};
-function bcDraw(){const p=cur();if(!BC||!p)return;const u=U(p),mk=(p.marks||[]).filter(m=>m.row>=p.rows).sort((a,b)=>a.row-b.row)[0],on=mk&&mk.row==p.rows;BC.querySelector('.bcn').textContent=Math.round(p.rows*10)/10;BC.querySelector('.bcu').textContent=u;const e=BC.querySelector('.bcm');e.className='bcm'+(on?' on':'');e.textContent=on?mk.text:mk?`${mk.row} ${u}: ${mk.text}`:p.goal?p.rows<p.goal?`${Math.round((p.goal-p.rows)*10)/10}${u} to go`:'All done!':'';BC.querySelector('.bct').textContent=VO.on&&VO.h&&Date.now()-VO.h[1]<2e4?`Heard "${VO.h[0]}". Please say "one row"`:VO.on?'Say "one row" to add, "undo" to take one off, "how many" to hear the count':VO.ask?'Google or Apple speech recognition turns your words into text. Knitwood never hears or stores the sound':mdOn()?'You can turn the screen off. The next-track button counts one row':p.lt?`Last counted: ${agoT(p.lt)}`:'Tap anywhere to count one row'}
-function bcTap(d){const p=cur(),n=performance.now();if(!p||d>0&&n-bcT<700)return;bcT=n;bump(p,d);bcDraw();mdNow();const b=BC.querySelector('.bcn');b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');if(S.opt.spk!==false)rowSay(p)}
-const rowSay=p=>{const m=(p.marks||[]).filter(m=>m.row==p.rows).map(m=>m.text).join(', ');spk(`${Math.round(p.rows*10)/10}${(Math.round(p.rows*10)/10)==1&&U(p)!='cm'?' row':U(p)}${m?', '+m:p.goal==p.rows?', all done!':''}`)};
+function bcDraw(){
+ const p=cur();
+ if(!BC||!p)return;
+ const u=U(p),mk=(p.marks||[]).filter(m=>m.row>=p.rows).sort((a,b)=>a.row-b.row)[0],on=mk&&mk.row==p.rows;
+ BC.querySelector('.bcn').textContent=Math.round(p.rows*10)/10;
+ BC.querySelector('.bcu').textContent=u;
+ const e=BC.querySelector('.bcm');
+ e.className='bcm'+(on?' on':'');
+ e.textContent=on?mk.text:mk?`${mk.row} ${u}: ${mk.text}`:p.goal?p.rows<p.goal?`${Math.round((p.goal-p.rows)*10)/10}${u} to go`:'All done!':'';
+ BC.querySelector('.bct').textContent=VO.on&&VO.h&&Date.now()-VO.h[1]<2e4?`Heard "${VO.h[0]}". Please say "one row"`:VO.on?'Say "one row" to add, "undo" to take one off, "how many" to hear the count':VO.ask?'Google or Apple speech recognition turns your words into text. Knitwood never hears or stores the sound':mdOn()?'You can turn the screen off. The next-track button counts one row':p.lt?`Last counted: ${agoT(p.lt)}`:'Tap anywhere to count one row'
+}
+function bcTap(d){
+ const p=cur(),n=performance.now();
+ if(!p||d>0&&n-bcT<700)return;
+ bcT=n;
+ bump(p,d);
+ bcDraw();
+ mdNow();
+ const b=BC.querySelector('.bcn');
+ b.classList.remove('hit');
+ void b.offsetWidth;
+ b.classList.add('hit');
+ if(S.opt.spk!==false)rowSay(p)
+}
+const rowSay=p=>{
+ const m=(p.marks||[]).filter(m=>m.row==p.rows).map(m=>m.text).join(', ');
+ spk(`${Math.round(p.rows*10)/10}${(Math.round(p.rows*10)/10)==1&&U(p)!='cm'?' row':U(p)}${m?', '+m:p.goal==p.rows?', all done!':''}`)
+};
 function bcOff(){if(!BC)return;voOff();clearInterval(BC.iv);BC.remove();BC=null;spkOff();if(!S.timer)wake(0);render();nav()}
-Object.assign(A,{bcOpen(){if(!cur()||BC)return;close();BC=document.createElement('div');BC.className='bc';BC.setAttribute('role','dialog');BC.setAttribute('aria-label','Easy count');BC.innerHTML=`<div class="bch"><b>${esc(cur().name)}</b><button class="x" data-a="bcX" aria-label="Close">×</button></div><button class="bca" data-a="bcUp" aria-label="Add one row"><span class="bcn"></span><span class="bcu"></span></button><p class="bcm" aria-live="polite"></p><p class="bct"></p><div class="bcf"><button data-a="bcDn">−1</button><button data-a="bcS" aria-pressed="${S.opt.spk!==false}">Read aloud</button><button data-a="voT" aria-pressed="false">Voice count</button><button data-a="mdT" aria-pressed="${mdOn()}">Count screen-off</button></div>`;document.body.append(BC);if(S.opt.va&&S.opt.vo&&!mdOn())voOn();
- // 손등이나 팔꿈치로 쳐도 되게, 조금 밀려도 한 번으로 센다
- let s=null;BC.addEventListener('pointerdown',e=>{bcDim();s=e.target.closest('.bcf button,.x')?null:{x:e.clientX,y:e.clientY,i:e.pointerId}});BC.addEventListener('pointerup',e=>{if(s&&s.i==e.pointerId&&Math.hypot(e.clientX-s.x,e.clientY-s.y)<60)bcTap(1);s=null});
- BC.iv=setInterval(bcDraw,2e4);wake(1);bcDraw();nav();if(!S.opt.bcs){S.opt.bcs=1;save();toast('A tap with the back of your hand counts too')}},bcUp(q,e){if(e.detail===0)bcTap(1)},bcDn(){bcT=0;bcTap(-1)},bcX:bcOff,bcS(q,e,el){S.opt.spk=S.opt.spk===false;el.setAttribute('aria-pressed',S.opt.spk);save();S.opt.spk?spk('I\'ll read it out loud'):spkOff()}});
+Object.assign(A,{
+ bcOpen(){
+  if(!cur()||BC)return;
+  close();
+  BC=document.createElement('div');
+  BC.className='bc';
+  BC.setAttribute('role','dialog');
+  BC.setAttribute('aria-label','Easy count');
+  BC.innerHTML=`<div class="bch"><b>${esc(cur().name)}</b><button class="x" data-a="bcX" aria-label="Close">×</button></div><button class="bca" data-a="bcUp" aria-label="Add one row"><span class="bcn"></span><span class="bcu"></span></button><p class="bcm" aria-live="polite"></p><p class="bct"></p><div class="bcf"><button data-a="bcDn">−1</button><button data-a="bcS" aria-pressed="${S.opt.spk!==false}">Read aloud</button><button data-a="voT" aria-pressed="false">Voice count</button><button data-a="mdT" aria-pressed="${mdOn()}">Count screen-off</button></div>`;
+  document.body.append(BC);
+  if(S.opt.va&&S.opt.vo&&!mdOn())voOn();
+  // 손등이나 팔꿈치로 쳐도 되게, 조금 밀려도 한 번으로 센다
+  let s=null;
+  BC.addEventListener('pointerdown',e=>{bcDim();s=e.target.closest('.bcf button,.x')?null:{x:e.clientX,y:e.clientY,i:e.pointerId}});
+  BC.addEventListener('pointerup',e=>{if(s&&s.i==e.pointerId&&Math.hypot(e.clientX-s.x,e.clientY-s.y)<60)bcTap(1);s=null});
+  BC.iv=setInterval(bcDraw,2e4);
+  wake(1);
+  bcDraw();
+  nav();
+  if(!S.opt.bcs){S.opt.bcs=1;save();toast('A tap with the back of your hand counts too')}
+ },
+ bcUp(q,e){if(e.detail===0)bcTap(1)},
+ bcDn(){bcT=0;bcTap(-1)},
+ bcX:bcOff,
+ bcS(q,e,el){S.opt.spk=S.opt.spk===false;el.setAttribute('aria-pressed',S.opt.spk);save();S.opt.spk?spk('I\'ll read it out loud'):spkOff()}
+});
 document.addEventListener('visibilitychange',()=>{if(BC&&!document.hidden){wake(1);if(VO.on)voRun();bcDraw()}else if(VO.r)voEnd()});
 /* ---------- 말로 세기: 폰에 있는 음성 인식을 빌린다. 크게 세기 화면에서 켠 동안만 듣는다 ---------- */
 const VO={on:0,ask:0,r:null,c:[],f:0,t:0,tm:0};
-const VOA=LANG=='en'?/\b(one|next|1) row\b/g:LANG=='ja'?/(一|1|いち|次の?) ?段/g:/(^|[\s,.!?])((한|1) ?(단|줄|바퀴)|다음 ?단)(?![어계체위])/g,VOM=LANG=='en'?/\b(undo|take back)\b/g:LANG=='ja'?/(取り消し|とりけし|戻して|もどして)/g:/(^|[\s,.!?])(빼 ?줘|빼 ?주세요|취소)/g,VOQ=LANG=='en'?/how many/g:LANG=='ja'?/(何|なん) ?段/g:/몇 ?(단|줄|바퀴)/g;
+const VOA=LANG=='en'?/\b(one|next|1) row\b/g:LANG=='ja'?/(一|1|いち|次の?) ?段/g:/(^|[\s,.!?])((한|1) ?(단|줄|바퀴)|다음 ?단)(?![어계체위])/g,
+VOM=LANG=='en'?/\b(undo|take back)\b/g:LANG=='ja'?/(取り消し|とりけし|戻して|もどして)/g:/(^|[\s,.!?])(빼 ?줘|빼 ?주세요|취소)/g,
+VOQ=LANG=='en'?/how many/g:LANG=='ja'?/(何|なん) ?段/g:/몇 ?(단|줄|바퀴)/g;
 const voHit=(s,r)=>(s.toLowerCase().match(r)||[]).length;
 const voEnd=()=>{const r=VO.r;VO.r=null;clearTimeout(VO.tm);if(r){r.onend=r.onresult=r.onerror=null;try{r.abort()}catch(e){}}};
-function voOff(m){voEnd();VO.on=VO.ask=0;aud();bcDim();const b=BC?.querySelector('[data-a=voT]');if(b){b.setAttribute('aria-pressed',false);b.textContent='Voice count';bcDraw()}if(m)toast(m)}
-function voRun(){voEnd();aud();const R=window.SpeechRecognition||window.webkitSpeechRecognition,r=VO.r=new R();r.lang=LANG=='en'?'en-US':LANG=='ja'?'ja-JP':'ko-KR';r.continuous=true;r.interimResults=true;VO.c=[];VO.t=performance.now();
- r.onresult=e=>{VO.f=0;for(let i=e.resultIndex;i<e.results.length;i++){const R=e.results[i],s=R[0].transcript;/* 안드로이드 크롬은 같은 말을 새 칸에 다시 담아 보낸다 */if(R.isFinal&&R[0].confidence===0)continue;if(!VO.c[i]&&i&&s.trim().startsWith(e.results[i-1][0].transcript.trim()))VO.c[i]=VO.c[i-1];const n=[VOA,VOM,VOQ].map(q=>voHit(s,q)),o=VO.c[i]||[0,0,0],k=n.findIndex((v,j)=>v>o[j]);VO.c[i]=n.map((v,j)=>Math.max(v,o[j]));/* 앱이 단수를 읽는 소리를 다시 세지 않는다 */if(k<0){if(R.isFinal&&s.trim()&&performance.now()>spkT)VO.h=[s.trim().slice(0,24),Date.now()],bcDraw();continue}VO.h=0;if(performance.now()<spkT)continue;if(k==0)bcTap(1);else if(k==1){bcT=0;bcTap(-1)}else{const p=cur();spk(`${Math.round(p.rows*10)/10}${(Math.round(p.rows*10)/10)==1&&U(p)!='cm'?' row':U(p)}`)}}};
- r.onerror=e=>{const k=e.error;if(k=='not-allowed'||k=='service-not-allowed')voOff(window.TteuNative?'Turn on the microphone for Knitwood in your phone settings':isApp()?'Allow the microphone in your phone settings':'Allow the microphone in your browser settings');else if(k=='audio-capture')voOff('No microphone found');else if(k=='network')voOff('Voice count needs an internet connection');else if(k=='helper')voOff('Turn on the microphone for the Google app in your phone settings');else if(k=='none')voOff('You need the Google app to count by voice');else if(k=='language-not-supported')voOff('This phone doesn\'t support voice count')};
+function voOff(m){
+ voEnd();
+ VO.on=VO.ask=0;
+ aud();
+ bcDim();
+ const b=BC?.querySelector('[data-a=voT]');
+ if(b){b.setAttribute('aria-pressed',false);b.textContent='Voice count';bcDraw()}
+ if(m)toast(m)
+}
+function voRun(){
+ voEnd();
+ aud();
+ const R=window.SpeechRecognition||window.webkitSpeechRecognition,r=VO.r=new R();
+ r.lang=LANG=='en'?'en-US':LANG=='ja'?'ja-JP':'ko-KR';
+ r.continuous=true;
+ r.interimResults=true;
+ VO.c=[];
+ VO.t=performance.now();
+ r.onresult=e=>{
+  VO.f=0;
+  for(let i=e.resultIndex;i<e.results.length;i++){
+   const R=e.results[i],s=R[0].transcript;/* 안드로이드 크롬은 같은 말을 새 칸에 다시 담아 보낸다 */if(R.isFinal&&R[0].confidence===0)continue;
+   if(!VO.c[i]&&i&&s.trim().startsWith(e.results[i-1][0].transcript.trim()))VO.c[i]=VO.c[i-1];
+   const n=[VOA,VOM,VOQ].map(q=>voHit(s,q)),o=VO.c[i]||[0,0,0],k=n.findIndex((v,j)=>v>o[j]);
+   VO.c[i]=n.map((v,j)=>Math.max(v,o[j]));/* 앱이 단수를 읽는 소리를 다시 세지 않는다 */if(k<0){if(R.isFinal&&s.trim()&&performance.now()>spkT)VO.h=[s.trim().slice(0,24),Date.now()],bcDraw();continue}
+   VO.h=0;
+   if(performance.now()<spkT)continue;
+   if(k==0)bcTap(1);
+   else if(k==1){bcT=0;bcTap(-1)}else{const p=cur();spk(`${Math.round(p.rows*10)/10}${(Math.round(p.rows*10)/10)==1&&U(p)!='cm'?' row':U(p)}`)}
+  }
+ };
+ r.onerror=e=>{
+  const k=e.error;
+  if(k=='not-allowed'||k=='service-not-allowed')voOff(window.TteuNative?'Turn on the microphone for Knitwood in your phone settings':isApp()?'Allow the microphone in your phone settings':'Allow the microphone in your browser settings');
+  else if(k=='audio-capture')voOff('No microphone found');
+  else if(k=='network')voOff('Voice count needs an internet connection');
+  else if(k=='helper')voOff('Turn on the microphone for the Google app in your phone settings');
+  else if(k=='none')voOff('You need the Google app to count by voice');
+  else if(k=='language-not-supported')voOff('This phone doesn\'t support voice count')
+ };
  // 조용하면 폰이 저절로 끊는다. 켜 둔 동안은 다시 잇고, 바로바로 끊기면 그만둔다
- r.onend=()=>{if(VO.r!=r)return;VO.r=null;if(!VO.on||document.hidden)return;VO.f=performance.now()-VO.t<1500?VO.f+1:0;if(VO.f>4)return voOff('Voice count keeps cutting out on this phone. Please tap to count');VO.tm=setTimeout(voRun,300)};
- try{r.start()}catch(e){voOff('This phone doesn\'t support voice count')}}
-Object.assign(A,{voT(q,e,el){if(VO.on){S.opt.va=0;save();return voOff()}if(!(window.SpeechRecognition||window.webkitSpeechRecognition))return window.TteuNative?nvOld('Voice count works in the new app.'):toast('Voice count doesn\'t work here. Please open it in Chrome or Safari');if(!S.opt.vo&&!VO.ask){VO.ask=1;el.textContent='OK, turn on';return bcDraw()}S.opt.vo=S.opt.va=1;save();if(mdOn())mdOff();voOn()}});
+ r.onend=()=>{
+  if(VO.r!=r)return;
+  VO.r=null;
+  if(!VO.on||document.hidden)return;
+  VO.f=performance.now()-VO.t<1500?VO.f+1:0;
+  if(VO.f>4)return voOff('Voice count keeps cutting out on this phone. Please tap to count');
+  VO.tm=setTimeout(voRun,300)
+ };
+ try{r.start()}catch(e){voOff('This phone doesn\'t support voice count')}
+}
+Object.assign(A,{
+ voT(q,e,el){
+  if(VO.on){S.opt.va=0;save();return voOff()}
+  if(!(window.SpeechRecognition||window.webkitSpeechRecognition))return window.TteuNative?nvOld('Voice count works in the new app.'):toast('Voice count doesn\'t work here. Please open it in Chrome or Safari');
+  if(!S.opt.vo&&!VO.ask){VO.ask=1;el.textContent='OK, turn on';return bcDraw()}
+  S.opt.vo=S.opt.va=1;
+  save();
+  if(mdOn())mdOff();
+  voOn()
+ }
+});
 // 다음에 크게 세기를 열면 알아서 다시 듣는다
-function voOn(){if(!(window.SpeechRecognition||window.webkitSpeechRecognition))return;const el=BC.querySelector('[data-a=voT]');VO.ask=0;VO.on=1;VO.f=0;el.textContent='Listening';el.setAttribute('aria-pressed',true);voRun();wake(1);bcDraw();bcDim()}
+function voOn(){
+ if(!(window.SpeechRecognition||window.webkitSpeechRecognition))return;
+ const el=BC.querySelector('[data-a=voT]');
+ VO.ask=0;
+ VO.on=1;
+ VO.f=0;
+ el.textContent='Listening';
+ el.setAttribute('aria-pressed',true);
+ voRun();
+ wake(1);
+ bcDraw();
+ bcDim()
+}
 // 듣는 동안 20초 안 만지면 화면을 어둡게 해서 배터리를 아낀다
-let dmT=0;function bcDim(){clearTimeout(dmT);BC?.classList.remove('dim');if(VO.on)dmT=setTimeout(()=>{if(VO.on)BC?.classList.add('dim')},2e4)}
+let dmT=0;
+function bcDim(){clearTimeout(dmT);BC?.classList.remove('dim');if(VO.on)dmT=setTimeout(()=>{if(VO.on)BC?.classList.add('dim')},2e4)}
 /* ---------- 화면 끄고 세기: 들리지 않는 소리를 틀어 두면 잠금화면과 이어폰의 음악 버튼이 뜨숲으로 온다. 다음 곡은 한 단, 이전 곡은 빼기 ---------- */
 const MD={on:0,pid:'',a:null,t:0},mdOn=()=>!!MD.on,mdNat=()=>!!window.TteuNative?.media,mdTry=()=>!!($('#mdr')&&$('#sheet').open);
 // 안드로이드 앱: 잠금화면과 이어폰 단추는 앱이 받는다. 앱이 안 보이면 앱이 세고, 보이거나 연습 중이면 여기서 센다
-const mdSend=()=>{const p=P(MD.pid),u=p?U(p):' rows',q=(p?.marks||[]).filter(m=>m.row>p.rows).sort((a,b)=>a.row-b.row)[0];return TteuNative.media(JSON.stringify({t:mdTry()?1:0,s:S.opt.spk===false?0:1,l:LANG=='en'?'en-US':LANG=='ja'?'ja-JP':'ko-KR',h:q?`${q.row} ${u}: ${q.text}`:'Next track counts one row'}))};
-function mdWav(){const sr=8000,n=sr*12,b=new DataView(new ArrayBuffer(44+n*2)),w=(o,s)=>[...s].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt()));w(0,'RIFF');b.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');b.setUint32(16,16,true);b.setUint16(20,1,true);b.setUint16(22,1,true);b.setUint32(24,sr,true);b.setUint32(28,sr*2,true);b.setUint16(32,2,true);b.setUint16(34,16,true);w(36,'data');b.setUint32(40,n*2,true);for(let i=0;i<n;i++)b.setInt16(44+i*2,Math.random()*49-24|0,true);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
-function mdNow(){if(MD.on)MD.pid=S.timer?.pid||S.cur||MD.pid;if(MD.on&&mdNat())return mdSend();const p=P(MD.pid),m=navigator.mediaSession;if(!MD.on||!p||!m)return;const u=U(p),q=(p.marks||[]).filter(m=>m.row>=p.rows).sort((a,b)=>a.row-b.row)[0];m.metadata=new MediaMetadata({title:`${Math.round(p.rows*10)/10}${u}`,artist:p.name,album:q?q.row==p.rows?q.text:`${q.row} ${u}: ${q.text}`:'Next track counts one row',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]});m.playbackState=MD.a.paused?'paused':'playing'}
-function mdRow(d){const p=P(MD.pid=S.timer?.pid||S.cur),n=performance.now();if(!MD.on||!p||n-MD.t<400)return;MD.t=n;MD.h=0;if(MD.a?.paused)MD.a.play().catch(()=>{});const tr=$('#mdr');if(tr&&$('#sheet').open){tr.className='mdr ok';tr.textContent=d>0?'It works! That adds one row':'It works! That takes one off';hap('ok');if(S.opt.spk!==false)spk('It works');return}bump(p,d);mdNow();tmNote();if(BC)bcDraw();if(S.opt.spk!==false)rowSay(p)}
+const mdSend=()=>{
+ const p=P(MD.pid),u=p?U(p):' rows',q=(p?.marks||[]).filter(m=>m.row>p.rows).sort((a,b)=>a.row-b.row)[0];
+ return TteuNative.media(JSON.stringify({t:mdTry()?1:0,s:S.opt.spk===false?0:1,l:LANG=='en'?'en-US':LANG=='ja'?'ja-JP':'ko-KR',h:q?`${q.row} ${u}: ${q.text}`:'Next track counts one row'}))
+};
+function mdWav(){
+ const sr=8000,n=sr*12,b=new DataView(new ArrayBuffer(44+n*2)),w=(o,s)=>[...s].forEach((c,i)=>b.setUint8(o+i,c.charCodeAt()));
+ w(0,'RIFF');
+ b.setUint32(4,36+n*2,true);
+ w(8,'WAVEfmt ');
+ b.setUint32(16,16,true);
+ b.setUint16(20,1,true);
+ b.setUint16(22,1,true);
+ b.setUint32(24,sr,true);
+ b.setUint32(28,sr*2,true);
+ b.setUint16(32,2,true);
+ b.setUint16(34,16,true);
+ w(36,'data');
+ b.setUint32(40,n*2,true);
+ for(let i=0;i<n;i++)b.setInt16(44+i*2,Math.random()*49-24|0,true);
+ return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))
+}
+function mdNow(){
+ if(MD.on)MD.pid=S.timer?.pid||S.cur||MD.pid;
+ if(MD.on&&mdNat())return mdSend();
+ const p=P(MD.pid),m=navigator.mediaSession;
+ if(!MD.on||!p||!m)return;
+ const u=U(p),q=(p.marks||[]).filter(m=>m.row>=p.rows).sort((a,b)=>a.row-b.row)[0];
+ m.metadata=new MediaMetadata({
+  title:`${Math.round(p.rows*10)/10}${u}`,
+  artist:p.name,
+  album:q?q.row==p.rows?q.text:`${q.row} ${u}: ${q.text}`:'Next track counts one row',
+  artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'}]
+ });
+ m.playbackState=MD.a.paused?'paused':'playing'
+}
+function mdRow(d){
+ const p=P(MD.pid=S.timer?.pid||S.cur),n=performance.now();
+ if(!MD.on||!p||n-MD.t<400)return;
+ MD.t=n;
+ MD.h=0;
+ if(MD.a?.paused)MD.a.play().catch(()=>{});
+ const tr=$('#mdr');
+ if(tr&&$('#sheet').open){tr.className='mdr ok';tr.textContent=d>0?'It works! That adds one row':'It works! That takes one off';hap('ok');if(S.opt.spk!==false)spk('It works');return}
+ bump(p,d);
+ mdNow();
+ tmNote();
+ if(BC)bcDraw();
+ if(S.opt.spk!==false)rowSay(p)
+}
 const mdLb=()=>{const b=BC?.querySelector('[data-a=mdT]');if(b)b.setAttribute('aria-pressed',mdOn());if(BC)bcDraw();if(tab=='home'&&cur())panel()};
-async function mdStart(p){if(!p||!mdNat()&&!('mediaSession'in navigator))return;if(VO.on)voOff();MD.pid=p.id;MD.on=1;if(mdNat()){nvPush();if(!mdSend()){MD.on=0;return toast('Couldn\'t start. Please tap again')}mdLb();wake(0);return 1}if(!MD.a){MD.a=new Audio(mdWav());MD.a.loop=true;MD.a.onplay=mdNow;/* 읽어 주는 소리나 알림 때문에 끊기면 다시 잇는다. 직접 멈춘 때는 둔다 */MD.a.onpause=()=>{mdNow();if(MD.on&&!MD.h)setTimeout(()=>{if(MD.on&&!MD.h&&MD.a.paused)MD.a.play().catch(()=>{})},900)}}MD.h=0;
- const h={nexttrack:()=>mdRow(1),previoustrack:()=>mdRow(-1),play:()=>{MD.h=0;MD.a.play().catch(()=>{})},pause:()=>{MD.h=1;MD.a.pause()},seekforward:null,seekbackward:null,seekto:null};for(const k in h)try{navigator.mediaSession.setActionHandler(k,h[k])}catch(e){}
- try{await MD.a.play()}catch(e){mdOff();return toast('Couldn\'t start because sound didn\'t turn on. Please tap once more')}mdNow();mdLb();wake(0);return 1}
-function mdOff(){if(!MD.on)return;MD.on=0;MD.h=1;MD.a?.pause();if(mdNat())TteuNative.media('');const m=navigator.mediaSession;if(m){m.metadata=null;m.playbackState='none';for(const k of['nexttrack','previoustrack','play','pause'])try{m.setActionHandler(k,null)}catch(e){}}mdLb();if(S.timer||BC)wake(1)}
+async function mdStart(p){
+ if(!p||!mdNat()&&!('mediaSession'in navigator))return;
+ if(VO.on)voOff();
+ MD.pid=p.id;
+ MD.on=1;
+ if(mdNat()){nvPush();if(!mdSend()){MD.on=0;return toast('Couldn\'t start. Please tap again')}mdLb();wake(0);return 1}
+ if(!MD.a){
+  MD.a=new Audio(mdWav());
+  MD.a.loop=true;
+  MD.a.onplay=mdNow;/* 읽어 주는 소리나 알림 때문에 끊기면 다시 잇는다. 직접 멈춘 때는 둔다 */MD.a.onpause=()=>{mdNow();if(MD.on&&!MD.h)setTimeout(()=>{if(MD.on&&!MD.h&&MD.a.paused)MD.a.play().catch(()=>{})},900)}
+ }
+ MD.h=0;
+ const h={
+  nexttrack:()=>mdRow(1),
+  previoustrack:()=>mdRow(-1),
+  play:()=>{MD.h=0;MD.a.play().catch(()=>{})},
+  pause:()=>{MD.h=1;MD.a.pause()},
+  seekforward:null,
+  seekbackward:null,
+  seekto:null
+ };
+ for(const k in h)try{navigator.mediaSession.setActionHandler(k,h[k])}catch(e){}
+ try{await MD.a.play()}catch(e){mdOff();return toast('Couldn\'t start because sound didn\'t turn on. Please tap once more')}
+ mdNow();
+ mdLb();
+ wake(0);
+ return 1
+}
+function mdOff(){
+ if(!MD.on)return;
+ MD.on=0;
+ MD.h=1;
+ MD.a?.pause();
+ if(mdNat())TteuNative.media('');
+ const m=navigator.mediaSession;
+ if(m){
+  m.metadata=null;
+  m.playbackState='none';
+  for(const k of['nexttrack','previoustrack','play','pause'])try{m.setActionHandler(k,null)}catch(e){}
+ }
+ mdLb();
+ if(S.timer||BC)wake(1)
+}
 // 한 번 켜 두면 다음에 뜨기 시작할 때 알아서 켜진다
 function mdAuto(p){if(S.opt.md)mdStart(p)}
-Object.assign(A,{mdT(){if(mdOn()){S.opt.md=false;save();mdOff();return toast('Screen-off counting is off')}if(!mdNat()&&!('mediaSession'in navigator))return window.TteuNative?nvOld('Counting with the screen off works in the new app.'):toast('You can\'t count with the screen off here. Please open it in Chrome or Safari');sheet(`<h2>Count screen-off</h2><p class="muted">Count with the screen off, without opening the app. You use the same buttons that skip songs.</p><div class="mdp"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l9 7-9 7zM17 5h2.500v14H17z"/></svg></span><p><b>Add a row</b>Press next track on the lock screen. On earbuds, use the gesture that skips to the next song, usually a double tap.</p><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5l-9 7 9 7zM7 5H4.500v14H7z"/></svg></span><p><b>Take one off</b>Press previous track. On earbuds it's usually a triple tap.</p></div><p class="muted">While this is on, music or videos in other apps may stop. It turns off by itself when you rest.</p><button class="btn main wd" data-a="mdGo">On</button>`)},
- async mdGo(){const p=BC?cur():P(S.timer?.pid)||cur();if(!await mdStart(p))return;S.opt.md=true;save();sheet(`<h2>Want to try it?</h2><p class="muted">Double-tap your earbud. It won't be counted yet.</p><p id="mdr" class="mdr" aria-live="polite">Waiting for a tap</p><p class="muted">If nothing happens, check in your earbud app that a double tap means next track. No earbuds? Turn the screen off and press next track on the lock screen.</p><button class="btn main wd" data-a="mdOk">All set</button>`);if(mdNat()){mdSend();$('#sheet').addEventListener('close',()=>{if(MD.on)mdSend()},{once:true})}},mdOk(){close();if(BC)bcOff();toast('You can turn the screen off now')}});
-
-/* ---------- 코바늘 배우기: 손은 빼고 바늘과 실만. 모든 뜨기는 네 동작(걸기, 넣기, 빼내기, 통과)으로 되어 있다 ---------- */
-// h: 기둥 높이, s: 동작 순서. t숫자는 고리 몇 개를 통과하는지
-const CRS=[['kn','First loop',0,[],'Every crochet project starts with this one loop'],['ch','Chain stitch',0,['yo','t1'],'It\'s the first row of almost everything'],['sl','Slip stitch',10,['in','yo','sl'],'Use it to join one end to the other'],['sc','Single crochet',30,['in','yo','up','yo','t2'],'The one you\'ll use most for stuffed toys'],['hd','Half double crochet',46,['yo','in','yo','up','yo','t3'],'A little taller than single crochet'],['dc','Double crochet',68,['yo','in','yo','up','yo','t2','yo','t2'],'Great for bags and shawls that grow fast']];
-const crTx=(s,i)=>{const a=s[i],p=s[i-1];return a=='in'?'Keep the yarn at the back and find the next stitch. It is right beside the one you just made':a=='yo'?s[i+1]=='in'?'Before going into the stitch, wrap the yarn around the hook once':p=='in'?'Hook the yarn from your index finger with the tip that came out the back':'Hook the yarn':a=='up'?'Pull only the caught yarn out of the stitch. Turning the hook down helps. Leave the loops already on the hook':a=='sl'?'Pull the yarn through the chain and the loop in one go':a=='t1'?'Turn the hook so the notch faces down a little and pull. The caught yarn passes through the hole of the old loop and comes out. This yarn becomes the new loop':s[i+1]?'Pull the yarn through only the 2 loops nearest the tip. 1 loop stays':`Pull that yarn through ${a[1]} loops at once`};
-// 코바늘 그림. 정면에서 본 굵은 실 한 색으로만 그리고, 한 칸에 화살표는 하나만 둔다
-const FY=(d,w=13,c='#F2B84B',o='#8A5A1E')=>`<path d="${d}" stroke="${o}" stroke-width="${w+5}"/><path d="${d}" stroke="${c}" stroke-width="${w}"/>${w>10?`<path d="${d}" stroke="#${[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*.72+parseInt(o.slice(i,i+2),16)*.28).toString(16).padStart(2,'0')).join('')}" stroke-width="${w-1}" stroke-linecap="butt" stroke-dasharray="1.300 5.700"/>`:''}<path d="${d}" stroke="#${[1,3,5].map(i=>(parseInt(c.slice(i,i+2),16)+255>>1).toString(16).padStart(2,'0')).join('')}" stroke-width="${w*.2}" transform="translate(-1.500 -2)"/>`,FJ=(x,y)=>`<circle cx="${x}" cy="${y}" r="6.200" fill="#F2B84B"/>`,FB=d=>FY(d),FO=(d,b)=>`<g stroke-linecap="butt">${b?FB(d):FY(d)}</g>`,FF=d=>FY(d,11,'#EBDCBC','#A98F63'),FU=(d,w=13)=>FY(d,w),FOU=d=>`<g stroke-linecap="butt">${FU(d)}</g>`,FLK=(x,y,r,f=FF,z=.8)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${z})">${f('M0 20C-28 8-26-18-8-20M0 20C28 8 26-18 8-20')}</g>`;
-const FHK='<path d="M210-13H-8C-32-16-47-7-47 5C-47 21-28 28-8 26C8 25 18 18 16 11C14 5 4 11-6 9C-16 7-16-4-6-4H16C24-4 26 5 31 13H210Z" fill="#CFC6EE" stroke="#5B4A86" stroke-width="4"/><path d="M-22-7H200" stroke="#fff" stroke-width="3.500" opacity=".7"/><rect x="196" y="-17" width="300" height="34" rx="12" fill="#A98BE0" stroke="#5B4A86" stroke-width="4"/>';
-const fhk=(x,y,a,p)=>`<g transform="translate(${x} ${y}) rotate(${a})"><g${p?' clip-path="url(#fc)"':''}>${FHK}</g></g>`,FAR=d=>`<path d="${d}" stroke="#fff" stroke-width="15"/><path d="${d}" stroke="#E4572E" stroke-width="7" marker-end="url(#fa)"/>`;
-const flW=(b,ar,s,y0=0,xb=0)=>`<svg class="flt" viewBox="0 ${y0} 340 ${290-y0+xb}" role="img" aria-label="${s}" fill="none" stroke-linecap="round" stroke-linejoin="round"><defs><marker id="fa" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.400" markerHeight="3.400" orient="auto"><path d="M1 0L10 5L1 10Z" fill="#E4572E"/></marker><clipPath id="fc"><path d="M-60-30H-13V3H21V36H-60Z"/></clipPath></defs><g${S.opt.lf?' transform="translate(340 0) scale(-1 1)"':''}>${b}${(ar||[]).map(FAR).join('')}</g></svg>`;
-let fmC=0;const fmW=(t,z=14)=>{try{fmC=fmC||document.createElement('canvas').getContext('2d');fmC.font='700 '+z+'px '+(getComputedStyle(document.documentElement).getPropertyValue('--f')||'sans-serif');return fmC.measureText(t).width}catch(e){return String(t).length*z*.8}},fmX=(x,t)=>{const w=fmW(t)/2+5;return w>=170?170:Math.max(w,Math.min(340-w,x))};
-const flT=(x,y,t)=>`<text transform="translate(${+fmX(x,t).toFixed(1)} ${y})${S.opt.lf?' scale(-1 1)':''}" text-anchor="middle" class="flx">${t}</text>`;
-// 바늘은 늘 반듯하게, 코와 고리는 바늘에 끼운 링처럼. 왼쪽 반이 바늘 앞, 오른쪽 반이 바늘 뒤
-// s: l 바늘에 걸린 고리들(b 처음 고리, y 감은 실, s 끌어올린 고리), cp 끝에 실이 걸림, ins 코에 꽂힘, k 1 코에서 막 끌어올림 2 일부를 뺌, n 하나 다 뜸
-function flat(ch,h,s,a,say){const N=s.l.length,RX=104,row=ch?400:s.f==3?176:h>50?244:212,by=ch?186:row-Math.max(h+6,20),lo=!ch&&!s.k&&!s.n&&(s.f!=4||!!s.ins||a=='in'),yh=lo?row-32:ch?112:Math.min(by-48,row-112),PX=262,F0=s.f==4?0:s.f,EY=!ch&&!lo&&!s.n&&F0<3,x0=s.ins?160+36*(N-1):lo?(F0==1?(a=='in'?232:184):250)+36*(N-1):EY&&s.k?F0?RX+32+36*(N-1):262-Math.min(40,(by-yh-28)*.8):262,mv=a[0]=='m',mp=a=='mup'?0:a=='msl'?1:+a[2]||N,mr=lo?RX+42*mp:ch?262:mp<N?152:200,mx=mr+84,lx=i=>!mv?x0-36*i:i<N-mp?mx+68+36*(N-mp-1-i):mr-36*(i-N+mp),last=lx(N-1),hx=mv?mx:s.ins?50:last-68,tx=hx-12;let bk='',md='',fr='',ar=[],tg='',ey='';
- const RB=(x,y,r,f)=>f(`M${x} ${y-r}C${x+16} ${y-r} ${x+16} ${y+r} ${x} ${y+r}`),RF=(x,y,r,f)=>`<g stroke-linecap="butt">${f(`M${x+5} ${y-r+2.2}Q${x+2.6} ${y-r} ${x} ${y-r}C${x-16} ${y-r} ${x-16} ${y+r} ${x} ${y+r}Q${x+2.6} ${y+r} ${x+5} ${y+r-2.2}`)}</g>`,CB=d=>FY(d,13,'#D3BE93','#A98F63'),CF=d=>FY(d,13,'#EBDCBC','#A98F63'),post=(x,y,f)=>f(`M${x-7} ${y+7}L${x-8} ${row-5}`)+f(`M${x+7} ${y+7}L${x+8} ${row-5}`)+f(`M${x-15} ${y}Q${x} ${y-13} ${x+15} ${y}Q${x} ${y+13} ${x-15} ${y}`);
- // 바탕: 이미 떠 둔 줄은 흐리게, 지금 넣을 코만 또렷하게
- const F=s.f==4?0:s.f,LE=(x,y,f,lo)=>f(`M${x-35} ${y}Q${x} ${y+33} ${x+35} ${y}`)+(lo?'':f(`M${x-35} ${y}Q${x} ${y-33} ${x+35} ${y}`)),G=d=>FY(d,13,'#EBDCBC','#A98F63'),E0=!F?null:s.n?[PX,by-2]:F==1?[176,row+8]:F==2?[RX+82,row-4]:[156,row+6];
- if(ch){const y=by+14;if(s.n)md+=FY(`M262 ${y+30}C234 ${y+18} 236 ${y-8} 254 ${y-10}M262 ${y+30}C290 ${y+18} 288 ${y-8} 270 ${y-10}`,11);const k=y+(s.n?38:2);const K=KTN(262,k+2,.8,0,{T:`C246 ${k+34} 244 ${k+50} 252 ${k+74}`,w:12});md+=K.b+K.Y(K.B);tg+=K.f+flT(204,k+44,'Knot')}
- else if(F){const X=s.n?PX:RX;let f='';if(F==1){for(let x=X-216;x<370;x+=72)if(x!=X&&!(s.nx&&x==X-72))f+=LE(x,row+6,G)}else if(F==2){for(let x=X-168;x<=X;x+=42){f+=FF(`M${x-13} ${row+24}L${x} ${row+52}L${x+13} ${row+24}`);if(x!=X&&!(s.nx&&x==X-42))f+=FF(`M${x-19} ${row+4}Q${x} ${row-11} ${x+19} ${row+4}Q${x} ${row+19} ${x-19} ${row+4}`)}}else{for(let i=s.n?0:1;i<6;i++){const a=-110-60*i,q=a*Math.PI/180;f+=FLK(X+15+44*Math.cos(q),row+45+44*Math.sin(q),a,FF,'.72 1.18')}}
-  md+=`<g opacity=".7">${f}</g>`;if(F==2&&EY)ey+=FF(`M${X-19} ${row+4}Q${X} ${row-11} ${X+19} ${row+4}Q${X} ${row+19} ${X-19} ${row+4}`);if(F==1){if(EY)ey+=LE(X,row+6,G);else md+=LE(X,row+6,G,!s.n);if(!s.n)ey+=LE(176,row+6,G)}if(F==2)md+=LE(X+48,row-2,d=>FY(d))+flT(X+36,row+44,'chain 1');if(s.n){md+=post(PX,by,FY)+(s.nx?'':flT(PX+43,by-24,'New stitch'));if(F==1)ey+=LE(PX,row+6,G).slice(LE(PX,row+6,G,1).length)}else if(!EY&&a!='in'&&!(mv&&lo))for(const e of F==2?[-8,8]:[0]){const L=YLP(RX+e,row-32,RX,row+6,0,CF,F==2?27+e:33);bk+=L[0];fr+=L[1]}else if(!EY)md+=LE(X,row+6,G).slice(LE(X,row+6,G,1).length)}
- else{const X=s.n?PX:RX;let f='';for(let x=X-316;x<(s.f==4?X+1:430);x+=158){f+=G(`M${x-52} ${row+26}L${x} ${row+60}L${x+52} ${row+26}`);if(x!=X)f+=LE(x,row+4,G)+LE(x-79,row+4,()=>'')}md+=`<g opacity=".6">${f}</g>`;if(EY)ey+=LE(X,row+4,G);else md+=LE(X,row+4,G,!s.n);
-  if(s.f==4&&!s.n){const m=2,g=(row-by)/m;md+=FF(`M${X+34} ${row+6}Q${X+90} ${row+34} ${lo?lx(0)+2:PX} ${row+(lo?14:0)}`);if(lo){for(let i=0;i<m;i++)md+=FLK(lx(0)+10+i*21,row+14,90,FF,.72);0&&FY(`M${lx(0)+4} ${yh+28}Q${lx(0)+20} ${row+14} ${PX+18+m*21} ${row+12}`)}else{for(let i=0;i<m;i++)md+=FLK(PX,row-g*(i+.5),0,FF,g/40);md+=flT(PX+46,row-6,`Chain ${m}`)}}else if(!s.n)md+=post(PX,by,FF);
-  if(s.n&&s.f==4){const m=2,g=(row-by)/m;md+=FF(`M${PX+34} ${row+6}Q${PX+100} ${row+34} ${PX+158} ${row}`);for(let i=0;i<m;i++)md+=FLK(PX+158,row-g*(i+.5),0,FF,g/40);md+=flT(PX+92,row-14,`Chain ${m}`)}
-  if(s.n){md+=post(PX,by,FY)+flT(PX-56,row-12,'New stitch');ey+=LE(PX,row+4,G).slice(LE(PX,row+4,G,1).length)}else if(!EY&&a!='in'&&!(mv&&lo)){for(const e of[-10,10]){const L=YLP(RX+e,row-32,RX+e*.6,row+4,0,CF,7);bk+=L[0];fr+=L[1]}}}
- // 고리
- if(ch&&mv)tg+=flT(lx(0)-14,68,'Old loop')+flT(mx+22,74,'New loop');
- let LF='';s.l.forEach((k,i)=>{if(s.nx)return;const x=lx(i),b0=ch?[262,by+4]:E0||[PX,by-2];const sd=k=='s'&&(mv&&x<150||i==N-1&&!s.ins&&!s.n&&!ch);if(k=='b'||sd){const[p,q]=sd?EY?[RX,row+(F?8:6)]:[RX+4,row-30]:!lo?b0:F>2?E0:F==2?[Math.min(x+6,E0[0]),row+4]:[F?Math.max(E0[0],x-30):x+6,row+10],L=YLP(x,yh,p,q,lo&&F>2||sd&&!EY);bk+=L[0];LF=L[1]+LF}else{if(a!='sld'||i<N-1)bk+=RB(x,yh,28,FB);fr+=RF(x,yh,28,FY)}
-  });
- if(lo&&N==2&&s.l[1]=='y'&&a!='msl')tg+=flT(lx(1)-4,yh-42,'Wrap')+flT(Math.min(lx(0)+22,304),yh-60,'Old loop');
- // 실뭉치에서 오는 실
- fr+=LF;const S0=lo?[last,yh-28]:s.k==1?EY?[RX-10,row+6]:[RX-8,row-32]:s.k==2?EY?[RX-10,row+6]:[last,yh+28]:s.l[N-1]=='y'?[last,yh+28]:ch?[262,by+4]:[PX-14,by],up=lo;
- if(mv&&lo){const r=mr+22,u=yh-10,w=yh+10,g=row+(F%2?6:4);
-  bk=FB(`M${RX-9} ${g}C70 ${g+2} 40 ${g-20} -10 ${g-26}`)+bk;
-  fr=FY(`M${RX-7} ${g-8}C${RX-7} ${u+10} ${RX+12} ${u} ${r} ${u}C${hx-40} ${u} ${hx-48} ${yh-29} ${hx-20} ${yh-29}C${hx-3} ${yh-29} ${hx-3} ${yh-18} ${hx-3} ${yh}V${yh+22}C${hx-3} ${yh+39} ${hx-10} ${yh+39} ${hx-20} ${yh+39}C${hx-48} ${yh+39} ${hx-40} ${w} ${r} ${w}C${RX+26} ${w} ${RX+8} ${w+6} ${RX+7} ${g-8}`)+fhk(hx,yh,0,1)+fr;
-  ey+=F<2?LE(RX,g,G).slice(LE(RX,g,G,1).length):F==2?FF(`M${RX-19} ${g}Q${RX} ${g-15} ${RX+19} ${g}Q${RX} ${g+15} ${RX-19} ${g}`):FLK(RX,row+3.700,-110,FF,'.72 1.18');if(a=='mup')tg+=flT(RX+10,yh-50,'New loop')+(s.l[1]=='y'?'':flT(lx(0)+4,yh-40,'Old loop'))}
- else if(mv){const x=(lo?RX:last)-26,r=mr+22,u=yh-10,w=yh+10,[p,q]=S0;
-  
-  const B=`H${r}C${hx-40} ${u} ${hx-48} ${yh-29} ${hx-20} ${yh-29}C${hx-3} ${yh-29} ${hx-3} ${yh-18} ${hx-3} ${yh}V${yh+22}C${hx-3} ${yh+39} ${hx-10} ${yh+39} ${hx-20} ${yh+39}C${hx-48} ${yh+39} ${hx-40} ${w} ${r} ${w}`;
-  fr=FY(lo?`M${x+24} ${u}${B}H${x+6}C${x-20} ${w} ${x-40} ${w+22} -10 ${w+24}`:`M-10 ${u-10}C40 ${u-8} ${x-30} ${u} ${x} ${u}${B}H${x+24}`)+fhk(hx,yh,0,1)+fr}
- else if(a=='sld')bk=FB(`M${PX-14} ${by}C${PX-24} ${by-26} ${last+17} ${yh+26} ${last+14} ${yh+2}C${last+12} ${yh-18} ${last+9} ${yh-28} ${last} ${yh-28}`)+bk,md+=FY(`M${last} ${yh+28}C${last-10} ${yh+48} ${last-60} ${yh+46} -10 ${yh+46}`);
- else if(s.nx);else if(!s.cp)bk=FB(up?`M${S0[0]} ${S0[1]}${a=='yo'?`C${S0[0]-6} ${yh-92} 110 ${yh-106} -10 ${yh-114}`:`C${S0[0]-16} ${yh-60} 60 ${yh-58} -10 ${yh-58}`}`:s.k==1||s.k==2&&EY?`M${S0[0]} ${S0[1]}C70 ${S0[1]+2} 40 ${S0[1]-20} -10 ${S0[1]-26}`:`M${S0[0]} ${S0[1]}C${S0[0]-60} ${S0[1]+12} 90 ${yh+(ch?56:70)} -10 ${yh+(ch?-44:44)}`)+bk;
- else if(up){const en=`${hx+3} ${yh-31}`;bk=FB(`M${S0[0]} ${S0[1]}C${S0[0]-10} ${S0[1]-26} ${hx+46} ${yh-60} ${hx+18} ${yh-47}`)+bk;fr+=FL(`M${hx+23} ${yh-49.300}L${hx+18} ${yh-47}C${hx+5} ${yh-41} ${hx-3} ${yh-30} ${hx-3} ${yh-8}V${yh+20}C${hx-3} ${yh+42} ${hx-30} ${yh+46} -10 ${yh+46}`)+fhk(hx,yh,0,1)}
- else{const en=`${hx+3} ${yh-31}`;bk=FB(ch?`M-10 ${yh-66}C50 ${yh-68} ${hx-44} ${yh-70} ${hx-8} ${yh-48}Q${hx+3} ${yh-41} ${hx+2} ${yh-30}`:`M-10 ${yh+46}C${hx-80} ${yh+46} ${hx+16} ${yh+44} ${hx+16} ${yh+8}C${hx+15} ${yh-10} ${hx+16} ${yh-31} ${en}`)+bk;
-  fr+=FL(`M${ch?hx+4:hx+9} ${ch?yh-35:yh-30}Q${ch?hx+5:hx+6} ${yh-31} ${en}C${hx-5} ${yh-31} ${hx-4} ${yh-18} ${hx-3} ${yh}V${yh+20}C${hx-3} ${yh+46} ${(hx+S0[0])/2} ${S0[1]+18} ${S0[0]} ${S0[1]}`)+fhk(hx,yh,0,1)}
- const y=yh-62;if(ch&&!mv)tg+=flT(52,a=='yo'?yh-38:yh-50,'To index');if(a=='yo'&&ch);else if(a=='yo')ar=[`M${hx+36} ${yh-64}C${hx+34} ${yh-98} ${hx-30} ${yh-98} ${hx-33} ${yh-34}`];else if(a=='in'||a=='ins')ar=[`M${RX+92} ${yh-86}H${RX-32}`];else if(a=='st');else if(a=='sld'){ar=[`M${last-92} ${yh-66}H${last-22}`];for(let i=0;i<N;i++)tg+=flT(lx(N-1-i),yh-52,i+1)}else if(a=='cnt')for(let i=0;i<N;i++)tg+=flT(lx(N-1-i),yh-44,i+1);else if(mv){ar=[ch?`M${hx-190} ${yh-74}H${hx-90}`:`M${hx-40} ${yh-(lo?88:66)}H${Math.min(hx+60,316)}`];for(let i=0;i<mp&&mp>1;i++)tg+=flT(lx(N-1-i),yh-44,i+1)}else if(a){const m=+a[1]||N;ar=[`M${tx+4} ${y-12}H${lx(N-m)+28}`];if(m>1)for(let i=0;i<m;i++)tg+=flT(lx(N-1-i),yh-44,i+1)}
- if(ch&&s.n)tg+=flT(196,by+42,'New stitch');let NXH='';if(s.nx){const[u,v]=F0==1?[PX-72,row+6]:F0==2?[PX-42,row+4]:[PX-28,row+37],px=PX+(F0==1?4:F0==2?30:14),py=by-(F0==1?50:F0==2?58:64),L=Math.hypot(u-px,v-py),dx=(u-px)/L,dy=(v-py)/L,q=Math.atan2(dy,-dx),A=-q*180/Math.PI,ox=u-43*dx,oy=v-43*dy,dL=L-43,W=(m,n)=>[ox+m*Math.cos(-q)-n*Math.sin(-q),oy+m*Math.sin(-q)+n*Math.cos(-q)],[a1,b1]=W(dL-5,23),[a2,b2]=W(dL+7,23);{const sg=(-dy)*(PX-px)+dx*(by-py)<0?1:-1,mx=-dy*sg,my=dx*sg,f=n=>n.toFixed(1),tx=px+mx*27,ty=py+my*27,F1=`M${PX-7} ${by+2}C${PX-12} ${by-22} ${f(px+dx*24+mx*27)} ${f(py+dy*24+my*27)} ${f(tx)} ${f(ty)}`,B1=`M${f(tx)} ${f(ty)}C${f(px-dx*24+mx*27)} ${f(py-dy*24+my*27)} ${PX+12} ${by-22} ${PX+7} ${by+2}`;NXH=FB(B1)+FB(F1)+fhk(ox,oy,A)+FL(F1)}md+=F0==1?G(`M${u-35} ${v}Q${u} ${v+48} ${u+35} ${v}`):F0==2?FF(`M${u-20} ${v}Q${u} ${v+26} ${u+20} ${v}`):'';ey+=F0==1?G(`M${u-35} ${v}Q${u} ${v-48} ${u+35} ${v}`):F0==2?FF(`M${u-20} ${v}Q${u} ${v-26} ${u+20} ${v}`):'';tg+=`<circle cx="${u}" cy="${v}" r="${F0==1?42:34}" stroke="#E4572E" stroke-width="5"/>`+flT(u-(F0==1?84:76),v+(F0==1?40:34),'Next stitch');const nx=dy,ny=-dx;ar=[`M${(u-dx*170-nx*40).toFixed(0)} ${(v-dy*170-ny*40).toFixed(0)}L${(u-dx*80-nx*40).toFixed(0)} ${(v-dy*80-ny*40).toFixed(0)}`]}else if(a=='in')tg+=flT(RX-46,row-28,s.f==4?'first stitch':'Next stitch');
- return flW((s.n&&s.f==4?'<g transform="translate(-100 0)">':ch&&mv?'<g transform="translate(-84 0)">':'<g>')+bk+md+(s.nx?NXH:fhk(hx,yh,0))+fr+ey+tg+'</g>',ar,say,Math.max(0,yh-116))}
-// 조인 매듭: 줄무늬 실이 노란 두 가닥을 뒤에서 감싸고 앞에서 엇갈린다. 짧은 실이 아래, 노란 실로 이어지는 쪽이 위
-// x,y 자리 / s 크기 / a 고리가 향하는 쪽(0 위, 90 오른쪽) / A 실뭉치 실 'x yCx y' / T 짧은 실 끝 / la,lb 두 가닥이 이어질 길 / w 굵기
-const YLP=(x,y,p,q,h,f=FY,sp=8)=>{const D=q-y-26,X=x-p,t=X<0?-1:1,A=(e,v)=>h&&Math.abs(X)>24?[`${p} ${v}C${p+X*.5} ${v} ${x+e*15} ${y+16+(v-y-16)*.6} ${x+e*15} ${y+16}`,`C${x+e*15} ${y+16+(v-y-16)*.6} ${p+X*.5} ${v} ${p} ${v}`]:0,R=A(1,q+8*t),L=A(-1,q-8*t),d=R?`M${R[0]}C${x+17} ${y-6} ${x+20} ${y-28} ${x} ${y-28}C${x-20} ${y-28} ${x-17} ${y-6} ${x-15} ${y+16}${L[1]}`:`M${p+sp} ${q}C${p+sp+1+X*.12} ${q-D*.35} ${x+11-X*.3} ${y+26+D*.4} ${x+14} ${y+26}C${x+18} ${y+8} ${x+20} ${y-28} ${x} ${y-28}C${x-20} ${y-28} ${x-18} ${y+8} ${x-14} ${y+26}C${x-11-X*.3} ${y+26+D*.4} ${p-sp-1+X*.12} ${q-D*.35} ${p-sp} ${q}`,c='lp'+[x,y,p,q].map(Math.round).join('_');return[f(d),`<clipPath id="${c}"><path d="M${x-80} ${y-60}H${x}V${y+15}H${x+280}V${q+40}H${x-280}V${y+15}H${x-80}Z"/></clipPath><clipPath id="${c}s"><path d="M${x} ${y+15}h60v${q-y}h-60Z"/></clipPath><clipPath id="${c}t"><path d="M${x} ${y-40}h40v25h-40Z"/></clipPath><linearGradient id="${c}g" gradientUnits="userSpaceOnUse" x1="0" y1="${y+15}" x2="0" y2="${y+38}"><stop offset="0" stop-color="#6B4212" stop-opacity=".5"/><stop offset="1" stop-color="#6B4212" stop-opacity="0"/></linearGradient><linearGradient id="${c}h" gradientUnits="userSpaceOnUse" x1="${x}" y1="0" x2="${x+18}" y2="0"><stop offset="0" stop-color="#6B4212" stop-opacity="0"/><stop offset="1" stop-color="#6B4212" stop-opacity=".3"/></linearGradient><g clip-path="url(#${c})">${f(d)}</g><g clip-path="url(#${c}s)"><path d="${d}" stroke="url(#${c}g)" stroke-width="13"/></g><g clip-path="url(#${c}t)"><path d="${d}" stroke="url(#${c}h)" stroke-width="13"/></g>`]};
-const FL=d=>`<g stroke-linecap="butt">${FY(d)}</g>`;
-function KTN(x,y,s,a,o){const q=a*Math.PI/180,p=(u,v)=>`${(x+s*(u*Math.cos(q)-v*Math.sin(q))).toFixed(1)} ${(y+s*(u*Math.sin(q)+v*Math.cos(q))).toFixed(1)}`,w=o.w||13,B=o.b||20,X=o.x||32,U=d=>FU(d,w),Y=d=>FY(d,w);
- return{b:U(`M${p(-X,-8)}C${p(-X,-8-B)} ${p(X,-8-B)} ${p(X,-8)}`),
-  A:o.A?`M${o.A} ${p(-18,16)} ${p(-13,-4)}`+(o.la||`L${p(-13,-44)}`):'',
-  B:`M${p(28,36)}C${p(50,44)} ${p(62,12)} ${p(36,2)}C${p(20,-4)} ${p(13,4)} ${p(13,-8)}`+(o.lb||''),
-  f:U(`M${p(X,-8)}C${p(X+2,12)} ${p(18,14)} ${p(0,24)}${o.T||''}`)+U(`M${p(-X,-8)}C${p(-X-2,12)} ${p(-18,14)} ${p(0,24)}C${p(10,32)} ${p(18,36)} ${p(26,36)}`)+`<g stroke-linecap="butt">${FY(`M${p(25.5,35.6)}C${p(35.7,38.8)} ${p(42.2,36.7)} ${p(46.2,32.4)}`,w)}</g>`,Y}}
-// 첫 고리: 아래 놓인 실, 동그라미, 뒤로 지나간 실
-function flK(n,say){const BL=(x,y)=>`<circle cx="${x}" cy="${y}" r="27" fill="#F2B84B" stroke="#8A5A1E" stroke-width="4"/><path d="M${x-22} ${y-6}Q${x} ${y-22} ${x+22} ${y-6}M${x-24} ${y+6}Q${x} ${y-8} ${x+24} ${y+6}M${x-17} ${y+18}Q${x} ${y+6} ${x+17} ${y+18}" stroke="#8A5A1E" stroke-width="3"/>`,A='M52 262C120 214 236 180 238 122C240 60 120 50 112 118C108 160 150 206 196 226',B='C246 244 262 196 226 168',M=n==3?'M226 168C212 160 194 162 190 146L179 104C175 89 156 98 138 84':'M226 168C196 144 166 112 138 84',D='C116 60 90 46 60 46',tl=flT(48,226,'Short end'),bl=flT(92,24,'Yarn ball'),bb=BL(40,46);
- const A1='M191.200 182.500C218.200 164.600 237.200 145.200 238 122C240 60 120 50 112 118',A2='M112 118C108 160 150 206 196 226',RG=FO('M196 226'+B)+FOU(A2)+FOU(A1),W=FU(A)+FY('M196 226'+B+M.slice(M.indexOf('C'))+D);
- if(n<0)return flW(FU('M52 262C96 238 138 224 184 212')+FY('M184 212C222 202 246 186 268 166')+BL(286,146)+tl+flT(286,104,'Yarn ball'),[],say);
- if(n==0)return flW(FU(A)+FY('M196 226C216 234 236 228 244 214')+FOU(A2)+tl+flT(270,256,'To the ball'),['M262 118C262 24 96 14 84 112'],say);
- if(n==1)return flW(W+FO(M,1)+bb+RG+tl+bl+flT(156,150,'Behind'),['M300 232C304 200 286 176 262 160'],say);
- if(n==2)return flW(W+FO(M,1)+bb+RG+fhk(256,106,-14)+tl+bl,['M308 56L244 72'],say);
- // 실이 바늘 코 안에 앉고, 코끝이 그 실 앞을 가로질러 붙잡는다
- if(n==2.5)return flW(W+FO(M,1)+bb+RG+fhk(150,132,-14)+FO('M205.300 151.200C185.700 133.900 165.900 111.700 147.300 93.100',1)+tl+bl,['M308 56L244 72'],say);
- if(n==3)return flW(W+FO(M,1)+bb+RG+fhk(187,120,-14)+FO('M190 146L179 104',1)+fhk(187,120,-14,1)+tl+bl,[],say);
- if(n==4){const L='M138 84C150 98 162 104 176 102C196 99 204 82 220.900 75.300',R='C222 147 206 136 192 137C174 138 172 157 190 159C204 160 214 161 226 168';return flW(FU(A)+FY('M196 226'+B)+FY('M138 84'+D)+FL(L+'L265.500 64.200C280.100 60.600 282.700 71.300 287.100 88.700C293.400 114 296.500 126.600 282 130.200L237.300 141.300'+R)+bb+RG+fhk(290,88,-14)+FL('M176 102C196 99 204 82 220.900 75.300L265.500 64.200C280.100 60.600 282.700 71.300 287.100 88.700C293.400 114 296.500 126.600 282 130.200L237.300 141.300'+'C222 147 206 136 192 137')+fhk(290,88,-14,1)+tl+bl,['M226 36L304 16'],say)}
- const HL='L267.5 74.2C282.1 70.6 284.7 81.3 289.1 98.7C295.4 124 298.5 136.6 284 140.2';
- if(n==5){const k=KTN(182,130,1.1,90,{A:'60 46C104 58',la:'C206 114 214 90 222.9 85.3'+HL+'L239.3 151.3',lb:'C206 144 226 154 239.3 151.3',T:'C140 118 128 150 112 182S76 246 52 262',b:32,x:40});return flW(k.b+FY(k.B)+FY(k.A)+bb+fhk(292,98,-14)+FL('M222.9 85.3'+HL)+fhk(292,98,-14,1)+k.f+tl+bl+flT(214,212,'Knot'),['M136 236L92 268'],say)}
- if(n==5.5){const h='C242.1 70.6 244.7 81.3 249.1 98.7C255.4 124 258.5 136.6 244 140.2',k=KTN(182,130,1.1,90,{A:'60 46C104 58',la:'C206 114 212 84 227.5 74.2'+h,lb:'C206 144 224 150 244 140.2',T:'C140 118 128 150 112 182S76 246 52 262',b:32,x:40});return flW(k.b+FY(k.B)+FY(k.A)+bb+fhk(252,98,-14)+FL('M227.5 74.2'+h)+fhk(252,98,-14,1)+k.f+tl+bl+flT(214,212,'Knot'),['M92 116L56 88'],say)}
- const k=KTN(188,206,1,0,{A:'52 164C96 170',la:'C172 160 180 150 180 122S186 82 199 82',lb:'C204 170 216 82 199 82',T:'C172 236 120 240 52 262'});
- return flW(k.b+FY(k.B)+fhk(120,100,0)+FL(k.A)+BL(38,158)+k.f+flT(128,276,'Short end')+flT(38,120,'Yarn ball')+flT(270,210,'Knot'),n>6?['M124 146L84 138']:[],say)}
-const FHX=(id,x,y,z,m,a,X=119,Y=118)=>`<g transform="translate(${x} ${y})${m?' scale(-1 1)':''} rotate(${m?-a:a})"><image href="h-${id}.webp?v=${HV[id]||178}" width="${340*z}" height="${290*z}" x="${-X*z}" y="${-Y*z}"/></g>`,FH=(x,y,z,yarn='',m=0,a=0,id='f2')=>FHX(id,x,y,z,m,a)+yarn.replace(/<path d="[^"]*" stroke="#FFF6EA"[^>]*>/g,'')+FHX(id+'t',x,y,z,m,a);
-const HKS=(x,y,a,z,p)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${z})"><g${p?' clip-path="url(#fc)"':''}>${FHK}${p?'':'<path d="M128 0H182" stroke="#8D7CC4" stroke-width="13"/><path d="M128 0H182" stroke="#E9E3FB" stroke-width="8"/>'}</g></g>`;
-function flG(id,say){const n=+id.slice(1),BL=(x,y,z=1)=>`<g transform="translate(${x} ${y}) scale(${z})"><circle r="27" fill="#F2B84B" stroke="#8A5A1E" stroke-width="4"/><path d="M-22-6Q0-22 22-6M-24 6Q0-8 24 6M-17 18Q0 6 17 18" stroke="#8A5A1E" stroke-width="3"/></g>`,Y=(d,b)=>`<g stroke-linecap="butt">${FY(d,10,...(b?['#DC9A38','#7A4E18']:[]))}</g>`,YR=(d,b)=>FY(d,10,...(b?['#DC9A38','#7A4E18']:[]));
- // 1 바늘 쥐기
- if(n==1)return flW(FH(214,150,1.15,HKS(98,190,-19,.72),0,4)+flT(84,232,'hook opening down')+flT(196,62,'flat part'),['M200 78L206 120'],say);
- // 매듭과 첫 고리. 앞 가닥은 바늘 앞, 뒤 가닥은 바늘 뒤
- const hx=n==5?112:112,hy=136,kx=208,ky=208,k=KTN(kx,ky,.75,0,{A:'186 214C188 216',la:'C190 178 197 164 197 144S201 113 213 113',lb:'C222 178 231 113 213 113',T:n==2?'C206 246 214 262 222 282':'C204 244 206 262 212 284',w:10}),
- loop=h=>k.b+YR(k.B)+h+Y(k.A),HK=HKS(hx,hy,0,.75);
- if(n==2)return flW(YR('M60 214C110 224 150 226 190 220',1)+FHX('f2',292,140,1.05,0,0)+loop(HKS(142,hy,0,.75))+k.f+BL(44,206)+FHX('f2t',292,140,1.05,0,0)+flT(213,88,'Loop')+flT(160,254,'Knot')+flT(48,250,'Yarn ball')+flT(262,280,'Short end'),[],say);
- const P=[196,214],H=q=>FHX('f3',...P,1.3,1,-24),T=FHX('f3t',...P,1.3,1,-24),B=BL(38,42,.9);
- if(n==3)return flW(YR('M58 58C96 96 120 170 188 216',1)+B+H()+loop(HK)+k.f+T+flT(94,34,'Yarn ball')+flT(262,214,'Knot'),[],say);
- // 검지에 걸친 실: 뭉치에서 손가락 뒤로 와서, 손가락 앞을 넘어 내려온다
- const bk=YR('M60 40C86 42 104 70 124 87'),ov='M121 85C132 95 146 94 154 106',lb=B+H(),tx=flT(38,82,'Yarn ball')+flT(178,70,'Index')+flT(262,214,'Knot');
- if(n==4)return flW(bk+lb+Y(ov+'C166 128 170 190 190 216')+loop(HK)+k.f+T+tx,['M286 76V34'],say);
- // 매듭에서 온 실이 바늘 뒤로 올라와 위를 넘고, 바늘코를 지나 밑으로 돌아 검지로 간다
-const w1=Y('M127 136C126 120 128 113 138 113C153 113 162 150 190 216'),w2=Y(ov+'C162 120 167 140 160 152C152 168 129 167 127 146L127 135');
- return flW(bk+lb+w1+w2+loop(HK)+`<clipPath id="gc"><path d="M108 118H139V156H108Z"/></clipPath><g clip-path="url(#gc)">${w1+w2}</g>`+HKS(hx,hy,0,.75,1)+k.f+T+tx,[],say)}
-// 매듭: 바늘 없이 손가락으로. 0 실 1 동그라미 2 뒤로 보내기 3 집기 4 꺼내기 5 조이기 6 다 된 모습
-function flN(n,say){const BL=(x,y)=>`<circle cx="${x}" cy="${y}" r="27" fill="#F2B84B" stroke="#8A5A1E" stroke-width="4"/><path d="M${x-22} ${y-6}Q${x} ${y-22} ${x+22} ${y-6}M${x-24} ${y+6}Q${x} ${y-8} ${x+24} ${y+6}M${x-17} ${y+18}Q${x} ${y+6} ${x+17} ${y+18}" stroke="#8A5A1E" stroke-width="3"/>`,T=flT(48,226,'Short end'),N=flT(92,24,'Yarn ball'),
- A='M52 262C120 214 236 180 238 122C240 60 120 50 112 118',A1='M191.200 182.500C218.200 164.600 237.200 145.200 238 122C240 60 120 50 112 118',A2='M112 118C108 160 150 206 196 226',B='M196 226C246 244 262 196 226 168',M='M226 168C196 144 166 112 138 84',D='C116 60 90 46 60 46';
- const A3=FY(A2);
- if(n==3)return flW(FU(A)+A3+FY(B+M.slice(8)+D)+FO(M,1)+BL(40,46)+FO(B)+FO(A2)+FOU(A1)+FH(186,128,.95,`<g stroke-linecap="butt">${FB('M206.2 151.1C191.3 137.7 176.4 122.8 161.9 108.2')}</g>`)+T+N,[],say);
- if(n==0)return flW(FU(A)+FY('M112 118C108 160 150 206 196 226C222 238 252 232 282 208')+BL(300,190)+FO(A2)+T+flT(288,240,'Yarn ball')+'<circle cx="163" cy="199" r="25" stroke="#E4572E" stroke-width="5"/>'+flT(82,176,'Ball side on top'),['M262 118C262 24 96 14 84 112'],say);
- if(n==1)return flW(FU(A)+A3+FY(B+M.slice(8)+D)+FO(M,1)+BL(40,46)+FO(B)+FO(A2)+FOU(A1)+T+flT(40,92,'Yarn ball')+flT(154,152,'Under'),['M304 232C308 200 290 176 266 160','M124 44L84 24'],say);
- if(n==3.5){const L='M138 84C150 98 158 108 170 112C184 116 188 98 204 96C222 96 224 120 210 130C200 138 198 146 226 168';return flW(FU(A)+A3+FY(B)+FY('M138 84'+D)+BL(40,46)+FO(B)+FL(L)+FO(A2)+FOU(A1)+FL('M184 108C190 98 196 96 204 96C222 96 224 120 210 130')+FH(216,112,.85,FL('M190 101C198 96 204 95.500 208 96.500C224 98 224 120 210 130C205 134 202 138 202 143'))+T+N,[],say)}
- if(n==4||n==4.5){const L='M138 84C158 104 176 108 196 98C222 84 262 72 274 92C286 116 250 138 214 142C192 146 200 158 226 168';return flW(FU(A)+A3+FY(B)+FY('M138 84'+D)+FL(L)+BL(40,46)+FO(B)+FO(A2)+FOU(A1)+FL('M190 101C222 84 262 72 274 92C286 116 250 138 214 142')+FH(268,102,.95,FL('M226.6 85.3C246.6 79.5 266.2 79.0 274.0 92.0C281.2 106.4 271.1 120.1 254.1 129.6'))+(n>4?FH(84,243,.9,FOU('M52.0 262.0C76.5 244.7 107.2 229.3 136.5 213.8'),1,-8):T)+N,n>4?[]:['M196 40L262 24'],say)}
- if(n==5){const k=KTN(182,130,1.1,90,{A:'60 46C104 58',la:'C206 114 214 96 232 86C256 74 280 78 284 98',lb:'C206 144 226 154 246 146C274 136 288 116 284 98',T:'C140 118 128 150 112 182S76 246 52 262',b:32,x:40});return flW(k.b+FY(k.B)+FY(k.A)+BL(40,46)+k.f+FH(276,100,.95,FL('M244 81C268 74 282 82 284 98C286 116 274 134 250 144.500'))+FH(82,234,.9,FOU('M112 182C100 204 76 246 52 262'),1,-20)+N+flT(214,212,'Knot'),['M150 206L112 246'],say)}
- const H7=n>6?fhk(n==7?296:112,100,0):'';const k=KTN(188,196,1,0,{A:'52 164C96 170',la:'C172 150 150 130 152 100C154 68 176 58 190 58',lb:'C204 150 228 130 226 100C224 68 204 58 190 58',T:'C172 226 120 236 52 262'});
- return flW((n==7?H7:'')+k.b+FY(k.B)+(n==8?H7:'')+FL(k.A)+BL(38,158)+k.f+(n>6?'':flT(128,276,'Short end'))+flT(38,120,'Yarn ball')+flT(270,204,'Knot')+flT(190,32,'Loop')+(n>6?FH(134,234,.85,FOU('M170 226C150 232 116 240 84 251'),1,4):''),n==7?['M306 62H250']:[],say)}
-const KN0='First, make a knot. Pull some yarn from the ball and lay it in front of you. You\'ll swing the ball side of the yarn along the arrow',KNT=['You\'ve made a circle. Look at where the yarn crosses. The ball side is on top and the short end is underneath. Leave the short end about as long as a pencil','Move the ball to the other side so the yarn passes under the circle. It goes under at both places where it meets the circle'],KNF=[['Pinch only the one strand you see inside the circle, with your thumb and index finger',3],['Bring the pinched yarn up and out through the circle',3.5],['Keep pulling it to the side. You get a loop big enough for two fingers',4],['Keep holding the loop. Take the short yarn with your other hand',4.5],['Pull the short yarn all the way. The circle tightens and becomes a knot',5],['The knot is done! Turn it so the loop points up. If the knot slipped apart, start again from the beginning',6]],KNH=[['Hold the yarn beside the knot with your other hand, and put the tip of the hook into the big loop',7],['Push the hook further. Now the loop is on the hook',8],['Keep holding the hook and pull the ball side with your other hand. The loop gets smaller. Stop while the hook still slides easily. Done!',9]];
-// 한 뜨기를 만화처럼 위에서 아래로. 각 칸은 하기 전 모습과 화살표, 마지막 칸은 다 된 모습
-function crSteps(k,f=0){const[id,nm,h,ac]=CRS[k];if(k>3)f=4;if(id=='kn')return[[KN0,flK(-1,KN0)],...KNT.map((t,i)=>[t,flN(i,t)]),...KNF.map(([t,n])=>[t,flN(n,t)]),...KNH.map(([t,q])=>[t,q>8?flK(7,t):flN(q,t)])];
- const ch=id=='ch',s={l:['b'],cp:0,ins:0,n:0,f},o=[],dup=()=>({...s,l:[...s.l]});
- const go=(t,a)=>o.push([t,flat(ch,h,a=='in'&&f>0&&f<4?{...dup(),n:1,nx:1}:dup(),a,t)]);
- // 건너뛰지 않게: 넣기는 찾기와 넣은 뒤, 당기기는 빠져나오는 순간과 당긴 뒤를 나눠 보여 준다
- if(ch)o.push([HNX,flG('g4',HNX)]);if(k>3)o.push([ST1,flX('e12',ST1)],[ST2,flX('e22',ST2)]);if(ac[0]=='yo')go(ch?'Up close it looks like this. The first loop is on the hook, with the knot below. Keep your hands where they are. We only left them out of the picture':'Now it is turned. If the yarn is in front, move it back. Do not count the 2 chains. Start in the first stitch beside them','st');
- ac.forEach((a,i)=>{const t=crTx(ac,i);if(a=='yo'){s.cp=1;if(ch)o.push([CY1,flG('g5',CY1)]);return go(ch?CY2:t,a)}if(a=='in'){if(s.cp){s.l.push('y');s.cp=0;go('Slide the wrapped yarn back onto the shaft. Now you have 2 loops','sld')}go(f==4?'Keep the yarn at the back and find the first stitch beside the chains. After that, use the stitch next to the one you just made':t,a);if(f==4)o.push([IN4,flX('e4',IN4)]);s.ins=1;return go(f==2||f==4?'Here it is up close from the side. Both strands of the stitch lie over the hook':f?'Here it is up close from the side. One strand of the chain lies over the hook':'Slide the hook under both strands of the stitch','ins')}
-  go(t,'m'+a);const n=a=='up'?0:a=='sl'?1:+a[1];s.l.splice(s.l.length-n);s.cp=s.ins=0;s.k=a=='up'?1:2;if(!s.l.length){s.l=['b'];s.n=1;s.k=0}else{s.l.push('s');go(`Now there are ${s.l.length} loops on the hook`,'cnt')}});
- o.push([ch?'This is step 5 pulled all the way. The caught yarn has come up onto the hook as the new loop, and the old loop that slipped off became a chain. One chain done! One of these is called a stitch. Pinch right under the loop again and repeat from step 3 until you have 10 in all. If you run short of yarn, unwind a little more':[0,'One single crochet done! Move one chain toward the knot: put the hook into the chain just left of the stitch you made and repeat from step 2. Leave the 1 loop on the hook. One stitch in each chain, 10 in all! Do not work into the knot','One single crochet done! Repeat from step 4 in the next stitch. 10 stitches make a row! For more rows, go to step 1','One slip stitch done! You made a ring. Round shapes start here. That is all for today!',nm+' done! Repeat from step 4 in the next stitch until you have 10 across the row'][f]||'One done! Repeat from step 1 in the next stitch',flat(ch,h,dup(),'',nm)]);if(ch)o.push([CTX,flX('n10',CTX)]);return o}
-const ST1='Work to the end of a row on your single crochet piece. Then chain 2',ST2='Turn the work like a page. Leave the hook where it is';
-const IN4='Look from above. The two strands shaped like an eye are one stitch. Put the hook under both, front to back';
-const HNX='Pinch under the loop as in lesson 2 and drape the yarn over your finger. Already have one chain? Carry on from it.';
-const CY1='Keep pinching. Move the tip of the hook under the yarn that comes from your index finger, so the yarn catches on the hook',CY2='Here it is up close. The hook goes under the yarn, so the yarn comes over the hook and is caught';
-const CTX='Lay the chain flat and count. One V is one chain. No Vs? Turn it over. Keep the hook in. Do not count its loop or the end knot. Finished chains are drawn pale';
-// 수업에만 있는 그림: 첫 줄에서 넣을 사슬 찾기, 뒤집기, 동그랗게 잇기, 마무리
-const TDL=(x,y,a,d,sx,sy)=>{const q=a*Math.PI/180,hx=Math.cos(q),hy=Math.sin(q),cx=x+d*hx,cy=y+d*hy,g=(-hy)*(sx-cx)+hx*(sy-cy)<0?1:-1,nx=-hy*g,ny=hx*g,f=n=>n.toFixed(1),tx=cx+nx*34,ty=cy+ny*34,F1=`M${sx-8} ${sy-6}C${f(sx-34)} ${f(sy+2)} ${f(cx-hx*24+nx*34)} ${f(cy-hy*24+ny*34)} ${f(tx)} ${f(ty)}`,B1=`M${f(tx)} ${f(ty)}C${f(cx+hx*24+nx*34)} ${f(cy+hy*24+ny*34)} ${f(sx-10)} ${f(sy+34)} ${sx+6} ${sy+8}`;return FB(B1)+FB(F1)+fhk(x,y,a)+FL(F1)};
-const LPK=(x,y,a,d)=>{const g=q=>`<g transform="translate(${x} ${y}) rotate(${a})">${q}</g>`;return g(FB(`M${d} -26C${d+15} -26 ${d+15} 26 ${d} 26`))+fhk(x,y,a)+g(FL(`M${d+5} -23.8Q${d+2.6} -26 ${d} -26C${d-15} -26 ${d-15} 26 ${d} 26Q${d+2.6} 26 ${d+5} 23.8`))};
-function flX(id,say){let fab1=0;const T=170,RB=(x,y,r=28)=>FB(`M${x} ${y-r}C${x+16} ${y-r} ${x+16} ${y+r} ${x} ${y+r}`),RF=(x,y,r=28)=>FL(`M${x+5} ${y-r+2.2}Q${x+2.6} ${y-r} ${x} ${y-r}C${x-16} ${y-r} ${x-16} ${y+r} ${x} ${y+r}Q${x+2.6} ${y+r} ${x+5} ${y+r-2.2}`),
- V=(x,y,f=FF)=>f(`M${x-13} ${y}L${x} ${y+28}L${x+13} ${y}`),O=(x,f=FF)=>f(`M${x-18} ${T}Q${x} ${T-15} ${x+18} ${T}Q${x} ${T+15} ${x-18} ${T}`),fab=(a,b)=>{let r='';for(let x=a;x<=b;x+=36)r+=(fab1?'':V(x,T+52))+V(x,T+20)+O(x);return`<g opacity=".75">${r}</g>`},
- lk=(x,y,r,f=d=>FY(d,11),z=1)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${z})">${f('M0 20C-28 8-26-18-8-20M0 20C28 8 26-18 8-20')}</g>`,cut=(x,y,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-13-36L9 14M13-36L-9 14" stroke="#5B4A86" stroke-width="11"/><path d="M-13-36L9 14M13-36L-9 14" stroke="#CFC6EE" stroke-width="5"/><circle cx="-14" cy="26" r="11" stroke="#5B4A86" stroke-width="7"/><circle cx="14" cy="26" r="11" stroke="#5B4A86" stroke-width="7"/></g>`,
- ndl=(x,y,l)=>`<g transform="translate(${x} ${y})${l?' scale(-1 1)':''}"><path d="M0-7H64Q84-5 92 0Q84 5 64 7H0Q-9 0 0-7Z" fill="#CFC6EE" stroke="#5B4A86" stroke-width="4"/><path d="M6 0H22" stroke="#5B4A86" stroke-width="4"/></g>`,hk=(x,y)=>fhk(x-68,y,0),R=(b,ar,y=0)=>flW(b,ar,say,y);
- if(id[0]=='n'){const n=+id.slice(1),g=n>10?15:23,z=n>10?.42:.62;let c='',q='';for(let i=n-1;i>=0;i--){c+=FLK(262-g*i,196,90,d=>FY(d,11,'#EBDCBC','#8A5A1E'),z);if(n<11||[0,4,9,15].includes(i))q+=flT(262-g*i+(i>14?8:0),234,i+1)}const e=262-g*n;const K=KTN(e-3,196,n>10?.4:.48,90,{T:`C${e-24} 198 ${e-10} 232 ${e-14} 262`,w:n>10?6:7});return R(K.b+c+K.f+FB('M286 74C270 44 120 44-10 44')+YLP(286,102,270,194)[0]+hk(286,102)+YLP(286,102,270,194)[1]+flT(228,78,'don\'t count')+q+flT(e+26,264,'Knot'),[],20)}
- if(id=='d1'){let c='';for(let i=9;i>=0;i--)c+=i==1?'':`<g opacity=".7">${lk(258-32*i,196,90,FF,.8)}</g>`;return R(c+lk(226,196,90,d=>FY(d,13,'#EBDCBC','#8A5A1E'),.8)+FB('M286 74C270 44 120 44-10 44')+YLP(286,102,270,194)[0]+hk(286,102)+YLP(286,102,270,194)[1]+flT(262,240,'1')+flT(230,240,'2')+flT(228,78,'don\'t count'),['M178 142C176 160 190 168 204 174'],20)}
- if(id=='d2'){const st=(d,w=20)=>FY(d,w,'#EBDCBC','#A98F63');return R(`<g opacity=".6">${st('M-20 150C20 104 60 110 74 150M-20 150C20 206 60 196 74 150')}${st('M266 150C286 104 330 100 370 150M266 150C286 200 330 206 370 150')}</g>`+st('M66 150C110 206 230 206 274 150')+TDL(146,72,52,178,318,150)+st('M66 150C110 92 230 92 274 150')+flT(76,92,'top strand')+flT(196,252,'loop stays'),['M282 116L244 66'],20)}
- if(id=='e4'){const st=(d,w=20)=>FY(d,w,'#EBDCBC','#A98F63'),v=x=>st(`M${x-44} 226L${x} 296L${x+44} 226`);return R(`<g opacity=".6">${v(-10)+v(350)+v(170)+st('M-20 150C20 104 60 110 74 150M-20 150C20 206 60 196 74 150')+st('M266 150C286 104 330 100 370 150M266 150C286 200 330 206 370 150')}</g>`+TDL(140,62,58,178,318,150)+st('M66 150C110 206 230 206 274 150')+st('M66 150C110 92 230 92 274 150')+flT(66,96,'Both strands')+flT(142,216,'loop stays'),['M296 128L254 62'],6)}
- if(id=='h1'){let c='';for(let i=5;i>=0;i--){const a=-110-60*i,q=a*Math.PI/180;c+=lk(160+58*Math.cos(q),206+58*Math.sin(q),a,i?FF:d=>FY(d,13,'#EBDCBC','#8A5A1E'),'.9 1.5')}{const K=KTN(170,146,.5,-90,{T:'C190 150 172 190 178 222',w:8});c=K.b+c+K.f}return R(FB('M222 54C200 34 100 36-10 36')+YLP(222,82,206,150)[0]+c+hk(222,82)+YLP(222,82,206,150)[1]+flT(62,152,'first chain'),['M100 100C96 112 102 120 116 128'],10)}
- const W=(a,b,q,c)=>{let r='';for(let x=a;x<=b;x+=72)r+=V(x,q,c||FF);return r};
- if(id[0]=='e')fab1=1;
- if(id=='ib')return R(fab(54,340)+FU('M54 252C22 250 20 238 50 238H196')+W(90,200,T+52)+ndl(190,238)+W(234,240,T+52),['M196 152H280'],104);
- const cn=+id[2]||1,C2=x=>cn<2?lk(x,140,0,undefined,.8):lk(x,150,0,undefined,.58)+lk(x,128,0,undefined,.58);
- if(id=='e1'||id=='e12')return R(FB('M130 146C100 156 60 156-10 150')+YLP(130,84,130,cn<2?127:122)[0]+fab(130,340)+C2(130)+hk(130,84)+YLP(130,84,130,cn<2?127:122)[1]+flT(190,146,`Chain ${cn}`),[],30);
- if(id=='e2'||id=='e22'){let f='';for(let i=0;i<7;i++){const x=136+18*i,g=(1+.05*i).toFixed(2);f=`<g transform="translate(${x} ${T}) scale(.5 ${g}) translate(${-x} ${-T})">${V(x,T+20)+O(x)}</g>`+f}return R(FB('M130 146C100 156 60 156-10 150')+YLP(130,84,130,cn<2?127:122)[0]+`<g opacity=".85">${f}</g>`+C2(130)+hk(130,84)+YLP(130,84,130,cn<2?127:122)[1],['M286 196C284 268 120 292 52 236'],30)}
- if(id=='e3')return R(FB('M236 146C180 128 80 132-10 128')+YLP(236,84,236,127)[0]+fab(56,236)+O(236,d=>FY(d,12,'#EBDCBC','#8A5A1E'))+lk(236,140,0,undefined,.8)+hk(236,84)+YLP(236,84,236,127)[1]+flT(296,176,'first stitch'),['M130 112C132 140 166 156 202 162'],30);
- const X=190,y=84,F=fab(X,340);
- if(id=='i1')return R(FB(`M${X} 160C150 176 90 176-10 176`)+F+YLP(X,y,X,160)[0]+hk(X,y)+YLP(X,y,X,160)[1]+cut(38,196)+flT(116,212,'15 cm tail'),['M38 268V248'],30);
- if(id=='i2'){const h=X-68;return R(FB(`M${X} 160C160 170 ${h+26} ${y+60} ${h+16} ${y+10}C${h+15} ${y-10} ${h+16} ${y-31} ${h+3} ${y-31}`)+F+YLP(X,y,X,160)[0]+hk(X,y)+YLP(X,y,X,160)[1]+FL(`M${h+9} ${y-30}Q${h+6} ${y-31} ${h+3} ${y-31}C${h-5} ${y-31} ${h-4} ${y-18} ${h-3} ${y}V${y+20}C${h-3} ${y+42} ${h-30} ${y+46} 24 ${y+52}`)+fhk(h,y,0,1),[`M${h+36} ${y-50}C${h+34} ${y-78} ${h-30} ${y-78} ${h-33} ${y-28}`],0)}
- if(id=='i3'){const h=X+84,u=y-10,w=y+10,r=X+22;return R(FB(`M${X+4} ${w}H${X-18}C${X-58} ${w+2} ${X-52} 170 ${X} 162`)+F+YLP(X,y,X,160)[0]+fhk(h,y,0)+FY(`M40 ${u-10}C80 ${u-8} ${X-56} ${u} ${X-26} ${u}H${r}C${h-40} ${u} ${h-48} ${y-29} ${h-20} ${y-29}C${h-3} ${y-29} ${h-3} ${y-18} ${h-3} ${y}V${y+22}C${h-3} ${y+39} ${h-10} ${y+39} ${h-20} ${y+39}C${h-48} ${y+39} ${h-40} ${w} ${r} ${w}H${X-2}`)+fhk(h,y,0,1)+YLP(X,y,X,160)[1],['M232 34H316'],14)}
- if(id=='j1'){let r='';for(let y=6;y>=0;y--)for(let x=62;x<=278;x+=36)r+=V(x,62+32*y,d=>FY(d,11,'#F6EBD3','#B99C6B'));for(let x=62;x<=278;x+=36)r+=`<g transform="translate(0 ${42-T})">${O(x)}</g>`;return R(r,[],14)}
- if(id=='i4')return R(F+FY(`M${X-16} 152C${X-16} 138 ${X+16} 138 ${X+16} 152C${X+16} 166 ${X-16} 166 ${X-16} 152`)+FY(`M${X} 146C${X} 110 160 84 84 80`),['M92 46H40'],24);
- if(id=='i9')return R(F+FY(`M${X-16} 152C${X-16} 138 ${X+16} 138 ${X+16} 152C${X+16} 166 ${X-16} 166 ${X-16} 152`)+FY(`M${X} 146C${X} 116 176 84 146 78`)+`<path d="M36 122L132 58Q150 50 160 62Q166 76 152 86L40 126Q32 128 36 122ZM118 80L146 63Q154 62 153 70L124 88Q114 88 118 80Z" fill="#CFC6EE" fill-rule="evenodd" stroke="#5B4A86" stroke-width="3.500"/>`+FY('M136 76C122 62 116 50 92 44')+flT(96,136,'Yarn needle')+flT(66,34,'Yarn end'),['M176 58L150 66'].slice(1),14);
- if(id=='i5')return R(fab(54,340)+FY('M54 160C24 170 22 206 50 206H196')+W(90,200,T+20)+ndl(190,206)+W(234,240,T+20),['M196 128H280'],104);
- if(id=='i6')return R(fab(54,340)+FY('M54 160C24 170 22 206 50 206H252C276 206 276 238 252 238H160')+W(90,240,T+20)+W(198,240,T+52)+ndl(164,238,1)+W(126,130,T+52),['M160 128H76'],104);
- if(id=='i7')return R(fab(54,340)+FY('M54 160C24 170 22 206 50 206H252C276 206 276 238 252 238H50')+W(90,240,T+20)+W(126,240,T+52)+cut(48,246,90),[],104);
- return R(fab(54,340),[],104)}
-// 매듭 고리 그림에 쓰는 실과 대바늘. 0,0이 뾰족한 끝, 오른쪽으로 몸통
-const YN=d=>FY(d,11),YB=d=>FY(d,11,'#DC9A38','#7A4E18'),
- NEL=(x,y,a,l=420)=>`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M0 0Q3-4 34-8H${l}V8H34Q3 4 0 0Z" fill="#CFC6EE" stroke="#5B4A86" stroke-width="4"/><path d="M36-3.500H${l-6}" stroke="#fff" stroke-width="3" opacity=".7"/></g>`,
- NRB=(x,y,a,r=17)=>`<g transform="translate(${x} ${y}) rotate(${a})">${YB(`M0 ${-r}C11 ${-r} 11 ${r} 0 ${r}`)}</g>`,NRF=(x,y,a,r=17)=>`<g transform="translate(${x} ${y}) rotate(${a})">${YN(`M0 ${-r}C-11 ${-r} -11 ${r} 0 ${r}`)}</g>`;
-// 손 그림: 뼈마디가 굽혀지는 입체 손에서 뽑은 그림(h-*.webp, 만드는 도구는 저장소 hand3/). [이름표, 화살표, 손가락 뒤로 숨은 실, 다른 칸 그림]
-const HNP={"k1":[[[55,114,"Last stitch"],[276,248,"Short end"],[50,240,"Ball yarn"]],["M104 74C142 40 222 40 262 78"],""],"k2":[[[285,114,"first stitch"],[62,248,"Short end"],[290,240,"Ball yarn"]],[],""],"k3":[[[112,108,"With stitches"],[204,132,"Empty needle"]],[],""],"k4":[[[164,108,"first stitch"],[300,186,"To the ball"]],["M212 266L174 220"],""],"k5":[[],["M218 278L180 232"],""],"ka":[[[238,72,"Pinch here"],[300,186,"Ball yarn"]],["M232 86L190 138"],"","k5"],"kb":[[[300,186,"Ball yarn"]],["M262 160C226 62 124 52 88 104"],"","k5"],"k6":[[[300,142,"To the ball"]],[],""],"k7":[[],["M172 226L210 264"],""],"k8":[[],["M208 272L168 226"],""],"k9":[[],["M160 94H238"],""],"k10":[[[171,108,"New stitch"]],[],""],"k11":[[[176,108,"10 new stitches"]],[],""],"k12":[[[285,114,"first stitch"],[290,240,"Ball yarn"]],[],""],"k13":[[],[],""],"td1":[[[36,186,"Knot"],[186,281,"Insert into chain 2"]],["M126 164L160 190"],"","","","",[[102,254,4],[144,252,3],[186,245,2,1],[228,240,1]]],"td2":[[[56,146,"Out at the back"]],[],"M94 154L114 166","","","",[]],"td3":[[[56,146,"Yarn over"],[286,146,"Old loop"]],[],"M80 153L114 167M284 156L278 172","","","",[]],"td4":[[[188,72,"New loop"],[266,62,"Old loop"]],[],"","","","",[]],"td5":[[[48,112,"Yarn over"],[226,60,"2 loops"]],[],"M66 120L86 134","","","",[]],"ta1":[[[243,120,"Loop"],[228,221,"Knot"],[158,276,"Short end"],[103,49,"To the ball"]],[],"","","","",[]],"ta2":[[[170,67,"Index"],[237,218,"Knot"],[89,22,"To the ball"]],[],"","","","",[]],"ta3":[[[196,107,"Yarn over the finger"],[237,218,"Knot"]],[],"","","","",[]],"ta4":[[[212,95,"Yarn in the hook"]],[],"","","","",[]],"ta5":[[[282,209,"Old loop"],[264,102,"Caught yarn = new loop"],[305,177,"Pull"]],["M274 157L333 150"],"M256 204L214 170M257 105L228 132","","","",[]],"ta6":[[[273,233,"chain 1"],[257,175,"New loop"]],[],"M243 227L214 212","","","",[]],"tb1":[[[95,267,"Short end"],[283,124,"To the ball"]],[],"","","","",[]],"tb2":[[[103,267,"Short end"],[295,212,"To the ball"],[246,29,"Over"],[329,29,"Under"]],[],"","","","",[]],"tb3":[[[103,267,"Short end"],[112,25,"To the ball"],[78,78,"Under"],[215,153,"Under"]],[],"","","","",[]],"tb4":[[[103,267,"Short end"],[112,25,"To the ball"],[116,151,"Pinch here"]],["M126 132L139 114"],"","","","",[]],"tb5":[[[103,267,"Short end"],[112,25,"To the ball"],[280,133,"Pull it to the front"]],["M261 103L303 103"],"","","","",[]],"tb6":[[[103,267,"Short end"],[112,25,"To the ball"],[253,73,"Loop"],[301,135,"Pull sideways"]],["M303 103L336 103"],"","","","",[]],"tb7":[[[118,267,"Hold the short end"],[112,25,"To the ball"],[260,73,"Hold the loop tight"]],[],"","","","",[]],"tb8":[[[49,183,"Pull the short end"],[225,96,"Loop"],[214,182,"It becomes a knot"],[118,40,"To the ball"]],["M89 186L54 209"],"","","","",[]],"tb9":[[[260,135,"Loop"],[238,221,"Knot"],[158,276,"Short end"],[103,49,"To the ball"]],[],"","","","",[]],"tb10":[[[63,179,"hook opening down"],[199,79,"Thumb on the flat part"]],["M202 86L206 113"],"","","","",[]],"tb11":[[[260,185,"Big loop"],[246,226,"Knot"],[103,49,"To the ball"],[283,90,"Through the loop"]],["M301 115L260 119"],"","","","",[]],"tb12":[[[260,185,"Loop"],[246,226,"Knot"],[103,49,"To the ball"]],["M321 97L274 102"],"","","","",[]],"tb13":[[[266,179,"The loop gets smaller"],[228,221,"Knot"],[158,276,"Short end"],[147,54,"Pull the ball yarn"]],["M95 122L63 87"],"","","","",[]],"tc2":[[[235,159,"First loop"],[219,220,"Knot"],[155,267,"Short end"],[118,46,"To the ball"]],[],"M206 214L185 211","","","",[]],"tc4":[[[229,92,"Old loop"]],[],"M214 96L199 122","","","",[]],"tc5":[[[155,53,"to the index finger"],[237,73,"Old loop"],[264,182,"Caught yarn = new loop"],[60,205,"Knot"],[314,156,"Pull"]],["M283 136L335 129"],"M129 55L128 76M222 76L214 85M260 168L245 129M74 200L138 197","","","",[]],"tc6":[[[90,170,"1 chain just made"],[253,162,"New loop"],[118,208,"Knot"]],[],"M141 165L173 162M131 203L148 203","","","",[]],"tc7":[[[56,157,"Don't count the knot"],[284,38,"Don't count the loop"]],[],"M316 42L326 86","","","",[[57,215,1],[84,212,2],[112,209,3],[139,205,4],[167,202,5],[194,199,6],[222,195,7],[249,192,8],[277,188,9],[305,185,10]]],"te1":[[[73,267,"Knot"],[214,276,"Turn like a page"]],["M274 247L153 247"],"M67 255L60 238","","","",[]],"te2":[[[301,107,"chain 1"],[122,113,"Both strands of the first stitch"],[292,276,"Knot"]],["M178 119L209 141"],"M273 104L261 111M290 263L298 236","","","",[]],"te3":[[[178,42,"New loop"],[303,44,"Old loop"]],[],"","","","",[]],"te4":[[[66,86,"Yarn over"],[262,28,"2 loops"]],[],"M88 89L124 100","","","",[]],"te5":[[[311,121,"Stitch just made"]],[],"M281 117L268 118","","","",[]],"tf1":[[[200,285,"Turn like a page"]],["M274 257L153 257"],"","","","",[]],"tf2":[[[307,130,"2 chains"],[116,122,"Both strands of the first stitch"]],["M172 130L207 156"],"M282 126L262 122","","","",[]],"tf3":[[[174,22,"New loop"],[230,20,"Wrap"],[300,22,"Old loop"]],[],"","","","",[]],"tf4":[[[80,117,"Yarn over"],[306,96,"3 loops"]],[],"M100 106L149 76","","","",[]],"tf5":[[[306,121,"Half double crochet"],[310,188,"Single crochet"]],[],"M277 152L277 81M277 207L277 158","","","",[]],"tg4":[[[80,117,"Yarn over"],[214,18,"Only these 2"]],[],"M100 106L149 76","","","",[]],"tg5":[[[80,111,"Yarn over"],[303,96,"The last 2"]],[],"M100 100L149 70","","","",[]],"tg6":[[[307,135,"New stitch height"],[310,223,"Half double crochet"]],[],"M277 188L277 72M277 242L277 194","","","",[]],"th1":[[[63,156,"First chain"]],[],"M84 150L118 151","","","",[]],"th2":[[[63,137,"Into the first chain"],[54,225,"Hook tip"]],[],"M97 136L128 148M60 212L67 190","","","",[]],"th3":[[[39,135,"Yarn over"]],[],"M54 138L86 158","","","",[]],"th4":[[[160,40,"Through the old loop"]],[],"","","","",[]],"th5":[[[269,121,"Slip stitch"]],[],"M247 117L196 138","","","",[]],"ti1":[[[84,28,"cut yarn end"],[118,64,"Yarn over"]],[],"","","","",[]],"ti2":[[[153,42,"Pull all the way out"],[54,77,"Loop"],[62,172,"Passes through the hole"]],["M129 68L176 59"],"M68 75L103 87","","","",[]],"ti3":[[[60,120,"tied tight"],[237,63,"Yarn left"]],[],"M89 119L111 133M214 58L176 58","","","",[]],"ti4":[[[228,64,"Yarn needle"],[54,34,"Thread the eye"]],["M10 46L45 54"],"M228 51L228 41","","","",[]],"ti5":[[[153,64,"Inside the stitches"],[303,70,"Needle tip"]],["M92 96L228 62"],"M303 74L294 88","","","",[]],"ti6":[[[147,62,"Turn around, once more"]],["M228 62L92 96"],"","","","",[]],"ti7":[[[45,121,"Cut close"]],[],"M26 125L20 183","","","",[]],"ti8":[[[153,69,"All finished!"]],[],"","","","",[]],"tj1":[[[63,141,"Don't count the knot"],[260,77,"Don't count the loop"],[170,234,"One V is one chain"]],[],"M63 146L26 177M274 83L292 116","","","",[[38,204,1],[106,196,5],[189,186,10],[290,173,16]]],"tj2":[[[95,18,"15 in a row"],[312,150,"16 rows"]],["M67 31L272 9","M292 229L292 38"],"","","","",[]],"td5b":[[[224,60,"Through both loops"],[306,178,"Pull"]],["M286 160L332 154"],"","","","",[]],"q1":[[],[],"","","","",[]],"q1a":[[],[],"","q1","","",[[92,162,1],[118,158,2],[144,155,3],[170,152,4],[196,149,5],[222,146,6],[248,142,7],[274,139,8]]],"q2":[[],[],"","","","",[]],"q2a":[[],[],"","q2","","",[[66,163,1],[85,161,2],[104,158,3],[123,156,4],[142,154,5],[160,151,6],[179,149,7],[198,147,8],[217,144,9],[236,142,10],[254,140,11],[273,137,12],[292,135,13]]],"q3":[[],[],"","","","",[]],"q3a":[[],[],"","q3","","",[[323,180,1],[323,158,2],[323,135,3],[323,113,4],[323,91,5]]],"q4":[[],[],"","","","",[]],"q4a":[[],[],"","q4","","",[[323,213,1],[323,191,2],[323,169,3],[323,146,4],[323,124,5],[323,102,6],[323,80,7],[323,57,8]]],"q5":[[],[],"","","","",[]],"q5a":[[],[],"","q5","","",[[315,224,1],[315,206,2],[315,188,3],[315,170,4],[315,151,5],[315,133,6],[315,115,7],[315,97,8],[315,79,9],[315,60,10],[315,42,11]]],"q6":[[],[],"","","","",[]],"q6a":[[],[],"","q6","","",[[37,102,1],[57,98,2],[77,94,3],[97,90,4],[117,87,5],[138,83,6],[158,79,7],[178,75,8],[197,72,9],[217,68,10],[237,64,11],[257,60,12],[277,57,13],[297,53,14]]],"td6":[[[150,49,"1 loop left"],[306,172,"Stitch just made"]],[],"M190 54L206 70M266 136Q274 136 274 144V200Q274 208 266 208","","","",[]],"te2a":[[[64,90,"Out the back"],[276,276,"In from the front"]],[],"","","","",[]],"te2b":[[[70,102,"Yarn over"]],[],"M92 104L126 112","","","",[]],"tf2a":[[[60,104,"Out the back"],[306,62,"Wrap"],[276,280,"In from the front"]],[],"M304 70L290 116","","","",[]],"tf2b":[[[70,116,"Yarn over"],[306,62,"Wrap"]],[],"M92 118L126 125M304 70L290 116","","","",[]],"te2x":[[[74,92,"Point the tip down"],[303,114,"It crosses in an X"]],[],"","","","",[]],"td1a":[[[36,186,"Knot"],[296,102,"don't count"]],[],"M283 98L268 100","td1","","",[[102,254,4],[144,252,3],[186,245,2],[228,240,1]]],"td1x":[[[236,66,"Point the tip down"],[226,281,"It crosses in an X"]],["M236 82L236 150"],"M262 274L284 244","","","",[]],"td1y":[[[72,146,"Under the top strand"]],["M286 285L246 264"],"M122 154L172 184","","","",[]],"td3b":[[[176,281,"Pull out of the chain"],[286,146,"Old loop"]],[],"M206 272L222 252M284 156L278 172","","","",[]],"td3c":[[[270,84,"Lift it up"],[224,132,"New loop"],[290,250,"Old loop"]],["M314 142V92"],"M292 240L294 222","","","",[]],"td5a":[[[172,64,"Into the first loop"],[262,64,"Old loop"]],[],"","","","",[]],"td5c":[[[96,96,"2 loops slipped off"],[284,58,"Only the yellow yarn stays"]],[],"M140 104L176 126","","","",[]],"td6n":[[[92,146,"Next chain"]],["M100 160L124 188"],"","","","",[]],"te0":[[[70,60,"1 loop left"]],[],"","","","",[]],"te0a":[[[70,60,"Yarn over"]],[],"","","","",[]],"te0b":[[[240,34,"out through the loop"]],[],"","","","",[]],"te1c":[[[58,172,"1 chain just made"],[73,267,"Knot"]],[],"M64 154L91 126M67 255L60 238","te1","","",[]],"te1m":[[[232,120,"The hook stays put"],[226,196,"Only the piece turns"]],[],"","","","",[]],"te2s":[[[301,107,"chain 1"],[292,276,"Knot"],[222,283,"Work to the left"]],["M176 262L66 278"],"M273 104L261 111M290 263L298 236","te2","","",[]],"te2i":[[[86,92,"Goes behind the piece"],[276,246,"Push from the front"]],["M326 172L282 166"],"M100 104L148 142","","","",[]],"te3a":[[[250,236,"Pull it out of the stitch"],[302,72,"Old loop"]],["M248 206L300 198"],"M294 84L280 108","","","",[]],"te3x":[[[268,62,"untwisted"]],[],"","","","",[]],"te3b":[[[100,112,"Lift it up"],[304,38,"Old loop"]],["M152 138V94"],"","","","",[]],"te4b":[[[232,24,"Through both loops"]],[],"","","","",[]],"te4c":[[[56,34,"2 loops slipped off"]],[],"","","","",[]],"te5n":[[[122,105,"Next stitch"],[311,121,"Stitch just made"]],["M150 119L171 146"],"M281 117L268 118","te5","","",[]],"tf0c":[[[136,60,"chain 1"]],[],"","","","",[]],"tf0a":[[[70,60,"Yarn over"]],[],"","","","",[]],"tf0b":[[[190,50,"out through the loop"]],[],"","","","",[]],"tf1c":[[[140,60,"2 chains just made"]],[],"","","","",[]],"tf1u":[[[307,130,"2 chains"],[70,40,"yarn behind the hook"]],[],"","","","",[]],"tf1v":[[[66,60,"over the top to the front"]],[],"","","","",[]],"tf1y":[[[78,104,"from the front to underneath"]],[],"","","","",[]],"tf2s":[[[228,20,"Wrap"],[307,130,"2 chains"]],[],"M282 126L262 122","tf2","","",[]],"tf2x":[[[62,112,"Point the tip down"],[212,24,"It crosses in an X"]],[],"","","","",[]],"tf2i":[[[86,104,"Goes behind the piece"],[276,250,"Push from the front"]],["M326 186L286 182"],"M104 116L166 160","","","",[]],"tf3a":[[[250,250,"Pull it out of the stitch"],[306,72,"Old loop"]],["M248 222L300 214"],"","","","",[]],"tf3b":[[[124,124,"Lift it up"],[228,20,"Wrap"]],["M176 142V94"],"","","","",[]],"tf4b":[[[250,20,"through all 3 loops"]],[],"","","","",[]],"tf4c":[[[130,96,"3 loops slipped off"]],[],"M178 98L206 88","","","",[]],"tf5n":[[[122,119,"Next stitch"]],["M150 133L171 161"],"","tf5","","",[]],"tg0f":[[[136,70,"1 loop left"],[180,280,"Half double crochet row, just made"]],[],"M100 82L84 94M196 268L196 140","","","",[]],"tg0a":[[[70,60,"Yarn over"]],[],"","","","",[]],"tg0b":[[[190,50,"out through the loop"]],[],"","","","",[]],"tg0c":[[[136,60,"chain 1"]],[],"","","","",[]],"tg0d":[[[70,60,"Yarn over"]],[],"","","","",[]],"tg0e":[[[190,50,"out through the loop"]],[],"","","","",[]],"tg1c":[[[140,60,"2 chains just made"]],[],"","","","",[]],"tg1":[[[200,285,"Turn like a page"]],["M274 257L153 257"],"","","","",[]],"tg0x":[[[170,56,"Loop that slipped off"]],[],"M144 62L90 110","","","",[]],"tg0y":[[[170,28,"Loop that slipped off"]],[],"M144 36L90 98","","","",[]],"tg1m":[[[230,112,"The hook stays put"],[62,282,"Only the piece turns"]],["M262 280Q200 294 126 256"],"","","","",[]],"tq0c":[[[50,136,"chain 1"]],[],"M74 132L96 124","","","",[]],"tq0a":[[[112,32,"Yarn over"]],[],"M90 40L52 62","","","",[]],"tq0b":[[[238,20,"out through the loop"]],[],"","","","",[]],"tq1c":[[[58,188,"2 chains just made"],[73,281,"Knot"]],[],"M64 169L90 128M67 268L61 252","tq1","","",[]],"tq1":[[[73,281,"Knot"],[214,285,"Turn like a page"]],["M274 257L153 257"],"M67 268L61 252","","","",[]],"tq1u":[[[307,130,"2 chains"],[70,40,"yarn behind the hook"]],[],"","","","",[]],"tq1v":[[[66,60,"over the top to the front"]],[],"","","","",[]],"tq1y":[[[78,104,"from the front to underneath"]],[],"","","","",[]],"tq2s":[[[228,20,"Wrap"],[307,130,"2 chains"]],[],"M282 126L262 122","tq2","","",[]],"tq2":[[[307,130,"2 chains"],[116,122,"Both strands of the first stitch"]],["M172 130L207 156"],"M282 126L262 122","","","",[]],"tq2x":[[[62,112,"Point the tip down"],[212,24,"It crosses in an X"]],[],"","","","",[]],"tq2i":[[[86,104,"Goes behind the piece"],[276,250,"Push from the front"]],["M326 186L286 182"],"M104 116L166 160","","","",[]],"tq2a":[[[60,104,"Out the back"],[306,62,"Wrap"],[276,280,"In from the front"]],[],"M304 70L290 116","","","",[]],"tq2b":[[[70,116,"Yarn over"],[306,62,"Wrap"]],[],"M92 118L126 125M304 70L290 116","","","",[]],"tq3a":[[[250,250,"Pull it out of the stitch"],[306,72,"Old loop"]],["M248 222L300 214"],"","","","",[]],"tq3b":[[[124,124,"Lift it up"],[228,20,"Wrap"]],["M176 142V94"],"","","","",[]],"tq3":[[[174,22,"New loop"],[230,20,"Wrap"],[300,22,"Old loop"]],[],"","","","",[]],"ts2x":[[[170,56,"Loop that slipped off"]],[],"M144 62L90 110","","","",[]],"tf0x":[[[170,28,"Loop that slipped off"]],[],"M144 36L90 98","","","",[]],"tf1m":[[[230,112,"The hook stays put"],[62,282,"Only the piece turns"]],["M262 280Q200 294 126 256"],"","","","",[]],"te0x":[[[44,140,"Loop that slipped off"]],[],"M56 128L70 112","","","",[]],"ts2f":[[[126,82,"1 loop left"],[196,250,"Second row, just made"]],[],"M94 90L80 100M196 238L196 148","","","",[]],"ts2a":[[[70,60,"Yarn over"]],[],"","","","",[]],"ts2b":[[[190,50,"out through the loop"]],[],"","","","",[]],"tg4b":[[[190,20,"Through 2 loops only"],[306,104,"This loop stays"]],[],"","","","",[]],"tg4c":[[[120,104,"2 loops slipped off"],[306,40,"The last 2"]],[],"","","","",[]],"tg5b":[[[232,26,"through the last 2"]],[],"","","","",[]],"tg5c":[[[110,70,"2 loops slipped off"]],[],"M160 72L207 66","","","",[]],"tg6n":[[[122,155,"Next stitch"]],["M150 169L171 197"],"","tg6","","",[]],"th1a":[[],[],"","th1","","",[[107,166,1],[90,188,2],[105,246,3],[153,274,4],[250,246,5],[261,206,6]]],"th3b":[[[62,150,"Out of the chain"]],["M166 128L214 116"],"","","","",[]],"th3c":[[[62,150,"Yarn from the chain"],[290,60,"Old loop"]],[],"","","","",[]],"th4c":[[[176,40,"Loop that slipped off"]],[],"","","","",[]],"ta3a":[[[160,40,"Finger under the yarn"]],[],"","","","",[]],"ta4w":[[[206,70,"Path of the hook"]],[],"","","","",[]],"ta4a":[[[212,95,"In front of the yarn"]],[],"","","","",[]],"ta4x":[[[212,95,"Yarn over the hook"]],[],"","","","",[]],"ta5b":[[[262,206,"It's out of the loop"]],[],"","","","",[]],"tc4b":[[[262,60,"Into the old loop"]],[],"","","","",[]],"tc5b":[[[252,198,"It's out of the loop"]],[],"","","","",[]],"ti1a":[[[186,46,"Cut, leaving a hand's length"],[74,14,"To the ball"]],[],"","","","",[]],"ti2b":[[[120,60,"The whole end is out"]],[],"","","","",[]],"ti2c":[[[70,82,"The loop tightens"],[260,70,"Pull the yarn end"]],["M172 66L184 24"],"","","","",[]],"ti1b":[[[150,46,"snip"],[30,156,"Yarn left"]],[],"","","","",[]],"tb2a":[[[272,238,"To the ball"],[104,262,"Short end"]],["M262 214 C284 178 288 120 280 84"],"","","","",[]],"tb2b":[[[244,142,"Under here"],[82,26,"To the ball"],[104,262,"Short end"]],[],"M212 144 L198 146","","","",[]],"th1b":[[[66,112,"First chain"],[170,62,"Hook tip at the chain"]],["M284 58 L250 69"],"M90 118 L118 134","","","",[]],"th1c":[[[56,130,"Into the first chain"]],["M262 66 L226 78"],"","","","",[]],"ts1":[[[74,92,"Last stitch"]],[],"M84 104L104 148","","","",[]],"ts2":[[[126,82,"1 loop left"],[196,250,"2nd row, 10 stitches"]],[],"M94 90L80 100M196 238L196 148","","","",[]],"tk1":[[[118,262,"Short end"],[262,150,"To the ball"],[66,166,"one hand"]],[],"M40 240 L36 232 C80 216 112 194 140 160 L147 166","","","",[]],"tk2":[[[118,262,"Short end"],[290,140,"To the ball"]],["M262 88 C258 32 196 12 141 14 C84 18 56 62 62 110 C74 160 128 178 168 214 C190 236 220 246 258 246"],"","","","",[]],"tk2b":[[[96,262,"Short end"],[70,40,"To the ball"]],["M34 142 C60 186 120 190 158 226 C182 246 214 250 250 248"],"","","","",[]],"tk3":[[[112,262,"Short end"],[262,200,"To the ball"],[72,178,"Ball side on top"]],[],"M112 180 L134 182","","","",[]],"tk3b":[[[112,262,"Short end"],[290,120,"To the ball"]],["M222 56 C196 10 130 8 70 44"],"","","","",[]],"tk4":[[[52,28,"To the ball"],[222,142,"Under"],[66,92,"Under"]],[],"M200 144 L190 146 M84 86 L97 80","","","",[]],"tk5":[[[112,262,"Short end"],[262,88,"Needles"]],["M306 130 L252 130"],"","","","",[]],"tk6":[[[112,262,"Short end"],[214,46,"Under the yarn"]],["M306 130 L252 130"],"M188 54 L148 94","","","",[]],"tk7":[[[112,262,"Short end"],[52,28,"To the ball"],[226,46,"The yarn is caught"]],[],"M196 56 L148 94","","","",[]],"tk7b":[[[112,262,"Short end"],[44,176,"To the ball"]],["M34 56 C24 78 20 98 22 120"],"","","","",[]],"tk8a":[[[136,258,"Pull the short end"],[44,136,"To the ball"]],["M84 212 L48 244"],"","","","",[]],"tk8":[[[136,258,"Pull the short end"],[228,176,"It gets smaller"]],["M84 212 L48 244"],"","","","",[]],"tk9":[[[208,172,"Knot"],[216,130,"The loop is still big"],[112,258,"Short end"]],[],"","","","",[]],"tk9b":[[[70,136,"Pull the ball side"],[216,122,"The loop gets smaller"]],["M76 196 L34 208"],"","","","",[]],"tk10":[[[36,132,"To the ball"],[206,148,"Knot"],[158,74,"first stitch"]],[],"","","","",[]],"tl1":[[[196,72,"first stitch"],[52,150,"To the ball"],[204,258,"Short end"]],[],"","","","",[]],"tl2":[[[128,40,"To the ball"],[96,212,"Swing it in a circle"]],["M96 74 C118 96 104 146 28 186"],"","","","",[]],"tl3":[[[62,50,"Circle"],[92,196,"Ball side on top"]],[],"M80 186 L64 152","","","",[]],"tl4":[[[84,50,"Hold it to the tip"]],["M92 104 L112 104"],"","","","",[]],"tl5":[[[118,40,"Into the circle"]],["M30 58 L68 58"],"","","","",[]],"tl6":[[[152,62,"Still big"],[56,146,"To the ball"]],[],"","","","",[]],"tl7":[[[60,146,"Pull gently"]],["M88 188 L40 200"],"","","","",[]],"tl8":[[[178,72,"2"],[198,72,"1"],[132,50,"New stitch done"]],[],"M160 58 L171 64","","","",[]],"tl8b":[[[62,50,"Another circle"],[178,72,"2"],[198,72,"1"]],["M98 72 C108 66 116 72 122 90"],"","","","",[]],"tl8c":[[[62,146,"Pull"],[179,72,"2"],[198,72,"1"]],["M88 190 L40 200"],"","","","",[]],"tl9":[[[161,72,"3"],[179,72,"2"],[197,72,"1"]],[],"","","","",[]],"tl9b":[[[145,72,"6"],[232,72,"1"]],[],"","","","",[]],"tl10":[[[145,72,"10"],[302,72,"1"],[224,56,"10 stitches"]],[],"","","","",[]],"tm1":[[[62,78,"last stitch made"],[48,196,"To the ball"],[262,216,"Short end"]],["M110 50 C150 26 210 26 246 48"],"","","","",[]],"tm2":[[[172,64,"Turn it like a page"]],["M116 44 C150 22 200 22 232 42"],"","","","",[]],"tm2b":[[[172,64,"keep turning"]],["M116 44 C150 22 200 22 232 42"],"","","","",[]],"tm3":[[[278,78,"first stitch"],[292,204,"To the ball"],[70,216,"Short end"]],[],"","","","",[]],"tm4":[[[150,94,"With stitches"],[190,118,"Empty needle"],[206,262,"Yarn ball"]],[],"","","","",[]],"tm5":[[[211,70,"first stitch"],[288,150,"To the ball"],[186,196,"hook tip in front"]],["M212 236 L196 212"],"","","","",[]],"tm6":[[[244,62,"into the stitch, front to back"],[288,150,"To the ball"]],["M224 246 L206 200"],"","","","",[]],"tm7":[[[258,64,"Out at the back"],[288,150,"To the ball"]],["M224 246 L206 200"],"M218 60 L196 58","","","",[]],"tm7b":[[[290,60,"To the ball"],[284,190,"lift the yarn"]],["M262 166 C290 146 296 116 284 84"],"","","","",[]],"tm8":[[[92,40,"behind the needle"]],["M250 42 C234 22 212 14 184 20"],"","","","",[]],"tm8a":[[[222,40,"around to the left"]],["M100 52 C82 50 66 56 54 72"],"","","","",[]],"tm8b":[[[118,52,"over to the front"]],["M184 18 C198 6 214 6 228 18"],"","","","",[]],"tm9":[[[108,52,"wrapped once"],[304,202,"To the ball"]],["M258 62 C276 78 288 96 292 118"],"","","","",[]],"tm10a":[[[258,64,"slide the needle down gently"],[292,118,"keep the yarn snug"]],["M206 210 L224 256"],"","","","",[]],"tm10":[[[252,64,"the yarn comes into the stitch"]],["M206 210 L224 256"],"","","","",[]],"tm11":[[[138,206,"new loop to the front"],[211,70,"old stitch"]],[],"M172 194 L198 154","","","",[]],"tm11b":[[[108,206,"hook tip up"]],["M176 232 L160 194"],"","","","",[]],"tm12a":[[[108,206,"hook tip up"]],["M176 232 L160 194"],"","","","",[]],"tm12":[[[112,52,"New loop"],[258,72,"old stitch"]],[],"M136 58 L190 102 M240 76 L222 86","","","",[]],"tm13a":[[[266,70,"push the old stitch"]],["M236 88 L272 88"],"","","","",[]],"tm13":[[[270,72,"about to slip off"]],["M264 90 L300 90"],"","","","",[]],"tm13b":[[[120,58,"the old stitch is off"],[274,70,"New loop"]],[],"M168 64 L204 110 M254 76 L236 88","","","",[]],"tm14":[[[226,70,"New stitch"],[178,196,"held by the old stitch"]],[],"M184 184 L193 150","","","",[]],"tm15a":[[[150,66,"into the 2nd stitch"],[276,104,"1st new stitch stays"]],["M176 250 L160 206"],"","","","",[]],"tm15b":[[[214,62,"Out at the back"]],["M176 250 L160 206"],"M176 60 L154 60","","","",[]],"tm15c":[[[76,52,"wrap the same way"],[290,130,"To the ball"]],["M208 52 C228 64 242 80 250 98"],"","","","",[]],"tm15":[[[224,70,"1"],[182,70,"2"],[96,70,"stitches left"]],[],"","","","",[]],"tm16":[[[172,82,"10 new stitches"]],[],"","","","",[]],"tm17a":[[[172,68,"turn again"]],["M116 48 C150 26 200 26 232 46"],"","","","",[]],"tm17b":[[[172,68,"turn again"]],["M116 48 C150 26 200 26 232 46"],"","","","",[]],"tm17":[[[306,82,"first stitch"],[60,66,"into the other hand"]],[],"","","","",[]],"tm18":[[[172,82,"Garter stitch"],[284,206,"To the ball"]],[],"","","","",[]],"tn1":[[[270,62,"1 knitted first"],[201,62,"2"],[84,62,"stitches left"]],[],"","","","",[]],"tn2":[[[245,62,"1"],[201,62,"2"],[110,42,"left needle tip"]],["M90 58 L132 61"],"","","","",[]],"tn3":[[[286,62,"into loop 1"],[201,62,"2"]],["M286 119 L316 121"],"","","","",[]],"tn4":[[[246,62,"1"],[201,62,"2"],[304,136,"it's in"]],[],"","","","",[]],"tn5":[[[292,40,"lift 1 up"]],["M300 88 L300 58"],"","","","",[]],"tn6a":[[[256,28,"over 2"]],["M264 60 C254 48 242 43 226 43"],"","","","",[]],"tn6":[[[284,58,"all the way over the tip"]],["M222 58 C204 40 182 36 162 40"],"","","","",[]],"tn7a":[[[206,40,"take out only the left needle"]],["M168 58 L132 58"],"","","","",[]],"tn7":[[[202,64,"only 1 loop now"],[290,116,"1, passed over"]],[],"","","","",[]],"tn8":[[[202,64,"1"],[158,64,"2"],[104,46,"newly knitted"]],[],"M134 50 L148 58","","","",[]],"tn8a":[[[212,28,"again, 1 over 2"]],["M220 60 C210 48 198 43 182 43"],"","","","",[]],"tn8b":[[[158,64,"only 1 again"]],[],"","","","",[]],"tn9":[[[128,62,"last loop"],[44,150,"To the ball"]],[],"","","","",[]],"tn10":[[[38,146,"15 cm tail"],[128,62,"last loop"]],[],"","","","",[]],"tn10b":[[[38,146,"15 cm tail"],[90,276,"snip"]],[],"","","","",[]],"tn11a":[[[66,60,"make the loop bigger"]],["M160 92 L160 54"],"","","","",[]],"tn11":[[[240,52,"take out the needle"],[72,72,"Loop"]],["M214 96 L252 96"],"","","","",[]],"tn12a":[[[66,42,"cut yarn end"]],["M60 58 L94 58"],"","","","",[]],"tn12":[[[222,66,"into the loop"]],["M178 86 L212 86"],"","","","",[]],"tn12b":[[[240,44,"Pull all the way out"]],["M250 78 L284 68"],"","","","",[]],"tn13":[[[170,42,"pull tight"]],["M186 66 L220 53"],"","","","",[]],"tn14":[[[72,86,"tied tight"]],["M184 62 L214 44"],"","","","",[]],"tn15":[[[172,70,"Done"],[74,62,"Yarn end"],[262,212,"Yarn end"]],[],"","","","",[]]};
+Object.assign(A,{
+ mdT(){
+  if(mdOn()){S.opt.md=false;save();mdOff();return toast('Screen-off counting is off')}
+  if(!mdNat()&&!('mediaSession'in navigator))return window.TteuNative?nvOld('Counting with the screen off works in the new app.'):toast('You can\'t count with the screen off here. Please open it in Chrome or Safari');
+  sheet(`<h2>Count screen-off</h2><p class="muted">Count with the screen off, without opening the app. You use the same buttons that skip songs.</p><div class="mdp"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l9 7-9 7zM17 5h2.500v14H17z"/></svg></span><p><b>Add a row</b>Press next track on the lock screen. On earbuds, use the gesture that skips to the next song, usually a double tap.</p><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5l-9 7 9 7zM7 5H4.500v14H7z"/></svg></span><p><b>Take one off</b>Press previous track. On earbuds it's usually a triple tap.</p></div><p class="muted">While this is on, music or videos in other apps may stop. It turns off by itself when you rest.</p><button class="btn main wd" data-a="mdGo">On</button>`)
+ },
+ async mdGo(){
+  const p=BC?cur():P(S.timer?.pid)||cur();
+  if(!await mdStart(p))return;
+  S.opt.md=true;
+  save();
+  sheet(`<h2>Want to try it?</h2><p class="muted">Double-tap your earbud. It won't be counted yet.</p><p id="mdr" class="mdr" aria-live="polite">Waiting for a tap</p><p class="muted">If nothing happens, check in your earbud app that a double tap means next track. No earbuds? Turn the screen off and press next track on the lock screen.</p><button class="btn main wd" data-a="mdOk">All set</button>`);
+  if(mdNat()){mdSend();$('#sheet').addEventListener('close',()=>{if(MD.on)mdSend()},{once:true})}
+ },
+ mdOk(){close();if(BC)bcOff();toast('You can turn the screen off now')}
+});
+/* ---------- 수업 그림: 그림 파일 위에 이름표와 화살표를 얹는다 ---------- */
+// 뜨개 도구의 코바늘 탭: 이름, 한 줄 소개
+const CRS=[
+ ['First loop','Every crochet project starts with this one loop'],
+ ['Chain stitch','It\'s the first row of almost everything'],
+ ['Slip stitch','Use it to join one end to the other'],
+ ['Single crochet','The one you\'ll use most for stuffed toys'],
+ ['Half double crochet','A little taller than single crochet'],
+ ['Double crochet','Great for bags and shawls that grow fast']
+];
+// 화살표 하나: 흰 테두리 위에 주황
+const FAR=d=>`<path d="${d}" stroke="#fff" stroke-width="15"/><path d="${d}" stroke="#E4572E" stroke-width="7" marker-end="url(#fa)"/>`;
+const flW=(b,ar,s,y0=0,xb=0)=>`<svg class="flt" viewBox="0 ${y0} 340 ${290-y0+xb}" role="img" aria-label="${s}" fill="none" stroke-linecap="round" stroke-linejoin="round"><defs><marker id="fa" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.400" markerHeight="3.400" orient="auto"><path d="M1 0L10 5L1 10Z" fill="#E4572E"/></marker></defs><g${S.opt.lf?' transform="translate(340 0) scale(-1 1)"':''}>${b}${(ar||[]).map(FAR).join('')}</g></svg>`;
+let fmC=0;
+const fmW=(t,z=14)=>{
+ try{
+  fmC=fmC||document.createElement('canvas').getContext('2d');
+  fmC.font='700 '+z+'px '+(getComputedStyle(document.documentElement).getPropertyValue('--f')||'sans-serif');
+  return fmC.measureText(t).width
+ }catch(e){return String(t).length*z*.8}
+},
+fmX=(x,t)=>{const w=fmW(t)/2+5;return w>=170?170:Math.max(w,Math.min(340-w,x))};
+const flT=(x,y,t)=>`<text transform="translate(${+fmX(x,t).toFixed(1)} ${y})${S.opt.lf?' scale(-1 1)':''}" text-anchor="middle" class="flx">${LANG=='en'?String(t??'').replace(/^./,c=>c.toUpperCase()):t}</text>`;
+// 한 장면: 그림 파일(h-이름.webp) 위에 점선, 번호, 이름표, 화살표를 얹는다. 움직임이 있으면 아래에 단추 자리를 더 둔다
+function flH(id,say){
+ const q=PIC[id],f=q.p||id;
+ return flW(
+  `<image href="h-${f}.webp?v=${HV[f]}" width="340" height="290"/>`+
+  (q.d?`<path d="${q.d}" stroke="#A8762A" stroke-width="3" stroke-dasharray="1 7"/>`:'')+
+  (q.b||[]).map(d=>`<path d="${d}" stroke="#fff" stroke-width="15"/><path d="${d}" stroke="#E4572E" stroke-width="7"/>`).join('')+
+  (q.n||[]).map(n=>NB(...n)).join('')+
+  (q.t||[]).map(t=>flT(...t)).join('')+
+  mvB(id),
+  q.a,say,0,MVF[id]?52:0
+ ).replace('<svg',`<svg data-q="${id}"`)
+}
+// 그림마다 얹는 것. 자리는 가로 340, 세로 290 안의 점이다
+// t 이름표 [가로, 세로, 글], d 이름표에서 그림까지 점선, a 화살표 길, b 화살표가 뒤로 숨기 전까지의 길(머리 없음), p 같이 쓰는 그림, n 동그라미 번호 [가로, 세로, 번호, 색칠]
+const PIC={
+ // 세어 보기 퀴즈: 코코가 낸 문제(q1~q6)와 답을 보여줄 때(a)
+ q1:{},
+ q1a:{p:'q1',n:[[92,162,1],[118,158,2],[144,155,3],[170,152,4],[196,149,5],[222,146,6],[248,142,7],[274,139,8]]},
+ q2:{},
+ q2a:{p:'q2',n:[[66,163,1],[85,161,2],[104,158,3],[123,156,4],[142,154,5],[160,151,6],[179,149,7],[198,147,8],[217,144,9],[236,142,10],[254,140,11],[273,137,12],[292,135,13]]},
+ q3:{},
+ q3a:{p:'q3',n:[[323,180,1],[323,158,2],[323,135,3],[323,113,4],[323,91,5]]},
+ q4:{},
+ q4a:{p:'q4',n:[[323,213,1],[323,191,2],[323,169,3],[323,146,4],[323,124,5],[323,102,6],[323,80,7],[323,57,8]]},
+ q5:{},
+ q5a:{p:'q5',n:[[315,224,1],[315,206,2],[315,188,3],[315,170,4],[315,151,5],[315,133,6],[315,115,7],[315,97,8],[315,79,9],[315,60,10],[315,42,11]]},
+ q6:{},
+ q6a:{p:'q6',n:[[37,102,1],[57,98,2],[77,94,3],[97,90,4],[117,87,5],[138,83,6],[158,79,7],[178,75,8],[197,72,9],[217,68,10],[237,64,11],[257,60,12],[277,57,13],[297,53,14]]},
+ // 매듭 짓기
+ tb1:{t:[[95,267,'Short end'],[283,124,'To the ball']]},
+ tb2:{t:[[103,267,'Short end'],[295,212,'To the ball'],[246,29,'Over'],[329,29,'Under']]},
+ tb2a:{t:[[272,238,'To the ball'],[104,262,'Short end']],a:['M262 214 C284 178 288 120 280 84']},
+ tb2b:{t:[[244,142,'Under here'],[82,26,'To the ball'],[104,262,'Short end']],d:'M212 144 L198 146'},
+ tb3:{t:[[103,267,'Short end'],[112,25,'To the ball'],[78,78,'Under'],[215,153,'Under']]},
+ tb4:{t:[[103,267,'Short end'],[112,25,'To the ball'],[116,151,'Pinch here']],a:['M126 132L139 114']},
+ tb5:{t:[[103,267,'Short end'],[112,25,'To the ball'],[280,133,'Pull it to the front']],a:['M261 103L303 103']},
+ tb6:{t:[[103,267,'Short end'],[112,25,'To the ball'],[253,73,'Loop'],[301,135,'Pull sideways']],a:['M303 103L336 103']},
+ tb7:{t:[[118,267,'Hold the short end'],[112,25,'To the ball'],[260,73,'Hold the loop tight']]},
+ tb8:{t:[[49,183,'Pull the short end'],[225,96,'Loop'],[214,182,'It becomes a knot'],[118,40,'To the ball']],a:['M89 186L54 209']},
+ tb9:{t:[[260,135,'Loop'],[238,221,'Knot'],[158,276,'Short end'],[103,49,'To the ball']]},
+ tb10:{t:[[63,179,'hook opening down'],[199,79,'Thumb on the flat part']],a:['M202 86L206 113']},
+ tb11:{t:[[214,80,'Big loop'],[272,234,'Hold the knot'],[103,30,'To the ball']],d:'M226 228L203 212',a:['M302 98L252 108']},
+ tb12:{t:[[260,185,'Loop'],[246,226,'Knot'],[103,49,'To the ball']],a:['M321 97L274 102']},
+ tb13:{t:[[212,54,'Pull'],[278,98,'The loop gets smaller'],[158,276,'Short end']],a:['M188 88L152 48']},
+ // 두 손으로 실 잡기
+ ta1:{t:[[243,120,'Loop'],[228,221,'Knot'],[158,276,'Short end'],[103,49,'To the ball']]},
+ ta2:{t:[[170,67,'Index'],[237,218,'Knot'],[89,22,'To the ball']]},
+ ta3a:{t:[[180,60,'Yarn in front of the finger']],d:'M136 68L108 88'},
+ ta3:{t:[[196,107,'Yarn over the finger'],[237,218,'Knot']]},
+ ta4w:{t:[[206,70,'Path of the hook']]},
+ ta4a:{t:[[212,95,'In front of the yarn']]},
+ ta4x:{t:[[212,95,'Yarn over the hook']]},
+ ta4:{t:[[212,95,'Yarn in the hook']]},
+ ta5:{t:[[282,209,'Old loop'],[258,98,'Caught yarn = new loop'],[305,177,'Pull']],d:'M256 204L214 170M264 104L268 126',a:['M274 157L333 150']},
+ ta5b:{t:[[262,206,'It\'s out of the loop']]},
+ ta6:{t:[[283,208,'chain 1'],[268,164,'New loop']],d:'M255 203L219 184'},
+ // 사슬뜨기
+ tc2:{t:[[235,159,'First loop'],[219,220,'Knot'],[155,267,'Short end'],[118,46,'To the ball']],d:'M206 214L185 211'},
+ tc4:{t:[[229,92,'Old loop']],d:'M214 96L199 122'},
+ tc4b:{t:[[262,60,'Into the old loop']]},
+ tc5:{t:[[155,53,'to the index finger'],[237,73,'Old loop'],[264,182,'Caught yarn = new loop'],[60,205,'Knot'],[314,156,'Pull']],d:'M129 55L128 76M222 76L214 85M260 168L245 129M74 200L138 197',a:['M283 136L335 129']},
+ tc5b:{t:[[252,198,'It\'s out of the loop']]},
+ tc6:{t:[[90,170,'1 chain just made'],[253,162,'New loop'],[118,208,'Knot']],d:'M141 165L173 162M131 203L148 203'},
+ tc6b:{t:[[252,126,'New loop'],[276,214,'Pinch just below'],[228,66,'Yarn stays on the finger']],d:'M230 130L221 138M226 212L204 202'},
+ tc7:{t:[[56,157,'Don\'t count the knot'],[284,38,'Don\'t count the loop']],d:'M316 42L326 86',n:[[57,215,1],[84,212,2],[112,209,3],[139,205,4],[167,202,5],[194,199,6],[222,195,7],[249,192,8],[277,188,9],[305,185,10]]},
+ // 짧은뜨기 첫 줄
+ td1a:{t:[[36,186,'Knot'],[296,102,'don\'t count']],d:'M283 98L268 100',p:'td1',n:[[102,254,4],[144,252,3],[186,245,2],[228,240,1]]},
+ // 짧은뜨기 둘째 줄
+ te0:{t:[[70,60,'1 loop left']]},
+ te0a:{t:[[70,60,'Yarn over']]},
+ te0b:{t:[[240,34,'out through the loop']]},
+ te0x:{t:[[44,140,'Loop that slipped off']],d:'M56 128L70 112'},
+ te1c:{t:[[58,172,'1 chain just made'],[73,267,'Knot']],d:'M64 154L91 126M67 255L60 238',p:'te1'},
+ te1:{t:[[73,267,'Knot'],[214,276,'Turn like a page']],d:'M67 255L60 238',a:['M274 247L153 247']},
+ te1m:{t:[[232,120,'The hook stays put'],[226,196,'Only the piece turns']]},
+ te2s:{t:[[301,107,'chain 1'],[292,276,'Knot'],[222,283,'Work to the left']],d:'M273 104L261 111M290 263L298 236',a:['M176 262L66 278'],p:'te2'},
+ te2:{t:[[301,107,'chain 1'],[122,113,'Both strands of the first stitch'],[292,276,'Knot']],d:'M273 104L261 111M290 263L298 236',a:['M178 119L209 141']},
+ te2x:{t:[[74,92,'Point the tip down'],[303,114,'It crosses in an X']]},
+ te2i:{t:[[86,92,'Goes behind the piece'],[276,246,'Push from the front']],d:'M100 104L148 142',a:['M326 172L282 166']},
+ te2a:{t:[[64,90,'Out the back'],[276,276,'In from the front']]},
+ te2b:{t:[[70,102,'Yarn over']],d:'M92 104L126 112'},
+ te3a:{t:[[250,236,'Pull it out of the stitch'],[302,72,'Old loop']],d:'M294 84L280 108',a:['M248 206L300 198']},
+ te3x:{t:[[268,62,'untwisted']]},
+ te3b:{t:[[100,112,'Lift it up'],[304,38,'Old loop']],a:['M152 138V94']},
+ te3:{t:[[178,42,'New loop'],[303,44,'Old loop']]},
+ te4:{t:[[66,86,'Yarn over'],[262,28,'2 loops']],d:'M88 89L124 100'},
+ te4b:{t:[[232,24,'Through both loops']]},
+ te4c:{t:[[56,34,'2 loops slipped off']]},
+ te5:{t:[[311,121,'Stitch just made']],d:'M281 117L268 118'},
+ te5n:{t:[[122,105,'Next stitch'],[311,121,'Stitch just made']],d:'M281 117L268 118',a:['M150 119L171 146'],p:'te5'},
+ ts1:{t:[[74,92,'Last stitch']],d:'M84 104L104 148'},
+ ts2:{t:[[126,82,'1 loop left'],[196,250,'2nd row, 10 stitches']],d:'M94 90L80 100M196 238L196 148'},
+ // 긴뜨기
+ ts2f:{t:[[126,82,'1 loop left'],[196,250,'Second row, just made']],d:'M94 90L80 100M196 238L196 148'},
+ ts2a:{t:[[70,60,'Yarn over']]},
+ ts2b:{t:[[190,50,'out through the loop']]},
+ ts2x:{t:[[170,56,'Loop that slipped off']],d:'M144 62L90 110'},
+ tf0c:{t:[[30,154,'chain 1']],d:'M48 142L70 128'},
+ tf0a:{t:[[70,60,'Yarn over']]},
+ tf0b:{t:[[190,50,'out through the loop']]},
+ tf0x:{t:[[170,28,'Loop that slipped off']],d:'M144 36L90 98'},
+ tf1c:{t:[[28,146,'2 chains']],d:'M46 134L64 120'},
+ tf1:{t:[[200,285,'Turn like a page']],a:['M274 257L153 257']},
+ tf1m:{t:[[230,112,'The hook stays put'],[62,282,'Only the piece turns']],a:['M262 280Q200 294 126 256']},
+ tf1u:{t:[[307,130,'2 chains'],[70,40,'yarn behind the hook']]},
+ tf1v:{t:[[66,60,'over the top to the front']]},
+ tf1y:{t:[[78,104,'from the front to underneath']]},
+ tf2s:{t:[[228,20,'Wrap'],[307,130,'2 chains']],d:'M282 126L262 122',p:'tf2'},
+ tf2:{t:[[307,130,'2 chains'],[116,122,'Both strands of the first stitch']],d:'M282 126L262 122',a:['M172 130L207 156']},
+ tf2p:{t:[[306,76,'Press'],[190,100,'Wrap']],d:'M212 88L219 77'},
+ tf2x:{t:[[62,112,'Point the tip down'],[212,24,'It crosses in an X']]},
+ tf2i:{t:[[86,104,'Goes behind the piece'],[276,250,'Push from the front']],d:'M104 116L166 160',a:['M326 186L286 182']},
+ tf2a:{t:[[60,104,'Out the back'],[306,62,'Wrap'],[276,280,'In from the front']],d:'M304 70L290 116'},
+ tf2b:{t:[[70,116,'Yarn over'],[306,62,'Wrap']],d:'M92 118L126 125M304 70L290 116'},
+ tf3a:{t:[[250,250,'Pull it out of the stitch'],[306,72,'Old loop']],a:['M248 222L300 214']},
+ tf3b:{t:[[124,124,'Lift it up'],[228,20,'Wrap']],a:['M176 142V94']},
+ tf3:{t:[[174,22,'New loop'],[230,20,'Wrap'],[300,22,'Old loop']]},
+ tf4:{t:[[80,117,'Yarn over'],[306,96,'3 loops']],d:'M100 106L149 76'},
+ tf4b:{t:[[250,20,'through all 3 loops']]},
+ tf4c:{t:[[130,96,'3 loops slipped off']],d:'M178 98L206 88'},
+ tf5:{t:[[306,116,'Half double crochet'],[310,200,'Single crochet']],d:'M277 78L277 154M277 176L277 214'},
+ tf5n:{t:[[122,119,'Next stitch']],a:['M150 133L171 161'],p:'tf5'},
+ // 한길긴뜨기
+ tg0f:{t:[[136,70,'1 loop left'],[180,280,'Half double crochet row, just made']],d:'M100 82L84 94M196 268L196 140'},
+ tg0a:{t:[[70,60,'Yarn over']]},
+ tg0b:{t:[[190,50,'out through the loop']]},
+ tg0x:{t:[[170,56,'Loop that slipped off']],d:'M144 62L90 110'},
+ tg0c:{t:[[30,154,'chain 1']],d:'M48 142L70 128'},
+ tg0d:{t:[[70,60,'Yarn over']]},
+ tg0e:{t:[[190,50,'out through the loop']]},
+ tg0y:{t:[[170,28,'Loop that slipped off']],d:'M144 36L90 98'},
+ tg1c:{t:[[28,146,'2 chains']],d:'M46 134L64 120'},
+ tg1:{t:[[200,285,'Turn like a page']],a:['M274 257L153 257']},
+ tg1m:{t:[[230,112,'The hook stays put'],[62,282,'Only the piece turns']],a:['M262 280Q200 294 126 256']},
+ tq1u:{t:[[307,130,'2 chains'],[70,40,'yarn behind the hook']]},
+ tq1v:{t:[[66,60,'over the top to the front']]},
+ tq1y:{t:[[78,104,'from the front to underneath']]},
+ tq2s:{t:[[228,20,'Wrap'],[307,130,'2 chains']],d:'M282 126L262 122',p:'tq2'},
+ tq2:{t:[[307,130,'2 chains'],[116,122,'Both strands of the first stitch']],d:'M282 126L262 122',a:['M172 130L207 156']},
+ tg2p:{t:[[306,76,'Press'],[190,100,'Wrap']],d:'M212 88L219 77'},
+ tq2x:{t:[[62,112,'Point the tip down'],[212,24,'It crosses in an X']]},
+ tq2i:{t:[[86,104,'Goes behind the piece'],[276,250,'Push from the front']],d:'M104 116L166 160',a:['M326 186L286 182']},
+ tq2a:{t:[[60,104,'Out the back'],[306,62,'Wrap'],[276,280,'In from the front']],d:'M304 70L290 116'},
+ tq2b:{t:[[70,116,'Yarn over'],[306,62,'Wrap']],d:'M92 118L126 125M304 70L290 116'},
+ tq3a:{t:[[250,250,'Pull it out of the stitch'],[306,72,'Old loop']],a:['M248 222L300 214']},
+ tq3b:{t:[[124,124,'Lift it up'],[228,20,'Wrap']],a:['M176 142V94']},
+ tq3:{t:[[174,22,'New loop'],[230,20,'Wrap'],[300,22,'Old loop']]},
+ tg4:{t:[[80,117,'Yarn over'],[214,18,'Only these 2']],d:'M100 106L149 76'},
+ tg4b:{t:[[190,20,'Through 2 loops only'],[306,104,'This loop stays']]},
+ tg4c:{t:[[120,104,'2 loops slipped off'],[306,40,'The last 2']]},
+ tg5:{t:[[80,111,'Yarn over'],[303,96,'The last 2']],d:'M100 100L149 70'},
+ tg5b:{t:[[232,26,'through the last 2']]},
+ tg5c:{t:[[110,70,'2 loops slipped off']],d:'M160 72L207 66'},
+ tg6:{t:[[307,135,'New stitch height'],[310,223,'Half double crochet']],d:'M277 188L277 72M277 242L277 194'},
+ tg6n:{t:[[122,155,'Next stitch']],a:['M150 169L171 197'],p:'tg6'},
+ // 마무리
+ ti1a:{t:[[186,46,'Cut, leaving a hand\'s length'],[74,14,'To the ball']]},
+ ti1b:{t:[[150,46,'snip'],[30,156,'Yarn left']]},
+ ti1:{t:[[84,28,'cut yarn end'],[118,64,'Yarn over']]},
+ ti2:{t:[[153,42,'Pull all the way out'],[54,77,'Loop'],[62,172,'Passes through the hole']],d:'M68 75L103 87',a:['M129 68L176 59']},
+ ti2b:{t:[[120,60,'The whole end is out']]},
+ ti2c:{t:[[70,82,'The loop tightens'],[260,70,'Pull the yarn end']],a:['M172 66L184 24']},
+ ti3:{t:[[60,120,'tied tight'],[237,63,'Yarn left']],d:'M89 119L111 133M214 58L176 58'},
+ ti4:{t:[[228,64,'Yarn needle'],[54,34,'Thread the eye']],d:'M228 51L228 41',a:['M10 46L45 54']},
+ ti5:{t:[[153,64,'Inside the stitches'],[303,70,'Needle tip']],d:'M303 74L294 88',a:['M92 96L228 62']},
+ ti6:{t:[[147,62,'Turn around, once more']],a:['M228 62L92 96']},
+ ti7:{t:[[45,121,'Cut close']],d:'M26 125L20 183'},
+ ti8:{t:[[153,69,'All finished!']]},
+ // 빼뜨기
+ th1a:{p:'th1',n:[[107,166,1],[90,188,2],[105,246,3],[153,274,4],[250,246,5],[261,206,6]]},
+ th1:{t:[[63,156,'First chain']],d:'M84 150L118 151'},
+ th1b:{t:[[66,112,'First chain'],[170,62,'Hook tip at the chain']],d:'M90 118 L118 134',a:['M284 58 L250 69']},
+ th1c:{t:[[56,130,'Into the first chain']],a:['M262 66 L226 78']},
+ th2:{t:[[63,137,'Into the first chain'],[54,225,'Hook tip']],d:'M97 136L128 148M60 212L67 190'},
+ th3:{t:[[39,135,'Yarn over']],d:'M54 138L86 158'},
+ th3b:{t:[[62,150,'Out of the chain']],a:['M166 128L214 116']},
+ th3c:{t:[[62,150,'Yarn from the chain'],[290,60,'Old loop']]},
+ th4:{t:[[160,40,'Through the old loop']]},
+ th4c:{t:[[176,40,'Loop that slipped off']]},
+ th5:{t:[[269,121,'Slip stitch']],d:'M247 117L196 138'},
+ // 컵받침
+ tj1:{t:[[63,141,'Don\'t count the knot'],[260,77,'Don\'t count the loop'],[170,234,'One V is one chain']],d:'M63 146L26 177M274 83L292 116',n:[[38,204,1],[106,196,5],[189,186,10],[290,173,16]]},
+ td1:{t:[[36,186,'Knot'],[186,281,'Insert into chain 2']],a:['M126 164L160 190'],n:[[102,254,4],[144,252,3],[186,245,2,1],[228,240,1]]},
+ td1p:{t:[[108,282,'Pinch here']],a:['M116 262L136 224'],p:'td1'},
+ td1x:{t:[[236,66,'Point the tip down'],[298,128,'It crosses in an X']],d:'M294 136L276 176',a:['M236 82L236 150']},
+ td1y:{t:[[72,146,'Under the top strand']],d:'M122 154L172 184',a:['M286 285L246 264']},
+ td2:{t:[[56,146,'Out at the back']],d:'M94 154L114 166'},
+ td3:{t:[[56,146,'Yarn over'],[286,146,'Old loop']],d:'M80 153L114 167M284 156L278 172'},
+ td3b:{t:[[176,281,'Pull out of the chain'],[286,146,'Old loop']],d:'M206 272L222 252M284 156L278 172'},
+ td3c:{t:[[270,84,'Lift it up'],[224,132,'New loop'],[290,250,'Old loop']],d:'M292 240L294 222',a:['M314 142V92']},
+ td4:{t:[[188,72,'New loop'],[266,62,'Old loop']]},
+ td5:{t:[[48,112,'Yarn over'],[226,60,'2 loops']],d:'M66 120L86 134'},
+ td5a:{t:[[172,64,'Into the first loop'],[262,64,'Old loop']]},
+ td5b:{t:[[224,60,'Through both loops'],[306,178,'Pull']],a:['M286 160L332 154']},
+ td5c:{t:[[96,96,'2 loops slipped off'],[284,58,'Only the yellow yarn stays']],d:'M140 104L176 126'},
+ td6:{t:[[150,49,'1 loop left'],[306,172,'Stitch just made']],d:'M190 54L206 70M266 136Q274 136 274 144V200Q274 208 266 208'},
+ td6n:{t:[[92,146,'Next chain']],a:['M100 160L124 188']},
+ tj2:{t:[[170,16,'15 in a row'],[316,140,'16 rows']],d:'M70 40L268 20M292 229L292 44'},
+ // 대바늘 매듭 고리
+ tk1:{t:[[118,262,'Short end'],[262,150,'To the ball'],[66,166,'one hand']],d:'M40 240 L36 232 C80 216 112 194 140 160 L147 166'},
+ tk2:{t:[[118,262,'Short end'],[290,140,'To the ball']],a:['M262 88 C258 32 196 12 141 14 C84 18 56 62 62 110 C74 160 128 178 168 214 C190 236 220 246 258 246']},
+ tk2b:{t:[[96,262,'Short end'],[70,40,'To the ball']],a:['M34 142 C60 186 120 190 158 226 C182 246 214 250 250 248']},
+ tk3:{t:[[112,262,'Short end'],[262,200,'To the ball'],[72,178,'Ball side on top']],d:'M112 180 L134 182'},
+ tk3b:{t:[[112,262,'Short end'],[290,120,'To the ball']],b:['M232 96L213 96'],a:['M190 96L150 96']},
+ tk3c:{t:[[214,22,'To the ball'],[262,112,'Goes behind'],[112,254,'Short end']],d:'M220 116L202 122',a:['M160 24C130 14 92 18 64 38']},
+ tk4:{t:[[52,28,'To the ball'],[222,142,'Behind'],[66,92,'Behind']],d:'M200 144 L190 146 M84 86 L97 80'},
+ tk5:{t:[[112,262,'Short end'],[262,88,'Needles']],a:['M306 130 L252 130']},
+ tk6:{t:[[112,262,'Short end'],[214,46,'Under the yarn']],d:'M188 54 L148 94',a:['M306 130 L252 130']},
+ tk7:{t:[[112,262,'Short end'],[52,28,'To the ball'],[226,46,'The yarn is caught']],d:'M196 56 L148 94'},
+ tk7b:{t:[[112,262,'Short end'],[44,176,'To the ball']],a:['M34 56 C24 78 20 98 22 120']},
+ tk8a:{t:[[136,258,'Pull the short end'],[44,136,'To the ball']],a:['M84 212 L48 244']},
+ tk8:{t:[[136,258,'Pull the short end'],[228,176,'It gets smaller']],a:['M84 212 L48 244']},
+ tk9:{t:[[208,172,'Knot'],[216,130,'The loop is still big'],[112,258,'Short end']]},
+ tk9b:{t:[[70,136,'Pull the ball side'],[216,122,'The loop gets smaller']],a:['M76 196 L34 208']},
+ tk10:{t:[[36,132,'To the ball'],[206,148,'Knot'],[158,74,'first stitch']]},
+ // 코 잡기
+ tl1:{t:[[196,72,'first stitch'],[52,150,'To the ball'],[204,258,'Short end']]},
+ tl2:{t:[[128,40,'To the ball'],[96,212,'Swing it in a circle']],a:['M96 74 C118 96 104 146 28 186']},
+ tl3:{t:[[62,50,'Circle'],[92,196,'Ball side on top']],d:'M80 186 L64 152'},
+ tl4:{t:[[84,50,'Hold it to the tip']],a:['M92 104 L112 104']},
+ tl5:{t:[[118,40,'Into the circle']],a:['M30 58 L68 58']},
+ tl6:{t:[[152,62,'Still big'],[56,146,'To the ball']]},
+ tl7:{t:[[60,146,'Pull gently']],a:['M88 188 L40 200']},
+ tl8:{t:[[178,72,'2'],[198,72,'1'],[132,50,'New stitch done']],d:'M160 58 L171 64'},
+ tl8b:{t:[[62,50,'Another circle'],[178,72,'2'],[198,72,'1']],a:['M98 72 C108 66 116 72 122 90']},
+ tl8c:{t:[[62,146,'Pull'],[179,72,'2'],[198,72,'1']],a:['M88 190 L40 200']},
+ tl9:{t:[[161,72,'3'],[179,72,'2'],[197,72,'1']]},
+ tl9b:{t:[[145,72,'6'],[232,72,'1']]},
+ tl10:{t:[[145,72,'10'],[302,72,'1'],[224,56,'10 stitches']]},
+ // 겉뜨기
+ tm1:{t:[[62,78,'last stitch made'],[48,196,'To the ball'],[262,216,'Short end']],a:['M110 50 C150 26 210 26 246 48']},
+ tm2:{t:[[172,64,'Turn it like a page']],a:['M116 44 C150 22 200 22 232 42']},
+ tm2b:{t:[[172,64,'keep turning']],a:['M116 44 C150 22 200 22 232 42']},
+ tm3:{t:[[278,78,'first stitch'],[292,204,'To the ball'],[70,216,'Short end']]},
+ tm4:{t:[[150,94,'With stitches'],[190,118,'Empty needle'],[206,262,'Yarn ball']]},
+ tm5:{t:[[211,70,'first stitch'],[288,150,'To the ball'],[186,196,'Tip in front']],a:['M212 236 L196 212']},
+ tm6:{t:[[244,62,'into the stitch, front to back'],[288,150,'To the ball']],a:['M224 246 L206 200']},
+ tm7:{t:[[258,64,'Out at the back'],[288,150,'To the ball']],d:'M218 60 L196 58',a:['M224 246 L206 200']},
+ tm7b:{t:[[290,60,'To the ball'],[284,190,'lift the yarn']],a:['M262 166 C290 146 296 116 284 84']},
+ tm8:{t:[[92,40,'behind the needle']],a:['M250 42 C234 22 212 14 184 20']},
+ tm8a:{t:[[222,40,'around to the left']],a:['M100 52 C82 50 66 56 54 72']},
+ tm8b:{t:[[118,52,'over to the front']],a:['M184 18 C198 6 214 6 228 18']},
+ tm9:{t:[[108,52,'wrapped once'],[304,202,'To the ball']],a:['M258 62 C276 78 288 96 292 118']},
+ tm10a:{t:[[258,64,'slide the needle down gently'],[292,118,'keep the yarn snug']],a:['M206 210 L224 256']},
+ tm10:{t:[[252,64,'the yarn comes into the stitch']],a:['M206 210 L224 256']},
+ tm11:{t:[[138,206,'new loop to the front'],[211,70,'old stitch']],d:'M168 194 L202 148'},
+ tm11b:{t:[[108,206,'Tip up']],a:['M176 232 L160 194']},
+ tm12a:{t:[[108,206,'Tip up']],a:['M176 232 L160 194']},
+ tm12:{t:[[112,52,'New loop'],[258,72,'old stitch']],d:'M136 58 L190 102 M240 76 L222 86'},
+ tm13a:{t:[[266,70,'push the old stitch']],a:['M236 88 L272 88']},
+ tm13:{t:[[270,72,'about to slip off']],a:['M264 90 L300 90']},
+ tm13b:{t:[[120,58,'the old stitch is off'],[274,70,'New loop']],d:'M168 64 L204 110 M254 76 L236 88'},
+ tm14:{t:[[226,70,'New stitch'],[178,196,'held by the old stitch']],d:'M184 184 L193 150'},
+ tm15a:{t:[[150,68,'into the 2nd stitch'],[96,214,'1st new stitch stays']],d:'M154 206L170 188',a:['M254 252L236 208']},
+ tm15b:{t:[[92,50,'Out at the back']]},
+ tm15c:{t:[[78,54,'Wrap once']],a:['M254 92L294 126']},
+ tm15d:{t:[[292,234,'Slide down']],a:['M222 204L238 246']},
+ tm15e:{t:[[92,208,'New loop']],d:'M112 198L162 146'},
+ tm15f:{t:[[94,60,'New loop'],[292,224,'Lift it up']],d:'M116 64L144 109',a:['M246 240L230 200']},
+ tm15g:{t:[[226,70,'old stitch'],[302,226,'Push']],d:'M212 77L204 87',a:['M270 204L310 204']},
+ tm15h:{t:[[108,212,'the old stitch is off']],d:'M136 202L154 173'},
+ tm15:{t:[[202,66,'2 new stitches'],[64,66,'stitches left']]},
+ tm16:{t:[[172,82,'10 new stitches']]},
+ tm17a:{t:[[172,68,'Turn it like a page']],a:['M116 48 C150 26 200 26 232 46']},
+ tm17b:{t:[[172,68,'keep turning']],a:['M116 48 C150 26 200 26 232 46']},
+ tm17:{t:[[306,82,'first stitch'],[172,68,'Turned']]},
+ tm17n:{t:[[146,106,'first stitch'],[194,72,'Empty needle'],[212,262,'Yarn ball']],d:'M192 82L186 142'},
+ tm18:{t:[[172,82,'Garter stitch'],[300,278,'To the ball']],d:'M330 264L330 184'},
+ // 코막음
+ tn1:{t:[[270,62,'1 knitted first'],[201,62,'2'],[84,62,'stitches left']]},
+ tn2:{t:[[245,62,'1'],[201,62,'2'],[110,42,'left needle tip']],a:['M90 58 L132 61']},
+ tn3:{t:[[286,62,'into loop 1'],[201,62,'2']],a:['M286 119 L316 121']},
+ tn4:{t:[[246,62,'1'],[201,62,'2'],[304,136,'it\'s in']]},
+ tn5:{t:[[292,40,'lift 1 up']],a:['M300 88 L300 58']},
+ tn6p:{t:[[288,26,'Press stitch 2'],[304,60,'Stitch 1']],d:'M258 28L240 32'},
+ tn6a:{t:[[256,28,'over 2']],a:['M264 60 C254 48 242 43 226 43']},
+ tn6:{t:[[284,58,'all the way over the tip']],a:['M222 58 C204 40 182 36 162 40']},
+ tn7a:{t:[[206,40,'take out only the left needle']],a:['M168 58 L132 58']},
+ tn7:{t:[[202,64,'only 1 loop now'],[290,116,'1, passed over']]},
+ tn8:{t:[[202,64,'1'],[158,64,'2'],[104,46,'newly knitted']],d:'M134 50 L148 58'},
+ tn8a:{t:[[212,28,'again, 1 over 2']],a:['M220 60 C210 48 198 43 182 43']},
+ tn8b:{t:[[158,64,'only 1 again']]},
+ tn9:{t:[[128,62,'last loop'],[44,150,'To the ball']]},
+ tn10:{t:[[38,146,'15 cm tail'],[128,62,'last loop']]},
+ tn10b:{t:[[38,146,'15 cm tail'],[90,276,'snip']]},
+ tn11a:{t:[[66,60,'make the loop bigger']],a:['M160 92 L160 54']},
+ tn11:{t:[[240,52,'take out the needle'],[72,72,'Loop']],a:['M214 96 L252 96']},
+ tn12a:{t:[[66,42,'cut yarn end']],a:['M60 58 L94 58']},
+ tn12:{t:[[222,66,'into the loop']],a:['M178 86 L212 86']},
+ tn12b:{t:[[240,44,'Pull all the way out']],a:['M250 78 L284 68']},
+ tn13:{t:[[170,42,'pull tight']],a:['M186 66 L220 53']},
+ tn14:{t:[[72,86,'tied tight']],a:['M184 62 L214 44']},
+ tn15:{t:[[172,70,'Done'],[74,62,'Yarn end'],[262,212,'Starting tail']]},
+ tn16:{t:[[160,14,'Needle eye'],[236,62,'Leave a little out']]},
+ tn17:{t:[[196,210,'Into the gap']],d:'M170 200L104 152',a:['M104 236L128 206']},
+ tn18:{t:[[140,204,'Inside 5 stitches'],[268,204,'Tip comes out']],d:'M84 186L84 190L200 190L200 186M256 194L226 146'},
+ tn19:{t:[[186,34,'Pull all the way out'],[140,204,'Yarn is hidden inside']],d:'M140 192L140 154',a:['M284 66L318 40']},
+ tn20:{t:[[240,204,'Cut close']],d:'M226 194L212 152'},
+ tn20b:{t:[[236,204,'Yarn end']],d:'M230 194L219 148'},
+ tn21:{t:[[170,204,'All set']]}
+};
+// 그림 위의 동그라미 번호
 const NB=(x,y,n,on)=>`<circle cx="${x}" cy="${y}" r="11" fill="${on?'#F4C98A':'#fff'}" stroke="#5A3E1E" stroke-width="1.5"/>`+flT(x,y+5,n);
-const SCD=[['Chain 11. If you have 10 from the last lesson, add 1. Do not count the loop on the hook. Below it count one, two! Find the second chain','td1'],['Pinch the chain with the thumb and middle finger of your other hand. Put the hook under the top strand, front to back','td2'],['Catch the yarn with the hook tip. Pull only the caught yarn out of the chain','td3'],['The yarn is through. Now there are 2 loops on the hook','td4'],['Yarn over once more. You will pull this yarn through the 2 loops','td5'],['Pull the caught yarn through the holes of both loops at once. Keep the notch facing down so it doesn\'t snag. The 2 loops slip off the hook','td5b'],['One single crochet done! Move one chain toward the knot: put the hook into the chain just left of the stitch you made and repeat from step 2. Leave the 1 loop on the hook. One stitch in each chain, 10 in all! Do not work into the knot','td6']];
-const HV={tk1:'f0bec',tk2:'f0bec',tk2b:'d85eb',tk3:'e9aa6',tk3b:'2a195',tk4:'4286b',tk5:'a9d5b',tk6:'d2c99',tk7:'84d47',tk7b:'db8b2',tk8a:'b6a87',tk8:'be8af',tk9:'8c56f',tk9b:'c8f80',tk10:'9c3d4',tl1:'7513f',tl2:'f2c5c',tl3:'b7cc4',tl4:'fc805',tl5:'4c88c',tl6:'74dbf',tl7:'81352',tl8:'2f34c',tl8b:'7561a',tl8c:'cdb15',tl9:'a0a37',tl9b:'60051',tl10:'57c79',tm1:'c881d',tm2:'85b65',tm2b:'948d7',tm3:'be0ba',tm4:'fe802',tm5:'e077e',tm6:'8006d',tm7:'f4d02',tm7b:'f7212',tm8:'6083d',tm8a:'160bb',tm8b:'db347',tm9:'a6f41',tm10a:'f8219',tm10:'0a25e',tm11:'95483',tm11b:'c79dc',tm12a:'cf8b5',tm12:'3d581',tm13a:'58077',tm13:'e5bcf',tm13b:'6b6ae',tm14:'84290',tm15a:'1ac01',tm15b:'b429b',tm15c:'d89be',tm15:'4b584',tm16:'7326d',tm17a:'7b93d',tm17b:'ecbcf',tm17:'41760',tm18:'ce6ba',tn1:'13664',tn2:'bf80a',tn3:'82117',tn4:'99cb5',tn5:'e9117',tn6a:'35137',tn6:'0e978',tn7a:'89368',tn7:'0b282',tn8:'b4081',tn8a:'151c3',tn8b:'ebf31',tn9:'12e77',tn10:'542dd',tn10b:'9ccc9',tn11a:'f4198',tn11:'1bb13',tn12a:'2503b',tn12:'1ec6c',tn12b:'76ff7',tn13:'8674e',tn14:'10b0b',tn15:'346c5',f2:'fe0d1',f2t:'30992',f3:'ab98a',f3t:'66efc',k1:'35b04',k2:'98ea3',k3:'76701',k4:'6c1ea',k5:'17f7b',k6:'5bb09',k7:'a844d',k8:'72f1b',k9:'eb3dc',k10:'dacab',k11:'1d2f3',k12:'0de98',k13:'1e398',q1:'bd0f4',q2:'c5fb1',q3:'c7621',q4:'b9dc2',q5:'ac3cf',q6:'bddb0',ta1:'f9d9b',ta2:'3b40e',ta3:'cf474',ta3a:'c634f',ta4:'899c8',ta4a:'28729',ta4w:'597a6',ta4x:'705ff',ta5:'6f224',ta5b:'18050',ta6:'e5b37',tb1:'6458f',tb10:'ec676',tb11:'7027b',tb12:'ff036',tb13:'39ca9',tb2:'0eb8b',tb2a:'f16c5',tb2b:'1c926',tb3:'c110f',tb4:'989b5',tb5:'90b7d',tb6:'c3c52',tb7:'c3c52',tb8:'9e8cf',tb9:'5cee5',tc2:'62c40',tc4:'a03ae',tc4b:'805a6',tc5:'783f1',tc5b:'69c36',tc6:'b1fe1',tc7:'3568c',td1:'772c7',td1x:'4e501',td1y:'5dbb7',td2:'59b72',td3:'9672b',td3b:'2aaea',td3c:'7772c',td4:'6093b',td5:'818d7',td5a:'4d0c2',td5b:'97144',td5c:'7ee10',td6:'2636e',td6n:'2636e',te0:'fd1f7',te0a:'105c1',te0b:'6c76e',te0x:'81699',te1:'a3aa6',te1m:'4404c',te2:'f7958',te2a:'4ccfa',te2b:'74d6f',te2i:'86c0e',te2x:'a5f85',te3:'6aaf8',te3a:'80d04',te3b:'802bf',te3x:'e9974',te4:'217ee',te4b:'3bdfc',te4c:'a00b2',te5:'b620e',tf0a:'c6980',tf0b:'2974e',tf0c:'51014',tf0x:'64e2c',tf1:'c868b',tf1c:'cccbe',tf1m:'8f462',tf1u:'272ca',tf1v:'15ef0',tf1y:'8160c',tf2:'3ea1e',tf2a:'9f5f5',tf2b:'d1fe0',tf2i:'7b3db',tf2x:'4ad95',tf3:'c8b2c',tf3a:'d5fe3',tf3b:'bf989',tf4:'6142b',tf4b:'b1977',tf4c:'e5fda',tf5:'e5dbe',tg0a:'40589',tg0b:'8af0a',tg0c:'0559f',tg0d:'24510',tg0e:'31c70',tg0f:'cb6f3',tg0x:'d5ba0',tg0y:'edb0d',tg1:'ed7f7',tg1c:'2e513',tg1m:'8c252',tg4:'60c8b',tg4b:'7b1bb',tg4c:'d1528',tg5:'a7feb',tg5b:'bd4d8',tg5c:'2a1fd',tg6:'1d4b4',th1:'b5358',th1b:'c4067',th1c:'94e63',th2:'55f43',th3:'0be7c',th3b:'9ef42',th3c:'9af43',th4:'c38e5',th4c:'bf60c',th5:'82b2b',ti1:'eccb3',ti1a:'b9f20',ti1b:'f96f3',ti2:'3c73f',ti2b:'e9a0c',ti2c:'f643c',ti3:'7109d',ti4:'a137c',ti5:'6d737',ti6:'31ae3',ti7:'c7083',ti8:'e0070',tj1:'27139',tj2:'49f66',tq1u:'06902',tq1v:'3fb11',tq1y:'89ada',tq2:'5e922',tq2a:'4e6be',tq2b:'e58d3',tq2i:'d88dd',tq2x:'967de',tq3:'cc62a',tq3a:'68b7d',tq3b:'6ae10',ts1:'37b25',ts2:'8119e',ts2a:'40ca9',ts2b:'e99d6',ts2f:'8119e',ts2x:'6c4a1',tq0a:'3d6cc',tq0b:'d15f0',tq0c:'f7340',tq1:'aacd2'},HVM={ta3:'17107',ta4:'eef20',ta5:'fe6d2',td2:'815fa',tb5:'bef29',td5b:'7f767',td3:'07ed3',th4:'f3b19',tf4:'c6aef',tg4:'96fcf',tg5:'e3140',ti2:'d190f',tc4:'87cca',te1:'94639',tb2:'6b87b',te2a:'125aa',te3:'ae664',te4:'36dbd',tf2a:'8068f',tf2s:'f05bb',tf3:'9efb1',tq2s:'e57de',tq2a:'68325',tq3:'a5e74',tk7:'1d26e',tl6:'34ebd',tm9:'a6e3b',tm12:'c4159',tm14:'36f1a',tn7:'e4df4'};
-const MVF={"ta3":[1000,700,800,800,1700],"ta4":[1000,700,900,1100,800,1800],"ta5":[900,600,600,600,600,600,1500],"td2":[900,700,700,1300,800,700,1700],"tb5":[900,700,700,800,700,700,1600],"td5b":[1000,800,900,1000,800,800,1700],"td3":[800,1000,700,900,1000,700,1700],"th4":[1000,800,1000,700,700,1600],"tf4":[900,700,800,1000,700,700,1600],"tg4":[900,700,800,1000,700,800,1600],"tg5":[900,800,1000,700,700,1600],"ti2":[900,800,800,700,700,1600],"tc4":[900,600,600,700,600,600,1500],"te1":[1100,600,600,600,600,600,1700],"tb2":[900,700,700,700,700,1100,1700],"te2a":[1000,600,600,700,1300,700,700,700,1700],"te3":[900,700,700,800,1100,700,700,700,1700],"te4":[900,700,700,900,700,700,1700],"tf2a":[900,600,600,700,1300,700,700,700,1700],"tf2s":[1000,800,900,800,800,1700],"tf3":[900,600,600,700,700,700,700,700,700,1700],"tq2s":[1000,800,900,800,800,1700],"tq2a":[900,600,600,700,1300,700,700,700,1700],"tq3":[900,600,600,700,700,700,700,700,700,1700],"tk7":[1000,700,700,700,700,1700],"tl6":[1000,700,700,700,700,1700],"tm9":[1000,700,700,700,700,1700],"tm12":[1000,700,700,700,700,700,1700],"tm14":[1000,700,700,700,1700],"tn7":[1000,700,700,700,700,1700]},MVC={"tb2":[[1,"Hold the ball side"],[2,"Swing it in a circle"],[5,"Cross over the short end"],[7,"Crossed in an X"]],"te2a":[[1,"Point the hook tip down"],[4,"The loop crosses in an X"],[6,"Go under both strands"],[9,"The tip came out the back"]],"te3":[[1,"Yarn held in the hook"],[3,"Pull it out of the stitch"],[5,"The twisted loop untwists"],[7,"Pull it up"],[9,"Now there are 2 loops"]],"te4":[[1,"Hook the yarn"],[3,"Through both loops at once"],[5,"It's off the hook"],[7,"Only 1 loop on the hook"]],"tf2a":[[1,"Point the hook tip down"],[5,"The loop crosses in an X"],[6,"Go under both strands"],[9,"The tip came out the back"]],"tf2s":[[1,"The yarn is behind the hook"],[2,"Up from behind the hook"],[3,"over the top to the front"],[5,"from the front to underneath"],[6,"Wrapped once"]],"tf3":[[1,"Yarn held in the hook"],[3,"Pull it out of the stitch"],[6,"Pull it up"],[9,"Now there are 3 loops"]],"ta3":[[1,"Put your finger under the yarn"],[3,"Lift the yarn with your finger"],[5,"The yarn rests on your finger"]],"ta4":[[1,"Hook tip in front of the yarn"],[4,"The yarn comes over the hook"],[5,"The hook has caught the yarn"]],"ta5":[[1,"Pull with the yarn in the hook"],[3,"It goes through the loop"],[5,"A new loop is out"],[7,"1 chain done!"]],"tb5":[[1,"Pick up the yarn inside the circle"],[2,"Pull it to the front"],[4,"pull it sideways"],[5,"The knot tightens"],[7,"You have a loop"]],"tc4":[[1,"Pull with the yarn in the hook"],[3,"It goes through the loop"],[5,"A new loop is out"],[7,"One more chain"]],"td2":[[1,"Point the hook tip down"],[4,"The loop crosses in an X"],[5,"Under the top strand"],[7,"The tip came out the back"]],"td3":[[1,"The hook tip is behind the chain"],[2,"Catch the yarn"],[3,"Pull out of the chain"],[5,"Pull it up"],[7,"Now there are 2 loops"]],"td5b":[[1,"Yarn held in the hook"],[3,"Through both loops"],[5,"It's off the hook"],[7,"Only 1 loop on the hook"]],"te1":[[1,"Hold the right edge"],[2,"Turn it like a page"],[7,"Turned over"]],"tf4":[[1,"Hook the yarn"],[3,"through 3 loops at once"],[5,"It's off the hook"],[7,"Only 1 loop on the hook"]],"tg4":[[1,"Hook the yarn"],[3,"Through the front 2 loops only"],[6,"2 loops still on the hook"],[7,"Yarn over again"]],"tg5":[[1,"One more yarn over"],[2,"through the last 2"],[4,"It's off the hook"],[6,"Only 1 loop on the hook"]],"th4":[[1,"Yarn over behind the chain"],[2,"Pull out of the chain"],[3,"Through the loop as well"],[6,"Only 1 loop on the hook"]],"ti2":[[1,"Pull with the yarn in the hook"],[2,"Don't stop, all the way"],[4,"Pull the yarn end and"],[6,"it's tied tight"]],"tq2s":[[1,"The yarn is behind the hook"],[2,"Up from behind the hook"],[3,"over the top to the front"],[5,"from the front to underneath"],[6,"Wrapped once"]],"tq2a":[[1,"Point the hook tip down"],[5,"The loop crosses in an X"],[6,"Go under both strands"],[9,"The tip came out the back"]],"tq3":[[1,"Yarn held in the hook"],[3,"Pull it out of the stitch"],[6,"Pull it up"],[9,"Now there are 3 loops"]],"tk7":[[1,"Needle in front of the circle"],[4,"Catch only the slanted strand"]],"tm9":[[1,"Take the ball yarn"],[2,"Lift it up"],[3,"Take it behind the needle"],[5,"Bring it over to the front"],[6,"Down between the two needles"]],"tm12":[[1,"Hold the yarn snug"],[2,"Bring the needle down"],[4,"The yarn came out to the front"],[5,"Turn the hook tip up"],[7,"The new loop is on the needle"]],"tm14":[[1,"Push it to the right"],[3,"It is at the needle tip"],[4,"The old stitch slipped off"],[5,"Only the new stitch stays"]],"tn7":[[1,"Needle in stitch 1"],[2,"Lift it up"],[3,"Pass it over stitch 2"],[5,"Take out only the left needle"],[6,"One stitch is bound off"]]},MVA={},mvB=id=>{if(!MVF[id])return"";const w=fmW("Watch it move",15),x=170-(w+56)/2;return`<g class="mvg" data-a="mv" data-id="${id}" role="button" aria-label="Watch it move"><rect class="mvp" x="${x.toFixed(1)}" y="296" width="${(w+56).toFixed(1)}" height="40" rx="20" fill="#fff" stroke="#C94F6D" stroke-width="1.600"/><rect class="mvs" x="22" y="296" width="296" height="40" rx="20" fill="#fff" stroke="#C94F6D" stroke-width="1.600"/><path class="mvp" d="M${(x+19).toFixed(1)} 308v16l14-8Z" fill="#C94F6D" stroke="#C94F6D" stroke-width="1.600"/><path class="mvs" d="M42 309V323M52 309V323" stroke="#C94F6D" stroke-width="3.400"/><text transform="translate(${(x+42+w/2).toFixed(1)} 321.500)${S.opt.lf?' scale(-1 1)':''}" text-anchor="middle" class="mvt">Watch it move</text></g>`};let MVT=0;const mvOff=()=>{clearTimeout(MVT);MVT=0;const v=document.querySelector('svg.flt.mvon');if(v){v.classList.remove('mvon');const m=v.querySelector('image');m.setAttribute('href',m.dataset.h0);{const t=v.querySelector('.mvt');t.textContent='Watch it move';t.dataset.x&&t.setAttribute('transform',t.dataset.x)}}};Object.assign(A,{async mv(id,e,el){const v=el.closest('svg'),on=v.classList.contains('mvon');mvOff();if(on)return;const D=MVF[id],m=v.querySelector('image'),U=D.map((_,i)=>`m-${MVA[id]||id}-${i+1}.webp?v=${HVM[MVA[id]||id]||178}`);try{await Promise.all(U.map(u=>new Promise((y,n)=>{const g=new Image;g.onload=y;g.onerror=n;g.src=u})))}catch(x){return toast('Couldn\'t load the pictures. Please check your connection')}if(!v.isConnected)return;m.dataset.h0=m.getAttribute('href');v.classList.add('mvon');const say=v.querySelector('.mvt'),C=MVC[id]||[];say.dataset.x=say.getAttribute('transform');say.setAttribute('transform',say.dataset.x.replace(/translate\([\d.]+/,'translate(184'));let i=0,n=0;const go=()=>{if(!v.isConnected||n>=D.length*2)return mvOff();m.setAttribute('href',U[i]);say.textContent=(C.filter(q=>q[0]<=i+1).at(-1)||[0,'Stop'])[1];MVT=setTimeout(go,D[i]);i=(i+1)%D.length;n++};go()}});function flH(id,say){return String(flH0(id,say)).replace("<svg",`<svg data-q="${id}"`)}function flH0(id,say){const h=HNP[id];if(h)return flW(`<image href="h-${h[3]||id}.webp?v=${HV[h[3]||id]||178}" ${h[5]?`width="${340*h[5][0]}" height="${290*h[5][0]}" x="${-h[5][1]*h[5][0]}" y="${-h[5][2]*h[5][0]}"`:'width="340" height="290"'}/>${h[2]?`<path d="${h[2]}" stroke="#A8762A" stroke-width="3" stroke-dasharray="1 7"/>`:''}${h[4]?FH(...h[4]):''}${(h[6]||[]).map(q=>NB(...q)).join('')}${h[0].map(q=>flT(...q)).join('')}${mvB(id)}`,h[1],say,0,MVF[id]?52:0);
- const R=(b,ar,y=0)=>flW(b,ar,say,y),n=+id.slice(1),ball=(x,y)=>`<circle cx="${x}" cy="${y}" r="27" fill="#F2B84B" stroke="#8A5A1E" stroke-width="4"/><path d="M${x-22} ${y-6}Q${x} ${y-22} ${x+22} ${y-6}M${x-24} ${y+6}Q${x} ${y-8} ${x+24} ${y+6}M${x-17} ${y+18}Q${x} ${y+6} ${x+17} ${y+18}" stroke="#8A5A1E" stroke-width="3"/>`;
-  if(n==1)return R(FU('M40 196C96 176 150 198 214 198',11)+YN('M214 198C232 198 250 196 268 188C286 180 300 170 306 160')+ball(306,140)+`<path d="M40 226H214M40 216V236M214 216V236" stroke="#5A3E1E" stroke-width="3"/>`+flT(127,254,'one hand')+flT(48,172,'Short end')+`<circle cx="214" cy="198" r="15" stroke="#E4572E" stroke-width="4"/>`+flT(214,160,'Start here'),[],100);
-  const A='M52 262C120 214 236 180 238 122C240 60 120 50 112 118',A2='M112 118C108 160 150 206 196 226',B='C246 244 262 196 226 168C196 144 166 112 138 84',D='C116 60 90 46 60 46',A1='M191.200 182.500C218.200 164.600 237.200 145.200 238 122C240 60 120 50 112 118',base=FU(A)+FY(A2)+FY('M196 226'+B+D)+FO('M226 168C196 144 166 112 138 84',1)+ball(40,46)+FO('M196 226C246 244 262 196 226 168')+FO(A2)+FOU(A1)+flT(136,272,'Short end')+flT(92,24,'Yarn ball');
-  if(n==4)return R(base+NEL(268,96,-14),['M316 44L250 62']);
-  if(n==5)return R(base+NEL(78,146,-14)+FO('M206 151.500C186 134 166 112 147 93',1),[]);
-  const K7=KTN(196,200,.95,0,{A:'58 102C92 134',la:'C180 160 178 68 196 68',lb:'C212 160 214 68 196 68',T:'C176 230 110 230 40 262',w:11}),K6=KTN(176,178,.8,0,{A:'286 226C250 216',la:'C162 150 159 88 176 88',lb:'C190 150 193 88 176 88',T:'C158 204 92 206 40 250',w:11});
-  if(n>6)return R(K7.b+YN(K7.B)+NEL(104,104,0)+`<g stroke-linecap="butt">${YN(K7.A)}</g>`+ball(36,84)+K7.f+flT(52,224,'Short end')+flT(94,72,'Yarn ball')+flT(266,206,'Knot'),[n>7?'M124 128L88 96':'M120 244L76 268'],30);
-  return R(K6.b+YN(K6.B)+NEL(84,110,0)+`<g stroke-linecap="butt">${YN(K6.A)}</g>`+ball(300,238)+K6.f+flT(76,272,'Short end')+flT(256,262,'Yarn ball')+flT(238,160,'Knot'),[],30)}
-// 대바늘 코 잡기(p)와 코막음(q): 배운 동그라미만 쓰는 쉬운 방법. 바늘 끝은 왼쪽, 실뭉치도 왼쪽
-// 감아 건 코 하나. x 자리, y 바늘 높이, H 고리 위로 솟은 높이, B 겹치는 곳, p 앞 코에서 오는 자리, o 다음으로 나가는 자리
-const LPB=(x,y,H,w=1)=>FY(`M${x-4*w} ${y-H}C${x+16*w} ${y-H} ${x+18*w} ${y-4} ${x+13*w} ${y+26}`),
- LPF=(x,y,H,B,p,o,w=1)=>FY(`M${p}C${x+20*w} ${B+8} ${x+2*w} ${B+4} ${x-10*w} ${B-12}C${x-22*w} ${y+10} ${x-24*w} ${y-H} ${x-4*w} ${y-H}`)+FY(`M${x+13*w} ${y+21}C${x+8*w} ${B-12} ${x-6*w} ${B} ${o}`);
-// 이음매가 안 보이게, 앞 코에서 오는 실을 매듭까지 한 줄로 잇는 길
-const LPA=(x,y,H,B,p,w=1)=>`${x-4*w} ${y-H}C${x-24*w} ${y-H} ${x-22*w} ${y+10} ${x-10*w} ${B-12}C${x+2*w} ${B+4} ${x+20*w} ${B+8} ${p}`,LPO=(x,y,B,o,w=1)=>FL(`M${x+13*w} ${y+26}C${x+13*w-(B-y-26)*w/12} ${(B+y+26)/2} ${x-6*w} ${B} ${o}`);
-function flK2(id,say){const n=+id.slice(1),R=(b,ar,y=0)=>flW(b,ar,say,y),ball=(x,y)=>`<circle cx="${x}" cy="${y}" r="25" fill="#F2B84B" stroke="#8A5A1E" stroke-width="4"/><path d="M${x-20} ${y-6}Q${x} ${y-20} ${x+20} ${y-6}M${x-22} ${y+6}Q${x} ${y-8} ${x+22} ${y+6}M${x-15} ${y+17}Q${x} ${y+6} ${x+15} ${y+17}" stroke="#8A5A1E" stroke-width="3"/>`;
- // 매듭 고리: x 자리, a 실뭉치 실이 매듭에서 나가는 길
- const kn=(x,a)=>KTN(x,176,.8,0,{A:a+`C${x-26} 177`,la:`C${x-15} 150 ${x-18} 86 ${x} 86`,lb:`C${x+15} 150 ${x+18} 86 ${x} 86`,T:`C${x-18} 206 ${x-4} 236 ${x-12} 268`,w:13}),Y=110;
- const kd=(K,x,tip,mid='',bk='')=>K.b+bk+FY(K.B)+NEL(tip,Y,0)+FL(K.A)+mid+K.f;
- if(id[0]=='p'){
-  if(n==1)return R(kd(kn(214,'44 200C100 206 150 196 178 182'),214,112,ball(36,196))+flT(262,160,'Knot')+flT(250,256,'Short end')+flT(56,248,'Yarn ball'),[],30);
-  if(n==2||n==3){const x=276,K=kn(x,'60 226C116 190 150 160 148 122C142 74 42 82 50 132C62 182 120 206 172 206C200 206 224 196 240 182');
-   return R(kd(K,x,186)+FO('M148 122C150 160 116 190 60 226')+ball(38,238)+(n==2?`<circle cx="112" cy="190" r="22" stroke="#E4572E" stroke-width="5"/>`+flT(176,240,'ball side on top'):flT(176,240,'pinch the crossing')),n==2?['M34 104C44 48 142 40 166 92']:['M108 190L108 190'].slice(1).concat(['M100 126H172']),24)}
-  if(n==4){const x=276,K=kn(x,LPA(172,Y,46,206,'240 182',1.5));return R(kd(K,x,96,LPO(172,Y,206,'62 226',1.5)+ball(38,238),LPB(172,Y,46,1.5))+flT(186,248,'crossing'),['M104 252L74 268'],24)}
-  if(n==5){const x=276,K=kn(x,LPA(216,Y,22,170,'240 182'));return R(kd(K,x,96,LPO(216,Y,164,'62 226')+ball(38,238),LPB(216,Y,22))+flT(216,64,'New stitch')+flT(292,64,'first stitch'),[],24)}
-  if(n==6){const X=i=>288-24*i;let b='',f='';for(let i=9;i>0;i--){b+=LPB(X(i),Y,20,.8);f+=LPF(X(i),Y,20,158,`${X(i)+16} 162`,i==9?'44 214':`${X(i)-16} 162`,.8)}let q='';for(let i=0;i<10;i++)q+=flT(X(i)-2,72,i+1);const K=KTN(292,166,.5,0,{A:'276 164C278 166 280 168 282 168C283 170',la:'C282 150 280 88 292 88',lb:'C302 150 304 88 292 88',T:'C284 190 296 220 290 262',w:9});return R(K.b+FY(K.B,9)+b+NEL(26,Y,0)+`<g stroke-linecap="butt">${FY(K.A,9)}</g>`+K.f+f+ball(36,230)+q+flT(252,250,'Short end'),[],30)}}
-  // 코막음: 왼쪽 바늘(끝이 오른쪽)에 남은 코, 오른쪽 바늘(끝이 왼쪽)에 뜬 코. 1이 먼저 뜬 코
-  const Q=96,CR_=d=>FY(d,13,'#EBDCBC','#A98F63'),VV=(a,b,y=Q+72)=>{let q='';for(let x=a;x<=b;x+=36)q+=CR_(`M${x-14} ${y}L${x} ${y+30}L${x+14} ${y}`);return q},
-   fab=(a,b)=>{let q='';for(let j=0;j<4;j++){let d=`M${a-18} ${Q+78+15*j}`;for(let x=a-18;x<b+18;x+=18)d+=`q9 ${(((x-a+18)/18)%2?1:-1)*11} 18 0`;q+=FY(d,9,'#EBDCBC','#A98F63')}return`<g opacity=".75">${q}</g>`},
-   // 바늘에 걸린 코: 뒤 반쪽과 앞 반쪽, 두 다리는 밑의 V로
-   sb=(x,c=1,y=Q)=>(c?FB:d=>FY(d,13,'#D3BE93','#A98F63'))(`M${x} ${y-26}C${x+16} ${y-26} ${x+14} ${Q+20} ${x+11} ${Q+70}`),
-   sf=(x,c=1,y=Q)=>(c?FY:CR_)(`M${x} ${y-26}C${x-16} ${y-26} ${x-14} ${Q+20} ${x-11} ${Q+70}`),
-   NL=x=>`<g transform="translate(${x} ${Q}) scale(-1 1)">${NEL(0,0,0)}</g>`,
-   // 넘겨진 코: 다음 코 밑을 감싸고 눕는다
-   hook=(x,c)=>FY(`M${x+36} ${Q+66}C${x+30} ${Q+40} ${x+18} ${Q+34} ${x} ${Q+36}C${x-22} ${Q+38} ${x-22} ${Q+58} ${x-4} ${Q+58}`),
-   tail=x=>FB(`M${x} ${Q+66}C${x+30} ${Q+58} ${x+50} ${Q+80} 350 ${Q+88}`);
-  const old=(xs)=>[xs.map(x=>sb(x,0)).join(''),xs.map(x=>sf(x,0)).join('')];
-  if(n==1){const[a,b]=old([22,58,94]);return R(fab(22,250)+tail(200)+a+sb(204)+sb(240)+NL(136)+NEL(164,Q,0)+b+sf(204)+sf(240)+flT(204,52,'2')+flT(240,52,'1')+flT(58,52,'stitches left')+flT(306,232,'To the ball'),[],20)}
-  // 남은 코가 걸린 바늘을 기울여 그 끝으로 1번 코를 뜬다. 바늘은 언제나 두 개
-  const LN=(ty,a)=>{const h=x=>ty-(262-x)*Math.tan(a*Math.PI/180);return[[22,58,94].map(x=>sb(x,0,h(x))).join(''),`<g transform="translate(262 ${ty}) rotate(${a-180})">${NEL(0,0,0,420)}</g>`,[22,58,94].map(x=>sf(x,0,h(x))).join('')]};
-  if(n==2){const L=LN(Q+18,6);return R(fab(22,250)+tail(200)+L[0]+sb(204)+sb(240)+NEL(164,Q,0)+sf(204)+L[1]+L[2]+sf(240)+flT(204,48,'2')+flT(240,48,'1'),[`M118 ${Q+76}L176 ${Q+62}`],0)}
-  if(n==3){const L=LN(Q-36,3);return R(fab(22,250)+tail(200)+L[0]+sb(204)+NEL(164,Q,0)+sf(204)+FB(`M240 ${Q+68}C262 ${Q+30} 262 ${Q-52} 236 ${Q-54}`)+L[1]+L[2]+FY(`M236 ${Q-54}C214 ${Q-54} 222 ${Q+20} 229 ${Q+68}`)+flT(168,Q+36,'2')+flT(276,46,'1'),['M250 30C222 6 166 8 152 38'],0)}
-  if(n==4){const[a,b]=old([22,58,94]);return R(fab(22,250)+tail(200)+a+sb(204)+NL(136)+NEL(164,Q,0)+b+sf(204)+hook(204)+flT(204,52,'2')+flT(286,Q+30,'1 went over'),[],20)}
-  if(n==5){const[a,b]=old([22,58]);return R(fab(22,250)+tail(166)+a+sb(168)+sb(204)+NL(100)+NEL(128,Q,0)+b+sf(168)+sf(204)+hook(204)+flT(168,52,'New stitch')+flT(204,52,'1'),[],20)}
-  const top=(a,b)=>{let q='';for(let x=a;x<=b;x+=36)q+=FLK(x,Q+58,90,FY,.8);return q},cut=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-13-36L9 14M13-36L-9 14" stroke="#5B4A86" stroke-width="11"/><path d="M-13-36L9 14M13-36L-9 14" stroke="#CFC6EE" stroke-width="5"/><circle cx="-14" cy="26" r="11" stroke="#5B4A86" stroke-width="7"/><circle cx="14" cy="26" r="11" stroke="#5B4A86" stroke-width="7"/></g>`,X=78;
-  if(n==6)return R(fab(X,330)+top(X+36,330)+FB(`M${X} ${Q+66}C${X-20} ${Q+70} 40 ${Q+84}-10 ${Q+84}`)+sb(X)+NEL(34,Q,0)+sf(X)+cut(30,Q+100)+flT(X,52,'last loop')+flT(66,Q+162,'15 cm tail'),[],20);
-  if(n==7)return R(fab(X,330)+top(X+36,330)+FB(`M${X+11} ${Q+70}C${X+40} ${Q-10} ${X+30} ${Q-50} ${X} ${Q-50}`)+FY(`M${X-8} ${Q+70}C${X-30} ${Q+100} 26 ${Q+60} 34 ${Q+16}C40 ${Q-14} ${X+10} ${Q-10} ${X+60} ${Q-14}`)+FY(`M${X} ${Q-50}C${X-32} ${Q-50} ${X-36} ${Q-10} ${X-11} ${Q+70}`)+flT(X+4,30,'Loop')+flT(X+92,Q-12,'Yarn end'),[`M${X+72} ${Q+18}H${X+130}`],14);
-  if(n==8)return R(fab(X,330)+top(X+36,330)+FY(`M${X-14} ${Q+58}C${X-14} ${Q+44} ${X+16} ${Q+44} ${X+16} ${Q+58}C${X+16} ${Q+72} ${X-14} ${Q+72} ${X-14} ${Q+58}`)+FY(`M${X} ${Q+52}C${X-4} ${Q+20} ${X-10} ${Q} 40 ${Q-24}`)+flT(X+40,Q+10,'tied tight'),[`M56 ${Q-52}L26 ${Q-66}`],14);
-  return R(fab(X,330)+FY(`M${X-10} ${Q+58}C${X-34} ${Q+58} ${X-40} ${Q+34} ${X-52} ${Q+20}`)+top(X,330)+FU(`M${X-4} ${Q+134}C${X-24} ${Q+140} ${X-34} ${Q+156} ${X-44} ${Q+172}`,11),[],50)}
-
-const XS={n:[['Knit just 2 stitches. There are 2 loops on the needle in your writing hand. The one you made first is number 1','q1'],['Put the tip of the other needle into loop 1','q2'],['Lift loop 1 up and over loop 2 and the needle tip','q3'],['Take the other needle out. Loop 1 now sits around the bottom of loop 2. One loop is left','q4'],['Knit just 1 more. The loop that was left is now number 1. Repeat from the second picture','q5'],['Work all the stitches left and stop when just 1 loop remains. Cut the ball yarn, leaving a tail about one hand long','q6'],['Make the loop a little bigger and take the needle out. Put the cut end through the loop','q7'],['Pull the yarn and it ties tight. It will not come undone now','q8'],['Done! Hide the two tails with a yarn needle, like in the finishing lesson','q9']],m:[['This needle holds 10 stitches, drawn large. Existing stitches are cream and the yarn you will knit with is yellow. Turn the needle around like a page','k1'],['The pointed end is now on the other side. The stitch with the ball yarn is the first one. You will not use the short tail, so let it hang','k2'],['Take out the other, empty needle. Hold it in your writing hand and the needle with stitches in the other. Move the ball yarn behind the needles','k3'],['Bring the empty needle to the front of the first stitch. The yellow yarn is attached at the base of that stitch','k4'],['Push it into the first stitch, from front to back. The needles make an X','k5'],['Pinch where the needles cross with the hand on the stitch side. Let go of the needle with your writing hand and take the ball yarn','ka'],['Take the ball yarn behind the back needle tip and bring it over to the front','kb'],['Bring the yarn down between the two needles to the back. It is now wrapped once around the tip. Dots show yarn hidden behind','k6'],['Hold the needle in your writing hand again, keeping the yarn snug. Pull it gently down without letting the tip leave the stitch. The wrap follows through','k7'],['The yellow loop is on. Bring the tip up in front of the other needle','k8'],['Slide the needle with the new loop along the arrow. The cream first stitch drops off the tip of the other needle and the yellow loop stays','k9'],['One knit stitch done! Repeat from step 4 on the next stitch','k10'],['You knit all 10 stitches. The needle that held them at first is empty and out','k11'],['Turn the needle with stitches and hold it in the other hand, the empty one in your writing hand. Move the ball yarn behind and repeat from step 4','k12'],['Knit every row and you get this bumpy fabric, called garter stitch. Stitches come undone off the needle, so slide them to the blunt end when you rest','k13']],a:[['This is the first loop from the last lesson. Keep holding the hook like this','g2'],['Pinch the knot under the loop with the thumb and middle finger of your other hand. Point the index finger up. The hand holding the hook is only left out of the picture','g3'],['Slide your raised index finger under the ball yarn and lift. The yarn now rests on the finger','g4'],['Put the hook tip under the yarn that comes down from the finger. The hook has caught the yarn','g5']],b:[['Hold the hook in your writing hand like a pencil. The hook opening faces down and your thumb rests on the flat part. No flat part? Hold it about there','g1']],
-k:[['Leave a short end about a hand span long','s1'],['Make one circle. Cross the yarn from the ball over the short end','0'],[KNT[1],'1'],['Use only one of the two needles. Pass it over the striped yarn and under the ball yarn','s4'],['Push the needle further. The tip comes out on top of the circle','s5'],['Hold the needle and the yarn on it with one hand, and pull the short yarn with the other. The circle tightens and becomes a knot','s7'],['Now pull the ball side. The loop gets smaller. Stop while the hook still slides easily','s8'],['Slip knot done! One loop on the needle is called a stitch. This is your first one','p1']],
-l:[['Hold the needle with the slip knot in your writing hand. Use only the ball yarn from now on. Let the short tail hang','p1'],['With the other hand, make a circle with the ball yarn beside the needle. As with the knot, the ball side crosses on top','p2'],['Pinch where the yarn crosses and slip the circle onto the needle tip','p3'],['It is on the needle. Now gently pull the ball yarn. The loop gets smaller','p4'],['One new stitch done! Leave it loose enough to slide. Repeat from step 2 until you have 10 in all, counting the slip knot','p5'],['All 10 stitches are on! The slip knot counts as one','p6']],
-d:[['Chain 11. If you have 10 from the last lesson, add 1. Do not count the loop on the hook. Below it count one, two! Find the second chain','d1'],['Pinch the chain with the thumb and middle finger of your other hand. Put the hook under the top strand, front to back','d2']],h:[['Start fresh. Make a slip knot, put it on the hook and chain 6. The real yarn is one strand','n6'],['Lay it in a ring without twisting and find the very first chain. It is right next to the knot','h1']],e:[['End of the row. Chain 1 to climb to the next row','e1'],['Turn the work like a page. Leave the hook where it is','e2'],['Now it is turned. If the yarn is in front, move it back. Start in the first stitch right below','e3'],['Look at the top edge from above. The two strands shaped like an eye are one stitch. Put the hook under both, front to back','e4']],i:[['Cut the yarn, leaving a tail of about 15 cm','i1'],['Hook the tail','i2'],['Pull it through the loop. This time, don\'t stop until the end comes out','i3'],['The tail is all the way through. Pull to tighten the knot','i4'],['A yarn needle has a blunt tip and a big eye. Thread the leftover yarn through that eye','i9'],['Pass the yarn needle under every other V shape. Go about as far as your index finger is long','i5'],['Turn around and weave back once more so it won\'t slip out','i6'],['Trim the end close','i7'],['Hide the short tail from the very start the same way. It is at one of the two bottom corners','ib'],['All done! The end is hidden','i8']]};
-const NEWT={"e":[["You've reached the end of the row. There's 1 loop on the hook. The row you've already made is colored beige","te0",0],["Catch the yarn with the hook tip. Do not turn the work yet","te0a",0],["Pull the caught yarn through the loop. It's just like making a chain","te0b",0],["The yellow yarn is all the way through the loop. The orange loop that slipped off the hook becomes 1 chain. Only the yellow loop is on the hook now","te0x",0],["That's 1 chain. Make just 1. It's the step up to the next row","te1c",0],["Now you'll turn the piece. Hold its right edge and bring it over to the left, like turning a page","te1",0],["The piece is turning. This is seen from a little farther away. Don't take the hook out of the loop","te1m",0],["It's turned. The end of the row is now on the right. You'll work from right to left again. If the yarn is in front, move it behind the hook","te2s",0],["Find where to insert the hook. Skip the 1 chain. It's the first stitch directly below. You can see two strands lying on top. They're colored darker","te2",0],["Point the hook tip down and bring it to the first stitch. The loop crosses in an X here. That's not a mistake. It uncrosses by itself when you pull the yarn out","te2x",1],["Slide the hook under both strands. It goes in from front to back. The faded part is the hook behind the piece","te2i",1],["The hook tip came out behind the work. You insert the hook just this once per stitch","te2a",1],["Yarn over the hook tip, behind the piece","te2b",2],["Come back the way you went in, with the yarn in the hook. The yarn is being drawn through the same hole","te3a",2],["The yarn is all the way out of the hole. The twisted loop has untwisted by itself too","te3x",2],["Lift the hook. The yarn that came with it rises into a loop","te3b",2],["You have a new loop. Now there are 2 loops on the hook. The yellow one is the new loop you just pulled out, the dark one is the old loop","te3",2],["Yarn over the hook tip once more. This time you don't insert it into a stitch","te4",3],["Pull with the yarn in the hook. The yarn is going through both loops at once","te4b",3],["2 loops have slipped off the hook. Only the yarn you just pulled through is on the hook","te4c",3],["One single crochet done! Only 1 loop is on the hook","te5",9],["Do the same in the next stitch to the left. Repeat from step 10. The row ends at 10 stitches. Don't work into the 1 chain","te5n",8],["You have reached the left end. Make one more in the very last stitch, just the same. This is the 10th","ts1",8],["The second row is done too! The yellow row is the one you just made. Count it: 10 stitches","ts2",7]],"f":[["The second row is done too. There's 1 loop on the hook. The row you just made is colored yellow","ts2f",0],["Catch the yarn with the hook tip. Do not turn the work yet","ts2a",0],["Pull the caught yarn through the loop. It's just like making a chain","ts2b",0],["The yellow yarn is all the way through the loop. The orange loop that slipped off the hook becomes 1 chain. Only the yellow loop is on the hook now","ts2x",0],["You have 1 chain. This time, make 1 more. The loop on the hook is colored orange again","tf0c",0],["Catch the yarn with the hook tip once more","tf0a",0],["Pull the yarn out through the loop","tf0b",0],["The yellow yarn is all the way through the loop. The orange loop that slipped off the hook becomes 1 chain. Only the yellow loop is on the hook now","tf0x",0],["Now there are 2 chains. Half double crochet is taller than single crochet, so it needs one more step up","tf1c",0],["Turn the piece. Hold its right edge and bring it over to the left, like turning a page. Don't take the hook out of the loop","tf1",0],["The piece is turning. This is seen from a little farther away. Don't take the hook out of the loop","tf1m",0],["All turned. There is one thing to do before inserting the hook: wrap the yarn first","tf1u",1],["Take the yarn from behind the hook, over the top and to the front. You are halfway around","tf1v",1],["Send the yarn from the front to underneath the hook. That makes one full wrap","tf1y",1],["Wrapped. The purple part is the wrap. It is not in a stitch, it just sits around the hook","tf2s",1],["Find where to insert the hook. Skip the 2 chains. It's the first stitch directly below. You can see two strands lying on top. They're colored darker","tf2",2],["Hold the wrap lightly with a finger so it stays on. Turn the hook tip down in front of the first stitch. The loop is supposed to twist into an X","tf2x",2],["Slide the hook under both strands. It goes in from front to back. The faded part is the hook behind the piece","tf2i",2],["The hook tip came out behind the work. You insert the hook just this once per stitch","tf2a",2],["Yarn over the hook tip, behind the piece","tf2b",3],["Come back the way you went in, with the yarn in the hook. The yarn is being drawn through the same hole","tf3a",3],["Lift the hook. The yarn that came with it rises into a loop","tf3b",3],["Now there are 3 loops on the hook. Yellow is the new loop you just pulled out, purple is the wrap from the start, and orange is the original loop","tf3",3],["Yarn over the hook tip once more. This time you don't insert it into a stitch","tf4",4],["Pull with the yarn in the hook. The yarn is going through all 3 loops at once","tf4b",4],["3 loops have slipped off the hook. Only the yellow yarn you just pulled through is on the hook","tf4c",4],["One half double crochet done! Compare it with the single crochet below. It's a little taller","tf5",9],["Do the same in the next stitch to the left. Repeat from step 13, starting with the wrap. The row ends at 10 stitches. Don't work into the 2 chains","tf5n",8]],"g":[["The half double crochet row is done too. There's 1 loop on the hook. The row you just made is colored yellow","tg0f",0],["Catch the yarn with the hook tip. Do not turn the work yet","tg0a",0],["Pull the caught yarn through the loop. It's just like making a chain","tg0b",0],["The yellow yarn is all the way through the loop. The orange loop that slipped off the hook becomes 1 chain. Only the yellow loop is on the hook now","tg0x",0],["You have 1 chain. This time, make 1 more. The loop on the hook is colored orange again","tg0c",0],["Catch the yarn with the hook tip once more","tg0d",0],["Pull the yarn out through the loop","tg0e",0],["The yellow yarn is all the way through the loop. The orange loop that slipped off the hook becomes 1 chain. Only the yellow loop is on the hook now","tg0y",0],["Now there are 2 chains. Double crochet is tall too, so it needs 2 steps up","tg1c",0],["Turn the piece. Hold its right edge and bring it over to the left, like turning a page. Don't take the hook out of the loop","tg1",0],["The piece is turning. This is seen from a little farther away. Don't take the hook out of the loop","tg1m",0],["All turned. There is one thing to do before inserting the hook: wrap the yarn first","tq1u",1],["Take the yarn from behind the hook, over the top and to the front. You are halfway around","tq1v",1],["Send the yarn from the front to underneath the hook. That makes one full wrap","tq1y",1],["Wrapped. The purple part is the wrap. It is not in a stitch, it just sits around the hook","tq2s",1],["Find where to insert the hook. Skip the 2 chains. It's the first stitch directly below. You can see two strands lying on top. They're colored darker","tq2",2],["Hold the wrap lightly with a finger so it stays on. Turn the hook tip down in front of the first stitch. The loop is supposed to twist into an X","tq2x",2],["Slide the hook under both strands. It goes in from front to back. The faded part is the hook behind the piece","tq2i",2],["The hook tip came out behind the work. You insert the hook just this once per stitch","tq2a",2],["Yarn over the hook tip, behind the piece","tq2b",3],["Come back the way you went in, with the yarn in the hook. The yarn is being drawn through the same hole","tq3a",3],["Lift the hook. The yarn that came with it rises into a loop","tq3b",3],["Now there are 3 loops on the hook. Yellow is the new loop you just pulled out, purple is the wrap from the start, and orange is the original loop","tq3",3],["Catch the yarn with the hook tip. Do not insert it into a stitch. This time you go through only the 2 loops on the left, out of 3","tg4",4],["Pull with the yarn in the hook. Go through only the 2 loops on the left, then stop. The loop at the far right stays","tg4b",4],["2 loops slipped off. Now there are 2 loops on the hook: the yellow one you just pulled through and the original loop","tg4c",4],["Yarn over the hook tip once more. Again, you don't insert it into a stitch","tg5",5],["Pull with the yarn in the hook. The yarn is going through the last 2 loops at once","tg5b",5],["2 loops have slipped off the hook. Only the yellow yarn you just pulled through is on the hook","tg5c",5],["One double crochet done! It's taller than the half double crochet row below","tg6",9],["Do the same in the next stitch to the left. Repeat from step 13, starting with the wrap. The row ends at 10 stitches. Don't work into the 2 chains","tg6n",8]],"i":[["At the end of the row, cut the yarn with scissors, keeping a tail about one hand span long. The picture is narrow, so the tail looks shorter here","ti1a",0],["Snip! Set the ball of yarn aside. You only need the tail attached to your work","ti1b",0],["Catch the cut yarn in the hook","ti1",0],["The hook goes through the hole of the loop, holding the yarn","ti2",0],["This time don't stop. Pull until the whole yarn end is out. The loop is colored darker","ti2b",0],["Put the hook down and pull the yarn end by hand. The loop gets tighter","ti2c",0],["The loop is pulled tight and tied. It won't come undone now","ti3",0],["A yarn needle has a blunt tip and a big eye. Put the yarn end through the eye and pull a little out. The yarn must stay caught in the eye","ti4",0],["Push the threaded needle into the stitches next to the knot. Pass inside about five stitches until the tip comes out. The yarn follows behind","ti5",0],["Pull the yarn needle all the way through and the yarn hides inside the stitches. Change direction where it came out and go through once more, so the yarn will not slip out","ti6",0],["Pull the yarn needle out and just a short end shows. Trim it close to the work","ti7",0],["All finished! The yarn end can't be seen. Hide the short tail from the very start the same way. It's at the corner of the bottom row","ti8",9]],"h":[["Start fresh. Make a knotted loop, put it on the hook and make 6 chains. Curl it into a ring without twisting","th1a",0],["Find where to insert the hook. It's the very first chain you made, next to the knot. It's colored darker","th1",0],["Bring the hook tip to the front of the first chain","th1b",1],["The hook is sliding into the first chain. It goes from front to back","th1c",1],["The hook tip has come out behind the chain","th2",1],["Catch the yarn in the hook. The yarn has to sit inside the hook's notch so you can pull it along","th3",2],["Come back the way you went in, with the yarn in the hook. The yarn is being drawn out of the first chain","th3b",2],["The yarn is out of the first chain. The dark one is the loop that was already on the hook","th3c",2],["No more yarn over. Don't stop, just keep pulling. The yarn is going through the old loop too","th4",3],["The old loop has slipped off the hook. Only the yellow yarn is on it","th4c",3],["One slip stitch done! The end and the start of the chain are joined into a ring. A slip stitch has almost no height","th5",9]],"j":[["Make a new slip knot, put it on the hook, and make 16 chains. One V shape is one chain. Counting in fives makes it easy","tj1",0],["Find where to insert the hook. Count the chains from directly below the hook: one, two! It's the second chain. It's colored darker","td1",0],["Pinch the chain with the thumb and middle finger of your other hand. Point the hook tip down and bring it to the second chain. The loop crosses in an X here. That's not a mistake","td1x",1],["Slide the hook tip under the top strand","td1y",1],["The hook tip came out behind the chain. You insert the hook just this once per stitch","td2",1],["Yarn over the hook tip, behind the chain. The loop that was there from the start is colored darker so it's easy to spot","td3",2],["Come back the way you went in, with the yarn in the hook. The yarn is being drawn out of the chain","td3b",2],["Lift the hook. The yarn that came with it rises into a loop","td3c",2],["You have a new loop. Now there are 2 loops on the hook. The yellow one is the new loop you just pulled out, the dark one is the old loop","td4",2],["Catch the yarn with the hook tip once more. Do not insert it into the chain this time. The 2 loops already on the hook are both in a darker color","td5",3],["Pull with the yarn in the hook. First it goes through the first loop. Turn the hook opening down and it slips through without catching","td5a",3],["Don't stop, go through the second loop too. One strand of yarn goes through 2 loops at once","td5b",3],["2 loops have slipped off the hook. Only the yellow yarn you just pulled through is on the hook","td5c",3],["One single crochet done! Only 1 loop is on the hook. Leave this loop there","td6",9],["Do the same in the next chain to the left. Repeat from step 3. One in each chain, 15 in all, and the first row is done. Don't work into the knot","td6n",8],["You've reached the end of the row. There's 1 loop on the hook. The row you've already made is colored beige","te0",0],["Catch the yarn with the hook tip. Do not turn the work yet","te0a",0],["Pull the caught yarn through the loop. It's just like making a chain","te0b",0],["The yellow yarn is all the way through the loop. The orange loop that slipped off the hook becomes 1 chain. Only the yellow loop is on the hook now","te0x",0],["That's 1 chain. Make just 1. It's the step up to the next row","te1c",0],["Now you'll turn the piece. Hold its right edge and bring it over to the left, like turning a page","te1",0],["The piece is turning. This is seen from a little farther away. Don't take the hook out of the loop","te1m",0],["It's turned. The end of the row is now on the right. You'll work from right to left again. If the yarn is in front, move it behind the hook","te2s",0],["Find where to insert the hook. Skip the 1 chain. It's the first stitch directly below. You can see two strands lying on top. They're colored darker","te2",0],["Point the hook tip down and bring it to the first stitch. The loop crosses in an X here. That's not a mistake. It uncrosses by itself when you pull the yarn out","te2x",1],["Slide the hook under both strands. It goes in from front to back. The faded part is the hook behind the piece","te2i",1],["The hook tip came out behind the work. You insert the hook just this once per stitch","te2a",1],["Yarn over the hook tip, behind the piece","te2b",2],["Come back the way you went in, with the yarn in the hook. The yarn is being drawn through the same hole","te3a",2],["The yarn is all the way out of the hole. The twisted loop has untwisted by itself too","te3x",2],["Lift the hook. The yarn that came with it rises into a loop","te3b",2],["You have a new loop. Now there are 2 loops on the hook. The yellow one is the new loop you just pulled out, the dark one is the old loop","te3",2],["Yarn over the hook tip once more. This time you don't insert it into a stitch","te4",3],["Pull with the yarn in the hook. The yarn is going through both loops at once","te4b",3],["2 loops have slipped off the hook. Only the yarn you just pulled through is on the hook","te4c",3],["One single crochet done! Only 1 loop is on the hook","te5",9],["Do the same in the next stitch to the left. Repeat from step 25. The row ends at 15 stitches. Don't work into the 1 chain","te5n",8],["At the end of every row, make 1 chain, turn, and make 15. Stop after row 16. Don't make a chain at the end of the last row","tj2",8],["At the end of the row, cut the yarn with scissors, keeping a tail about one hand span long. The picture is narrow, so the tail looks shorter here","ti1a",6],["Snip! Set the ball of yarn aside. You only need the tail attached to your work","ti1b",6],["Catch the cut yarn in the hook","ti1",6],["The hook goes through the hole of the loop, holding the yarn","ti2",6],["This time don't stop. Pull until the whole yarn end is out. The loop is colored darker","ti2b",6],["Put the hook down and pull the yarn end by hand. The loop gets tighter","ti2c",6],["The loop is pulled tight and tied. It won't come undone now","ti3",6],["A yarn needle has a blunt tip and a big eye. Put the yarn end through the eye and pull a little out. The yarn must stay caught in the eye","ti4",6],["Push the threaded needle into the stitches next to the knot. Pass inside about five stitches until the tip comes out. The yarn follows behind","ti5",6],["Pull the yarn needle all the way through and the yarn hides inside the stitches. Change direction where it came out and go through once more, so the yarn will not slip out","ti6",6],["Pull the yarn needle out and just a short end shows. Trim it close to the work","ti7",6],["Coaster done! 15 single crochets in each row, 16 rows in all","tj2",7]],"d":[["Make 11 chains. If you have the 10 from the last lesson, make just 1 more. The loop on the hook doesn't count as a chain","td1a",0],["Find where to insert the hook. Count the chains from directly below the hook: one, two! It's the second chain. It's colored darker","td1",0],["Pinch the chain with the thumb and middle finger of your other hand. Point the hook tip down and bring it to the second chain. The loop crosses in an X here. That's not a mistake","td1x",1],["Slide the hook tip under the top strand","td1y",1],["The hook tip came out behind the chain. You insert the hook just this once per stitch","td2",1],["Yarn over the hook tip, behind the chain. The loop that was there from the start is colored darker so it's easy to spot","td3",2],["Come back the way you went in, with the yarn in the hook. The yarn is being drawn out of the chain","td3b",2],["Lift the hook. The yarn that came with it rises into a loop","td3c",2],["You have a new loop. Now there are 2 loops on the hook. The yellow one is the new loop you just pulled out, the dark one is the old loop","td4",2],["Catch the yarn with the hook tip once more. Do not insert it into the chain this time. The 2 loops already on the hook are both in a darker color","td5",3],["Pull with the yarn in the hook. First it goes through the first loop. Turn the hook opening down and it slips through without catching","td5a",3],["Don't stop, go through the second loop too. One strand of yarn goes through 2 loops at once","td5b",3],["2 loops have slipped off the hook. Only the yellow yarn you just pulled through is on the hook","td5c",3],["One single crochet done! Only 1 loop is on the hook. Leave this loop there","td6",9],["Move one over toward the knot, and do the same in the next chain to the left. Repeat from step 3. One in each chain, 10 in all, and you are done! Do not work into the knot","td6n",8]],"a":[["This is the first loop from the last lesson. Keep holding the hook like this","ta1",0],["Pinch the knot under the loop with the thumb and middle finger of your other hand. Point the index finger up. The hand holding the hook is only left out of the picture","ta2",0],["Put your raised index finger under the ball side of the yarn. The yarn is in front of your finger","ta3a",0],["Lift your index finger. The yarn now rests on it","ta3",0],["Now you'll put the yarn on the hook. The hook tip goes once around the yarn, following the arrow","ta4w",1],["Move the hook tip in front of the yarn. The yarn is behind the hook","ta4a",1],["Turn the hook tip upward. The yarn that was behind has come over the top of the hook to the front","ta4x",1],["Pull the hook gently and the yarn slips into the hook","ta4",1],["Turn the hook so the notch faces down a little and pull. The caught yarn passes through the hole of the old loop","ta5",2],["The yarn is all the way out of the loop. The old loop has slipped off the hook. This yarn becomes the new loop","ta5b",2],["Bring the hook back to its place and one chain is done! In the next lesson you'll make 10 like this","ta6",9]],"c":[["Pinch under the loop as in lesson 2 and drape the yarn over your finger. Already have one chain? Carry on from it.","ta3",0],["Up close it looks like this. The first loop is on the hook, with the knot below. Keep your hands where they are. We only left them out of the picture","tc2",0],["Keep pinching the same spot. Move the hook tip in front of the yarn. The yarn is behind the hook","ta4a",1],["Turn the hook tip upward. The yarn that was behind has come over the top of the hook to the front","ta4x",1],["Pull the hook gently and the yarn slips into the hook","ta4",1],["Here's a closer look. The yarn has come over the hook and is caught in it","tc4",1],["Turn the hook opening down a little as you pull. The hook tip goes into the old loop, holding the yarn","tc4b",2],["Keep pulling. The caught yarn goes through the hole of the old loop and comes out. This yarn becomes the new loop","tc5",2],["The yarn is all the way out. The dark old loop has slipped off the hook","tc5b",2],["Bring the hook back to its place. The loop that slipped off is now a chain. One chain done! Each one you make like this is called a stitch","tc6",9],["Pinch just below the loop again and repeat from step 3 until you have 10. Lay the chain flat and count. One V shape is 1 chain. Don't count the loop on the hook or the knot at the end. If you can't see the Vs, flip it over","tc7",8]],"b":[["First, make a knot. Pull some yarn from the ball and lay it in front of you. You'll swing the ball side of the yarn along the arrow","tb1",0],["You've made a circle. Look at where the yarn crosses. The ball side is on top and the short end is underneath. Leave the short end about as long as a pencil","tb2",0],["Bring the ball-side yarn around the right of the circle and up","tb2a",0],["Slip that yarn under the circle. Start on the right, where it goes under. At the top it's still over the circle","tb2b",0],["Slip the top part under the circle too. Now the yarn goes under at both places where it meets the circle","tb3",0],["Pinch only the one strand you see inside the circle, with your thumb and index finger","tb4",0],["Bring the pinched yarn up and out through the circle","tb5",0],["Keep pulling it to the side. You get a loop big enough for two fingers","tb6",0],["Keep holding the loop. Take the short yarn with your other hand","tb7",0],["Pull the short yarn all the way. The circle tightens and becomes a knot","tb8",0],["The knot is done! Turn it so the loop points up. If the knot slipped apart, start again from the beginning","tb9",0],["Hold the hook in your writing hand like a pencil. The hook opening faces down and your thumb rests on the flat part. No flat part? Hold it about there","tb10",0],["Hold the yarn beside the knot with your other hand, and put the tip of the hook into the big loop","tb11",0],["Push the hook further. Now the loop is on the hook","tb12",0],["Keep holding the hook and pull the ball side with your other hand. The loop gets smaller. Stop while the hook still slides easily. Done!","tb13",0]],"k":[["Start about a hand's length from the yarn end. The short side is the end, the long side leads to the ball","tk1",0],["Hold the long side of the yarn. You'll swing it around like the arrow","tk2",0],["It's on its way around. The long side has to cross over the short end","tk2b",0],["You've made a circle. Look at where it crosses. The long side is on top","tk3",0],["You'll send the long side behind the circle. Follow the arrow up","tk3b",0],["The long side passes under the circle. You can see one slanted strand inside the circle","tk4",0],["Bring the needle tip into the circle from the right. You'll catch only the slanted strand","tk5",0],["Slide the needle tip under the slanted strand","tk6",0],["The slanted strand is on the needle. The circle stays behind the needle","tk7",0],["Bring the long side down. The caught strand becomes a loop on the needle","tk7b",0],["Pull the short end straight down. The circle starts to shrink","tk8a",0],["Keep pulling. The circle gets smaller and smaller","tk8",0],["There's a knot under the loop. The loop is still big and loose on the needle","tk9",0],["Now pull the long side. The loop shrinks to fit the needle","tk9b",0],["First stitch done! Tighten it only enough that it still slides on the needle","tk10",0]],"l":[["Here's the first stitch from the last lesson. This knotted loop counts as a stitch too. You knit with the long yarn that leads to the ball","tl1",0],["Swing the long yarn into a circle, like the arrow","tl2",0],["You've made a circle. Look at where it crosses. The ball side is on top","tl3",0],["Pick up the circle with your fingers and hold it to the needle tip","tl4",0],["Slip it on so the needle tip goes into the circle","tl5",0],["The circle is on the needle. It's still big and loose","tl6",0],["Gently pull the long yarn. The circle shrinks to fit the needle","tl7",0],["One new stitch. Now you have 2","tl8",0],["Do the same again. Make another circle","tl8b",0],["Slip it on the needle and pull the long yarn","tl8c",0],["Now you have 3 stitches. You can count from the needle tip or from the knot","tl9",0],["Repeat from step 2. Just keep the gaps between stitches about the same","tl9b",0],["10 stitches and you're done! These 10 stitches become the width of the scarf","tl10",0]],"m":[["A needle with 10 stitches on it. To make it easy to see, only the last stitch you made is orange. The needle tip points to the left","tm1",0],["Turn the needle like the page of a book, until its tip points to the right","tm2",0],["It is past halfway. The stitches and the yarn turn with it","tm2b",0],["All turned. The orange stitch is now at the right end. Start knitting from this one","tm3",0],["Hold the needle with the stitches in your left hand and the empty needle in your right hand","tm4",0],["Let's look closer. Bring the tip of the right-hand needle to the front of the orange stitch. Keep the ball yarn behind the needles","tm5",1],["Put the needle tip into the stitch. It goes in from front to back","tm6",1],["The tip came out behind the left-hand needle. The two needles cross in an X. The left-hand needle is in front","tm7",1],["Now wrap the yarn. Lift up the yarn that goes to the ball","tm7b",2],["Take the yarn behind the right-hand needle","tm8",2],["The yarn went behind the needle and came out on the left","tm8a",2],["Bring the yarn over to the front of the needle. It will go down between the two needles","tm8b",2],["Bring the yarn down between the two needles and pull it to the right. It is now wrapped once around the right-hand needle","tm9",2],["Hold the yarn snug and slowly slide the right-hand needle down","tm10a",3],["The needle tip takes the wrapped yarn with it and goes into the stitch","tm10",3],["The needle tip came out in front of the stitch. The wrapped yarn came with it and became a new loop","tm11",3],["Turn the needle tip back up. The new loop stays on the needle","tm11b",3],["A little higher. The new loop rides up with the needle","tm12a",3],["The new loop is up in front of the left-hand needle. The orange old stitch is still on the left-hand needle","tm12",3],["Push the right-hand needle to the right. The old stitch moves along to the tip of the left-hand needle","tm13a",4],["The old stitch is at the very tip. One more little push and it slips off","tm13",4],["The old stitch slipped off the left-hand needle. It will not unravel, because the new loop runs through it","tm13b",4],["One knit stitch is done! There is 1 new stitch on the right-hand needle. The old stitch hugs it underneath","tm14",9],["Do the second stitch the same way. Put the needle tip into the next stitch","tm15a",8],["The tip came out behind the left-hand needle","tm15b",8],["Wrap the yarn once around the right-hand needle","tm15c",8],["Pull the wrap through and slip off the old stitch. It is just like steps 14 to 22. Now there are 2 new stitches, and 8 still to knit on the left-hand needle","tm15",8],["You did it 10 times, once for each stitch. All 10 stitches have moved to the right-hand needle. One row done!","tm16",7],["Time for the next row. Turn the needle with the stitches like the page of a book","tm17a",0],["Turn it until the needle tip points to the right","tm17b",0],["Hold the turned needle in your left hand and the empty one in your right. Knit the second row the same way from step 6","tm17",8],["Knit many rows and you get this fabric. It looks the same on both sides and is called garter stitch. You can knit a whole scarf with just this","tm18",7]],"n":[["Knit just 2 stitches. Now there are 2 stitches on the right-hand needle. The one knitted first is 1, the one after it is 2","tn1",1],["Bring the tip of the left-hand needle to the front of stitch 1","tn2",2],["Put the tip of the left-hand needle into stitch 1. It goes in from left to right","tn3",2],["The tip has gone all the way through stitch 1. Only stitch 1 should be on it. Leave stitch 2 alone","tn4",2],["Use the left-hand needle to lift stitch 1 up","tn5",3],["Stitch 1 is passing over stitch 2. Hold stitch 2 lightly with a finger so it does not slip off","tn6a",3],["It has passed over the tip of the right-hand needle. Stitch 1 is now outside stitch 2","tn6",3],["Take out only the left-hand needle. Stitch 1 settles down around stitch 2","tn7a",4],["One stitch is bound off. Only 1 loop stays on the right-hand needle","tn7",9],["Knit just 1 more stitch. There are 2 again. The loop that was there is 1, the new stitch is 2","tn8",8],["Again, use the left-hand needle to lift stitch 1 and pass it over stitch 2","tn8a",8],["Only 1 loop again. Knit 1, pass over, and repeat to the end of the row. You pass over 9 times in all","tn8b",8],["The left-hand needle is empty. When only 1 last loop stays on the right-hand needle, all the stitches are bound off","tn9",7],["You are going to cut the ball yarn, keeping a tail about a hand long. Bring the scissors to it","tn10",6],["Snip! You will use this tail to tie off the last loop","tn10b",6],["Use the needle to gently pull the last loop bigger","tn11a",6],["Slide the needle out of the loop. Go slowly and the loop will stay","tn11",6],["Bring the cut end of the yarn next to the loop","tn12a",6],["Put the yarn end into the loop","tn12",6],["Pull the yarn end all the way through","tn12b",6],["Pull the yarn end. The loop gets smaller","tn13",6],["Pull it all the way and the loop is tied tight. Now it will not unravel","tn14",6],["Bind-off done! Use a yarn needle to hide the yarn ends on both sides inside the work. It is the same as in the finishing lesson","tn15",7]]},NEWP={},PHN={c:['Yarn over','Out through the loop'],d:['Insert','Pull through','Pull through all'],f:['Wrap yarn','Insert','Pull through','Pull through all'],g:['Wrap yarn','Insert','Pull through','Through 2','Through 2'],h:['Insert','Pull through','Pull through all'],m:['Insert','Wrap yarn','Pull through','Drop old stitch'],n:['Knit 2','Insert','Pass over','Needle out']},phS=(K,p)=>{const L=PHN[({a:'c',e:'d',j:'d'})[K]||K];return!L?'':p==0?`<div class="phs"><i class="on">Get ready</i></div>`:p>5?`<div class="phs"><i class="on">${p==9?'One stitch done':p==8?'Repeat':p==6?'Finishing':'All done'}</i></div>`:`<div class="phs">${L.map((t,i)=>`<i class="${i+1==p?'on':i+1<p?'ok':''}">${t}</i>`).join('')}</div>`},xSteps=()=>{const K=CR.x||({1:"c",2:"h",4:"f",5:"g"})[CR.k]||"";if(NEWT[K])return NEWT[K].map(([t,q,p])=>(t=LR(t),[t,flH(q,t),phS(K,p)]));const L=xSteps0(),M=NEWP[K];if(!M)return L.map(([t,g])=>[LR(t),g]);const o=[];L.forEach((q,i)=>{if(M[i]===0){const p=o[o.length-1],t=p[0]+" "+q[0];o[o.length-1]=[t,flH(M[i-1],t)]}else o.push(M[i]?[q[0],flH(M[i],q[0])]:q)});return o},xSteps0=()=>{const x=CR.x,f=(t,q)=>[t,flX(q,t)];if(x=='b'){const K=crSteps(0),n=K.length-3;return[...K.slice(0,n),...XS.b.map(([t,q])=>[t,flG(q,t)]),...K.slice(n)]}if(x=='d')return SCD.map(([t,q])=>[t,flH(q,t)]);if(x=='j')return[['Make a new slip knot, put it on the hook and chain 16. One V shape is one chain','Chain 16'].map((q,i)=>i?flX('n16',q):q),...XS.d.map(([t,q],i)=>[i?t:'Do not count the loop on the hook. Count the chains below it: one, two! Find the second chain',flX(q,t)]),...crSteps(3,1).slice(1,-1),['One single crochet done! Repeat from step 3 in the next chain, 15 in all',crSteps(3,1).at(-1)[1]],...XS.e.map(([t,q])=>[t,flX(q,t)]),['From the side it looks like this. Pull up a loop and you have 2. Yarn over again and pull through both. 15 in every row',crSteps(3,2)[1][1]],f('At each row end, chain 1, turn and make 15. Stop after row 16. Do not chain at the end of the last row. The picture is smaller than the real one','j1'),f('Cut the yarn, leaving a hand span. Fasten off and hide it as in the finishing lesson','i1'),f('Your coaster is done!','j1')];const p=(XS[x]||[]).map(([t,q])=>[t,/^[asckxyz]/.test(q)?flH(q,t):q<9?flN(+q,t):/^g/.test(q)?flG(q,t):/^[pq]/.test(q)?flK2(q,t):flX(q,t)]);if(x=='a'){const K=crSteps(0+1);return[...p,K[4],['You pulled a new loop through. One chain done! Next lesson, make 10 like this',K[5][1]]]}return'iklmn'.includes(x||0)?p:[...p,...(x=='h'?[f('Pinch the chain with the thumb and middle finger of your other hand. Put the hook under the top strand, front to back','d2')]:[]),...crSteps(CR.k,{d:1,e:2,h:3}[x]).slice(x?1:0)]};
+// 그림과 움직임의 내용 번호. 앱을 만들 때 tools/build.py가 채운다
+const HV={tk1:'f0bec',tk2:'f0bec',tk2b:'d85eb',tk3:'e9aa6',tk3b:'2a195',tk4:'4286b',tk5:'a9d5b',tk6:'d2c99',tk7:'84d47',tk7b:'db8b2',tk8a:'b6a87',tk8:'be8af',tk9:'8c56f',tk9b:'c8f80',tk10:'9c3d4',tl1:'7513f',tl2:'f2c5c',tl3:'b7cc4',tl4:'fc805',tl5:'4c88c',tl6:'74dbf',tl7:'81352',tl8:'2f34c',tl8b:'7561a',tl8c:'cdb15',tl9:'a0a37',tl9b:'60051',tl10:'57c79',tm1:'c881d',tm2:'85b65',tm2b:'948d7',tm3:'be0ba',tm4:'fe802',tm5:'e077e',tm6:'8006d',tm7:'f4d02',tm7b:'f7212',tm8:'6083d',tm8a:'160bb',tm8b:'db347',tm9:'a6f41',tm10a:'f8219',tm10:'0a25e',tm11:'95483',tm11b:'c79dc',tm12a:'cf8b5',tm12:'3d581',tm13a:'58077',tm13:'e5bcf',tm13b:'6b6ae',tm14:'84290',tm15a:'45262',tm15b:'4acb0',tm15c:'55971',tm15:'0476d',tm16:'7326d',tm17a:'7b93d',tm17b:'ecbcf',tm17:'41760',tm18:'ce6ba',tn1:'13664',tn2:'bf80a',tn3:'82117',tn4:'99cb5',tn5:'e9117',tn6a:'35137',tn6:'0e978',tn7a:'89368',tn7:'0b282',tn8:'b4081',tn8a:'151c3',tn8b:'ebf31',tn9:'12e77',tn10:'542dd',tn10b:'9ccc9',tn11a:'f4198',tn11:'1bb13',tn12a:'2503b',tn12:'1ec6c',tn12b:'76ff7',tn13:'8674e',tn14:'10b0b',tn15:'346c5',ta1:'f9d9b',ta2:'3b40e',ta3:'cf474',ta3a:'4a5f1',ta4:'899c8',ta4a:'28729',ta4w:'597a6',ta4x:'705ff',ta5:'6f224',ta5b:'18050',ta6:'e5b37',tb1:'6458f',tb10:'ec676',tb11:'71b08',tb12:'ff036',tb13:'3c2bc',tb2:'0eb8b',tb2a:'f16c5',tb2b:'1c926',tb3:'c110f',tb4:'989b5',tb5:'90b7d',tb6:'c3c52',tb7:'c3c52',tb8:'9e8cf',tb9:'5cee5',tc2:'62c40',tc4:'a03ae',tc4b:'805a6',tc5:'783f1',tc5b:'69c36',tc6:'b1fe1',tc7:'3568c',td1:'772c7',td1x:'4e501',td1y:'5dbb7',td2:'59b72',td3:'9672b',td3b:'2aaea',td3c:'7772c',td4:'6093b',td5:'818d7',td5a:'4d0c2',td5b:'97144',td5c:'7ee10',td6:'2636e',td6n:'2636e',te0:'fd1f7',te0a:'105c1',te0b:'6c76e',te0x:'81699',te1:'a3aa6',te1m:'4404c',te2:'f7958',te2a:'4ccfa',te2b:'74d6f',te2i:'86c0e',te2x:'a5f85',te3:'6aaf8',te3a:'80d04',te3b:'802bf',te3x:'e9974',te4:'217ee',te4b:'3bdfc',te4c:'a00b2',te5:'b620e',tf0a:'c6980',tf0b:'2974e',tf0c:'51014',tf0x:'64e2c',tf1:'c868b',tf1c:'cccbe',tf1m:'8f462',tf1u:'272ca',tf1v:'15ef0',tf1y:'8160c',tf2:'3ea1e',tf2a:'9f5f5',tf2b:'d1fe0',tf2i:'7b3db',tf2x:'4ad95',tf3:'c8b2c',tf3a:'d5fe3',tf3b:'bf989',tf4:'6142b',tf4b:'b1977',tf4c:'e5fda',tf5:'e5dbe',tg0a:'40589',tg0b:'8af0a',tg0c:'0559f',tg0d:'24510',tg0e:'31c70',tg0f:'cb6f3',tg0x:'d5ba0',tg0y:'edb0d',tg1:'ed7f7',tg1c:'2e513',tg1m:'8c252',tg4:'60c8b',tg4b:'7b1bb',tg4c:'d1528',tg5:'a7feb',tg5b:'bd4d8',tg5c:'2a1fd',tg6:'1d4b4',th1:'b5358',th1b:'c4067',th1c:'94e63',th2:'55f43',th3:'0be7c',th3b:'9ef42',th3c:'9af43',th4:'c38e5',th4c:'bf60c',th5:'82b2b',ti1:'eccb3',ti1a:'b9f20',ti1b:'f96f3',ti2:'3c73f',ti2b:'e9a0c',ti2c:'f643c',ti3:'7109d',ti4:'a137c',ti5:'6d737',ti6:'31ae3',ti7:'c7083',ti8:'e0070',tj1:'27139',tj2:'49f66',tq1u:'06902',tq1v:'3fb11',tq1y:'89ada',tq2:'5e922',tq2a:'4e6be',tq2b:'e58d3',tq2i:'d88dd',tq2x:'967de',tq3:'cc62a',tq3a:'68b7d',tq3b:'6ae10',ts1:'37b25',ts2:'8119e',ts2a:'40ca9',ts2b:'e99d6',ts2f:'8119e',ts2x:'6c4a1',q1:'bd0f4',q2:'c5fb1',q3:'c7621',q4:'b9dc2',q5:'ac3cf',q6:'bddb0',tc6b:'6da86',tf2p:'94328',tg2p:'2d434',tn6p:'7f046',tm15d:'59f9e',tm15e:'a73b1',tm15f:'ce96b',tm15g:'fe795',tm15h:'6621d',tm17n:'0517d',tk3c:'1daa4',tn16:'6bc28',tn17:'f3086',tn18:'93eb8',tn19:'05914',tn20:'46dc3',tn20b:'6d25e',tn21:'1144c'},
+HVM={ta3:'17107',ta4:'eef20',ta5:'fe6d2',td2:'815fa',tb5:'bef29',td5b:'7f767',td3:'07ed3',th4:'f3b19',tf4:'c6aef',tg4:'96fcf',tg5:'e3140',ti2:'d190f',tc4:'87cca',te1:'94639',tb2:'6b87b',te2a:'125aa',te3:'ae664',te4:'36dbd',tf2a:'8068f',tf2s:'f05bb',tf3:'9efb1',tq2s:'e57de',tq2a:'68325',tq3:'a5e74',tk7:'1d26e',tl6:'34ebd',tm9:'a6e3b',tm12:'c4159',tm14:'36f1a',tn7:'e4df4'};
+const MVF={
+ "ta3":[1000,700,800,800,1700],
+ "ta4":[1000,700,900,1100,800,1800],
+ "ta5":[900,600,600,600,600,600,1500],
+ "td2":[900,700,700,1300,800,700,1700],
+ "tb5":[900,700,700,800,700,700,1600],
+ "td5b":[1000,800,900,1000,800,800,1700],
+ "td3":[800,1000,700,900,1000,700,1700],
+ "th4":[1000,800,1000,700,700,1600],
+ "tf4":[900,700,800,1000,700,700,1600],
+ "tg4":[900,700,800,1000,700,800,1600],
+ "tg5":[900,800,1000,700,700,1600],
+ "ti2":[900,800,800,700,700,1600],
+ "tc4":[900,600,600,700,600,600,1500],
+ "te1":[1100,600,600,600,600,600,1700],
+ "tb2":[900,700,700,700,700,1100,1700],
+ "te2a":[1000,600,600,700,1300,700,700,700,1700],
+ "te3":[900,700,700,800,1100,700,700,700,1700],
+ "te4":[900,700,700,900,700,700,1700],
+ "tf2a":[900,600,600,700,1300,700,700,700,1700],
+ "tf2s":[1000,800,900,800,800,1700],
+ "tf3":[900,600,600,700,700,700,700,700,700,1700],
+ "tq2s":[1000,800,900,800,800,1700],
+ "tq2a":[900,600,600,700,1300,700,700,700,1700],
+ "tq3":[900,600,600,700,700,700,700,700,700,1700],
+ "tk7":[1000,700,700,700,700,1700],
+ "tl6":[1000,700,700,700,700,1700],
+ "tm9":[1000,700,700,700,700,1700],
+ "tm12":[1000,700,700,700,700,700,1700],
+ "tm14":[1000,700,700,700,1700],
+ "tn7":[1000,700,700,700,700,1700]
+},
+MVC={
+ "tb2":[[1,"Hold the ball side"],[2,"Swing it in a circle"],[5,"Cross over the short end"],[7,"Crossed in an X"]],
+ "te2a":[[1,"Point the hook tip down"],[4,"The loop crosses in an X"],[6,"Go under both strands"],[9,"The tip came out the back"]],
+ "te3":[[1,"Yarn held in the hook"],[3,"Pull it out of the stitch"],[5,"The twisted loop untwists"],[7,"Pull it up"],[9,"Now there are 2 loops"]],
+ "te4":[[1,"Hook the yarn"],[3,"Through both loops at once"],[5,"It's off the hook"],[7,"Only 1 loop on the hook"]],
+ "tf2a":[[1,"Point the hook tip down"],[5,"The loop crosses in an X"],[6,"Go under both strands"],[9,"The tip came out the back"]],
+ "tf2s":[[1,"The yarn is behind the hook"],[2,"Up from behind the hook"],[3,"over the top to the front"],[5,"from the front to underneath"],[6,"Wrapped once"]],
+ "tf3":[[1,"Yarn held in the hook"],[3,"Pull it out of the stitch"],[6,"Pull it up"],[9,"Now there are 3 loops"]],
+ "ta3":[[1,"Put your finger under the yarn"],[3,"Lift the yarn with your finger"],[5,"The yarn rests on your finger"]],
+ "ta4":[[1,"Hook tip in front of the yarn"],[4,"The yarn comes over the hook"],[5,"The hook has caught the yarn"]],
+ "ta5":[[1,"Pull with the yarn in the hook"],[3,"It goes through the loop"],[5,"A new loop is out"],[7,"1 chain done!"]],
+ "tb5":[[1,"Pick up the yarn inside the circle"],[2,"Pull it to the front"],[4,"pull it sideways"],[5,"The knot tightens"],[7,"You have a loop"]],
+ "tc4":[[1,"Pull with the yarn in the hook"],[3,"It goes through the loop"],[5,"A new loop is out"],[7,"One more chain"]],
+ "td2":[[1,"Point the hook tip down"],[4,"The loop crosses in an X"],[5,"Under the top strand"],[7,"The tip came out the back"]],
+ "td3":[[1,"The hook tip is behind the chain"],[2,"Catch the yarn"],[3,"Pull out of the chain"],[5,"Pull it up"],[7,"Now there are 2 loops"]],
+ "td5b":[[1,"Yarn held in the hook"],[3,"Through both loops"],[5,"It's off the hook"],[7,"Only 1 loop on the hook"]],
+ "te1":[[1,"Hold the right edge"],[2,"Turn it like a page"],[7,"Turned over"]],
+ "tf4":[[1,"Hook the yarn"],[3,"through 3 loops at once"],[5,"It's off the hook"],[7,"Only 1 loop on the hook"]],
+ "tg4":[[1,"Hook the yarn"],[3,"Through the front 2 loops only"],[6,"2 loops still on the hook"],[7,"Yarn over again"]],
+ "tg5":[[1,"One more yarn over"],[2,"through the last 2"],[4,"It's off the hook"],[6,"Only 1 loop on the hook"]],
+ "th4":[[1,"Yarn over behind the chain"],[2,"Pull out of the chain"],[3,"Through the loop as well"],[6,"Only 1 loop on the hook"]],
+ "ti2":[[1,"Pull with the yarn in the hook"],[2,"Don't stop, all the way"],[4,"Pull the yarn end and"],[6,"it's tied tight"]],
+ "tq2s":[[1,"The yarn is behind the hook"],[2,"Up from behind the hook"],[3,"over the top to the front"],[5,"from the front to underneath"],[6,"Wrapped once"]],
+ "tq2a":[[1,"Point the hook tip down"],[5,"The loop crosses in an X"],[6,"Go under both strands"],[9,"The tip came out the back"]],
+ "tq3":[[1,"Yarn held in the hook"],[3,"Pull it out of the stitch"],[6,"Pull it up"],[9,"Now there are 3 loops"]],
+ "tk7":[[1,"Needle in front of the circle"],[4,"Catch only the slanted strand"]],
+ "tm9":[[1,"Take the ball yarn"],[2,"Lift it up"],[3,"Take it behind the needle"],[5,"Bring it over to the front"],[6,"Down between the two needles"]],
+ "tm12":[[1,"Hold the yarn snug"],[2,"Bring the needle down"],[4,"The yarn came out to the front"],[5,"Turn the hook tip up"],[7,"The new loop is on the needle"]],
+ "tm14":[[1,"Push it to the right"],[3,"It is at the needle tip"],[4,"The old stitch slipped off"],[5,"Only the new stitch stays"]],
+ "tn7":[[1,"Needle in stitch 1"],[2,"Lift it up"],[3,"Pass it over stitch 2"],[5,"Take out only the left needle"],[6,"One stitch is bound off"]]
+},
+MVA={},
+mvB=id=>{
+ if(!MVF[id])return"";
+ const w=fmW("Watch it move",15),x=170-(w+56)/2;
+ return`<g class="mvg" data-a="mv" data-id="${id}" role="button" aria-label="Watch it move"><rect class="mvp" x="${x.toFixed(1)}" y="296" width="${(w+56).toFixed(1)}" height="40" rx="20" fill="#fff" stroke="#C94F6D" stroke-width="1.600"/><rect class="mvs" x="22" y="296" width="296" height="40" rx="20" fill="#fff" stroke="#C94F6D" stroke-width="1.600"/><path class="mvp" d="M${(x+19).toFixed(1)} 308v16l14-8Z" fill="#C94F6D" stroke="#C94F6D" stroke-width="1.600"/><path class="mvs" d="M42 309V323M52 309V323" stroke="#C94F6D" stroke-width="3.400"/><text transform="translate(${(x+42+w/2).toFixed(1)} 321.500)${S.opt.lf?' scale(-1 1)':''}" text-anchor="middle" class="mvt">Watch it move</text></g>`
+};
+let MVT=0;
+const mvOff=()=>{
+ clearTimeout(MVT);
+ MVT=0;
+ const v=document.querySelector('svg.flt.mvon');
+ if(v){
+  v.classList.remove('mvon');
+  const m=v.querySelector('image');
+  m.setAttribute('href',m.dataset.h0);
+  {const t=v.querySelector('.mvt');t.textContent='Watch it move';t.dataset.x&&t.setAttribute('transform',t.dataset.x)}
+ }
+};
+Object.assign(A,{
+ async mv(id,e,el){
+  const v=el.closest('svg'),on=v.classList.contains('mvon');
+  mvOff();
+  if(on)return;
+  const D=MVF[id],m=v.querySelector('image'),U=D.map((_,i)=>`m-${MVA[id]||id}-${i+1}.webp?v=${HVM[MVA[id]||id]||178}`);
+  try{await Promise.all(U.map(u=>new Promise((y,n)=>{const g=new Image;g.onload=y;g.onerror=n;g.src=u})))}catch(x){return toast('Couldn\'t load the pictures. Please check your connection')}
+  if(!v.isConnected)return;
+  m.dataset.h0=m.getAttribute('href');
+  v.classList.add('mvon');
+  const say=v.querySelector('.mvt'),C=MVC[id]||[];
+  say.dataset.x=say.getAttribute('transform');
+  say.setAttribute('transform',say.dataset.x.replace(/translate\([\d.]+/,'translate(184'));
+  let i=0,n=0;
+  const go=()=>{
+   if(!v.isConnected||n>=D.length*2)return mvOff();
+   m.setAttribute('href',U[i]);
+   say.textContent=(C.filter(q=>q[0]<=i+1).at(-1)||[0,'Stop'])[1];
+   MVT=setTimeout(go,D[i]);
+   i=(i+1)%D.length;
+   n++
+  };
+  go()
+ }
+});
+const NEWT={
+ "e":[
+  ["You've reached the end of the row. There's 1 loop on the hook. The row you've already made is colored beige","te0",0],
+  ["Catch the yarn with the hook tip. Do not turn the work yet","te0a",0],
+  ["Pull the caught yarn through the loop. It's just like making a chain","te0b",0],
+  ["The yellow yarn is all the way through the loop. The orange loop that slipped off the hook becomes 1 chain. Only the yellow loop is on the hook now","te0x",0],
+  ["That's 1 chain. Make just 1. It's the step up to the next row","te1c",0],
+  ["Now you'll turn the piece. Hold its right edge and bring it over to the left, like turning a page","te1",0],
+  ["The piece is turning. This is seen from a little farther away. Don't take the hook out of the loop","te1m",0],
+  ["It's turned. The end of the row is now on the right. You'll work from right to left again. If the yarn is in front, move it behind the hook","te2s",0],
+  ["Find where to insert the hook. Skip the 1 chain. It's the first stitch directly below. You can see two strands lying on top. They're colored darker","te2",0],
+  ["Point the hook tip down and bring it to the first stitch. The loop crosses in an X here. That's not a mistake. It uncrosses by itself when you pull the yarn out","te2x",1],
+  ["Slide the hook under both strands. It goes in from front to back. The faded part is the hook behind the piece","te2i",1],
+  ["The hook tip came out behind the work. You insert the hook just this once per stitch","te2a",1],
+  ["Yarn over the hook tip, behind the piece","te2b",2],
+  ["Come back the way you went in, with the yarn in the hook. The yarn is being drawn through the same hole","te3a",2],
+  ["The yarn is all the way out of the hole. The twisted loop has untwisted by itself too","te3x",2],
+  ["Lift the hook. The yarn that came with it rises into a loop","te3b",2],
+  ["You have a new loop. Now there are 2 loops on the hook. The yellow one is the new loop you just pulled out, the dark one is the old loop","te3",2],
+  ["Yarn over the hook tip once more. This time you don't insert it into a stitch. The new yellow loop is now colored orange","te4",3],
+  ["Pull with the yarn in the hook. The yarn is going through both loops at once","te4b",3],
+  ["2 loops have slipped off the hook. Only the yarn you just pulled through is on the hook","te4c",3],
+  ["One single crochet done! Only 1 loop is on the hook","te5",9],
+  ["Do the same in the next stitch to the left. Repeat from step #te2x. The row ends at 10 stitches. Don't work into the 1 chain","te5n",8],
+  ["You have reached the left end. Make one more in the very last stitch, just the same. This is the 10th","ts1",8],
+  ["The second row is done too! The yellow row is the one you just made. Count it: 10 stitches","ts2",7]
+ ],
+ "f":[
+  ["The second row is done too. There's 1 loop on the hook. The row you just made is colored yellow","ts2f",0],
+  ["Catch the yarn with the hook tip. Do not turn the work yet","ts2a",0],
+  ["Pull the caught yarn through the loop. It's just like making a chain","ts2b",0],
+  ["The yellow yarn is all the way through the loop. The orange loop that slipped off the hook becomes 1 chain. Only the yellow loop is on the hook now","ts2x",0],
+  ["You have 1 chain. This time, make 1 more. The loop on the hook is colored orange again","tf0c",0],
+  ["Catch the yarn with the hook tip once more","tf0a",0],
+  ["Pull the yarn out through the loop","tf0b",0],
+  ["The yellow yarn is all the way through the loop. The orange loop that slipped off the hook becomes 1 chain. Only the yellow loop is on the hook now","tf0x",0],
+  ["Now there are 2 chains. Half double crochet is taller than single crochet, so it needs one more step up","tf1c",0],
+  ["Turn the piece. Hold its right edge and bring it over to the left, like turning a page. Don't take the hook out of the loop","tf1",0],
+  ["The piece is turning. This is seen from a little farther away. Don't take the hook out of the loop","tf1m",0],
+  ["All turned. There is one thing to do before inserting the hook: wrap the yarn first","tf1u",1],
+  ["Take the yarn from behind the hook, over the top and to the front. You are halfway around","tf1v",1],
+  ["Send the yarn from the front to underneath the hook. That makes one full wrap","tf1y",1],
+  ["Wrapped. The purple part is the wrap. It is not in a stitch, it just sits around the hook","tf2s",1],
+  ["Find where to insert the hook. Skip the 2 chains. It's the first stitch directly below. You can see two strands lying on top. They're colored darker","tf2",2],
+  ["Press the wrap lightly onto the hook with your right index finger, so it stays on when you tilt the hook","tf2p",2],
+  ["Keep pressing, turn the hook tip down, and bring it in front of the first stitch. The loop is supposed to twist into an X. The finger is only missing from the picture","tf2x",2],
+  ["Slide the hook under both strands. It goes in from front to back. The faded part is the hook behind the piece","tf2i",2],
+  ["The hook tip has popped out behind the piece. You insert the hook just this once per stitch. You can take your finger off now","tf2a",2],
+  ["Yarn over the hook tip, behind the piece","tf2b",3],
+  ["Come back the way you went in, with the yarn in the hook. The yarn is being drawn through the same hole","tf3a",3],
+  ["Lift the hook. The yarn that came with it rises into a loop","tf3b",3],
+  ["Now there are 3 loops on the hook. Yellow is the new loop you just pulled out, purple is the wrap from the start, and orange is the original loop","tf3",3],
+  ["Yarn over the hook tip once more. This time you don't insert it into a stitch. The new yellow loop is now colored orange","tf4",4],
+  ["Pull with the yarn in the hook. The yarn is going through all 3 loops at once","tf4b",4],
+  ["3 loops have slipped off the hook. Only the yellow yarn you just pulled through is on the hook","tf4c",4],
+  ["One half double crochet done! Compare it with the single crochet below. It's a little taller","tf5",9],
+  ["Do the same in the next stitch to the left. Repeat from step #tf1v, starting with the wrap. The row ends at 10 stitches. Don't work into the 2 chains","tf5n",8]
+ ],
+ "g":[
+  ["The half double crochet row is done too. There's 1 loop on the hook. The row you just made is colored yellow","tg0f",0],
+  ["Catch the yarn with the hook tip. Do not turn the work yet","tg0a",0],
+  ["Pull the caught yarn through the loop. It's just like making a chain","tg0b",0],
+  ["The yellow yarn is all the way through the loop. The orange loop that slipped off the hook becomes 1 chain. Only the yellow loop is on the hook now","tg0x",0],
+  ["You have 1 chain. This time, make 1 more. The loop on the hook is colored orange again","tg0c",0],
+  ["Catch the yarn with the hook tip once more","tg0d",0],
+  ["Pull the yarn out through the loop","tg0e",0],
+  ["The yellow yarn is all the way through the loop. The orange loop that slipped off the hook becomes 1 chain. Only the yellow loop is on the hook now","tg0y",0],
+  ["Now there are 2 chains. Double crochet is tall too, so it needs 2 steps up","tg1c",0],
+  ["Turn the piece. Hold its right edge and bring it over to the left, like turning a page. Don't take the hook out of the loop","tg1",0],
+  ["The piece is turning. This is seen from a little farther away. Don't take the hook out of the loop","tg1m",0],
+  ["All turned. There is one thing to do before inserting the hook: wrap the yarn first","tq1u",1],
+  ["Take the yarn from behind the hook, over the top and to the front. You are halfway around","tq1v",1],
+  ["Send the yarn from the front to underneath the hook. That makes one full wrap","tq1y",1],
+  ["Wrapped. The purple part is the wrap. It is not in a stitch, it just sits around the hook","tq2s",1],
+  ["Find where to insert the hook. Skip the 2 chains. It's the first stitch directly below. You can see two strands lying on top. They're colored darker","tq2",2],
+  ["Press the wrap lightly onto the hook with your right index finger, so it stays on when you tilt the hook","tg2p",2],
+  ["Keep pressing, turn the hook tip down, and bring it in front of the first stitch. The loop is supposed to twist into an X. The finger is only missing from the picture","tq2x",2],
+  ["Slide the hook under both strands. It goes in from front to back. The faded part is the hook behind the piece","tq2i",2],
+  ["The hook tip has popped out behind the piece. You insert the hook just this once per stitch. You can take your finger off now","tq2a",2],
+  ["Yarn over the hook tip, behind the piece","tq2b",3],
+  ["Come back the way you went in, with the yarn in the hook. The yarn is being drawn through the same hole","tq3a",3],
+  ["Lift the hook. The yarn that came with it rises into a loop","tq3b",3],
+  ["Now there are 3 loops on the hook. Yellow is the new loop you just pulled out, purple is the wrap from the start, and orange is the original loop","tq3",3],
+  ["Catch the yarn with the hook tip. Do not insert it into a stitch. This time you go through only the 2 loops on the left, out of 3. The new yellow loop is now colored orange","tg4",4],
+  ["Pull with the yarn in the hook. Go through only the 2 loops on the left, then stop. The loop at the far right stays","tg4b",4],
+  ["2 loops slipped off. Now there are 2 loops on the hook: the yellow one you just pulled through and the original loop","tg4c",4],
+  ["Yarn over the hook tip once more. Again, you don't insert it into a stitch. The loops already on the hook are all colored orange","tg5",5],
+  ["Pull with the yarn in the hook. The yarn is going through the last 2 loops at once","tg5b",5],
+  ["2 loops have slipped off the hook. Only the yellow yarn you just pulled through is on the hook","tg5c",5],
+  ["One double crochet done! It's taller than the half double crochet row below","tg6",9],
+  ["Do the same in the next stitch to the left. Repeat from step #tq1v, starting with the wrap. The row ends at 10 stitches. Don't work into the 2 chains","tg6n",8]
+ ],
+ "i":[
+  ["At the end of the row, cut the yarn with scissors, keeping a tail about one hand span long. The picture is narrow, so the tail looks shorter here","ti1a",0],
+  ["Snip! Set the ball of yarn aside. You only need the tail attached to your work","ti1b",0],
+  ["Catch the cut yarn in the hook","ti1",0],
+  ["The hook goes through the hole of the loop, holding the yarn","ti2",0],
+  ["This time don't stop. Pull until the whole yarn end is out. The loop is colored darker","ti2b",0],
+  ["Put the hook down and pull the yarn end by hand. The loop gets tighter","ti2c",0],
+  ["The loop is pulled tight and tied. It won't come undone now","ti3",0],
+  ["A yarn needle has a blunt tip and a big eye. Put the yarn end through the eye and pull a little out. The yarn must stay caught in the eye","ti4",0],
+  ["Push the threaded needle into the stitches next to the knot. Pass inside about five stitches until the tip comes out. The yarn follows behind","ti5",0],
+  ["Pull the yarn needle all the way through and the yarn hides inside the stitches. Change direction where it came out and go through once more, so the yarn will not slip out","ti6",0],
+  ["Pull the yarn needle out and just a short end shows. Trim it close to the work","ti7",0],
+  ["All finished! The yarn end can't be seen. Hide the short tail from the very start the same way. It's at the corner of the bottom row","ti8",9]
+ ],
+ "h":[
+  ["Start fresh. Make a knotted loop, put it on the hook and make 6 chains. Curl it into a ring without twisting","th1a",0],
+  ["Find where to insert the hook. It's the very first chain you made, next to the knot. It's colored darker","th1",0],
+  ["Bring the hook tip to the front of the first chain","th1b",1],
+  ["The hook is sliding under the top strand of the first chain. It goes from front to back","th1c",1],
+  ["The hook tip has come out behind the chain","th2",1],
+  ["Catch the yarn in the hook. The yarn has to sit inside the hook's notch so you can pull it along","th3",2],
+  ["Come back the way you went in, with the yarn in the hook. The yarn is being drawn out of the first chain","th3b",2],
+  ["The yarn is out of the first chain. The dark one is the loop that was already on the hook","th3c",2],
+  ["No more yarn over. Don't stop, just keep pulling. The yarn is going through the old loop too","th4",3],
+  ["The old loop has slipped off the hook. Only the yellow yarn is on it","th4c",3],
+  ["One slip stitch done! The end and the start of the chain are joined into a ring. A slip stitch has almost no height","th5",9]
+ ],
+ "j":[
+  ["Make a new slip knot, put it on the hook, and make 16 chains. One V shape is one chain. Counting in fives makes it easy","tj1",0],
+  ["Find where to insert the hook. There's only room for 4 chains in the picture. This time count from the hook side: one, two! It's the second chain. It's colored darker","td1",0],
+  ["With the thumb and middle finger of your other hand, pinch just to the left of that chain. This keeps the chain steady while you work. The hand is only missing from the picture","td1p",1],
+  ["Point the hook tip down and bring it to the second chain. The loop crosses in an X here. That's not a mistake","td1x",1],
+  ["Slide the hook tip under the top strand","td1y",1],
+  ["The hook tip came out behind the chain. You insert the hook just this once per stitch","td2",1],
+  ["Yarn over the hook tip, behind the chain. The loop that was there from the start is colored darker so it's easy to spot","td3",2],
+  ["Come back the way you went in, with the yarn in the hook. The yarn is being drawn out of the chain","td3b",2],
+  ["Lift the hook. The yarn that came with it rises into a loop","td3c",2],
+  ["You have a new loop. Now there are 2 loops on the hook. The yellow one is the new loop you just pulled out, the dark one is the old loop","td4",2],
+  ["Catch the yarn with the hook tip once more. Do not insert it into the chain this time. The 2 loops already on the hook are both in a darker color","td5",3],
+  ["Pull with the yarn in the hook. First it goes through the first loop. Turn the hook opening down and it slips through without catching","td5a",3],
+  ["Don't stop, go through the second loop too. One strand of yarn goes through 2 loops at once","td5b",3],
+  ["2 loops have slipped off the hook. Only the yellow yarn you just pulled through is on the hook","td5c",3],
+  ["One single crochet done! Only 1 loop is on the hook. Leave this loop there","td6",9],
+  ["Do the same in the next chain to the left. Repeat from step #td1p. One in each chain, 15 in all, and the first row is done. Don't work into the knot","td6n",8],
+  ["You've reached the end of the row. There's 1 loop on the hook. The row you've already made is colored beige","te0",0],
+  ["Catch the yarn with the hook tip. Do not turn the work yet","te0a",0],
+  ["Pull the caught yarn through the loop. It's just like making a chain","te0b",0],
+  ["The yellow yarn is all the way through the loop. The orange loop that slipped off the hook becomes 1 chain. Only the yellow loop is on the hook now","te0x",0],
+  ["That's 1 chain. Make just 1. It's the step up to the next row","te1c",0],
+  ["Now you'll turn the piece. Hold its right edge and bring it over to the left, like turning a page","te1",0],
+  ["The piece is turning. This is seen from a little farther away. Don't take the hook out of the loop","te1m",0],
+  ["It's turned. The end of the row is now on the right. You'll work from right to left again. If the yarn is in front, move it behind the hook","te2s",0],
+  ["Find where to insert the hook. Skip the 1 chain. It's the first stitch directly below. You can see two strands lying on top. They're colored darker","te2",0],
+  ["Point the hook tip down and bring it to the first stitch. The loop crosses in an X here. That's not a mistake. It uncrosses by itself when you pull the yarn out","te2x",1],
+  ["Slide the hook under both strands. It goes in from front to back. The faded part is the hook behind the piece","te2i",1],
+  ["The hook tip came out behind the work. You insert the hook just this once per stitch","te2a",1],
+  ["Yarn over the hook tip, behind the piece","te2b",2],
+  ["Come back the way you went in, with the yarn in the hook. The yarn is being drawn through the same hole","te3a",2],
+  ["The yarn is all the way out of the hole. The twisted loop has untwisted by itself too","te3x",2],
+  ["Lift the hook. The yarn that came with it rises into a loop","te3b",2],
+  ["You have a new loop. Now there are 2 loops on the hook. The yellow one is the new loop you just pulled out, the dark one is the old loop","te3",2],
+  ["Yarn over the hook tip once more. This time you don't insert it into a stitch. The new yellow loop is now colored orange","te4",3],
+  ["Pull with the yarn in the hook. The yarn is going through both loops at once","te4b",3],
+  ["2 loops have slipped off the hook. Only the yarn you just pulled through is on the hook","te4c",3],
+  ["One single crochet done! Only 1 loop is on the hook","te5",9],
+  ["Do the same in the next stitch to the left. Repeat from step #te2x. The row ends at 15 stitches. Don't work into the 1 chain","te5n",8],
+  ["At the end of every row, go back to step #te0a and do the same. Make 1 chain, turn, and make 15. Stop after row 16. Don't make a chain at the end of the last row","tj2",8],
+  ["At the end of the row, cut the yarn with scissors, keeping a tail about one hand span long. The picture is narrow, so the tail looks shorter here","ti1a",6],
+  ["Snip! Set the ball of yarn aside. You only need the tail attached to your work","ti1b",6],
+  ["Catch the cut yarn in the hook","ti1",6],
+  ["The hook goes through the hole of the loop, holding the yarn","ti2",6],
+  ["This time don't stop. Pull until the whole yarn end is out. The loop is colored darker","ti2b",6],
+  ["Put the hook down and pull the yarn end by hand. The loop gets tighter","ti2c",6],
+  ["The loop is pulled tight and tied. It won't come undone now","ti3",6],
+  ["A yarn needle has a blunt tip and a big eye. Put the yarn end through the eye and pull a little out. The yarn must stay caught in the eye","ti4",6],
+  ["Push the threaded needle into the stitches next to the knot. Pass inside about five stitches until the tip comes out. The yarn follows behind","ti5",6],
+  ["Pull the yarn needle all the way through and the yarn hides inside the stitches. Change direction where it came out and go through once more, so the yarn will not slip out","ti6",6],
+  ["Pull the yarn needle out and just a short end shows. Trim it close to the work","ti7",6],
+  ["Coaster done! 15 single crochets in each row, 16 rows in all","tj2",7]
+ ],
+ "d":[
+  ["Make 11 chains. If you have the 10 from the last lesson, make just 1 more. The loop on the hook doesn't count as a chain. There's only room for 4 in the picture","td1a",0],
+  ["Find where to insert the hook. This time count from the hook side. Start with the chain directly below the hook: one, two! It's the second chain. It's colored darker","td1",0],
+  ["With the thumb and middle finger of your other hand, pinch just to the left of that chain. This keeps the chain steady while you work. The hand is only missing from the picture","td1p",1],
+  ["Point the hook tip down and bring it to the second chain. The loop crosses in an X here. That's not a mistake","td1x",1],
+  ["Slide the hook tip under the top strand","td1y",1],
+  ["The hook tip came out behind the chain. You insert the hook just this once per stitch","td2",1],
+  ["Yarn over the hook tip, behind the chain. The loop that was there from the start is colored darker so it's easy to spot","td3",2],
+  ["Come back the way you went in, with the yarn in the hook. The yarn is being drawn out of the chain","td3b",2],
+  ["Lift the hook. The yarn that came with it rises into a loop","td3c",2],
+  ["You have a new loop. Now there are 2 loops on the hook. The yellow one is the new loop you just pulled out, the dark one is the old loop","td4",2],
+  ["Catch the yarn with the hook tip once more. Do not insert it into the chain this time. The 2 loops already on the hook are both in a darker color","td5",3],
+  ["Pull with the yarn in the hook. First it goes through the first loop. Turn the hook opening down and it slips through without catching","td5a",3],
+  ["Don't stop, go through the second loop too. One strand of yarn goes through 2 loops at once","td5b",3],
+  ["2 loops have slipped off the hook. Only the yellow yarn you just pulled through is on the hook","td5c",3],
+  ["One single crochet done! Only 1 loop is on the hook. Leave this loop there","td6",9],
+  ["One step toward the knot is the next chain to the left. Do the same there. Repeat from step #td1p. One in each chain, 10 in all, and you're done! Don't work into the knot","td6n",8]
+ ],
+ "a":[
+  ["This is the first loop from the last lesson. Keep holding the hook like this","ta1",0],
+  ["Pinch the knot under the loop with the thumb and middle finger of your other hand. Point the index finger up. The hand holding the hook is only left out of the picture","ta2",0],
+  ["Put your raised index finger under the ball side of the yarn. The yarn is in front of your finger","ta3a",0],
+  ["Lift your index finger. The yarn now rests on it","ta3",0],
+  ["Now you'll put the yarn on the hook. The hook tip goes once around the yarn, following the arrow","ta4w",1],
+  ["Move the hook tip in front of the yarn. The yarn is behind the hook","ta4a",1],
+  ["Turn the hook tip upward. The yarn that was behind has come over the top of the hook to the front","ta4x",1],
+  ["Pull the hook gently and the yarn slips into the hook","ta4",1],
+  ["Turn the hook so the notch faces down a little and pull. The caught yarn passes through the hole of the old loop","ta5",2],
+  ["The yarn is all the way out of the loop. The old loop has slipped off the hook. This yarn becomes the new loop","ta5b",2],
+  ["Bring the hook back to its place and one chain is done! In the next lesson you'll make 10 like this","ta6",9]
+ ],
+ "c":[
+  ["Pinch under the loop as in lesson 2 and drape the yarn over your finger. Already have one chain? Carry on from it.","ta3",0],
+  ["Up close it looks like this. The first loop is on the hook, with the knot below. Keep your hands where they are. We only left them out of the picture","tc2",0],
+  ["Keep pinching the same spot. Move the hook tip in front of the yarn. The yarn is behind the hook","ta4a",1],
+  ["Turn the hook tip upward. The yarn that was behind has come over the top of the hook to the front","ta4x",1],
+  ["Pull the hook gently and the yarn slips into the hook","ta4",1],
+  ["Here's a closer look. The yarn has come over the hook and is caught in it","tc4",1],
+  ["Turn the hook opening down a little as you pull. The hook tip goes into the old loop, holding the yarn","tc4b",2],
+  ["Keep pulling. The caught yarn goes through the hole of the old loop and comes out. This yarn becomes the new loop","tc5",2],
+  ["The yarn is all the way out. The dark old loop has slipped off the hook","tc5b",2],
+  ["Bring the hook back to its place. The loop that slipped off is now a chain. One chain done! Each one you make like this is called a stitch","tc6",9],
+  ["Move your left thumb and middle finger up and pinch just below the new loop. Leave the yarn over your index finger as it is","tc6b",9],
+  ["Repeat from step #ta4a until you have 10. Lay the chain flat and count. One V shape is 1 chain. Don't count the loop on the hook or the knot at the end. If you can't see the Vs, flip it over. The finished chains are colored beige","tc7",8]
+ ],
+ "b":[
+  ["First, make a knot. Pull some yarn from the ball and lay it in front of you. You'll swing the ball side of the yarn along the arrow","tb1",0],
+  ["You've made a circle. Look at where the yarn crosses. The ball side is on top and the short end is underneath. Leave the short end about as long as a pencil","tb2",0],
+  ["Bring the ball-side yarn around the right of the circle and up","tb2a",0],
+  ["Slip that yarn under the circle. Start on the right, where it goes under. At the top it's still over the circle","tb2b",0],
+  ["Slip the top part under the circle too. Now the yarn goes under at both places where it meets the circle","tb3",0],
+  ["Pinch only the one strand you see inside the circle, with your thumb and index finger","tb4",0],
+  ["Bring the pinched yarn up and out through the circle","tb5",0],
+  ["Keep pulling it to the side. You get a loop big enough for two fingers","tb6",0],
+  ["Keep holding the loop. Take the short yarn with your other hand","tb7",0],
+  ["Pull the short yarn all the way. The circle tightens and becomes a knot","tb8",0],
+  ["The knot is done! Turn it so the loop points up. If the knot slipped apart, start again from the beginning","tb9",0],
+  ["Hold the hook in your writing hand like a pencil. The hook opening faces down and your thumb rests on the flat part. No flat part? Hold it about there","tb10",0],
+  ["Hold the knot with the thumb and middle finger of your other hand and put the hook tip into the big loop","tb11",0],
+  ["Push the hook further. Now the loop is on the hook","tb12",0],
+  ["Keep holding the hook and pull the ball side with your other hand. The loop gets smaller. Stop while the hook still slides easily. Done!","tb13",0]
+ ],
+ "k":[
+  ["Start about a hand's length from the yarn end. The short side is the end, the long side leads to the ball","tk1",0],
+  ["Hold the long side of the yarn. You'll swing it around like the arrow","tk2",0],
+  ["It's on its way around. The long side has to cross over the short end","tk2b",0],
+  ["You've made a circle. Look at where it crosses. The long side is on top","tk3",0],
+  ["You will send the long side behind the circle. The gap in the arrow is where it goes behind","tk3b",0],
+  ["The long side has gone behind the right edge of the circle. Now bring it to the left, like the arrow","tk3c",0],
+  ["Bring the long side to the left behind the circle. You can see one slanted strand inside the circle","tk4",0],
+  ["Use just one of the 2 needles. Hold it in your right hand and bring the tip into the circle from the right. You'll catch only the slanted strand","tk5",0],
+  ["Slide the needle tip under the slanted strand","tk6",0],
+  ["The slanted strand is on the needle. The circle stays behind the needle","tk7",0],
+  ["Bring the long side down. The caught strand becomes a loop on the needle","tk7b",0],
+  ["Pull the short end straight down. The circle starts to shrink","tk8a",0],
+  ["Keep pulling. The circle gets smaller and smaller","tk8",0],
+  ["There's a knot under the loop. The loop is still big and loose on the needle","tk9",0],
+  ["Now pull the long side. The loop shrinks to fit the needle","tk9b",0],
+  ["First stitch done! Tighten it only enough that it still slides on the needle","tk10",0]
+ ],
+ "l":[
+  ["Here's the first stitch from the last lesson. This knotted loop counts as a stitch too. You knit with the long yarn that leads to the ball","tl1",0],
+  ["Swing the long yarn into a circle, like the arrow","tl2",0],
+  ["You've made a circle. Look at where it crosses. The ball side is on top","tl3",0],
+  ["Pick up the circle with your fingers and hold it to the needle tip","tl4",0],
+  ["Slip it on so the needle tip goes into the circle","tl5",0],
+  ["The circle is on the needle. It's still big and loose","tl6",0],
+  ["Gently pull the long yarn. The circle shrinks to fit the needle","tl7",0],
+  ["One new stitch. Now you have 2","tl8",0],
+  ["Do the same again. Make another circle","tl8b",0],
+  ["Slip it on the needle and pull the long yarn","tl8c",0],
+  ["Now you have 3 stitches. You can count from the needle tip or from the knot","tl9",0],
+  ["Repeat from step #tl2. Just keep the gaps between stitches about the same","tl9b",0],
+  ["10 stitches and you're done! These 10 stitches become the width of the scarf","tl10",0]
+ ],
+ "m":[
+  ["A needle with 10 stitches on it. To make it easy to see, only the last stitch you made is orange. The needle tip points to the left","tm1",0],
+  ["Turn the needle like the page of a book, until its tip points to the right","tm2",0],
+  ["It is past halfway. The stitches and the yarn turn with it","tm2b",0],
+  ["All turned. The orange stitch is now at the right end. Start knitting from this one","tm3",0],
+  ["Hold the needle with the stitches in your left hand and the empty needle in your right hand","tm4",0],
+  ["Let's look closer. Bring the tip of the right-hand needle to the front of the orange stitch. Keep the ball yarn behind the needles","tm5",1],
+  ["Put the needle tip into the stitch. It goes in from front to back","tm6",1],
+  ["The tip came out behind the left-hand needle. The two needles cross in an X. The left-hand needle is in front","tm7",1],
+  ["Hold the spot where the needles cross with your left hand. Let go of the right-hand needle with your right hand, take the ball yarn, and lift it up","tm7b",2],
+  ["Take the yarn behind the right-hand needle","tm8",2],
+  ["The yarn went behind the needle and came out on the left","tm8a",2],
+  ["Bring the yarn over to the front of the needle. It will go down between the two needles","tm8b",2],
+  ["Bring the yarn down between the two needles and pull it to the right. It is now wrapped once around the right-hand needle","tm9",2],
+  ["Still holding the yarn, take the right-hand needle again. Keep the yarn snug and slowly slide the needle down","tm10a",3],
+  ["The needle tip takes the wrapped yarn with it and goes into the stitch","tm10",3],
+  ["The needle tip came out in front of the stitch. The wrapped yarn came with it and became a new loop","tm11",3],
+  ["Turn the needle tip back up. The new loop stays on the needle","tm11b",3],
+  ["A little higher. The new loop rides up with the needle","tm12a",3],
+  ["The new loop is up in front of the left-hand needle. The orange old stitch is still on the left-hand needle","tm12",3],
+  ["Push the right-hand needle to the right. The old stitch moves along to the tip of the left-hand needle","tm13a",4],
+  ["The old stitch is at the very tip. One more little push and it slips off","tm13",4],
+  ["The old stitch slipped off the left-hand needle. It will not unravel, because the new loop runs through it","tm13b",4],
+  ["One knit stitch is done! There is 1 new stitch on the right-hand needle. The old stitch hugs it underneath","tm14",9],
+  ["The second stitch works the same way. The first new stitch stays on the right-hand needle. Put the tip into the next stitch. The one you are about to knit is colored orange","tm15a",8],
+  ["The tip has come out behind the left-hand needle. The two needles make an X again","tm15b",8],
+  ["Hold the crossing with your left hand and wrap the yarn once around with your right, exactly as in steps #tm7b to #tm9","tm15c",8],
+  ["Still holding the yarn, take the needle again and slowly slide it down. The wrap comes down with it","tm15d",8],
+  ["The tip has come out in front of the orange stitch. The wrap came along and became a new loop","tm15e",8],
+  ["Lift the tip. The new loop comes up with the needle","tm15f",8],
+  ["Push the right-hand needle to the right. The old orange stitch moves along to the tip of the left-hand needle","tm15g",8],
+  ["The old stitch slipped off the left-hand needle. The new loop runs through it, so it will not unravel","tm15h",8],
+  ["Second stitch done! You have 2 new stitches on the right-hand needle and 8 waiting on the left-hand one. Repeat from step #tm15a eight more times","tm15",8],
+  ["You did it 10 times, once for each stitch. All 10 stitches have moved to the right-hand needle. One row done!","tm16",7],
+  ["Time for the next row. Turn the needle with the stitches like the page of a book","tm17a",0],
+  ["Turn it until the needle tip points to the right","tm17b",0],
+  ["All the way around. In this row, the yellow stitch at the right end comes first","tm17",0],
+  ["Hold the needle with the stitches in your left hand and the empty one in your right. Knit the same way from step #tm5. The first stitch, orange back then, is yellow this time","tm17n",8],
+  ["After every row, turn as in step #tm17a and knit again. After 10 rows it looks like this. It is garter stitch, the same on both sides. For a scarf, knit until it wraps around your neck with some to spare","tm18",7]
+ ],
+ "n":[
+  ["Knit just 2 stitches. Now there are 2 stitches on the right-hand needle. The one knitted first is 1, the one after it is 2","tn1",1],
+  ["Bring the tip of the left-hand needle to the front of stitch 1","tn2",2],
+  ["Put the tip of the left-hand needle into stitch 1. It goes in from left to right","tn3",2],
+  ["The tip has gone all the way through stitch 1. Only stitch 1 should be on it. Leave stitch 2 alone","tn4",2],
+  ["Use the left-hand needle to lift stitch 1 up","tn5",3],
+  ["Press stitch 2 lightly onto the needle with your right index finger, so it does not slip off when stitch 1 goes over it","tn6p",3],
+  ["Stitch 1 is passing over stitch 2. When it is right above stitch 2, take your finger away so stitch 1 can pass","tn6a",3],
+  ["It has passed over the tip of the right-hand needle. Stitch 1 is now outside stitch 2","tn6",3],
+  ["Take out only the left-hand needle. Stitch 1 settles down around stitch 2","tn7a",4],
+  ["One stitch is bound off. Only 1 loop stays on the right-hand needle","tn7",9],
+  ["Knit just 1 more stitch. There are 2 again. The loop that was there is 1, the new stitch is 2","tn8",8],
+  ["Pass stitch 1 over stitch 2 again, exactly as in steps #tn2 to #tn7a. Remember to press stitch 2, too","tn8a",8],
+  ["Only 1 loop again. Repeat from step #tn8 to the end of the row. You pass over 9 times in all","tn8b",8],
+  ["The left-hand needle is empty. When only 1 last loop stays on the right-hand needle, all the stitches are bound off","tn9",7],
+  ["You are going to cut the ball yarn, keeping a tail about a hand long. Bring the scissors to it","tn10",6],
+  ["Snip! You will use this tail to tie off the last loop","tn10b",6],
+  ["Use the needle to gently pull the last loop bigger","tn11a",6],
+  ["Slide the needle out of the loop. Go slowly and the loop will stay","tn11",6],
+  ["Bring the cut end of the yarn next to the loop","tn12a",6],
+  ["Put the yarn end into the loop","tn12",6],
+  ["Pull the yarn end all the way through","tn12b",6],
+  ["Pull the yarn end. The loop gets smaller","tn13",6],
+  ["Pull it all the way and the loop is tied tight. Now it will not unravel","tn14",6],
+  ["Bind-off done! Now just hide the two yarn ends. Depending on how many rows you knit, the starting tail may be at the bottom on the other side. Either is fine","tn15",7],
+  ["A yarn needle has a blunt tip and a big eye. First thread the yarn end at the top through the eye","tn16",6],
+  ["Bring the yarn down along the side edge and hold the needle tip at the gap beside a lower stitch","tn17",6],
+  ["Go through the inside of about five stitches. The faded part is the needle inside them","tn18",6],
+  ["Pull the needle all the way out. The yarn is hidden inside the stitches. The faded yellow line is the yarn inside","tn19",6],
+  ["Hold the scissors close to the fabric and cut the yarn. Be careful not to cut a stitch","tn20",6],
+  ["Cut. Now thread the starting tail and hide it too. This time skip the side edge: go straight into the gap next to it and through about five stitches toward the inside","tn20b",6],
+  ["All done! Not a single yarn end in sight","tn21",7]
+ ]
+},
+PHN={
+ c:['Yarn over','Out through the loop'],
+ d:['Insert','Pull through','Pull through all'],
+ f:['Wrap yarn','Insert','Pull through','Pull through all'],
+ g:['Wrap yarn','Insert','Pull through','Through 2','Through 2'],
+ h:['Insert','Pull through','Pull through all'],
+ m:['Insert','Wrap yarn','Pull through','Drop old stitch'],
+ n:['Knit 2','Insert','Pass over','Needle out']
+},
+phS=(K,p)=>{
+ const L=PHN[({a:'c',e:'d',j:'d'})[K]||K];
+ return!L?'':p==0?`<div class="phs"><i class="on">Get ready</i></div>`:p>5?`<div class="phs"><i class="on">${p==9?'One stitch done':p==8?'Repeat':p==6?'Finishing':'All done'}</i></div>`:`<div class="phs">${L.map((t,i)=>`<i class="${i+1==p?'on':i+1<p?'ok':''}">${t}</i>`).join('')}</div>`
+},
+// 뜨개 도구의 코바늘 탭은 번호(CR.k)로, 교실은 글자(CR.x)로 수업을 고른다
+xSteps=()=>{
+ const K=CR.x||'bchdfg'[CR.k];
+ const L=NEWT[K],no=t=>t.replace(/#(\w+)/g,(_,q)=>L.findIndex(s=>s[1]==q)+1);   // 글의 '#ta4a번'은 그 그림이 나오는 장면 번호로 바뀐다
+ return L.map(([t,q,p])=>(t=LR(no(t)),[t,flH(q,t),phS(K,p)]))
+};
 const CR={x:'',k:1,rd:0,tm:0};
-const crTab=()=>(CR.x='')+`<div class="crk" role="group" aria-label="Stitches to learn">${CRS.map((c,i)=>`<button data-a="crK" data-id="${i}" aria-pressed="${i==CR.k}">${c[1]}</button>`).join('')}</div>${crBox()}<button class="btn wd" data-a="edu">New to this? Start slowly in Coco's Class</button>`,crLn=t=>{const l=String(t).replace(/([.!?])\s+(?=\S)/g,'$1\n').replace(/([。！？])(?=[^\n」）)])/g,'$1\n').split('\n');return l.length<2?t:l.map((x,i)=>`<span class="crx${i?'':' c0'}">${x}</span>`).join('')},crBox=()=>{const L=CR.L=xSteps();return`<div class="crw"><p class="muted">${CR.x?'Follow the numbers and move in the direction of the arrows.':`${CRS[CR.k][4]}. Follow the numbers and move in the direction of the arrows.`}</p><ol class="crl">${L.map(([t,g,h],i)=>`<li${i==L.length-1?' class="fin"':''}><p><b>${i<L.length-1?i+1:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>'}</b><span>${crLn(t)}</span></p>${h&&h!=L[i-1]?.[2]?h:''}${g}</li>`).join('')}</ol><div class="grp cro"><button type="button" class="gr swr" role="switch" aria-checked="false" data-a="crAu"><span><b>Read each step aloud</b><small>For when both hands are busy</small></span><i></i></button><button type="button" class="gr swr" role="switch" aria-checked="${!!S.opt.lf}" data-a="crLf"><span><b>Left-handed view</b></span><i></i></button></div></div>`};
+const crTab=()=>(CR.x='')+`<div class="crk" role="group" aria-label="Stitches to learn">${CRS.map((c,i)=>`<button data-a="crK" data-id="${i}" aria-pressed="${i==CR.k}">${c[0]}</button>`).join('')}</div>${crBox()}<button class="btn wd" data-a="edu">New to this? Start slowly in Coco's Class</button>`,
+crLn=t=>{
+ const l=String(t).replace(/([.!?])\s+(?=\S)/g,'$1\n').replace(/([。！？])(?=[^\n」）)])/g,'$1\n').split('\n');
+ return l.length<2?t:l.map((x,i)=>`<span class="crx${i?'':' c0'}">${x}</span>`).join('')
+},
+crBox=()=>{
+ const L=CR.L=xSteps();
+ return`<div class="crw"><p class="muted">${CR.x?'Follow the numbers and move in the direction of the arrows.':`${CRS[CR.k][1]}. Follow the numbers and move in the direction of the arrows.`}</p><ol class="crl">${L.map(([t,g,h],i)=>`<li${i==L.length-1?' class="fin"':''}><p><b>${i<L.length-1?i+1:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>'}</b><span>${crLn(t)}</span></p>${h&&h!=L[i-1]?.[2]?h:''}${g}</li>`).join('')}</ol><div class="grp cro"><button type="button" class="gr swr" role="switch" aria-checked="false" data-a="crAu"><span><b>Read each step aloud</b><small>For when both hands are busy</small></span><i></i></button><button type="button" class="gr swr" role="switch" aria-checked="${!!S.opt.lf}" data-a="crLf"><span><b>Left-handed view</b></span><i></i></button></div></div>`
+};
 // 읽어 주기: 한 칸을 읽고 손을 움직일 시간을 준 뒤 다음 칸으로 간다
-function crRead(i){clearTimeout(CR.tm);const l=[...document.querySelectorAll('.crl li')];l.forEach((e,j)=>e.classList.toggle('on',CR.rd&&j==i));if(!CR.rd)return;if(!l[i]||!$('#sheet').open)return void(CR.rd=0,$('[data-a=crAu]')?.setAttribute('aria-checked',false));l[i].scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'});const t=CR.L[i][0];CR.tm=setTimeout(()=>crRead(i+1),8000+t.length*260);spk(t,()=>{clearTimeout(CR.tm);CR.tm=setTimeout(()=>crRead(i+1),4500)})}
+function crRead(i){
+ clearTimeout(CR.tm);
+ const l=[...document.querySelectorAll('.crl li')];
+ l.forEach((e,j)=>e.classList.toggle('on',CR.rd&&j==i));
+ if(!CR.rd)return;
+ if(!l[i]||!$('#sheet').open)return void(CR.rd=0,$('[data-a=crAu]')?.setAttribute('aria-checked',false));
+ l[i].scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'});
+ const t=CR.L[i][0];
+ CR.tm=setTimeout(()=>crRead(i+1),8000+t.length*260);
+ spk(t,()=>{clearTimeout(CR.tm);CR.tm=setTimeout(()=>crRead(i+1),4500)})
+}
 // 소리로 듣기: 화면에 보이는 글을 위에서부터 그대로 읽고, 읽는 줄을 표시한다
-let edTm=0;function edRs(){clearTimeout(edTm);const b=$('[data-a=edRd]');if(b?.dataset.on){b.dataset.on='';b.textContent='Listen';b.classList.remove('stk');document.querySelectorAll('.edo .on,.crl .on').forEach(e=>e.classList.remove('on'));spkOff()}}
-function edRn(i){clearTimeout(edTm);const b=$('[data-a=edRd]'),l=[...document.querySelectorAll('.edo li,.crl li')];if(!b?.dataset.on)return;if(!l[i]||!$('#sheet').open)return edRs();l.forEach((e,j)=>e.classList.toggle('on',j==i));l[i].scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'});const t=(l[i].querySelector('span')||l[i]).textContent;edTm=setTimeout(()=>edRn(i+1),4000+t.length*260);spk(t,()=>{clearTimeout(edTm);edTm=setTimeout(()=>edRn(i+1),700)})}
-Object.assign(A,{crK(i){CR.k=+i;CR.rd=0;clearTimeout(CR.tm);spkOff();toolSheet()},crAu(q,e,el){edRs();CR.rd=CR.rd?0:1;el.setAttribute('aria-checked',!!CR.rd);if(CR.rd)crRead(0);else{crRead(0);spkOff()}},crLf(){S.opt.lf=S.opt.lf?0:1;save();edRs();CR.rd=0;clearTimeout(CR.tm);const b=$('.crw'),y=$('[data-a=crLf]').getBoundingClientRect().top;b.outerHTML=crBox();const n=$('[data-a=crLf]');n.focus();n.scrollIntoView({block:'center'})}});
+let edTm=0;
+function edRs(){
+ clearTimeout(edTm);
+ const b=$('[data-a=edRd]');
+ if(b?.dataset.on){
+  b.dataset.on='';
+  b.textContent='Listen';
+  b.classList.remove('stk');
+  document.querySelectorAll('.edo .on,.crl .on').forEach(e=>e.classList.remove('on'));
+  spkOff()
+ }
+}
+function edRn(i){
+ clearTimeout(edTm);
+ const b=$('[data-a=edRd]'),l=[...document.querySelectorAll('.edo li,.crl li')];
+ if(!b?.dataset.on)return;
+ if(!l[i]||!$('#sheet').open)return edRs();
+ l.forEach((e,j)=>e.classList.toggle('on',j==i));
+ l[i].scrollIntoView({block:'center',behavior:calm.matches?'auto':'smooth'});
+ const t=(l[i].querySelector('span')||l[i]).textContent;
+ edTm=setTimeout(()=>edRn(i+1),4000+t.length*260);
+ spk(t,()=>{clearTimeout(edTm);edTm=setTimeout(()=>edRn(i+1),700)})
+}
+Object.assign(A,{
+ crK(i){CR.k=+i;CR.rd=0;clearTimeout(CR.tm);spkOff();toolSheet()},
+ crAu(q,e,el){edRs();CR.rd=CR.rd?0:1;el.setAttribute('aria-checked',!!CR.rd);if(CR.rd)crRead(0);else{crRead(0);spkOff()}},
+ crLf(){
+  S.opt.lf=S.opt.lf?0:1;
+  save();
+  edRs();
+  CR.rd=0;
+  clearTimeout(CR.tm);
+  const b=$('.crw'),y=$('[data-a=crLf]').getBoundingClientRect().top;
+  b.outerHTML=crBox();
+  const n=$('[data-a=crLf]');
+  n.focus();
+  n.scrollIntoView({block:'center'})
+ }
+});
 // t 제목, s 한 줄 소개, k 움직이는 그림, p 순서, n 연습 [개수, 이름], f 막힐 때 [증상, 고치는 법]
 const EDU=[
-{i:'b',t:'Tie a Knot, Put It on the Hook',s:'Make a loop by hand, then add the hook',k:0,x:'b',p:['Pick thick yarn in a light color. Dark or fuzzy yarn hides the stitches and is hard at first.','Use the hook size on the yarn label. If you\'re not sure, 5mm is comfortable.','Hold the hook like a pencil, or from above like a dinner knife. Whichever feels easier is right.','Tie the yarn into a loop, and tighten it only until the hook still slides easily.'],n:[3,'First loop'],f:[['The loop is too loose','Gently pull the yarn on the ball side and it gets smaller.'],['It all came undone when I pulled','That is okay. It happens when you pull out the short end. Pull the ball side out through the circle instead. Try again from the start.']]},
-{i:'a',t:'Hold with Both Hands',s:'Pinch the knot, yarn over your index finger',x:'a',p:['Start with the first loop from lesson 1 still on the hook.','With your other hand, pinch the knot under the loop with your thumb and middle finger, and lift the yarn with your index finger.'],f:[['The yarn keeps slipping','Raise your index finger a little more. Once you are used to it, you can also wrap the yarn once around your little finger.']]},
-{i:'c',t:'Chain stitch',s:'Hook the yarn and pull it through',k:1,p:['Start with the first loop on your hook.','Hook the yarn and pull it through the loop. That\'s one chain. Each V shape is one chain.','Don\'t count the loop that\'s still on the hook.'],n:[10,'Chains'],f:[['My chains are too tight','Work the loop on the thick part of the hook, not the thin neck.'],['My chains are uneven','Everyone\'s are at first. Keep moving your grip up to just below the chain you made, and they\'ll even out.']]},
-{i:'d',t:'First row of single crochet',s:'Build a row on top of the chain',k:3,x:'d',p:['Make 11 chains.','Do not count the loop on the hook. Put the hook in the second chain below it.','Make one stitch like the pictures, then one in each chain to the end. You\'ll have 10.'],n:[10,'Single crochet'],f:[['I can\'t tell where the hook goes','On the front of the chain, go under the top strand of the V. That\'s all you need for now.'],['I only got 9','You missed the last chain, the one closest to the first loop. Make one there too.']]},
-{i:'e',t:'Turn and start the next row',s:'Stack rows into a square',k:3,x:'e',p:['At the end of the row, make 1 chain. It lifts you to the height of the next row.','Turn your work like the page of a book. Leave the hook where it is.','Single crochet from the very first stitch below. This time go under both strands of the V.','Check that each row has 10.'],n:[10,'Single crochet'],f:[['The sides are getting narrower','You\'re skipping the last stitch of the row. Hang a stitch marker or a bit of colored yarn on the first and last stitches so you don\'t miss them.'],['It\'s getting wider','You worked twice into one stitch, or into the chain you made for turning.']]},
-{i:'f',t:'Half double crochet',s:'Wrap the yarn once first',k:4,p:['First work 1 row of single crochet. You\'ll work half double crochet on top of that row. You can also continue from the piece you made in the earlier lesson.','There\'s one difference from single crochet. Wrap the yarn before you go into the stitch.'],n:[10,'Half double crochet'],f:[['It won\'t go through all 3 loops','Turn the tip of the hook down a little and pull your work downward. It\'ll slip through.']]},
-{i:'g',t:'Double crochet',s:'Through 2 loops, twice',k:5,p:['First work 1 row of single crochet. You\'ll work double crochet on top of that row. You can also continue from the piece you made in the earlier lesson.','Only one thing differs from half double crochet. Instead of pulling through all 3 loops at once, you pull through 2 at a time, twice.'],n:[10,'Double crochet'],f:[['My stitches are all different heights','When you pull the yarn out of the stitch, bring the loop up to the same height each time.']]},
-{i:'i',t:'Finishing off',s:'Tie it off and hide the end',x:'i',p:['Cut the yarn, leaving about a hand\'s width.','Hook the yarn and this time pull it all the way out. Tug to tie it off.','Thread the tail on a yarn needle and run it through the stitches for about 5cm.','Change direction, go back through once more, and trim it close.','Hide the short end from the very beginning the same way.'],f:[['The hidden end keeps popping out','It slips out if you only go one way. Skip a strand and come back the way you went, and it holds.']]},
-{i:'h',t:'Slip stitch',s:'Join one end to the other',k:2,x:'h',p:['This is how you join the start and end when working in a circle.','Make 6 chains, then put the hook into the very first chain.','Hook the yarn and pull it through the stitch and the loop at once. Now you have a ring.'],n:[3,'Rings'],f:[['It\'s too tight to pull through','Slip stitches are small by nature. Work a little looser than usual.']]},
-{i:'j',t:'First project: a square coaster',s:'Finish something with what you\'ve learned',k:3,x:'j',p:['Make 16 chains.','Starting in the second chain from the hook, make 15 single crochet. That\'s row one.','Make 1 chain, turn, and make 15 single crochet. Keep repeating this.','Keep going until it\'s square. That\'s about 16 rows.','Cut the yarn, finish off, and you have a coaster!'],mk:1,f:[['It\'s crooked, not square','The next one will be straighter. Just check for 15 in each row. A crooked coaster still holds a cup.']]},
-{i:'k',t:'Make a slip knot',s:'The first stitch on a knitting needle',x:'k',p:['Before you knit, you put all the stitches you need on the needle. The first one is this slip knot.','Use the needle size on the yarn label. If you\'re not sure, 5 mm is easy to work with.','Tighten the loop only until it still slides easily on the needle.'],n:[3,'Slip knot'],f:[['The loop is too loose','Gently pull the yarn on the ball side and it gets smaller.']]},
-{i:'l',t:'Cast on',s:'Slip on loops to make 10 stitches',x:'l',p:['This is the easiest cast-on. Make a circle with the yarn, slip it on the needle tip, and that is one stitch.','Don\'t pull too tight. The stitches should slide easily on the needle.','Your slip knot counts as one stitch.'],n:[9,'New stitch'],f:[['The loop comes undone','Check that the yarn crosses itself in the circle. If it only hangs over the needle, it comes off.'],['The yarn between stitches is long','Make the circle right beside the last stitch. A little slack shows less after the first row.'],['The stitches won\'t slide','They\'re too tight. Cast on over two needles held together, then pull one out to loosen them.'],['A stitch fell off the needle','That\'s okay. While you\'re learning, it\'s quickest to undo it all and start from the slip knot.']]},{i:'m',t:'Knit',s:'In, around, through and off',x:'m',p:['This is the basic knitting stitch. With just this one you can make a scarf.','Put the needle in, wrap the yarn, pull it through, and drop the old stitch. Repeat these four moves.','Knit with the yarn attached to the ball, not the short tail.'],n:[10,'Knit'],f:[['I have more than 10 stitches','If the yarn goes over the needle at the start of a row, the first stitch looks like two. Keep the yarn below the needle when you start.'],['The needle won\'t go into the stitch','Your stitches are too tight. Hold the yarn a little looser and form each stitch on the thick part of the needle.'],['A stitch fell off the needle','Don\'t pull. Leave it still and slip the needle back into the loose loop.']]},
-{i:'n',t:'Bind off',s:'Finish so it cannot unravel',x:'n',p:['Binding off keeps the stitches from coming undone when you take the needle out.','Knit 2 stitches, then lift the first one over the second. Repeat to the end.','Knit a little looser than usual so the edge does not pull in.'],n:[9,'lifted stitches'],f:[['The edge pulls in','Your bind-off is too tight. A needle one size bigger helps.'],['A loop fell off the needle','That is fine. Put the needle back in the loop and go on.']]}];
+ {
+  i:'b',
+  t:'Tie a Knot, Put It on the Hook',
+  s:'Make a loop by hand, then add the hook',
+  k:0,
+  x:'b',
+  p:[
+   'Pick thick yarn in a light color. Dark or fuzzy yarn hides the stitches and is hard at first.',
+   'Use the hook size on the yarn label. If you\'re not sure, 5mm is comfortable.',
+   'Hold the hook like a pencil, or from above like a dinner knife. Whichever feels easier is right.',
+   'Tie the yarn into a loop, and tighten it only until the hook still slides easily.'
+  ],
+  n:[3,'First loop'],
+  f:[['The loop is too loose','Gently pull the yarn on the ball side and it gets smaller.'],['It all came undone when I pulled','That is okay. It happens when you pull out the short end. Pull the ball side out through the circle instead. Try again from the start.']]
+ },
+ {
+  i:'a',
+  t:'Hold with Both Hands',
+  s:'Pinch the knot, yarn over your index finger',
+  x:'a',
+  p:['Start with the first loop from lesson 1 still on the hook.','With your other hand, pinch the knot under the loop with your thumb and middle finger, and lift the yarn with your index finger.'],
+  f:[['The yarn keeps slipping','Raise your index finger a little more. Once you are used to it, you can also wrap the yarn once around your little finger.']]
+ },
+ {
+  i:'c',
+  t:'Chain stitch',
+  s:'Hook the yarn and pull it through',
+  k:1,
+  p:['Start with the first loop on your hook.','Hook the yarn and pull it through the loop. That\'s one chain. Each V shape is one chain.','Don\'t count the loop that\'s still on the hook.'],
+  n:[10,'Chains'],
+  f:[['My chains are too tight','Work the loop on the thick part of the hook, not the thin neck.'],['My chains are uneven','Everyone\'s are at first. Keep moving your grip up to just below the chain you made, and they\'ll even out.']]
+ },
+ {
+  i:'d',
+  t:'First row of single crochet',
+  s:'Build a row on top of the chain',
+  k:3,
+  x:'d',
+  p:['Make 11 chains.','Do not count the loop on the hook. Put the hook in the second chain below it.','Make one stitch like the pictures, then one in each chain to the end. You\'ll have 10.'],
+  n:[10,'Single crochet'],
+  f:[['I can\'t tell where the hook goes','On the front of the chain, go under the top strand of the V. That\'s all you need for now.'],['I only got 9','You missed the last chain, the one closest to the first loop. Make one there too.']]
+ },
+ {
+  i:'e',
+  t:'Turn and start the next row',
+  s:'Stack rows into a square',
+  k:3,
+  x:'e',
+  p:['At the end of the row, make 1 chain. It lifts you to the height of the next row.','Turn your work like the page of a book. Leave the hook where it is.','Single crochet from the very first stitch below. This time go under both strands of the V.','Check that each row has 10.'],
+  n:[10,'Single crochet'],
+  f:[['The sides are getting narrower','You\'re skipping the last stitch of the row. Hang a stitch marker or a bit of colored yarn on the first and last stitches so you don\'t miss them.'],['It\'s getting wider','You worked twice into one stitch, or into the chain you made for turning.']]
+ },
+ {
+  i:'f',
+  t:'Half double crochet',
+  s:'Wrap the yarn once first',
+  k:4,
+  p:['First work 1 row of single crochet. You\'ll work half double crochet on top of that row. You can also continue from the piece you made in the earlier lesson.','There\'s one difference from single crochet. Wrap the yarn before you go into the stitch.'],
+  n:[10,'Half double crochet'],
+  f:[['It won\'t go through all 3 loops','Turn the tip of the hook down a little and pull your work downward. It\'ll slip through.']]
+ },
+ {
+  i:'g',
+  t:'Double crochet',
+  s:'Through 2 loops, twice',
+  k:5,
+  p:['First work 1 row of single crochet. You\'ll work double crochet on top of that row. You can also continue from the piece you made in the earlier lesson.','Only one thing differs from half double crochet. Instead of pulling through all 3 loops at once, you pull through 2 at a time, twice.'],
+  n:[10,'Double crochet'],
+  f:[['My stitches are all different heights','When you pull the yarn out of the stitch, bring the loop up to the same height each time.']]
+ },
+ {
+  i:'i',
+  t:'Finishing off',
+  s:'Tie it off and hide the end',
+  x:'i',
+  p:['Cut the yarn, leaving about a hand\'s width.','Hook the yarn and this time pull it all the way out. Tug to tie it off.','Thread the tail on a yarn needle and run it through the stitches for about 5cm.','Change direction, go back through once more, and trim it close.','Hide the short end from the very beginning the same way.'],
+  f:[['The hidden end keeps popping out','It slips out if you only go one way. Skip a strand and come back the way you went, and it holds.']]
+ },
+ {
+  i:'h',
+  t:'Slip stitch',
+  s:'Join one end to the other',
+  k:2,
+  x:'h',
+  p:['This is how you join the start and end when working in a circle.','Make 6 chains, then put the hook into the very first chain.','Hook the yarn and pull it through the stitch and the loop at once. Now you have a ring.'],
+  n:[3,'Rings'],
+  f:[['It\'s too tight to pull through','Slip stitches are small by nature. Work a little looser than usual.']]
+ },
+ {
+  i:'j',
+  t:'First project: a square coaster',
+  s:'Finish something with what you\'ve learned',
+  k:3,
+  x:'j',
+  p:[
+   'Make 16 chains.',
+   'Starting in the second chain from the hook, make 15 single crochet. That\'s row one.',
+   'Make 1 chain, turn, and make 15 single crochet. Keep repeating this.',
+   'Keep going until it\'s square. That\'s about 16 rows.',
+   'Cut the yarn, finish off, and you have a coaster!'
+  ],
+  mk:1,
+  f:[['It\'s crooked, not square','The next one will be straighter. Just check for 15 in each row. A crooked coaster still holds a cup.']]
+ },
+ {
+  i:'k',
+  t:'Make a slip knot',
+  s:'The first stitch on a knitting needle',
+  x:'k',
+  p:['Before you knit, you put all the stitches you need on the needle. The first one is this slip knot.','Use the needle size on the yarn label. If you\'re not sure, 5 mm is easy to work with.','Tighten the loop only until it still slides easily on the needle.'],
+  n:[3,'Slip knot'],
+  f:[['The loop is too loose','Gently pull the yarn on the ball side and it gets smaller.']]
+ },
+ {
+  i:'l',
+  t:'Cast on',
+  s:'Slip on loops to make 10 stitches',
+  x:'l',
+  p:['This is the easiest cast-on. Make a circle with the yarn, slip it on the needle tip, and that is one stitch.','Don\'t pull too tight. The stitches should slide easily on the needle.','Your slip knot counts as one stitch.'],
+  n:[9,'New stitch'],
+  f:[
+   ['The loop comes undone','Check that the yarn crosses itself in the circle. If it only hangs over the needle, it comes off.'],
+   ['The yarn between stitches is long','Make the circle right beside the last stitch. A little slack shows less after the first row.'],
+   ['The stitches won\'t slide','They\'re too tight. Cast on over two needles held together, then pull one out to loosen them.'],
+   ['A stitch fell off the needle','That\'s okay. While you\'re learning, it\'s quickest to undo it all and start from the slip knot.']
+  ]
+ },
+ {
+  i:'m',
+  t:'Knit',
+  s:'In, around, through and off',
+  x:'m',
+  p:['This is the basic knitting stitch. With just this one you can make a scarf.','Put the needle in, wrap the yarn, pull it through, and drop the old stitch. Repeat these four moves.','Knit with the yarn attached to the ball, not the short tail.'],
+  n:[10,'Knit'],
+  f:[
+   ['I have more than 10 stitches','If the yarn goes over the needle at the start of a row, the first stitch looks like two. Keep the yarn below the needle when you start.'],
+   ['The needle won\'t go into the stitch','Your stitches are too tight. Hold the yarn a little looser and form each stitch on the thick part of the needle.'],
+   ['A stitch fell off the needle','Don\'t pull. Leave it still and slip the needle back into the loose loop.']
+  ]
+ },
+ {
+  i:'n',
+  t:'Bind off',
+  s:'Finish so it cannot unravel',
+  x:'n',
+  p:['Binding off keeps the stitches from coming undone when you take the needle out.','Knit 2 stitches, then lift the first one over the second. Repeat to the end.','Knit a little looser than usual so the edge does not pull in.'],
+  n:[9,'lifted stitches'],
+  f:[['The edge pulls in','Your bind-off is too tight. A needle one size bigger helps.'],['A loop fell off the needle','That is fine. Put the needle back in the loop and go on.']]
+ }
+];
 // 실 굵기로 고르는 추천 바늘. 라벨 번호와 mm는 미국 실 협회 기준표, 호수는 일본 호수 [번호, 이름, 대바늘 mm, 대바늘 호수, 코바늘 mm, 코바늘 호수]
-const NRC=[['1','Very thin, sock yarn','2.25~3.25','JP 1–4','2.25~3.5','JP 3/0–6/0'],['2','Thin, baby yarn','3.25~3.75','JP 4–5','3.5~4.5','JP 6/0–7.5/0'],['3','Medium-thin yarn','3.75~4.5','JP 5–8','4.5~5.5','JP 7.5/0–9/0'],['4','Medium-thick yarn','4.5~5.5','JP 8–11','5.5~6.5','JP 9/0 and up'],['5','Thick yarn','5.5~8','JP 11 and up','6.5~9','Choose by mm'],['6','Very thick yarn','8~12.75','Jumbo 8mm and up','9~15','Choose by mm']];
+const NRC=[
+ ['1','Very thin, sock yarn','2.25~3.25','JP 1–4','2.25~3.5','JP 3/0–6/0'],
+ ['2','Thin, baby yarn','3.25~3.75','JP 4–5','3.5~4.5','JP 6/0–7.5/0'],
+ ['3','Medium-thin yarn','3.75~4.5','JP 5–8','4.5~5.5','JP 7.5/0–9/0'],
+ ['4','Medium-thick yarn','4.5~5.5','JP 8–11','5.5~6.5','JP 9/0 and up'],
+ ['5','Thick yarn','5.5~8','JP 11 and up','6.5~9','Choose by mm'],
+ ['6','Very thick yarn','8~12.75','Jumbo 8mm and up','9~15','Choose by mm']
+];
 const nrTb=k=>`<div class="grp"><table class="ndl nrc"><thead><tr><th>Yarn<small>Label no.</small></th>${k!=1?'<th>Needles<small>Japan size</small></th>':''}${k!=0?'<th>Crochet hook<small>Japan size</small></th>':''}</tr></thead><tbody>${NRC.map(r=>`<tr${r[0]=='4'&&k==0||r[0]=='3'&&k==1?' class="on"':''}><th><b>${r[1]}</b><small>No. ${r[0]}</small></th>${[[2,3],[4,5]].filter((_,i)=>k==2||k==i).map(([a,b])=>`<td>${r[a]}mm<small>${r[b]}</small></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const nrBox=k=>`<h3>Suggested needle sizes</h3><p class="muted">${k?'For your first try, medium-thin yarn and a 5mm hook are easy to hold.':'For your first try, medium-thick yarn and 5mm needles are easy to hold.'} If the yarn label gives a needle size, follow that first.</p>${nrTb(k)}<p class="muted nrn">Size numbers vary a little by country and brand. Check the mm when you buy.</p>`;
-let ED={i:0,c:0};const edN=()=>EDU.filter(e=>S.edu?.[e.i]).length,edC=()=>Math.max(edN(),S.edc||0);
+let ED={i:0,c:0};
+const edN=()=>EDU.filter(e=>S.edu?.[e.i]).length,edC=()=>Math.max(edN(),S.edc||0);
 // 수업 묶음: 짧은 이름, 제목, 들어 있는 것, 몇 번째 수업부터 몇 개, 그림. 배우는 순서는 그대로 이어진다
-const EDC=[['Start','Getting ready','First loop, holding yarn',0,2,'M6 18L16.500 7.500a2.300 2.300 0 1 1 3 3L18 9M4 20l2-2'],['Basic','Basic stitches','Chain, single crochet',2,3,'M6 6l12 12M18 6L6 18'],['Tall','Tall stitches','Half double, double crochet',5,2,'M6 5h12M12 5v15M8.500 14.500l7-4'],['Finish','Finishing and joining','Hiding ends, slip stitch',7,2,'M12 6a6 6 0 1 0 5.500 3.600M12 3v6'],['Projects','First project','Square coaster',9,1,'M5 5h14v14H5zM5 9.700h14M5 14.300h14'],['Needles','Start knitting','Casting on, knit stitch, binding off',10,4,'M5 5l13 14M19 5L6 19M3.500 6.500l3-3M20.500 6.500l-3-3']];
-const edRow=(e,i)=>{const ok=S.edu?.[e.i];return`<button class="gr" data-a="edGo" data-id="${i}"><i class="edn${ok?' ok':''}">${ok?'<svg viewBox="0 0 24 24" aria-label="Done"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>':i+1}</i><span><b>${e.t}</b><small>${e.s}</small></span><em class="edh" data-t="${e.i}" hidden></em></button>`};
+const EDC=[
+ ['Start','Getting ready','First loop, holding yarn',0,2,'M6 18L16.500 7.500a2.300 2.300 0 1 1 3 3L18 9M4 20l2-2'],
+ ['Basic','Basic stitches','Chain, single crochet',2,3,'M6 6l12 12M18 6L6 18'],
+ ['Tall','Tall stitches','Half double, double crochet',5,2,'M6 5h12M12 5v15M8.500 14.500l7-4'],
+ ['Finish','Finishing and joining','Hiding ends, slip stitch',7,2,'M12 6a6 6 0 1 0 5.500 3.600M12 3v6'],
+ ['Projects','First project','Square coaster',9,1,'M5 5h14v14H5zM5 9.700h14M5 14.300h14'],
+ ['Needles','Start knitting','Casting on, knit stitch, binding off',10,4,'M5 5l13 14M19 5L6 19M3.500 6.500l3-3M20.500 6.500l-3-3']
+];
+const edRow=(e,i)=>{
+ const ok=S.edu?.[e.i];
+ return`<button class="gr" data-a="edGo" data-id="${i}"><i class="edn${ok?' ok':''}">${ok?'<svg viewBox="0 0 24 24" aria-label="Done"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>':i+1}</i><span><b>${e.t}</b><small>${e.s}</small></span><em class="edh" data-t="${e.i}" hidden></em></button>`
+};
 // 위에서 종류를 고르면 아래에는 그 종류의 수업만 보인다
 // 다섯 묶음을 같은 자리에 겹쳐 두어서, 무엇을 골라도 창 높이와 탭 위치가 그대로다
-const edTb=i=>{const g=EDC.findIndex(c=>i>=c[3]&&i<c[3]+c[4]),ok=(f,c)=>EDU.slice(f,f+c).filter(e=>S.edu?.[e.i]).length;return`<div class="edk" role="tablist" aria-label="Lesson types">${EDC.map(([n,,,f,c,q],j)=>`<button role="tab" aria-selected="${j==g}" data-a="edTab" data-id="${j}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ok(f,c)==c?'M5 12.500l4.500 4.500L19 7.500':q}"/></svg>${n}</button>`).join('')}</div><div class="edw">${EDC.map(([,t,,f,c],j)=>`<div role="tabpanel" class="${j==g?'on':''}"><div class="edq"><h3>${t}</h3><small>${ok(f,c)==c?'I\'ve learned it all':`${ok(f,c)}/${c}`}</small></div><div class="grp edl">${EDU.slice(f,f+c).map((e,x)=>edRow(e,f+x)).join('')}</div></div>`).join('')}</div>`};
-function eduSheet(){const n=edN(),nx=EDU.findIndex(e=>!S.edu?.[e.i]);smk('edu',eduSheet),sheet(`<h2>Coco's Class</h2><p class="muted">New to crochet? Follow the lessons in order and you'll finish a coaster. For knitting, you learn casting on and the knit stitch. ${n?`You've finished ${n} of ${EDU.length} lessons.`:''}</p><p id="hpm" class="hpm" hidden></p>${nx>=0?`<button class="btn main wd" data-a="edGo" data-id="${nx}">${n?'Keep learning':'Start from the beginning'}</button>`:''}<div id="edt">${edTb(ED.v?ED.i:Math.max(0,nx))}</div>`);hpSum()}
-const edPr=()=>{const[n,t]=EDU[ED.i].n;return ED.c>=n?`<b>${t}: ${n} done!</b><small>Well done</small>`:`<b>${t} ${ED.c}/${n}</b><small>Tap each time you make one. The back of your hand works too</small>`};
+const edTb=i=>{
+ const g=EDC.findIndex(c=>i>=c[3]&&i<c[3]+c[4]),ok=(f,c)=>EDU.slice(f,f+c).filter(e=>S.edu?.[e.i]).length;
+ return`<div class="edk" role="tablist" aria-label="Lesson types">${EDC.map(([n,,,f,c,q],j)=>`<button role="tab" aria-selected="${j==g}" data-a="edTab" data-id="${j}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ok(f,c)==c?'M5 12.500l4.500 4.500L19 7.500':q}"/></svg>${n}</button>`).join('')}</div><div class="edw">${EDC.map(([,t,,f,c],j)=>`<div role="tabpanel" class="${j==g?'on':''}"><div class="edq"><h3>${t}</h3><small>${ok(f,c)==c?'I\'ve learned it all':`${ok(f,c)}/${c}`}</small></div><div class="grp edl">${EDU.slice(f,f+c).map((e,x)=>edRow(e,f+x)).join('')}</div></div>`).join('')}</div>`
+};
+function eduSheet(){
+ const n=edN(),nx=EDU.findIndex(e=>!S.edu?.[e.i]);
+ smk('edu',eduSheet),sheet(`<h2>Coco's Class</h2><p class="muted">New to crochet? Follow the lessons in order and you'll finish a coaster. For knitting, you learn casting on and the knit stitch. ${n?`You've finished ${n} of ${EDU.length} lessons.`:''}</p><p id="hpm" class="hpm" hidden></p>${nx>=0?`<button class="btn main wd" data-a="edGo" data-id="${nx}">${n?'Keep learning':'Start from the beginning'}</button>`:''}<div id="edt">${edTb(ED.v?ED.i:Math.max(0,nx))}</div>`);
+ hpSum()
+}
+const edPr=()=>{
+ const[n,t]=EDU[ED.i].n;
+ return ED.c>=n?`<b>${t}: ${n} done!</b><small>Well done</small>`:`<b>${t} ${ED.c}/${n}</b><small>Tap each time you make one. The back of your hand works too</small>`
+};
 // 한 칸씩 따라 하기: 글 하나, 그림 하나, 다음 단추 하나. 저절로 넘어가지 않고 기다린다
-const ST={e:-1,k:0,L:[]};let STM={};try{STM=JSON.parse(localStorage.getItem('tteu-st'))||{}}catch(e){}const stQ=()=>(/data-q="(\w+)"/.exec(ST.L[ST.k]?.[1]||'')||[])[1]||'',stSv=()=>{const i=EDU[ED.i].i;ST.k?STM[i]=[ST.k,stQ()]:delete STM[i];try{localStorage.setItem('tteu-st',JSON.stringify(STM))}catch(e){}};
-const WYQ={'tb1':[['Why start with a knot?','You need one loop on the hook before you can make the first stitch. This knot changes size when you pull, so you can fit it to the hook']],'tb2':[['Why does the ball side go on top?','Cross it the other way and no knot forms. It just comes undone when you pull']],'ta1':[['Can\'t I use the short end?','The short end runs out fast. Work with the long yarn that leads to the ball. You\'ll hide the short end at the very end']],'ta2':[['Why pinch the knot?','It keeps the knot from riding up when the hook pulls the yarn']],'ta3':[['Why hang the yarn on my finger?','Holding the yarn tight with your finger makes it easy for the hook to grab. If it sags, the hook misses it']],'ta4a':[['Why move it in front of the yarn?','That way the yarn comes over from behind the hook and catches by itself. Wrapping the other way twists the stitch']],'tc2':[['Why start with chains?','In crochet you put the hook into a stitch, but at the start there is no stitch to put it into. So you make a place for it first']],'tc7':[['Why not count the loop on the hook?','That stitch isn\'t finished yet. One more pull through completes a V. The knot at the end is where you tied on, so it isn\'t a chain']],'td1a':[['Why make 11 chains?','For 10 stitches, you make 1 extra chain as a post. That\'s 11']],'td1':[['Why insert into the second chain?','The first chain is a post, as tall as one single crochet. Work into it and the edge is too short and gets squashed']],'td1x':[['Why does the loop cross in an X?','When you tip the hook forward, the loops turn along with it. It is not a mistake. They untwist by themselves when you pull the yarn through']],'td1y':[['Why only the top strand?','Chains are thin, so one strand is enough. It\'s the easiest way at first. From the next row you go under two strands']],'td5':[['Why yarn over twice?','The first one pulls up a new stitch. The second one joins the 2 loops into one. Then the stitch is complete']],'te1c':[['Why make 1 chain first?','The new row sits one step higher. The 1 chain is the step up to that height. Skip it and the edge gets squashed']],'te1':[['Why turn it over?','Crochet goes only from right to left. At the end of a row you are at the left edge. When you turn the work, that edge becomes the right edge again, so you can keep going']],'te2':[['Why go under both strands?','The V on top of a stitch is two strands of yarn. Catch both and the work is strong and even. Catch only one and you get a ridged pattern']],'te2x':[['Why does the loop cross in an X?','When you tip the hook forward, the loops turn along with it. It is not a mistake. They untwist by themselves when you pull the yarn through']],'te4':[['Why yarn over twice?','The first one pulls up a new stitch. The second one joins the 2 loops into one. Then the stitch is complete']],'te5n':[['Why not work into the 1 chain?','That chain only gives height, so it doesn\'t count as a stitch. Work into it and you gain a stitch and the side goes crooked']],'tf1c':[['Why make 2 chains?','Half double crochet is taller than single crochet, so you need one more step up']],'tf1':[['Why turn it over?','Crochet goes only from right to left. At the end of a row you are at the left edge. When you turn the work, that edge becomes the right edge again, so you can keep going']],'tf2s':[['Why wrap the yarn first?','The wrapped yarn becomes one extra loop on the hook. That makes the stitch taller. It\'s the only thing that differs from the start of single crochet']],'tf2x':[['Why does the loop cross in an X?','When you tip the hook forward, the loops turn along with it. It is not a mistake. They untwist by themselves when you pull the yarn through']],'tf4':[['Why pull through 3 loops at once?','Pull through all at once and it is a half double crochet. Pull through in parts and it is a double crochet. The more parts, the taller the stitch']],'tf5n':[['My book counts the 2 chains as a stitch','Some books do. Then you skip the first stitch and start with the second. In this lesson you don\'t count them and start with the first stitch. If you have a pattern, follow the pattern']],'tg4':[['Why go through 2 at a time?','Each extra yarn over makes the stitch one step taller. That\'s why it\'s taller than half double crochet']],'tg6':[['Why is it called double crochet?','In the US, it\'s double crochet: you wrap once before you start. Wrap twice and it\'s treble crochet. UK patterns call this same stitch treble']],'tg6n':[['My book says 3 chains','That\'s the way where you make 3 and count them as a stitch. Making 2 and not counting them, like in this lesson, leaves a smaller gap at the edge. If you have a pattern, follow the pattern']],'th1':[['Why insert into the very first chain?','Joining the start and the end makes a ring. Hats and round coasters start this way']],'th4':[['Why pull through all at once?','You only want to join, without adding height. One more yarn over makes it a single crochet and leaves a bump']],'ti1a':[['Why keep a whole hand\'s length?','If it\'s short, it\'s hard to thread the needle, and the hidden end soon works loose']],'ti2b':[['Why pull the yarn all the way out?','The yarn end closes the loop. If the loop stays open, one tug unravels your work']],'ti6':[['Why go through twice, changing direction?','Hidden in one direction only, it slides out with use. Going back the other way locks it in']],'tj1':[['Why 16 chains?','15 single crochet plus 1 chain for the step up']],'tj2':[['Why count every row?','It\'s easy to miss the last stitch in a row. If you have 15, the sides stay straight']],'tq2s':[['Why wrap the yarn first?','The wrapped yarn becomes one extra loop on the hook. That makes the stitch taller. It\'s the only thing that differs from the start of single crochet']],'tq2x':[['Why does the loop cross in an X?','When you tip the hook forward, the loops turn along with it. It is not a mistake. They untwist by themselves when you pull the yarn through']]},WYL={'k':[['Why not pull it tight?','Too tight and the needle won\'t fit in on the next row. If it slides on the needle, it\'s just enough']],'l':[['Why make all the stitches first?','With needles, a whole row of stitches stays on the needle as you knit. So you first put on as many as the width needs'],['Why cross the circle before slipping it on?','The yarn has to cross once for the loop to grip the needle. Just draped over, it slides off']],'m':[['Why keep the yarn behind the needle?','A knit stitch pulls the yarn at the back through to the front. If the yarn is in front, the stitch looks different or you gain one'],['Won\'t it unravel if I drop the old stitch?','The new loop passes through the old loop and holds it. So it\'s safe to drop']],'n':[['Why lift one stitch over another?','Each stitch holds the one before it. That way nothing unravels when you take the needle out'],['Why work loosely?','If it\'s tight, the edge pulls in and the piece narrows at the top']]};
+const ST={e:-1,k:0,L:[]};
+let STM={};
+try{STM=JSON.parse(localStorage.getItem('tteu-st'))||{}}catch(e){}const stQ=()=>(/data-q="(\w+)"/.exec(ST.L[ST.k]?.[1]||'')||[])[1]||'',stSv=()=>{const i=EDU[ED.i].i;ST.k?STM[i]=[ST.k,stQ()]:delete STM[i];try{localStorage.setItem('tteu-st',JSON.stringify(STM))}catch(e){}};
+const WYQ={
+ 'tb1':[['Why start with a knot?','You need one loop on the hook before you can make the first stitch. This knot changes size when you pull, so you can fit it to the hook']],
+ 'tb2':[['Why does the ball side go on top?','Cross it the other way and no knot forms. It just comes undone when you pull']],
+ 'ta1':[['Can\'t I use the short end?','The short end runs out fast. Work with the long yarn that leads to the ball. You\'ll hide the short end at the very end']],
+ 'ta2':[['Why pinch the knot?','It keeps the knot from riding up when the hook pulls the yarn']],
+ 'ta3':[['Why hang the yarn on my finger?','Holding the yarn tight with your finger makes it easy for the hook to grab. If it sags, the hook misses it']],
+ 'ta4a':[['Why move it in front of the yarn?','That way the yarn comes over from behind the hook and catches by itself. Wrapping the other way twists the stitch']],
+ 'tc2':[['Why start with chains?','In crochet you put the hook into a stitch, but at the start there is no stitch to put it into. So you make a place for it first']],
+ 'tc7':[['Why not count the loop on the hook?','That stitch isn\'t finished yet. One more pull through completes a V. The knot at the end is where you tied on, so it isn\'t a chain']],
+ 'td1a':[['Why make 11 chains?','For 10 stitches, you make 1 extra chain as a post. That\'s 11']],
+ 'td1':[['Why insert into the second chain?','The first chain is a post, as tall as one single crochet. Work into it and the edge is too short and gets squashed']],
+ 'td1x':[['Why does the loop cross in an X?','When you tip the hook forward, the loops turn along with it. It is not a mistake. They untwist by themselves when you pull the yarn through']],
+ 'td1y':[['Why only the top strand?','Chains are thin, so one strand is enough. It\'s the easiest way at first. From the next row you go under two strands']],
+ 'td5':[['Why yarn over twice?','The first one pulls up a new stitch. The second one joins the 2 loops into one. Then the stitch is complete']],
+ 'te1c':[['Why make 1 chain first?','The new row sits one step higher. The 1 chain is the step up to that height. Skip it and the edge gets squashed']],
+ 'te1':[['Why turn it over?','Crochet goes only from right to left. At the end of a row you are at the left edge. When you turn the work, that edge becomes the right edge again, so you can keep going']],
+ 'te2':[['Why go under both strands?','The V on top of a stitch is two strands of yarn. Catch both and the work is strong and even. Catch only one and you get a ridged pattern']],
+ 'te2x':[['Why does the loop cross in an X?','When you tip the hook forward, the loops turn along with it. It is not a mistake. They untwist by themselves when you pull the yarn through']],
+ 'te4':[['Why yarn over twice?','The first one pulls up a new stitch. The second one joins the 2 loops into one. Then the stitch is complete']],
+ 'te5n':[['Why not work into the 1 chain?','That chain only gives height, so it doesn\'t count as a stitch. Work into it and you gain a stitch and the side goes crooked']],
+ 'tf1c':[['Why make 2 chains?','Half double crochet is taller than single crochet, so you need one more step up']],
+ 'tf1':[['Why turn it over?','Crochet goes only from right to left. At the end of a row you are at the left edge. When you turn the work, that edge becomes the right edge again, so you can keep going']],
+ 'tf2s':[['Why wrap the yarn first?','The wrapped yarn becomes one extra loop on the hook. That makes the stitch taller. It\'s the only thing that differs from the start of single crochet']],
+ 'tf2x':[['Why does the loop cross in an X?','When you tip the hook forward, the loops turn along with it. It is not a mistake. They untwist by themselves when you pull the yarn through']],
+ 'tf4':[['Why pull through 3 loops at once?','Pull through all at once and it is a half double crochet. Pull through in parts and it is a double crochet. The more parts, the taller the stitch']],
+ 'tf5n':[['My book counts the 2 chains as a stitch','Some books do. Then you skip the first stitch and start with the second. In this lesson you don\'t count them and start with the first stitch. If you have a pattern, follow the pattern']],
+ 'tg4':[['Why go through 2 at a time?','Each extra yarn over makes the stitch one step taller. That\'s why it\'s taller than half double crochet']],
+ 'tg6':[['Why is it called double crochet?','In the US, it\'s double crochet: you wrap once before you start. Wrap twice and it\'s treble crochet. UK patterns call this same stitch treble']],
+ 'tg6n':[['My book says 3 chains','That\'s the way where you make 3 and count them as a stitch. Making 2 and not counting them, like in this lesson, leaves a smaller gap at the edge. If you have a pattern, follow the pattern']],
+ 'th1':[['Why insert into the very first chain?','Joining the start and the end makes a ring. Hats and round coasters start this way']],
+ 'th4':[['Why pull through all at once?','You only want to join, without adding height. One more yarn over makes it a single crochet and leaves a bump']],
+ 'ti1a':[['Why keep a whole hand\'s length?','If it\'s short, it\'s hard to thread the needle, and the hidden end soon works loose']],
+ 'ti2b':[['Why pull the yarn all the way out?','The yarn end closes the loop. If the loop stays open, one tug unravels your work']],
+ 'ti6':[['Why go through twice, changing direction?','Hidden in one direction only, it slides out with use. Going back the other way locks it in']],
+ 'tj1':[['Why 16 chains?','15 single crochet plus 1 chain for the step up']],
+ 'tj2':[['Why count every row?','It\'s easy to miss the last stitch in a row. If you have 15, the sides stay straight']],
+ 'tn19':[['Why only once here?','This is a practice piece, so once is enough. For a scarf you want to keep, turn around and go through once more, as in the finishing lesson. That keeps the yarn from slipping out']],
+ 'tq2s':[['Why wrap the yarn first?','The wrapped yarn becomes one extra loop on the hook. That makes the stitch taller. It\'s the only thing that differs from the start of single crochet']],
+ 'tq2x':[['Why does the loop cross in an X?','When you tip the hook forward, the loops turn along with it. It is not a mistake. They untwist by themselves when you pull the yarn through']]
+},
+WYL={
+ 'k':[['Why not pull it tight?','Too tight and the needle won\'t fit in on the next row. If it slides on the needle, it\'s just enough']],
+ 'l':[
+  ['Why make all the stitches first?','With needles, a whole row of stitches stays on the needle as you knit. So you first put on as many as the width needs'],
+  ['Why cross the circle before slipping it on?','The yarn has to cross once for the loop to grip the needle. Just draped over, it slides off']
+ ],
+ 'm':[
+  ['Why keep the yarn behind the needle?','A knit stitch pulls the yarn at the back through to the front. If the yarn is in front, the stitch looks different or you gain one'],
+  ['Won\'t it unravel if I drop the old stitch?','The new loop passes through the old loop and holds it. So it\'s safe to drop']
+ ],
+ 'n':[['Why lift one stitch over another?','Each stitch holds the one before it. That way nothing unravels when you take the needle out'],['Why work loosely?','If it\'s tight, the edge pulls in and the piece narrows at the top']]
+};
 // 왼손 뜨기는 그림이 거꾸로라 글의 왼쪽 오른쪽도 바꾼다
 const LR=t=>!S.opt.lf?t:LANG=='en'?t.replace(/\b(left|right)\b/gi,m=>({left:'right',Left:'Right',right:'left',Right:'Left'})[m]||m):LANG=='ja'?t.replace(/[左右]/g,m=>m=='左'?'右':'左'):t.replace(/\uc67c(?=\ucabd|\uc190(?!\uc7a1))|\uc624\ub978(?=\ucabd|\uc190(?!\uc7a1))/g,m=>m[1]?'\uc67c':'\uc624\ub978');
-const wqId=g=>/data-q="(\w+)"/.exec(g)?.[1],wqAll=()=>{const e=EDU[ED.i],o=[],s={};(e.k!=null||e.x?CR.L||[]:[]).forEach(([,g])=>(WYQ[wqId(g)]||[]).forEach(x=>s[x[0]]||(s[x[0]]=o.push(x))));(WYL[e.i]||[]).forEach(x=>o.push(x));return o},wqBox=()=>{const L=wqAll();return L.length?`<h3>Why do it this way?</h3><div class="wqs">${L.map(([a,b])=>`<details><summary>${LR(a)}</summary><p>${crLn(LR(b))}</p></details>`).join('')}</div>`:''};
-function stPage(){ST.L=xSteps();{const w=STM[EDU[ED.i].i];if(w&&ST.k==w[0]&&stQ()!=w[1]){const n=ST.L.findIndex(l=>w[1]&&l[1].includes('data-q="'+w[1]+'"'));ST.k=n<0?0:n}}ST.k=Math.min(ST.k,ST.L.length-1);smk('st',stPage),sheet(`<h2>${EDU[ED.i].t}</h2><div class="stb"><i><b></b></i><span></span></div><div class="sph"></div><div class="stc" data-a="stNx"><div class="stg"></div><div class="stt"><p aria-live="polite"></p><div class="stq"></div></div></div><div class="row str"><button class="btn" data-a="stPv">Back</button><button class="btn main" data-a="stNx"></button></div><div class="grp"><button type="button" class="gr swr" role="switch" aria-checked="${!!S.opt.sr}" data-a="stRd"><span>Read aloud</span><i></i></button></div>`);stDraw()}
-function stDraw(){stSv();const L=ST.L,k=ST.k,q=x=>$('#sheet '+x);q('.stb b').style.width=(k+1)/L.length*100+'%';q('.stb span').textContent=k+1+'/'+L.length;q('.sph').innerHTML=L[k][2]||'';q('.stc p').innerHTML=crLn(L[k][0]);q('.stg').innerHTML=L[k][1];$('#sheet .in,#sheet')?.scrollTo?.(0,0);q('.stq').innerHTML=(WYQ[wqId(L[k][1])]||[]).map(([a])=>`<button data-a="stWy" aria-expanded="false">${LR(a)}</button><div class="stw" hidden></div>`).join('');q('.str [data-a=stPv]').disabled=!k;q('.str .main').textContent=k<L.length-1?'Next':'All done';S.opt.sr?spk(L[k][0]):spkOff()}
-Object.assign(A,{stWy(q,e,el){const d=el.nextElementSibling,on=d.hidden,w=WYQ[wqId(ST.L[ST.k][1])][0];d.hidden=!on;d.innerHTML=on?crLn(LR(w[1])):'';el.setAttribute('aria-expanded',on);hap('tick');on&&d.scrollIntoView({block:'nearest',behavior:'smooth'});if(S.opt.sr)on?spk(LR(w[1])):spkOff()},stGo(){edRs();CR.rd=0;clearTimeout(CR.tm);spkOff();ST.e=ED.i;ST.k=STM[EDU[ED.i].i]?.[0]||0;stPage()},stPv(){if(ST.k){ST.k--;hap('tick');stDraw()}},stNx(){if(ST.k<ST.L.length-1){ST.k++;hap('tick');return stDraw()}ST.k=0;stSv();spkOff();hap('ok');edPage();($('#sheet .edb')||$('#sheet [data-a=edOk]')).scrollIntoView({block:'center'})},stRd(q,e,el){S.opt.sr=S.opt.sr?0:1;save();el.setAttribute('aria-checked',!!S.opt.sr);stDraw()}});
-const WHY={b:['Crochet always starts with this one loop. It has to be on your hook before you can make the first chain','The start of every project'],a:['Holding the yarn taut over your index finger keeps your stitches even. A comfortable hold also means less hand pain over long sessions','Even stitches, relaxed hands'],i:['If you leave it, the yarn unravels. Tie it off and hide the end so it stays put for years','The end of every project'],j:['Using only the chain and single crochet you have learned, you finish one thing you can actually use','Your first finished piece'],k:['Knitting also starts with one loop. This loop becomes your first stitch','The start of every knitting project'],l:['Before knitting, you put stitches on the needle. The number you cast on becomes the width of your work','The first row of scarves, hats and clothes'],m:['The basic knitting stitch. Knit stitch alone is enough for a scarf. Unlike crochet, all the stitches stay on the needle while you work','Scarves, dishcloths, clothes'],n:['If you just slide the stitches off the needle, everything unravels. Close them one by one to finish','The end of every knitting project'],c:['Chains are the bottom row of your work. Other stitches are built on top of them. They have no height, so chains alone make a cord','First row, turning, cords and loops'],d:['The shortest and tightest stitch. It has almost no holes, so it makes a firm fabric','Toys, coasters, bag bottoms',0],e:['One row is just a cord. Turn and stack rows to make a flat square','Coasters, scarves',0],f:['A little taller than single crochet. It is made almost the same way. The only difference is wrapping the yarn once before going into the stitch. It grows faster and feels softer','Hats, scarves',1],g:['About twice as tall as single crochet. You wrap first like half double crochet, but you pull through 2 loops at a time, twice. Rows grow fast and the fabric drapes softly','Shawls, blankets, clothes',2],h:['A stitch with almost no height. Use it to join ends or move sideways without adding height','Joining a ring, tidying edges']};
-function whyBox(e){const w=WHY[e.i];if(!w)return'';let b='';if(w[2]!=null){const N=['Single crochet','Half double crochet','Double crochet'],H=[18,30,46],K=['height 1','height 1.5','height 2'];for(let k=0;k<3;k++){const x=14+k*106,on=k==w[2];for(let r=0;r<2;r++)for(let c=0;c<5;c++)b+=`<rect x="${x+c*17}" y="${104-(r+1)*(H[k]+3)}" width="14" height="${H[k]}" rx="7" fill="${on?'#F2B84B':'#EBDCBC'}" stroke="${on?'#8A5A1E':'#A98F63'}" stroke-width="2"/>`;b+=`<path d="M${x-3} 106H${x+85}" stroke="#A98F63" stroke-width="3" stroke-linecap="round"/><text x="${x+41}" y="126" text-anchor="middle" class="wyt${on?' on':''}${LANG=='en'?' sm':''}">${N[k]}</text><text x="${x+41}" y="143" text-anchor="middle" class="wyt">${K[k]}</text>`}b=`<svg viewBox="0 0 320 150" role="img" aria-label="${'Height of the three stitches after two rows each'}">${b}</svg><p class="wyc">${'Height after two rows each. Yellow is this lesson'}</p>`}
- return`<div class="why"><b>${'cdefgh'.includes(e.i)?'How is it different from other stitches?':'Why learn this?'}</b>${b}<p>${w[0]}</p><p class="wyu"><span>${'Used for'}</span>${w[1]}</p></div>`}
-const EDN={a:1,c:1,d:1,e:1,f:2,g:2,i:3,l:1,m:1,n:1},EDM=['Start fresh from here','Keep what you made in the last lesson and carry straight on','Carry on over what you were making, or start with a new chain','Do this when you finish a piece'];
-function edWay(){const i=ED.i,f=i<10?0:10,n=i<10?10:4;return`<nav class="edy" aria-label="Lessons in order">${EDU.slice(f,f+n).map((e,x)=>`${x?`<i${EDN[e.i]==1?' class="on"':''}></i>`:''}<button data-a="edGo" data-id="${f+x}" aria-label="${f+x+1}. ${e.t}"${f+x==i?' aria-current="step"':S.edu?.[e.i]?' class="ok"':''}>${f+x+1}</button>`).join('')}</nav><p class="edz">${EDM[EDN[EDU[i].i]||0]}</p>`}
-function edPage(){ED.t||=Date.now();spkOff();const e=EDU[ED.i],last=ED.i==EDU.length-1||e.mk;CR.rd=0;clearTimeout(CR.tm);CR.x=e.x||'';if(e.k!=null)CR.k=e.k;smk('ed',edPage),sheet(`<h2>${e.t}</h2><p class="muted">Lesson ${ED.i+1}. ${e.s}</p>${edWay()}${whyBox(e)}${e.k!=null||e.x?`<button class="btn main wd" data-a="stGo">${STM[e.i]?`<small>From step ${STM[e.i][0]+1}</small>Continue step by step`:'Follow step by step'}</button>`:''}<ol class="edo">${e.p.map(t=>`<li>${LR(t)}</li>`).join('')}</ol><button class="btn wd" data-a="edRd">Listen</button>${e.i=='b'?nrBox(1):e.i=='k'?nrBox(0):''}${e.k!=null||e.x?`<h3>Follow the pictures</h3>${crBox()}`:''}${e.n?`<h3>Practice</h3><button class="edb" data-a="edCnt" aria-live="polite">${edPr()}</button>`:''}${wqBox()}<h3>Coco's answers</h3>${e.f.map(([a,b])=>`<div class="edf"><b>${LR(a)}</b><p>${LR(b)}</p></div>`).join('')}${hpBox(e.i)}${e.mk?'<button class="btn main wd" data-a="edMk">Start the coaster</button>':''}${last?`<div class="row"><button class="btn" data-a="edu">All lessons</button><button class="btn${e.mk?'':' main'}" data-a="edOk">I've learned it all</button></div>`:`<button class="btn main wd" data-a="edOk"><small>Next lesson</small>${EDU[ED.i+1].t}</button><button class="btn wd" data-a="edu">All lessons</button>`}`)}
-Object.assign(A,{edTab(i){document.querySelectorAll('.edk button').forEach((e,j)=>e.setAttribute('aria-selected',j==i));document.querySelectorAll('.edw>div').forEach((e,j)=>e.classList.toggle('on',j==i));hap('tick');nav()},edu(){spkOff();eduSheet()},edGo(i){spkOff();ED={i:+i,c:0,v:1};edPage()},edRd(q,e,el){if(el.dataset.on)return edRs();if(CR.rd){CR.rd=0;crRead(0);$('[data-a=crAu]')?.setAttribute('aria-checked',false)}el.dataset.on=1;el.textContent='Stop';el.classList.add('stk');edRn(0)},edCnt(q,e,el){const n=EDU[ED.i].n[0];if(ED.c>=n)return;ED.c++;el.innerHTML=edPr();el.classList.toggle('ok',ED.c>=n);hap(ED.c>=n?'win':'row')},edOk(){const n0=edC(),ek=EDU[ED.i].i,dy=new Date().toDateString();if((S.edd||={})[ek]!=dy&&(!S.edu?.[ek]||Date.now()-(ED.t||0)>2e4)){S.edd[ek]=dy;S.edc=n0+1}(S.edu||={})[ek]=1;save();hap('ok');const n1=edC(),gift=rmGift(n0,n1);if(gift)setTimeout(()=>toast(`New furniture for your room: ${gift}`),ED.i<EDU.length-1&&!EDU[ED.i].mk?0:2600);if(ED.i<EDU.length-1&&!EDU[ED.i].mk){spkOff();ED={i:ED.i+1,c:0,v:1};edPage();$('#sheet .in,#sheet')?.scrollTo?.(0,0)}else{toast(EDU[ED.i].mk?'You\'re a crocheter now!':'Now you can knit!');eduSheet()}},
- edMk(){(S.edu||={}).j=1;const p={id:uid(),kind:'coaster',ed:1,name:'My first coaster',rows:0,goal:16,unit:'row',rep:0,sec:0,status:'ing',color:'#E8B25C',mix:[],needle:'',note:'Make 16 chains, then 15 single crochet starting in the second chain from the hook. At the end of each row, chain 1 and turn.',marks:[[1,'Chain 1 and turn. 15 in every row'],[5,'Count that you have 15 stitches'],[10,'Count that you have 15 stitches'],[16,'Leave a hand\'s width of yarn, cut, and finish off']].map(([row,text])=>({id:uid(),row,text})),photos:[],pages:[],created:Date.now()};S.projects.unshift(p);if(!S.timer)S.cur=p.id;tab='home';save();close();render();scrollTo(0,0);toast('Start with 16 chains!')}});
-
+const wqId=g=>/data-q="(\w+)"/.exec(g)?.[1],
+wqAll=()=>{
+ const e=EDU[ED.i],o=[],s={};
+ (e.k!=null||e.x?CR.L||[]:[]).forEach(([,g])=>(WYQ[wqId(g)]||[]).forEach(x=>s[x[0]]||(s[x[0]]=o.push(x))));
+ (WYL[e.i]||[]).forEach(x=>o.push(x));
+ return o
+},
+wqBox=()=>{
+ const L=wqAll();
+ return L.length?`<h3>Why do it this way?</h3><div class="wqs">${L.map(([a,b])=>`<details><summary>${LR(a)}</summary><p>${crLn(LR(b))}</p></details>`).join('')}</div>`:''
+};
+function stPage(){
+ ST.L=xSteps();
+ {const w=STM[EDU[ED.i].i];if(w&&ST.k==w[0]&&stQ()!=w[1]){const n=ST.L.findIndex(l=>w[1]&&l[1].includes('data-q="'+w[1]+'"'));ST.k=n<0?0:n}}
+ ST.k=Math.min(ST.k,ST.L.length-1);
+ smk('st',stPage),sheet(`<h2>${EDU[ED.i].t}</h2><div class="stb"><i><b></b></i><span></span></div><div class="sph"></div><div class="stc" data-a="stNx"><div class="stg"></div><div class="stt"><p aria-live="polite"></p><div class="stq"></div></div></div><div class="row str"><button class="btn" data-a="stPv">Back</button><button class="btn main" data-a="stNx"></button></div><div class="grp"><button type="button" class="gr swr" role="switch" aria-checked="${!!S.opt.sr}" data-a="stRd"><span>Read aloud</span><i></i></button></div>`);
+ stDraw()
+}
+function stDraw(){
+ stSv();
+ const L=ST.L,k=ST.k,q=x=>$('#sheet '+x);
+ q('.stb b').style.width=(k+1)/L.length*100+'%';
+ q('.stb span').textContent=k+1+'/'+L.length;
+ q('.sph').innerHTML=L[k][2]||'';
+ q('.stc p').innerHTML=crLn(L[k][0]);
+ q('.stg').innerHTML=L[k][1];
+ $('#sheet .in,#sheet')?.scrollTo?.(0,0);
+ q('.stq').innerHTML=(WYQ[wqId(L[k][1])]||[]).map(([a])=>`<button data-a="stWy" aria-expanded="false">${LR(a)}</button><div class="stw" hidden></div>`).join('');
+ q('.str [data-a=stPv]').disabled=!k;
+ q('.str .main').textContent=k<L.length-1?'Next':'All done';
+ S.opt.sr?spk(L[k][0]):spkOff()
+}
+Object.assign(A,{
+ stWy(q,e,el){
+  const d=el.nextElementSibling,on=d.hidden,w=WYQ[wqId(ST.L[ST.k][1])][0];
+  d.hidden=!on;
+  d.innerHTML=on?crLn(LR(w[1])):'';
+  el.setAttribute('aria-expanded',on);
+  hap('tick');
+  on&&d.scrollIntoView({block:'nearest',behavior:'smooth'});
+  if(S.opt.sr)on?spk(LR(w[1])):spkOff()
+ },
+ stGo(){edRs();CR.rd=0;clearTimeout(CR.tm);spkOff();ST.e=ED.i;ST.k=STM[EDU[ED.i].i]?.[0]||0;stPage()},
+ stPv(){if(ST.k){ST.k--;hap('tick');stDraw()}},
+ stNx(){
+  if(ST.k<ST.L.length-1){ST.k++;hap('tick');return stDraw()}
+  ST.k=0;
+  stSv();
+  spkOff();
+  hap('ok');
+  edPage();
+  ($('#sheet .edb')||$('#sheet [data-a=edOk]')).scrollIntoView({block:'center'})
+ },
+ stRd(q,e,el){S.opt.sr=S.opt.sr?0:1;save();el.setAttribute('aria-checked',!!S.opt.sr);stDraw()}
+});
+const WHY={
+ b:['Crochet always starts with this one loop. It has to be on your hook before you can make the first chain','The start of every project'],
+ a:['Holding the yarn taut over your index finger keeps your stitches even. A comfortable hold also means less hand pain over long sessions','Even stitches, relaxed hands'],
+ i:['If you leave it, the yarn unravels. Tie it off and hide the end so it stays put for years','The end of every project'],
+ j:['Using only the chain and single crochet you have learned, you finish one thing you can actually use','Your first finished piece'],
+ k:['Knitting also starts with one loop. This loop becomes your first stitch','The start of every knitting project'],
+ l:['Before knitting, you put stitches on the needle. The number you cast on becomes the width of your work','The first row of scarves, hats and clothes'],
+ m:['The basic knitting stitch. Knit stitch alone is enough for a scarf. Unlike crochet, all the stitches stay on the needle while you work','Scarves, dishcloths, clothes'],
+ n:['If you just slide the stitches off the needle, everything unravels. Close them one by one to finish','The end of every knitting project'],
+ c:['Chains are the bottom row of your work. Other stitches are built on top of them. They have no height, so chains alone make a cord','First row, turning, cords and loops'],
+ d:['The shortest and tightest stitch. It has almost no holes, so it makes a firm fabric','Toys, coasters, bag bottoms',0],
+ e:['One row is just a cord. Turn and stack rows to make a flat square','Coasters, scarves',0],
+ f:['A little taller than single crochet. It is made almost the same way. The only difference is wrapping the yarn once before going into the stitch. It grows faster and feels softer','Hats, scarves',1],
+ g:['About twice as tall as single crochet. You wrap first like half double crochet, but you pull through 2 loops at a time, twice. Rows grow fast and the fabric drapes softly','Shawls, blankets, clothes',2],
+ h:['A stitch with almost no height. Use it to join ends or move sideways without adding height','Joining a ring, tidying edges']
+};
+function whyBox(e){
+ const w=WHY[e.i];
+ if(!w)return'';
+ let b='';
+ if(w[2]!=null){
+  const N=['Single crochet','Half double crochet','Double crochet'],H=[18,30,46],K=['height 1','height 1.5','height 2'];
+  for(let k=0;k<3;k++){
+   const x=14+k*106,on=k==w[2];
+   for(let r=0;r<2;r++)for(let c=0;c<5;c++)b+=`<rect x="${x+c*17}" y="${104-(r+1)*(H[k]+3)}" width="14" height="${H[k]}" rx="7" fill="${on?'#F2B84B':'#EBDCBC'}" stroke="${on?'#8A5A1E':'#A98F63'}" stroke-width="2"/>`;
+   b+=`<path d="M${x-3} 106H${x+85}" stroke="#A98F63" stroke-width="3" stroke-linecap="round"/><text x="${x+41}" y="126" text-anchor="middle" class="wyt${on?' on':''}${LANG=='en'?' sm':''}">${N[k]}</text><text x="${x+41}" y="143" text-anchor="middle" class="wyt">${K[k]}</text>`
+  }
+  b=`<svg viewBox="0 0 320 150" role="img" aria-label="${'Height of the three stitches after two rows each'}">${b}</svg><p class="wyc">${'Height after two rows each. Yellow is this lesson'}</p>`
+ }
+ return`<div class="why"><b>${'cdefgh'.includes(e.i)?'How is it different from other stitches?':'Why learn this?'}</b>${b}<p>${w[0]}</p><p class="wyu"><span>${'Used for'}</span>${w[1]}</p></div>`
+}
+const EDN={a:1,c:1,d:1,e:1,f:2,g:2,i:3,l:1,m:1,n:1},
+EDM=['Start fresh from here','Keep what you made in the last lesson and carry straight on','Carry on over what you were making, or start with a new chain','Do this when you finish a piece'];
+function edWay(){
+ const i=ED.i,f=i<10?0:10,n=i<10?10:4;
+ return`<nav class="edy" aria-label="Lessons in order">${EDU.slice(f,f+n).map((e,x)=>`${x?`<i${EDN[e.i]==1?' class="on"':''}></i>`:''}<button data-a="edGo" data-id="${f+x}" aria-label="${f+x+1}. ${e.t}"${f+x==i?' aria-current="step"':S.edu?.[e.i]?' class="ok"':''}>${f+x+1}</button>`).join('')}</nav><p class="edz">${EDM[EDN[EDU[i].i]||0]}</p>`
+}
+function edPage(){
+ ED.t||=Date.now();
+ spkOff();
+ const e=EDU[ED.i],last=ED.i==EDU.length-1||e.mk;
+ CR.rd=0;
+ clearTimeout(CR.tm);
+ CR.x=e.x||'';
+ if(e.k!=null)CR.k=e.k;
+ smk('ed',edPage),sheet(`<h2>${e.t}</h2><p class="muted">Lesson ${ED.i+1}. ${e.s}</p>${edWay()}${whyBox(e)}${e.k!=null||e.x?`<button class="btn main wd" data-a="stGo">${STM[e.i]?`<small>From step ${STM[e.i][0]+1}</small>Continue step by step`:'Follow step by step'}</button>`:''}<ol class="edo">${e.p.map(t=>`<li>${LR(t)}</li>`).join('')}</ol><button class="btn wd" data-a="edRd">Listen</button>${e.i=='b'?nrBox(1):e.i=='k'?nrBox(0):''}${e.k!=null||e.x?`<h3>Follow the pictures</h3>${crBox()}`:''}${e.n?`<h3>Practice</h3><button class="edb" data-a="edCnt" aria-live="polite">${edPr()}</button>`:''}${wqBox()}<h3>Coco's answers</h3>${e.f.map(([a,b])=>`<div class="edf"><b>${LR(a)}</b><p>${LR(b)}</p></div>`).join('')}${hpBox(e.i)}${e.mk?'<button class="btn main wd" data-a="edMk">Start the coaster</button>':''}${last?`<div class="row"><button class="btn" data-a="edu">All lessons</button><button class="btn${e.mk?'':' main'}" data-a="edOk">I've learned it all</button></div>`:`<button class="btn main wd" data-a="edOk"><small>Next lesson</small>${EDU[ED.i+1].t}</button><button class="btn wd" data-a="edu">All lessons</button>`}`)
+}
+Object.assign(A,{
+ edTab(i){
+  document.querySelectorAll('.edk button').forEach((e,j)=>e.setAttribute('aria-selected',j==i));
+  document.querySelectorAll('.edw>div').forEach((e,j)=>e.classList.toggle('on',j==i));
+  hap('tick');
+  nav()
+ },
+ edu(){spkOff();eduSheet()},
+ edGo(i){spkOff();ED={i:+i,c:0,v:1};edPage()},
+ edRd(q,e,el){
+  if(el.dataset.on)return edRs();
+  if(CR.rd){CR.rd=0;crRead(0);$('[data-a=crAu]')?.setAttribute('aria-checked',false)}
+  el.dataset.on=1;
+  el.textContent='Stop';
+  el.classList.add('stk');
+  edRn(0)
+ },
+ edCnt(q,e,el){const n=EDU[ED.i].n[0];if(ED.c>=n)return;ED.c++;el.innerHTML=edPr();el.classList.toggle('ok',ED.c>=n);hap(ED.c>=n?'win':'row')},
+ edOk(){
+  const n0=edC(),ek=EDU[ED.i].i,dy=new Date().toDateString();
+  if((S.edd||={})[ek]!=dy&&(!S.edu?.[ek]||Date.now()-(ED.t||0)>2e4)){S.edd[ek]=dy;S.edc=n0+1}(S.edu||={})[ek]=1;
+  save();
+  hap('ok');
+  const n1=edC(),gift=rmGift(n0,n1);
+  if(gift)setTimeout(()=>toast(`New furniture for your room: ${gift}`),ED.i<EDU.length-1&&!EDU[ED.i].mk?0:2600);
+  if(ED.i<EDU.length-1&&!EDU[ED.i].mk){spkOff();ED={i:ED.i+1,c:0,v:1};edPage();$('#sheet .in,#sheet')?.scrollTo?.(0,0)}else{toast(EDU[ED.i].mk?'You\'re a crocheter now!':'Now you can knit!');eduSheet()}
+ },
+ edMk(){
+  (S.edu||={}).j=1;
+  const p={
+   id:uid(),
+   kind:'coaster',
+   ed:1,
+   name:'My first coaster',
+   rows:0,
+   goal:16,
+   unit:'row',
+   rep:0,
+   sec:0,
+   status:'ing',
+   color:'#E8B25C',
+   mix:[],
+   needle:'',
+   note:'Make 16 chains, then 15 single crochet starting in the second chain from the hook. At the end of each row, chain 1 and turn.',
+   marks:[[1,'Chain 1 and turn. 15 in every row'],[5,'Count that you have 15 stitches'],[10,'Count that you have 15 stitches'],[16,'Leave a hand\'s width of yarn, cut, and finish off']].map(([row,text])=>({id:uid(),row,text})),
+   photos:[],
+   pages:[],
+   created:Date.now()
+  };
+  S.projects.unshift(p);
+  if(!S.timer)S.cur=p.id;
+  tab='home';
+  save();
+  close();
+  render();
+  scrollTo(0,0);
+  toast('Start with 16 chains!')
+ }
+});
 /* ---------- 코코 정보원: 묻고 알려주는 게시판 ---------- */
 const BDK=['Questions','Tips','Yarn & hooks'],BD={k:'',l:[],q:null,f:null};
-const bdErr=(x,el)=>{if(el)el.disabled=false;const m=x.message;toast(cocoNo(m,x.n,x.d)||(m=='slow'?'Please try again in a little while':m=='none'?'This post was deleted':m=='full'?'This post can\'t take more replies':'That didn\'t work. Please check your connection'))};
+const bdErr=(x,el)=>{
+ if(el)el.disabled=false;
+ const m=x.message;
+ toast(cocoNo(m,x.n,x.d)||(m=='slow'?'Please try again in a little while':m=='none'?'This post was deleted':m=='full'?'This post can\'t take more replies':'That didn\'t work. Please check your connection'))
+};
 const bdRow=q=>`<button class="bdr" data-a="bdOne" data-id="${q.i}"><span class="bdk k${q.k}">${BDK[q.k]}</span><p>${esc(q.x)}</p>${q.ph?`<img src="${API}boardph?i=${q.i}" alt="" loading="lazy">`:''}<small>${esc(q.n)}, ${agoT(q.t)}<i>Replies ${q.cn}</i><i>Thanks ${q.th}</i>${fkB(q)}</small></button>`;
-async function bdSheet(more){const top=`<h2>Coco's Info Desk</h2><div class="ezt" role="tablist">${['',0,1,2].map(k=>`<button type="button" role="tab" data-a="bdTab" data-id="${k}" aria-selected="${k===BD.k}">${k===''?'All':BDK[k]}</button>`).join('')}</div><button class="btn main wd" data-a="bdNew">Write a post</button>`;if(!more)smk('bd',()=>bdSheet()),sheet(top+'<div id="bdl"><p class="muted">Loading</p></div>');const k=BD.k;try{const r=await api(`board?k=${k}${more?'&b='+BD.l.at(-1).t:''}`);if(BD.k!==k||!$('#bdl'))return;BD.l=more?[...BD.l,...r.l]:r.l;const l=BD.l.filter(q=>!tkNo(q.w));$('#bdl').innerHTML=l.length?l.map(bdRow).join('')+(r.more?'<button class="btn wd" data-a="bdMore">See more</button>':''):'<div class="bde"><b>No posts yet</b><p>Be the first: something you\'re stuck on, a yarn you liked, or a trick you found.</p></div>'}catch(x){if(more)return bdErr(x);const e=$('#bdl');if(e)e.innerHTML='<p class="muted">Couldn\'t load the posts.</p><button class="btn wd" data-a="bd">Reload</button>'}}
-function bdPage(){const q=BD.q,no=S.town;smk('bdp',bdPage),sheet(`<h2>${BDK[q.k]}</h2><p class="muted">${esc(q.n)}, ${agoT(q.t)}</p><p class="bdx">${esc(q.x)}</p>${q.ph?`<img class="bdp" src="${API}boardph?i=${q.i}" alt="Photo in the post">`:''}${fkP(q,FKH)}<div class="row">${q.my?'':`<button class="btn" data-a="bdTh" aria-pressed="${q.ty}">Thanks ${q.th}</button>`}${RPD.has('b'+q.i)?'<button class="btn" disabled>Reported</button>':`<button class="btn" data-a="${q.my?'bdDel':'bdRep'}">${q.my?'Delete':'Report'}</button>`}</div><h3>Replies: ${q.c.length}</h3>${q.c.filter(c=>!tkNo(c.w)).map(c=>`<div class="bdc"><small>${esc(c.n)}, ${agoT(c.t)}${RPD.has('b'+c.i)?'':`<button data-a="${c.my?'bdDel':'bdRep'}" data-id="${c.i}">${c.my?'Delete':'Report'}</button>`}</small><p>${esc(c.x)}</p></div>`).join('')}${no?`<label class="f">Reply<textarea id="bdt" maxlength="300" rows="3" oninput="BD.dr=[BD.q.i,this.value]">${BD.dr?.[0]==q.i?esc(BD.dr[1]):''}</textarea></label><button class="btn main wd" data-a="bdRe" style="margin-bottom:8px">Post reply</button>`:'<p class="muted">Build a home to reply.</p>'}<button class="btn wd" data-a="bd">Back to the list</button>`)}
-Object.assign(A,{async qpMore(q,e,el){if(el.disabled)return;el.disabled=true;await qpLoad(1)},bd(){bdSheet()},bdTab(k){BD.k=k===''||k==null?'':+k;bdSheet()},async bdMore(q,e,el){if(el.disabled)return;el.disabled=true;await bdSheet(1);el.disabled=false},async bdOne(i){const k=shK;try{const q=await api('board?i='+i);if(!$('#sheet').open||shK!=k)return;BD.q=q;bdPage()}catch(x){bdErr(x)}},
- bdNew(){if(!S.town)return joinSheet();BD.f=null;const k=BD.k===''?0:BD.k;sheet(`<h2>Write a post</h2><div class="ezt bdq" role="radiogroup" aria-label="Post type">${BDK.map((t,i)=>`<button type="button" role="radio" data-a="bdKd" data-id="${i}" aria-checked="${i==k}" aria-selected="${i==k}">${t}</button>`).join('')}</div><div class="fl">Text<small id="bdc">0/600</small></div><textarea id="bdt" class="bta" maxlength="600" rows="6" aria-label="Text"></textarea><button class="phk sm" data-a="bdPh">${PHI}Add a photo</button><p class="nt">Coco checks your words before they go up. Everyone in Knitwood can see this. Please don't post bought patterns or pages from books.</p><button class="btn main wd" data-a="bdPut">Post</button>`)},
- bdKd(k){for(const b of document.querySelectorAll('.bdq button')){b.setAttribute('aria-checked',b.dataset.id==k);b.setAttribute('aria-selected',b.dataset.id==k)}},
- async bdPh(q,e,el){const f=(await ask('image/*'))[0];if(!f)return;try{let b;for(const m of[1000,800,600,420]){b=(await shrink(f,m)).b;if(b.size<150000)break}BD.f=b;phOn(el,b)}catch(x){toast('Couldn\'t open this photo')}},
- async bdPut(q,e,el){const x=$('#bdt').value.trim();if(!x)return $('#bdt').focus();el.disabled=true;const f=BD.f;try{const r=await api('board',{op:'new',k:+$('.bdq [aria-checked=true]').dataset.id,x});let bad=0;if(f)try{await api('boardph?i='+r.i,f,1);r.ph=1}catch(x){bad=1}BD.f=null;BD.q=r;BD.k='';hap('ok');toast(bad?'Your post is up, but the photo didn\'t upload':'Posted');bdPage()}catch(x){bdErr(x,el)}},
- async bdRe(q,e,el){const x=$('#bdt').value.trim();if(!x)return $('#bdt').focus();el.disabled=true;try{BD.q=await api('board',{op:'re',i:BD.q.i,x});BD.dr=null;$('#bdt').value='';hap('ok');bdPage()}catch(x){bdErr(x,el)}},
- async bdTh(q,e,el){if(!S.town)return joinSheet();el.disabled=true;try{const r=await api('board',{op:'th',i:BD.q.i});Object.assign(BD.q,r);el.textContent=`Thanks ${r.th}`;el.setAttribute('aria-pressed',r.ty);el.disabled=false;hap('tick')}catch(x){bdErr(x,el)}},
- async bdDel(c,e,el){if(!twice(el,'Tap again'))return;try{await api('board',{op:'del',i:BD.q.i,...c?{c}:{}});if(c){BD.q.c=BD.q.c.filter(v=>v.i!=c);bdPage()}else{toast('Deleted');bdSheet()}}catch(x){bdErr(x,el)}},
- bdRep(c){const q=BD.q,v=c?q.c.find(v=>v.i==c):q;if(v)rpSheet('b'+v.i,v.n,v.x,r=>api('board',{op:'rep',i:q.i,...c?{c}:{},...r}))}});
-
+async function bdSheet(more){
+ const top=`<h2>Coco's Info Desk</h2><div class="ezt" role="tablist">${['',0,1,2].map(k=>`<button type="button" role="tab" data-a="bdTab" data-id="${k}" aria-selected="${k===BD.k}">${k===''?'All':BDK[k]}</button>`).join('')}</div><button class="btn main wd" data-a="bdNew">Write a post</button>`;
+ if(!more)smk('bd',()=>bdSheet()),sheet(top+'<div id="bdl"><p class="muted">Loading</p></div>');
+ const k=BD.k;
+ try{
+  const r=await api(`board?k=${k}${more?'&b='+BD.l.at(-1).t:''}`);
+  if(BD.k!==k||!$('#bdl'))return;
+  BD.l=more?[...BD.l,...r.l]:r.l;
+  const l=BD.l.filter(q=>!tkNo(q.w));
+  $('#bdl').innerHTML=l.length?l.map(bdRow).join('')+(r.more?'<button class="btn wd" data-a="bdMore">See more</button>':''):'<div class="bde"><b>No posts yet</b><p>Be the first: something you\'re stuck on, a yarn you liked, or a trick you found.</p></div>'
+ }catch(x){
+  if(more)return bdErr(x);
+  const e=$('#bdl');
+  if(e)e.innerHTML='<p class="muted">Couldn\'t load the posts.</p><button class="btn wd" data-a="bd">Reload</button>'
+ }
+}
+function bdPage(){
+ const q=BD.q,no=S.town;
+ smk('bdp',bdPage),sheet(`<h2>${BDK[q.k]}</h2><p class="muted">${esc(q.n)}, ${agoT(q.t)}</p><p class="bdx">${esc(q.x)}</p>${q.ph?`<img class="bdp" src="${API}boardph?i=${q.i}" alt="Photo in the post">`:''}${fkP(q,FKH)}<div class="row">${q.my?'':`<button class="btn" data-a="bdTh" aria-pressed="${q.ty}">Thanks ${q.th}</button>`}${RPD.has('b'+q.i)?'<button class="btn" disabled>Reported</button>':`<button class="btn" data-a="${q.my?'bdDel':'bdRep'}">${q.my?'Delete':'Report'}</button>`}</div><h3>Replies: ${q.c.length}</h3>${q.c.filter(c=>!tkNo(c.w)).map(c=>`<div class="bdc"><small>${esc(c.n)}, ${agoT(c.t)}${RPD.has('b'+c.i)?'':`<button data-a="${c.my?'bdDel':'bdRep'}" data-id="${c.i}">${c.my?'Delete':'Report'}</button>`}</small><p>${esc(c.x)}</p></div>`).join('')}${no?`<label class="f">Reply<textarea id="bdt" maxlength="300" rows="3" oninput="BD.dr=[BD.q.i,this.value]">${BD.dr?.[0]==q.i?esc(BD.dr[1]):''}</textarea></label><button class="btn main wd" data-a="bdRe" style="margin-bottom:8px">Post reply</button>`:'<p class="muted">Build a home to reply.</p>'}<button class="btn wd" data-a="bd">Back to the list</button>`)
+}
+Object.assign(A,{
+ async qpMore(q,e,el){if(el.disabled)return;el.disabled=true;await qpLoad(1)},
+ bd(){bdSheet()},
+ bdTab(k){BD.k=k===''||k==null?'':+k;bdSheet()},
+ async bdMore(q,e,el){if(el.disabled)return;el.disabled=true;await bdSheet(1);el.disabled=false},
+ async bdOne(i){const k=shK;try{const q=await api('board?i='+i);if(!$('#sheet').open||shK!=k)return;BD.q=q;bdPage()}catch(x){bdErr(x)}},
+ bdNew(){
+  if(!S.town)return joinSheet();
+  BD.f=null;
+  const k=BD.k===''?0:BD.k;
+  sheet(`<h2>Write a post</h2><div class="ezt bdq" role="radiogroup" aria-label="Post type">${BDK.map((t,i)=>`<button type="button" role="radio" data-a="bdKd" data-id="${i}" aria-checked="${i==k}" aria-selected="${i==k}">${t}</button>`).join('')}</div><div class="fl">Text<small id="bdc">0/600</small></div><textarea id="bdt" class="bta" maxlength="600" rows="6" aria-label="Text"></textarea><button class="phk sm" data-a="bdPh">${PHI}Add a photo</button><p class="nt">Coco checks your words before they go up. Everyone in Knitwood can see this. Please don't post bought patterns or pages from books.</p><button class="btn main wd" data-a="bdPut">Post</button>`)
+ },
+ bdKd(k){
+  for(const b of document.querySelectorAll('.bdq button')){b.setAttribute('aria-checked',b.dataset.id==k);b.setAttribute('aria-selected',b.dataset.id==k)}
+ },
+ async bdPh(q,e,el){
+  const f=(await ask('image/*'))[0];
+  if(!f)return;
+  try{let b;for(const m of[1000,800,600,420]){b=(await shrink(f,m)).b;if(b.size<150000)break}BD.f=b;phOn(el,b)}catch(x){toast('Couldn\'t open this photo')}
+ },
+ async bdPut(q,e,el){
+  const x=$('#bdt').value.trim();
+  if(!x)return $('#bdt').focus();
+  el.disabled=true;
+  const f=BD.f;
+  try{
+   const r=await api('board',{op:'new',k:+$('.bdq [aria-checked=true]').dataset.id,x});
+   let bad=0;
+   if(f)try{await api('boardph?i='+r.i,f,1);r.ph=1}catch(x){bad=1}BD.f=null;
+   BD.q=r;
+   BD.k='';
+   hap('ok');
+   toast(bad?'Your post is up, but the photo didn\'t upload':'Posted');
+   bdPage()
+  }catch(x){bdErr(x,el)}
+ },
+ async bdRe(q,e,el){
+  const x=$('#bdt').value.trim();
+  if(!x)return $('#bdt').focus();
+  el.disabled=true;
+  try{BD.q=await api('board',{op:'re',i:BD.q.i,x});BD.dr=null;$('#bdt').value='';hap('ok');bdPage()}catch(x){bdErr(x,el)}
+ },
+ async bdTh(q,e,el){
+  if(!S.town)return joinSheet();
+  el.disabled=true;
+  try{
+   const r=await api('board',{op:'th',i:BD.q.i});
+   Object.assign(BD.q,r);
+   el.textContent=`Thanks ${r.th}`;
+   el.setAttribute('aria-pressed',r.ty);
+   el.disabled=false;
+   hap('tick')
+  }catch(x){bdErr(x,el)}
+ },
+ async bdDel(c,e,el){
+  if(!twice(el,'Tap again'))return;
+  try{await api('board',{op:'del',i:BD.q.i,...c?{c}:{}});if(c){BD.q.c=BD.q.c.filter(v=>v.i!=c);bdPage()}else{toast('Deleted');bdSheet()}}catch(x){bdErr(x,el)}
+ },
+ bdRep(c){const q=BD.q,v=c?q.c.find(v=>v.i==c):q;if(v)rpSheet('b'+v.i,v.n,v.x,r=>api('board',{op:'rep',i:q.i,...c?{c}:{},...r}))}
+});
 /* ---------- 세어 보기 퀴즈: 사람이 자기 뜨개 사진을 올리면 다른 사람이 세어서 맞힌다. 코코가 낸 그림 문제도 여섯 개 있다.
    틀려도 잃는 것은 없다. 맞힌 문제가 여섯 개면 드문 보물(황금 단수링)이 나타난다 ---------- */
-const QZ=[["How many chains?",8,"One V shape is 1 chain. Don't count the knot on the left. The loop at the right end counts as 1 too."],["How many chains?",13,"One V shape is 1 chain. Don't count the knot on the left. The loop at the right end counts as 1 too."],["How many rows?",5,"One teardrop cell is one row. Pick one column and count from bottom to top. Don't count the lying loops at the very top or the chain row at the bottom."],["How many rows?",8,"One teardrop cell is one row. Pick one column and count from bottom to top. Don't count the lying loops at the very top or the chain row at the bottom."],["How many rows?",11,"One teardrop cell is one row. Pick one column and count from bottom to top. Don't count the lying loops at the very top or the chain row at the bottom."],["How many stitches in one row?",14,"One lying loop on the top row is 1 stitch. Counting the columns gives the same number. The stitch at the right end is half hidden by the knot."]],QZT='Post a photo question and guess each other\'s',QZM='It\'s a little more. ',QZL='It\'s a little fewer. ',QPU=['How many rows?','How many stitches?','How many chains?'],QPX=[' rows',' sts','ch'],QPS=['Rows','Stitches','Chains'],PHC='Change photo',PHI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.500-2.500h7L17 8h3v11H4Z"/><circle cx="12" cy="13" r="3.500"/></svg>',phOn=(el,b)=>{el.classList.add('on');el.innerHTML=`<img src="${URL.createObjectURL(b)}" alt=""><span>${PHC}</span>`},qzN=()=>QZ.filter((_,i)=>S.qz?.[i]).length,qzAll=()=>Object.keys(S.qz||{}).length+Object.keys(S.qp||{}).length;
-const FKH='Coco\'s residents are picky. They only like posts that helped several people.',FKQ='Coco\'s residents are picky. They only like clear questions that several people got right first time.',fkB=q=>q.fl?`<i class="fkb">Resident likes ${q.fl}</i>`:'',fkP=(q,h)=>q.fl||q.my?`<p class="fkp${q.fl?'':' no'}"><b>Resident likes ${q.fl||0}/3</b><span>${h}</span></p>`:'';
+const QZ=[
+ ["How many chains?",8,"One V shape is 1 chain. Don't count the knot on the left. The loop at the right end counts as 1 too."],
+ ["How many chains?",13,"One V shape is 1 chain. Don't count the knot on the left. The loop at the right end counts as 1 too."],
+ ["How many rows?",5,"One teardrop cell is one row. Pick one column and count from bottom to top. Don't count the lying loops at the very top or the chain row at the bottom."],
+ ["How many rows?",8,"One teardrop cell is one row. Pick one column and count from bottom to top. Don't count the lying loops at the very top or the chain row at the bottom."],
+ ["How many rows?",11,"One teardrop cell is one row. Pick one column and count from bottom to top. Don't count the lying loops at the very top or the chain row at the bottom."],
+ ["How many stitches in one row?",14,"One lying loop on the top row is 1 stitch. Counting the columns gives the same number. The stitch at the right end is half hidden by the knot."]
+],
+QZM='It\'s a little more. ',
+QZL='It\'s a little fewer. ',
+QPU=['How many rows?','How many stitches?','How many chains?'],
+QPX=[' rows',' sts','ch'],
+QPS=['Rows','Stitches','Chains'],
+PHC='Change photo',
+PHI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.500-2.500h7L17 8h3v11H4Z"/><circle cx="12" cy="13" r="3.500"/></svg>',
+phOn=(el,b)=>{el.classList.add('on');el.innerHTML=`<img src="${URL.createObjectURL(b)}" alt=""><span>${PHC}</span>`},
+qzAll=()=>Object.keys(S.qz||{}).length+Object.keys(S.qp||{}).length;
+const FKH='Coco\'s residents are picky. They only like posts that helped several people.',
+FKQ='Coco\'s residents are picky. They only like clear questions that several people got right first time.',
+fkB=q=>q.fl?`<i class="fkb">Resident likes ${q.fl}</i>`:'',
+fkP=(q,h)=>q.fl||q.my?`<p class="fkp${q.fl?'':' no'}"><b>Resident likes ${q.fl||0}/3</b><span>${h}</span></p>`:'';
 let QQ={i:0,v:1,ok:0,w:0},QP={l:null,q:null,f:null,w:0};
-const qzGift=()=>{const no=dxAll.filter(k=>!S.dex?.[k]),L=no.length?no:dxAll,r=dxGet(L[Math.random()*L.length|0]);toast(`Correct! This turned up in your yarn basket: ${jo(r.n,'','')}`);dxDot();uqTell(2600)};
+const qzGift=()=>{
+ const no=dxAll.filter(k=>!S.dex?.[k]),L=no.length?no:dxAll,r=dxGet(L[Math.random()*L.length|0]);
+ toast(`Correct! This turned up in your yarn basket: ${jo(r.n,'','')}`);
+ dxDot();
+ uqTell(2600)
+};
 const qpRow=q=>`<button class="bdr qpr" data-a="qpOne" data-id="${q.i}"><span class="bdk k1">${QPU[q.u]||QPU[0]}</span><img src="${API}boardph?i=${q.i}" alt="" loading="lazy"><small>${esc(q.n)}, ${agoT(q.t)}<i>${q.my?'Your question':q.sv?'Solved':'Not solved yet'}</i><i>Solved by ${q.sn}</i>${fkB(q)}</small></button>`;
-async function qzHub(){const n=qzAll();smk('qzh',qzHub),sheet(`<h2>Counting quiz</h2><p class="muted" style="margin-top:-8px">Post a photo of your knitting and others count and guess. Get six right and a rare treasure appears by the path. ${n} right so far. A wrong answer costs nothing.</p><button class="btn main wd" data-a="qpNew">Post a question with my photo</button><h3>Questions from people</h3><div id="qpl"><p class="muted">Loading</p></div><h3>Coco's questions</h3><p class="muted">Practice questions Coco drew.</p><div class="qzn" role="group" aria-label="Pick a question">${QZ.map((_,i)=>`<button data-a="qzGo" data-id="${i}"${S.qz?.[i]?' class="ok"':''}>${i+1}</button>`).join('')}</div><button class="btn wd" data-a="edu">All lessons</button>`);
- qpLoad()}
-async function qpLoad(more){try{const r=await api('board?k=3'+(more&&QP.b?'&b='+QP.b:''));const e=$('#qpl');if(!e)return;const L=r.l.filter(q=>!tkNo(q.w)&&(q.ph||q.my));QP.b=r.l.at(-1)?.t||0;QP.l=more?[...QP.l,...L.filter(q=>!QP.l.some(z=>z.i==q.i))]:L;e.innerHTML=QP.l.length?QP.l.map(qpRow).join('')+(r.more?'<button class="btn wd" data-a="qpMore">See more</button>':''):'<div class="bde"><b>No questions yet</b><p>Take a photo of what you\'re making and post the first question.</p></div>'}catch(x){const e=$('#qpl');if(e)e.innerHTML='<p class="muted">Couldn\'t load the questions. Check your internet.</p>'}}
-function qzSheet(){const[q,a,tip]=QZ[QQ.i],sh=QQ.ok||S.qz?.[QQ.i],no=QQ.i+1;smk('qz',qzSheet),sheet(`<h2>Coco's question ${no}</h2><p class="muted" style="margin-top:-8px">A wrong answer is fine. Count again as many times as you like.</p>${flH('q'+no+(sh?'a':''),q)}<p class="qzq"><b>${q}</b></p>${sh?`<p class="qzr ok"><b>The answer is ${a}!</b> ${tip}</p>`:`<div class="qzs"><button class="btn" data-a="qzV" data-id="-1" aria-label="One fewer">−</button><output aria-live="polite">${QQ.v}</output><button class="btn" data-a="qzV" data-id="1" aria-label="One more">+</button></div>${QQ.w?`<p class="qzr">${QQ.w>1?QQ.v<a?QZM:QZL:''}${tip}</p>`:''}<button class="btn main wd" data-a="qzOk">Answer with this number</button>`}<div class="qzn" role="group" aria-label="Pick a question">${QZ.map((_,i)=>`<button data-a="qzGo" data-id="${i}" aria-pressed="${i==QQ.i}"${S.qz?.[i]?' class="ok"':''}>${i+1}</button>`).join('')}</div><button class="btn wd" data-a="qzHub">Quiz list</button>`)}
-function qpPage(){const q=QP.q,t=QPU[q.u]||QPU[0];BD.q=q;smk('qpp',qpPage),sheet(`<h2>${t}</h2><p class="muted" style="margin-top:-8px">${esc(q.n)}, ${agoT(q.t)}. Solved by ${q.sn}</p><img class="bdp" src="${API}boardph?i=${q.i}" alt="Question photo">${fkP(q,FKQ)}${q.my?`<p class="qzr ok"><b>This is your question.</b> The answer is ${q.a}</p><button class="btn wd" data-a="qpDel" style="margin-bottom:8px">Delete question</button>`:q.sv?`<p class="qzr ok"><b>The answer is ${q.a}!</b> Nicely counted</p>`:`<div class="fl">Your count</div><label class="qpa"><input id="qpv" type="number" inputmode="numeric" min="1" max="999" aria-label="Your count"><b>${QPX[q.u]||QPX[0]}</b></label>${QP.w?`<p class="qzr">${QP.w}</p>`:''}<button class="btn main wd" data-a="qpOk" style="margin-bottom:8px">Answer with this number</button>`}${q.my||RPD.has('b'+q.i)?'':'<button class="btn wd" data-a="bdRep" style="margin-bottom:8px">Report</button>'}<button class="btn wd" data-a="qzHub">Quiz list</button>`)}
-Object.assign(A,{qzHub(){spkOff();qzHub()},qzGo(i){spkOff();QQ={i:+i,v:1,ok:0,w:0};qzSheet()},qzV(d,e,el){QQ.v=Math.max(1,Math.min(40,QQ.v+ +d));el.parentNode.querySelector('output').textContent=QQ.v;hap('tick')},qzOk(){const a=QZ[QQ.i][1];if(QQ.v!=a){QQ.w++;hap(12);return qzSheet()}const nw=!S.qz?.[QQ.i];(S.qz||={})[QQ.i]=1;QQ.ok=1;save();hap('win');qzSheet();if(nw)qzGift()},
- qpNew(){if(!S.town)return joinSheet();QP.f=null;sheet(`<h2>Post a question</h2><p class="muted" style="margin-top:-8px">Post a photo of something you made yourself. Shoot close so the part to count is clear.</p><button class="phk" data-a="qpPh">${PHI}Choose a photo</button><div class="fl">What to count</div><div class="ezt bdq qpu" role="radiogroup">${QPS.map((t,i)=>`<button type="button" role="radio" data-a="qpKd" data-id="${i}" aria-checked="${!i}" aria-selected="${!i}">${t}</button>`).join('')}</div><div class="fl">Answer</div><label class="qpa"><input id="qpa" type="number" inputmode="numeric" min="1" max="999" placeholder="12" aria-label="Answer"><b id="qpx">${QPX[0]}</b></label><p class="nt">Everyone in Knitwood can see this. The answer shows only to people who get it right. Please don't post faces, bought patterns, or book pages.</p><button class="btn main wd" data-a="qpPut" style="margin-bottom:8px">Post question</button><button class="btn wd" data-a="qzHub">Quiz list</button>`)},
- qpKd(k){for(const b of document.querySelectorAll('.qpu button')){b.setAttribute('aria-checked',b.dataset.id==k);b.setAttribute('aria-selected',b.dataset.id==k)}$('#qpx').textContent=QPX[k]},
- async qpPh(q,e,el){const f=(await ask('image/*'))[0];if(!f)return;try{let b;for(const m of[1000,800,600,420]){b=(await shrink(f,m)).b;if(b.size<150000)break}QP.f=b;phOn(el,b)}catch(x){toast('Couldn\'t open this photo')}},
- async qpPut(q,e,el){const a=Math.floor(+$('#qpa').value),u=+$('.qpu [aria-checked=true]').dataset.id,f=QP.f;if(!f)return toast('Choose a photo first');if(!(a>0&&a<1000))return $('#qpa').focus();el.disabled=true;let r;try{r=await api('board',{op:'new',k:3,x:QPU[u],u,a})}catch(x){return bdErr(x,el)}try{await api('boardph?i='+r.i,f,1)}catch(x){api('board',{op:'del',i:r.i}).catch(()=>0);el.disabled=false;return toast('Couldn\'t upload the photo. Please try again')}QP.f=null;hap('ok');toast('Question posted');qzHub()},
+async function qzHub(){
+ const n=qzAll();
+ smk('qzh',qzHub),sheet(`<h2>Counting quiz</h2><p class="muted" style="margin-top:-8px">Post a photo of your knitting and others count and guess. Get six right and a rare treasure appears by the path. ${n} right so far. A wrong answer costs nothing.</p><button class="btn main wd" data-a="qpNew">Post a question with my photo</button><h3>Questions from people</h3><div id="qpl"><p class="muted">Loading</p></div><h3>Coco's questions</h3><p class="muted">Practice questions Coco drew.</p><div class="qzn" role="group" aria-label="Pick a question">${QZ.map((_,i)=>`<button data-a="qzGo" data-id="${i}"${S.qz?.[i]?' class="ok"':''}>${i+1}</button>`).join('')}</div><button class="btn wd" data-a="edu">All lessons</button>`);
+ qpLoad()
+}
+async function qpLoad(more){
+ try{
+  const r=await api('board?k=3'+(more&&QP.b?'&b='+QP.b:''));
+  const e=$('#qpl');
+  if(!e)return;
+  const L=r.l.filter(q=>!tkNo(q.w)&&(q.ph||q.my));
+  QP.b=r.l.at(-1)?.t||0;
+  QP.l=more?[...QP.l,...L.filter(q=>!QP.l.some(z=>z.i==q.i))]:L;
+  e.innerHTML=QP.l.length?QP.l.map(qpRow).join('')+(r.more?'<button class="btn wd" data-a="qpMore">See more</button>':''):'<div class="bde"><b>No questions yet</b><p>Take a photo of what you\'re making and post the first question.</p></div>'
+ }catch(x){const e=$('#qpl');if(e)e.innerHTML='<p class="muted">Couldn\'t load the questions. Check your internet.</p>'}
+}
+function qzSheet(){
+ const[q,a,tip]=QZ[QQ.i],sh=QQ.ok||S.qz?.[QQ.i],no=QQ.i+1;
+ smk('qz',qzSheet),sheet(`<h2>Coco's question ${no}</h2><p class="muted" style="margin-top:-8px">A wrong answer is fine. Count again as many times as you like.</p>${flH('q'+no+(sh?'a':''),q)}<p class="qzq"><b>${q}</b></p>${sh?`<p class="qzr ok"><b>The answer is ${a}!</b> ${tip}</p>`:`<div class="qzs"><button class="btn" data-a="qzV" data-id="-1" aria-label="One fewer">−</button><output aria-live="polite">${QQ.v}</output><button class="btn" data-a="qzV" data-id="1" aria-label="One more">+</button></div>${QQ.w?`<p class="qzr">${QQ.w>1?QQ.v<a?QZM:QZL:''}${tip}</p>`:''}<button class="btn main wd" data-a="qzOk">Answer with this number</button>`}<div class="qzn" role="group" aria-label="Pick a question">${QZ.map((_,i)=>`<button data-a="qzGo" data-id="${i}" aria-pressed="${i==QQ.i}"${S.qz?.[i]?' class="ok"':''}>${i+1}</button>`).join('')}</div><button class="btn wd" data-a="qzHub">Quiz list</button>`)
+}
+function qpPage(){
+ const q=QP.q,t=QPU[q.u]||QPU[0];
+ BD.q=q;
+ smk('qpp',qpPage),sheet(`<h2>${t}</h2><p class="muted" style="margin-top:-8px">${esc(q.n)}, ${agoT(q.t)}. Solved by ${q.sn}</p><img class="bdp" src="${API}boardph?i=${q.i}" alt="Question photo">${fkP(q,FKQ)}${q.my?`<p class="qzr ok"><b>This is your question.</b> The answer is ${q.a}</p><button class="btn wd" data-a="qpDel" style="margin-bottom:8px">Delete question</button>`:q.sv?`<p class="qzr ok"><b>The answer is ${q.a}!</b> Nicely counted</p>`:`<div class="fl">Your count</div><label class="qpa"><input id="qpv" type="number" inputmode="numeric" min="1" max="999" aria-label="Your count"><b>${QPX[q.u]||QPX[0]}</b></label>${QP.w?`<p class="qzr">${QP.w}</p>`:''}<button class="btn main wd" data-a="qpOk" style="margin-bottom:8px">Answer with this number</button>`}${q.my||RPD.has('b'+q.i)?'':'<button class="btn wd" data-a="bdRep" style="margin-bottom:8px">Report</button>'}<button class="btn wd" data-a="qzHub">Quiz list</button>`)
+}
+Object.assign(A,{
+ qzHub(){spkOff();qzHub()},
+ qzGo(i){spkOff();QQ={i:+i,v:1,ok:0,w:0};qzSheet()},
+ qzV(d,e,el){QQ.v=Math.max(1,Math.min(40,QQ.v+ +d));el.parentNode.querySelector('output').textContent=QQ.v;hap('tick')},
+ qzOk(){
+  const a=QZ[QQ.i][1];
+  if(QQ.v!=a){QQ.w++;hap(12);return qzSheet()}
+  const nw=!S.qz?.[QQ.i];
+  (S.qz||={})[QQ.i]=1;
+  QQ.ok=1;
+  save();
+  hap('win');
+  qzSheet();
+  if(nw)qzGift()
+ },
+ qpNew(){
+  if(!S.town)return joinSheet();
+  QP.f=null;
+  sheet(`<h2>Post a question</h2><p class="muted" style="margin-top:-8px">Post a photo of something you made yourself. Shoot close so the part to count is clear.</p><button class="phk" data-a="qpPh">${PHI}Choose a photo</button><div class="fl">What to count</div><div class="ezt bdq qpu" role="radiogroup">${QPS.map((t,i)=>`<button type="button" role="radio" data-a="qpKd" data-id="${i}" aria-checked="${!i}" aria-selected="${!i}">${t}</button>`).join('')}</div><div class="fl">Answer</div><label class="qpa"><input id="qpa" type="number" inputmode="numeric" min="1" max="999" placeholder="12" aria-label="Answer"><b id="qpx">${QPX[0]}</b></label><p class="nt">Everyone in Knitwood can see this. The answer shows only to people who get it right. Please don't post faces, bought patterns, or book pages.</p><button class="btn main wd" data-a="qpPut" style="margin-bottom:8px">Post question</button><button class="btn wd" data-a="qzHub">Quiz list</button>`)
+ },
+ qpKd(k){
+  for(const b of document.querySelectorAll('.qpu button')){b.setAttribute('aria-checked',b.dataset.id==k);b.setAttribute('aria-selected',b.dataset.id==k)}
+  $('#qpx').textContent=QPX[k]
+ },
+ async qpPh(q,e,el){
+  const f=(await ask('image/*'))[0];
+  if(!f)return;
+  try{let b;for(const m of[1000,800,600,420]){b=(await shrink(f,m)).b;if(b.size<150000)break}QP.f=b;phOn(el,b)}catch(x){toast('Couldn\'t open this photo')}
+ },
+ async qpPut(q,e,el){
+  const a=Math.floor(+$('#qpa').value),u=+$('.qpu [aria-checked=true]').dataset.id,f=QP.f;
+  if(!f)return toast('Choose a photo first');
+  if(!(a>0&&a<1000))return $('#qpa').focus();
+  el.disabled=true;
+  let r;
+  try{r=await api('board',{op:'new',k:3,x:QPU[u],u,a})}catch(x){return bdErr(x,el)}try{await api('boardph?i='+r.i,f,1)}catch(x){api('board',{op:'del',i:r.i}).catch(()=>0);el.disabled=false;return toast('Couldn\'t upload the photo. Please try again')}
+  QP.f=null;
+  hap('ok');
+  toast('Question posted');
+  qzHub()
+ },
  async qpOne(i){try{QP.q=await api('board?i='+i);QP.w=0;qpPage()}catch(x){bdErr(x)}},
- async qpOk(q,e,el){if(!S.town)return joinSheet();const v=Math.floor(+$('#qpv').value);if(!(v>0&&v<1000))return $('#qpv').focus();el.disabled=true;try{const r=await api('board',{op:'guess',i:QP.q.i,v});if(!r.ok){QP.w='Not quite. Count again slowly. You can answer each question three times a day.';hap(12);return qpPage()}Object.assign(QP.q,{sv:true,a:r.a,sn:r.sn});const nw=!S.qp?.[QP.q.i];(S.qp||={})[QP.q.i]=1;save();hap('win');qpPage();if(nw)qzGift()}catch(x){if(x.message=='tries'){QP.w='You\'ve used all three tries today. You can count again tomorrow.';return qpPage()}bdErr(x,el)}},
- async qpDel(q,e,el){if(!twice(el,'Tap again'))return;try{await api('board',{op:'del',i:QP.q.i});toast('Deleted');qzHub()}catch(x){bdErr(x,el)}}});
+ async qpOk(q,e,el){
+  if(!S.town)return joinSheet();
+  const v=Math.floor(+$('#qpv').value);
+  if(!(v>0&&v<1000))return $('#qpv').focus();
+  el.disabled=true;
+  try{
+   const r=await api('board',{op:'guess',i:QP.q.i,v});
+   if(!r.ok){QP.w='Not quite. Count again slowly. You can answer each question three times a day.';hap(12);return qpPage()}
+   Object.assign(QP.q,{sv:true,a:r.a,sn:r.sn});
+   const nw=!S.qp?.[QP.q.i];
+   (S.qp||={})[QP.q.i]=1;
+   save();
+   hap('win');
+   qpPage();
+   if(nw)qzGift()
+  }catch(x){if(x.message=='tries'){QP.w='You\'ve used all three tries today. You can count again tomorrow.';return qpPage()}bdErr(x,el)}
+ },
+ async qpDel(q,e,el){if(!twice(el,'Tap again'))return;try{await api('board',{op:'del',i:QP.q.i});toast('Deleted');qzHub()}catch(x){bdErr(x,el)}}
+});
 document.addEventListener('input',e=>{const c=e.target.id=='bdt'&&$('#bdc');if(c)c.textContent=e.target.value.length+'/'+e.target.maxLength});

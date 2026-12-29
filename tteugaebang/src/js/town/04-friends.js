@@ -1,0 +1,202 @@
+/* ---------- 숲 지도, 뜨친 ---------- */
+// 큰 지도: 왼쪽 위 작은 지도를 그대로 키운 모양. 길, 숲, 우리 집, 내가 선 자리가 진짜 자리와 같다. 누르면 걸어간다
+const mpRd=(()=>{
+ let v='',h='';
+ for(let q=0;q<=CH;q+=56)v+=`${q?'L':'M'}${(vx(q)/8).toFixed(1)} ${q/8}`;
+ for(let q=0;q<=CW;q+=56)h+=`${q?'L':'M'}${q/8} ${(hy(q)/8).toFixed(1)}`;
+ return v+h
+})();
+function mpWood([f,n,o]){
+ const e=thm(f),
+ c=(f-1)%6,
+ tr=(e.sea?palmS(e.t[0]):treeS(e.t[0],c==3)).replace(/<\/?svg[^>]*>/g,''),
+ at=(x,y,s,g)=>`<g transform="translate(${x} ${y}) scale(${s})">${g}</g>`,
+ cn=T.camps.n[c];
+ return`<button data-a="twGo" data-id="${f}" ${f==T.f?'aria-current="true"':''}><svg viewBox="0 0 105 140" aria-hidden="true"><path d="M0 0H105V140H0Z" fill="${e.g}"/>${e.sea?`<path d="M${SEAX/8} 0H105V140H${SEAX/8}Z" fill="#7FC6DC"/><path d="M${SEAX/8} 0q-4 12 0 23t0 24t0 23t0 23t0 24t0 23" fill="none" stroke="#fff" stroke-width="2.500"/>`:''}<path d="${mpRd}" fill="none" stroke="#D9BFA6" stroke-width="13"/><path d="${mpRd}" fill="none" stroke="#FFF6EC" stroke-width="10"/>${at(18,57,.36,tr)}${at(35,34,.26,tr)}${at(e.sea?80:79,53,e.sea?.27:.33,LAND[c]())}${at(17,97,.28,tr)}${e.sea?'':at(90,99,.28,tr)}</svg><span><b>${woodN(f)}</b><small>${n?n+'집':'빈 숲'}${cn?`, ${CAMPS[c].n.replace(' 모임터','')} ${cn}명`:''}</small></span>${o?`<i aria-label="${o}명 뜨는 중">${o}</i>`:''}</button>`
+}
+function mpDraw(m){
+ const by=new Map((m?.f||[]).map(q=>[q[0],q])),
+ R=rowsN(),
+ H=R*CH+PKH,
+ at=(X,Y)=>`left:${(X/(CW*COLS)*100).toFixed(2)}%;top:${((Y+PKH)/H*100).toFixed(2)}%`,
+ w=S.town,
+ me=T.me,
+ h=w&&lot(w.f,w.s),
+ dn=TR.v;
+ smk('map',mapSheet),sheet(`<h2>숲 지도</h2><p class="muted mps">${!m?'가고 싶은 곳을 누르면 걸어가요.':`가고 싶은 곳을 누르면 걸어가요. ${m.on?`지금 ${m.on}명이 뜨고 있어요.`:m.bot?`모두 ${m.all}집과 코코 주민 ${m.bot}집이 살아요.`:`모두 ${m.all}집이 살아요.`}`}</p><div class="mpb2" style="aspect-ratio:${CW*COLS}/${H}"><div class="mpt" style="height:${(PKH/H*100).toFixed(3)}%"><button data-a="trGo" ${T.f<0?'aria-current="true"':''}><svg viewBox="0 0 105 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 0H105V100H0Z" fill="#B9D494"/><path d="M52.500 58V100" stroke="#D9BFA6" stroke-width="13"/><path d="M52.500 58V100" stroke="#FFF6EC" stroke-width="10"/><ellipse cx="52.500" cy="62" rx="36" ry="13" fill="#FFF6EC" stroke="#D9BFA6" stroke-width="1.500"/></svg><em class="mptr">${trMini()}</em><span><b>중앙나무공원</b>${dn&&!dn.d?`<small>나무 옷 ${Math.floor(dn.r/dn.g*100)}%</small>`:''}</span></button></div><div class="mpg">${[...Array(T.last)].map((_,i)=>mpWood(by.get(i+1)||[i+1,0,0])).join('')}</div>${h?`<div class="mph" style="${at(h.x,h.y)}" role="img" aria-label="우리 집"><svg viewBox="-16 -16 32 32"><path d="M-13 0L0-12L13 0H9V12H-9V0Z" fill="#C24D6B" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M-3 12V4H3V12Z" fill="#fff"/></svg></div>`:''}${me?`<div class="mpm" style="${at(me.x,me.y)}" role="img" aria-label="내가 있는 곳">${dFace2()}<b>나</b></div>`:''}</div>${w?`<button type="button" class="btn dfx lvh" style="margin-top:14px" data-a="lvHid" aria-pressed="${!S.opt.hid}"><b>걷는 내 모습 보여주기</b><i></i></button>`:''}`)
+}
+let mpC=null;
+async function mapSheet(){
+ mpDraw(mpC);
+ try{
+  const[m]=await Promise.all([api('map'),trGet()]);
+  T.campsT=0;
+  await campsGet();
+  if(!$('#sheet .mpb2'))return;
+  mpC=m;
+  T.last=Math.max(T.last,...m.f.map(q=>q[0]));
+  mpDraw(m)
+ }catch(e){if(!mpC){close();oops(e)}}
+}
+// 먼 곳까지 길을 따라 걷는다. 가로 길 하나와 세로 길 둘이면 어디든 닿는다. 멀수록 빨리 달려서 5초 안에 도착한다
+function trek(X,Y,then){
+ const m=T.me,cr=(x,y)=>y<0?[1,-1]:[Math.max(0,Math.min(COLS-1,Math.floor(x/CW))),Math.floor(y/CH)],[a,p]=cr(m.x,m.y),[b,q]=cr(X,Y);
+ T.joy=null;
+ if(a==b&&p==q||calm.matches)return go(X,Y,then);
+ const L=[],
+ V=(c,y0,y1)=>{const n=Math.max(1,Math.round(Math.abs(y1-y0)/70));for(let i=0;i<=n;i++){const y=y0+(y1-y0)*i/n;L.push({x:c*CW+vx((y%CH+CH)%CH),y})}},
+ H=(r,x0,x1)=>{const n=Math.max(1,Math.round(Math.abs(x1-x0)/70));for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n;L.push({x,y:r*CH+hy(x%CW)})}},
+ mx=c=>c*CW+vx(CH/2),
+ my=r=>r*CH+hy(CW/2),
+ y0=p<0?16:m.y,
+ y1=q<0?16:Y;
+ if(a==b)V(a,y0,y1);
+ else{
+  const w=Math.max(a,b)+1,h=[p,q,Math.min(p,q)-1,0].find(r=>r>=0&&r*COLS+w<=T.last)??0;
+  if(h!=p)V(a,y0,my(h));
+  H(h,h==p?m.x:mx(a),h==q?X:mx(b));
+  if(h!=q)V(b,my(h),y1)
+ }
+ const e=L.at(-1);
+ if(blocked(X,Y))for(let d=4;d<40;d+=4)if(!blocked(X-d,Y)){X-=d;break}if(blocked(X,Y))for(let d=8;d<90;d+=8)if(!blocked(X,Y+d)){Y+=d;break}
+ const o=[...route(m,L[0]),...L.slice(1),...route(e,{x:X,y:Y})];
+ let D=0,c=m;
+ for(const z of o){D+=Math.hypot(z.x-c.x,z.y-c.y);c=z}
+ T.path=o;
+ T.spd=Math.max(280,D/5);
+ T.then=then||null;
+ T.follow=1;
+ T.vx=T.vy=0
+}
+// 창을 닫고 걷기 시작한다. 모임터에 앉아 있었으면 먼저 일어난다
+function walkTo(X,Y,then){close();if(T.camp!=null)campOut();if(!T.me||tab!='town'){tab='town';view=null;render();nav()}hap(6);trek(X,Y,then)}
+const faceS=h=>`<svg viewBox="-68 -162 136 178">${critter(h.k,h.c,{cloth:h.cl||'#D98891',acc:ACCS[h.ac]?h.ac:'',knit:false})}</svg>`,
+row=h=>`<button class="twr" data-a="twIn" data-id="${h.id}">${h.k?faceS(h):''}<span><b>${esc(h.n)}</b><small>${h.f?woodN(h.f):''}${h.on?' 지금 뜨는 중':''}</small></span></button>`;
+// 뜨친: 요청을 보내고 상대가 수락하면 서로 뜨친이 된다
+const palN=n=>{
+ T.rq=n||0;
+ const d=$('.twb .rqn');
+ if(d){d.hidden=!T.rq;d.textContent=T.rq>9?'9+':T.rq||'';d.closest('button').setAttribute('aria-label',T.rq?`뜨친, 받은 요청 ${T.rq}개`:'뜨친')}
+};
+const palRow=(h,b)=>`<div class="twr">${`<button class="pin" data-a="twIn" data-id="${h.id}">${h.k?faceS(h):''}<span><b>${esc(h.n)}</b><small>${h.f?woodN(h.f):''}${h.on?' 지금 뜨는 중':''}</small></span></button>`}${b.map(([m,t,c])=>`<button class="btn ${c||''}" data-a="palAct" data-id="${m}.${h.id}">${t}</button>`).join('')}</div>`;
+async function palsDraw(){
+ const b=$('#twl.pals');
+ if(!b)return;
+ let d;
+ try{d=S.town?await api('pals'):{fr:[],rq:[],sent:[]}}catch(e){
+  if(e.message=='none')d={fr:[],rq:[],sent:[]};
+  else{b.innerHTML='<p class="muted" style="margin-top:16px">뜨친을 불러오지 못했어요.</p><button class="btn" data-a="twPals">다시 불러오기</button>';return}
+ }
+ if(!b.isConnected||b.dataset.q)return;
+ palN(d.rq.length+(d.pt||[]).length);
+ const on=new Set([...d.fr,...d.rq,...d.sent].map(h=>h.id)),old=(S.fr||[]).filter(q=>!on.has(q.id)&&q.id!=S.town?.id);
+ if(old.length!=S.fr.length){S.fr=old;save()}
+ const L=(t,l,f)=>l.length?`<p class="pl">${t}</p>${l.map(f).join('')}`:'';
+ b.innerHTML=L(`받은 도안 ${(d.pt||[]).length}`,d.pt||[],shRow)+L(`받은 요청 ${d.rq.length}`,d.rq,h=>palRow(h,[['yes','수락','main'],['no','거절']]))+L(`뜨친 ${d.fr.length}명`,d.fr,h=>palRow(h,[]))+L('보낸 요청',d.sent,h=>palRow(h,[['undo','취소']]))+L('전에 담아둔 집',old.slice(0,30),h=>palRow({...h,k:''},[['ask','요청']]))||`<p class="muted" style="margin-top:16px">${S.town?'아직 뜨친이 없어요. 이름으로 찾거나 놀러 간 집에서 뜨친 요청을 보내보세요.':'집을 지으면 뜨친 요청을 주고받을 수 있어요.'}</p>`;
+ fillImgs(b)
+}
+async function palsSheet(){
+ smk('pal',palsSheet),sheet(`<h2>뜨친</h2><form data-tw="find" class="cf"><input name="q" maxlength="8" placeholder="이름으로 찾기" aria-label="뜨친 이름" autocomplete="off"><button class="btn main">찾기</button></form><div id="twl" class="pals" aria-live="polite"><p class="muted" style="margin-top:16px">누가 있나 보고 있어요</p></div>${S.town?'<button class="btn" style="width:100%;margin-top:16px" data-a="twInv">친구를 옆집으로 부르기</button>':''}`);
+ await palsDraw()
+}
+const FOLKT=[
+ '보풀이는 하루에 몇 단씩만 떠요. 느려도 매일 떠요.',
+ '또롱이는 마음에 안 들면 풀고 다시 떠요. 그래서 단이 가끔 줄어요.',
+ '알록이는 색 욕심이 많아요. 작품마다 색이 달라요.',
+ '꾸벅이는 낮에는 졸고 밤에 떠요.',
+ '첫코는 이제 막 배웠어요. 컵받침만 계속 떠요.',
+ '솔솔이는 뜨다가 자꾸 딴생각을 해요. 그래도 끝까지 떠요.'
+],
+FKN='코코 주민',
+FKC='코코가 데려온 주민이에요. 사람이 아니고, 정해진 대로 움직여요.',
+palTx={0:['뜨친 요청 보내기','main','ask'],1:['뜨친이에요','on','cut'],2:['요청 보냄, 취소하기','','undo'],3:['뜨친 요청 수락하기','main','yes']};
+async function palDo(m,id,n){
+ const r=await api('pal',{to:id,m});
+ S.fr=(S.fr||[]).filter(q=>q.id!=id);
+ save();
+ if(m=='yes'||m=='no')palN(Math.max(0,(T.rq||0)-1));
+ toast(r.pal==1?`${n?n+' 님과 ':''}뜨친이 됐어요`:m=='ask'?'요청을 보냈어요. 수락하면 뜨친이 돼요':m=='no'?'요청을 지웠어요':m=='undo'?'요청을 취소했어요':'뜨친을 끊었어요');
+ return r.pal
+}
+document.addEventListener('submit',async e=>{
+ const k=e.target.dataset?.tw;
+ if(!k)return;
+ e.preventDefault();
+ const d=Object.fromEntries(new FormData(e.target));
+ try{
+  if(k=='find'){
+   const q=d.q.trim();
+   if(!q){const b=$('#twl');if(b){delete b.dataset.q;palsDraw()}return}
+   const r=await api('find?q='+encodeURIComponent(q)),b=$('#twl');
+   if(!b)return;
+   b.dataset.q=1;
+   b.innerHTML=r.l.length?r.l.map(row).join(''):'<p class="muted" style="margin-top:16px">그런 이름은 아직 없어요.</p>';
+   fillImgs(b)
+  }
+  if(k=='join'){const b=$('button.main',e.target);b.disabled=true;try{await moveIn(d.n.trim()||'뜨친',d.o)}finally{b.disabled=false}}
+  if(k=='name'){
+   const n=d.n.trim(),b=$('button.main',e.target),no=t=>{$('#nmm').textContent=t;hap('no')};
+   if(!n)return no('새 이름을 적어주세요');
+   if(n==S.town.n)return no('지금 이름과 같아요');
+   b.disabled=true;
+   try{
+    const r=await api('name?q='+encodeURIComponent(n));
+    if(!r.left)return nameSheet();
+    if(r.bad)return no('이 이름은 쓸 수 없어요. 다른 이름을 적어주세요');
+    if(r.taken)return no(takenT(r));
+    if(b.dataset.n!=r.n){b.dataset.n=r.n;b.textContent=`${jo(r.n,'으로','로')} 바꾸기`;$('#nmm').textContent='쓸 수 있어요! 한 번 바꾸면 다시 못 바꿔요.';return}
+    const q=await api('put',{n:r.n});
+    S.town.n=q.n;
+    save();
+    twOld();
+    hap('ok');
+    close();
+    render();
+    toast(`이제 ${q.n}네예요`)
+   }finally{b.disabled=false}
+  }
+ }catch(x){oops(x)}
+});
+function roofs(v){
+ return`<div class="pick roofs">${ROOF.map(c=>`<label><input type="radio" name="o" value="${c}" ${c==v?'checked':''}><svg viewBox="-66 -152 132 168" width="62">${hutS(c,1,S.ho).replace(/<\/?svg[^>]*>/g,'')}</svg></label>`).join('')}</div>`
+}
+const mvSheet=(f,s)=>sheet(`<h2>여기로 이사할까요?</h2><p class="muted">${woodN(f)}의 빈 터로 집을 통째로 옮겨요. 걸어둔 작품과 선물, 뜨친은 그대로 따라와요.</p><button class="btn main" style="width:100%;margin-top:6px" data-a="mvHere" data-id="${f}.${s}">여기로 이사하기</button>`);
+const takenT=r=>`이미 누가 쓰는 이름이에요. '${r.s}' 어때요?`;
+async function nameSheet(){
+ if(!S.town)return joinSheet();
+ let r;
+ try{r=await api('name')}catch(e){return oops(e)}sheet(r.left?`<h2>이름 바꾸기</h2><p class="muted">뜨숲에서 부르는 이름이에요. 한 번만 바꿀 수 있어요.</p><form data-tw="name"><label class="dn"><span class="pl">새 이름</span><input name="n" maxlength="8" required value="${esc(S.town.n)}" autocomplete="off" enterkeyhint="done"></label><p class="nmm" id="nmm" role="status"></p><button class="btn main wd">이 이름 쓸 수 있나 보기</button></form>`:`<h2>이름 바꾸기</h2><p>지금 이름은 <b>${esc(S.town.n)}</b>${jo(S.town.n,'이에요','예요').slice(S.town.n.length)}. 이름은 한 번만 바꿀 수 있어서 더는 바꿀 수 없어요.</p><button class="btn main wd" data-a="close">알겠어요</button>`)
+}
+document.addEventListener('input',e=>{
+ const f=e.target.closest?.('form[data-tw=name]');
+ if(!f)return;
+ const b=$('button.main',f);
+ delete b.dataset.n;
+ b.textContent='이 이름 쓸 수 있나 보기';
+ $('#nmm').textContent=''
+});
+async function moveIn(n,o){
+ fkey();
+ S.roof=o||S.roof||ROOF[0];
+ const r=await api('join',{...putOut(),n,near:T.near});
+ if(T.jat)try{Object.assign(r,await api('move',{f:T.jat[0],s:T.jat[1]}))}catch(e){}S.town={id:r.id,f:r.f,s:r.s,n:r.n||n,gs:0};
+ save();
+ sent='';
+ close();
+ T.woods.clear();
+ T.ask={};
+ T.last=Math.max(6,T.last,r.f);
+ tab='town';
+ jump(r.f,r.s);
+ render();
+ nav();
+ toast(`${woodN(r.f)}에 집이 생겼어요. 화면을 누른 채 끌면 걸어가요`);
+ S.opt.tw=1;
+ save();
+ twSync(1)
+}
+function joinSheet(at){
+ T.jat=Array.isArray(at)?at:null;
+ const l=hangs();
+ sheet(`<h2>뜨숲으로 이사 오기</h2><form data-tw="join"><label class="dn"><span class="pl">뜨친들이 부를 이름</span><input name="n" maxlength="8" autocomplete="off" placeholder="본명 말고 별명으로" required></label><p class="pl">집 색</p>${roofs(S.roof||ROOF[0])}<p class="muted">이사 오면 별명, 캐릭터, 걸어둔 작품${l.length?` ${l.length}개`:''}의 이름과 단수, 뜬 시간, 실, 바늘, 그리고 지금 뜨는 중인지가 뜨숲에 온 누구에게나 보여요. 사진은 따로 켜기 전에는 안 보여요. 이사 가면 모두 지워져요.</p><button class="btn main" style="width:100%">여기로 이사 오기</button></form><button class="lk" data-a="acIn">이미 계정이 있어요</button>`)
+}

@@ -1,6 +1,7 @@
 """뜨숲 번역기. 한국어 소스에서 글만 뽑아(units) 영어·일본어판 js를 만든다.
   python3 i18n.py units <소스폴더>          → units.json (번역할 글 목록, {0} {1}은 코드가 채우는 자리)
   python3 i18n.py build <소스폴더> <언어>    → <소스폴더>/<이름>.<언어>.js
+  python3 i18n.py prune <소스폴더> en ja    → 앱에서 사라진 글의 번역을 지운다
 번역문에서 {1}{0}처럼 순서를 바꿔도 되고, {0|02}는 두 자리로 채운다(5 → 05).
 같은 글이 자리마다 다르게 옮겨져야 하면 <언어>.json에 "파일명::글"로 따로 적는다.
 """
@@ -116,6 +117,12 @@ if __name__=='__main__':
     if sys.argv[1]=='units':   # 아직 안 옮긴 글만 번호를 매겨 적는다
         L=sys.argv[3] if len(sys.argv)>3 else '';p=f'{HERE}/{L}.json';D=json.load(open(p)) if L and os.path.exists(p) else {};V=[u for u in U if u[0] not in D]
         open(f'{HERE}/todo{L and "."+L}.txt','w').write(''.join(f"{i}|{','.join(f)}|{k.replace(chr(10),'⏎')}{'   «'+' ; '.join(x)+'»' if x else ''}\n" for i,(k,f,x) in enumerate(V)));json.dump([u[0] for u in V],open(f'{HERE}/todo{L and "."+L}.json','w'),ensure_ascii=False);print(len(V),'개',sum(len(u[0]) for u in V),'글자')
+    elif sys.argv[1]=='prune':   # 앱에서 사라진 글의 번역을 지운다
+        for L in sys.argv[3:]:
+            p=f'{HERE}/{L}.json';D=json.load(open(p));ok=set()
+            def fn(k,name,ex):ok.update((name+'::'+k,k));return D.get(name+'::'+k,D.get(k))
+            for f in files(d):Tr(open(f).read(),os.path.basename(f)[:-3],fn,L=='en').run()
+            E={k:v for k,v in D.items() if k in ok};json.dump(E,open(p,'w'),ensure_ascii=False,indent=0);print(L,len(D),'→',len(E))
     elif sys.argv[1]=='merge':   # 번호|옮긴 글 → <언어>.json
         L=sys.argv[3];K=json.load(open(sys.argv[5] if len(sys.argv)>5 else f'{HERE}/todo.json'));p=f'{HERE}/{L}.json';D=json.load(open(p)) if os.path.exists(p) else {};bad=0;seen=set()
         for n,l in enumerate(open(sys.argv[4],encoding='utf-8')):

@@ -2,93 +2,468 @@
 /* ---------- 지금 접속한 사람들: 몇 명인지 세고, 숲을 걷는 모습을 서로 본다 ---------- */
 const LV={ws:null,n:0,m:new Map(),id:'',t:0,wait:0,px:null,sy:0};
 const lvUrl=()=>location.origin.replace(/^http/,'ws')+API+'live';
-function lvOpen(){if(LV.ws||document.hidden||!navigator.onLine||Date.now()<LV.t)return;let w;try{w=new WebSocket(lvUrl())}catch(e){return}LV.ws=w;LV.t=Date.now()+(LV.wait=Math.min(9e4,(LV.wait||3000)*2));
- w.onopen=()=>{twOld();T.ask={};LV.wait=0;LV.px=null;LV.sy=0;lvHi()};w.onmessage=e=>{if(LV.ws==w)lvGet(e.data)};w.onclose=w.onerror=()=>{if(LV.ws!=w)return;LV.ws=null;LV.n=0;LV.m.clear();lvShow()}}
-const lvSend=o=>{if(LV.ws?.readyState==1)LV.ws.send(JSON.stringify(o))},lvHi=()=>{LV.hi=S.town?.id||'';LV.ok=0;lvSend({k:S.town&&S.fk?S.fk:''})};
-function lvGet(s){let d;if(s=='pong')return;try{d=JSON.parse(s)}catch(e){return}if(d.out)return void setTimeout(()=>{if(S.acct)api('box?v='+(BX.v||0)).catch(()=>{})},3000);if(d.q=='ham'||d.q=='cheer'){toast(d.q=='ham'?`${d.w}さんが「${d.r}」に入りました`:`${d.w}さんの応援: ${CHR[d.k]?.[0]||'がんばって'}`);hap(12);HL=null;hmB=0;d.q=0}if(d.q=='tip'){toast(`あなたの方法が${d.w}さんの役に立ちました！`);hap('ok');hearts();d.q=0}if(d.q){if(d.q=='ask'){palN((T.rq||0)+1);toast(`${d.w}さんから編みとも申請が届きました`);hap(12)}else if(d.q=='pat'){palN((T.rq||0)+1);toast(`${d.w}さんが編み図を送ってくれました。編みともの画面で受け取れます`);hap(12)}else if(d.q=='yes')hap('ok'),toast(`${d.w}さんと編みともになりました`);else palN(Math.max(0,(T.rq||0)-1));palsDraw()}if(d.ml){T.ml=(T.ml||0)+1;toast('ポストにメモが届きました');hap(12)}if(d.wc)twSync(2);if(d.rl||d.ri||d.rm||d.ro||d.rx)sqLive(d);if(d.t&&typeof SQ!='undefined'&&SQ?.in)sqSay(d.t);else if(d.t||d.x)tkGet(d);if(d.fr)fireGet(d.fr);if(d.me!=null){LV.ok=d.me==(S.town?.id||'');LV.px=null;LV.sy=0;if(LV.ok)tkFlush()}if(d.n!=null){LV.n=d.n;lvShow()}if(d.l){const on=new Set(d.l.map(q=>q[0]));for(const i of LV.m.keys())if(!on.has(i))LV.m.delete(i);d.l.forEach(lvPut)}if(d.p)lvPut(d.p);if(d.b)LV.m.delete(d.b);if(d.u){if($('#twl.pals')){clearTimeout(LV.pt);LV.pt=setTimeout(palsDraw,300)}const f=d.f,w=T.woods.get(f),o=LV.m.get(d.u);if(w)w.at=0;T.ask[f]=0;if(o)api('house?id='+d.u).then(h=>o.h=h,()=>{})}if(d.c&&tab=='town'){clearTimeout(LV.ct);LV.ct=setTimeout(()=>{T.campsT=0;campsGet();if(T.camp!=null)campPing()},250+Math.random()*500)}}
-function lvPut([i,x,y]){if(i==S.town?.id)return;let o=LV.m.get(i);if(!o){o={i,x,y,h:null,at:Date.now()};LV.m.set(i,o);api('house?id='+i).then(h=>o.h=h,()=>{})}else if(Date.now()-o.at>60000){o.at=Date.now();api('house?id='+i).then(h=>o.h=h,()=>{})}o.tx=x;o.ty=y;const d=Math.hypot(x-o.x,y-o.y);if(d>420){o.x=x;o.y=y}o.sp=Math.max(120,d/.42)}
+function lvOpen(){
+ if(LV.ws||document.hidden||!navigator.onLine||Date.now()<LV.t)return;
+ let w;
+ try{w=new WebSocket(lvUrl())}catch(e){return}LV.ws=w;
+ LV.t=Date.now()+(LV.wait=Math.min(9e4,(LV.wait||3000)*2));
+ w.onopen=()=>{twOld();T.ask={};LV.wait=0;LV.px=null;LV.sy=0;lvHi()};
+ w.onmessage=e=>{if(LV.ws==w)lvGet(e.data)};
+ w.onclose=w.onerror=()=>{if(LV.ws!=w)return;LV.ws=null;LV.n=0;LV.m.clear();lvShow()}
+}
+const lvSend=o=>{if(LV.ws?.readyState==1)LV.ws.send(JSON.stringify(o))},
+lvHi=()=>{LV.hi=S.town?.id||'';LV.ok=0;lvSend({k:S.town&&S.fk?S.fk:''})};
+function lvGet(s){
+ let d;
+ if(s=='pong')return;
+ try{d=JSON.parse(s)}catch(e){return}if(d.out)return void setTimeout(()=>{if(S.acct)api('box?v='+(BX.v||0)).catch(()=>{})},3000);
+ if(d.q=='ham'||d.q=='cheer'){toast(d.q=='ham'?`${d.w}さんが「${d.r}」に入りました`:`${d.w}さんの応援: ${CHR[d.k]?.[0]||'がんばって'}`);hap(12);HL=null;hmB=0;d.q=0}
+ if(d.q=='tip'){toast(`あなたの方法が${d.w}さんの役に立ちました！`);hap('ok');hearts();d.q=0}
+ if(d.q){
+  if(d.q=='ask'){palN((T.rq||0)+1);toast(`${d.w}さんから編みとも申請が届きました`);hap(12)}else if(d.q=='pat'){palN((T.rq||0)+1);toast(`${d.w}さんが編み図を送ってくれました。編みともの画面で受け取れます`);hap(12)}else if(d.q=='yes')hap('ok'),toast(`${d.w}さんと編みともになりました`);
+  else palN(Math.max(0,(T.rq||0)-1));
+  palsDraw()
+ }
+ if(d.ml){T.ml=(T.ml||0)+1;toast('ポストにメモが届きました');hap(12)}
+ if(d.wc)twSync(2);
+ if(d.rl||d.ri||d.rm||d.ro||d.rx)sqLive(d);
+ if(d.t&&typeof SQ!='undefined'&&SQ?.in)sqSay(d.t);
+ else if(d.t||d.x)tkGet(d);
+ if(d.fr)fireGet(d.fr);
+ if(d.me!=null){LV.ok=d.me==(S.town?.id||'');LV.px=null;LV.sy=0;if(LV.ok)tkFlush()}
+ if(d.n!=null){LV.n=d.n;lvShow()}if(d.l){const on=new Set(d.l.map(q=>q[0]));for(const i of LV.m.keys())if(!on.has(i))LV.m.delete(i);d.l.forEach(lvPut)}
+ if(d.p)lvPut(d.p);
+ if(d.b)LV.m.delete(d.b);
+ if(d.u){
+  if($('#twl.pals')){clearTimeout(LV.pt);LV.pt=setTimeout(palsDraw,300)}
+  const f=d.f,w=T.woods.get(f),o=LV.m.get(d.u);
+  if(w)w.at=0;
+  T.ask[f]=0;
+  if(o)api('house?id='+d.u).then(h=>o.h=h,()=>{})
+ }
+ if(d.c&&tab=='town'){clearTimeout(LV.ct);LV.ct=setTimeout(()=>{T.campsT=0;campsGet();if(T.camp!=null)campPing()},250+Math.random()*500)}
+}
+function lvPut([i,x,y]){
+ if(i==S.town?.id)return;
+ let o=LV.m.get(i);
+ if(!o){o={i,x,y,h:null,at:Date.now()};LV.m.set(i,o);api('house?id='+i).then(h=>o.h=h,()=>{})}else if(Date.now()-o.at>60000){o.at=Date.now();api('house?id='+i).then(h=>o.h=h,()=>{})}
+ o.tx=x;
+ o.ty=y;
+ const d=Math.hypot(x-o.x,y-o.y);
+ if(d>420){o.x=x;o.y=y}o.sp=Math.max(120,d/.42)
+}
 const lvSay=()=>LV.n?`<i></i>いま${LV.n}人`:'';
 function lvShow(){for(const e of document.querySelectorAll('.lvn')){e.innerHTML=lvSay();e.hidden=!LV.n}}
 // 걸으면 0.4초마다 내 자리를 알린다. 가만히 있으면 보내지 않는다
-setInterval(()=>{if(document.hidden||typeof tab=='undefined')return;if(!LV.ws)return lvOpen();if(LV.ws.readyState!=1)return;if(LV.hi!=(S.town?.id||''))lvHi();const n=Date.now();if(n-(LV.pg||0)>45000){LV.pg=n;LV.ws.send('ping')}if(!LV.ok)return;
- const on=tab=='town'&&T.camp==null&&T.me&&S.town&&!S.opt.hid;if(!on){if(LV.px){LV.px=null;lvSend({p:0})}if(tab=='town'&&T.me&&n-LV.sy>9000){LV.sy=n;lvSend({s:[Math.round(T.me.x),Math.round(T.me.y)]})}return}
- const p=[Math.round(T.me.x),Math.round(T.me.y)],s=n-LV.sy>9000;if(LV.px&&!s&&Math.hypot(p[0]-LV.px[0],p[1]-LV.px[1])<5)return;LV.px=p;const o={p};if(s){LV.sy=n;o.s=p}lvSend(o)},400);
+setInterval(()=>{
+ if(document.hidden||typeof tab=='undefined')return;
+ if(!LV.ws)return lvOpen();
+ if(LV.ws.readyState!=1)return;
+ if(LV.hi!=(S.town?.id||''))lvHi();
+ const n=Date.now();
+ if(n-(LV.pg||0)>45000){LV.pg=n;LV.ws.send('ping')}if(!LV.ok)return;
+ const on=tab=='town'&&T.camp==null&&T.me&&S.town&&!S.opt.hid;
+ if(!on){if(LV.px){LV.px=null;lvSend({p:0})}if(tab=='town'&&T.me&&n-LV.sy>9000){LV.sy=n;lvSend({s:[Math.round(T.me.x),Math.round(T.me.y)]})}return}
+ const p=[Math.round(T.me.x),Math.round(T.me.y)],s=n-LV.sy>9000;
+ if(LV.px&&!s&&Math.hypot(p[0]-LV.px[0],p[1]-LV.px[1])<5)return;
+ LV.px=p;
+ const o={p};
+ if(s){LV.sy=n;o.s=p}lvSend(o)
+},400);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){const w=LV.ws;LV.ws=null;LV.m.clear();try{w?.close()}catch(e){}}else{LV.t=0;lvOpen()}});
 // 숲 그림에 다른 사람들을 세운다
-function lvDraw(x,I,lab,see,t,dt,now){for(const o of LV.m.values()){const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy),w=d>1.5;if(w){const q=Math.min(1,o.sp*dt/d);o.x+=dx*q;o.y+=dy*q;o.w=now}const h=o.h,wk=now-(o.w||-1e9)<140;if(!h||!see(o.x,o.y,60,110))continue;
- I.push([o.y,()=>{const kn=!!h.on,a=art('me'+h.k+h.c+h.cl+h.ac+(kn?JSON.stringify(h.w?.[0]||''):''),()=>folkS(h,kn),BOX[2]*3*.5,BOX[3]*.5),j=wk&&t?Math.abs(Math.sin(now/95+1))*8:0;x.fillStyle='#4d3a4a44';x.beginPath();x.ellipse(o.x,o.y+1,24-j*.6,7,0,0,7);x.fill();if(!a)return;const b=a.width/3;x.save();x.translate(o.x,o.y-j-(wk?0:seatUp(o.x,o.y)));x.rotate(wk&&t?Math.sin(now/95+1)*.09:0);const ph=o.i.charCodeAt(0)%9,nz=wk?'':napOf(ph,true);napPose(x,nz,t,ph);x.drawImage(a,b*napFr(nz,t,ph,((t+o.i.charCodeAt(0))*.31)%1<.05?2:kn&&t?Math.floor(t*2.4+ph)%2:0),0,b,a.height,BOX[0]*.5,BOX[1]*.5,BOX[2]*.5,BOX[3]*.5);x.restore()}]);lab.push([h.n,o.x,o.y+17,12.5,'#FFFAF5'])}}
+function lvDraw(x,I,lab,see,t,dt,now){
+ for(const o of LV.m.values()){
+  const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy),w=d>1.5;
+  if(w){const q=Math.min(1,o.sp*dt/d);o.x+=dx*q;o.y+=dy*q;o.w=now}
+  const h=o.h,wk=now-(o.w||-1e9)<140;
+  if(!h||!see(o.x,o.y,60,110))continue;
+  I.push([
+   o.y,
+   ()=>{
+    const kn=!!h.on,
+    a=art('me'+h.k+h.c+h.cl+h.ac+(kn?JSON.stringify(h.w?.[0]||''):''),()=>folkS(h,kn),BOX[2]*3*.5,BOX[3]*.5),
+    j=wk&&t?Math.abs(Math.sin(now/95+1))*8:0;
+    x.fillStyle='#4d3a4a44';
+    x.beginPath();
+    x.ellipse(o.x,o.y+1,24-j*.6,7,0,0,7);
+    x.fill();
+    if(!a)return;
+    const b=a.width/3;
+    x.save();
+    x.translate(o.x,o.y-j-(wk?0:seatUp(o.x,o.y)));
+    x.rotate(wk&&t?Math.sin(now/95+1)*.09:0);
+    const ph=o.i.charCodeAt(0)%9,nz=wk?'':napOf(ph,true);
+    napPose(x,nz,t,ph);
+    x.drawImage(a,b*napFr(nz,t,ph,((t+o.i.charCodeAt(0))*.31)%1<.05?2:kn&&t?Math.floor(t*2.4+ph)%2:0),0,b,a.height,BOX[0]*.5,BOX[1]*.5,BOX[2]*.5,BOX[3]*.5);
+    x.restore()
+   }
+  ]);
+  lab.push([h.n,o.x,o.y+17,12.5,'#FFFAF5'])
+ }
+}
 WA.lvHid=()=>{S.opt.hid=S.opt.hid?0:1;save();document.querySelector('.lvh')?.setAttribute('aria-pressed',!S.opt.hid)};
 
 /* ---------- 기록 상자: 뜨개 기록과 사진을 내 계정에 함께 저장한다. 폰을 바꾸거나 앱을 다시 깔아도 돌아온다 ---------- */
-let BX={},bxB=0;try{BX=JSON.parse(localStorage.getItem('tteu-box')||'{}')}catch(e){}
+let BX={},bxB=0;
+try{BX=JSON.parse(localStorage.getItem('tteu-box')||'{}')}catch(e){}
 const bxKeep=()=>{try{localStorage.setItem('tteu-box',JSON.stringify(BX))}catch(e){}},bxOn=()=>!!S.acct&&BX.u===S.acct&&!!BX.on;
-const bxIds=s=>{const t=new Set();for(const p of[...s.projects||[],...s.bin||[]]){for(const g of p.pages||[])t.add(g.b);for(const b of p.photos||[])t.add(b);if(p.pic)t.add(p.pic)}for(const y of s.yarns||[])if(y.img)t.add(y.img);return[...t].filter(i=>/^[a-z0-9]{4,40}$/i.test(i))};
-async function bxPack(){const{fk,fko,acct,town,timer,...s}=JSON.parse(JSON.stringify(S)),o={app:'tteugaebang',s,st:{}};for(const p of s.projects)for(const g of p.pages||[]){const q=await get('kv','st:'+g.b).catch(()=>0);if(q?.length)o.st[g.b]=q}let j=JSON.stringify(o);if(new Blob([j]).size>1.1e6){o.st={};j=JSON.stringify(o)}return j}
+const bxIds=s=>{
+ const t=new Set();
+ for(const p of[...s.projects||[],...s.bin||[]]){for(const g of p.pages||[])t.add(g.b);for(const b of p.photos||[])t.add(b);if(p.pic)t.add(p.pic)}
+ for(const y of s.yarns||[])if(y.img)t.add(y.img);
+ return[...t].filter(i=>/^[a-z0-9]{4,40}$/i.test(i))
+};
+async function bxPack(){
+ const{fk,fko,acct,town,timer,...s}=JSON.parse(JSON.stringify(S)),o={app:'tteugaebang',s,st:{}};
+ for(const p of s.projects)for(const g of p.pages||[]){const q=await get('kv','st:'+g.b).catch(()=>0);if(q?.length)o.st[g.b]=q}
+ let j=JSON.stringify(o);
+ if(new Blob([j]).size>1.1e6){o.st={};j=JSON.stringify(o)}return j
+}
 // 두 기록을 합친다. 어느 쪽에만 있는 것은 모두 남기고, 같은 작품은 더 많이 뜬 쪽을 남긴다
 const tcE=(a,b,k)=>(a.e||0)==(b.e||0)?Math.max(a[k]||0,b[k]||0):((a.e||0)>(b.e||0)?a:b)[k]||0;
 const dayW=(a,b)=>{const o={...b,...a};for(const i in o)if(a[i]&&b[i])o[i]={...b[i],...a[i],s:tcE(a[i],b[i],'s'),r:Math.max(a[i].r||0,b[i].r||0)};return o};
 const eqJ=(x,y)=>JSON.stringify(x)===JSON.stringify(y),nilV=v=>!v||typeof v=='object'&&!Object.keys(v).length;
-function bxMix(a,b,c){const by=(x=[],y=[],pick,z)=>{const m=new Map(x.map(v=>[v.id,v])),o=new Map((z||[]).map(v=>[v.id,v]));for(const v of y){const w=m.get(v.id),q=o.get(v.id);if(w)m.set(v.id,q&&eqJ(q,w)?v:q&&eqJ(q,v)?w:pick?pick(w,v):w);else if(!q||!eqJ(q,v))m.set(v.id,v)}for(const w of x)if(o.has(w.id)&&eqJ(o.get(w.id),w)&&!y.some(v=>v.id==w.id))m.delete(w.id);return[...m.values()]},un=i=>[a,b].flatMap(s=>[...(s.projects||[]),...(s.bin||[])]).find(p=>p.id==i)?.unit=='cm'?'cm':'row',sm=(w,k,u)=>Object.entries(w||{}).reduce((t,[i,x])=>t+(!u||un(i)==u?x[k]||0:0),0);const days={...a.days};for(const[k,v]of Object.entries(b.days||{})){const w=days[k];days[k]=w?{...v,...w,...(w.w||v.w?{w:dayW(w.w||{},v.w||{})}:{}),sec:tcE(w,v,'sec'),...(w.e||v.e?{e:Math.max(w.e||0,v.e||0)}:{}),rows:Math.max(w.rows||0,v.rows||0),...(w.cm||v.cm?{cm:Math.max(w.cm||0,v.cm||0)}:{})}:v;if(w){const d=days[k];d.rows=Math.max(d.rows,sm(d.w,'r','row'));if(d.cm)d.cm=Math.max(d.cm,sm(d.w,'r','cm'));if((w.e||0)==(v.e||0))d.sec=Math.max(d.sec,sm(d.w,'s'))}}
- const dk=(x=[],y=[])=>[...x,...y.filter(q=>!x.some(p=>p.k==q.k))].slice(0,24),n={...a,projects:by(a.projects,b.projects,(p,q)=>({...((q.rows||0)>(p.rows||0)?{...p,...q,photos:[...new Set([...(p.photos||[]),...(q.photos||[])])],pages:(q.pages?.length||0)>=(p.pages?.length||0)?q.pages:p.pages}:{...p,photos:[...new Set([...(p.photos||[]),...(q.photos||[])])],pages:p.pages?.length?p.pages:q.pages}),...((p.se||0)!=(q.se||0)?{sec:((p.se||0)>(q.se||0)?p:q).sec||0,se:Math.max(p.se||0,q.se||0)}:{})}),c?.projects),yarns:by(a.yarns,b.yarns,0,c?.yarns),days,...(a.dex||b.dex?{dex:[a.dex||{},b.dex||{}].reduce((o,q)=>{for(const k in q)o[k]=Math.max(o[k]||0,q[k]);return o},{})}:{}),ho:a.ho||b.ho||0,doos:dk(a.doos,b.doos),pals:dk(a.pals,b.pals)};if(a.blk||b.blk)n.blk=[...(a.blk||[]),...(b.blk||[]).filter(q=>!(a.blk||[]).some(p=>p.i==q.i))].slice(-200);if(a.mvd||b.mvd)n.mvd=[...new Set([...(a.mvd||[]),...(b.mvd||[])])];for(const k of new Set([...Object.keys(a),...Object.keys(b)]))if(!/^(projects|yarns|days|dex|ho|doos|pals|blk|mvd|bin|cur|t|ndl|edu|qz|qp|hm|ok|me|rmo)$/.test(k)&&b[k]!==undefined&&(c?eqJ(a[k],c[k]):nilV(a[k])||eqJ(a[k],fresh()[k])))n[k]=b[k];if(a.ndl||b.ndl)n.ndl=by(a.ndl,b.ndl,0,c?.ndl);for(const k of['edu','qz','qp','hm'])if(a[k]||b[k])n[k]={...b[k],...a[k]};for(const k in c?.hm||{})if(!a.hm?.[k]||!b.hm?.[k])delete n.hm?.[k];n.edc=Math.max(a.edc||0,b.edc||0);if(a.rmo||b.rmo){n.rmo={...a.rmo};for(const k in b.rmo||{})n.rmo[k]=Math.max(n.rmo[k]||0,b.rmo[k])}n.ok=okMix(a,b,c,days);if((b.vis?.n||0)>(n.vis?.n||0))n.vis={...b.vis};n.bin=by(a.bin,b.bin,0,c?.bin).filter(p=>!n.projects.some(q=>q.id==p.id));n.cur=n.projects.some(p=>p.id==a.cur)?a.cur:n.projects.some(p=>p.id==b.cur)?b.cur:n.projects.find(p=>p.status=='ing')?.id||null;return n}
+function bxMix(a,b,c){
+ const by=(x=[],y=[],pick,z)=>{
+  const m=new Map(x.map(v=>[v.id,v])),o=new Map((z||[]).map(v=>[v.id,v]));
+  for(const v of y){const w=m.get(v.id),q=o.get(v.id);if(w)m.set(v.id,q&&eqJ(q,w)?v:q&&eqJ(q,v)?w:pick?pick(w,v):w);else if(!q||!eqJ(q,v))m.set(v.id,v)}
+  for(const w of x)if(o.has(w.id)&&eqJ(o.get(w.id),w)&&!y.some(v=>v.id==w.id))m.delete(w.id);
+  return[...m.values()]
+ },
+ un=i=>[a,b].flatMap(s=>[...(s.projects||[]),...(s.bin||[])]).find(p=>p.id==i)?.unit=='cm'?'cm':'row',
+ sm=(w,k,u)=>Object.entries(w||{}).reduce((t,[i,x])=>t+(!u||un(i)==u?x[k]||0:0),0);
+ const days={...a.days};
+ for(const[k,v]of Object.entries(b.days||{})){
+  const w=days[k];
+  days[k]=w?{
+   ...v,
+   ...w,
+   ...(w.w||v.w?{w:dayW(w.w||{},v.w||{})}:{}),
+   sec:tcE(w,v,'sec'),
+   ...(w.e||v.e?{e:Math.max(w.e||0,v.e||0)}:{}),
+   rows:Math.max(w.rows||0,v.rows||0),
+   ...(w.cm||v.cm?{cm:Math.max(w.cm||0,v.cm||0)}:{})
+  }:v;
+  if(w){
+   const d=days[k];
+   d.rows=Math.max(d.rows,sm(d.w,'r','row'));
+   if(d.cm)d.cm=Math.max(d.cm,sm(d.w,'r','cm'));
+   if((w.e||0)==(v.e||0))d.sec=Math.max(d.sec,sm(d.w,'s'))
+  }
+ }
+ const dk=(x=[],y=[])=>[...x,...y.filter(q=>!x.some(p=>p.k==q.k))].slice(0,24),
+ n={
+  ...a,
+  projects:by(a.projects,b.projects,(p,q)=>({
+   ...((q.rows||0)>(p.rows||0)?{...p,...q,photos:[...new Set([...(p.photos||[]),...(q.photos||[])])],pages:(q.pages?.length||0)>=(p.pages?.length||0)?q.pages:p.pages}:{...p,photos:[...new Set([...(p.photos||[]),...(q.photos||[])])],pages:p.pages?.length?p.pages:q.pages}),
+   ...((p.se||0)!=(q.se||0)?{sec:((p.se||0)>(q.se||0)?p:q).sec||0,se:Math.max(p.se||0,q.se||0)}:{})
+  }),c?.projects),
+  yarns:by(a.yarns,b.yarns,0,c?.yarns),
+  days,
+  ...(a.dex||b.dex?{dex:[a.dex||{},b.dex||{}].reduce((o,q)=>{for(const k in q)o[k]=Math.max(o[k]||0,q[k]);return o},{})}:{}),
+  ho:a.ho||b.ho||0,
+  doos:dk(a.doos,b.doos),
+  pals:dk(a.pals,b.pals)
+ };
+ if(a.blk||b.blk)n.blk=[...(a.blk||[]),...(b.blk||[]).filter(q=>!(a.blk||[]).some(p=>p.i==q.i))].slice(-200);
+ if(a.mvd||b.mvd)n.mvd=[...new Set([...(a.mvd||[]),...(b.mvd||[])])];
+ for(const k of new Set([...Object.keys(a),...Object.keys(b)]))if(!/^(projects|yarns|days|dex|ho|doos|pals|blk|mvd|bin|cur|t|ndl|edu|qz|qp|hm|ok|me|rmo)$/.test(k)&&b[k]!==undefined&&(c?eqJ(a[k],c[k]):nilV(a[k])||eqJ(a[k],fresh()[k])))n[k]=b[k];
+ if(a.ndl||b.ndl)n.ndl=by(a.ndl,b.ndl,0,c?.ndl);
+ for(const k of['edu','qz','qp','hm'])if(a[k]||b[k])n[k]={...b[k],...a[k]};
+ for(const k in c?.hm||{})if(!a.hm?.[k]||!b.hm?.[k])delete n.hm?.[k];
+ n.edc=Math.max(a.edc||0,b.edc||0);
+ if(a.rmo||b.rmo){n.rmo={...a.rmo};for(const k in b.rmo||{})n.rmo[k]=Math.max(n.rmo[k]||0,b.rmo[k])}
+ n.ok=okMix(a,b,c,days);
+ if((b.vis?.n||0)>(n.vis?.n||0))n.vis={...b.vis};
+ n.bin=by(a.bin,b.bin,0,c?.bin).filter(p=>!n.projects.some(q=>q.id==p.id));
+ n.cur=n.projects.some(p=>p.id==a.cur)?a.cur:n.projects.some(p=>p.id==b.cur)?b.cur:n.projects.find(p=>p.status=='ing')?.id||null;
+ return n
+}
 const bxEmpty=s=>!s.projects?.length&&!s.yarns?.length&&!Object.keys(s.days||{}).length;
-async function bxPull(){const r=await api('box?v='+(BX.v||0));if(r.same||!r.v){BX.v=r.v||0;BX.ok=1;bxKeep();if(r.same)bxGet();return 0}let o;try{o=JSON.parse(r.s)}catch(e){throw Error('box')}if(o?.app!='tteugaebang'||!Array.isArray(o.s?.projects))throw Error('box');let c=null;try{c=JSON.parse(await get('kv','bxb'))}catch(e){}if(!(BX.ok&&BX.t===S.t))try{await put('kv','snap:'+dk()+' 合わせる前',JSON.parse(JSON.stringify(S)))}catch(e){}
- const mine={fk:S.fk,fko:S.fko,acct:S.acct,town:S.town,timer:S.timer},clean=BX.ok&&BX.t===S.t,was=S.me;let n=bxEmpty(S)||clean?{...o.s}:bxMix(S,o.s,c?.s);if(S.town&&!clean)n.me={...o.s.me,...was};if(n.projects&&S.timer&&!n.projects.some(p=>p.id==S.timer.pid)){const p=P(S.timer.pid);p?n.projects.push(p):mine.timer=null}
- const mix=!clean&&!bxEmpty(S);adopt({...n,...mine});for(const[k,v]of Object.entries(o.st||{}))if(/^[a-z0-9]+$/i.test(k)&&Array.isArray(v)){const h=await get('kv','st:'+k);if(!h?.length||clean||eqJ(h,c?.st?.[k]))await put('kv','st:'+k,v)}save();const t=S.t;await flush();try{await put('kv','bxb',r.s)}catch(e){}BX.v=r.v;BX.ok=1;BX.t=mix?0:t;bxKeep();render();bxGet();return 1}
+async function bxPull(){
+ const r=await api('box?v='+(BX.v||0));
+ if(r.same||!r.v){BX.v=r.v||0;BX.ok=1;bxKeep();if(r.same)bxGet();return 0}
+ let o;
+ try{o=JSON.parse(r.s)}catch(e){throw Error('box')}if(o?.app!='tteugaebang'||!Array.isArray(o.s?.projects))throw Error('box');
+ let c=null;
+ try{c=JSON.parse(await get('kv','bxb'))}catch(e){}if(!(BX.ok&&BX.t===S.t))try{await put('kv','snap:'+dk()+' 合わせる前',JSON.parse(JSON.stringify(S)))}catch(e){}
+ const mine={fk:S.fk,fko:S.fko,acct:S.acct,town:S.town,timer:S.timer},clean=BX.ok&&BX.t===S.t,was=S.me;
+ let n=bxEmpty(S)||clean?{...o.s}:bxMix(S,o.s,c?.s);
+ if(S.town&&!clean)n.me={...o.s.me,...was};
+ if(n.projects&&S.timer&&!n.projects.some(p=>p.id==S.timer.pid)){const p=P(S.timer.pid);p?n.projects.push(p):mine.timer=null}
+ const mix=!clean&&!bxEmpty(S);
+ adopt({...n,...mine});
+ for(const[k,v]of Object.entries(o.st||{}))if(/^[a-z0-9]+$/i.test(k)&&Array.isArray(v)){const h=await get('kv','st:'+k);if(!h?.length||clean||eqJ(h,c?.st?.[k]))await put('kv','st:'+k,v)}
+ save();
+ const t=S.t;
+ await flush();
+ try{await put('kv','bxb',r.s)}catch(e){}BX.v=r.v;
+ BX.ok=1;
+ BX.t=mix?0:t;
+ bxKeep();
+ render();
+ bxGet();
+ return 1
+}
 // 사진은 없는 것만 한 장씩 받고 보낸다
-async function bxGet(){const h=new Set(await keys('blob'));let n=0;for(const i of bxIds(S))if(!h.has(i))try{const r=await fetch(API+'blob?i='+i,{headers:{'x-yarn':S.fk}});if(r.ok){await put('blob',i,await r.blob());(BX.up||=[]).push(i);bxKeep();n++}}catch(e){break}if(n&&!$('#sheet').open)render()}
-async function bxPhotos(){const h=new Set(await keys('blob')),up=new Set(BX.up||[]);let n=0;for(const i of bxIds(S)){if(up.has(i)||!h.has(i)||n>=12)continue;let b=await get('blob',i);for(const m of[1600,1200,900,600]){if(b.size<=480000)break;b=(await shrink(await get('blob',i),m)).b}try{await api('blob?i='+i,b,1)}catch(e){if(e.message!='jpeg'&&e.message!='big')throw e;continue}(BX.up||=[]).push(i);bxKeep();n++}return n}
-async function bxSync(now){if(bxB||!bxOn()||!navigator.onLine)return 0;if(!now&&BX.ok&&BX.t===S.t&&!BX.more)return 1;bxB=1;try{if(!BX.ok)await bxPull();for(let k=0;k<3;k++){const t=S.t,j=await bxPack();if(j!==bxJ){try{const r=await api('box?v='+(BX.v||0),new Blob([j]),1);BX.v=r.v;bxJ=j;try{await put('kv','bxb',j)}catch(e){}}catch(e){if(e.message!='old')throw e;await bxPull();continue}}BX.t=t;BX.at=Date.now();bxKeep();break}try{BX.more=await bxPhotos()>=12?1:0}catch(e){BX.more=e.message=='full'?0:1;BX.full=e.message=='full'?1:0}bxKeep();return 1}catch(e){if(now)oops(e);return 0}finally{bxB=0}}
-let bxJ='';async function bxStart(){BX={u:S.acct,on:1,v:0,ok:0,up:[]};bxKeep();try{await del('kv','bxb')}catch(e){}await bxSync(1);return BX.ok&&BX.at}
+async function bxGet(){
+ const h=new Set(await keys('blob'));
+ let n=0;
+ for(const i of bxIds(S))if(!h.has(i))try{
+  const r=await fetch(API+'blob?i='+i,{headers:{'x-yarn':S.fk}});
+  if(r.ok){await put('blob',i,await r.blob());(BX.up||=[]).push(i);bxKeep();n++}
+ }catch(e){break}if(n&&!$('#sheet').open)render()
+}
+async function bxPhotos(){
+ const h=new Set(await keys('blob')),up=new Set(BX.up||[]);
+ let n=0;
+ for(const i of bxIds(S)){
+  if(up.has(i)||!h.has(i)||n>=12)continue;
+  let b=await get('blob',i);
+  for(const m of[1600,1200,900,600]){if(b.size<=480000)break;b=(await shrink(await get('blob',i),m)).b}
+  try{await api('blob?i='+i,b,1)}catch(e){if(e.message!='jpeg'&&e.message!='big')throw e;continue}(BX.up||=[]).push(i);
+  bxKeep();
+  n++
+ }
+ return n
+}
+async function bxSync(now){
+ if(bxB||!bxOn()||!navigator.onLine)return 0;
+ if(!now&&BX.ok&&BX.t===S.t&&!BX.more)return 1;
+ bxB=1;
+ try{
+  if(!BX.ok)await bxPull();
+  for(let k=0;k<3;k++){
+   const t=S.t,j=await bxPack();
+   if(j!==bxJ){
+    try{const r=await api('box?v='+(BX.v||0),new Blob([j]),1);BX.v=r.v;bxJ=j;try{await put('kv','bxb',j)}catch(e){}}catch(e){if(e.message!='old')throw e;await bxPull();continue}
+   }
+   BX.t=t;
+   BX.at=Date.now();
+   bxKeep();
+   break
+  }
+  try{BX.more=await bxPhotos()>=12?1:0}catch(e){BX.more=e.message=='full'?0:1;BX.full=e.message=='full'?1:0}
+  bxKeep();
+  return 1
+ }catch(e){if(now)oops(e);return 0}finally{bxB=0}
+}
+let bxJ='';
+async function bxStart(){BX={u:S.acct,on:1,v:0,ok:0,up:[]};bxKeep();try{await del('kv','bxb')}catch(e){}await bxSync(1);return BX.ok&&BX.at}
 setInterval(()=>{if(!document.hidden)bxSync()},15000);
 function bxHi(){if(bxOn()&&BX.ok&&!bxB&&typeof S!='undefined'&&!$('#sheet').open&&!view){bxB=1;bxPull().catch(()=>{}).finally(()=>bxB=0)}}
 document.addEventListener('visibilitychange',()=>document.hidden?void bxSync():bxHi());
-const bxTx=()=>{const d=new Date(BX.at||0),h=d.getHours();return BX.at?`${dk(BX.at)==dk()?'今日':`${d.getMonth()+1}月${d.getDate()}日`} ${h<12?'午前':'午後'}${h%12||12}時${d.getMinutes()}分`:''};
+const bxTx=()=>{
+ const d=new Date(BX.at||0),h=d.getHours();
+ return BX.at?`${dk(BX.at)==dk()?'今日':`${d.getMonth()+1}月${d.getDate()}日`} ${h<12?'午前':'午後'}${h%12||12}時${d.getMinutes()}分`:''
+};
 // 저장과 계정 줄. 눌러도 줄은 그대로 두고 글자만 바꾼다 (다시 그리면 단추가 사라져 보인다)
 const bxLb=()=>bxOn()&&BX.at?['いま保存',`最後の保存 ${bxTx()}${BX.full?'。写真が多いので、一部はこのスマホだけにあります':''}`]:['記録もアカウントに保存する','自分だけが見られて、ほかのスマホでログインすると戻ります'];
 const bxRow=man=>!S.acct?`<div class="gr bxr"><p class="muted">いまの記録は、このスマホのこのアプリにだけあります。アカウントを作ると、スマホを変えてもアプリを消しても戻ります。</p><button class="btn main wd" data-a="acNew">アカウントを作って記録を守る</button><button class="btn wd" data-a="acIn">アカウントがあるのでログイン</button></div>`:gon('bxNow',...bxLb()).replace('gr gon','gr gon bxr')+(man?'':gon('acMan','アカウント管理','パスワード、ログアウト'));
-WA.bxNow=async(q,e,el)=>{if(el.dataset.b)return;el.dataset.b=1;const b=el.querySelector('b'),s=el.querySelector('small'),t0=Date.now();s.textContent='保存しています';let ok=0;
- try{if(!navigator.onLine)oops(Error('net'));else{for(let i=0;i<50&&bxB;i++)await new Promise(r=>setTimeout(r,200));ok=bxOn()&&BX.ok?await bxSync(1):await bxStart();if(ok&&Date.now()-t0<500)await new Promise(r=>setTimeout(r,500))}}finally{delete el.dataset.b;[b.textContent,s.textContent]=bxLb()}
- if(ok){hap('ok');toast('保存しました。もうアプリを消しても戻ります')}};
+WA.bxNow=async(q,e,el)=>{
+ if(el.dataset.b)return;
+ el.dataset.b=1;
+ const b=el.querySelector('b'),s=el.querySelector('small'),t0=Date.now();
+ s.textContent='保存しています';
+ let ok=0;
+ try{
+  if(!navigator.onLine)oops(Error('net'));
+  else{
+   for(let i=0;i<50&&bxB;i++)await new Promise(r=>setTimeout(r,200));
+   ok=bxOn()&&BX.ok?await bxSync(1):await bxStart();
+   if(ok&&Date.now()-t0<500)await new Promise(r=>setTimeout(r,500))
+  }
+ }finally{delete el.dataset.b;[b.textContent,s.textContent]=bxLb()}
+ if(ok){hap('ok');toast('保存しました。もうアプリを消しても戻ります')}
+};
 
 /* ---------- 말하기: 근처에 있는 사람에게만 보인다. 서버는 저장하지 않고 전하기만 한다 ---------- */
-const TK={l:[],b:new Map(),at:new Map(),nw:0,k:0,iv:0},tkOn=()=>S.opt.ch!==false,tkNo=i=>(S.blk||[]).some(q=>q.i==i),tkSeat=(i,X,Y)=>i&&TK.at.set(i,[X,Y,performance.now()]);
+const TK={l:[],b:new Map(),at:new Map(),nw:0,k:0,iv:0},
+tkOn=()=>S.opt.ch!==false,
+tkNo=i=>(S.blk||[]).some(q=>q.i==i),
+tkSeat=(i,X,Y)=>i&&TK.at.set(i,[X,Y,performance.now()]);
 const TKX={slow:'少しゆっくり話してください',far:'少ししてからもう一度話してください'};
-function tkGet(d){if(d.x){if(d.x=='mute')tkShut();else{const e=$('.chb input');if(e&&!e.value&&TK.o)e.value=TK.o}return toast(cocoNo(d.x,d.n,d.d)||TKX[d.x]||TKX.far)}if(!d.t||!tkOn())return;const[i,n,s]=d.t,me=i==S.town?.id;if(tkNo(i))return;TK.l.push({i,n,s,me,k:++TK.k,t:Date.now()});tkOld();if(TK.l.length>30)TK.l.shift();TK.b.set(i,{s,t:performance.now()});if($('.chb'))tkLog();else if(!me&&tab=='town'){TK.nw=1;tkDot()}}
+function tkGet(d){
+ if(d.x){
+  if(d.x=='mute')tkShut();
+  else{const e=$('.chb input');if(e&&!e.value&&TK.o)e.value=TK.o}
+  return toast(cocoNo(d.x,d.n,d.d)||TKX[d.x]||TKX.far)
+ }
+ if(!d.t||!tkOn())return;
+ const[i,n,s]=d.t,me=i==S.town?.id;
+ if(tkNo(i))return;
+ TK.l.push({i,n,s,me,k:++TK.k,t:Date.now()});
+ tkOld();
+ if(TK.l.length>30)TK.l.shift();
+ TK.b.set(i,{s,t:performance.now()});
+ if($('.chb'))tkLog();
+ else if(!me&&tab=='town'){TK.nw=1;tkDot()}
+}
 const tkDot=()=>{for(const e of document.querySelectorAll('.tkn'))e.hidden=!TK.nw};
 // 나눈 말은 1분 뒤에 흐려지며 사라진다
 const TKL=6e4,tkF=q=>Date.now()-q.t>TKL-900?' style="opacity:0"':'';
-function tkOld(){const t=Date.now(),n=TK.l.length;TK.l=TK.l.filter(q=>t-q.t<TKL);if(TK.l.length<n)tkLog();for(const q of TK.l)if(tkF(q)){const e=document.querySelector(`.chl [data-id="${q.k}"]`);if(e)e.style.opacity=0}
- if(!TK.l.length){clearInterval(TK.iv);TK.iv=0;if(TK.nw){TK.nw=0;tkDot()}}else if(!TK.iv)TK.iv=setInterval(tkOld,500)}
+function tkOld(){
+ const t=Date.now(),n=TK.l.length;
+ TK.l=TK.l.filter(q=>t-q.t<TKL);
+ if(TK.l.length<n)tkLog();
+ for(const q of TK.l)if(tkF(q)){const e=document.querySelector(`.chl [data-id="${q.k}"]`);if(e)e.style.opacity=0}
+ if(!TK.l.length){clearInterval(TK.iv);TK.iv=0;if(TK.nw){TK.nw=0;tkDot()}}else if(!TK.iv)TK.iv=setInterval(tkOld,500)
+}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tkOld()});
-const tkLog=()=>{const e=$('.chl');if(!e)return;const l=TK.l.slice(-4);e.hidden=!l.length;e.innerHTML=l.map(q=>q.me?`<p class="me" data-id="${q.k}"${tkF(q)}><b>${esc(q.n)}</b><span>${esc(q.s)}</span></p>`:`<button type="button" data-a="tkWho" data-id="${q.k}"${tkF(q)}><b>${esc(q.n)}</b><span>${esc(q.s)}</span></button>`).join('')};
+const tkLog=()=>{
+ const e=$('.chl');
+ if(!e)return;
+ const l=TK.l.slice(-4);
+ e.hidden=!l.length;
+ e.innerHTML=l.map(q=>q.me?`<p class="me" data-id="${q.k}"${tkF(q)}><b>${esc(q.n)}</b><span>${esc(q.s)}</span></p>`:`<button type="button" data-a="tkWho" data-id="${q.k}"${tkF(q)}><b>${esc(q.n)}</b><span>${esc(q.s)}</span></button>`).join('')
+};
 // 자판이 올라오면 그 바로 위로 옮긴다
-const tkFit=()=>{const e=$('.chb'),v=window.visualViewport;if(!e)return;const k=v?Math.max(0,innerHeight-v.height-v.offsetTop):0,n=$('.town')?.getBoundingClientRect().bottom;e.style.bottom=(k>80?k+8:Math.max(0,innerHeight-(n||innerHeight))+12)+'px'};
+const tkFit=()=>{
+ const e=$('.chb'),v=window.visualViewport;
+ if(!e)return;
+ const k=v?Math.max(0,innerHeight-v.height-v.offsetTop):0,n=$('.town')?.getBoundingClientRect().bottom;
+ e.style.bottom=(k>80?k+8:Math.max(0,innerHeight-(n||innerHeight))+12)+'px'
+};
 if(window.visualViewport)for(const q of['resize','scroll'])visualViewport.addEventListener(q,tkFit);
 const tkShut=()=>{$('.chb')?.remove();$('.town')?.classList.remove('chat','kb')};
 // 글을 쓰는 동안만 걷기 단추를 숨긴다. 마을을 만지면 자판이 접히고 창은 남아서 말하며 걸을 수 있다
 // 창 안의 단추를 눌러도 자판이 접히지 않게 한다. 접히면 단추가 내려가서 첫 누름이 빗나간다
 document.addEventListener('mousedown',e=>{if(e.target.closest?.('.chb button')&&document.activeElement?.matches('.chb input'))e.preventDefault()});
-for(const q of['focusin','focusout'])document.addEventListener(q,e=>{if(e.target.matches?.('.chb input')&&!e.relatedTarget?.matches?.('.chb button')){$('.town')?.classList.toggle('kb',q=='focusin');setTimeout(tkFit,60)}});
-document.addEventListener('submit',e=>{if(!e.target.matches('.chb'))return;e.preventDefault();const q=e.target.querySelector('input'),s=q.value.trim();q.focus();if(!s)return;tkPut(s);q.value='';hap(6)});
+for(const q of['focusin','focusout'])document.addEventListener(q,e=>{
+ if(e.target.matches?.('.chb input')&&!e.relatedTarget?.matches?.('.chb button')){$('.town')?.classList.toggle('kb',q=='focusin');setTimeout(tkFit,60)}
+});
+document.addEventListener('submit',e=>{
+ if(!e.target.matches('.chb'))return;
+ e.preventDefault();
+ const q=e.target.querySelector('input'),s=q.value.trim();
+ q.focus();
+ if(!s)return;
+ tkPut(s);
+ q.value='';
+ hap(6)
+});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&e.target.closest?.('.chb'))tkShut()});
-Object.assign(WA,{tkOpen(){if(!S.town){joinSheet();return toast('家ができると話せます')}if(S.opt.hid&&T.camp==null)return toast('今は姿を隠しています。設定で、歩く姿を見せるようにすると話せます');if(!tkOn()){S.opt.ch=true;save()}if($('.chb'))return tkShut();TK.nw=0;tkDot();$('.town').classList.add('chat');$('.town').insertAdjacentHTML('beforeend',`<form class="chb"><div class="chl" role="log"></div><div class="chi"><input maxlength="40" enterkeyhint="send" autocomplete="off" aria-label="話すこと" placeholder="近くの人に話しかける"><button class="chs">送る</button><button type="button" class="chx" data-a="tkShut" aria-label="話すを閉じる">×</button></div><small${(S.opt.tkh||0)<3?(S.opt.tkh=(S.opt.tkh||0)+1,save(),''):' hidden'}>近くの人にだけ見えて、1分後に消えます。送る前にココが確認します。</small></form>`);tkLog();$('.chb input').focus();tkFit()},tkShut,
- tkWho(n){const q=TK.l.find(q=>q.k==n)||TK.q?.k==n&&TK.q;if(!q)return;TK.q=q;smk('tkw',()=>A.tkWho(n));$('.chb input')?.blur();sheet(`<h2>${esc(q.n)}さんの言葉</h2><p class="tkq">${esc(q.s)}</p><div class="grp">${gon('tkHouse','家を見に行く')}${gon('tkBlk','この人の言葉を見ない','設定からいつでも戻せます')}</div>${RPD.has('t'+q.k)?'<p class="muted">通報した言葉です。</p>':'<button class="btn wd" data-a="tkRep">通報する</button>'}`)},
- tkHouse(){house(TK.q.i)},tkBlk(){const{i,n}=TK.q;S.blk=[...(S.blk||[]).filter(q=>q.i!=i),{i,n}].slice(-200);TK.l=TK.l.filter(q=>q.i!=i);TK.b.delete(i);save();close();tkLog();toast(`これから${n}さんの言葉は表示されません`)},
+Object.assign(WA,{
+ tkOpen(){
+  if(!S.town){joinSheet();return toast('家ができると話せます')}
+  if(S.opt.hid&&T.camp==null)return toast('今は姿を隠しています。設定で、歩く姿を見せるようにすると話せます');
+  if(!tkOn()){S.opt.ch=true;save()}if($('.chb'))return tkShut();
+  TK.nw=0;
+  tkDot();
+  $('.town').classList.add('chat');
+  $('.town').insertAdjacentHTML('beforeend',`<form class="chb"><div class="chl" role="log"></div><div class="chi"><input maxlength="40" enterkeyhint="send" autocomplete="off" aria-label="話すこと" placeholder="近くの人に話しかける"><button class="chs">送る</button><button type="button" class="chx" data-a="tkShut" aria-label="話すを閉じる">×</button></div><small${(S.opt.tkh||0)<3?(S.opt.tkh=(S.opt.tkh||0)+1,save(),''):' hidden'}>近くの人にだけ見えて、1分後に消えます。送る前にココが確認します。</small></form>`);
+  tkLog();
+  $('.chb input').focus();
+  tkFit()
+ },
+ tkShut,
+ tkWho(n){
+  const q=TK.l.find(q=>q.k==n)||TK.q?.k==n&&TK.q;
+  if(!q)return;
+  TK.q=q;
+  smk('tkw',()=>A.tkWho(n));
+  $('.chb input')?.blur();
+  sheet(`<h2>${esc(q.n)}さんの言葉</h2><p class="tkq">${esc(q.s)}</p><div class="grp">${gon('tkHouse','家を見に行く')}${gon('tkBlk','この人の言葉を見ない','設定からいつでも戻せます')}</div>${RPD.has('t'+q.k)?'<p class="muted">通報した言葉です。</p>':'<button class="btn wd" data-a="tkRep">通報する</button>'}`)
+ },
+ tkHouse(){house(TK.q.i)},
+ tkBlk(){
+  const{i,n}=TK.q;
+  S.blk=[...(S.blk||[]).filter(q=>q.i!=i),{i,n}].slice(-200);
+  TK.l=TK.l.filter(q=>q.i!=i);
+  TK.b.delete(i);
+  save();
+  close();
+  tkLog();
+  toast(`これから${n}さんの言葉は表示されません`)
+ },
  tkRep(){const q=TK.q;rpSheet('t'+q.k,`${q.n}さんの言葉`,q.s,r=>api('report',{to:q.i,c:1,x:q.s,...r}))},
- tkList(){sheet(`<h2>言葉を見ない人</h2>${(S.blk||[]).map(q=>`<div class="twr"><span><b>${esc(q.n)}</b></span><button class="btn" data-a="tkUn" data-id="${q.i}">また見る</button></div>`).join('')||'<p class="muted">だれもいません。</p>'}`)},tkUn(i){S.blk=(S.blk||[]).filter(q=>q.i!=i);save();WA.tkList()},
+ tkList(){
+  sheet(`<h2>言葉を見ない人</h2>${(S.blk||[]).map(q=>`<div class="twr"><span><b>${esc(q.n)}</b></span><button class="btn" data-a="tkUn" data-id="${q.i}">また見る</button></div>`).join('')||'<p class="muted">だれもいません。</p>'}`)
+ },
+ tkUn(i){S.blk=(S.blk||[]).filter(q=>q.i!=i);save();WA.tkList()},
  /* 의견 보내기 */
- async voc(){sheet(`<h2>意見を送る</h2><p class="muted">困ったこと、あったらいいもの、何でもどうぞ。作った人が直接読みます。</p><label class="f">伝えたいこと<textarea id="vc" maxlength="400" rows="5"></textarea></label><button class="btn main wd" data-a="vocGo">送る</button><div id="vcl"></div>`);if(!S.fk)return;try{const r=await api('voc');const e=$('#vcl');if(r.own&&e)e.innerHTML=`<h3>届いた意見 ${r.l.length}件</h3>${r.l.map(q=>`<div class="twr vcr"><span><b>${esc(q.n||'お客さん')}${q.k=='r'?' （通報）':''}</b><small>${new Date(q.t).toLocaleString()}</small><p>${esc(q.x)}</p></span><button class="btn" data-a="vocDel" data-id="${q.i}">消す</button></div>`).join('')}`}catch(x){}},
- async vocGo(q,e,el){const v=$('#vc').value.trim();if(!v)return $('#vc').focus();el.disabled=true;try{await api('voc',{x:v});close();toast('受け取りました。ありがとう！');hap('ok')}catch(x){el.disabled=false;x.message=='slow'?toast('少ししてからもう一度送ってください'):oops(x)}},
- async vocDel(i,e,el){if(!twice(el,'もう一度'))return;try{await api('voc',{del:i});el.closest('.twr').remove()}catch(x){oops(x)}}});
+ async voc(){
+  sheet(`<h2>意見を送る</h2><p class="muted">困ったこと、あったらいいもの、何でもどうぞ。作った人が直接読みます。</p><label class="f">伝えたいこと<textarea id="vc" maxlength="400" rows="5"></textarea></label><button class="btn main wd" data-a="vocGo">送る</button><div id="vcl"></div>`);
+  if(!S.fk)return;
+  try{
+   const r=await api('voc');
+   const e=$('#vcl');
+   if(r.own&&e)e.innerHTML=`<h3>届いた意見 ${r.l.length}件</h3>${r.l.map(q=>`<div class="twr vcr"><span><b>${esc(q.n||'お客さん')}${q.k=='r'?' （通報）':''}</b><small>${new Date(q.t).toLocaleString()}</small><p>${esc(q.x)}</p></span><button class="btn" data-a="vocDel" data-id="${q.i}">消す</button></div>`).join('')}`
+  }catch(x){}
+ },
+ async vocGo(q,e,el){
+  const v=$('#vc').value.trim();
+  if(!v)return $('#vc').focus();
+  el.disabled=true;
+  try{await api('voc',{x:v});close();toast('受け取りました。ありがとう！');hap('ok')}catch(x){el.disabled=false;x.message=='slow'?toast('少ししてからもう一度送ってください'):oops(x)}
+ },
+ async vocDel(i,e,el){if(!twice(el,'もう一度'))return;try{await api('voc',{del:i});el.closest('.twr').remove()}catch(x){oops(x)}}
+});
 // 말풍선: 확대해도 같은 크기. 가까이 겹치면 위로 올린다
-function tkDraw(x,now){if(!TK.b.size||!tkOn())return;const d=T.d,W=T.vw*T.u,H=T.vh*T.u,box=[];x.setTransform(d,0,0,d,0,0);const f=Math.max(11,Math.min(14,12.47*T.u)),mx=f*12.8,lh=f*1.38;x.font='700 '+f+'px "Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif';x.textAlign='center';x.textBaseline='middle';const z=q=>x.measureText(q).width;
- for(const[i,b]of[...TK.b].reverse()){const ag=now-b.t;if(ag>4500+b.s.length*110){TK.b.delete(i);continue}const o=LV.m.get(i),s=TK.at.get(i),st=s&&now-s[2]<400;let X,Y;if(st)[X,Y]=s;else if(i==S.town?.id&&T.me&&T.camp==null){X=T.me.x;Y=T.me.y-82-(T.me.walk?0:seatUp(X,T.me.y))}else if(o){X=o.x;Y=o.y-82-seatUp(o.x,o.y)}else continue;X=(X-T.cx)*T.u;Y=(Y-T.cy)*T.u;if(X<-20||X>W+20||Y<30||Y>H+60)continue;
-  if(b.f!=f){b.f=f;const L=[];let q='';for(let w of b.s.split(' ')){if(q&&z(q+' '+w)>mx){L.push(q);q=''}q=q?q+' '+w:w;while(z(q)>mx){let k=q.length;while(k>1&&z(q.slice(0,k))>mx)k--;L.push(q.slice(0,k));q=q.slice(k)}}if(q)L.push(q);b.L=L;b.w=Math.max(...L.map(z))+f*1.44}
-  const w=b.w,h=b.L.length*lh+f*.44,rr=Math.min(h/2,f*.93);let l=Math.max(8,Math.min(W-w-8,X-w/2)),u=Y-h-6;for(let k=0;k<6;k++){const q=box.find(q=>l<q[0]+q[2]&&l+w>q[0]&&u<q[1]+q[3]+4&&u+h+4>q[1]);if(!q)break;u=q[1]-h-6}box.push([l,u,w,h]);x.globalAlpha=Math.min(1,ag/120+.2);
-  x.fillStyle='#3a203326';x.beginPath();x.roundRect(l,u+2,w,h,rr);x.fill();x.fillStyle='#FFFFFF';x.beginPath();x.roundRect(l,u,w,h,rr);x.fill();x.fillStyle='#4B2E42';b.L.forEach((q,k)=>x.fillText(q,l+w/2,u+h/2+(k-(b.L.length-1)/2)*lh));x.globalAlpha=1}}
+function tkDraw(x,now){
+ if(!TK.b.size||!tkOn())return;
+ const d=T.d,W=T.vw*T.u,H=T.vh*T.u,box=[];
+ x.setTransform(d,0,0,d,0,0);
+ const f=Math.max(11,Math.min(14,12.47*T.u)),mx=f*12.8,lh=f*1.38;
+ x.font='700 '+f+'px "Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif';
+ x.textAlign='center';
+ x.textBaseline='middle';
+ const z=q=>x.measureText(q).width;
+ for(const[i,b]of[...TK.b].reverse()){
+  const ag=now-b.t;
+  if(ag>4500+b.s.length*110){TK.b.delete(i);continue}const o=LV.m.get(i),s=TK.at.get(i),st=s&&now-s[2]<400;
+  let X,Y;
+  if(st)[X,Y]=s;
+  else if(i==S.town?.id&&T.me&&T.camp==null){X=T.me.x;Y=T.me.y-82-(T.me.walk?0:seatUp(X,T.me.y))}else if(o){X=o.x;Y=o.y-82-seatUp(o.x,o.y)}else continue;
+  X=(X-T.cx)*T.u;
+  Y=(Y-T.cy)*T.u;
+  if(X<-20||X>W+20||Y<30||Y>H+60)continue;
+  if(b.f!=f){
+   b.f=f;
+   const L=[];
+   let q='';
+   for(let w of b.s.split(' ')){
+    if(q&&z(q+' '+w)>mx){L.push(q);q=''}q=q?q+' '+w:w;
+    while(z(q)>mx){let k=q.length;while(k>1&&z(q.slice(0,k))>mx)k--;L.push(q.slice(0,k));q=q.slice(k)}
+   }
+   if(q)L.push(q);
+   b.L=L;
+   b.w=Math.max(...L.map(z))+f*1.44
+  }
+  const w=b.w,h=b.L.length*lh+f*.44,rr=Math.min(h/2,f*.93);
+  let l=Math.max(8,Math.min(W-w-8,X-w/2)),u=Y-h-6;
+  for(let k=0;k<6;k++){const q=box.find(q=>l<q[0]+q[2]&&l+w>q[0]&&u<q[1]+q[3]+4&&u+h+4>q[1]);if(!q)break;u=q[1]-h-6}
+  box.push([l,u,w,h]);
+  x.globalAlpha=Math.min(1,ag/120+.2);
+  x.fillStyle='#3a203326';
+  x.beginPath();
+  x.roundRect(l,u+2,w,h,rr);
+  x.fill();
+  x.fillStyle='#FFFFFF';
+  x.beginPath();
+  x.roundRect(l,u,w,h,rr);
+  x.fill();
+  x.fillStyle='#4B2E42';
+  b.L.forEach((q,k)=>x.fillText(q,l+w/2,u+h/2+(k-(b.L.length-1)/2)*lh));
+  x.globalAlpha=1
+ }
+}
 
 // 말 보내기: 자리를 같이 실어 보내서 막 들어온 참에도 닿는다. 연결 중이면 8초까지 들고 있다가 이어지면 보낸다
 const TKQ=[];
-function tkOut(s){const o={c:s};TK.o=s;if(T.me){const p=[Math.round(T.me.x),Math.round(T.me.y)];if(T.camp!=null)o.s=p;else if(tab=='town'&&S.town&&!S.opt.hid){o.p=p;LV.px=p}}lvSend(o)}
+function tkOut(s){
+ const o={c:s};
+ TK.o=s;
+ if(T.me){const p=[Math.round(T.me.x),Math.round(T.me.y)];if(T.camp!=null)o.s=p;else if(tab=='town'&&S.town&&!S.opt.hid){o.p=p;LV.px=p}}
+ lvSend(o)
+}
 function tkFlush(){while(TKQ.length)tkOut(TKQ.shift()[0])}
-function tkPut(s){if(LV.ws?.readyState==1&&LV.ok)return tkOut(s);const q=[s,Date.now()];TKQ.push(q);if(TKQ.length>4)TKQ.shift();if(!LV.ws){LV.t=0;lvOpen()}else if(LV.ws.readyState==1&&!LV.ok)lvHi();setTimeout(()=>{const i=TKQ.indexOf(q);if(i<0)return;TKQ.splice(i,1);toast(TKX.far);const e=$('.chb input');if(e&&!e.value)e.value=s},8000)}
+function tkPut(s){
+ if(LV.ws?.readyState==1&&LV.ok)return tkOut(s);
+ const q=[s,Date.now()];
+ TKQ.push(q);
+ if(TKQ.length>4)TKQ.shift();
+ if(!LV.ws){LV.t=0;lvOpen()}else if(LV.ws.readyState==1&&!LV.ok)lvHi();
+ setTimeout(()=>{const i=TKQ.indexOf(q);if(i<0)return;TKQ.splice(i,1);toast(TKX.far);const e=$('.chb input');if(e&&!e.value)e.value=s},8000)
+}

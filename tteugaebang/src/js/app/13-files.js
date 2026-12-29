@@ -1,0 +1,82 @@
+/* ---------- 파일 ---------- */
+function ask(accept,multi,cam){
+ return new Promise(ok=>{
+  const f=$('#file');
+  f.value='';
+  f.accept=accept;
+  f.multiple=!!multi;
+  if(cam)f.setAttribute('capture','environment');
+  else f.removeAttribute('capture');
+  f.onchange=()=>ok([...f.files]);
+  f.click()
+ })
+}
+async function shrink(file,max){
+ const u=URL.createObjectURL(file);
+ try{
+  const i=new Image();
+  i.src=u;
+  await i.decode();
+  const k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');
+  c.width=Math.round(i.naturalWidth*k);
+  c.height=Math.round(i.naturalHeight*k);
+  const x=c.getContext('2d');
+  x.fillStyle='#fff';
+  x.fillRect(0,0,c.width,c.height);
+  x.drawImage(i,0,0,c.width,c.height);
+  return{b:await new Promise(r=>c.toBlob(r,'image/jpeg',.86)),r:c.height/c.width}
+ }finally{URL.revokeObjectURL(u)}
+}
+const CDN='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+function pdfjs(){
+ return window.pdfjsLib?Promise.resolve(pdfjsLib):new Promise((ok,no)=>{
+  const s=document.createElement('script');
+  s.src=CDN+'pdf.min.js';
+  s.crossOrigin='anonymous';
+  s.integrity='sha512-q+4liFwdPC/bNdhUpZx6aXDx/h77yEQtn4I1slHydcbZK34nLaR3cAeYSJshoxIOq3mjEf7xJE8YWIUHMn+oCQ==';
+  s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=CDN+'pdf.worker.min.js';ok(pdfjsLib)};
+  s.onerror=()=>no(Error('net'));
+  document.head.append(s)
+ })
+}
+async function addPages(p,fs){
+ const stay=!!fs;
+ fs||=await ask('image/*,application/pdf',true);
+ if(!fs.length)return;
+ toast('도안을 넣는 중이에요');
+ p.pages||=[];
+ for(const f of fs)try{
+  if(f.type=='application/pdf'||/\.pdf$/i.test(f.name)){
+   const d=await pdfOpen(f);
+   for(let i=1;i<=Math.min(60,d.numPages);i++){
+    const g=await d.getPage(i),v0=g.getViewport({scale:1}),v=g.getViewport({scale:1500/v0.width}),c=document.createElement('canvas');
+    c.width=v.width;
+    c.height=v.height;
+    await g.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
+    if(i<3&&!p.pic&&!p.noAuto)try{
+     const q=await coverBox(g,v);
+     if(q){
+      const m=document.createElement('canvas'),s=Math.min(1,900/Math.max(q.w,q.h));
+      m.width=q.w*s;
+      m.height=q.h*s;
+      m.getContext('2d').drawImage(c,q.x,q.y,q.w,q.h,0,0,m.width,m.height);
+      const k=uid();
+      await put('blob',k,await new Promise(r=>m.toBlob(r,'image/jpeg',.9)));
+      p.pic=k
+     }
+    }catch(e){}const links=(await g.getAnnotations()).filter(a=>/^https?:/i.test(a.url||'')).map(a=>{
+     const q=v.convertToViewportRectangle(a.rect);
+     return{u:a.url,x:Math.min(q[0],q[2])/v.width,y:Math.min(q[1],q[3])/v.height,w:Math.abs(q[2]-q[0])/v.width,h:Math.abs(q[3]-q[1])/v.height}
+    });
+    const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.88)),id=uid();
+    await put('blob',id,b);
+    p.pages.push({b:id,r:c.height/c.width,links});
+    c.width=c.height=0
+   }
+   if(d.numPages>60)toast('60쪽까지만 넣었어요')
+  }
+  else{const o=await shrink(f,2000),id=uid();await put('blob',id,o.b);p.pages.push({b:id,r:o.r})}
+ }catch(e){toast(e.message=='net'?'PDF를 처음 넣을 때는 인터넷이 필요해요':`${f.name} 파일을 열지 못했어요`)}
+ save();
+ if(stay){panel();if(p.pages.length)toast('도안을 넣었어요. 도안 단추를 누르면 열려요')}else if(p.pages.length)openV(p.id)
+}

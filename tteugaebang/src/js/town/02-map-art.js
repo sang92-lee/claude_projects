@@ -1,0 +1,232 @@
+/* ---------- 지도 그리기 ---------- */
+const T={
+ cx:0,
+ cy:0,
+ vx:0,
+ vy:0,
+ joy:null,
+ me:null,
+ path:[],
+ woods:new Map(),
+ last:6,
+ ask:{},
+ near:'',
+ fade:0,
+ follow:0,
+ drag:0,
+ camps:{n:[],l:[]},
+ campsT:0,
+ amp:0,
+ arm:0
+};
+let twRaf=0,twT=0;
+const twOld=()=>{for(const w of T.woods.values())w.at=0};
+const tArt=new Map();
+let baking=0;
+function art(K,mk,w,h){
+ let a=tArt.get(K);
+ if(a){tArt.delete(K);tArt.set(K,a);return a.c}
+ if(baking>5)return null;
+ baking++;
+ a={c:null};
+ tArt.set(K,a);
+ if(tArt.size>170)tArt.delete(tArt.keys().next().value);
+ bake(mk(),w*T.q,h*T.q).then(c=>a.c=c,()=>{}).finally(()=>baking--);
+ return null
+}
+const so=(p,f,s,w=3)=>`<path d="${p}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`,
+dk2=(c,t=.24)=>mix(c,'#5a3040',t),
+sha=(w,h=9)=>`<ellipse cx="0" cy="2" rx="${w}" ry="${h}" fill="#4d5a3a" opacity=".2"/>`;
+const hutS=(c,lit,ho=0)=>{
+ if(ho)return houseS(c,lit,ho);
+ const d=dk2(c),l=mix(c,'#ffffff',.5);
+ return`<svg viewBox="-66 -152 132 168">${sha(62,11)}${so('M-50-24C-58-96-30-124 0-124S58-96 50-24Z',c,d)}<path d="M-34-34C-40-84-22-112-10-118M-12-32C-14-80-8-108-3-120M12-32C14-80 8-108 3-120M34-34C40-84 22-112 10-118" fill="none" stroke="${l}" stroke-width="4" opacity=".75"/>${so('M-46-34H46Q60-34 60-18T46-2H-46Q-60-2-60-18T-46-34Z',l,d)}<path d="${[-44,-32,32,44].map(q=>`M${q}-27v18`).join('')}" fill="none" stroke="${d}" stroke-width="3" opacity=".45"/><path d="${fuzz(0,-130,16,15,14,3,4)}" fill="${l}" stroke="${d}" stroke-width="3"/>${so('M-17 0V-26Q-17-46 0-46T17-26V0Z','#A8714B',dk2('#A8714B',.4))}<circle cx="8" cy="-19" r="2.6" fill="#FFE9B0"/><circle cx="0" cy="-74" r="14" fill="${lit?'#FFE08A':'#8FA6B8'}" stroke="${d}" stroke-width="3"/><path d="M0-87v26M-13-74h26" fill="none" stroke="${d}" stroke-width="2.4"/></svg>`
+};
+const treeS=(c,k)=>k?`<svg viewBox="-34 -96 68 106">${sha(24,7)}<path d="M0 0V-20" fill="none" stroke="#A8714B" stroke-width="9"/>${[0,1,2].map(i=>so(`M${-28+i*6}-${14+i*24}Q0-${4+i*24} ${28-i*6}-${14+i*24}L0-${58+i*17}Z`,mix(c,'#ffffff',i*.14),dk2(c))).join('')}</svg>`:`<svg viewBox="-34 -96 68 106">${sha(22,7)}<path d="M0 0V-26" fill="none" stroke="#A8714B" stroke-width="9"/><g transform="translate(0 -52)">${ball(c,27)}<circle r="27" fill="none" stroke="${dk2(c)}" stroke-width="3"/></g></svg>`;
+// 해변: 야자나무, 조개와 불가사리. 바다는 숲 오른쪽 끝에 있다
+const SEAX=800,seaX=y=>SEAX+8*Math.sin(y/CH*Math.PI*10)+5*Math.sin(y/CH*Math.PI*22);
+const palmS=c=>`<svg viewBox="-34 -96 68 106">${sha(20,6)}<path d="M-2 0Q6-30-2-62" fill="none" stroke="#A97B4F" stroke-width="8"/><path d="M-1-14h7M1-28h7M0-42h7" fill="none" stroke="#7F5836" stroke-width="2.4"/>${['M-2-62Q-26-70-32-46Q-18-58-2-58Z','M-2-62Q24-72 31-46Q16-58-2-58Z','M-2-63Q-28-88-33-68Q-20-70-2-60Z','M-2-63Q22-92 32-70Q18-72-2-60Z','M-3-62Q-14-94 4-92Q10-78 1-60Z'].map((p,i)=>so(p,i%2?mix(c,'#ffffff',.18):c,dk2(c,.34),2.6)).join('')}<circle cx="-6" cy="-58" r="4.6" fill="#8A5A34"/><circle cx="3" cy="-56" r="4.6" fill="#A9713F"/></svg>`,
+shellS=c=>c=='#E8694F'?`<svg viewBox="-18 -30 36 36">${sha(11,3)}<path d="M0-24L4-15L14-14L7-7L9 2L0-3L-9 2L-7-7L-14-14L-4-15Z" fill="#F2857B" stroke="#B8574F" stroke-width="2.6" stroke-linejoin="round"/></svg>`:`<svg viewBox="-18 -30 36 36">${sha(11,3)}<path d="M-5 0Q-17-6-13-15Q-8-23 0-23T13-15Q17-6 5 0Z" fill="${c=='#F2C25B'?'#FBE3C6':'#F4C9D4'}" stroke="#B98482" stroke-width="2.6" stroke-linejoin="round"/><path d="M0-2V-19M-3-3L-8-16M3-3L8-16" fill="none" stroke="#B98482" stroke-width="1.8"/></svg>`;
+function seaDraw(x,o,t){
+ const p=(g,w)=>{
+  x.beginPath();
+  x.moveTo(o.x+CW+400,o.y-26);
+  x.lineTo(o.x+CW+60,o.y-26);
+  x.quadraticCurveTo(o.x+seaX(30)+g,o.y-24,o.x+seaX(30)+g,o.y+30);
+  for(let y=30;y<=CH-60;y+=14)x.lineTo(o.x+seaX(y)+g+Math.sin(t*.9+y*.02)*w,o.y+y);
+  x.quadraticCurveTo(o.x+seaX(CH-60)+g,o.y+CH-8,o.x+CW+60,o.y+CH-6);
+  x.lineTo(o.x+CW+400,o.y+CH-6);
+  x.closePath()
+ };
+ const L=[['#E9D09A',-15,1],['#FFFFFF',-5,4],['#A9DDE8',3,4],['#7FC6DC',34,6]];
+ for(const[c,g,w]of L){p(g,w);x.fillStyle=c;x.fill()}
+ x.save();
+ x.clip();
+ x.strokeStyle='#ffffffaa';
+ x.lineWidth=3;
+ x.lineCap='round';
+ for(let i=0;i<34;i++){
+  const X=o.x+850+(i*67)%330,Y=o.y+20+(i*131)%(CH-60),q=Math.sin(t*.7+i)*6;
+  x.beginPath();
+  x.moveTo(X+q,Y);
+  x.quadraticCurveTo(X+q+7,Y-5,X+q+14,Y);
+  x.quadraticCurveTo(X+q+21,Y+5,X+q+28,Y);
+  x.stroke()
+ }
+ x.restore()
+}
+const mushS=c=>`<svg viewBox="-18 -30 36 36">${sha(12,4)}${so('M-5 0V-10H5V0Z','#FFF6E6','#C9A08A',2.4)}${so('M-14-9Q-13-25 0-25T14-9Z',c,dk2(c),2.6)}<circle cx="-5" cy="-16" r="2.4" fill="#fff"/><circle cx="5" cy="-14" r="2" fill="#fff"/></svg>`;
+// 숲마다 다른 쉼터
+const LAND=[
+ ()=>`<path d="M-30-4L28-16M30-4L-28-16" fill="none" stroke="#8A5A34" stroke-width="11"/><path d="M0-14Q-30-22-18-48Q-12-40-8-44Q-10-66 6-78Q4-60 16-52Q30-30 0-14Z" fill="#F2914A" stroke="#C25A2E" stroke-width="3"/><path d="M0-16Q-14-24-4-42Q14-28 0-16Z" fill="#FFE08A"/><ellipse cx="-60" cy="-8" rx="16" ry="10" fill="#A8714B" stroke="#6B4028" stroke-width="3"/><ellipse cx="60" cy="-8" rx="16" ry="10" fill="#A8714B" stroke="#6B4028" stroke-width="3"/>`,
+ ()=>`<path d="M0 0V-46" fill="none" stroke="#A8714B" stroke-width="15"/><path d="${fuzz(0,-76,50,34,18,5,3)}" fill="#F7C6D0" stroke="#C98292" stroke-width="3"/><circle cx="-20" cy="-82" r="5" fill="#fff"/><circle cx="14" cy="-92" r="5" fill="#fff"/><circle cx="24" cy="-68" r="5" fill="#fff"/><path d="M-66-4v-14M-26-4v-14M-72-20h52" fill="none" stroke="#8A5A34" stroke-width="7"/>`,
+ ()=>`<path d="M-40 2L-26-86" fill="none" stroke="#B98A5E" stroke-width="6"/><path d="M-84-62Q-74-108-24-110Q26-104 34-54Q22-64 10-55Q-2-66-14-58Q-26-68-38-60Q-50-70-62-61Q-74-70-84-62Z" fill="#F2857B" stroke="#B8574F" stroke-width="3"/><path d="M-24-109Q-46-92-38-60Q-26-68-14-58Q-4-90-24-109ZM-24-109Q-70-100-84-62Q-74-70-62-61Q-56-94-24-109ZM-24-109Q8-96 10-55Q22-64 34-54Q26-100-24-109Z" fill="#FFF6E6" opacity=".55"/><path d="M-8 2L4-18H40L48 2" fill="none" stroke="#B98A5E" stroke-width="5"/><path d="M-12-14L-2-34L10-20H44Q48-14 42-12H6Z" fill="#8FC9DE" stroke="#4F8CA8" stroke-width="3"/><path d="M52 4V-18H58V-24H63V-18H69V-24H74V-18H80V4Z" fill="#EBCB8B" stroke="#B9914F" stroke-width="3"/><path d="M62 4V-6Q66-12 70-6V4Z" fill="#B9914F"/>`,
+ ()=>`<circle cy="-24" r="28" fill="#fff" stroke="#9DB6C6" stroke-width="3"/><circle cy="-66" r="21" fill="#fff" stroke="#9DB6C6" stroke-width="3"/><path d="M-18-50Q0-38 18-50L20-42Q0-30-20-42Z" fill="#E8694F" stroke="#A8412F" stroke-width="2.5"/><circle cx="-7" cy="-70" r="2.8" fill="#3A2430"/><circle cx="7" cy="-70" r="2.8" fill="#3A2430"/><path d="M0-64l14 4l-14 3Z" fill="#F09A4A"/><path d="M-19-80Q0-100 19-80Z" fill="#8FBAD6" stroke="#4D7594" stroke-width="3"/>`,
+ ()=>`<path d="M-52 0V-60M52 0V-60" fill="none" stroke="#8A5A34" stroke-width="9"/><path d="M-66-58L-46-98H46L66-58Z" fill="#E58A7A" stroke="#A85A4C" stroke-width="3"/><path d="M-22-98L-32-58M22-98L32-58M0-98V-58" fill="none" stroke="#FFF1E2" stroke-width="7"/><path d="M-38-14H38V-4H-38Z" fill="#C99368" stroke="#8A5A34" stroke-width="3"/><circle cy="-40" r="8" fill="#FFE08A" stroke="#8A5A34" stroke-width="2.5"/>`,
+ ()=>`<path d="M-76 0Q-40-46 0-46T76 0Z" fill="#7E8FC0" stroke="#56659A" stroke-width="3"/><path d="M0-104l9 20l22 2l-17 14l5 21l-19-11l-19 11l5-21l-17-14l22-2Z" fill="#FFE08A" stroke="#C99A3A" stroke-width="3" stroke-linejoin="round"/><circle cx="-44" cy="-20" r="3" fill="#FFF6D8"/><circle cx="40" cy="-16" r="3" fill="#FFF6D8"/>`
+];
+const folkS=(h,kn)=>sheetOf(h.k,h.c,{hook:h.w?.[0]?.[2],cloth:h.cl,acc:ACCS[h.ac]?h.ac:'',yarn:h.w?.[0]?.[1]||'#C24D6B',len:14,knit:kn});
+// 숲마다 늘 같은 자리에 나무와 꽃
+const deco=new Map();
+function decoOf(f){
+ if(deco.has(f))return deco.get(f);
+ const R=rnd(f*7+3),l=[],th=thm(f),c=cell(f),add=(t,x,y,o)=>l.push({t,x:c.x+x,y:c.y+y,...o}),tr=()=>({c:th.t[R()*3|0]});
+ LOTS.forEach(([x,y],i)=>{
+  const o=x==82||x==547?-54:54;
+  add('tree',x+o,y-58-R()*8,tr());
+  if(R()<.75)add('mush',x+(i%2?72:-60),y-52-R()*16,{c:pickR(R,['#E8694F','#F2C25B','#B99BD0'])});
+  for(let j=0;j<2;j++)add('fl',x-50+R()*120,y+78+R()*8,{c:th.f[R()*2|0]})
+ });
+ add('sign',262,478);
+ add('quiz',480,852);
+ add('land',645,400);
+ add('tree',230,712,tr());
+ add('tree',290,742,tr());
+ add('tree',342,700,tr());
+ add('fl',250,770,{c:th.f[0]});
+ add('fl',318,775,{c:th.f[1]});
+ add('fl',210,756,{c:th.f[0]});
+ add('mush',356,745,{c:'#E8694F'});
+ add('tree',500,700,tr());
+ add('tree',612,718,tr());
+ for(let i=0;i<7;i++)add('fl',520+R()*110,690+R()*80,{c:th.f[i%2]});
+ for(const x of[12,828])for(const y of x<99?[642]:[492,642])add('tree',x,y,tr());
+ for(const y of[14,1112])for(const x of[356,484])add('tree',x,y,tr());
+ if(th.sea)for(let i=l.length;i--;)if(l[i].x-c.x>SEAX-34)l.splice(i,1);
+ if(deco.size>12)deco.delete(deco.keys().next().value);
+ deco.set(f,l);
+ return l
+}
+const pickR=(R,a)=>a[R()*a.length|0];
+async function wood(f,force){
+ const w=T.woods.get(f),n=Date.now();
+ if(!force&&(T.ask[f]>n||w&&n-w.at<90000))return;
+ T.ask[f]=n+9000;
+ try{
+  const r=await api('wood?f='+f);
+  T.last=Math.max(6,r.last);
+  T.err=0;
+  T.woods.set(f,{at:Date.now(),m:new Map(r.l.map(h=>[h.s,h]))});
+  if(T.woods.size>14)T.woods.delete(T.woods.keys().next().value);
+  if(S.town){twDot(r.gift);palN(r.rq);T.ml=r.ml||0}
+ }catch(e){T.err=1;if(!T.told){T.told=1;oops(e)}}
+}
+const twDot=n=>{T.gift=n;$('.twb .pri .dot')?.toggleAttribute('hidden',!(n>(S.town?.gs||0)))};
+const boardD=(x,t,X,Y,z=13,bg='#F4DDB4',ed='#A8714B')=>{
+ x.font=`700 ${z}px "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Hiragino Sans",sans-serif`;
+ const w=Math.max(54,x.measureText(t).width+22),h=z+15,T0=Y-26-h;
+ x.fillStyle='#4d3a4a33';
+ x.beginPath();
+ x.ellipse(X,Y,20,5,0,0,7);
+ x.fill();
+ x.strokeStyle='#8A5A34';
+ x.lineWidth=7;
+ x.beginPath();
+ x.moveTo(X,Y);
+ x.lineTo(X,Y-27);
+ x.stroke();
+ x.fillStyle=bg;
+ x.strokeStyle=ed;
+ x.lineWidth=3.5;
+ x.beginPath();
+ x.roundRect(X-w/2,T0,w,h,5);
+ x.fill();
+ x.stroke();
+ x.fillStyle='#5A3650';
+ x.textAlign='center';
+ x.textBaseline='middle';
+ x.fillText(t,X,T0+h/2+z*.06)
+};
+const pill=(x,k,t,X,y,z=15,bg='#FFFAF5',fg='#5A3650')=>{
+ x.font=`700 ${z*.86*k}px "Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif`;
+ const w=x.measureText(t).width/k+18;
+ x.fillStyle=bg;
+ x.beginPath();
+ x.roundRect((X-w/2)*k,(y-z*.8)*k,w*k,z*1.6*k,z*.8*k);
+ x.fill();
+ x.fillStyle=fg;
+ x.textAlign='center';
+ x.textBaseline='middle';
+ x.fillText(t,X*k,(y+z*.05)*k)
+};
+function twSize(){
+ const c=$('.town canvas');
+ if(!c)return null;
+ const w=c.clientWidth,h=c.clientHeight,d=Math.min(2.5,Math.max(1.5,devicePixelRatio||1)),W=Math.round(w*d),H=Math.round(h*d);
+ if(!W)return null;
+ if(c.width!=W||c.height!=H){c.width=W;c.height=H}T.z||=S.opt.zm||1;
+ const u0=Math.min(w,460)/390;
+ T.u0=u0;
+ T.u=u0*T.z;
+ T.ox=(w/T.u-390)/2;
+ T.vh=h/T.u;
+ T.d=d;
+ T.vw=w/T.u;
+ const q=Math.min(3.2,u0*d*1.25);
+ if(T.q!=q){T.q=q;tArt.clear()}return c
+}
+const rowsN=()=>Math.ceil(T.last/COLS),
+colsN=()=>Math.min(COLS,T.last),
+clampCam=dt=>{
+ // 한계선이 갑자기 바뀌지 않게: 공원 아래로 다가갈수록 위가 열리고, 바뀐 한계는 천천히 따라간다
+ const sm=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)},
+ pk=T.me.y<0||T.cy+T.vh/2<0,
+ A=CW-30,
+ B=CW*2+30-T.vw,
+ s=pk?1:sm(Math.min(T.cx-A,B-T.cx)/170),
+ L=[];
+ for(const[c,sz,view]of[['cx',colsN()*CW,T.vw],['cy',rowsN()*CH,T.vh]]){
+  let a=c=='cy'?-210-(PKH-190)*s:-140/* 구석 집이 작은 지도에 깔리지 않게 바깥까지 보여준다 */,
+  m=sz-view+(c=='cy'?96:colsN()==COLS&&(Math.floor((T.cy+T.vh/2)/CH)*COLS+COLS-1)%6==2?150:110);
+  if(c=='cx'&&pk){a=A;m=B}if(m<a)a=m=(a+m)/2;
+  L.push(a,m)
+ }
+ const o=T.L,
+ p=T.Lm,
+ far=!o||!dt||!p||p[2]!=T.vw||p[3]!=T.vh||Math.hypot(T.me.x-p[0],T.me.y-p[1])>160||Math.hypot(T.cx-p[4],T.cy-p[5])>400,
+ e=far?1:Math.min(1,dt*4.5);
+ T.L=far?L:L.map((v,i)=>o[i]+(v-o[i])*e);
+ for(const[c,v,k]of[['cx','vx',0],['cy','vy',2]]){const a=T.L[k],m=T.L[k+1];if(T[c]<a){T[c]=a;T[v]=T['f'+c[1]]=0}else if(T[c]>m){T[c]=m;T[v]=T['f'+c[1]]=0}}
+ if(T.drag||far)T.fx=T.fy=0;
+ T.Lm=[T.me.x,T.me.y,T.vw,T.vh,T.cx,T.cy]
+};
+// 집과 쉼터는 뚫고 지나가지 못한다
+const LANDB=[[34,-22,2],[18,-22,2],[62,-40,2],[28,-26,2],[46,-24,2],[56,-28,2]];
+function blocked(X,Y){
+ const f=cellAt(X,Y);
+ if(f<0)return pkBlock(X,Y);
+ if(!isWood(f))return true;
+ const c=cell(f),x=X-c.x,y=Y-c.y;
+ if((f-1)%6==2&&x>SEAX-16)return true;
+ for(const[a,b]of LOTS)if(Math.abs(x-a)<56&&y>b-50&&y<b+3)return!!T.woods.get(f)?.m.has(LOTS.findIndex(l=>l[0]==a&&l[1]==b));
+ const L=LANDB[(f-1)%6];
+ return Math.abs(x-645)<24&&y>384&&y<406||Math.abs(x-645)<L[0]&&y>298+L[1]&&y<298+L[2]
+}
+let grassP=null;
+const pathOf=(fn,a,b)=>{const p=new Path2D();for(let q=a;q<=b;q+=20){const[x,y]=fn(q);q==a?p.moveTo(x,y):p.lineTo(x,y)}return p},
+RV=pathOf(y=>[vx(y),y],0,CH),
+RH=pathOf(x=>[x,hy(x)],0,CW),
+RSV=pathOf(()=>[0,0],0,0),
+RSH=new Path2D();
+for(let y=0;y<CH;y+=56){RSV.moveTo(vx(y),y);RSV.lineTo(vx(y+14),y+14)}
+for(let x=0;x<CW;x+=56){RSH.moveTo(x,hy(x));RSH.lineTo(x+14,hy(x+14))}

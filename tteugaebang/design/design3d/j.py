@@ -10,15 +10,16 @@ FAR=lambda:ohook((9000,286.,4.0),(1,0,0),gl=318)
 def autocam(Q,margin=40,W=700,H=500):
     R=SCN.rot(Q);lo=R[:,:2].min(0)-margin;hi=R[:,:2].max(0)+margin;zm=min(W/(hi[0]-lo[0]),H/(hi[1]-lo[1]));c=(lo+hi)/2
     SCN.ZM=zm;SCN.OX=c[0]-W/2/zm;SCN.OY=c[1]-H/2/zm;return zm
-def square(n=16,rows=16):
+def square(n=16,rows=16,HH=-1.5*r,flat=False):
     m=n-1;xe=X1+L*n;xm=[X1+L*(n-2-k)+.74*L for k in range(m)];cx=(xm[0]+xm[-1])/2
-    YS=yc-w;P=chain_base(n)+rise(xe)
+    YS=yc-w;P=chain_base(n)+rise(xe);sz=(lambda a:[(p[0],p[1],p[2]+ZL)+tuple(p[3:]) for p in a]) if flat else (lambda a:a)   # flat: 사슬 줄과 첫 줄도 윗줄들과 같은 깊이에 세운다
+    P=sz(P)
     for j in range(rows):
-        HH=-1.5*r;yt=YS-5.55*r-HH;y2=yt-2.3*r;mir=(j%2==1)
-        z=(lambda a:a) if j==0 else zm2
+        yt=YS-5.55*r-HH;y2=yt-2.3*r;mir=(j%2==1)
+        z=(lambda a:a) if (j==0 and not flat) else zm2
         if j==0:
-            R=[(xm[0]+3.1*r+10,y2+1.6*r,ZL+1.6*r)]+vhead(xm[0],y2)+[(xm[0]+3.1*r+14,y2+1.8*r,ZL-1.8*r),(xe+12,yc-w-2.6*r,2.2*r)]
-            R+=[(xe+23,yc-w-1.6*r,2.6*r),(xe+19,yc-.1*w,2.5*r),(xe+11,yc+.36*w,2.1*r),(xe+5,yc+.34*w,-1.4*r),(xe-8,yc+.2*w,-3.2*r),(xe-L+26,yc-.1*w,-5.0*r)]
+            R=[(xm[0]+3.1*r+10,y2+1.6*r,ZL+1.6*r)]+vhead(xm[0],y2)+[(xm[0]+3.1*r+14,y2+1.8*r,ZL-1.8*r)]+sz([(xe+12,yc-w-2.6*r,2.2*r)])
+            R+=sz([(xe+23,yc-w-1.6*r,2.6*r),(xe+19,yc-.1*w,2.5*r),(xe+11,yc+.36*w,2.1*r),(xe+5,yc+.34*w,-1.4*r),(xe-8,yc+.2*w,-3.2*r),(xe-L+26,yc-.1*w,-5.0*r)])
         else:
             # 줄 끝의 기둥 사슬 하나(가장자리의 작은 고리)와 첫 코의 머리
             e0=xm[0]+3.4*r

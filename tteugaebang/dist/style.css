@@ -505,9 +505,9 @@ a.btn{display:grid;place-items:center;text-decoration:none;box-sizing:border-box
 
 .sqv{position:relative;background:#2B1C30;width:min(100%,calc(62dvh*.842));margin-left:auto;margin-right:auto;aspect-ratio:320/380;border-radius:18px;overflow:hidden;margin-bottom:14px;background:#F3E3C8;border:3px solid var(--line)}
 .sqv>i{position:absolute;inset:0;display:block}.sqv>i>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.sqt,.sqw,.sqf{z-index:900}
+.sqt,.sqw,.sqf,.sqk{z-index:900}
 .sqw,.sqf{position:absolute;left:0;right:0;display:grid}
-.sqw{top:0;height:25.26%}.sqf{top:25.26%;height:60.53%}
+.sqk{position:absolute;left:0;right:0;top:0;height:25.26%;display:grid}.sqv.ed .sqk{display:none}.sqw{top:0;height:25.26%}.sqf{top:25.26%;height:60.53%}
 .sqv button{border:0;background:none;padding:0;border-radius:10px;min-height:0}
 .sqt{position:absolute;left:0;right:0;top:25.26%;height:60.53%;touch-action:none}
 .sqv.ed .sqt,.sqv:not(.ed) .sqw,.sqv:not(.ed) .sqf{display:none}
@@ -524,7 +524,7 @@ a.btn{display:grid;place-items:center;text-decoration:none;box-sizing:border-box
 .sqm q{position:absolute;bottom:92%;background:#fff;color:#4B2E42;border:2px solid #5A3650;border-radius:12px;padding:3px 9px;font-size:13px;line-height:1.3;max-width:150px;width:max-content;text-align:center;quotes:none;overflow-wrap:anywhere}
 .sqm q:empty{display:none}
 .sqc{display:flex;gap:8px;margin-bottom:12px}.sqc[hidden]{display:none}
-.sqc input{flex:1;min-width:0;font-size:16px;border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card);color:var(--ink)}
+#sheet .sqc textarea{min-height:0;margin:0}.sqc textarea{resize:none;overflow:hidden;height:46px;line-height:1.4;font-family:inherit;flex:1;min-width:0;font-size:16px;border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card);color:var(--ink)}
 .sqv button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--main);background:rgba(255,255,255,.28)}
 .dcs button.sqno{opacity:.55}.dcs button.sqno small{font-size:11px;line-height:1.25}
 

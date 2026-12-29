@@ -39,7 +39,7 @@ def build(k,fo):
 def solve_m(k,fo,ref=None):
     ctrl,h,ex=build(k,fo);P,pin=resample(ctrl,r/3);N=len(P)
     i2=idx(P,ex['i2p']);iF=idx(P,ex['fp'][:3]);ib=idx(P,ex['back']);ik1=idx(P,l2ch.KM1)
-    i3=idx(P,l2ch.KM3);K=np.load(KNF);J=min(len(K),ik1+1);P[:J]=K[:J];pin[:J]=True
+    i2,i3,ib=l2ch.freeze(P,pin,ex['back'])
     if ref is not None and k in(2,3,4):
         P[:ib-8]=ref[:ib-8];pin[:ib-8]=True      # 원래 고리는 2번 장에서 푼 모양 그대로
     sh=[(ib+12,iF-30,(.5 if k==2 else .92))]

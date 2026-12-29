@@ -19,8 +19,8 @@ def build(k,fo):
     return base+[l2.W((690,570),-30),l2.W((640,470),-26)]+list(fo),h,ex
 def solve_ctrl(ctrl,h,ex,fp):
     P,pin=resample(ctrl,r/3);N=len(P);i2=idx(P,ex['i2p']);iF=idx(P,fp[:3]);ib=idx(P,ex['back']);ik1=idx(P,l2ch.KM1)
-    K=np.load(KNF);J=min(len(K),ik1+1);P[:J]=K[:J];pin[:J]=True
-    Q=relax(P,pin,r,h,it=520,smooth=.18,shrink=[(i2,iF-30,.5)],free=(iF-30,N-1));return Q,dict(i2=i2,iF=iF,ib=ib)
+    i2,i3,ib=l2ch.freeze(P,pin,ex['back'])
+    Q=relax(P,pin,r,h,it=520,smooth=.18,shrink=[(i2,i3,.5),(ib,iF-30,.5)],free=(iF-30,N-1));return Q,dict(i2=i2,iF=iF,ib=ib)
 def run(ks):
     CC.hand();fo,S=l2.finger_over();h3=[l2.H.layer('f3',**l2.F3)];t3=[l2.H.layer('f3t',**l2.F3)];tail=np.load('m_ref.npz')['tail']
     for k in ks:

@@ -1066,7 +1066,7 @@ button.ttlr:focus-visible{outline:3px solid var(--main);outline-offset:-3px;bord
 /* 선물: 문 앞에 놓인 낮은 상 */
 .rfg{position:absolute;z-index:18;left:12px;right:12px;bottom:calc(68px + var(--sb));max-width:520px;margin:0 auto;box-sizing:border-box;padding:8px 8px 6px;border-radius:22px;background:var(--hc);color:var(--hi);box-shadow:var(--sd)}
 .rf .rfg .pl{margin:0 0 4px;padding:0 6px;font:600 13px/18px var(--f);color:var(--hs)}.rf .gifts{gap:4px}.rf .gifts button{min-width:0;min-height:68px;padding:4px 2px;border:0;border-radius:14px;background:var(--chip);color:var(--hi)}.rf .gifts small{font:600 12px/14px var(--f);overflow-wrap:anywhere}.rf .gifts svg,.rf .gifts canvas{height:34px;width:auto}
-.rfg.ok{padding:12px 16px;text-align:center;width:max-content;max-width:calc(100% - 24px)}.rfg.ok p{margin:0;font:600 14px/20px var(--f)}.rf.gf:has(.rfg.ok){--b:calc(124px + var(--sb))}
+.rfg.ok{padding:12px 16px;text-align:center;width:max-content;max-width:calc(100% - 24px)}.rfg.ok p{margin:0;font:600 14px/20px var(--f)}.rf.gf.gd{--b:calc(124px + var(--sb))}
 .rfw{position:absolute;z-index:19;left:12px;top:calc(56px + var(--st));max-width:calc(100% - 84px);margin:0;padding:6px 14px;border-radius:16px;background:var(--hc);color:var(--hi);font:500 13px/18px var(--f);box-shadow:var(--sd)}
 /* 꾸미기: 방은 살짝 작아지며 위로 가고, 물건 상이 아래에서 올라온다 */
 .rf:has(.sqv.ed) .rfs{transform:translateY(calc(var(--ty) - var(--ry))) scale(var(--es))}
@@ -1084,7 +1084,7 @@ button.ttlr:focus-visible{outline:3px solid var(--main);outline-offset:-3px;bord
 @media(max-height:640px) and (orientation:portrait){.rf{--es:.7}.rf.gf:not(.kb){--b:calc(166px + var(--sb))}.rf .rfg:not(.ok) .pl{margin:0 0 2px;font-size:12px;line-height:14px}.rf .rfg:not(.ok){padding:6px}.rf .gifts button{min-height:62px}.rf .gifts svg,.rf .gifts canvas{height:30px}}
 /* 옆으로 눕힌 폰: 방은 가운데, 단추는 양옆 마당에 */
 @media(max-height:520px) and (orientation:landscape){
- .rf,.rf.gf,.rf.kb,.rf.gf:has(.rfg.ok){--t:calc(6px + var(--st));--b:calc(6px + var(--sb));--es:1;--ty:var(--ry);--sd1:calc(50vw - var(--rw)/2 - 34px)}
+ .rf,.rf.gf,.rf.kb,.rf.gf.gd{--t:calc(6px + var(--st));--b:calc(6px + var(--sb));--es:1;--ty:var(--ry);--sd1:calc(50vw - var(--rw)/2 - 34px)}
  .rf .tw1,.rfw,.rfh{max-width:var(--sd1)}.rf .tw1{left:calc(12px + env(safe-area-inset-left))}.rf .cob{right:calc(12px + env(safe-area-inset-right))}
  .rf .twb{left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right))}
  .rf .sqc{right:auto;margin:0;width:var(--sd1);box-sizing:border-box}
@@ -1099,7 +1099,7 @@ button.ttlr:focus-visible{outline:3px solid var(--main);outline-offset:-3px;bord
  .rf .cob{width:56px;height:56px}.rf .cob svg{width:28px;height:28px}
  .rf .fb,#sheet .rf .sqb .btn,#sheet .rf .sqb .btn[aria-pressed=true]{height:56px;min-height:56px;min-width:56px;border-radius:28px;font-size:17px;padding:0 26px}.rf .fb.fbt{padding:0}.rf .fb svg{width:26px;height:26px}
  .rf .tw1 h2{font-size:19px}.rf .sqm b{font-size:15px;padding:2px 10px}.rf .sqm q{font-size:16px;max-width:220px}.rfg{bottom:calc(84px + var(--sb));max-width:640px;padding:12px}.rf .rfg .pl{font-size:15px;line-height:20px;margin-bottom:6px}.rf .gifts button{min-height:88px}.rf .gifts svg,.rf .gifts canvas{height:46px}.rf .gifts small{font-size:14px;line-height:17px}
- .rf.gf:not(.kb):not(:has(.rfg.ok)){--b:calc(222px + var(--sb))}.rf .sqc{max-width:640px}.rf .sqc .btn,#sheet .rf .sqc textarea,.rfc{height:52px}.rf .sqc .btn{font-size:16px}
+ .rf.gf:not(.kb):not(.gd){--b:calc(222px + var(--sb))}.rf .sqc{max-width:640px}.rf .sqc .btn,#sheet .rf .sqc textarea,.rfc{height:52px}.rf .sqc .btn{font-size:16px}
 }
 /* 알림: 이름표를 가리지 않게 아래 단추 바로 위에 */
 body:has(#sheet[open] .rfs) #toast.up{top:auto!important;bottom:calc(74px + var(--sb))!important}body:has(#sheet[open] .rf.gf:not(.kb) .rfs) #toast.up{bottom:calc(178px + var(--sb))!important}

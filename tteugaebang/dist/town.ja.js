@@ -1438,23 +1438,25 @@ async function hsGet(id){
  h.at=Date.now();
  return HS=h
 }
+const GDONE='<div class="rfg ok"><p>今日の贈りものは届けました。</p></div>';
 // walk: 문으로 걸어 들어온 때. {hand: 누르고 있던 손가락}
 async function house(id,bk,walk){
+ const in0=!walk&&HS?.id==id&&$('#sheet').open&&!!($('#sheet .rf .rfs')||$('#rfbg'));
  let h=bk&&HS?.id==id&&Date.now()-HS.at<3e5?HS:null;
  if(!h){
-  smk('hs',()=>house(id,1));
-  sheet('<div class="rf rfl" style="--fd:'+(rfNt()?'#4A3550':'#FFF1DC')+'"><h2>トントン</h2><p class="muted">ドアを開けています</p></div>');
+  if(!in0)smk('hs',()=>house(id,1)),sheet('<div class="rf rfl" style="--fd:'+(rfNt()?'#4A3550':'#FFF1DC')+'"><h2>トントン</h2><p class="muted">ドアを開けています</p></div>');
   const k=shK;
-  try{h=await hsGet(id)}catch(e){if(shK!=k||!$('#sheet').open)return;if(!bk||HS?.id!=id){close();return oops(e)}h=HS}
+  try{h=await hsGet(id)}catch(e){if(shK!=k||!$('#sheet').open)return;if(!in0&&(!bk||HS?.id!=id)){close();return oops(e)}h=HS}
   if(!$('#sheet').open||shK!=k)return;
  }
  HS=h;
+ if(in0)bk=1;
  bk||fx('door');
  const mine=h.mine;
  if(mine){S.town.n=h.n;S.town.gs=h.cnt.reduce((a,b)=>a+b,0);save();twDot(T.gift=S.town.gs)}
- const fr=palTx[h.pal||0],tot=h.cnt.reduce((a,b)=>a+b,0),RM=sqHtml(h,!mine);
+ const fr=palTx[h.pal||0],tot=h.cnt.reduce((a,b)=>a+b,0),RM=sqHtml(h,!mine,in0);
  const gf=!mine&&!!S.town;
- smk('hs',()=>house(HS.id,1)),sheet(`<div class="rf${mine?' my':''}${gf?' gf':''}${mine||S.town&&h.pal==1?'':' vw'}" tabindex="-1" autofocus style="${rfVar(h)}">${RM}<div class="tw1"><h2>${esc(fkN(h))}の部屋</h2>${h.bot?'<small>ココの住民</small>':''}${ttlTag(mine?S.tt?.on:h.tt)}</div>${h.hid?'<p class="rfw">通報が何度かあったため、いまは自分にだけ見えます。</p>':''}${mine?`<button class="cob" data-a="hsMore" aria-label="家の管理">${ic('hut')}</button>`:h.bot||!S.town?'':`<button class="cob" data-a="hsMore" aria-label="もっと見る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h.1M12 12h.1M18.5 12h.1" stroke-width="3.6"/></svg></button>`}${h.bot?'<div class="rfh" id="sqh" role="note" hidden><p><b class="fkt">'+FKN+'</b> '+(FOLKT[h.bot-1]||'')+' '+FKC+'</p></div>':''}${gf?h.sent?'<div class="rfg ok"><p>今日の贈りものは届けました。</p></div>':`<div class="rfg"><p class="pl">ドアの前にプレゼントを置いていく</p><div class="gifts">${GIFT.map((g,i)=>`<button data-a="twGift" data-id="${i}">${giftSvg(i)}<small>${g}</small></button>`).join('')}</div></div>`:''}<div class="twb">${mine?`${tkOn()&&S.town?`<button class="fb fbt" data-a="rfTalk" aria-label="話す">${ic('talk')}</button>`:''}`:`<button class="fb rfx" data-a="close">${ic('up')}外へ</button>${S.town?h.bot||h.pal==1?'':`<button class="fb ${fr[1]=='main'?'pri':'sub'}" data-a="twFr">${fr[0]}</button>`:`<button class="fb pri" data-a="twJoin" data-id="${h.id}">このとなりに引っ越す</button>`}`}</div></div>`);
+ smk('hs',()=>house(HS.id,1)),sheet(`<div class="rf${mine?' my':''}${gf?' gf':''}${gf&&h.sent?' gd':''}${mine||S.town&&h.pal==1?'':' vw'}" tabindex="-1" autofocus style="${rfVar(h)}">${RM}<div class="tw1"><h2>${esc(fkN(h))}の部屋</h2>${h.bot?'<small>ココの住民</small>':''}${ttlTag(mine?S.tt?.on:h.tt)}</div>${h.hid?'<p class="rfw">通報が何度かあったため、いまは自分にだけ見えます。</p>':''}${mine?`<button class="cob" data-a="hsMore" aria-label="家の管理">${ic('hut')}</button>`:h.bot||!S.town?'':`<button class="cob" data-a="hsMore" aria-label="もっと見る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h.1M12 12h.1M18.5 12h.1" stroke-width="3.6"/></svg></button>`}${h.bot?'<div class="rfh" id="sqh" role="note" hidden><p><b class="fkt">'+FKN+'</b> '+(FOLKT[h.bot-1]||'')+' '+FKC+'</p></div>':''}${gf?h.sent?GDONE:`<div class="rfg"><p class="pl">ドアの前にプレゼントを置いていく</p><div class="gifts">${GIFT.map((g,i)=>`<button data-a="twGift" data-id="${i}">${giftSvg(i)}<small>${g}</small></button>`).join('')}</div></div>`:''}<div class="twb">${mine?`${tkOn()&&S.town?`<button class="fb fbt" data-a="rfTalk" aria-label="話す">${ic('talk')}</button>`:''}`:`<button class="fb rfx" data-a="close">${ic('up')}外へ</button>${S.town?h.bot||h.pal==1?'':`<button class="fb ${fr[1]=='main'?'pri':'sub'}" data-a="twFr">${fr[0]}</button>`:`<button class="fb pri" data-a="twJoin" data-id="${h.id}">このとなりに引っ越す</button>`}`}</div></div>`);
  // 코코 주민 소개는 주민마다 처음 두 번만 뜬다
  const tk='rmb'+h.bot;
  if(h.bot&&(!bk||walk)&&(S.opt[tk]||0)<2){S.opt[tk]=(S.opt[tk]||0)+1;save();rfTip(2)}
@@ -1686,7 +1688,8 @@ Object.assign(WA,{
  async twGift(i,e,el){
   if(el?.disabled)return;
   if(el)el.disabled=true;
-  try{await api('gift',{to:HS.id,g:+i});toast(`${GIFT[i]}を置いてきました`);house(HS.id)}catch(e){if(el)el.disabled=false;e.message=='sent'?toast('今日はもうプレゼントしました'):oops(e)}
+  const h=HS,ok=()=>{h.sent=1;const g=$('.rf .rfg');if(HS==h&&g)g.outerHTML=GDONE};
+  try{await api('gift',{to:h.id,g:+i});toast(`${GIFT[i]}を置いてきました`);ok()}catch(e){if(el)el.disabled=false;if(e.message=='sent'){toast('今日はもうプレゼントしました');ok()}else oops(e)}
  },
  twRep(){const h=HS;rpSheet('h'+h.id,`${h.n}の家`,'',r=>api('report',{to:h.id,...r}))},
  rpY(i){RQP.y=+i;hap('tick');rpSet();if(RQP.y==4)$('#rpt').focus()},

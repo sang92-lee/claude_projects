@@ -264,13 +264,17 @@ function sqKs(){const k=$('.sqk');if(k&&SQ)k.innerHTML=SQ.o.it.filter(q=>q.t=='k
 
 /* ===== 방 창 ===== */
 const sqSn={},sqNew=k=>{const t=Date.now(),b=t-(sqSn[k]||0)>6e5;sqSn[k]=t;return b};
-function sqHtml(h,ro){const live=!!S.town&&(!ro||h.pal==1);sqBye();if(!ro)h={...h,...faceOut(),n:S.town?.n||h.n};if(h.bot)h={...h,dc:RM_FOLK[h.bot-1]?.[0]||h.dc};SQ={h,o:h.bot&&rmFolk(h)||sqHg(ro?sqDec(h.rm):sqMine(),h),ro,sel:null,pp:new Map(),live};
+function sqHtml(h,ro,kp){const live=!!S.town&&(!ro||h.pal==1),pv=kp&&SQ?.h.id==h.id?SQ:null;sqBye();if(!ro)h={...h,...faceOut(),n:S.town?.n||h.n};if(h.bot)h={...h,dc:RM_FOLK[h.bot-1]?.[0]||h.dc};SQ={h,o:h.bot&&rmFolk(h)||sqHg(ro?sqDec(h.rm):sqMine(),h),ro,sel:null,pp:new Map(),live,pv};
  return`<div class="rfs"><div class="rfo" aria-hidden="true"></div><div class="sqv"><i></i><div class="sqpp" aria-hidden="true"></div><div class="sqt"></div><div class="sqk"></div>${ro?'':'<div class="sqe"><div class="sqsl" hidden><button type="button" data-a="sqDel" aria-label="Remove the selected item">×</button></div><div class="sqcl" hidden></div></div>'}</div></div><div class="rfv"></div><div class="sqj" hidden><i></i></div><form class="sqc"${SQ.live&&tkOn()?'':' hidden'}><textarea rows="1" maxlength="40" autocomplete="off" enterkeyhint="enter" aria-label="Say something in the room" placeholder="Say something in the room"></textarea><button class="btn">Send</button><button type="button" class="rfc" data-a="rfTalk" aria-label="Close talk">×</button></form>${ro?'':`<div id="sqp" hidden></div><div class="sqb"><button class="btn main" data-a="sqEd" aria-pressed="false">Decorate</button></div>`}`}
+// 방금까지 보던 방의 그림을 새 방에 옮겨 깐다. 새 그림이 다 되면 그 자리에서 한 번에 바뀐다
+function sqOld(){const b=$('#rfbg'),o=$('.rfo'),i=$('.sqv>i');if(!b||!i)return;const c=b.querySelector('.rfo'),d=b.querySelector('.rfq>i');if(c&&o){o.style.cssText=c.style.cssText;o.replaceChildren(...c.children);if(c.dataset.b)o.dataset.b=c.dataset.b}if(d)i.replaceChildren(...d.children)}
 function sqGo(walk){
- if(SQ)rfPaint(SQ.h);if(!SQ||!$('.sqv'))return;const{h,ro,live}=SQ,in0=walk&&(live||!ro),F=in0?[160,390]:sqFree();sqDraw();
+ const pv=SQ?.pv;if(SQ)SQ.pv=null;if(pv)sqOld();
+ if(SQ)rfPaint(SQ.h);if(!SQ||!$('.sqv'))return;const{h,ro,live}=SQ,in0=walk&&(live||!ro),my=live||!ro?S.town?.id||'me':h.id,was=pv?.pp.get(my),F=in0?[160,390]:was?[Math.round(was.x),clampN(was.y,186,390)]:sqFree();sqDraw();
  const yarn=w=>w?[w.c,/코바늘/.test(w.nd||'')?1:0]:[];
  if(live||!ro)sqMan([S.town?.id||'me',S.town?.n||h.n,S.me.kind,S.me.color,S.me.cloth,S.me.acc||'',F[0],rmYo(F[1]),...yarn(hangs().map(workOut)[0])]);
  else sqMan([h.id,fkN(h),h.k,h.c,h.cl,h.ac||'',F[0],rmYo(F[1]),...yarn(h.on&&h.w[0])]);
+ if(was)sqSame(SQ.pp.get(my),was);
  rmX();if(in0)sqIn(walk.hand);
  if(!ro){const N=rmNews();if(N?.length)setTimeout(()=>$('.sqv')&&toast(N.length>2?`You got ${N.length} new things. Tap Decorate`:`New for your room: ${N.join(', ')}`),900)}
  if(live){const me=SQ,go=()=>{if(SQ!=me)return clearInterval(me.tm);if(!$('.sqv')||!$('#sheet').open)return sqBye();
@@ -321,7 +325,11 @@ function sqEye(k){const S=fitS(dDec(kk(k))||dDec(DOOS[0][0])),Y=S[0].p.map(p=>p[
 function sqMan(q){const w=$('.sqpp');if(!w||!SQ||SQ.pp.has(q[0]))return;const x=q[6],y=clampN(rmYi(q[7]),186,390),e=document.createElement('div'),b=document.createElement('div');
  e.className='sqm';e.innerHTML='<i></i>';b.className='sqm sqtg';b.innerHTML=`<q></q><i></i><b>${esc(q[1])}</b>`;if(q[0]==(S.town?.id||'me'))b.classList.add('me');w.append(e,b);
  const p={e,b,x,y,q,eye:sqEye(q[2])};SQ.pp.set(q[0],p);sqPos(p,x,y,y+10,0);
- Promise.resolve(bake(`<svg viewBox="-70 -150 140 160">${critter(q[2],q[3],{cloth:q[4],acc:ACCS[q[5]]?q[5]:'',knit:!!q[8],yarn:q[8]||'#C24D6B',len:16,hook:!!q[9]})}</svg>`,196,224)).then(c=>e.isConnected&&e.querySelector('i')?.replaceWith(c));if(SQ.up)sqRest(p)}
+ Promise.resolve(bake(`<svg viewBox="-70 -150 140 160">${critter(q[2],q[3],{cloth:q[4],acc:ACCS[q[5]]?q[5]:'',knit:!!q[8],yarn:q[8]||'#C24D6B',len:16,hook:!!q[9]})}</svg>`,196,224)).then(c=>{if(e.isConnected)(p.oc||e.querySelector('i'))?.replaceWith(c)});if(SQ.up)sqRest(p)}
+// 같은 아이가 같은 방에 다시 섰을 때: 새 그림이 구워질 때까지 앞 그림을 쓰고, 앉아 있었으면 앉은 채로 둔다
+function sqSame(p,o){if(!p)return;const c=o.e.querySelector('canvas:not(.sqst)'),s=o.e.querySelector('.sqst'),i=p.e.querySelector('i');if(c&&i){c.className='';i.replaceWith(c);p.oc=c}
+ if(s&&JSON.stringify([...o.q.slice(2,6),...o.q.slice(8)])==JSON.stringify([...p.q.slice(2,6),...p.q.slice(8)])){p.e.append(s);p.sk=o.sk}
+ p.e.classList.toggle('flip',o.e.classList.contains('flip'));p.x=o.x;p.y=o.y;sqPos(p,p.x,p.y,p.y+10,0);if(o.at||o.hid)sqRest(p,1)}
 function sqGone(i,p){clearTimeout(p.pk);p.e.remove();p.b.remove();p.fr?.remove();SQ.pp.delete(i)}
 function sqUpright(p){if(p.mid){[p.x,p.y]=p.mid;p.mid=null}p.lg=null;clearTimeout(p.pk);clearTimeout(p.g);p.hid=null;p.at=null;p.e.classList.remove('sit');p.b.classList.remove('hid');p.b.style.removeProperty('--nm');p.fr?.remove();p.fr=null}
 // 앉은 그림: 사람 그림을 몸과 손(뜨는 것까지)으로 갈라 그 사이에 무릎 담요를 끼운다. 손과 작품은 늘 맨 앞이다
@@ -332,11 +340,11 @@ function sqFront(p,q){const f=RMB.seat[q.v].fr,s=f&&[...document.querySelectorAl
 function sqMove(i,x,y,then){const p=SQ?.pp.get(i);if(!p)return;const W=sqWay(p.x,p.y,x,y)||[[x,y]],go=j=>j<W.length-1?sqLeg(i,p,...W[j],()=>go(j+1)):sqLeg(i,p,x,y,q=>{p.to=null;then?then(q):sqRest(q)});p.to=[x,y];go(0)}
 function sqLeg(i,p,x,y,then){const y0=p.y,d=Math.hypot(x-p.x,y-p.y),s=Math.max(.15,d/110);sqUpright(p);p.e.classList.toggle('flip',x<p.x);p.e.classList.add('go');if(i==(S.town?.id||'me'))for(let t=0;t<s*1000-80;t+=320)setTimeout(()=>p.e.isConnected&&p.e.classList.contains('go')&&fx('floor'),t);sqPos(p,x,y,y0+10,s);const t0=performance.now(),me=p.lg={},zz=()=>{if(p.lg!=me||!p.e.isConnected)return;const f=Math.min(1,(performance.now()-t0)/s/1000);p.mid=[p.fx+(x-p.fx)*f,y0+(y-y0)*f];p.e.style.zIndex=Math.round(p.mid[1])+10;if(f<1)requestAnimationFrame(zz)};p.fx=p.x;requestAnimationFrame(zz);p.x=x;p.y=y;p.g=setTimeout(()=>{p.lg=p.mid=null;p.e.classList.remove('go');p.e.style.zIndex=Math.round(y)+10;then?then(p):sqRest(p)},s*1000)}
 // 멈춘 자리에서: 의자 앞이면 앉고, 큰 가구 뒤면 숨는다. 자리만 보고 정해서 친구 화면에서도 똑같이 보인다
-function sqRest(p){if(!SQ||!window.RMB||!p.e.isConnected)return;const n=SQ.o.n,F=SQ.o.it.filter(q=>q.t=='f'&&rmA(q)&&!rmRug(q)),near=L=>L.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
+function sqRest(p,z){if(!SQ||!window.RMB||!p.e.isConnected)return;const n=SQ.o.n,F=SQ.o.it.filter(q=>q.t=='f'&&rmA(q)&&!rmRug(q)),near=L=>L.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
  const hide=near(F.filter(q=>{const a=rmA(q),k=rmK(n,q);return a.hide&&Math.abs(q.x+a.hide.x*k-p.x)<a.w*k*.36&&p.y<q.y-6*k&&p.y>q.y+(a.hide.y-16)*k}));
  if(hide)return sqHide(p,hide);
  const sit=near(F.filter(q=>{const a=rmA(q),k=rmK(n,q);return a.sit&&Math.abs(q.x-p.x)<a.w*k*.46&&p.y>q.y-(a.hide?6:44)*k&&p.y<q.y+12}));
- if(sit){const a=rmA(sit),k=rmK(n,sit);sqPos(p,sit.x+a.sit[0]*k,sit.y+a.sit[1]*k,12+sit.y,.25);p.b.style.setProperty('--nm',Math.round((4-a.sit[1]*k)/.878+92.5)+'%');
+ if(sit){const a=rmA(sit),k=rmK(n,sit);sqPos(p,sit.x+a.sit[0]*k,sit.y+a.sit[1]*k,12+sit.y,z?0:.25);p.b.style.setProperty('--nm',Math.round((4-a.sit[1]*k)/.878+92.5)+'%');
   const on=()=>{if(p.e.isConnected&&p.at==sit){p.e.classList.add('sit');sqFront(p,sit)}},K=sit.v+'';p.at=sit;if(p.sk==K)return on();
   Promise.resolve(bake(sqSeat(p.q,sit.v),196,266)).then(c=>{if(p.at!=sit)return;p.e.querySelector('.sqst')?.remove();c.className='sqst';p.e.append(c);p.sk=K;on()})}}
 function sqHide(p,q){const h=rmA(q).hide,k=rmK(SQ.o.n,q),z=9+q.y,down=()=>sqPos(p,q.x+h.x*k,q.y+h.y*k,z,.3),up=()=>sqPos(p,q.x+h.px*k,q.y+h.py*k+p.eye*RMB.HK-4,z,.4),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -372,7 +380,7 @@ function sqUp(e){if(SH?.id==e.pointerId)SH=null;if(!SJ||e.pointerId!=SJ.id)retur
  if(e.type!='pointerup')return;const[x,y]=sqPt(e);
  if(sqDoor(x,y)){sqMove(me,276,204,p=>sqOut(p,1));return}
  if(sqMat(x,y)){sqMove(me,160,390,p=>sqOut(p));return}
- const a=rmTap(x,y);if(!a)return;sqMove(me,...a);sqTell(p)}
+ const a=rmTap(x,y);if(!a||(p.at||p.hid)&&Math.hypot(a[0]-p.x,a[1]-p.y)<4)return;sqMove(me,...a);sqTell(p)}
 document.addEventListener('pointerup',sqUp);document.addEventListener('pointercancel',sqUp);
 
 /* ===== 6. 같이 있기 ===== */

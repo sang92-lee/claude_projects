@@ -101,7 +101,7 @@ const OWN = ['gohshli29z'];  // 의견과 신고를 읽는 집(만든 사람)
 const HEX = /^#[0-9a-f]{6}$/i, ID = /^[a-z0-9]{10}$/;
 const ACC = v => /^[a-z]{1,12}$/.test(v) ? v : '';
 // 칭호: 정해 둔 이름만 받는다
-const TTS = new Set('new first steady r100 r1000 r10000 owl dawn done octo yarn coco pace frog pal'.split(' ')), TT = v => TTS.has(v) ? v : '';
+const TTS = new Set('r500 r5000 d7 d100 d365 day100 day1 long1 long3 done10 goal rest3 kinds parts yarn50 edu1 eduall quiz pal1 pal5 dex10 tree doo coco30 pace30 fast xmas ny back frog10 hook ndl both zap turtle new first steady r100 r1000 r10000 owl dawn done octo yarn coco pace frog pal'.split(' ')), TT = v => TTS.has(v) ? v : '';
 const DC = v => /^[0-9]{5}$/.test(v) ? v : '00000';
 const RM = v => typeof v === 'string' && (/^[2-5][0-9a-z]{6,31}$/.test(v) || /^z[2-5](?:[fw][0-9a-z]{5}){0,42}$/.test(v) || /^y[2-5][01](?:[fwkb][0-9a-z]{7}){0,60}$/.test(v)) ? v : '';
 const RPY = ['욕설이나 괴롭힘', '야하거나 불쾌한 내용', '광고나 도배', '전화번호 같은 개인 정보', '다른 이유'];

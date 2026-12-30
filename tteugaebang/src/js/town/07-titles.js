@@ -2,7 +2,7 @@
    옷 안쪽에 다는 천 라벨 모양. 지도에서는 이름표 바로 아래에 매달린다. t는 천 색: 0 크림, 1 분홍(천 단), 2 노랑(만 단). 순위가 아니라 실 색이 다른 것뿐이다
    n 이름과 h 얻는 법은 예시 글이니 정한 글로 바꿔 쓰면 된다 */
 const TTL={
- new:{n:'뜨린이',h:'뜨숲에 이사 오면 받아요'},
+ new:{n:'뜨내기',h:'뜨숲에 이사 오면 받아요'},
  first:{n:'첫 코 뗀 사람',h:'첫 단을 적으면 받아요'},
  steady:{n:'꾸준 뜨개인',h:'뜬 날이 모두 30일이 되면 받아요'},
  r100:{n:'백 단 뜨개인',h:'모두 100단을 뜨면 받아요'},
@@ -16,7 +16,42 @@ const TTL={
  coco:{n:'코코 단짝',h:'코코 주민과 열 날 같이 뜨면 받아요'},
  pace:{n:'페이스 메이커',h:'페이스를 열 번 재면 받아요'},
  frog:{n:'푸르시오 경험자',h:'뜬 단을 풀어 본 적이 있으면 받아요'},
- pal:{n:'함뜨 친구',h:'함뜨 방에 들어가면 받아요'}
+ pal:{n:'함뜨 친구',h:'함뜨 방에 들어가면 받아요'},
+ r500:{n:'가터뜨기 일꾼',h:'모두 500단을 뜨면 받아요'},
+ r5000:{n:'메리야스 달인',h:'모두 5,000단을 뜨면 받아요',t:1},
+ d7:{n:'작심칠일 돌파',h:'뜬 날이 모두 7일이 되면 받아요'},
+ d100:{n:'백일의 기적',h:'뜬 날이 모두 100일이 되면 받아요',t:1},
+ d365:{n:'사계절 뜨개인',h:'뜬 날이 모두 365일이 되면 받아요',t:2},
+ day100:{n:'하루 백 단',h:'하루에 100단을 뜨면 받아요'},
+ day1:{n:'한 단의 미학',h:'딱 한 단만 뜬 날이 있으면 받아요'},
+ long1:{n:'엉덩이 무거운 뜨개인',h:'한 번에 1시간을 재며 뜨면 받아요'},
+ long3:{n:'시간 순삭',h:'한 번에 3시간을 재며 뜨면 받아요'},
+ done10:{n:'코막음 부자',h:'작품을 열 개 완성하면 받아요',t:1},
+ goal:{n:'목표 단수 명중',h:'목표 단수를 채우면 받아요'},
+ rest3:{n:'잠자는 편물 수집가',h:'쉬는 작품이 세 개면 받아요'},
+ kinds:{n:'뜨 두 리스트 부자',h:'네 가지 종류를 떠 보면 받아요'},
+ parts:{n:'탑다운 설계자',h:'작품을 부위로 나눠 세면 받아요'},
+ yarn50:{n:'실 창고 주인',h:'실을 쉰 개 적어 두면 받아요',t:1},
+ edu1:{n:'사슬뜨기 졸업',h:'수업을 하나 끝내면 받아요'},
+ eduall:{n:'수업 완주',h:'수업을 모두 끝내면 받아요',t:1},
+ quiz:{n:'뜨개 척척박사',h:'퀴즈를 다 맞히면 받아요'},
+ pal1:{n:'첫 뜨친',h:'뜨친이 한 명 생기면 받아요'},
+ pal5:{n:'뜨뜨맘',h:'뜨친이 다섯 명이면 받아요'},
+ dex10:{n:'줍줍 수집가',h:'마을에서 열 가지를 주우면 받아요'},
+ tree:{n:'나무 옷 재단사',h:'내가 뜬 단이 중앙 나무 옷이 되면 받아요'},
+ doo:{n:'내 손으로 그린 나',h:'내 캐릭터를 직접 그리면 받아요'},
+ coco30:{n:'코코 한식구',h:'코코 주민과 서른 날 같이 뜨면 받아요',t:1},
+ pace30:{n:'뜨개 마라토너',h:'페이스를 서른 번 재면 받아요'},
+ fast:{n:'손이 풀린 날',h:'예전 내 기록보다 빨라지면 받아요'},
+ xmas:{n:'산타의 조수',h:'12월 24일이나 25일에 뜨면 받아요'},
+ ny:{n:'새해 첫 코',h:'1월 1일에 뜨면 받아요'},
+ back:{n:'돌아온 뜨개인',h:'한 달 쉬고 다시 뜨면 받아요'},
+ frog10:{n:'과감한 푸르시오',h:'한 번에 열 단 넘게 풀면 받아요'},
+ hook:{n:'코바늘파',h:'코바늘 작품을 뜨면 받아요'},
+ ndl:{n:'대바늘파',h:'대바늘 작품을 뜨면 받아요'},
+ both:{n:'바늘 안 가리는 사람',h:'코바늘과 대바늘 작품을 둘 다 뜨면 받아요'},
+ zap:{n:'번개 손',h:'한 단을 1분 안에 뜨는 페이스면 받아요'},
+ turtle:{n:'느긋한 거북이',h:'천천히 꾸준히 뜨면 받아요'}
 },
 TTLC=[['#FFF4E0','#B98F6B','#D9788C'],['#FBD9DF','#B4667A','#FFFAF0'],['#FBE09A','#A87B2C','#FFFAF0']],
 // 고르는 창과 알림에 쓰는 작은 그림. viewBox 0 0 32 32
@@ -41,7 +76,77 @@ ttlIc=k=>{
   help:()=>f('M4 20H9L14 17.500Q18 18 17 21H22L27 18Q29.500 19 27 22L20 27H9H4Z','#FCDCC4')+f('M16 13C8 8 12 2.500 16 6.500C20 2.500 24 8 16 13Z','#EE93A6'),
   pace:()=>s('M16 4V8M13 4H19')+'<circle cx="16" cy="18" r="9.500" fill="#D3E7F2" stroke="#6B4636" stroke-width="2"/>'+s('M16 18V12.500M16 18L20 20',2.2),
   frog:()=>f('M5 7H20V15H5Z','#EE93A6')+s('M8 11H17',1.6)+'<path d="M20 15Q9 16 11 20T22 20T24 25T8 26" fill="none" stroke="#6B4636" stroke-width="5" stroke-linecap="round"/><path d="M20 15Q9 16 11 20T22 20T24 25T8 26" fill="none" stroke="#EE93A6" stroke-width="2.200" stroke-linecap="round"/>',
-  pal:()=>b(10,18,7,'#EE93A6')+b(22,18,7,'#9CC4DE')+s('M10 11Q10 5 16 7Q22 5 22 11',1.8)
+  pal:()=>b(10,18,7,'#EE93A6')+b(22,18,7,'#9CC4DE')+s('M10 11Q10 5 16 7Q22 5 22 11',1.8),
+  // 가터뜨기 조각 (가로 물결)
+  r500:()=>f('M4 5H28V27H4Z','#F4A08C')+s('M7 11q2.3 -3.6 4.5 0t4.5 0t4.5 0t4.5 0',1.9)+s('M7 17q2.3 -3.6 4.5 0t4.5 0t4.5 0t4.5 0',1.9)+s('M7 23q2.3 -3.6 4.5 0t4.5 0t4.5 0t4.5 0',1.9),
+  // 메리야스 조각 (통통한 V)
+  r5000:()=>f('M9.5 29L3.5 24V19Q8.5 20 9.5 24Q10.5 20 15.5 19V24Z','#9CC4DE')+f('M22.5 29L16.5 24V19Q21.5 20 22.5 24Q23.5 20 28.5 19V24Z','#9CC4DE')+f('M9.5 21.5L3.5 16.5V11.5Q8.5 12.5 9.5 16.5Q10.5 12.5 15.5 11.5V16.5Z','#D3E7F2')+f('M22.5 21.5L16.5 16.5V11.5Q21.5 12.5 22.5 16.5Q23.5 12.5 28.5 11.5V16.5Z','#D3E7F2')+f('M9.5 14L3.5 9V4Q8.5 5 9.5 9Q10.5 5 15.5 4V9Z','#9CC4DE')+f('M22.5 14L16.5 9V4Q21.5 5 22.5 9Q23.5 5 28.5 4V9Z','#9CC4DE'),
+  // 일곱 알 줄
+  d7:()=>s('M3 6Q16 36 29 6',1.8)+'<circle cx="4.6" cy="9" r="2.9" fill="#EE93A6" stroke="#6B4636" stroke-width="1.7"/><circle cx="7.6" cy="14.5" r="2.9" fill="#F2C25B" stroke="#6B4636" stroke-width="1.7"/><circle cx="11.5" cy="19" r="2.9" fill="#9CC4DE" stroke="#6B4636" stroke-width="1.7"/><circle cx="16" cy="21" r="2.9" fill="#A9CF8B" stroke="#6B4636" stroke-width="1.7"/><circle cx="20.5" cy="19" r="2.9" fill="#C4A8DA" stroke="#6B4636" stroke-width="1.7"/><circle cx="24.4" cy="14.5" r="2.9" fill="#F4A08C" stroke="#6B4636" stroke-width="1.7"/><circle cx="27.4" cy="9" r="2.9" fill="#FBD0D8" stroke="#6B4636" stroke-width="1.7"/>',
+  // 길게 두른 목도리
+  d100:()=>f('M18 12H26V26H18Z','#EE93A6')+s('M18 17H26M18 21.5H26',1.8)+s('M19.5 26V29.5M22 26V29.5M24.5 26V29.5',1.7)+f('M8 12H16V22H8Z','#EE93A6')+s('M8 17H16',1.8)+s('M9.5 22V25.5M12 22V25.5M14.5 22V25.5',1.7)+f('M4 9Q4 3 16 3T28 9T16 15.5T4 9Z','#EE93A6')+f('M9 8Q9 6 16 6T23 8T16 10.5T9 8Z','#FFF1DC'),
+  // 네 철 조각 담요
+  d365:()=>f('M4 4H16V16H4Z','#FBD0D8')+f('M16 4H28V16H16Z','#A9CF8B')+f('M16 16H28V28H16Z','#F4A08C')+f('M4 16H16V28H4Z','#D3E7F2')+'<circle cx="8.3" cy="8.3" r="1.9" fill="#FFFDF6" stroke="#6B4636" stroke-width="1.3"/><circle cx="11.7" cy="8.3" r="1.9" fill="#FFFDF6" stroke="#6B4636" stroke-width="1.3"/><circle cx="8.3" cy="11.7" r="1.9" fill="#FFFDF6" stroke="#6B4636" stroke-width="1.3"/><circle cx="11.7" cy="11.7" r="1.9" fill="#FFFDF6" stroke="#6B4636" stroke-width="1.3"/>'+s('M19 13Q19 7.5 25 7.5Q25 13 19 13',1.7)+'<circle cx="22" cy="22.8" r="2.9" fill="#F2C25B" stroke="#6B4636" stroke-width="1.6"/>'+s('M22 19.5V18.5M10 19V25M7.3 20.5L12.7 23.5M12.7 20.5L7.3 23.5',1.6),
+  // 바늘에서 쏟아져 쌓인 편물
+  day100:()=>f('M5 23H27Q29 23 29 25.5T27 28H5Q3 28 3 25.5T5 23Z','#EE93A6')+f('M8 18H24Q26 18 26 20.5T24 23H8Q6 23 6 20.5T8 18Z','#FBD0D8')+f('M9 6H23V18H9Z','#EE93A6')+s('M12 9.5L16 12.5L20 9.5M12 13L16 16L20 13',1.7)+s('M4 6H28',4.6)+'<path d="M4 6H28" fill="none" stroke="#E6BE8E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  // 커다란 코 하나
+  day1:()=>f('M16 28L6 17V6Q13 7 16 15Q19 7 26 6V17Z','#EE93A6')+s('M10 11.5V15L12.5 18M22 11.5V15L19.5 18',1.6),
+  // 푹신한 안락의자
+  long1:()=>f('M8 16V10Q8 4 16 4T24 10V16Z','#C4A8DA')+f('M9 16H23V23H9Z','#E6D8F0')+f('M4 17Q4 13.5 7 13.5T10 17V21H22V17Q22 13.5 25 13.5T28 17V26H4Z','#C4A8DA')+s('M8 26V29M24 26V29',2.4),
+  // 풀려 나가는 시계
+  long3:()=>s('M9 23Q4 28 10 28.5T18 27T28 28',5)+'<path d="M9 23Q4 28 10 28.5T18 27T28 28" fill="none" stroke="#F2C25B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="14" r="10" fill="#FBE3A6" stroke="#6B4636" stroke-width="2"/>'+s('M17 14V8M17 14L12.5 16.5',2.2)+s('M17 5.5V6M25.5 14H25M17 22.5V22M8.5 14H9',1.8),
+  // 코막음한 조각 여러 장
+  done10:()=>f('M13 10L27 5L30 20L17 24Z','#A9CF8B')+f('M9 10L23 9L25 24L11 25Z','#FBE3A6')+f('M3 13H19V28H3Z','#EE93A6')+s('M3 13q2 -3.5 4 0t4 0t4 0t4 0',2)+s('M7 18.5L11 21.5L15 18.5M7 23L11 26L15 23',1.6),
+  // 과녁 뜨개에 꽂힌 바늘
+  goal:()=>'<circle cx="14" cy="18" r="11" fill="#EE93A6" stroke="#6B4636" stroke-width="2"/><circle cx="14" cy="18" r="7" fill="#FFFDF6" stroke="#6B4636" stroke-width="2"/><circle cx="14" cy="18" r="3" fill="#EE93A6" stroke="#6B4636" stroke-width="2"/>'+s('M14 18L25 7',4.6)+'<path d="M14 18L25 7" fill="none" stroke="#E6BE8E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26.5" cy="5.5" r="2.8" fill="#F2C25B" stroke="#6B4636" stroke-width="1.8"/>',
+  // 눈 감고 자는 편물
+  rest3:()=>f('M5 14Q9 12 13 14T21 14L25 15V28H5Z','#FBD0D8')+s('M9 20Q10.5 21.5 12 20M18 20Q19.5 21.5 21 20',1.7)+s('M13.8 24H16.2',1.5)+s('M22 4H27.5L22 10H27.5')+s('M14 6H17.5L14 10H17.5',1.6),
+  // 뜰 것 목록 쪽지
+  kinds:()=>f('M5 4H27V28H5Z','#FFFDF6')+'<circle cx="10.5" cy="10" r="2.6" fill="#EE93A6" stroke="#6B4636" stroke-width="1.6"/><circle cx="10.5" cy="16.5" r="2.6" fill="#9CC4DE" stroke="#6B4636" stroke-width="1.6"/><circle cx="10.5" cy="23" r="2.6" fill="#F2C25B" stroke="#6B4636" stroke-width="1.6"/>'+s('M16 10H23M16 16.5H23M16 23H21',2),
+  // 목부터 내려 뜨는 옷
+  parts:()=>f('M11 4Q16 8 21 4L29 13L24 17L22 15V19H10V15L8 17L3 13Z','#C4A8DA')+s('M9 9.5Q16 15 23 9.5',1.7)+s('M5 19H27',4.6)+'<path d="M5 19H27" fill="none" stroke="#E6BE8E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'+s('M16 22.5V29M12.5 26L16 29.5L19.5 26',2.2),
+  // 실 가득한 선반
+  yarn50:()=>f('M3 4H29V28H3Z','#E6BE8E')+f('M6 7H26V25H6Z','#FFF1DC')+s('M4 16H28')+'<circle cx="9.5" cy="11.7" r="3.1" fill="#EE93A6" stroke="#6B4636" stroke-width="1.6"/><circle cx="16" cy="11.7" r="3.1" fill="#9CC4DE" stroke="#6B4636" stroke-width="1.6"/><circle cx="22.5" cy="11.7" r="3.1" fill="#F2C25B" stroke="#6B4636" stroke-width="1.6"/><circle cx="9.5" cy="21.5" r="3.1" fill="#A9CF8B" stroke="#6B4636" stroke-width="1.6"/><circle cx="16" cy="21.5" r="3.1" fill="#C4A8DA" stroke="#6B4636" stroke-width="1.6"/><circle cx="22.5" cy="21.5" r="3.1" fill="#F4A08C" stroke="#6B4636" stroke-width="1.6"/>',
+  // 사슬 코
+  edu1:()=>'<ellipse cx="8" cy="24" rx="5.8" ry="3.4" transform="rotate(-45 8 24)" fill="none" stroke="#6B4636" stroke-width="4.8"/><ellipse cx="8" cy="24" rx="5.8" ry="3.4" transform="rotate(-45 8 24)" fill="none" stroke="#EE93A6" stroke-width="1.8"/><ellipse cx="16" cy="16" rx="5.8" ry="3.4" transform="rotate(-45 16 16)" fill="none" stroke="#6B4636" stroke-width="4.8"/><ellipse cx="16" cy="16" rx="5.8" ry="3.4" transform="rotate(-45 16 16)" fill="none" stroke="#EE93A6" stroke-width="1.8"/><ellipse cx="24" cy="8" rx="5.8" ry="3.4" transform="rotate(-45 24 8)" fill="none" stroke="#6B4636" stroke-width="4.8"/><ellipse cx="24" cy="8" rx="5.8" ry="3.4" transform="rotate(-45 24 8)" fill="none" stroke="#EE93A6" stroke-width="1.8"/>',
+  // 실 술 달린 학사모
+  eduall:()=>f('M8 14V22Q16 27 24 22V14Z','#C4A8DA')+f('M16 5L30 12L16 19L2 12Z','#C4A8DA')+s('M16 12L26 14.5V21',4.2)+'<path d="M16 12L26 14.5V21" fill="none" stroke="#F2C25B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>'+f('M24 21H28L29 28H23Z','#F2C25B'),
+  // 물음표 말풍선
+  quiz:()=>f('M4 4H28V23H17L11 29V23H4Z','#FBE3A6')+s('M12.3 10.5Q12.8 7.5 16 7.5T19.7 10.8Q19.7 13 16 14.5V15.5',2.6)+'<circle cx="16" cy="19.3" r="1.6" fill="#6B4636"/>',
+  // 끈으로 이은 장갑
+  pal1:()=>s('M8.5 13Q9 4 16 6.5T23.5 13',1.8)+f('M5 25V16Q5 11.5 8.5 11.5T12 16V17.5Q15 16 15 19T12 23V25Z','#EE93A6')+f('M27 25V16Q27 11.5 23.5 11.5T20 16V17.5Q17 16 17 19T20 23V25Z','#9CC4DE')+f('M4.5 24H12.5V28H4.5ZM19.5 24H27.5V28H19.5Z','#FFF1DC'),
+  // 옹기종기 다섯
+  pal5:()=>'<circle cx="7.5" cy="10" r="4.5" fill="#9CC4DE" stroke="#6B4636" stroke-width="2"/><circle cx="24.5" cy="10" r="4.5" fill="#A9CF8B" stroke="#6B4636" stroke-width="2"/><circle cx="16" cy="8" r="4.5" fill="#C4A8DA" stroke="#6B4636" stroke-width="2"/><circle cx="9.5" cy="20.5" r="6.5" fill="#F2C25B" stroke="#6B4636" stroke-width="2"/><circle cx="22.5" cy="20.5" r="6.5" fill="#EE93A6" stroke="#6B4636" stroke-width="2"/>'+e(7.5,20,11.5)+e(20.5,20,24.5)+s('M8.3 23Q9.5 24 10.7 23M21.3 23Q22.5 24 23.7 23',1.4),
+  // 주운 것 담은 바구니
+  dex10:()=>f('M7 15Q5 9 9 6Q14 9 13 15Z','#F4A08C')+'<circle cx="17" cy="11" r="4.5" fill="#FBE3A6" stroke="#6B4636" stroke-width="2"/>'+f('M20 15Q19 8 26 6Q28 12 25 16Z','#A9CF8B')+f('M4 15H28L25 27H7Z','#E6BE8E')+s('M5.5 19.5H26.5M12 15.5L13 26.5M20 15.5L19 26.5',1.6),
+  // 옷 입은 나무
+  tree:()=>f('M12 15H20V28H12Z','#EE93A6')+s('M12 19.5H20M12 23.5H20')+f('M16 3Q22 2 23.5 7Q28 8.5 26.5 13T19 17H13Q6 18 5.5 13T8.5 7Q10 2 16 3Z','#A9CF8B')+s('M8 28.5H24'),
+  // 연필로 그린 나
+  doo:()=>f('M9.8 15Q5 12 6.5 7.5T12.5 3.5T18.5 7.5T15.2 15Q21 17 20.5 22.5T12.5 28T4.5 22.5T9.8 15Z','#FFFDF6')+e(10.3,9,14.7)+s('M11.3 11.7Q12.5 12.7 13.7 11.7',1.4)+f('M26 7L30 9.5L21.5 23L17.5 25L17.8 20.5Z','#F2C25B'),
+  // 코코가 사는 모자집
+  coco30:()=>'<circle cx="16" cy="5" r="2.5" fill="#FFF1DC" stroke="#6B4636" stroke-width="1.7"/>'+f('M5 21Q4 7 16 7T27 21Z','#EE93A6')+f('M3 20H29V28H3Z','#FFF1DC')+f('M9.5 28V20A6.5 6.5 0 0 1 22.5 20V28Z','#F5CB6B')+e(13.7,20.5,18.3)+s('M14.7 23.3Q16 24.5 17.3 23.3',1.5),
+  // 머리띠 하고 뛰는 실뭉치
+  pace30:()=>s('M13 21L9 26H5M19 21L23 25L26.5 22.5',2.8)+s('M7 14L3.5 17M25 13L28.5 10',2.4)+'<circle cx="16" cy="13.5" r="9.5" fill="#F4A08C" stroke="#6B4636" stroke-width="2"/>'+s('M10.5 6.5Q16 4.5 21 8M22 20Q23.5 18.5 24.3 16.5',1.6)+f('M7.5 9Q16 5.5 24.5 9L25.5 13Q16 9 6.5 13Z','#FFFDF6')+e(12.5,15,19.5)+s('M14 18Q16 20 18 18',1.6),
+  // 쌩쌩 움직이는 장갑
+  fast:()=>f('M14 21V11Q14 5 19 5T24 11V13Q28.5 11.5 28.5 15.5T24 20.5V21Z','#F2C25B')+f('M12.5 21H25.5V27H12.5Z','#FFF1DC')+s('M3 9H9.5M2 15H9.5M4 21H8.5',2.3),
+  // 털 방울 빨간 모자
+  xmas:()=>f('M5 22Q6 7 17 5Q25 5 27 15L22 13Q22 17 25 22Z','#D9616F')+f('M3 21H27V27H3Z','#FFFDF6')+'<circle cx="27" cy="17" r="3.3" fill="#FFFDF6" stroke="#6B4636" stroke-width="1.8"/>',
+  // 복주머니
+  ny:()=>f('M11 11Q3 16 4.5 23T16 28.5T27.5 23T21 11Z','#E8788C')+f('M11 11Q6 8 8.5 5T13.5 5Q16 2.5 18.5 5T23.5 5T21 11Z','#FBD0D8')+s('M10.5 11.5H21.5',4.4)+'<path d="M10.5 11.5H21.5" fill="none" stroke="#F2C25B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'+s('M20 12Q24 14 23 18',4)+'<path d="M20 12Q24 14 23 18" fill="none" stroke="#F2C25B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'+s('M10.5 18.5L15 23L19.5 18.5',2.2),
+  // 되돌아온 실
+  back:()=>s('M11 22H20Q27.5 22 27.5 15T20 8H9',5.2)+'<path d="M11 22H20Q27.5 22 27.5 15T20 8H9" fill="none" stroke="#C4A8DA" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'+s('M12.5 3.5L7.5 8L12.5 12.5',2.6)+b(9.5,22,6.5,'#C4A8DA'),
+  // 한꺼번에 푼 실 더미
+  frog10:()=>f('M3 4H15V11H3Z','#9CC4DE')+s('M6 7.5H12',1.5)+s('M15 9Q21 5 23 10T14 15T5 19T11 26T22 25T22 16T11 19T17 24T19 17T10 14',4.7)+'<path d="M15 9Q21 5 23 10T14 15T5 19T11 26T22 25T22 16T11 19T17 24T19 17T10 14" fill="none" stroke="#9CC4DE" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>'+s('M22 25Q24 27.5 27 27',4.7)+'<path d="M22 25Q24 27.5 27 27" fill="none" stroke="#9CC4DE" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>',
+  // 코바늘 하나
+  hook:()=>s('M6 27L22 11Q26 7 23.5 5T19 8',6.4)+'<path d="M6 27L22 11Q26 7 23.5 5T19 8" fill="none" stroke="#9CC4DE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 25L13 20" fill="none" stroke="#FFF1DC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+  // 대바늘 두 자루
+  ndl:()=>f('M8 8L12 7L15.5 29Z','#E6BE8E')+f('M24 8L20 7L16.5 29Z','#E6BE8E')+'<circle cx="9.3" cy="6" r="3.6" fill="#EE93A6" stroke="#6B4636" stroke-width="1.9"/><circle cx="22.7" cy="6" r="3.6" fill="#EE93A6" stroke="#6B4636" stroke-width="1.9"/>',
+  // 엇갈린 코바늘과 대바늘
+  both:()=>s('M7 7L26 27',5)+'<path d="M7 7L26 27" fill="none" stroke="#E6BE8E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="6.5" r="3.3" fill="#EE93A6" stroke="#6B4636" stroke-width="1.8"/>'+s('M6 27L23 10Q26.5 6.5 24 4.8T20 7.5',5.4)+'<path d="M6 27L23 10Q26.5 6.5 24 4.8T20 7.5" fill="none" stroke="#9CC4DE" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  // 바늘 꿰인 번개
+  zap:()=>s('M4 22L28 10',4.8)+'<path d="M4 22L28 10" fill="none" stroke="#E6BE8E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'+f('M18 3L7 18H14L12 29L25 13H17.5Z','#F2C25B')+'<circle cx="28" cy="10" r="2.2" fill="#EE93A6" stroke="#6B4636" stroke-width="1.6"/>',
+  // 실뭉치 진 거북이
+  turtle:()=>f('M5 22H10.5V27.5H5ZM16 22H21.5V27.5H16Z','#A9CF8B')+f('M19 22Q23 21 22 16Q21.5 10.5 26 10.5T30 15Q30 24 20 24Z','#A9CF8B')+b(12.5,15,9.5,'#EE93A6')+s('M3 23.5H21',2.2)+'<circle cx="27" cy="14.5" r="1.4" fill="#6B4636"/>'+s('M26 18Q27.3 18.7 28.3 17.7',1.3)
  })[k]()}</svg>`},
 // 창과 방에서 쓰는 딱지
 ttlTag=k=>TTL[k]?`<span class="ttl t${TTL[k].t||0}">${TTL[k].n}</span>`:'';
@@ -89,15 +194,29 @@ function ttlAll(x,k,P,lab){
  }
 }
 
-/* 고르는 창: me 이름, on 지금 건 칭호(없으면 ''), got 얻은 칭호들. 누르면 data-a="ttlSet" data-id=칭호 (안 걸기는 빈 값) */
-const ttlPick=(me,on,got)=>{
+/* 고르는 창: me 이름, on 지금 건 칭호(없으면 ''), got 얻은 칭호들, G 묶음 [[제목,[칭호 키…]],…]
+   ttlPick 을 이것으로 바꾼다. 걸 수 있는 것은 맨 위에 모으고, 못 얻은 것은 묶음마다 접어 둔다. 묶음에 빠진 키는 "그 밖에"로 간다 */
+const TTLG=[
+ ['단수',['first','r100','r500','r1000','r5000','r10000','day1','day100','frog','frog10']],
+ ['뜬 날과 시간',['steady','d7','d100','d365','long1','long3','owl','dawn']],
+ ['바늘과 작품',['hook','ndl','both','done','done10','goal','octo','rest3','kinds','parts','yarn','yarn50']],
+ ['페이스와 수업',['pace','pace30','fast','zap','turtle','edu1','eduall','quiz']],
+ ['마을과 친구',['new','doo','pal','pal1','pal5','coco','coco30','dex10','tree']],
+ ['특별한 날',['xmas','ny','back']]
+],
+ttlPick=(me,on,got,G=TTLG)=>{
  const ok='<svg class="ttlk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>',
  row=(k,g)=>g?`<button type="button" class="ttlr" data-a="ttlSet" data-id="${k}" aria-pressed="${k==on}"><i>${ttlIc(k)}</i><span><b>${TTL[k].n}</b></span>${ok}</button>`:`<div class="ttlr no"><i>${ttlIc(k)}</i><span><b>${TTL[k].n}</b><small>${TTL[k].h}</small></span></div>`,
- K=Object.keys(TTL),G=K.filter(k=>got.includes(k)),N=K.filter(k=>!got.includes(k));
- return`<h2>칭호</h2><div class="ttlv"><span class="ttlm">${me}</span>${ttlTag(on)}</div><h3>걸 수 있는 칭호</h3><div class="grp ttlg"><button type="button" class="ttlr" data-a="ttlSet" data-id="" aria-pressed="${!on}"><i class="ttl0"></i><span><b>안 걸기</b></span>${ok}</button>${G.map(k=>row(k,1)).join('')}</div>${N.length?`<h3>뜨다 보면 생겨요</h3><div class="grp ttlg">${N.map(k=>row(k,0)).join('')}</div>`:''}`
-},
+ K=Object.keys(TTL),has=new Set(got),all=new Set(G.flatMap(q=>q[1])),rest=K.filter(k=>!all.has(k)),
+ L=(rest.length?[...G,['그 밖에',rest]]:G).map(([t,l])=>[t,l.filter(k=>TTL[k])]),
+ mine=L.flatMap(q=>q[1]).filter(k=>has.has(k));
+ return`<h2>칭호</h2><div class="ttlv"><span class="ttlm">${me}</span>${ttlTag(on)}</div><h3>걸 수 있는 칭호</h3><div class="grp ttlg"><button type="button" class="ttlr" data-a="ttlSet" data-id="" aria-pressed="${!on}"><i class="ttl0"></i><span><b>안 걸기</b></span>${ok}</button>${mine.map(k=>row(k,1)).join('')}</div>${mine.length<K.length?`<h3>뜨다 보면 생겨요</h3>${L.map(([t,l])=>{
+  const n=l.filter(k=>!has.has(k));
+  return n.length?`<details class="grp ttld"><summary><span class="ttls">${n.slice(0,3).map(k=>`<i>${ttlIc(k)}</i>`).join('')}</span><b>${t}</b><small>${n.length}개</small><svg class="ttlc" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>${n.map(k=>row(k,0)).join('')}</details>`:''
+ }).join('')}`:''}`
+};
 // 새 칭호 알림. body 끝에 넣고 5초쯤 뒤 .bye 를 붙였다가 지운다
-ttlNew=k=>`<div class="ttln" role="status"><i>${ttlIc(k)}</i><span><small>새 칭호를 받았어요</small><b>${TTL[k].n}</b></span><button type="button" class="btn" data-a="ttlSet" data-id="${k}">걸기</button></div>`;
+const ttlNew=k=>`<div class="ttln" role="status"><i>${ttlIc(k)}</i><span><small>새 칭호를 받았어요</small><b>${TTL[k].n}</b></span><button type="button" class="btn" data-a="ttlSet" data-id="${k}">걸기</button></div>`;
 
 /* ---------- 칭호 얻기: 뜨다 보면 저절로 생기고, 한 번 얻으면 안 사라진다. 벌도 순위도 없다 ---------- */
 const ttlS=()=>S.tt||={got:{},on:'',owl:[],dawn:[]},
@@ -117,8 +236,47 @@ TTLOK={
  coco:()=>(S.fm?.n||0)>=10,
  pace:()=>S.projects.reduce((a,p)=>a+(p.pc?.length||0),0)>=10,
  frog:()=>!!ttlS().frog,
- pal:()=>Object.keys(S.hm||{}).length>0
+ pal:()=>Object.keys(S.hm||{}).length>0,
+ r500:()=>ttlRows()>=500,
+ r5000:()=>ttlRows()>=5000,
+ d7:()=>ttlDays().length>=7,
+ d100:()=>ttlDays().length>=100,
+ d365:()=>ttlDays().length>=365,
+ day100:()=>Object.values(S.days||{}).some(d=>d.rows>=100),
+ day1:()=>Object.values(S.days||{}).some(d=>d.rows==1),
+ long1:()=>(ttlS().lg||0)>=3600,
+ long3:()=>(ttlS().lg||0)>=10800,
+ done10:()=>S.projects.filter(p=>p.status=='done').length>=10,
+ goal:()=>S.projects.some(p=>p.goal>0&&p.rows>=p.goal),
+ rest3:()=>S.projects.filter(p=>p.status=='wait').length>=3,
+ kinds:()=>new Set(S.projects.map(p=>kindOf(p))).size>=4,
+ parts:()=>S.projects.some(p=>p.parts?.length>=2),
+ yarn50:()=>(S.yarns||[]).length>=50,
+ edu1:()=>Object.keys(S.edu||{}).length>=1,
+ eduall:()=>typeof EDU!='undefined'&&EDU.length>0&&EDU.every(e=>S.edu?.[e.i]),
+ quiz:()=>typeof QZ!='undefined'&&QZ.length>0&&QZ.every((_,i)=>S.qz?.[i]),
+ pal1:()=>(S.fr||[]).length>=1,
+ pal5:()=>(S.fr||[]).length>=5,
+ dex10:()=>Object.keys(S.dex||{}).length>=10,
+ tree:()=>!!S.trd,
+ doo:()=>(S.doos||[]).length>0,
+ coco30:()=>(S.fm?.n||0)>=30,
+ pace30:()=>ttlPc().length>=30,
+ fast:()=>S.projects.some(p=>pcCmp(p)),
+ xmas:()=>ttlDays().some(k=>/-12-2[45]$/.test(k)),
+ ny:()=>ttlDays().some(k=>/-01-01$/.test(k)),
+ back:()=>ttlDays().some((k,i,l)=>i&&new Date(k)-new Date(l[i-1])>=30*864e5),
+ frog10:()=>!!ttlS().frog10,
+ hook:()=>S.projects.some(ttlHk),
+ ndl:()=>S.projects.some(p=>!ttlHk(p)),
+ both:()=>S.projects.some(ttlHk)&&S.projects.some(p=>!ttlHk(p)),
+ zap:()=>ttlPc().some(q=>q[1]<60),
+ turtle:()=>ttlPc().filter(q=>q[1]>=240).length>=5
 },
+ttlDays=()=>Object.keys(S.days||{}).filter(k=>S.days[k].rows>0).sort(),
+ttlPc=()=>S.projects.flatMap(p=>p.pc||[]),
+ttlHk=p=>/코바늘|crochet|かぎ針/i.test(p.needle||''),
+ttlLong=s=>{const o=ttlS();if(s>(o.lg||0)){o.lg=Math.round(s);clearTimeout(ttlMark.t);ttlMark.t=setTimeout(ttlCheck,2500)}},
 ttlGot=()=>Object.keys(TTL).filter(k=>ttlS().got[k]);
 let ttlNt=0;
 function ttlBye(){clearTimeout(ttlNt);const e=document.querySelector('.ttln');if(!e)return;e.classList.add('bye');setTimeout(()=>e.remove(),200)}
@@ -126,12 +284,13 @@ function ttlBye(){clearTimeout(ttlNt);const e=document.querySelector('.ttln');if
 function ttlMark(d){
  const o=ttlS(),h=new Date().getHours(),k=dk();
  if(d<0)o.frog=1;
+ if(d<=-10)o.frog10=1;
  else if(d>0){const l=h>=23||h<4?o.owl:h<7?o.dawn:null;if(l&&!l.includes(k)&&l.length<10)l.push(k)}
  clearTimeout(ttlMark.t);ttlMark.t=setTimeout(ttlCheck,1500)
 }
 function ttlCheck(){
  const o=ttlS(),nw=[];
- for(const k in TTL)if(!o.got[k]&&TTLOK[k]()){o.got[k]=Date.now();nw.push(k)}
+ for(const k in TTL)if(!o.got[k]&&TTLOK[k]&&(()=>{try{return TTLOK[k]()}catch(e){return 0}})()){o.got[k]=Date.now();nw.push(k)}
  if(!nw.length)return;
  const top=nw.at(-1);
  // 아직 아무것도 골라 본 적이 없으면 처음 얻은 칭호를 걸어 둔다

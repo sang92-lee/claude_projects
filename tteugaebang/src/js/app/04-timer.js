@@ -150,6 +150,7 @@ function start(p){
 function stop(){
  const t=S.timer,p=P(t.pid),s=commit(),pd=p?r1(p.rows-(t.r0??p.rows)):0,pc=pcAdd(p,s,pd);
  if(p&&!pc&&s>=60&&U(p)!='cm')p.pq={s,t:Date.now()};
+ ttlLong(s);
  // 화면을 끈 채 알림에서 쉬었으면 서버에도 그만 뜬다고 알린다
  if(document.hidden&&S.acct&&dvTm){dvTm=0;api('dev',{h:1,tm:0}).catch(()=>{})}
  wake(0);

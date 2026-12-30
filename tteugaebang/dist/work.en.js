@@ -533,9 +533,12 @@ const WA={
  },
  async noPic(id){const p=P(id),o=p.pic;p.pic='';p.noAuto=1;save();render();openP(id);await del('blob',o)}
 };
-function setRows(p,n){
+let rdP=null;
+WA.rowDn=()=>{const q=rdP;rdP=null;close();if(q&&P(q[0]))setRows(P(q[0]),q[1],1)};
+function setRows(p,n,sure){
  const d=r1(n-p.rows),u=U(p);
  if(!d)return toast(`Still ${n}${u}`);
+ if(d<=-3&&!sure){rdP=[p.id,n];return sheet(`<h2>Reduce to ${n} ${u}?</h2><p>You're at ${p.rows} ${u} now. That removes ${r1(-d)} ${u}.</p><div class="row"><button class="btn" data-a="close">Leave as is</button><button class="btn main" data-a="rowDn">Fewer</button></div>`.replace('',''))}
  bump(p,d);
  const c=u=='cm'?3:1,k=Math.round((d*c-okL)/c*10)/10;
  toast(d>0?okL>0?k>0?`Added ${d}${u}. Now ${n}${u}! ${k}${u} counted toward treasures and room furniture`:`Added ${d}${u}. Now ${n}${u}! This time it's only in your log`:`Added ${d}${u}. Now ${n}${u}!`:`Changed to ${n}${u}`.replace('',''))

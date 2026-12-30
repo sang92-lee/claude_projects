@@ -41,7 +41,7 @@ const focT=n=>{
 function toast(m){
  const t=$('#toast');
  t.textContent=m;
- t.classList.toggle('up',!!document.querySelector('dialog[open]')||typeof BC!='undefined'&&!!BC);/* 창보다 위에 띄운다. 안 그러면 창 뒤에 가려진다 */if(t.showPopover)try{t.popover='manual';if(t.matches(':popover-open'))t.hidePopover();t.showPopover()}catch(e){}t.classList.add('show');
+ t.classList.toggle('up',!!document.querySelector('dialog[open]')||typeof BC!='undefined'&&!!BC||tab=='home'&&!view);/* 창보다 위에 띄운다. 안 그러면 창 뒤에 가려진다 */if(t.showPopover)try{t.popover='manual';if(t.matches(':popover-open'))t.hidePopover();t.showPopover()}catch(e){}t.classList.add('show');
  clearTimeout(tt);
  tt=setTimeout(()=>t.classList.remove('show'),Math.max(2600,m.length*90))
 }

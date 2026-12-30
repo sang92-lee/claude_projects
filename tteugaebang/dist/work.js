@@ -533,9 +533,12 @@ const WA={
  },
  async noPic(id){const p=P(id),o=p.pic;p.pic='';p.noAuto=1;save();render();openP(id);await del('blob',o)}
 };
-function setRows(p,n){
+let rdP=null;
+WA.rowDn=()=>{const q=rdP;rdP=null;close();if(q&&P(q[0]))setRows(P(q[0]),q[1],1)};
+function setRows(p,n,sure){
  const d=r1(n-p.rows),u=U(p);
  if(!d)return toast(`${n}${u} 그대로예요`);
+ if(d<=-3&&!sure){rdP=[p.id,n];return sheet(`<h2>${n}${u}로 줄일까요?</h2><p>지금 ${p.rows}${u}예요. ${r1(-d)}${u} 줄어들어요.</p><div class="row"><button class="btn" data-a="close">그대로 두기</button><button class="btn main" data-a="rowDn">줄이기</button></div>`.replace('단로','단으로'))}
  bump(p,d);
  const c=u=='cm'?3:1,k=Math.round((d*c-okL)/c*10)/10;
  toast(d>0?okL>0?k>0?`${d}${u} 더했어요. 지금 ${n}${u}! 보물과 방 가구에는 ${k}${u}만 셌어요`:`${d}${u} 더했어요. 지금 ${n}${u}! 이번에는 기록에만 남겼어요`:`${d}${u} 더했어요. 지금 ${n}${u}!`:`${n}${u}로 고쳤어요`.replace('단로','단으로'))

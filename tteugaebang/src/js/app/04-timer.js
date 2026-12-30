@@ -75,7 +75,7 @@ function stop(){
  sound();
  save();
  render();/* 뜨면서 계속 셌으면 다시 묻지 않는다 */if(s>=60&&p&&p.id==S.cur&&!(p.lt>t.start&&Date.now()-p.lt<9e5))return rowsSheet('얼마나 떴어요?',`${hm(s)} 떴어요. ${U(p)=='cm'?'길이':'단수'}만 적고 푹 쉬어요.`,p.id);
- toast(s<60?'잘 쉬어요':`${hm(s)} 떴어요. 잘 쉬어요!`)
+ toast(s<60?s>2?`${s}초 떴어요. 잘 쉬어요!`:'잘 쉬어요':`${hm(s)} 떴어요. 잘 쉬어요!`)
 }
 function comeback(){
  const t=S.timer;

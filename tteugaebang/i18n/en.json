@@ -2317,7 +2317,6 @@
 "우편함": "Mailbox",
 "받는 사람만 볼 수 있어요. 뜨친끼리만 넣을 수 있고, 넣기 전에 코코가 살펴봐요.": "Only the person you send it to can see it. Notes are for knit pals only, and Coco checks them first.",
 "우편함에 쪽지를 넣었어요": "Your note is in the mailbox",
-"뜨친이 넣고 간 쪽지예요. 나만 볼 수 있고 30일 동안 남아요.": "Notes your knit pals left. Only you can see them, and they stay for 30 days.",
 "쪽지를 많이 넣었어요. 조금 뒤에 다시 넣어 주세요": "You've left a lot of notes. Try again a little later.",
 "쪽지 내용": "Note",
 "우편함에 쪽지가 왔어요": "A note arrived in your mailbox",
@@ -3610,5 +3609,13 @@
 "코코 주민과 같이 뜬 날<b>{0}일</b>": "Days knitted with Coco residents<b>{0}</b>",
 "앞에 찍은 도장 {0}개 보기": "Show {0} earlier stamps",
 "도장 {0}개": "{0} stamps",
-"같이 뜬 날마다 실뭉치가 하나씩 찍혀요": "Each day you knit together adds one yarn-ball stamp"
+"같이 뜬 날마다 실뭉치가 하나씩 찍혀요": "Each day you knit together adds one yarn-ball stamp",
+"{0}{1}부터 되풀이 메모 {2}개 한 번에 지우기": "Delete all {2} repeat notes from {1} {0}",
+"코코 주민 쪽지 받기": "Get notes from Coco residents",
+"누르면 내 집이 생겨요": "Tap to get your own house",
+"{0}초 떴어요. 잘 쉬어요!": "You knitted {0} sec. Rest well!",
+"뜨친과 코코 주민이 넣고 간 쪽지예요. 나만 볼 수 있어요.": "Notes from your knit pals and Coco residents. Only you can see them.",
+"다섯 칸마다 특별한 도장이 찍혀요. 쉬어도 도장은 그대로예요": "Every fifth spot gets a special stamp. Stamps stay even if you take a break",
+"{0}{1}로 줄일까요?": "Reduce to {0} {1}?",
+"지금 {0}{1}예요. {2}{3} 줄어들어요.": "You're at {0} {1} now. That removes {2} {3}."
 }

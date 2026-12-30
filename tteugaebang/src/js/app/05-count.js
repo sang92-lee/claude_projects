@@ -107,6 +107,7 @@ function bump(p,d){
  okFix();
  okL=okAdd(p,d);
  k[uk]=Math.max(0,r1((k[uk]||0)+d));
+ if(d>0&&typeof fmCheck=='function')setTimeout(fmCheck,900);
  S.ok.s=okSum();
  if(d==1)okTap(d,okL);
  if(d<0)twSoon();

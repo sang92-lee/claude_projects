@@ -131,3 +131,7 @@
 .fmsn{margin:8px 4px 2px;text-align:center;font-size:13.5px;line-height:1.5;color:var(--sub);word-break:keep-all}
 /* 접힌 칸이 캔버스로 안 구워진 브라우저에서도 펼치면 보이게 */
 .fmsg svg.fmsi{visibility:visible!important}
+/* 202: 지금 할 일 메모가 잘리지 않게 */
+.rmg{margin-top:8px;min-height:44px}
+.hm .hb .mark.go{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:12.5px;line-height:14px;padding:0 3px;margin-left:-3px;width:max-content;max-width:100%}
+.hm:has(.mark.go) .num{transform:translateY(6px)}

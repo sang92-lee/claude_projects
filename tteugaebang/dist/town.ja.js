@@ -1629,7 +1629,7 @@ async function mailBox(){
  T.ml=0;
  const B=new Set((S.blk||[]).map(q=>q.i));
  MLL=r.l.filter(q=>!B.has(q.id));
- smk('mlb',mailBox),sheet(`<h2>ポスト</h2><p class="muted">編みともが入れていったメモです。自分だけが見られ、30日間残ります。</p>${MLL.length?MLL.map(q=>`<div class="mlr${q.nw?' nw':''}"><b>${esc(q.n)}</b><small>${mlDay(q.t)}</small>${q.nw?'<i class="mln" role="img" aria-label="新しい手紙">N</i>':''}<p>${esc(q.s)}</p><div>${q.pal?`<button class="btn" data-a="mlTo" data-id="${q.id}">返事を書く</button>`:''}<button class="btn" data-a="mlDel" data-id="${q.k}">捨てる</button></div></div>`).join(''):S.fm?.l?.length?'':'<p class="muted">まだメモがありません。編みともの家の前のポストを押すとメモを入れられます。</p>'}${fmList()}`)
+ fmTick(),smk('mlb',mailBox),sheet(`<h2>ポスト</h2><p class="muted">ニット友とココの住民が入れていったメモです。自分だけが見られます。</p>${MLL.length?MLL.map(q=>`<div class="mlr${q.nw?' nw':''}"><b>${esc(q.n)}</b><small>${mlDay(q.t)}</small>${q.nw?'<i class="mln" role="img" aria-label="新しい手紙">N</i>':''}<p>${esc(q.s)}</p><div>${q.pal?`<button class="btn" data-a="mlTo" data-id="${q.id}">返事を書く</button>`:''}<button class="btn" data-a="mlDel" data-id="${q.k}">捨てる</button></div></div>`).join(''):S.fm?.l?.length?'':'<p class="muted">まだメモがありません。編みともの家の前のポストを押すとメモを入れられます。</p>'}${fmList()}`)
 }
 function mailWrite(id,n){
  MLW={id,n};

@@ -140,7 +140,7 @@ const focT=n=>{
 function toast(m){
  const t=$('#toast');
  t.textContent=m;
- t.classList.toggle('up',!!document.querySelector('dialog[open]')||typeof BC!='undefined'&&!!BC);/* 창보다 위에 띄운다. 안 그러면 창 뒤에 가려진다 */if(t.showPopover)try{t.popover='manual';if(t.matches(':popover-open'))t.hidePopover();t.showPopover()}catch(e){}t.classList.add('show');
+ t.classList.toggle('up',!!document.querySelector('dialog[open]')||typeof BC!='undefined'&&!!BC||tab=='home'&&!view);/* 창보다 위에 띄운다. 안 그러면 창 뒤에 가려진다 */if(t.showPopover)try{t.popover='manual';if(t.matches(':popover-open'))t.hidePopover();t.showPopover()}catch(e){}t.classList.add('show');
  clearTimeout(tt);
  tt=setTimeout(()=>t.classList.remove('show'),Math.max(2600,m.length*90))
 }
@@ -274,7 +274,7 @@ function stop(){
  sound();
  save();
  render();/* 뜨면서 계속 셌으면 다시 묻지 않는다 */if(s>=60&&p&&p.id==S.cur&&!(p.lt>t.start&&Date.now()-p.lt<9e5))return rowsSheet('どのくらい編めましたか？',`${hm(s)}編みました。${U(p)=='cm'?'長さ':'段数'}だけ書いて、ゆっくり休みましょう。`,p.id);
- toast(s<60?'おつかれさま':`${hm(s)}編みました。おつかれさまでした！`)
+ toast(s<60?s>2?`${s}秒編みました。ゆっくり休んでね！`:'おつかれさま':`${hm(s)}編みました。おつかれさまでした！`)
 }
 function comeback(){
  const t=S.timer;
@@ -391,6 +391,7 @@ function bump(p,d){
  okFix();
  okL=okAdd(p,d);
  k[uk]=Math.max(0,r1((k[uk]||0)+d));
+ if(d>0&&typeof fmCheck=='function')setTimeout(fmCheck,900);
  S.ok.s=okSum();
  if(d==1)okTap(d,okL);
  if(d<0)twSoon();
@@ -1712,7 +1713,7 @@ function openP(id){
  smk('p',()=>P(id)?openP(id):close()),sheet(`<h2>${esc(p.name)}</h2><div class="prv">${dn?pairOf(p):wkCv(p,'big')}<b>${dn?'編めました':p.goal?`${p.goal}${u}中 ${p.rows}${u}`:`${p.rows}${u}`}</b></div><div class="st3"><button type="button" data-a="secS" data-id="${id}">${(p.sec||0)>=60||S.timer?.pid==id?`<b>${hm((p.sec||0)+(S.timer?.pid==id?running():0))}</b><small>編んだ時間を直す</small>`:'<b>計っていません</b><small>編んだ時間を書く</small>'}</button>${dn?`<div><b>${Math.round(p.rows*10)/10}${u}</b><small>編んだ${u=='cm'?'長さ':'段'}の合計</small></div>`:`<div><b>${p.goal?Math.max(0,Math.round((p.goal-p.rows)*10)/10)+u:'自由に'}</b><small>${p.goal?'残り':'目標'}</small></div><button type="button" data-a="left" data-id="${id}"><b>${qn(leftOf(p))}</b><small>残りの毛糸を直す</small></button>`}</div>${pchT(p)}${p.needle?`<p class="muted ndp">${ndDot(p)}${esc(p.needle)}</p>`:''}${pInfo(p)}${duRow(p)}${p.lt&&!dn?`<p class="muted ndp">最後に数えたのは ${agoT(p.lt)}</p>`:''}${p.note?`<p style="white-space:pre-wrap">${esc(p.note)}</p>`:''}
  <div class="row">${dn?`<button class="btn main" data-a="fcS" data-id="${id}">完成カード</button>`:`<button class="btn main" data-a="use" data-id="${id}">これを編む</button>`}<button class="btn" data-a="pattern" data-id="${id}">${p.pages?.length?'編み図を見る':'編み図を入れる'}</button></div>${trBtn(p)}<div class="pick seg opst" role="group" aria-label="状態">${[['ing','編んでいます'],...(p.status=='plan'||!p.rows?[['plan','編む予定']]:[]),['wait','お休み中'],['done','完成']].map(([k,n])=>`<button data-a="st" data-id="${id}" data-v="${k}" aria-pressed="${p.status==k}">${n}</button>`).join('')}</div>
  ${p.status=='done'&&p.done?fnLine(p):''}${dn&&!p.photos?.length?'':`<div class="sec">写真</div><div class="photos">${(p.photos||[]).map(b=>`<button data-a="photo" data-id="${b}" data-p="${id}" aria-label="写真を大きく見る"><img data-b="${b}" alt=""></button>`).join('')}<button data-a="addPhoto" data-id="${id}">写真を入れる</button></div>`}${p.shot?`<p class="muted">毛糸の色を写真の色に合わせました。 <button class="lk" data-a="noShot" data-id="${id}">選んだ色に戻す</button></p>`:''}
- ${pt?ptRow(p):''}${mk.length?`<div class="sec">忘れないこと</div>${mk.map((m,i)=>`<div class="ml"><b>${m.row}${u}</b><span>${esc(m.text)}</span><button data-a="delM" data-id="${id}" data-i="${i}" aria-label="${m.row}段目のメモを消す">×</button></div>`).join('')}`:''}${lk.length?`<div class="sec">編み図、動画のリンク</div>${lkRows(p)}`:''}
+ ${pt?ptRow(p):''}${mk.length?`<div class="sec">忘れないこと</div>${mk.map((m,i)=>`<div class="ml"><b>${m.row}${u}</b><span>${esc(m.text)}</span><button data-a="delM" data-id="${id}" data-i="${i}" aria-label="${m.row}段目のメモを消す">×</button></div>`).join('')}${[...new Set(mk.map(m=>m.g).filter(Boolean))].map(g=>[g,mk.filter(m=>m.g==g)]).filter(q=>q[1].length>1).map(([g,l])=>`<button class="btn wd rmg" data-a="delG" data-id="${id}" data-g="${g}">${l[0].row}${u}からのくり返しメモ${l.length}個をまとめて消す</button>`).join('')}`:''}${lk.length?`<div class="sec">編み図、動画のリンク</div>${lkRows(p)}`:''}
  <div class="grp opg">${dn?'':`<details class="gr fz"><summary>段ごとのメモを追加</summary><form data-f="m" data-id="${id}"><div class="mrow"><label class="f">何${u}<input name="row" type="number" inputmode="numeric" min="1" max="99999" required placeholder="${Math.round(p.rows)+10}"></label><label class="f">やること<input name="text" maxlength="60" required placeholder="両端で減らし目"></label><button class="btn">追加</button></div></form><button class="btn wd" data-a="rmS" data-id="${id}">何${u}ごとにくり返すメモ</button></details>`}<details class="gr fz"><summary>編み図や動画のリンクを追加</summary>${lkForm(p)}</details>${p.pages?.length||lk.length?`<button class="gr gon" data-a="shS" data-id="${id}"><span><b>編みともに編み図を送る</b></span></button>`:''}${dn?'':`<details class="gr fz"><summary>もっとくわしく数える</summary>${moreTop(p)}</details><details class="gr fz"><summary>作品の絵を変える</summary><button class="btn wd" data-a="goalPic" data-id="${id}">${p.pic?'ほかの写真にする':'完成写真に変える'}</button>${p.pic?`<button class="btn wd" data-a="noPic" data-id="${id}">イラストにする</button>`:''}</details>`}</div>
  <div class="row"><button class="btn" data-a="editP" data-id="${id}">名前と目標を直す</button><button class="btn bad" data-a="delP" data-id="${id}">消す</button></div>`)
 }
@@ -1775,9 +1776,9 @@ const NWR=()=>gon('news','お知らせ'+(nwNew()?' <i class="nwn" role="img" ari
 function settings(){
  const o=S.opt;
  smk('set',settings),sheet(`<h2>アカウントと設定</h2>${nwNew()?`<div class="grp">${NWR()}</div>`:''}<div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'お客さん')}</b><small>${S.acct?`${esc(S.acct)}のアカウントでログインしています`:'まだログインしていません'}</small></span></div>${S.town?gon('nameS','名前を変える','あみもりでの呼び名、1回だけ'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','家のかぎを見る')+gon('twLeave','あみもりから引っ越す','家を空けて出ていきます'):''}</div>
- <h3>編んでいるあいだ</h3><div class="grp">${grw('段を書いたか聞く','編んでいる途中、しばらく段を書いていないとき',pick('opt.ask',o.ask,[[0,'オフ'],[20,'20分'],[30,'30分'],[60,'1時間']]))}${grw('手首を休めるお知らせ','画面をつけているあいだ',pick('opt.brk',o.brk,[[0,'オフ'],[20,'20分'],[40,'40分'],[60,'1時間']]))}${swr('opt.hap',o.hap!==false,'押したらトンと振動')}${gon('alSheet','アラーム','壁の時計を押しても開きます')}${gon('snd','音','音楽、環境音、針の音')}</div>
+ <h3>編んでいるあいだ</h3><div class="grp">${grw('段を書いたか聞く','編んでいる途中、しばらく段を書いていないとき',pick('opt.ask',o.ask,[[0,'オフ'],[20,'20分'],[30,'30分'],[60,'1時間']]))}${grw('手首を休めるお知らせ','画面をつけているあいだ',pick('opt.brk',o.brk,[[0,'オフ'],[20,'20分'],[40,'40分'],[60,'1時間']]))}${swr('opt.hap',o.hap!==false,'押したらトンと振動')}${S.town?swr('opt.fm',o.fm!==false,'ココの住民のメモを受け取る'):''}${gon('alSheet','アラーム','壁の時計を押しても開きます')}${gon('snd','音','音楽、環境音、針の音')}</div>
  <h3>あみもりの村</h3><div class="grp">${swr('opt.mm',o.mm!==false,'小さな地図を表示')}${swr('opt.ch',o.ch!==false,'ほかの人の言葉を表示')}${S.blk?.length?gon('tkList','言葉を見ない人',`${S.blk.length}人`):''}</div>
- <h3>アプリ</h3><div class="grp">${nwNew()?'':NWR()}${gon('voc','意見を送る','困ったことやほしいものを教えてください')}${gon('tpRe','使い方をもう一度見る','最初のときのように、タブごとに1つずつ案内します')}${gon('prv','プライバシーについて','何を保存して、だれに見えるのか')}${grw('言語 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','ホーム画面にウィジェットを置く','アプリを開かなくても一段書けます'):'':(AND?'':gon('install','ホーム画面に追加','アプリのようにすぐ開けます'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','アプリをインストール','ウィジェットと「編み中」通知が使えます'):''}<details class="gr fz"><summary>ファイルにも保存しておく</summary><p class="muted">${S.backup?`最後の保存: ${dk(S.backup)}`:'アカウントとは別に、すべての記録を1つのファイルで保存しておけます。'}</p><div class="row"><button class="btn" data-a="backup">ファイルに保存</button><button class="btn" data-a="restore">読み込む</button></div><button class="btn wd" data-a="snaps">数日前に戻す</button></details></div><p class="muted ver">${'あみもり'} 201</p>`)
+ <h3>アプリ</h3><div class="grp">${nwNew()?'':NWR()}${gon('voc','意見を送る','困ったことやほしいものを教えてください')}${gon('tpRe','使い方をもう一度見る','最初のときのように、タブごとに1つずつ案内します')}${gon('prv','プライバシーについて','何を保存して、だれに見えるのか')}${grw('言語 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','ホーム画面にウィジェットを置く','アプリを開かなくても一段書けます'):'':(AND?'':gon('install','ホーム画面に追加','アプリのようにすぐ開けます'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','アプリをインストール','ウィジェットと「編み中」通知が使えます'):''}<details class="gr fz"><summary>ファイルにも保存しておく</summary><p class="muted">${S.backup?`最後の保存: ${dk(S.backup)}`:'アカウントとは別に、すべての記録を1つのファイルで保存しておけます。'}</p><div class="row"><button class="btn" data-a="backup">ファイルに保存</button><button class="btn" data-a="restore">読み込む</button></div><button class="btn wd" data-a="snaps">数日前に戻す</button></details></div><p class="muted ver">${'あみもり'} 202</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -2196,6 +2197,7 @@ const A={
    toast(`${DONE[kindOf(p)]||DONE.etc} ${p.photos?.length?'写真は「作品」タブで見られます':S.town&&rmNx()?'写真を入れると自分の部屋が広くなります':'写真を入れると「作品」タブにもいっしょに出ます'}`)
   }else{if(!S.cur&&p.status=='ing')S.cur=id;save();render();openP(id)}
  },
+ delG(id,e,el){if(!twice(el,'消す'))return;const p=P(id);p.marks=p.marks.filter(m=>m.g!=el.dataset.g);save();panel();openP(id)},
  delM(id,e,el){if(!twice(el,'消す'))return;P(id).marks.splice(+el.dataset.i,1);save();panel();openP(id)},
  async addPhoto(id){
   let dy=0;
@@ -2607,7 +2609,9 @@ function tpEnd(done){
  e.remove()
 }
 function tpDraw(e,L,i){
- const[q,h,t]=L[i],o=document.querySelector('#view '+q);
+ let[q,h,t]=L[i];
+ const o=document.querySelector('#view '+q);
+ if(o&&q=='.fb.pri'&&!o.querySelector('.dot')){h='引っ越し';t='押すと自分の家ができます'}
  if(!o)return tpEnd();
  if(tab!='home'&&tab!='town'&&o.getBoundingClientRect().bottom>innerHeight-80)o.scrollIntoView({block:'center'});
  const r=o.getBoundingClientRect(),p=6,up=r.top+r.height/2>innerHeight*.5,rd=Math.min(28,parseFloat(getComputedStyle(o).borderRadius)||14)+p,round=o.matches('.twj,.yb');
@@ -2702,7 +2706,7 @@ const fmList=()=>{
 };
 // 앱을 열 때와 마을에 들어갈 때 본다
 function fmTick(){
- if(typeof S=='undefined'||!S.town||!S.days)return;
+ if(typeof S=='undefined'||!S.town||!S.days||S.opt?.fm===false)return;
  const f=S.fm||={l:[],seen:'',ask:null,n:0},d=dk(),dn=fmDn(d);
  let put=0;
  if(f.seen&&f.seen!=d){const g=dn-fmDn(f.seen);if(g>=3){fmPut('hi',[g,4+g*3%17],(dn+2)%5);put=1}}
@@ -2719,7 +2723,7 @@ function fmTick(){
 // 오늘 부탁한 만큼 떴는지 본다
 function fmCheck(){
  const a=typeof S!='undefined'&&S.fm?.ask;
- if(!a||a.done||document.hidden)return;
+ if(!a||a.done||document.hidden||S.opt?.fm===false)return;
  if(a.d!=dk())return void fmTick();
  if(fmRows()<a.r0)a.r0=fmRows();
  if(fmRows()-a.r0<a.n)return;
@@ -2767,4 +2771,4 @@ fmsNone=(s=0)=>`<svg class="fmsi" viewBox="0 0 64 64" aria-hidden="true"><circle
 fmsAt=i=>{const q=FMSC[(i-1)*2%5],a=[-8,6,-3,10,0][i%5];return i%20==0?fmsHeart(...FMSC[0]):i%10==0?fmsFace(((i/10-1)/2|0)%5):i%5==0?fmsBow(...FMSC[1]):fmsBall(...q,a)},
 // 도장판 한 장. 최근 세 줄만 펼치고, 그 앞 도장은 접어 둔다
 fmsRow=(f,t,n)=>Array.from({length:t-f},(_,k)=>f+k+1).map(i=>`<i class="${i>n?'no':i%5?'on':'on sp'}">${i>n?fmsNone(i%5==0):fmsAt(i)}</i>`).join(''),
-fmsBoard=n=>{const R=(n/5|0)+1,h=Math.max(0,R-3)*5;return`<section class="fms"><h4 class="fmst">ココの住民といっしょに編んだ日<b>${n}日</b></h4>${h?`<details class="fmsd"><summary>前のスタンプ${h}個を見る</summary><div class="fmsg" aria-hidden="true">${fmsRow(0,h,n)}</div></details>`:''}<div class="fmsg" role="img" aria-label="スタンプ${n}個">${fmsRow(h,R*5,n)}</div>${n?'':'<p class="fmsn">いっしょに編んだ日ごとに毛糸玉がひとつ押されます</p>'}</section>`};
+fmsBoard=n=>{const R=(n/5|0)+1,h=Math.max(0,R-3)*5;return`<section class="fms"><h4 class="fmst">ココの住民といっしょに編んだ日<b>${n}日</b></h4>${h?`<details class="fmsd"><summary>前のスタンプ${h}個を見る</summary><div class="fmsg" aria-hidden="true">${fmsRow(0,h,n)}</div></details>`:''}<div class="fmsg" role="img" aria-label="スタンプ${n}個">${fmsRow(h,R*5,n)}</div><p class="fmsn">${n?'5マスごとに特別なスタンプが押されます。休んでもスタンプはそのままです':'いっしょに編んだ日ごとに毛糸玉がひとつ押されます'}</p></section>`};

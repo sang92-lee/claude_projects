@@ -31,7 +31,7 @@ const fmList=()=>{
 };
 // 앱을 열 때와 마을에 들어갈 때 본다
 function fmTick(){
- if(typeof S=='undefined'||!S.town||!S.days)return;
+ if(typeof S=='undefined'||!S.town||!S.days||S.opt?.fm===false)return;
  const f=S.fm||={l:[],seen:'',ask:null,n:0},d=dk(),dn=fmDn(d);
  let put=0;
  if(f.seen&&f.seen!=d){const g=dn-fmDn(f.seen);if(g>=3){fmPut('hi',[g,4+g*3%17],(dn+2)%5);put=1}}
@@ -48,7 +48,7 @@ function fmTick(){
 // 오늘 부탁한 만큼 떴는지 본다
 function fmCheck(){
  const a=typeof S!='undefined'&&S.fm?.ask;
- if(!a||a.done||document.hidden)return;
+ if(!a||a.done||document.hidden||S.opt?.fm===false)return;
  if(a.d!=dk())return void fmTick();
  if(fmRows()<a.r0)a.r0=fmRows();
  if(fmRows()-a.r0<a.n)return;

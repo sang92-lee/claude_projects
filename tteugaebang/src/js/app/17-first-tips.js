@@ -51,7 +51,9 @@ function tpEnd(done){
  e.remove()
 }
 function tpDraw(e,L,i){
- const[q,h,t]=L[i],o=document.querySelector('#view '+q);
+ let[q,h,t]=L[i];
+ const o=document.querySelector('#view '+q);
+ if(o&&q=='.fb.pri'&&!o.querySelector('.dot')){h='이사 오기';t='누르면 내 집이 생겨요'}
  if(!o)return tpEnd();
  if(tab!='home'&&tab!='town'&&o.getBoundingClientRect().bottom>innerHeight-80)o.scrollIntoView({block:'center'});
  const r=o.getBoundingClientRect(),p=6,up=r.top+r.height/2>innerHeight*.5,rd=Math.min(28,parseFloat(getComputedStyle(o).borderRadius)||14)+p,round=o.matches('.twj,.yb');

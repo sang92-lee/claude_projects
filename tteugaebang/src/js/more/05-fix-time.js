@@ -155,6 +155,8 @@ document.addEventListener('submit',e=>{
  if(k=='rm'){
   const l=rmList(f);
   if(!l.length)return toast('빈칸을 마저 채워주세요');
+  const gi=Date.now().toString(36);
+  if(l.length>1)for(const m of l)m.g=gi;
   (p.marks||=[]).push(...l);
   save();
   panel();

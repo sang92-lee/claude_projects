@@ -533,9 +533,12 @@ const WA={
  },
  async noPic(id){const p=P(id),o=p.pic;p.pic='';p.noAuto=1;save();render();openP(id);await del('blob',o)}
 };
-function setRows(p,n){
+let rdP=null;
+WA.rowDn=()=>{const q=rdP;rdP=null;close();if(q&&P(q[0]))setRows(P(q[0]),q[1],1)};
+function setRows(p,n,sure){
  const d=r1(n-p.rows),u=U(p);
  if(!d)return toast(`${n}${u}のままです`);
+ if(d<=-3&&!sure){rdP=[p.id,n];return sheet(`<h2>${n}${u}に減らしますか？</h2><p>今は${p.rows}${u}です。${r1(-d)}${u}減ります。</p><div class="row"><button class="btn" data-a="close">そのままにする</button><button class="btn main" data-a="rowDn">減らす</button></div>`.replace('段に','段に'))}
  bump(p,d);
  const c=u=='cm'?3:1,k=Math.round((d*c-okL)/c*10)/10;
  toast(d>0?okL>0?k>0?`${d}${u}足しました。今${n}${u}！宝物と部屋の家具には${k}${u}だけ数えました`:`${d}${u}足しました。今${n}${u}！今回は記録にだけ残しました`:`${d}${u}足しました。いま${n}${u}！`:`${n}${u}に直しました`.replace('段に','段に'))

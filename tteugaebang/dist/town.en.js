@@ -1629,7 +1629,7 @@ async function mailBox(){
  T.ml=0;
  const B=new Set((S.blk||[]).map(q=>q.i));
  MLL=r.l.filter(q=>!B.has(q.id));
- smk('mlb',mailBox),sheet(`<h2>Mailbox</h2><p class="muted">Notes your knit pals left. Only you can see them, and they stay for 30 days.</p>${MLL.length?MLL.map(q=>`<div class="mlr${q.nw?' nw':''}"><b>${esc(q.n)}</b><small>${mlDay(q.t)}</small>${q.nw?'<i class="mln" role="img" aria-label="New note">N</i>':''}<p>${esc(q.s)}</p><div>${q.pal?`<button class="btn" data-a="mlTo" data-id="${q.id}">Reply</button>`:''}<button class="btn" data-a="mlDel" data-id="${q.k}">Throw away</button></div></div>`).join(''):S.fm?.l?.length?'':'<p class="muted">No notes yet. Tap the mailbox in front of a knit pal\'s house to leave one.</p>'}${fmList()}`)
+ fmTick(),smk('mlb',mailBox),sheet(`<h2>Mailbox</h2><p class="muted">Notes from your knit pals and Coco residents. Only you can see them.</p>${MLL.length?MLL.map(q=>`<div class="mlr${q.nw?' nw':''}"><b>${esc(q.n)}</b><small>${mlDay(q.t)}</small>${q.nw?'<i class="mln" role="img" aria-label="New note">N</i>':''}<p>${esc(q.s)}</p><div>${q.pal?`<button class="btn" data-a="mlTo" data-id="${q.id}">Reply</button>`:''}<button class="btn" data-a="mlDel" data-id="${q.k}">Throw away</button></div></div>`).join(''):S.fm?.l?.length?'':'<p class="muted">No notes yet. Tap the mailbox in front of a knit pal\'s house to leave one.</p>'}${fmList()}`)
 }
 function mailWrite(id,n){
  MLW={id,n};

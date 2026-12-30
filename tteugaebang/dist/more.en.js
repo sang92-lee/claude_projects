@@ -257,6 +257,8 @@ document.addEventListener('submit',e=>{
  if(k=='rm'){
   const l=rmList(f);
   if(!l.length)return toast('Please fill in the rest of the blanks');
+  const gi=Date.now().toString(36);
+  if(l.length>1)for(const m of l)m.g=gi;
   (p.marks||=[]).push(...l);
   save();
   panel();

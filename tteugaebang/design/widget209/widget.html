@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>뜨숲 위젯 시안</title>
+<style>
+/* 1dp = 1px, 1sp = 1px. 안드로이드에서 되는 것(상자·글자·단색 그림·막대)만 흉내 낸다 */
+:root{--fs:1}
+*{box-sizing:border-box;margin:0}
+body{font-family:-apple-system,Roboto,"Apple SD Gothic Neo",sans-serif;background:#EDE6E3;color:#3B2A36;padding:20px;width:1380px}
+h1{font-size:20px;margin-bottom:4px}h2{font-size:15px;margin:22px 0 10px}p{font-size:13px;color:#6B5762}
+.set{display:flex;flex-wrap:wrap;gap:16px;padding:18px;border-radius:14px;background:#C9D6E2}.set.dk{background:#000;color:#fff}
+.it small{display:block;font-size:12px;margin-bottom:6px}
+.w{--card:#FFFFFF;--ink:#3B2A36;--sub:#7A6470;--num:#C24D6B;--clk:#2F7D55;--soft:#F8EEEB;--ic:#C24D6B;--trk:#F3E8E4;--bar:#C24D6B;--sky1:#5B4A78;--sky2:#A87A82;--fl:#FFF0DF;--rug:#F6D9CF;--wire:#8E7398;--bulb:#FFD98A;--hem:#F8EEEB;--rib:#DDBFC0;--hemI:#3B2A36;--hemS:#7A6470;--hOn:#FCDDE3;--rOn:#E58DA0;--hOnI:#A93553;--hOnS:#7A4A58;--un:#FFFFFF;--unL:#DDC6C4;--unI:#7A6470;--rim:#3B2A3633;
+ position:relative;overflow:hidden;border-radius:26px;background:var(--card);line-height:1.17}
+.dk .w{--card:#35273F;--ink:#F7ECF1;--sub:#D0BCC9;--num:#FFF1F4;--clk:#8FD6A8;--soft:#51405D;--ic:#FFC3D0;--trk:#51405D;--bar:#F08CA3;--sky1:#2B2145;--sky2:#6A4E6E;--fl:#806579;--rug:#93738A;--wire:#7A6488;--bulb:#F2C878;--hem:#51405D;--rib:#7C6689;--hemI:#F7ECF1;--hemS:#D9C6D2;--hOn:#6A3A55;--rOn:#B0647F;--hOnI:#FFD3DC;--hOnS:#F0C4CF;--un:#51405D;--unL:#8D7799;--unI:#E6D6E0;--rim:#FFFFFF4D}
+.w *{white-space:nowrap}.r{display:flex}.c{display:flex;flex-direction:column}.f1{flex:1 1 0;min-width:0;min-height:0}.el{overflow:hidden;text-overflow:ellipsis}
+.abs{position:absolute;inset:0}
+.w svg{display:block}
+.scene{position:relative;flex:38 1 0;min-width:0;overflow:hidden}.right{flex:62 1 0;min-width:0;position:relative}
+.me{display:block;width:100%;flex:1 1 0;min-height:0;object-fit:contain;object-position:center}
+.lab{position:relative;align-self:center;max-width:100%;padding:3px 10px;border:1px solid #B98F6B;border-radius:4px;background:#FFF4E0;color:#4B3345;font-weight:700;font-size:calc(12px*var(--fs));text-align:center}
+.lab.t1{background:#FBD9DF;border-color:#B4667A}.lab.t2{background:#FBE09A;border-color:#A87B2C}
+.lab.two{font-size:calc(11px*var(--fs))}.lab span{white-space:pre;display:block;overflow:hidden;text-overflow:ellipsis}
+.lab svg{position:absolute;top:3px;bottom:3px;width:2px;height:calc(100% - 6px)}
+.b{font-weight:700}
+</style></head><body>
+<h1>뜨숲 위젯 시안</h1><p>1dp = 1px. 글꼴은 맥의 것이라 폰에서는 폭이 조금 달라요.</p>
+<div id="out"></div>
+<script>
+const P={play:'M8,5l11,7 -11,7z',stop:'M7,5h3.5v14H7zM13.5,5H17v14h-3.500z',
+ watch:'M12,6.500a7.300,7.300 0,1 1,-0.010 0zM10,2.800h4M12,2.800v3.500M18.300,6.700l1.400,-1.400M12,14l2.800,-3',
+ up:'M6,11.500Q19.500,3.500 33.500,11M9.500,7.500Q20,2.500 29.500,6.500',dn:'M4,28.500Q19,24.500 36.500,28.500M7.500,33.500Q20,29.500 31,34.500',
+ wire:'M0,5Q20,17 40,9T80,8T120,6',bulbs:'M10,10a3,3 0,1 0,6 0a3,3 0,1 0,-6 0zM34,12.500a3,3 0,1 0,6 0a3,3 0,1 0,-6 0zM58,6a3,3 0,1 0,6 0a3,3 0,1 0,-6 0zM82,11a3,3 0,1 0,6 0a3,3 0,1 0,-6 0zM104,14a3,3 0,1 0,6 0a3,3 0,1 0,-6 0z',
+ st:'M1,1V4M1,7V10M1,13V16'};
+const fill=(d,c,s,v=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 ${v} ${v}"><path d="${d}" fill="${c}"/></svg>`,
+ line=(d,c,s,w,v=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 ${v} ${v}"><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+ light=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000>140},
+ rib=c=>`<div style="height:5px;background:repeating-linear-gradient(90deg,${c} 0 3px,transparent 3px 8px)"></div>`,
+ sp=(n)=>`calc(${n}px*var(--fs))`,
+ st=(side)=>`<svg style="${side}:4px" viewBox="0 0 2 17" preserveAspectRatio="none"><path d="${P.st}" stroke="#D9788C" stroke-width="2"/></svg>`,
+ ball=(col,t,sz,H)=>{const ink=light(col)?'#3B2A36':'#FFFFFF';return`<div style="position:relative;width:58px;height:100%;max-height:${H<160?52:58}px;display:grid;place-items:center"><svg style="position:absolute;inset:0;width:100%;height:100%" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="${col}"/><path d="${P.up+P.dn}" fill="none" stroke="#401A2833" stroke-width="2" stroke-linecap="round"/><circle cx="20" cy="20" r="19.300" fill="none" stroke="var(--rim)" stroke-width="1.400"/></svg><span class="b" style="position:relative;font-size:${sz}px;color:${ink}">${t}</span></div>`};
+function wide(o,W,H){
+ const n=!o.name,on=o.clock,two=o.title&&o.title.includes('\n');
+ return`<div class="w r" style="width:${W}px;height:${H}px">
+ <div class="scene">
+  <div class="abs c"><div style="flex:${o.title?62:70};background:linear-gradient(var(--sky1),var(--sky2))"></div><div style="flex:${o.title?38:30};background:var(--fl)"></div></div>
+  <svg style="position:absolute;left:0;top:0;width:100%;height:24px" viewBox="0 0 120 24" preserveAspectRatio="none"><path d="${P.wire}" fill="none" stroke="var(--wire)" stroke-width="1.500"/><path d="${P.bulbs}" fill="var(--bulb)"/></svg>
+  <div class="abs c" style="padding:10px 6px ${o.title?9:6}px"><img class="me" src="${o.me||'me0.png'}" alt="">${o.title?`<div class="lab ${o.t||''} ${two?'two':''}" style="margin-top:3px"><span>${o.title}</span>${st('left')+st('right')}</div>`:''}</div>
+ </div>
+ ${n?`<div class="right"><div class="abs c" style="align-items:center;justify-content:center;padding:14px"><div style="width:44px;height:44px">${`<svg width="44" height="44" viewBox="0 0 40 40"><circle cx="20" cy="20" r="20" fill="#E8758F"/><path d="${P.up+P.dn}M3,19.500Q20,14 37,20" fill="none" stroke="#401A2833" stroke-width="2" stroke-linecap="round"/></svg>`}</div><div style="margin-top:10px;font-size:${sp(14)};color:var(--ink);text-align:center;white-space:normal;word-break:keep-all;line-height:1.35">${o.empty}</div></div></div>`:`<div class="right c">
+  <div class="c f1" style="padding:${H<160?6:8}px 12px 0 14px">
+   <div class="r" style="align-items:center"><div class="f1 c"><div class="b el" style="font-size:${sp(15)};color:var(--ink)">${o.name}</div>${on?`<div class="b" style="font-size:${sp(13)};color:var(--clk);margin-top:2px">${on}</div>`:o.left?`<div class="el" style="font-size:${sp(12)};color:var(--sub);margin-top:2px">${o.left}</div>`:''}</div>
+    <div style="width:58px;height:44px;display:grid;place-items:center"><div style="width:36px;height:36px;border-radius:50%;background:var(--soft);display:grid;place-items:center">${fill(on?P.stop:P.play,'var(--ic)',18)}</div></div></div>
+   <div class="r f1" style="align-items:center"><div class="f1 c" style="margin-right:8px"><div class="r" style="align-items:baseline"><div class="b" style="font-size:${String(o.rows).length>3?28:34}px;line-height:1.1;color:var(--num)">${o.rows}</div><div class="b f1 el" style="margin-left:4px;font-size:${sp(13)};color:var(--sub)">${W<300&&o.unit.length>2&&String(o.rows).length>2?'':o.unit}</div></div>${o.today?`<div class="el" style="font-size:${sp(12)};color:var(--sub)">${o.today}</div>`:''}</div>${ball(o.col,o.add,o.add.length>4?13:14,H)}</div>
+   ${o.goal!=null?`<div style="height:6px;margin:${H<160?'2px 0 6px':'4px 0 8px'};border-radius:3px;background:var(--trk);overflow:hidden"><div style="height:6px;width:${o.goal}%;background:var(--bar);border-radius:3px"></div></div>`:'<div style="height:4px"></div>'}
+  </div>
+  <div style="height:32px;background:var(${on?'--hOn':'--hem'})">${rib(`var(${on?'--rOn':'--rib'})`)}<div class="r" style="height:27px;align-items:center;padding:0 70px 0 13px">${o.pace?`${line(P.watch,`var(${on?'--hOnI':'--num'})`,18,2)}<div class="b" style="margin-left:5px;font-size:${sp(15)};color:var(${on?'--hOnI':'--hemI'})">${o.pace}</div><div class="f1 el" style="margin-left:1px;font-size:${sp(12)};color:var(${on?'--hOnS':'--hemS'})">${o.per}</div>`:`<div class="f1 el" style="text-align:right;font-size:${sp(12)};color:var(--hemS)">${o.undo||'되돌리기'}</div>`}</div></div>
+  <div style="position:absolute;right:12px;bottom:0;width:58px;height:44px"><div class="b" style="position:absolute;left:10px;bottom:3px;width:38px;height:21px;border-radius:11px;border:1px solid var(--unL);background:var(--un);color:var(--unI);font-size:12px;display:grid;place-items:center">−1</div></div>
+ </div>`}</div>`}
+function small(o,W){
+ const col=o.name?o.col:'#C24D6B',ink=light(col)?'#3B2A36':'#FFFFFF',dk=light(col);
+ return`<div class="w" style="width:${W}px;height:${W}px;background:${col}">
+ <div class="abs shade"></div>
+ <svg style="position:absolute;right:0;top:0;width:76px;height:76px${o.name?'':';display:none'}" viewBox="0 0 76 76"><path d="M20,-4Q28,34 80,44M38,-4Q46,20 80,27M57,-4Q62,8 80,11" fill="none" stroke="#3B2A361F" stroke-width="4" stroke-linecap="round"/></svg>
+ <div style="position:absolute;left:0;right:0;bottom:0;height:30px;background:#3B2A361F"></div>
+ <div class="abs c" style="padding:52px 8px 5px 64px"><img class="me" style="object-position:right bottom" src="${o.me||'me0.png'}" alt=""></div>
+ ${o.name?`<div style="position:absolute;left:0;right:0;top:0;padding:12px 10px 0 15px;color:${ink}"><div class="r" style="align-items:baseline"><div class="b" style="font-size:36px;line-height:1.12">${o.rows}</div><div class="b" style="margin-left:3px;font-size:${sp(14)}">${o.unit}</div></div>${o.clock?`<div class="b" style="font-size:${sp(13)}">${o.clock}</div>`:`<div style="font-size:${sp(12)}">${o.left||''}</div>`}</div>
+ ${o.pace?`<div class="r" style="position:absolute;left:10px;bottom:9px;align-items:baseline;padding:4px 9px;border-radius:12px;background:var(--pill);color:var(--pI);border:1px solid #3B2A3633"><div class="b" style="font-size:${sp(13)}">${o.pace}</div><div style="font-size:${sp(11)};margin-left:1px">${o.per}</div></div>`:''}`:`<div style="position:absolute;left:0;right:0;top:0;padding:14px;color:${ink};font-size:${sp(12)};line-height:1.35;white-space:normal;word-break:keep-all">${o.empty}</div>`}</div>`}
+const K={name:'겨울 목도리',left:'35단 남았어요',rows:20,unit:'단',today:'오늘 12단',goal:36,col:'#C24D6B',add:'한 단',pace:`1'40"`,per:'/단',title:'번개 손'},
+E={name:'On the needles',left:'35 rows to go',rows:120,unit:'rows',today:'12 rows today',goal:77,col:'#7FB3D9',add:'+1 row',pace:`1'40"`,per:'/row',title:'Lightning\nhands',undo:'Undo'},
+S=[['쉬는 중',K],['재는 중',{...K,clock:'12:34',rows:162,goal:81,title:'뜨내기'}],['목표 없음',{...K,left:'',goal:null}],['페이스·칭호 없음',{...K,pace:'',title:'',today:''}],['작품 없음',{title:'뜨내기',empty:'뜨숲을 열고 작품을 고르면 여기에 보여요'}],
+['긴 이름·긴 칭호',{...K,name:'엄마 드릴 겨울 꽈배기 목도리',title:'엉덩이 무거운\n뜨개인',rows:1284,left:'716단 남았어요',col:'#4B3A66'}],['영어',E],['영어, 재는 중',{...E,clock:'1:02:34'}],['밝은 실 색, 사용자 꼬물이',{...K,name:'겨눌 목도이',col:'#FFF1DC',title:'뜨내기',me:'me1.png'}],['영어, 페이스 없음',{...E,pace:'',title:''}],['칭호 천 색 1',{...K,title:'백일의 기적',t:'t1',col:'#F2C25B'}]];
+const css=document.createElement('style');css.textContent='.w{--pill:#FFF9EF;--pI:#3B2A36}.dk .w{--pill:#35273F;--pI:#F7ECF1}.dk .shade{background:#0000001A}';document.head.append(css);
+const show=(t,f)=>['','dk'].map(d=>`<h2>${t}, ${d?'어두운':'밝은'} 모드</h2><div class="set ${d}">${S.map(([n,o])=>`<div class="it"><small>${n}</small>${f(o)}</div>`).join('')}</div>`).join('');
+if(!window.NOOUT)out.innerHTML=show('큰 위젯 317×176',o=>wide(o,317,176))+show('좁을 때 280×150',o=>wide(o,280,150))+show('작은 위젯 150×150',o=>small(o,150));
+</script></body></html>

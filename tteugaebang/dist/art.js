@@ -182,9 +182,21 @@ function sky(h,w){
  if(w=='snow'){for(let i=0;i<30;i++)f+=`<circle cx="${34+r()*95}" cy="${10+r()*140}" r="${1+r()*1.4}"/>`;x=`<g class="snow" fill="#fff">${f}</g>`}
  return{s,x,n}
 }
-// 한 담요: 세 줄로 모여 앉아 큰 담요 하나를 같이 덮는다. y는 담요 끝선(E)에서 잰 거리
-const SEATS=[[84,-178,.66,3],[158,-184,.66,1],[234,-184,.66,-1],[308,-178,.66,-3],[46,-88,.8,4],[121,-95,.8,2],[196,-97,.8,0],[271,-95,.8,-2],[346,-88,.8,-4],[29,46,.93,6],[111,54,.96,4],[281,54,.96,-4],[361,46,.93,-6]].map(q=>({x:q[0],y:q[1],z:q[2],r:q[3]}));
-const MESEAT={x:196,y:60,z:1.04,r:0};
+// 같이 있기: 나는 가운데 앞, 친구는 다섯까지. 0·1 양옆 앞, 2·3 그 뒤, 4 내 머리 위 뒤쪽. y는 담요 끝선(E)에서 잰 거리
+// 단추 아래(G.T)부터 담요까지 남은 높이에 맞춰 크기가 정해진다. 아주 낮은 화면은 한 줄로 앉고 뒤쪽 자리는 없다
+const tgV=()=>G.E-G.T,tgLow=()=>tgV()<135,tgF=()=>Math.max(.6,Math.min(1.34,tgV()/176));
+function tgAt(i){
+ const g=i%2?1:-1;
+ if(tgLow()){
+  const m=tgMe().z,z=Math.min(.62,(tgV()-2)/126),a=66*m+56*z,b=188-62*z;
+  return{x:196+g*(i<2?b:Math.min(a,b-92*z)),y:i<2?-1:-5,z,r:0}
+ }
+ const f=tgF();
+ return i==4?{x:196,y:-107*f-4,z:.5*f,r:0}:i<2?{x:196+g*(192-61*Math.min(.8,.7*f)),y:-1,z:Math.min(.8,.7*f),r:g*-1.5}:{x:196+g*(56+27*f),y:-75*f,z:.54*f,r:0}
+}
+// 내 키(그림 속 높이)가 작은 아이일수록 조금 크게 앉는다
+const tgH=()=>{const P=dPic(S.me.kind);return P?{deol:128,doto:163,somae:112,namu:163,dochi:152,jatu:118}[P.f.slice(2)]:150},
+tgMe=()=>({x:196,y:-6,z:tgLow()?Math.max(.42,Math.min(.62,(tgV()-4)/tgH())):Math.min(.78,94/tgH())*tgF(),r:0});
 function nest({room,hour,stash,frames,E,h}){
  const k=sky(hour,room.sky),nt=k.n,eve=hour>=17&&!nt,base=WALLS[room.wall]||WALLS['살구'];
  const top=nt?'#332D57':eve?'#D98E86':mix(base,'#FFFFFF',.25),

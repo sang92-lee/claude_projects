@@ -22,7 +22,7 @@ function draw(){
   x.scale(1,1+(t?Math.sin(t*2.6+ph)*.012:0));
   x.drawImage(art,bw*fr,0,bw,art.height,BOX[0]*s.z*k,BOX[1]*s.z*k,BOX[2]*s.z*k,BOX[3]*s.z*k);
   x.restore();
-  napFx(x,nz,(s.x+12*s.z)*k,(E+s.y-108*s.z)*k,t,ph,s.z*k)
+  napFx(x,nz,(s.x+12*s.z)*k,(E+s.y-108*s.z)*k,t,ph,Math.max(.85,s.z)*k)
  };
  LBS=[];
  const time=s=>s.min>=60?`${s.min/60|0}:${String(s.min%60).padStart(2,'0')}`:s.min+'분',
@@ -35,17 +35,14 @@ function draw(){
   x.fillStyle=col;
   x.fill()
  };
- const so=solo()&&meArt.fo,nap=napMe(),tk=so?napCk(t,nap):t;
+ const so=solo(),nap=napMe(),tk=napCk(t,nap);
  NAP.zz=nap=='zz'?1:0;
  if(so){if(on){x.fillStyle='#3a203355';x.fillRect(0,0,W,H)}wallDraw(x,k,nt);drawSolo(x,k,t,meArt.fo,on,nap,tk)}
  if(!so){
-  for(const s of folk)if(s.seat<4)put(s,s.art,s.seat+1,true);
-  for(const s of folk)if(s.seat>3&&s.seat<9)put(s,s.art,s.seat+1,true);
-  edge(E-84,6,130,skyHour()==22?'#5A4F69':'#EAD5C6');
-  for(const s of folk)if(s.seat<4)label(x,k,{x:s.x,ty:E-183},s.name,time(s));
-  for(const s of folk)if(s.front)put(s,s.art,s.seat+1,false);
-  put(MESEAT,meArt.art,0,false);
-  for(const s of folk)if(s.seat>3&&s.seat<9)label(x,k,{x:s.x,ty:E-97},s.name,time(s))
+  if(folk.some(s=>s.seat>1)&&!tgLow())tgHill(x,k,skyHour()==22);
+  // 뒤에서 앞으로: 뒤쪽 가운데, 그 옆 둘, 양옆 앞 둘, 그리고 나
+  for(const s of folk)put(tgAt(s.seat),s.art,s.seat+1,true);
+  tgIn(x,k,()=>drawSolo(x,k,tk&&(on?tk*1.3:tk),meArt.fo,false,nap,tk&&(on?tk*1.3:tk)))
  }
  // 담요
  if(grown==null||Math.abs(grown-rows)>3||calm.matches)grown=rows;
@@ -87,33 +84,60 @@ function draw(){
   if(p)label(x,k,{x:Math.max(BALL.x,316),ty:E+34},'실',qn(leftOf(p)));
   return
  }
- const hand=(s,art,i,m=1)=>{for(const u of[-1,1])x.drawImage(art,(s.x+u*22*s.z-15*s.z*m)*k,(E-3-13*s.z*m+(t?Math.sin(t*1.4+i+u)*.9:0))*k,30*s.z*k*m,26*s.z*k*m)};
- for(const s of folk)if(s.front)hand(s,s.paw,s.seat);
- // 내 바늘
- const nd=on&&t?Math.sin(t*7)*3:0;
- x.lineWidth=4.4*k;
- for(const u of[-1,1]){
-  x.strokeStyle='#E3B873';
-  x.beginPath();
-  x.moveTo((196+u*36)*k,(E-20+u*nd)*k);
-  x.lineTo((196-u*12)*k,(E+17)*k);
-  x.stroke();
-  x.fillStyle='#B7793C';
-  x.beginPath();
-  x.arc((196+u*36)*k,(E-20+u*nd)*k,4.6*k,0,7);
-  x.fill()
- }
- hand(MESEAT,meArt.paw,0,(S.me.sz?.paw||100)/100);
- for(const s of folk)if(s.front)label(x,k,{x:s.x,ty:E+24},s.name,time(s));
- label(x,k,{x:196,ty:E+24},'나',on?clock(running()):p?hm(p.sec||0):'안녕',true)
+ tgIn(x,k,()=>drawKnit(x,k,tk&&(on?tk*1.3:tk),meArt.fp,false));
+ // 이름표: 앞 둘은 담요 위, 뒤 셋은 발밑. 얼굴은 가리지 않는다
+ const m=tgMe();
+ for(const s of[...folk].reverse()){const a=tgAt(s.seat);label(x,k,{x:a.x,mx:tgLow()?88:116,ty:tgLow()&&s.seat>1?E+27.5:s.seat<2?E+9:E+a.y+1},s.name,time(s))}
+ label(x,k,{x:196+(p?74*m.z:0),ty:E+31},'나',on?clock(running()):p?hm(p.sec||0):'안녕',true)
 }
 setInterval(()=>{if(tab=='home'&&!view&&!document.hidden&&!calm.matches&&!$('#sheet').open)draw()},40);
 let roomT;
 const roomSoon=()=>{clearTimeout(roomT);roomT=setTimeout(room,120)};
 let rw=innerWidth,rh=innerHeight;
 addEventListener('resize',()=>{if(innerWidth!=rw||Math.abs(innerHeight-rh)>90){rw=innerWidth;rh=innerHeight;roomSoon()}});
+// 혼자 있을 때 그림을 그대로, 자리에 맞게 줄여 그린다
+const tgK=()=>tgMe().z/soloZ();
+function tgIn(x,k,f){
+ const s=tgK();
+ x.save();
+ x.translate(196*(1-s)*k,(G.E-6)*(1-s)*k);
+ x.scale(s,s);
+ f();
+ x.restore()
+}
+// 뒤에 앉은 친구들의 둥근 방석 언덕
+function tgHill(x,k,nt){
+ const f=tgF(),E=G.E,X=196,Y=E+12,a=178*f,b=115*f,N=17,at=i=>{const q=Math.PI*(1+i/N);return[(X+Math.cos(q)*a)*k,(Y+Math.sin(q)*b)*k]},
+ path=()=>{
+  x.beginPath();
+  x.moveTo(...at(0));
+  for(let i=0;i<N;i++){const p=at(i),q=at(i+1),m=[(p[0]+q[0])/2,(p[1]+q[1])/2],dx=m[0]-X*k,dy=(m[1]-Y*k)*1.4,l=Math.hypot(dx,dy)||1;x.quadraticCurveTo(m[0]+dx/l*9*k,m[1]+dy/l*9*k,q[0],q[1])}
+  x.closePath()
+ },
+ c=nt?'#7C6A8E':'#E9C3B4';
+ x.save();
+ path();
+ x.fillStyle=c;
+ x.fill();
+ x.clip();
+ x.lineCap=x.lineJoin='round';
+ x.strokeStyle=mix(c,'#5b2f45',.2);
+ x.lineWidth=2*k;
+ x.globalAlpha=.3;
+ for(let r=0;r*17.5<b+10;r++){
+  x.beginPath();
+  for(let q=-1;q<22;q++){const u=q*18.6,yy=E-b+18+r*17.5;x.moveTo(u*k,yy*k);x.lineTo((u+9.3)*k,(yy+8)*k);x.lineTo((u+18.6)*k,yy*k)}
+  x.stroke()
+ }
+ x.restore()
+}
 function who(e){
  const r=$('.room canvas').getBoundingClientRect(),x=(e.clientX-r.left)/G.k,y=(e.clientY-r.top)/G.k-G.E;
+ if(!solo()&&y<=20){
+  const hit=(s,h,H=126)=>Math.abs(x-s.x)<54*s.z&&y>s.y-H*s.z&&y<s.y+h,m=tgMe();
+  if(hit(m,26,tgH()))return'me';
+  for(const s of[...folk].reverse())if(hit(tgAt(s.seat),s.seat<2?21:16))return s.seat
+ }
  if(Math.hypot(x-CLK().x,y+G.E-CLK().y)<34)return'clock';
  const wi=wallHit(x,y+G.E);
  if(wi>=0)return'w'+wi;
@@ -121,10 +145,7 @@ function who(e){
  if(solo()&&cur()&&Math.abs(x-BALL.x)<30&&y>-24&&y<56)return'ball';
  if(solo()){const c=CUP(),z=c[2];if(Math.abs(x-c[0])<26*z&&Math.abs(y+G.E-c[1])<26*z)return'cup'}
  if(y>20)return'blanket';
- if(solo())return'me';
- const hit=(s,h)=>Math.abs(x-s.x)<42*s.z&&y>s.y-122*s.z&&y<s.y+h;
- if(hit(MESEAT,0))return'me';
- for(const s of [...folk].reverse())if(hit(s,s.front?0:16))return s.seat
+ if(solo())return'me'
 }
 document.fonts?.ready.then(()=>draw());
 let lastLen;

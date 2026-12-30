@@ -124,15 +124,9 @@ async function room(){
  key=JSON.stringify([o.room,hour,o.stash,done.map(d=>d.photos.at(-1)),q,G.E]);
  if(key!=bgKey){const b=await bake(nest(o),390*q,h*q);if(my!=roomN)return;bg=b;bgKey=key}
  const g=guests(),
- me=await sprite(S.me.kind,S.me.color,{yarn:pcol(p),cloth:S.me.cloth,acc:S.me.acc,sz:S.me.sz,len:10,seed:3,knit:false}),
- mp=await paw(S.me.kind,S.me.color,3),
  f=await Promise.all(g.map(async g=>({
   ...g,
-  ...SEATS[g.seat],
-  yarn:g.y,
-  front:g.seat>8,
-  art:await sprite(g.k,g.c,{yarn:g.y,cloth:g.s,acc:g.acc,len:g.l,seed:11+g.seat*5,knit:g.seat<9,hook:g.seat%3==1}),
-  paw:g.seat>8?await paw(g.k,g.c,g.seat):null
+  art:await sprite(g.k,g.c,{yarn:g.y,cloth:g.s,acc:g.acc,len:g.l,seed:11+g.seat*5,knit:true,hook:g.seat%3==1})
  })));
  const fo=await sprite(S.me.kind,S.me.color,{yarn:pcol(p),cloth:S.me.cloth,acc:S.me.acc,sz:S.me.sz,len:10,seed:3,knit:false,big:true,focus:true,paws:false}),
  fp=await bake(pawOf(S.me.kind,S.me.color,3),90*q,78*q);
@@ -149,8 +143,8 @@ async function room(){
   x.fillRect(0,0,o.width,o.height);
   return o
  };
- meArt={art:me,paw:mp,fo:dim(fo),fp:dim(fp)};
- folk=f.sort((a,b)=>a.y-b.y);
+ meArt={fo:dim(fo),fp:dim(fp)};
+ folk=f.sort((a,b)=>b.seat-a.seat);
  seatKey=sk();
  talk();
  draw();
@@ -161,7 +155,7 @@ function label(x,k,s,n,t,me){
  if(!me&&LANG!='ko'){
   t=t.replace(/^(\d+) min$/,'$1m');
   x.font=`700 ${10.4*k}px "Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif`;
-  const mx=(s.z<.7?72:s.z<.9?73:80)*k-17*k-x.measureText(t).width*.95;
+  const mx=(s.mx||80)*k-17*k-x.measureText(t).width*.95;
   let m=n;
   while(m.length>2&&x.measureText(m).width>mx)m=m.slice(0,-1).trim();
   if(m!=n)n=m.replace(/.$/,'')+'…'

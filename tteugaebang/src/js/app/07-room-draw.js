@@ -1,7 +1,6 @@
 /* ---------- 방 ---------- */
 /* 손님들: 지금은 앱 속 친구들. 시각에 따라 드나들고 그만큼 떠 나간다.
    나중에 진짜 사람을 앉히려면 guests()가 같은 모양({seat,name,k,c,y,s,acc,what,goal,row,min})을 서버에서 받아 돌려주면 된다 */
-const ORDER=[10,11,9,12,6,5,7,4,8,1,2,0];
 const NAMES='두부 보리 콩이 모카 찹쌀 감자 소금 호두 목련 밤톨 구름 유자 여름 판판 삐약 단추 노을 라떼 솜이 도토리 만두 하루 봄이 참깨 우유 버터 자두 메리 꼬물 몽실 연두 달래 쑥이 앵두 치즈 토리 별이 누룽지 젤리 복숭 코코 잔디 새벽 귤이 포포'.split(' ');
 const FURK={
  hamster:['#F0C98C','#B9784A','#F6E3C5'],
@@ -37,20 +36,36 @@ const GUESTS=NAMES.map((n,i)=>{
   goal:WH[i*3%20][1]
  }
 });
-// 자리마다 셋이 돌아가며 온다. 자리마다 바뀌는 때가 달라서 몇 분에 한 명씩 드나든다
+// 뜨친이 먼저 앉고, 남는 자리에는 나와도 뜨친과도 다른 아이가 온다. 한 사람은 84분쯤 앉아 있고, 자리마다 바뀌는 때가 다르다
 const SLOT=84*6e4;
+const tgN=()=>{const v=S.room.crowd;return Math.min(!v?0:v<9?2:v<13?3:5,tgLow()?4:5)};
 function guests(t=Date.now()){
- const o=[];
- for(const i of ORDER.slice(0,S.room.crowd)){
-  const s=t+i*6.4*6e4,
-  n=Math.floor(s/SLOT),
-  g=GUESTS[i+13*(n%3)],
-  m=(s%SLOT)/6e4,
-  row=Math.min(g.goal,8+Math.floor(rnd(n*7+i*31+5)()*g.goal*.55)+Math.floor(m*.45));
-  const j=o.length,pl=S.pals[j],u=pl?{k:pl.k,name:pl.n}:isD(S.me.kind)?(d=>({k:d[0],name:d[1]}))(DOOS[(i*5+n)%DOOS.length]):{};
-  o.push({...g,...u,seat:i,row,l:10+Math.round(row/g.goal*13)*2,min:Math.floor(m)+1})
- }
- return o
+ const N=tgN(),
+ me=dMap(kk(S.me.kind)),
+ has=new Set,
+ pal=[];
+ for(const p of S.pals){const k=dMap(p.k);if(!has.has(k)){has.add(k);pal.push({k:p.k,name:p.n,me:k==me})}}
+ pal.sort((a,b)=>a.me-b.me);
+ const rest=DOOS.filter(d=>d[0]!=me&&!has.has(d[0])).map(d=>({k:d[0],name:d[1]})),
+ seats=N==3&&!tgLow()?[0,1,4]:[0,1,2,3,4].slice(0,N),
+ o=[];
+ // L을 R자리에 차례로 앉힌다. 한 명이 일어나면 그 자리에 다음 사람이 온다. 올 사람이 더 없으면 잠깐 비었다가 다시 온다
+ const sit=(L,at,gap)=>{
+  const R=at.length;
+  if(!R||!L.length)return;
+  const st=SLOT/R,g0=Math.floor(t/st);
+  for(let a=g0;a<g0+R;a++){
+   const u=L[a%L.length],m=(t-(a-R+1)*st)/6e4;
+   if(a>=g0+L.length||gap&&m<5)continue;
+   const s=at[a%R],i=DOOS.findIndex(d=>d[0]==dMap(u.k)),g=GUESTS[(i<0?6+a%7:i)*7%45],n=Math.floor(a/R),
+   row=Math.min(g.goal,8+Math.floor(rnd(n*7+s*31+5)()*g.goal*.55)+Math.floor(m*.45));
+   o.push({...g,k:u.k,name:u.name,y:YP[(s*3+(i<0?2:i))%8],seat:s,row,l:10+Math.round(row/g.goal*13)*2,min:Math.floor(m)+1})
+  }
+ };
+ const p=Math.min(N,pal.length);
+ sit(pal,seats.slice(0,p),0);
+ sit(rest,seats.slice(p),rest.length<=N-p);
+ return o.sort((a,b)=>a.seat-b.seat)
 }
 const near=()=>solo()?null:pickOne(guests());
 const LINES=['코 하나 빠뜨린 것 같은데… 아니네','차 식겠다, 한 모금 마셔요','이 실 진짜 폭신해요','조용해서 좋다','한 단만 더 뜨고 자야지','색 참 예쁘다','어깨 한번 돌려볼까요?','아까 뜬 데 다시 풀었어요… 흑','오늘 목표는 열 단!','다들 뭐 떠요?','실 정리하다 하루 다 갔네','여기 앉으니까 잘 떠진다'];
@@ -103,9 +118,9 @@ function catchup(){
 }
 let seatKey;
 const sk=()=>guests().map(g=>g.name).join();
-const seatOf=w=>w=='me'?solo()?{x:196,y:0,z:soloZ()}:MESEAT:SEATS[w];
+const seatOf=w=>w=='me'?solo()?{x:196,y:0,z:soloZ()}:(m=>({...m,y:-6-(tgH()-116)*m.z}))(tgMe()):tgAt(w);
 /* 화면 크기에 맞춰 담요 끝선(E)을 정한다: 아래 카드와 버튼이 늘 한 화면에 들어오게 */
-const G={k:1,E:384,H:700};
+const G={k:1,E:384,H:700,T:64};
 function fit(){
  const W=Math.min(document.documentElement.clientWidth,480);
  G.k=W/390;
@@ -113,7 +128,7 @@ function fit(){
  G.E=Math.max(innerHeight<=600?150:204,Math.min(430,(H-need)/G.k));
  G.H=Math.round(Math.max(H,G.E*G.k+need));
  const r=$('.room');
- if(r){r.style.height=G.H+'px';r.style.setProperty('--top',Math.round((G.E+68)*G.k)+'px')}
+ if(r){r.style.height=G.H+'px';r.style.setProperty('--top',Math.round((G.E+68)*G.k)+'px');const b=r.querySelector('.gear');if(b)G.T=(b.offsetTop+b.offsetHeight+5)/G.k}
 }
 function say(who,txt){
  const r=$('.room');
@@ -129,7 +144,7 @@ function say(who,txt){
  r.append(b);
  const w=b.offsetWidth,c=Math.min(W-w/2-8,Math.max(w/2+8,s.x*k));
  b.style.left=c+'px';
- b.style.top=Math.max(b.offsetHeight+58,(G.E+s.y-118*s.z)*k)+'px';
+ b.style.top=Math.max(b.offsetHeight+(solo()?58:8),(G.E+s.y-118*s.z)*k)+'px';
  b.style.setProperty('--tx',Math.max(14,Math.min(w-14,s.x*k-c+w/2))+'px');
  setTimeout(()=>b.remove(),4200)
 }
@@ -354,4 +369,3 @@ async function sprite(k,c,o){
  const q=Math.min(3,G.k*dpr())*(o.big?1.8:.95);
  return keepC(K,await bake(sheetOf(k,c,o),BOX[2]*3*q,BOX[3]*q))
 }
-async function paw(k,c,s){const K='paw'+[k,c,s,G.k].join();return cache.get(K)||keepC(K,await bake(pawOf(k,c,s),30*G.k*dpr(),26*G.k*dpr()))}

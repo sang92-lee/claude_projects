@@ -952,7 +952,9 @@ button.ttlr:focus-visible{outline:3px solid var(--main);outline-offset:-3px;bord
 @media(max-width:389px){.twb .fb{padding:0 9px;font-size:13px;gap:4px}.twb .pri svg{display:none}}
 .gr.fz{margin:0;border:0}
 .alone[data-s="false"] svg{display:none}.alone[data-s="false"]{padding:0 13px}
-.room:has(.alone[data-s="false"]) .pen{top:calc(10px + var(--st));right:102px}
+.room:has(.alone[data-s="false"]) .pen{top:calc(10px + var(--st));right:112px}
+.room .alone[data-s="false"]{top:calc(10px + var(--st));right:162px}
+@media(max-width:359px){.room:has(.alone[data-s="false"]) .talk{left:8px;padding:0 9px;font-size:13px}.room:has(.alone[data-s="false"]) .alone{right:148px;padding:0 8px;font-size:13px}.room:has(.alone[data-s="false"]) .gear,.room:has(.alone[data-s="false"]) .note,.room:has(.alone[data-s="false"]) .pen{width:40px;height:44px;border-radius:20px}.room:has(.alone[data-s="false"]) .gear{right:8px}.room:has(.alone[data-s="false"]) .note{right:54px}.room:has(.alone[data-s="false"]) .pen{right:100px}}
 /* ---------- 내 방 (room.js) ---------- */
 .sqv{aspect-ratio:320/412;width:min(100%,calc(64dvh*.7767));background:#F9E3D7}
 .sqv.ed{width:min(100%,calc(41dvh*.7767))}

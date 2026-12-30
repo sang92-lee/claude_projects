@@ -42,12 +42,12 @@ pcIc=()=>`<svg class="pci" viewBox="0 0 32 32" aria-hidden="true"><path d="M13 3
 /* 뜨기 화면: 카드 맨 아래 단(밑단)처럼 붙는 줄. 없으면 빈 글. 누르면 작품 자세히로 간다 */
 pcBar=p=>{
  const v=pcNow(p),on=pcOn(p);
- return v?`<button type="button" class="pcv${on?' on':''}" data-a="openP" data-id="${p.id}">${pcIc()}<span class="pcn">페이스</span><b>${pcM(v)}</b><small>${pcU()}</small><em>${on?'재는 중':'지난 기록'}</em></button>`:''
+ return v?`<button type="button" class="pcv${on?' on':''}" data-a="openP" data-id="${p.id}">${pcIc()}<span class="pcn">페이스</span><b>${pcM(v)}</b><small>${pcU()}</small><em>${on?'재는 중':'지난 기록'}</em></button>`:S.timer?.pid==p.id&&U(p)!='cm'?`<button type="button" class="pcv on wt" data-a="openP" data-id="${p.id}">${pcIc()}<span class="pcn">페이스</span><em>한 단 뜨면 나와요</em></button>`:''
 },
 // 재는 동안 숫자만 바꾼다. 버튼을 통째로 다시 만들지 않아 바늘이 안 튄다
 pcTick=()=>{
  const p=cur(),e=document.querySelector('.now .pcv');
- if(!p||!e||!S.timer)return;
+ if(!p||!e||!S.timer||e.classList.contains('wt'))return;
  const b=e.querySelector('b'),v=pcM(pcNow(p)),on=pcOn(p);
  if(b.textContent!=v)b.textContent=v;
  if(e.classList.contains('on')!=on){e.classList.toggle('on',on);e.querySelector('em').textContent=on?'재는 중':'지난 기록'}

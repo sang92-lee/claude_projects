@@ -210,3 +210,4 @@
 - v207: 칭호 15개(town/07-titles.js, 디자인 design/title207). 뜨다 보면 저절로 얻고(S.tt.got) 하나를 골라 이름 아래에 건다(S.tt.on → put 의 tt → 서버 card 의 tt). 처음 얻은 칭호는 저절로 걸림. 집 관리 › 칭호 고르기. 알림·쉴 때 카드가 popover 로 떠도 위쪽 자리에 오게 CSS 고침.
 - v208: 칭호 50개(그림·묶음 창은 design/title208). 뜨린이→뜨내기. 고르는 창은 얻은 것을 위에 모으고 못 얻은 것은 6묶음으로 접음(TTLG). 조건은 TTLOK, 한 번에 뜬 시간은 S.tt.lg, 10단 넘게 푼 일은 S.tt.frog10.
 - v209: 위젯 새 모양(시안 design/widget209, 앱 쪽은 tteusup-app). 웹은 nat.js 에서 위젯에 페이스(pc·r0·pu), 오늘 뜬 단(td·tk), 칭호(tt·tl)를 더 보냄.
+- v210: 바늘 넣기에 모델 고르기(NDM 목록, 첫소리로도 찾음)와 사진 한 장(n.md, n.ph, 220px로 줄임). 시안 design/needle210. 재기 시작하면 페이스 자리가 바로 보임(.pcv.wt, '한 단 뜨면 나와요').

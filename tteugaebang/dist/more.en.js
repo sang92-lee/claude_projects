@@ -281,16 +281,98 @@ setTimeout(binClean,5000);
 const NDK={k:'Needles',r:'Circular',c:'Crochet hook'};
 const ndBox=()=>{
  const L=(S.ndl||[]).slice().sort((a,b)=>'krc'.indexOf(a.t)-'krc'.indexOf(b.t)||a.mm-b.mm);
- return`${ndJar(L)}${L.length?`<p class="muted ptx">${L.length} needles. Tap one to edit it.</p>`:''}${L.length?`<div class="ndls">${L.map(n=>`<button data-a="ndEd" data-id="${n.id}"><b><i class="ndd" style="background:${ndCo(n)}"></i>${NDK[n.t]||NDK.k} ${esc(n.mm)}mm</b>${n.len||n.note?`<small>${[n.len,n.note].filter(Boolean).map(esc).join(', ')}</small>`:''}${ndUse(n)?`<small class="ndu">Knitting ${esc(ndUse(n).name)}</small>`:''}</button>`).join('')}</div>`:'<p class="muted ndp0">List the needles you own so you don\'t buy the same one twice.</p>'}`
+ return`${ndJar(L)}${L.length?`<p class="muted ptx">${L.length} needles. Tap one to edit it.</p>`:''}${L.length?ndRows(L):'<p class="muted ndp0">List the needles you own so you don\'t buy the same one twice.</p>'}`
 };
+// 바늘 넣기 창: 모델 고르기(찾아 넣기) + 사진 한 장.  esc, NDK, NDL, NDC, ndCo, ndUse 는 앱에 있는 것을 그대로 쓴다
+// 모델 목록: [이름, 종류(k 대바늘·r 줄바늘·c 코바늘, 앞의 것이 기본), 같이 찾는 말]
+const NDM=[
+ ['Tulip Etimo','c','tulip etimo'],
+ ['Clover Amour','c','clover amour 크로바'],
+ ['Clover Soft Touch','c','clover soft touch 크로바'],
+ ['Clover Takumi','kr','clover takumi 크로바'],
+ ['Tulip CarryC','r','tulip carry c 캐리c'],
+ ['ChiaoGoo','rk','chiaogoo'],
+ ['ChiaoGoo Twist','r','chiaogoo twist'],
+ ['KnitPro Zing','rkc','knitpro zing'],
+ ['KnitPro Ginger','rkc','knitpro ginger'],
+ ['KnitPro Nova','rk','knitpro nova'],
+ ['KnitPro Symfonie','rkc','knitpro symfonie symphony'],
+ ['KnitPro Karbonz','rk','knitpro karbonz carbon'],
+ ['addi','rk','addi 앗디'],
+ ['addi Click','r','addi click'],
+ ['Lykke','rk','lykke 리케'],
+ ['HiyaHiya','rk','hiyahiya'],
+ ['Seeknit','rk','seeknit'],
+ ['Prym Ergonomics','rkc','prym ergonomics'],
+ ['Hamanaka Ami Ami','kc','hamanaka amiami'],
+ ['Furls Streamline','c','furls streamline']
+];
+
+// 종류 표시: 머리가 동그란 막대, 줄로 이은 두 개, 갈고리
+const ndIc=(t,c)=>`<svg class="ndi" viewBox="0 0 24 24" aria-hidden="true">${(d=>c?`<path d="${d}" stroke="var(--ndo)" stroke-width="5.4"/><path d="${d}" stroke="${c}" stroke-width="2.8"/>`:`<path d="${d}" stroke="currentColor" stroke-width="2.2"/>`)(t=='r'?'M7 20.500V12.500C7 1.500 17 1.500 17 12.500V20.500':t=='c'?'M7 21L12 8C13.400 3.400 19 4.600 17.600 9.200':'M5 20.500L16 7.500M17.200 4.600a1.500 1.500 0 1 0 .01 0')}</svg>`;
+
+// 글자를 치는 도중("에ㅌ", "튜")에도 맞게 낱자로 풀어서 찾는다. "ㅌㄹ"처럼 첫소리만 쳐도 된다
+const NDJ=['ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ','ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',' ,ㄱ,ㄲ,ㄱㅅ,ㄴ,ㄴㅈ,ㄴㅎ,ㄷ,ㄹ,ㄹㄱ,ㄹㅁ,ㄹㅂ,ㄹㅅ,ㄹㅌ,ㄹㅍ,ㄹㅎ,ㅁ,ㅂ,ㅂㅅ,ㅅ,ㅆ,ㅇ,ㅈ,ㅊ,ㅋ,ㅌ,ㅍ,ㅎ'.split(',')],
+ndJm=(s,h)=>[...String(s).normalize('NFC').toLowerCase()].map(c=>{const n=c.charCodeAt(0)-44032;return n<0||n>11171?c:NDJ[0][n/588|0]+(h?'':NDJ[1][(n%588)/28|0]+NDJ[2][n%28])}).join('').replace(/[\s-]/g,''),
+ndFind=(q,L)=>{
+ const w=q.trim().split(/\s+/).filter(Boolean),h=/^[ㄱ-ㅎ\s]+$/.test(q);
+ return w.length?L.filter(m=>{const a=ndJm(m[0]+(m[2]||''),h);return w.every(x=>a.includes(ndJm(x)))}):L
+};
+
+// 펼친 목록의 줄. 목록에 없는 이름이면 맨 아래에 친 글자 그대로 쓰는 줄이 붙는다
+const ndHits=(q,L)=>{
+ const v=q.trim(),R=ndFind(v,L);
+ return R.map(([n,t])=>`<button type="button" data-a="ndMd" data-id="${esc(n)}" data-k="${t}"><b>${esc(n)}</b><small>${[...t].map(k=>`<i>${ndIc(k)}${NDK[k]}</i>`).join('')}</small></button>`).join('')+(v&&!L.some(m=>m[0]==v)?`<button type="button" class="ndown" data-a="ndMd" data-id="${esc(v)}"><b>${esc(v)}</b><small>Use as typed</small></button>`:'')
+};
+
+// 사진 칸. 사진이 바뀌면 이 줄만 갈아 끼운다: $('#sheet .ndph').outerHTML=ndPhRow(주소)
+const ndPhRow=ph=>`<div class="ndl1 ndph"><span>Photo</span>${ph?`<img src="${esc(ph)}" alt="Needle photo"><button type="button" class="ndb" data-a="ndPh">Replace</button><button type="button" class="ndb" data-a="ndPhX">Delete</button>`:'<button type="button" class="ndb" data-a="ndPh" data-id="cam">Take</button><button type="button" class="ndb" data-a="ndPh">Choose</button>'}</div>`;
+
+// 창 안의 글. sheet(ndForm(n,NDM,id)) 로 쓴다
+const ndForm=(n,L,id)=>`<h2>${id?'Edit needle':'Add a needle'}</h2><div class="ndf" data-id="${id||''}"><div class="ndm"><label for="nd_md">Which needle is it? <small>Optional</small></label><div class="ndmi"><input id="nd_md" maxlength="30" value="${esc(n.md||'')}" placeholder="Tulip Etimo" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button type="button" class="ndx" data-a="ndMd" data-id="" aria-label="Clear name">×</button></div><div class="ndms" hidden></div></div><div class="ezt" role="tablist" aria-label="Needle type">${Object.entries(NDK).map(([k,v])=>`<button type="button" role="tab" data-a="ndK" data-id="${k}" aria-selected="${k==n.t}">${ndIc(k)}${v}</button>`).join('')}</div><label class="ndl1"><span>Thickness</span><select id="nd_mm">${NDL.map(r=>`<option value="${r[0]}" ${r[0]==n.mm?'selected':''}>${r[0]}mm</option>`).join('')}</select></label><p class="ndop">Everything below is optional</p><div class="ndl2"><label class="ndl1"><span>Length</span><input id="nd_len" maxlength="12" value="${esc(n.len||'')}" placeholder="80cm" autocomplete="off"></label><label class="ndl1"><span>Notes</span><input id="nd_note" maxlength="30" value="${esc(n.note||'')}" placeholder="Bamboo, two sets" autocomplete="off"></label></div><div class="ndl1"><span>Color</span><div class="ndc">${NDC.map(([c,nm])=>`<button type="button" data-a="ndC" data-id="${c}" aria-pressed="${c==ndCo(n)}" aria-label="${nm}" style="background:${c}"></button>`).join('')}</div></div>${ndPhRow(n.ph)}</div><button class="btn main wd" data-a="ndSave">Save</button>${id?'<button class="btn wd" data-a="ndDel">Remove from list</button>':''}`;
+
+// 목록 펴기·접기
+const ndOpen=(on,L)=>{const i=$('#nd_md'),b=$('#sheet .ndms');if(!b)return;b.hidden=!on;if(on){b.innerHTML=ndHits(i.value,L);b.scrollTop=0}};
+// 종류 탭 옮기기. 어두운 판 바탕(.bk 캔버스)이 옛 탭에 남지 않게 떼어 다시 칠하게 한다. 지금 ndK 도 같은 자국이 남으니 A.ndK=k=>ndTab(k) 로 바꾸면 된다
+const ndTab=k=>document.querySelectorAll('#sheet .ndf .ezt button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.id==k);b.querySelector('.bk')?.remove()});
+// A.ndMd 에서 부른다: 이름을 채우고, 그 모델에 없는 종류가 골라져 있으면 첫 종류로 옮긴다. 이름 지우기(빈 이름)는 칸에 그대로 머문다
+const ndPut=(el,L)=>{
+ const i=$('#nd_md'),k=el.dataset.k||'';
+ i.value=el.dataset.id;
+ if(k&&!k.includes($('#sheet .ezt [aria-selected=true]').dataset.id))ndTab(k[0]);
+ if(i.value){ndOpen(0);i.blur()}else{i.focus();ndOpen(1,L)}
+};
+// 한 번만 붙인다. 접기는 다른 곳을 누른 뒤에 한다(누르는 순간 접으면 아래 단추가 밀려 헛눌린다)
+const ndWire=L=>{
+ document.addEventListener('focusin',e=>{if(e.target.id=='nd_md'&&$('#sheet .ndms').hidden)ndOpen(1,L)});
+ document.addEventListener('input',e=>{if(e.target.id=='nd_md')ndOpen(1,L)});
+ document.addEventListener('keydown',e=>{if(e.target.id=='nd_md'&&!e.isComposing&&/^(Enter|Tab)$/.test(e.key)){ndOpen(0);if(e.key=='Enter'){e.preventDefault();e.target.blur()}}});
+ document.addEventListener('click',e=>{if($('#sheet .ndms')&&!e.target.closest?.('.ndm'))ndOpen(0)})
+};
+
+// 바늘통 아래 목록. ndBox 안의 <div class="ndls">…</div> 자리
+const ndRow=n=>{
+ const u=ndUse(n),s=[n.len,n.note].filter(Boolean).map(esc).join(', '),z=`${NDK[n.t]||NDK.k} ${esc(n.mm)}mm`;
+ return`<button data-a="ndEd" data-id="${n.id}"><span class="ndp">${n.ph?`<img src="${esc(n.ph)}" alt=""><i class="ndd" style="background:${ndCo(n)}"></i>`:ndIc(n.t,ndCo(n))}</span><span class="ndt"><b>${n.md?`${esc(n.md)} · <em>${z}</em>`:z}</b>${s?`<small>${s}</small>`:''}${u?`<small class="ndu">Knitting ${esc(u.name)}</small>`:''}</span></button>`
+},
+ndRows=L=>`<div class="ndls nd1">${L.map(ndRow).join('')}</div>`;
 function ndSheet(id){
  const n=(S.ndl||[]).find(q=>q.id==id)||{t:'k',mm:'4'};
  smk('nd',()=>ndSheet(id));
- sheet(`<h2>${id?'Edit needle':'Add a needle'}</h2><div class="ndf" data-id="${id||''}"><div class="ezt" role="tablist" aria-label="Needle type">${Object.entries(NDK).map(([k,v])=>`<button type="button" role="tab" data-a="ndK" data-id="${k}" aria-selected="${k==n.t}">${v}</button>`).join('')}</div><label class="ndl1"><span>Thickness</span><select id="nd_mm">${NDL.map(r=>`<option value="${r[0]}" ${r[0]==n.mm?'selected':''}>${r[0]}mm</option>`).join('')}</select></label><label class="ndl1"><span>Length</span><input id="nd_len" maxlength="12" value="${esc(n.len||'')}" placeholder="80cm" autocomplete="off"></label><label class="ndl1"><span>Notes</span><input id="nd_note" maxlength="30" value="${esc(n.note||'')}" placeholder="Bamboo, two sets" autocomplete="off"></label><div class="ndl1"><span>Color</span><div class="ndc">${NDC.map(([c,nm])=>`<button type="button" data-a="ndC" data-id="${c}" aria-pressed="${c==ndCo(n)}" aria-label="${nm}" style="background:${c}"></button>`).join('')}</div></div></div><button class="btn main wd" data-a="ndSave">Save</button>${id?'<button class="btn wd" data-a="ndDel">Remove from list</button>':''}`)
+ sheet(ndForm(n,NDM,id))
 }
+ndWire(NDM);
 Object.assign(A,{
  ndEd(id){ndSheet(id)},
- ndK(k,e,el){el.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b==el))},
+ ndK(k){ndTab(k)},
+ ndMd(i,e,el){ndPut(el,NDM)},
+ // 사진 한 장: 작게 줄여서 바늘에 붙인다. 굵기를 읽어 주지는 않는다
+ async ndPh(k){
+  const[f]=await ask('image/*',0,k=='cam');if(!f)return;
+  const{b}=await shrink(f,220),u=await new Promise(r=>{const q=new FileReader();q.onload=()=>r(q.result);q.readAsDataURL(b)}),w=$('#sheet .ndph');
+  if(w)w.outerHTML=ndPhRow(u)
+ },
+ ndPhX(){const w=$('#sheet .ndph');if(w)w.outerHTML=ndPhRow('')},
  ndSave(){
   const f=$('#sheet .ndf'),
   id=f.dataset.id,
@@ -299,6 +381,8 @@ Object.assign(A,{
    mm:$('#nd_mm').value,
    len:$('#nd_len').value.trim(),
    note:$('#nd_note').value.trim(),
+   md:$('#nd_md').value.trim(),
+   ph:$('#sheet .ndph img')?.src||'',
    c:f.querySelector('.ndc [aria-pressed=true]').dataset.id
   };
   S.ndl=S.ndl||[];

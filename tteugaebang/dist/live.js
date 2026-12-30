@@ -104,7 +104,7 @@ function lvDraw(x,I,lab,see,t,dt,now){
     x.restore()
    }
   ]);
-  lab.push([h.n,o.x,o.y+17,12.5,'#FFFAF5'])
+  lab.push([fkN(h),o.x,o.y+17,12.5,'#FFFAF5'])
  }
 }
 WA.lvHid=()=>{S.opt.hid=S.opt.hid?0:1;save();document.querySelector('.lvh')?.setAttribute('aria-pressed',!S.opt.hid)};
@@ -589,7 +589,7 @@ Object.assign(WA,{
  },
  tkRep(){const q=TK.q;rpSheet('t'+q.k,`${q.n} 님의 말`,q.s,r=>api('report',{to:q.i,c:1,x:q.s,...r}))},
  tkList(){
-  sheet(`<h2>말을 안 보는 사람</h2>${(S.blk||[]).map(q=>`<div class="twr"><span><b>${esc(q.n)}</b></span><button class="btn" data-a="tkUn" data-id="${q.i}">다시 보기</button></div>`).join('')||'<p class="muted">아무도 없어요.</p>'}`)
+  sheet(`<h2>말을 안 보는 사람</h2>${(S.blk||[]).map(q=>`<div class="twr"><span><b>${esc(q.n)}</b></span><button class="btn" data-a="tkUn" data-id="${q.i}">다시 보기</button></div>`).join('')||'<div class="bde"><b>아무도 없어요</b></div>'}`)
  },
  tkUn(i){S.blk=(S.blk||[]).filter(q=>q.i!=i);save();WA.tkList()},
  /* 의견 보내기 */

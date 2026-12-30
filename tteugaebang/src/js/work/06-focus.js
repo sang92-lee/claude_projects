@@ -663,11 +663,13 @@ function cupGo(){
 const eyeY=(()=>{
  let K,V;
  return()=>{
-  const k=kk(S.me.kind);
-  if(k===K)return V;
-  K=k;
+  const k=kk(S.me.kind),kq=k+(isD(k)&&picM(k)?1:0);
+  if(kq===K)return V;
+  K=kq;
   V=-94;
-  if(isD(k)){
+  const m=isD(k)&&picM(k);
+  if(m)V=m[0];
+  else if(isD(k)){
    const d=dDec(k),
    P=d?fitS(d).slice(1).filter(s=>s.t=='p'):[],
    e=P.filter(s=>s.p.length==1&&!s.c),

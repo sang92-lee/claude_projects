@@ -16,7 +16,7 @@ function ptSheet(id){
  if(!p)return;
  const l=p.parts||[],u=U(p),sg=PT[ptKind(kindOf(p))].filter(n=>!l.some(q=>q.n==n));
  smk('pt',()=>P(id)?ptSheet(id):close()),sheet(`<h2>Count by part</h2><p>${l.length?'Choose the part you\'re knitting, and each row you tap counts toward both the part and the whole.':'When you knit in parts, like fronts and sleeves, each one gets its own count. The total keeps going up too.'}</p>
- ${l.length?`<div class="grp ptl">${l.map(q=>`<div class="gr pt${q.id==p.part?' on':''}"><button class="ptn" data-a="ptPick" data-id="${q.id}" data-p="${id}" aria-pressed="${q.id==p.part}"><i></i><span><b>${esc(q.n)}</b><small>${q.g?q.v>=q.g?'All done':`${r1(q.g-q.v)}${u} to go`:q.id==p.part?'Knitting now':'Tap to count this part'}</small></span></button><button class="pts" data-a="ptAdd" data-id="${q.id}" data-p="${id}" data-d="-1" aria-label="Remove one from ${esc(q.n)}">−</button><button class="ptv" data-a="ptEd" data-id="${q.id}" data-p="${id}" aria-label="Edit ${esc(q.n)}">${q.v}${q.g?`<small>/${q.g}</small>`:''}</button><button class="pts" data-a="ptAdd" data-id="${q.id}" data-p="${id}" data-d="1" aria-label="Add one to ${esc(q.n)}">+</button></div>`).join('')}</div>${p.part?`<button class="lk" data-a="ptPick" data-id="" data-p="${id}">Just count the whole thing</button>`:''}`:''}
+ ${l.length?`<div class="grp ptl">${l.map(q=>`<div class="gr pt${q.id==p.part?' on':''}"><button class="ptn" data-a="ptPick" data-id="${q.id}" data-p="${id}" aria-pressed="${q.id==p.part}"><i></i><span><b>${esc(q.n)}</b><small>${q.g?q.v>=q.g?'All done':`${r1(q.g-q.v)}${u} to go`:q.id==p.part?'Knitting now':'Tap to count this part'}</small></span></button><button class="pts" data-a="ptAdd" data-id="${q.id}" data-p="${id}" data-d="-1" aria-label="Remove one from ${esc(q.n)}">−</button><button class="ptv" data-a="ptEd" data-id="${q.id}" data-p="${id}" aria-label="Edit ${esc(q.n)}">${q.v}${q.g?`<small>/${q.g}</small>`:''}</button><button class="pts" data-a="ptAdd" data-id="${q.id}" data-p="${id}" data-d="1" aria-label="Add one to ${esc(q.n)}">+</button></div>`).join('')}</div>${p.part?`<button type="button" class="lkp" data-a="ptPick" data-id="" data-p="${id}">Just count the whole thing</button>`:''}`:''}
  <h3>Add a part</h3>${sg.length?`<div class="pick">${sg.map(n=>`<button type="button" data-a="ptNew" data-id="${id}" data-n="${n}">${n}</button>`).join('')}</div>`:''}<form data-mf="pt" data-id="${id}"><div class="mrow m2"><label class="f">Type my own<input name="n" maxlength="14" required placeholder="Pocket"></label><button class="btn">Add</button></div></form>`)
 }
 function ptMake(p,n){const q={id:uid(),n,v:0,g:0};(p.parts||=[]).push(q);if(!ptNow(p))p.part=q.id;save();panel();hap('ok');ptSheet(p.id)}
@@ -97,9 +97,9 @@ async function binClean(){
  save();
  for(const p of o)await binDrop(p)
 }
-const binRow=()=>S.bin?.length?`<button class="lk binl" data-a="binS">Deleted projects: ${S.bin.length}</button>`:'';
+const binRow=()=>S.bin?.length?`<button type="button" class="lkp far" data-i="bin" data-a="binS">Deleted projects: ${S.bin.length}</button>`:'';
 function binSheet(){
- smk('bin',binSheet),sheet(`<h2>Deleted projects</h2><p>Projects stay here for 30 days after you delete them. After that, they're gone for good.</p><div class="grp">${(S.bin||[]).map(p=>`<div class="gr bnr">${workSvg(kindOf(p),hex(p.color||YCOL[0]))}<span><b>${esc(p.name)}</b><small>${p.rows}${(p.rows)==1&&U(p)!='cm'?' row':U(p)}, ${binLeft(p)} day${(binLeft(p))==1?'':'s'} left</small></span><button class="btn" data-a="binUp" data-id="${p.id}">Restore</button><button class="binx" data-a="binX" data-id="${p.id}" aria-label="Delete ${esc(p.name)} for good">×</button></div>`).join('')||'<div class="gr"><span>Nothing here.</span></div>'}</div>`)
+ smk('bin',binSheet),sheet(`<h2>Deleted projects</h2><p>Projects stay here for 30 days after you delete them. After that, they're gone for good.</p><div class="grp">${(S.bin||[]).map(p=>`<div class="gr bnr">${workSvg(kindOf(p),hex(p.color||YCOL[0]))}<span><b>${esc(p.name)}</b><small>${fcts([p.rows+U(p),`${binLeft(p)} day${(binLeft(p))==1?'':'s'} left`])}</small></span><button class="btn" data-a="binUp" data-id="${p.id}">Restore</button><button class="binx" data-a="binX" data-id="${p.id}" aria-label="Delete ${esc(p.name)} for good">×</button></div>`).join('')||'<div class="gr"><span>Nothing here.</span></div>'}</div>`)
 }
 /* ---------- 뜬 시간 고치기: 켜 둔 채 잊은 시간을 날짜별로 뺀다. 작품의 합계와 달력이 같이 바뀐다 ---------- */
 let TC=null;
@@ -131,11 +131,11 @@ function tcH(){
  v=tcNow(),
  b=tcMin(id,k),
  B=(d,t)=>`<button type="button" data-a="tcD" data-id="${d}" ${d<0&&!v?'disabled':''}>${t}</button>`;
- return`${w.length>1?`<p class="pl">Projects</p><div class="pick">${w.map(i=>`<button type="button" data-a="tcI" data-id="${i}" aria-pressed="${i==id}">${esc(P(i).name)}</button>`).join('')}</div>`:''}<p class="pl">When</p><div class="pick">${L.map(q=>`<button type="button" data-a="tcK" data-id="${q}" aria-pressed="${q==k}">${tcL(q)}</button>`).join('')}</div>
+ return`${w.length>1?`<p class="pl">Projects</p><div class="pick one nmp">${w.map(i=>`<button type="button" data-a="tcI" data-id="${i}" aria-pressed="${i==id}">${esc(P(i).name)}</button>`).join('')}</div>`:''}<p class="pl">When</p><div class="pick one">${L.map(q=>`<button type="button" data-a="tcK" data-id="${q}" aria-pressed="${q==k}">${tcL(q)}</button>`).join('')}</div>
  <div class="tcv" aria-live="polite"><b>${tcM(v*60)}</b><small>${v==b?k=='old'?'Time from before daily records':'Recorded now':v<b?`${tcM(b*60)} minus ${tcM((b-v)*60)}`:`${tcM(b*60)} plus ${tcM((v-b)*60)}`}</small></div>
- <div class="tcb">${B(-60,'−1 hr')}${B(-10,'−10 min')}${B(-1,'−1 min')}${B(60,'+1 hr')}${B(10,'+10 min')}${B(1,'+1 min')}</div><button type="button" class="tcl" data-a="tcD" data-id="0" ${v?'':'style="visibility:hidden"'}>Remove all of this time</button><button type="button" class="btn main wd" data-a="tcOk">Save</button>`
+ <div class="tcb">${B(-60,'−1 hr')}${B(-10,'−10 min')}${B(-1,'−1 min')}${B(60,'+1 hr')}${B(10,'+10 min')}${B(1,'+1 min')}</div><button type="button" class="lkp del" data-a="tcD" data-id="0" ${v?'':'style="visibility:hidden"'}>Remove all of this time</button><button type="button" class="btn main wd" data-a="tcOk">Save</button>`
 }
-function tcR(){const e=$('#tc');if(e)e.innerHTML=tcH()}
+function tcR(){const e=$('#tc');if(e){e.innerHTML=tcH();dcSee()}}
 Object.assign(A,{
  ptS:id=>ptSheet(id),
  ptNew(id,e,el){ptMake(P(id),el.dataset.n)},
@@ -189,7 +189,7 @@ Object.assign(A,{
    f:k?'c':el?.dataset.r?'r':'p',
    w:k?dayN(k).L.filter(([i,v])=>P(i)&&v.s>=60).map(q=>q[0]):[id]
   };
-  sheet(`<h2>Edit knitting time</h2><p>Take off time you left running by mistake. Your calendar changes too.</p><div id="tc">${tcH()}</div>`)
+  sheet(`<h2>Edit knitting time</h2><p>Take off time you left running by mistake. Your calendar changes too.</p><div id="tc">${tcH()}</div>`);dcSee()
  },
  tcI(id){TC.id=id;tcR()},
  tcK(k){TC.k=k;tcR()},
@@ -1097,5 +1097,5 @@ const duRow=p=>{
  bell=on||ask,
  st=[d>3&&'3 days before',d>1&&'1 day before'].filter(Boolean),
  s=d<2?'':on?d>3?'We\'ll remind you 3 days and 1 day before, at 10am':'We\'ll remind you 1 day before, at 10am':ask?'':'We\'ll tell you when you open the app near the due date';
- return`<div class="grp dur fvdu${d<=3?' hot':''}"><div class="fvdh">${DUS}<span>${n?`<b>Knit ${n}${(n)==1&&U(p)!='cm'?' row':U(p)} a day to make it</b>`:''}<small${n?'':' class="b"'}>${dueTxt(p)}</small></span></div>${bell&&st.length?`<ol class="fvln${on?' on':''}"><li><i class="t"></i><small>Today</small></li>${st.map(q=>`<li><i>${FVBL}</i><small>${q}</small></li>`).join('')}<li><i class="g">${DUS}</i><small>${t.getMonth()+1}/${t.getDate()}</small></li></ol>`:''}${s?`<p class="fvds${on?' on':''}">${on?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>':''}${s}</p>`:''}${ask?`<button class="btn" data-a="duA" data-id="${p.id}">${FVBL}Remind me before it's due</button>`:''}${on&&d>1?`<button class="lk" style="display:block;margin:0 auto" data-a="duO" data-id="${p.id}">Turn off reminders</button>`:''}</div>`
+ return`<div class="grp dur fvdu${d<=3?' hot':''}"><div class="fvdh">${DUS}<span>${n?`<b>Knit ${n}${(n)==1&&U(p)!='cm'?' row':U(p)} a day to make it</b>`:''}<small${n?'':' class="b"'}>${dueTxt(p)}</small></span></div>${bell&&st.length?`<ol class="fvln${on?' on':''}"><li><i class="t"></i><small>Today</small></li>${st.map(q=>`<li><i>${FVBL}</i><small>${q}</small></li>`).join('')}<li><i class="g">${DUS}</i><small>${t.getMonth()+1}/${t.getDate()}</small></li></ol>`:''}${s?`<p class="fvds${on?' on':''}">${on?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>':''}${s}</p>`:''}${ask?`<button class="btn" data-a="duA" data-id="${p.id}">${FVBL}Remind me before it's due</button>`:''}${on&&d>1?`<button type="button" class="lkp" data-a="duO" data-id="${p.id}">Turn off reminders</button>`:''}</div>`
 };

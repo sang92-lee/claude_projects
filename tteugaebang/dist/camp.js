@@ -128,7 +128,7 @@ function campUI(){
  if(!b)return townTab();
  if(!b.querySelector('.cbar'))tBits=['.tw1','.gear','.twb'].map(q=>b.querySelector(q).outerHTML);
  b.classList.add('sit');
- campBits(`<div class="tw1"><b>${C.n}</b><small><i></i>${(T.pp?.length||0)+1}명</small></div>`,`<button class="gear" data-a="cMute" aria-label="모임터 소리 ${S.opt.cq?'켜기':'끄기'}"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/>${S.opt.cq?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M17 9q3 3 0 6M19.500 6.500q5 5.500 0 11"/>'}</svg></button>`,
+ campBits(`<div class="tw1"><b>${C.n}</b><small><i></i>둘러앉은 ${(T.pp?.length||0)+1}명</small></div>`,`<button class="gear" data-a="cMute" aria-label="모임터 소리 ${S.opt.cq?'켜기':'끄기'}"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/>${S.opt.cq?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M17 9q3 3 0 6M19.500 6.500q5 5.500 0 11"/>'}</svg></button>`,
  `<div class="twb cbar">${p?`<button class="tg${on?' on':''}" data-a="timer" aria-label="${on?'쉬기':'뜨기 시작'}">${ic(on?'stop':'play')}${on?`<span class="tm">${clock(running())}</span>`:'시작'}</button><button class="rw" data-a="pickP"><small>${esc(p.name)}</small><b>${Math.round(p.rows*10)/10}${U(p)}</b></button><button class="pm" data-a="cDec" aria-label="하나 빼기">${ic('minus')}</button><button class="pm pl1" data-a="cRow" aria-label="하나 더하기">${ic('plus')}</button>`:'<button class="btn main" data-a="editP" style="flex:1">뜰 작품 고르기</button>'}</div>`);
  b.querySelector('.cside')?.remove();
  b.insertAdjacentHTML('beforeend',`<div class="cside"><div class="emo" ${T.emo?'':'hidden'}>${EMO.map((e,i)=>`<button data-a="cEmo" data-id="${i}">${e}</button>`).join('')}</div><button class="rb" data-a="tkOpen" aria-label="말하기">${ic('talk')}<i class="dot tkn" ${TK.nw?'':'hidden'}></i></button><button class="rb" data-a="cSay" aria-label="한마디 하기" aria-expanded="${!!T.emo}">${ic('smile')}</button><button class="rb" data-a="cOut" aria-label="일어나기">${ic('up')}</button></div>`);
@@ -216,6 +216,11 @@ function campLay(x,ci,d,f,{I,lab,img,t,now}){
    e(186,118,mix(C.mat,'#ffffff',.5));
    e(174,107,mix(C.mat,'#4a3040',.18),4);
    e(174,106,C.mat);
+   x.strokeStyle=DINK+'a0';
+   x.lineWidth=3.2;
+   x.beginPath();
+   x.ellipse(cx,cy-5,186.5,118.5,.012,0,7);
+   x.stroke();
    x.strokeStyle=mix(C.mat,'#ffffff',.5);
    x.lineWidth=4;
    x.setLineDash([9,8]);
@@ -264,6 +269,9 @@ function campLay(x,ci,d,f,{I,lab,img,t,now}){
     x.beginPath();
     x.ellipse(X,Y-1,34,10.5,0,0,7);
     x.fill();
+    x.strokeStyle=DINK+'b0';
+    x.lineWidth=2.4;
+    x.stroke();
     x.strokeStyle='#ffffff88';
     x.lineWidth=1.4;
     x.setLineDash([3,3]);
@@ -488,7 +496,7 @@ function acLost(){
  if(typeof tab!='undefined'&&!$('#sheet').open)render();
  toast('계정 비밀번호가 바뀌었거나 지워져서 로그아웃됐어요. 다시 로그인해 주세요')
 }
-const acMan=()=>sheet(`<h2>계정 관리</h2><p class="muted">${esc(S.acct)} 계정으로 로그인했어요.</p><div class="grp">${bxRow(1)}${gon('acIdS','아이디 바꾸기','로그인할 때 쓰는 이름이에요')}${gon('acPw','비밀번호 바꾸기','바꾸면 다른 폰에서는 로그아웃돼요')}${gon('rcNew','복구 번호 새로 받기','비밀번호를 잊었을 때 써요')}${gon('acOut','로그아웃','먼저 기록을 저장하고 나가요')}</div><button class="lk" data-a="acDel" style="display:block">계정 지우기</button>`);
+const acMan=()=>sheet(`<h2>계정 관리</h2><p class="muted">${esc(S.acct)} 계정으로 로그인했어요.</p><div class="grp">${bxRow(1)}${gon('acIdS','아이디 바꾸기','로그인할 때 쓰는 이름이에요')}${gon('acPw','비밀번호 바꾸기','바꾸면 다른 폰에서는 로그아웃돼요')}${gon('rcNew','복구 번호 새로 받기','비밀번호를 잊었을 때 써요')}${gon('acOut','로그아웃','먼저 기록을 저장하고 나가요')}</div><button type="button" class="lkp del" data-i="bin" data-a="acDel">계정 지우기</button>`);
 const acPw=()=>sheet(`<h2>비밀번호 바꾸기</h2><form data-tw="repw"><p class="muted">바꾸면 다른 폰에서는 모두 로그아웃돼요.</p><input name="id" value="${esc(S.acct)}" autocomplete="username" hidden><label class="dn"><span class="pl">지금 비밀번호</span><input name="pw0" type="password" maxlength="64" autocomplete="current-password" required></label><label class="dn"><span class="pl">새 비밀번호</span><input name="pw1" type="password" maxlength="64" autocomplete="new-password" placeholder="8자 이상" required></label>${pwEye}<p class="ace" role="alert"></p><button class="btn main" style="width:100%">바꾸기</button></form>`);
 document.addEventListener('submit',async e=>{
  const F=e.target;
@@ -562,7 +570,7 @@ document.addEventListener('submit',async e=>{
   }[q.message]||'인터넷 연결을 확인하고 다시 눌러 주세요')
  }
 });
-const acOut=()=>sheet(`<h2>로그아웃할까요?</h2><p>먼저 지금 기록을 계정에 저장해요. 이 폰의 기록을 지워도 다시 로그인하면 돌아와요.</p><button class="btn main" style="width:100%;margin-bottom:12px" data-a="acOut2" data-id="keep">기록은 폰에 두고 로그아웃</button><button class="btn" style="width:100%;margin-bottom:12px" data-a="acOut2" data-id="wipe">이 폰의 기록도 지우고 로그아웃</button><button class="lk" data-a="close" style="display:block">그만두기</button>`);
+const acOut=()=>sheet(`<h2>로그아웃할까요?</h2><p>먼저 지금 기록을 계정에 저장해요. 이 폰의 기록을 지워도 다시 로그인하면 돌아와요.</p><button class="btn main" style="width:100%;margin-bottom:12px" data-a="acOut2" data-id="keep">기록은 폰에 두고 로그아웃</button><button class="btn" style="width:100%;margin-bottom:12px" data-a="acOut2" data-id="wipe">이 폰의 기록도 지우고 로그아웃</button><button type="button" class="lkp" data-a="close">그만두기</button>`);
 async function acOut2(m,e,el){
  el.disabled=true;
  el.textContent='저장하는 중';
@@ -607,9 +615,9 @@ async function acOut2(m,e,el){
  nav();
  toast('로그아웃했어요')
 }
-const acDel=()=>sheet(`<h2>계정을 지울까요?</h2><p>집과 뜨친, 받은 선물, 계정에 저장한 뜨개 기록과 사진이 서버에서 모두 지워지고 되돌릴 수 없어요. 이 폰에 있는 기록은 그대로 남아요.</p><button class="btn bad" style="width:100%" data-a="twLeave">계정 지우기</button><button class="lk" data-a="close" style="display:block">그만두기</button>`);
+const acDel=()=>sheet(`<h2>계정을 지울까요?</h2><p>집과 뜨친, 받은 선물, 계정에 저장한 뜨개 기록과 사진이 서버에서 모두 지워지고 되돌릴 수 없어요. 이 폰에 있는 기록은 그대로 남아요.</p><button class="btn bad" style="width:100%" data-a="twLeave">계정 지우기</button><button type="button" class="lkp" data-a="close">그만두기</button>`);
 Object.assign(WA,{acMan,acIdS,acPw,acOut,acOut2,acDel});
-const acSheet=(m,id='')=>sheet(`<h2>${m=='new'?S.town?'내 집에 계정 만들기':'계정 만들기':'로그인'}</h2><form data-tw="acct" data-m="${m}"><p class="muted">${m=='new'?(bxEmpty(S)?'폰을 바꿔도 이 아이디로 내 집과 기록이 돌아와요.':'지금 기록은 그대로 있고, 계정에도 저장돼요. 폰을 바꿔도 돌아와요.'):'계정을 만들 때 쓴 아이디와 비밀번호를 넣어 주세요. 한 아이디는 한 곳에서만 쓸 수 있어서, 여기서 로그인하면 다른 곳은 종료됩니다.'}</p><label class="dn"><span class="pl">아이디</span><input name="id" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="${m=='new'?'한글, 영어, 숫자 2~12자':''}" value="${esc(id)}" required></label><label class="dn"><span class="pl">비밀번호</span><input name="pw" type="password" maxlength="64" autocomplete="${m=='new'?'new':'current'}-password" placeholder="${m=='new'?'8자 이상':''}" required></label>${pwEye}<p class="ace" role="alert"></p><button class="btn main" style="width:100%">${m=='new'?'계정 만들기':'로그인'}</button></form>${m=='new'?'<p class="muted" style="margin-top:12px">계정을 만들면 복구 번호를 보여 드려요. 비밀번호를 잊었을 때 필요해요. 뜨개 기록, 사진, 도안도 계정에 함께 저장되고 다른 사람에게는 보이지 않아요.</p><button class="lk" data-a="prv" style="display:block">개인정보 안내</button>':''}<button class="lk" data-a="${m=='new'?'acIn':'acNew'}" style="display:block">${m=='new'?'이미 계정이 있어요':'계정이 없어요'}</button>${m=='new'?'':'<button class="lk" data-a="rcAsk" style="display:block">비밀번호를 잊었어요</button><button class="lk" data-a="kAsk" style="display:block">집 열쇠로 돌아가기</button>'}`);
+const acSheet=(m,id='')=>sheet(`<h2>${m=='new'?S.town?'내 집에 계정 만들기':'계정 만들기':'로그인'}</h2><form data-tw="acct" data-m="${m}"><p class="muted">${m=='new'?(bxEmpty(S)?'폰을 바꿔도 이 아이디로 내 집과 기록이 돌아와요.':'지금 기록은 그대로 있고, 계정에도 저장돼요. 폰을 바꿔도 돌아와요.'):'계정을 만들 때 쓴 아이디와 비밀번호를 넣어 주세요. 한 아이디는 한 곳에서만 쓸 수 있어서, 여기서 로그인하면 다른 곳은 종료됩니다.'}</p><label class="dn"><span class="pl">아이디</span><input name="id" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="${m=='new'?'한글, 영어, 숫자 2~12자':''}" value="${esc(id)}" required></label><label class="dn"><span class="pl">비밀번호</span><input name="pw" type="password" maxlength="64" autocomplete="${m=='new'?'new':'current'}-password" placeholder="${m=='new'?'8자 이상':''}" required></label>${pwEye}<p class="ace" role="alert"></p><button class="btn main" style="width:100%">${m=='new'?'계정 만들기':'로그인'}</button></form>${m=='new'?'<p class="muted" style="margin-top:12px">계정을 만들면 복구 번호를 보여 드려요. 비밀번호를 잊었을 때 필요해요. 뜨개 기록, 사진, 도안도 계정에 함께 저장되고 다른 사람에게는 보이지 않아요. <button type="button" class="lk" data-a="prv">개인정보 안내</button></p>':''}${m=='new'?'<button type="button" class="lkp" data-a="acIn">이미 계정이 있어요</button>':'<div class="grp lks"><button type="button" class="gr lkr" data-i="lock" data-a="rcAsk">비밀번호를 잊었어요</button><button type="button" class="gr lkr" data-i="plus" data-a="acNew">계정이 없어요</button><button type="button" class="gr lkr" data-i="key" data-a="kAsk">집 열쇠로 돌아가기</button></div>'}`);
 // 복구 번호: 비밀번호를 잊었을 때 새로 정하는 번호. 폰에서 만들고, 서버에는 알아볼 수 없게 바꾼 값만 둔다. 한 번 쓰면 새로 나온다
 let rcAft=0;
 const RC='23456789ABCDEFGHJKMNPQRSTUVWXYZ',
@@ -631,7 +639,7 @@ async function rcMake(c){
  rcP='';
  sheet(`<h2>복구 번호를 적어 두세요</h2><p>비밀번호를 잊으면 이 번호로 다시 정할 수 있어요.<br>지금 한 번만 보여 드려요.</p><p class="rcc" translate="no">${c}</p><p class="muted">화면을 찍어 두거나 종이에 적어 주세요. 다른 사람에게는 알려 주지 마세요.</p><button class="btn wd" data-a="rcCp" data-id="${c}">복사하기</button><button class="btn main wd" data-a="close">적어 뒀어요</button>`)
 }
-const rcNew=()=>sheet('<h2>복구 번호를 새로 받을까요?</h2><p>새 번호를 받으면 전에 받은 번호는 못 써요.</p><form data-tw="rcn"><label class="dn"><span class="pl">지금 비밀번호</span><input name="pw0" type="password" maxlength="64" autocomplete="current-password" required></label><p class="ace" role="alert"></p><button class="btn main" style="width:100%">새로 받기</button></form><button class="lk" data-a="acMan" style="display:block">그만두기</button>');
+const rcNew=()=>sheet('<h2>복구 번호를 새로 받을까요?</h2><p>새 번호를 받으면 전에 받은 번호는 못 써요.</p><form data-tw="rcn"><label class="dn"><span class="pl">지금 비밀번호</span><input name="pw0" type="password" maxlength="64" autocomplete="current-password" required></label><p class="ace" role="alert"></p><button class="btn main" style="width:100%">새로 받기</button></form><button type="button" class="lkp" data-a="acMan">그만두기</button>');
 document.addEventListener('submit',async e=>{
  const F=e.target;
  if(F.dataset?.tw!='rcn')return;
@@ -639,7 +647,7 @@ document.addEventListener('submit',async e=>{
  if(await acKey(S.acct,new FormData(F).get('pw0')||'')!=S.fk)return void(F.querySelector('.ace').textContent='지금 비밀번호가 달라요');
  rcMake()
 });
-const rcAsk=()=>sheet(`<h2>비밀번호 다시 정하기</h2><form data-tw="rcv"><p class="muted">계정을 만들 때 받은 복구 번호가 있어야 해요.</p><label class="dn"><span class="pl">아이디</span><input name="id" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" required></label><label class="dn"><span class="pl">복구 번호</span><input name="rc" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-2345-EFGH-6789" required></label><label class="dn"><span class="pl">새 비밀번호</span><input name="pw1" type="password" maxlength="64" autocomplete="new-password" placeholder="8자 이상" required></label>${pwEye}<p class="ace" role="alert"></p><button class="btn main" style="width:100%">새 비밀번호로 바꾸기</button></form><button class="lk" data-a="acIn" style="display:block">로그인으로 돌아가기</button>`);
+const rcAsk=()=>sheet(`<h2>비밀번호 다시 정하기</h2><form data-tw="rcv"><p class="muted">계정을 만들 때 받은 복구 번호가 있어야 해요.</p><label class="dn"><span class="pl">아이디</span><input name="id" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" required></label><label class="dn"><span class="pl">복구 번호</span><input name="rc" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-2345-EFGH-6789" required></label><label class="dn"><span class="pl">새 비밀번호</span><input name="pw1" type="password" maxlength="64" autocomplete="new-password" placeholder="8자 이상" required></label>${pwEye}<p class="ace" role="alert"></p><button class="btn main" style="width:100%">새 비밀번호로 바꾸기</button></form><button type="button" class="lkp" data-a="acIn">로그인으로 돌아가기</button>`);
 document.addEventListener('submit',async e=>{
  const F=e.target;
  if(F.dataset?.tw!='rcv')return;
@@ -762,7 +770,7 @@ function onbDraw(){
  s==9?`<header><button class="obk" data-a="oBack" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></button></header><div class="oc ogc"><h1>뜨숲에 오신 걸 환영합니다</h1><p>무엇부터 해볼까요?</p><div class="ogl">${OGL.map(([k,a,b])=>`<button class="ogo" data-a="oGo" data-id="${k}"><span class="ogi">${OGO[k]}</span><span class="ogt"><b>${a}</b><small>${b}</small></span></button>`).join('')}</div><p class="ogn">나머지는 언제든 아래 탭에서 볼 수 있어요</p></div>`:
  `<header><button class="obk" data-a="oBack" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></button><div class="odot" role="img" aria-label="세 단계 중 ${s}단계">${[1,2,3].map(i=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div></header><div class="oc">${
  s==1?`<h1>뜨숲에서 쓸<br>이름을 지어주세요</h1><p>본명 말고 별명이 좋아요. 나중에 한 번 바꿀 수 있어요.</p><input id="on" maxlength="8" autocomplete="off" enterkeyhint="next" placeholder="예) 실뭉치" value="${esc(obx.n)}" aria-label="이름"><small id="onc">${obx.n.length}/8</small><p class="nmm" id="nmm" role="status"></p>`:
- s==2?`<h1>${esc(obx.n)} 님의<br>꼬물이를 만들어요</h1><p>삐뚤빼뚤해도 돼요. 선은 예쁘게 다듬어 드려요.</p><div class="ome">${me()}</div><button class="btn on" data-a="oDraw">${S.doos.some(d=>d.k==S.me.kind)?'고쳐 그리기':'직접 그리기'}</button><p class="opl">아니면 여기서 골라요</p><div class="opk">${l.map(([k,n])=>`<button data-a="oPick" data-id="${esc(k)}" aria-label="${esc(n)}" aria-pressed="${k==S.me.kind}">${dFace(k)}</button>`).join('')}</div>`:
+ s==2?`<h1>${esc(obx.n)} 님의<br>꼬물이를 만들어요</h1><p>삐뚤빼뚤해도 돼요. 선은 예쁘게 다듬어 드려요.</p><div class="ome">${me()}</div><button class="btn on" data-a="oDraw">${S.doos.some(d=>d.k==S.me.kind)?'고쳐 그리기':'직접 그리기'}</button><p class="opl">아니면 여기서 골라요</p><div class="opk">${l.map(([k,n])=>`<button data-a="oPick" data-id="${esc(k)}" aria-label="${esc(n)}" aria-pressed="${k==dMap(S.me.kind)}">${dFace(k)}</button>`).join('')}</div>`:
  `<h1>살고 싶은<br>모자집을 골라요</h1><p>안쪽은 이사한 뒤에 꾸밀 수 있어요.</p><div class="oho"><svg viewBox="-70 -156 140 172">${hutS(S.roof||ROOF[0],1).replace(/<\/?svg[^>]*>/g,'')}</svg>${me()}</div><div id="oroof">${ROOF.map(c=>`<button data-a="oRoof" data-id="${c}" aria-label="집 색" aria-pressed="${c==(S.roof||ROOF[0])}"><canvas width="4" height="4" data-c="${c}"></canvas></button>`).join('')}</div><p class="onote">이사 오면 별명, 꼬물이, 걸어둔 작품과 지금 뜨는 중인지가 뜨숲 사람들에게 보여요. 사진은 직접 켜기 전에는 안 보이고, 언제든 이사 갈 수 있어요.</p>`}</div><div class="ob"><button class="btn main" data-a="oNext" ${s==1&&!obx.n.trim()?'disabled':''}>${s==3?'뜨숲으로 들어가기':'다음'}</button>${s==3?'<button class="ol" data-a="oAlone">혼자 먼저 써볼게요</button>':''}</div>`;
  for(const c of e.querySelectorAll('#oroof canvas')){const x=c.getContext('2d');x.fillStyle=c.dataset.c;x.fillRect(0,0,4,4)}
  if(s==0){
@@ -776,7 +784,7 @@ function onbDraw(){
    const w=Math.min(W,460,H*i.width/i.height)*d;
    x.drawImage(i,(c.width-w)/2,(c.height-w*i.height/i.width)/2,w,w*i.height/i.width)
   };
-  i.src=LANG=='ko'?'hello.jpg?v=66':'hello.'+LANG+'.jpg?v=67'
+  i.src=LANG=='ko'?'hello.jpg?v=214':'hello.'+LANG+'.jpg?v=214'
  }else fillImgs(e)
 }
 document.addEventListener('input',e=>{

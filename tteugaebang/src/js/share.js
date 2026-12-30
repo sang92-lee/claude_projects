@@ -14,7 +14,7 @@ async function shSheet(id){
  if(!n&&!u)return toast('먼저 도안을 넣어 주세요');
  let d;
  try{d=await api('pals')}catch(e){return oops(e)}
- if(!d.fr.length)return sheet(`<h2>뜨친에게 도안 보내기</h2><p class="muted">아직 뜨친이 없어요. 놀러 간 집에서 뜨친 요청을 보내 보세요.</p><button class="btn main wd" data-a="twPals">뜨친 찾기</button>`);
+ if(!d.fr.length)return sheet(`<h2>뜨친에게 도안 보내기</h2><div class="bde"><b>아직 뜨친이 없어요</b><p>놀러 간 집에서 뜨친 요청을 보내 보세요.</p></div><button class="btn main wd" data-a="twPals">뜨친 찾기</button>`);
  sheet(`<h2>뜨친에게 도안 보내기</h2><p class="muted">${esc(p.name)}, ${shWhat(Math.min(n,SHM),u)}${n>SHM?`. 한 번에 ${SHM}쪽까지 가요`:''}</p><p class="pl">누구에게 보낼까요?</p><div class="grp shl" role="radiogroup" aria-label="받을 뜨친">${d.fr.map(h=>`<button class="gr shr" role="radio" aria-checked="false" data-a="shTo" data-id="${h.id}">${h.k?faceS(h):''}<b>${esc(h.n)}</b></button>`).join('')}</div><label class="shc"><input type="checkbox" id="shok"><span>내가 만들었거나, 나눠도 된다고 한 도안이에요</span></label><p class="muted">산 도안은 만든 사람의 것이라 보낼 수 없어요. 펜으로 쓴 필기는 빼고 보내요.</p><button class="btn main wd" data-a="shGo" data-id="${id}">보내기</button>`);
  fillImgs($('#sheet'))
 }

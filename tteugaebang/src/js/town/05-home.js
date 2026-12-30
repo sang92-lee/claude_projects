@@ -90,7 +90,7 @@ async function house(id,bk,walk){
  if(mine){S.town.n=h.n;S.town.gs=h.cnt.reduce((a,b)=>a+b,0);save();twDot(T.gift=S.town.gs)}
  const fr=palTx[h.pal||0],tot=h.cnt.reduce((a,b)=>a+b,0),RM=sqHtml(h,!mine);
  const gf=!mine&&!!S.town;
- smk('hs',()=>house(HS.id,1)),sheet(`<div class="rf${mine?' my':''}${gf?' gf':''}${mine||S.town&&h.pal==1?'':' vw'}" tabindex="-1" autofocus style="${rfVar(h)}">${RM}<div class="tw1"><h2>${esc(h.n)}네 방</h2>${h.bot?'<small>코코 주민</small>':''}${ttlTag(mine?S.tt?.on:h.tt)}</div>${h.hid?'<p class="rfw">신고가 여러 번 들어와서 지금은 나에게만 보여요.</p>':''}${mine?`<button class="cob" data-a="hsMore" aria-label="집 관리">${ic('hut')}</button>`:h.bot||!S.town?'':`<button class="cob" data-a="hsMore" aria-label="더 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h.1M12 12h.1M18.5 12h.1" stroke-width="3.6"/></svg></button>`}${h.bot?'<div class="rfh" id="sqh" role="note" hidden><p><b class="fkt">'+FKN+'</b> '+(FOLKT[h.bot-1]||'')+' '+FKC+'</p></div>':''}${gf?h.sent?'<div class="rfg ok"><p>오늘 선물은 잘 전했어요.</p></div>':`<div class="rfg"><p class="pl">문 앞에 선물 두고 가기</p><div class="gifts">${GIFT.map((g,i)=>`<button data-a="twGift" data-id="${i}">${giftSvg(i)}<small>${g}</small></button>`).join('')}</div></div>`:''}<div class="twb">${mine?`${tkOn()&&S.town?`<button class="fb fbt" data-a="rfTalk" aria-label="말하기">${ic('talk')}</button>`:''}`:`<button class="fb rfx" data-a="close">${ic('up')}밖으로</button>${S.town?h.bot||h.pal==1?'':`<button class="fb ${fr[1]=='main'?'pri':'sub'}" data-a="twFr">${fr[0]}</button>`:`<button class="fb pri" data-a="twJoin" data-id="${h.id}">이 옆집으로 이사 오기</button>`}`}</div></div>`);
+ smk('hs',()=>house(HS.id,1)),sheet(`<div class="rf${mine?' my':''}${gf?' gf':''}${mine||S.town&&h.pal==1?'':' vw'}" tabindex="-1" autofocus style="${rfVar(h)}">${RM}<div class="tw1"><h2>${esc(fkN(h))}네 방</h2>${h.bot?'<small>코코 주민</small>':''}${ttlTag(mine?S.tt?.on:h.tt)}</div>${h.hid?'<p class="rfw">신고가 여러 번 들어와서 지금은 나에게만 보여요.</p>':''}${mine?`<button class="cob" data-a="hsMore" aria-label="집 관리">${ic('hut')}</button>`:h.bot||!S.town?'':`<button class="cob" data-a="hsMore" aria-label="더 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h.1M12 12h.1M18.5 12h.1" stroke-width="3.6"/></svg></button>`}${h.bot?'<div class="rfh" id="sqh" role="note" hidden><p><b class="fkt">'+FKN+'</b> '+(FOLKT[h.bot-1]||'')+' '+FKC+'</p></div>':''}${gf?h.sent?'<div class="rfg ok"><p>오늘 선물은 잘 전했어요.</p></div>':`<div class="rfg"><p class="pl">문 앞에 선물 두고 가기</p><div class="gifts">${GIFT.map((g,i)=>`<button data-a="twGift" data-id="${i}">${giftSvg(i)}<small>${g}</small></button>`).join('')}</div></div>`:''}<div class="twb">${mine?`${tkOn()&&S.town?`<button class="fb fbt" data-a="rfTalk" aria-label="말하기">${ic('talk')}</button>`:''}`:`<button class="fb rfx" data-a="close">${ic('up')}밖으로</button>${S.town?h.bot||h.pal==1?'':`<button class="fb ${fr[1]=='main'?'pri':'sub'}" data-a="twFr">${fr[0]}</button>`:`<button class="fb pri" data-a="twJoin" data-id="${h.id}">이 옆집으로 이사 오기</button>`}`}</div></div>`);
  // 코코 주민 소개는 주민마다 처음 두 번만 뜬다
  const tk='rmb'+h.bot;
  if(h.bot&&(!bk||walk)&&(S.opt[tk]||0)<2){S.opt[tk]=(S.opt[tk]||0)+1;save();rfTip(2)}
@@ -112,7 +112,7 @@ function workScene(h,w){
  wd=mix(h.o,'#7a4a5a',.32),
  st=mix(wall,'#ffffff',D[0]==5?.45:.4),
  W=350;
- return`<svg viewBox="-0 70 350 290" role="img" aria-label="${esc(h.n)}네 벽에 걸린 ${esc(w.n)}"><path d="M0 0H${W}V310H0Z" fill="${wall}"/>${wallS(D[0],W,wall,st,h.o)}<path d="M0 296H${W}V312H0Z" fill="${mix(wall,'#ffffff',.65)}" stroke="${wd}" stroke-width="2.5"/>${floorS(D[1],W)}<ellipse cx="66" cy="346" rx="44" ry="8" fill="#6b3a4a" opacity=".25"/><g transform="translate(66 345) scale(.86)">${critter(h.k,h.c,{cloth:h.cl,acc:ACCS[h.ac]?h.ac:'',yarn:w.c,len:20,knit:!!h.on})}</g><g transform="translate(222 190)"><rect x="-98" y="-98" width="196" height="196" rx="20" fill="#6b3a4a" opacity=".18" transform="translate(0 5)"/><rect x="-98" y="-98" width="196" height="196" rx="20" fill="#FFFAF5" stroke="${wd}" stroke-width="5"/><g transform="scale(1.34)">${workPart(w,99)}</g>${(w.ch||[]).slice(0,8).map((c,i)=>`<g transform="translate(${CHP[(w.ch.length-1-i)%8]}) rotate(${i%2?9:-9})"><circle r="16" fill="${CHC[c.k]}" stroke="#fff" stroke-width="3.500"/><path d="${CHG[c.k]}" fill="#fff"/></g>`).join('')}</g></svg>`
+ return`<svg viewBox="-0 70 350 290" role="img" aria-label="${esc(fkN(h))}네 벽에 걸린 ${esc(w.n)}"><path d="M0 0H${W}V310H0Z" fill="${wall}"/>${wallS(D[0],W,wall,st,h.o)}<path d="M0 296H${W}V312H0Z" fill="${mix(wall,'#ffffff',.65)}" stroke="${wd}" stroke-width="2.5"/>${floorS(D[1],W)}<ellipse cx="66" cy="346" rx="44" ry="8" fill="#6b3a4a" opacity=".25"/><g transform="translate(66 345) scale(.86)">${critter(h.k,h.c,{cloth:h.cl,acc:ACCS[h.ac]?h.ac:'',yarn:w.c,len:20,knit:!!h.on})}</g><g transform="translate(222 190)"><rect x="-98" y="-98" width="196" height="196" rx="20" fill="#6b3a4a" opacity=".18" transform="translate(0 5)"/><rect x="-98" y="-98" width="196" height="196" rx="20" fill="#FFFAF5" stroke="${wd}" stroke-width="5"/><g transform="scale(1.34)">${workPart(w,99)}</g>${(w.ch||[]).slice(0,8).map((c,i)=>`<g transform="translate(${CHP[(w.ch.length-1-i)%8]}) rotate(${i%2?9:-9})"><circle r="16" fill="${CHC[c.k]}" stroke="#fff" stroke-width="3.500"/><path d="${CHG[c.k]}" fill="#fff"/></g>`).join('')}</g></svg>`
 }
 const CHG=[
  'M0-9L2.300-2.300L9 0L2.300 2.300L0 9L-2.300 2.300L-9 0L-2.300-2.300Z',
@@ -128,7 +128,7 @@ function workSheet(i){
  pc=w.r>1&&w.t>=600?w.t/w.r:0,
  kd=WORKS[w.k][0],
  sub=[w.n==kd?'':kd,w.nd,w.y].filter(Boolean).map(esc).join(', ');
- sheet(`<button class="lk" data-a="twBack">${esc(h.n)}네 방으로</button><div class="wkh">${workScene(h,w)}</div><h2>${esc(w.n)}</h2><p class="wst${h.on?' on':''}"><i></i>${w.d?'완성한 작품이에요':h.on?`${esc(h.n)} 님은 지금 뜨는 중이에요`:`${esc(h.n)} 님은 잠깐 쉬고 있어요`}</p><div class="st3"><div><b>${w.r}${LANG=='en'&&w.r==1&&w.u!='cm'?' row':unT(w.u)}</b><small>${w.g&&!w.d?`목표는 ${w.g}${unT(w.u)}`:w.d?'모두 떴어요':'지금까지'}</small></div>${w.t>59?`<div><b>${hm(w.t)}</b><small>뜬 시간</small></div>`:''}${pc?`<div><b>${pc<60?'1분도 안 걸려요':hm(pc)}</b><small>${w.u=='cm'?'1cm 뜨는 데':'1단 뜨는 데'}</small></div>`:''}</div>${sub?`<p class="muted wsu">${sub}</p>`:''}${w.ph?`<img class="wkp" alt="${esc(w.n)} 사진" src="${API}photo?id=${h.id}&i=${w.i}&v=${w.ph}">`:''}${h.mine||me?'':`<h3>${w.d?'축하 붙이기':`${w.r}${unT(w.u)}에 응원 붙이기`}</h3><div class="chp">${CHR.map((c,k)=>`<button data-a="wkCh" data-id="${i}.${k}"><svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="19" fill="${CHC[k]}"/><path d="${CHG[k]}" fill="#fff" transform="scale(1.200)"/></svg>${c[0]}</button>`).join('')}</div>`}${L.length?`<h3>이 작품에 붙은 응원 ${L.length}개</h3>${L.slice(0,20).map(c=>chRow(c,w.u)).join('')}`:h.mine?'<p class="muted">놀러 온 사람이 응원을 붙이면 여기에 단수와 함께 남아요.</p>':''}`);
+ sheet(`<button type="button" class="lkb" data-a="twBack">${esc(fkN(h))}네 방으로</button><div class="wkh">${workScene(h,w)}</div><h2>${esc(w.n)}</h2><p class="wst${h.on?' on':''}"><i></i>${w.d?'완성한 작품이에요':h.on?`${esc(fkN(h))} 님은 지금 뜨는 중이에요`:`${esc(fkN(h))} 님은 잠깐 쉬고 있어요`}</p><div class="st3"><div><b>${w.r}${LANG=='en'&&w.r==1&&w.u!='cm'?' row':unT(w.u)}</b><small>${w.g&&!w.d?`목표는 ${w.g}${unT(w.u)}`:w.d?'모두 떴어요':'지금까지'}</small></div>${w.t>59?`<div><b>${hm(w.t)}</b><small>뜬 시간</small></div>`:''}${pc?`<div><b>${pc<60?'1분도 안 걸려요':hm(pc)}</b><small>${w.u=='cm'?'1cm 뜨는 데':'1단 뜨는 데'}</small></div>`:''}</div>${sub?`<p class="muted wsu">${sub}</p>`:''}${w.ph?`<img class="wkp" alt="${esc(w.n)} 사진" src="${API}photo?id=${h.id}&i=${w.i}&v=${w.ph}">`:''}${h.mine||me?'':`<h3>${w.d?'축하 붙이기':`${w.r}${unT(w.u)}에 응원 붙이기`}</h3><div class="chp">${CHR.map((c,k)=>`<button data-a="wkCh" data-id="${i}.${k}"><svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="19" fill="${CHC[k]}"/><path d="${CHG[k]}" fill="#fff" transform="scale(1.200)"/></svg>${c[0]}</button>`).join('')}</div>`}${L.length?`<h3>이 작품에 붙은 응원 ${L.length}개</h3>${L.slice(0,20).map(c=>chRow(c,w.u)).join('')}`:h.mine?'<p class="muted">놀러 온 사람이 응원을 붙이면 여기에 단수와 함께 남아요.</p>':''}`);
  const m=$('.wkp');
  if(m)m.onerror=()=>m.remove()
 }
@@ -166,7 +166,7 @@ WA.wkCh=async(q,e,el)=>{
   $('#sheet').scrollTop=y;
   hap('win');
   hearts();
-  toast(`${h.n} 님 작품에 응원을 붙였어요`)
+  toast(`${fkN(h)} 님 작품에 응원을 붙였어요`)
  }catch(x){
   for(const b of document.querySelectorAll('.chp button'))b.disabled=false;
   x.message=='sent'?toast('조금 전에 붙였어요. 다음 응원은 세 시간 뒤에 붙일 수 있어요'):oops(x)
@@ -188,6 +188,7 @@ async function dcPrev(at){
   mw:q?Math.ceil(q.clientWidth/q.clientHeight*GH):0
  };
  dcH=h;
+ if(q&&typeof rfVar=='function')q.style.cssText=rfVar(h);
  const b=$('.hall>div');
  if(!b)return;
  const H=$('.hall').clientHeight,W=H*320/412;
@@ -200,7 +201,7 @@ async function dcPrev(at){
 const dcSw=(i,j)=>i==0?`<svg viewBox="0 0 104 104"><path d="M0 0H104V104H0Z" fill="${j==4?mix(S.roof||ROOF[0],'#23244E',.78):mix(S.roof||ROOF[0],'#FFF3E6',.72)}"/>${wallS(j,104,'',mix(j==4?'#5A5B86':mix(S.roof||ROOF[0],'#FFF3E6',.72),'#ffffff',.5),S.roof||ROOF[0])}</svg>`:i==1?`<svg viewBox="0 312 88 88">${floorS(j,88)}</svg>`:j?`<svg viewBox="${i==4?'-36 -74 72 80':'-80 -154 160 164'}">${(i==4?YARD:PROP)[j]}</svg>`:'<svg viewBox="-20 -20 40 40"><path d="M-9-9L9 9M9-9L-9 9" stroke="#C9A08A" stroke-width="4" stroke-linecap="round" fill="none"/></svg>';
 function decoSheet(){
  const D=dcOf({dc:S.deco});
- sheet(`<div class="dhd"><div class="hall dch" aria-hidden="true"><div></div></div><button class="x" data-a="close" aria-label="닫기">×</button>${dcTabs('house')}</div><p class="pl">집 색</p><div id="roofs">${roofs(S.roof||ROOF[0])}</div>${DECO.map(([n,l],i)=>i==2||i==3?'':`<p class="pl">${n}${i==4?' (밖에서 보여요)':''}</p><div class="dcs">${l.map((t,j)=>`<button data-a="dcSet" data-id="${i}${j}" aria-pressed="${D[i]==j}">${dcSw(i,j)}<small>${t}</small></button>`).join('')}</div>`).join('')}<div class="dcend"><button class="btn main" data-a="dcDone">다 꾸몄어요</button></div>`);
+ sheet(`<div class="dhd"><h2>꾸미기</h2><div class="hall dch" aria-hidden="true"><div></div></div><button class="x" data-a="close" aria-label="닫기">×</button>${dcTabs('house')}</div><p class="pl">집 색</p><div id="roofs">${roofs(S.roof||ROOF[0])}</div>${DECO.map(([n,l],i)=>i==2||i==3?'':`<p class="pl">${n}${i==4?' (밖에서 보여요)':''}</p><div class="dcs">${l.map((t,j)=>`<button data-a="dcSet" data-id="${i}${j}" aria-pressed="${D[i]==j}">${dcSw(i,j)}<small>${t}</small></button>`).join('')}</div>`).join('')}<div class="dcend"><button class="btn main" data-a="dcDone">다 꾸몄어요</button></div>`);
  dcPrev();
  dcSee()
 }

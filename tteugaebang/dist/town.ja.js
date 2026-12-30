@@ -168,17 +168,13 @@ function art(K,mk,w,h){
  a={c:null};
  tArt.set(K,a);
  if(tArt.size>170)tArt.delete(tArt.keys().next().value);
- bake(mk(),w*T.q,h*T.q).then(c=>a.c=c,()=>{}).finally(()=>baking--);
+ bake(DOK.test(K)?dood(mk(),K):mk(),w*T.q,h*T.q).then(c=>a.c=c,()=>{}).finally(()=>baking--);
  return null
 }
 const so=(p,f,s,w=3)=>`<path d="${p}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`,
 dk2=(c,t=.24)=>mix(c,'#5a3040',t),
 sha=(w,h=9)=>`<ellipse cx="0" cy="2" rx="${w}" ry="${h}" fill="#4d5a3a" opacity=".2"/>`;
-const hutS=(c,lit,ho=0)=>{
- if(ho)return houseS(c,lit,ho);
- const d=dk2(c),l=mix(c,'#ffffff',.5);
- return`<svg viewBox="-66 -152 132 168">${sha(62,11)}${so('M-50-24C-58-96-30-124 0-124S58-96 50-24Z',c,d)}<path d="M-34-34C-40-84-22-112-10-118M-12-32C-14-80-8-108-3-120M12-32C14-80 8-108 3-120M34-34C40-84 22-112 10-118" fill="none" stroke="${l}" stroke-width="4" opacity=".75"/>${so('M-46-34H46Q60-34 60-18T46-2H-46Q-60-2-60-18T-46-34Z',l,d)}<path d="${[-44,-32,32,44].map(q=>`M${q}-27v18`).join('')}" fill="none" stroke="${d}" stroke-width="3" opacity=".45"/><path d="${fuzz(0,-130,16,15,14,3,4)}" fill="${l}" stroke="${d}" stroke-width="3"/>${so('M-17 0V-26Q-17-46 0-46T17-26V0Z','#A8714B',dk2('#A8714B',.4))}<circle cx="8" cy="-19" r="2.6" fill="#FFE9B0"/><circle cx="0" cy="-74" r="14" fill="${lit?'#FFE08A':'#8FA6B8'}" stroke="${d}" stroke-width="3"/><path d="M0-87v26M-13-74h26" fill="none" stroke="${d}" stroke-width="2.4"/></svg>`
-};
+const hutS=(c,lit,ho=0)=>hutDS(c,lit,ho);
 const treeS=(c,k)=>k?`<svg viewBox="-34 -96 68 106">${sha(24,7)}<path d="M0 0V-20" fill="none" stroke="#A8714B" stroke-width="9"/>${[0,1,2].map(i=>so(`M${-28+i*6}-${14+i*24}Q0-${4+i*24} ${28-i*6}-${14+i*24}L0-${58+i*17}Z`,mix(c,'#ffffff',i*.14),dk2(c))).join('')}</svg>`:`<svg viewBox="-34 -96 68 106">${sha(22,7)}<path d="M0 0V-26" fill="none" stroke="#A8714B" stroke-width="9"/><g transform="translate(0 -52)">${ball(c,27)}<circle r="27" fill="none" stroke="${dk2(c)}" stroke-width="3"/></g></svg>`;
 // 해변: 야자나무, 조개와 불가사리. 바다는 숲 오른쪽 끝에 있다
 const SEAX=800,seaX=y=>SEAX+8*Math.sin(y/CH*Math.PI*10)+5*Math.sin(y/CH*Math.PI*22);
@@ -215,7 +211,7 @@ function seaDraw(x,o,t){
 const mushS=c=>`<svg viewBox="-18 -30 36 36">${sha(12,4)}${so('M-5 0V-10H5V0Z','#FFF6E6','#C9A08A',2.4)}${so('M-14-9Q-13-25 0-25T14-9Z',c,dk2(c),2.6)}<circle cx="-5" cy="-16" r="2.4" fill="#fff"/><circle cx="5" cy="-14" r="2" fill="#fff"/></svg>`;
 // 숲마다 다른 쉼터
 const LAND=[
- ()=>`<path d="M-30-4L28-16M30-4L-28-16" fill="none" stroke="#8A5A34" stroke-width="11"/><path d="M0-14Q-30-22-18-48Q-12-40-8-44Q-10-66 6-78Q4-60 16-52Q30-30 0-14Z" fill="#F2914A" stroke="#C25A2E" stroke-width="3"/><path d="M0-16Q-14-24-4-42Q14-28 0-16Z" fill="#FFE08A"/><ellipse cx="-60" cy="-8" rx="16" ry="10" fill="#A8714B" stroke="#6B4028" stroke-width="3"/><ellipse cx="60" cy="-8" rx="16" ry="10" fill="#A8714B" stroke="#6B4028" stroke-width="3"/>`,
+ ()=>`<path d="M-30-4L28-16M30-4L-28-16" fill="none" stroke="#8A5A34" stroke-width="11"/><path d="M0-14Q-30-22-18-48Q-12-40-8-44Q-10-66 6-78Q4-60 16-52Q30-30 0-14Z" fill="#F2914A" stroke="#C25A2E" stroke-width="3"/><path d="M0-16Q-14-24-4-42Q14-28 0-16Z" fill="#FFE08A"/><path d="M-76-11V-1Q-76 7 -60 7T-44-1V-11Z" fill="#96623F" stroke="#6B4028" stroke-width="3"/><ellipse data-n="1" cx="-60" cy="-11" rx="16" ry="7.500" fill="#D2A277" stroke="#6B4028" stroke-width="3.400"/><ellipse data-n="1" cx="-60" cy="-11" rx="7.500" ry="3.200" fill="none" stroke="#A8714B" stroke-width="2"/><path d="M44-11V-1Q44 7 60 7T76-1V-11Z" fill="#96623F" stroke="#6B4028" stroke-width="3"/><ellipse data-n="1" cx="60" cy="-11" rx="16" ry="7.500" fill="#D2A277" stroke="#6B4028" stroke-width="3.400"/><ellipse data-n="1" cx="60" cy="-11" rx="7.500" ry="3.200" fill="none" stroke="#A8714B" stroke-width="2"/>`,
  ()=>`<path d="M0 0V-46" fill="none" stroke="#A8714B" stroke-width="15"/><path d="${fuzz(0,-76,50,34,18,5,3)}" fill="#F7C6D0" stroke="#C98292" stroke-width="3"/><circle cx="-20" cy="-82" r="5" fill="#fff"/><circle cx="14" cy="-92" r="5" fill="#fff"/><circle cx="24" cy="-68" r="5" fill="#fff"/><path d="M-66-4v-14M-26-4v-14M-72-20h52" fill="none" stroke="#8A5A34" stroke-width="7"/>`,
  ()=>`<path d="M-40 2L-26-86" fill="none" stroke="#B98A5E" stroke-width="6"/><path d="M-84-62Q-74-108-24-110Q26-104 34-54Q22-64 10-55Q-2-66-14-58Q-26-68-38-60Q-50-70-62-61Q-74-70-84-62Z" fill="#F2857B" stroke="#B8574F" stroke-width="3"/><path d="M-24-109Q-46-92-38-60Q-26-68-14-58Q-4-90-24-109ZM-24-109Q-70-100-84-62Q-74-70-62-61Q-56-94-24-109ZM-24-109Q8-96 10-55Q22-64 34-54Q26-100-24-109Z" fill="#FFF6E6" opacity=".55"/><path d="M-8 2L4-18H40L48 2" fill="none" stroke="#B98A5E" stroke-width="5"/><path d="M-12-14L-2-34L10-20H44Q48-14 42-12H6Z" fill="#8FC9DE" stroke="#4F8CA8" stroke-width="3"/><path d="M52 4V-18H58V-24H63V-18H69V-24H74V-18H80V4Z" fill="#EBCB8B" stroke="#B9914F" stroke-width="3"/><path d="M62 4V-6Q66-12 70-6V4Z" fill="#B9914F"/>`,
  ()=>`<circle cy="-24" r="28" fill="#fff" stroke="#9DB6C6" stroke-width="3"/><circle cy="-66" r="21" fill="#fff" stroke="#9DB6C6" stroke-width="3"/><path d="M-18-50Q0-38 18-50L20-42Q0-30-20-42Z" fill="#E8694F" stroke="#A8412F" stroke-width="2.5"/><circle cx="-7" cy="-70" r="2.8" fill="#3A2430"/><circle cx="7" cy="-70" r="2.8" fill="#3A2430"/><path d="M0-64l14 4l-14 3Z" fill="#F09A4A"/><path d="M-19-80Q0-100 19-80Z" fill="#8FBAD6" stroke="#4D7594" stroke-width="3"/>`,
@@ -276,15 +272,22 @@ const boardD=(x,t,X,Y,z=13,bg='#F4DDB4',ed='#A8714B')=>{
  x.beginPath();
  x.ellipse(X,Y,20,5,0,0,7);
  x.fill();
- x.strokeStyle='#8A5A34';
- x.lineWidth=7;
  x.beginPath();
  x.moveTo(X,Y);
  x.lineTo(X,Y-27);
+ x.strokeStyle=DINK;
+ x.lineWidth=9.6;
  x.stroke();
+ x.strokeStyle='#8A5A34';
+ x.lineWidth=5.4;
+ x.stroke();
+ x.save();
+ x.translate(X,T0+h/2);
+ x.rotate(Math.sin(X*.7+Y)*.035);
+ x.translate(-X,-T0-h/2);
  x.fillStyle=bg;
- x.strokeStyle=ed;
- x.lineWidth=3.5;
+ x.strokeStyle=mix(ed,DINK,.72);
+ x.lineWidth=4;
  x.beginPath();
  x.roundRect(X-w/2,T0,w,h,5);
  x.fill();
@@ -292,7 +295,8 @@ const boardD=(x,t,X,Y,z=13,bg='#F4DDB4',ed='#A8714B')=>{
  x.fillStyle='#5A3650';
  x.textAlign='center';
  x.textBaseline='middle';
- x.fillText(t,X,T0+h/2+z*.06)
+ x.fillText(t,X,T0+h/2+z*.06);
+ x.restore()
 };
 const pill=(x,k,t,X,y,z=15,bg='#FFFAF5',fg='#5A3650')=>{
  x.font=`700 ${z*.86*k}px "Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif`;
@@ -367,6 +371,111 @@ RSV=pathOf(()=>[0,0],0,0),
 RSH=new Path2D();
 for(let y=0;y<CH;y+=56){RSV.moveTo(vx(y),y);RSV.lineTo(vx(y+14),y+14)}
 for(let x=0;x<CW;x+=56){RSH.moveTo(x,hy(x));RSH.lineTo(x+14,hy(x+14))}
+/* ---------- 낙서 손맛: 여는 화면과 같은 그림체로 마을 그림을 바꾼다 ----------
+   마을 그림은 SVG 글 → bake() 로 구워 쓰므로, 굽기 직전에 글만 바꾼다(dood). 크기·자리·누르는 곳·그림 열쇠는 그대로.
+   먹선은 굵고 살짝 삐뚤게, 색칠은 선에서 조금 어긋나게, 그 위에 크레파스 결. bake 가 아는 것(path·g·clip-path)만 쓴다 */
+const DINK='#4A3B40',
+// 굽기 전에 손맛을 입힐 그림 열쇠 (집·중앙나무·주운 것·코코는 만드는 쪽에서 직접 입힌다)
+DOK=/^(t#|m#|y\d|mb|bench|plamp|bk|ce|pkb|w)/;
+let ddN=0;
+// o.m: 모양은 그대로 두고 먹선만 굵게(코코) / o.k: 먹선 굵기 곱 / o.c: 먹색을 섞는 양(기본 .72) / o.h==0: 크레파스 결 없이
+function dood(svg,K='',o={}){
+ let h=7;for(const c of K+svg.length)h=Math.imul(h^c.charCodeAt(0),16777619);
+ const R=rnd(h),NS='http://www.w3.org/2000/svg',
+ root=new DOMParser().parseFromString(svg.replace('<svg ','<svg xmlns="'+NS+'" '),'image/svg+xml').documentElement,
+ vb=(root.getAttribute('viewBox')||'0 0 100 100').split(/[ ,]+/).map(Number),
+ A=Math.max(.45,Math.min(1.15,vb[2]/115)),ik=o.k||1,ic=o.c??.72,
+ up=(e,k)=>{for(let p=e;p&&p.getAttribute;p=p.parentNode){const v=p.getAttribute(k);if(v!=null)return v}return null},
+ mk=(t,q)=>{const e=root.ownerDocument.createElementNS(NS,t);for(const k in q)e.setAttribute(k,q[k]);return e},
+ // 안쪽에서 줄여 그린 것(scale)은 그만큼 선을 덜 굵게: 작은 그림이 먹선에 묻히지 않는다
+ zoom=e=>{let z=1;for(let p=e;p&&p!=root;p=p.parentNode){const m=/scale\(([\d.]+)/.exec(p.getAttribute?.('transform')||'');if(m)z*=+m[1]}return z},
+ // 좌표마다 조금씩 흔든다. 호(a)는 깃발 숫자가 있어 건드리지 않는다
+ jit=(d,m)=>/[aA]/.test(d)?d:d.replace(/-?\d*\.?\d+/g,v=>(+v+(R()-.5)*2*m).toFixed(1)),
+ // 동그라미·타원은 삐뚤한 고리로, 네모는 모서리 둥근 길로
+ ring=(cx,cy,rx,ry)=>{
+  const n=9,p=[];
+  for(let i=0;i<n;i++){const t=i/n*6.2832+.4;p.push([cx+Math.cos(t)*rx*(1+(R()-.5)*.06),cy+Math.sin(t)*ry*(1+(R()-.5)*.06)])}
+  const m=(i,j)=>((p[i][0]+p[j][0])/2).toFixed(1)+' '+((p[i][1]+p[j][1])/2).toFixed(1);
+  let d='M'+m(n-1,0);
+  for(let i=0;i<n;i++)d+='Q'+p[i][0].toFixed(1)+' '+p[i][1].toFixed(1)+' '+m(i,(i+1)%n);
+  return d+'Z'
+ },
+ box=(x,y,w,h,r)=>{r=Math.min(r,w/2,h/2);return r?`M${x+r} ${y}H${x+w-r}Q${x+w} ${y} ${x+w} ${y+r}V${y+h-r}Q${x+w} ${y+h} ${x+w-r} ${y+h}H${x+r}Q${x} ${y+h} ${x} ${y+h-r}V${y+r}Q${x} ${y} ${x+r} ${y}Z`:`M${x} ${y}H${x+w}V${y+h}H${x}Z`};
+ for(const e of[...root.querySelectorAll('path,circle,ellipse,rect')]){
+  if(e.closest('defs,clipPath'))continue;
+  const f=e.getAttribute('fill'),N=k=>+e.getAttribute(k)||0,t=e.localName,big=t=='circle'&&N('r')>=12&&!e.hasAttribute('opacity')&&/^#[0-9a-f]{6}$/i.test(f||'');
+  // 선 없이 칠만 한 큰 동그라미(실뭉치 나무)는 테두리를 만들어 준다
+  let s=e.getAttribute('stroke'),w=+up(e,'stroke-width')||0;
+  if((!s||s=='none')&&big&&!o.m){s=mix(f,'#5a3040',.45);w=2.6}
+  if(!s||s=='none')continue;                       // 그림자·눈·볼처럼 선 없는 것은 그대로
+  const z=zoom(e),a=A/Math.max(z,.6)*(z<1?.75:1),fl=f&&f!='none';
+  if(o.m||e.hasAttribute('data-n')){
+   // 먹선만: 윤곽(칠한 것, 고리, 굵은 줄)의 선 색과 굵기만 바꾼다. 가는 표정 선은 그대로
+   if(!o.m){e.setAttribute('stroke',mix(s,DINK,ic));e.setAttribute('stroke-linecap','round');continue}
+   if(fl||t!='path'||w>=3){e.setAttribute('stroke',mix(s,DINK,ic));e.setAttribute('stroke-width',Math.max(w*1.15,2.6*A*ik).toFixed(1));e.setAttribute('stroke-linecap','round');e.setAttribute('stroke-linejoin','round')}
+   continue
+  }
+  let d=t=='path'?e.getAttribute('d'):t=='rect'?box(N('x'),N('y'),N('width'),N('height'),N('rx')):null;
+  if(!d){
+   const rx=t=='circle'?N('r'):N('rx'),ry=t=='circle'?N('r'):N('ry');
+   if(rx<3.2)continue;
+   d=ring(N('cx'),N('cy'),rx,ry)
+  }
+  const p=mk('path',{});
+  for(const k of['transform','opacity','stroke-dasharray'])if(e.hasAttribute(k))p.setAttribute(k,e.getAttribute(k));
+  if(fl){
+   // 색 층: 선에서 살짝 어긋난 칠 + 크레파스 결
+   const fd=jit(d,a*1.3),g=mk('g',{transform:`translate(${(a*1.3).toFixed(1)} ${(a*.9).toFixed(1)})`});
+   for(const k of['transform','opacity'])if(e.hasAttribute(k)){const q=mk('g',{});q.setAttribute(k,e.getAttribute(k));q.append(g);e.before(q)}
+   if(!g.parentNode)e.before(g);
+   g.append(mk('path',{d:fd,fill:f}));
+   if(o.h!==0&&/^#[0-9a-f]{6}$/i.test(f)&&w>=2.3&&vb[2]>40&&z>=.6){
+    const id=++ddN,c=mk('clipPath',{id:'dd'+id}),lum=(parseInt(f.slice(1,3),16)*3+parseInt(f.slice(3,5),16)*6+parseInt(f.slice(5,7),16))/2550;
+    c.append(mk('path',{d:fd}));
+    let l='';
+    for(let x=vb[0]-vb[3];x<vb[0]+vb[2];x+=7*A+R()*4*A)l+=`M${x.toFixed(1)} ${vb[1]+vb[3]}L${(x+vb[3]*.9).toFixed(1)} ${vb[1]}`;
+    const q=mk('g',{'clip-path':`url(#dd${id})`,opacity:'.5'});
+    q.append(mk('path',{d:l,fill:'none',stroke:mix(f,'#ffffff',lum<.5?.2:.42),'stroke-width':(3.2*A).toFixed(1),'stroke-linecap':'round'}));
+    g.append(c,q)
+   }
+   // 먹선 층
+   for(const[k,v]of Object.entries({d:jit(d,a),fill:'none',stroke:mix(s,DINK,ic),'stroke-width':Math.max(w*1.4*(z<1?.8:1)*Math.min(1,ik),Math.min(3.3*a*ik,w<2.3?w*1.7:99)).toFixed(1),'stroke-linecap':'round','stroke-linejoin':'round'}))p.setAttribute(k,v);
+   p.removeAttribute('opacity')
+  }else{for(const[k,v]of Object.entries({d:jit(d,a*.8),fill:'none',stroke:s,'stroke-linecap':'round','stroke-linejoin':'round'}))p.setAttribute(k,v);if(e.hasAttribute('stroke-width'))p.setAttribute('stroke-width',(w*1.12).toFixed(1))}
+  if(fl&&e.hasAttribute('opacity')){const q=mk('g',{opacity:e.getAttribute('opacity')});e.before(q);q.append(p);e.remove()}else e.replaceWith(p)
+ }
+ return new XMLSerializer().serializeToString(root).replace(' xmlns="'+NS+'"','')
+}
+// 화면에 바로 넣는 그림(<svg> 껍데기 없이 쓰는 곳)용
+const doodIn=(inner,vb,K,o)=>dood(`<svg viewBox="${vb}">${inner}</svg>`,K,o).replace(/<\/?svg[^>]*>/g,'');
+// 집 여섯: 여는 화면의 털모자 집과 한 마을로 보이게 처음부터 그렸다. 납작 통통한 큰 덩어리 두세 개, 크림 뜨개 단, 작은 창 하나, 둥근 갈색 문, V 코 무늬
+// 키·viewBox(-66 -152 132 168)·문 자리(가운데 아래)는 옛 그림과 같다. c 는 고른 집 색
+const HDP={
+ cr:c=>mix(c,'#FFF6E6',.84),
+ // 작은 창: 흔들지 않는다(data-n). 불 켜면 노랑
+ win:(x,y,r,lit,d)=>`<circle data-n="1" cx="${x}" cy="${y}" r="${r}" fill="${lit?'#FFE08A':'#8FA6B8'}" stroke="${d}" stroke-width="3.4"/><path data-n="1" d="M${x} ${y-r+1.5}v${2*r-3}M${x-r+1.5} ${y}h${2*r-3}" fill="none" stroke="${d}" stroke-width="2.2"/>`,
+ door:(x=0,h=39)=>so(`M${x-14} 0V${17-h}Q${x-14} ${-h} ${x} ${-h}T${x+14} ${17-h}V0Z`,'#B9774A',dk2('#A8714B',.4))+`<circle cx="${x+7}" cy="-17" r="2.6" fill="#FFE9B0"/>`,
+ // V 코 무늬
+ vs:(l,col)=>`<path d="${l.map(([x,y])=>`M${x} ${y}l7 10l8-11`).join('')}" fill="none" stroke="${col}" stroke-width="4"/>`,
+ // 크림 뜨개 단: 둥근 띠와 세로 골
+ band:(w,y,h,c,d,rib)=>so(`M${-w+h/2} ${y-h}H${w-h/2}Q${w} ${y-h} ${w} ${y-h/2}T${w-h/2} ${y}H${-w+h/2}Q${-w} ${y} ${-w} ${y-h/2}T${-w+h/2} ${y-h}Z`,HDP.cr(c),d)+`<path d="${rib.map(q=>`M${q} ${y-h+7}v${h-14}`).join('')}" fill="none" stroke="${mix(c,d,.35)}" stroke-width="3.2"/>`
+},
+HD=[
+ // 0 모자 집
+ (c,lit)=>{const d=dk2(c),P=HDP;return so('M-50-22C-60-72-40-106 0-108S60-72 50-22Z',c,d)+P.vs([[-9,-90],[22,-68]],dk2(c,.3))+P.band(60,0,34,c,d,[-45,-32,-20,20,32,45])+P.door()+P.win(-27,-61,11,lit,d)+`<circle cx="3" cy="-123" r="16" fill="${P.cr(c)}" stroke="${d}" stroke-width="3"/>`},
+ // 1 도토리 집: 고른 색 깍지 모자 + 크림 단 + 통통한 알
+ (c,lit)=>{const d=dk2(c),P=HDP,n='#DDAE74',nd='#7A4A28';return`<path d="M0-122Q0-136 9-141" fill="none" stroke="${nd}" stroke-width="5"/>`+so('M-45-52C-52-22-32 0 0 0S52-22 45-52Z',n,nd)+so('M-55-62C-62-100-36-124 0-124S62-100 55-62Z',c,d)+P.vs([[-34,-88],[-8,-104],[20,-90]],dk2(c,.3))+P.band(60,-44,26,c,d,[-44,-30,-16,16,30,44])+P.door(0,37)+P.win(-28,-21,9.5,lit,nd)},
+ // 2 소라 집: 한쪽으로 기운 뾰족 소라, 감긴 줄 둘, 크림 입술
+ (c,lit)=>{const d=dk2(c),P=HDP;return so('M-52-20C-58-58-34-80-18-94C-8-106 0-124 14-142C18-122 26-106 36-92C58-74 58-44 52-20Z',c,d)+`<path d="M-17-95Q8-84 31-97M-40-66Q4-46 50-68" fill="none" stroke="${P.cr(c)}" stroke-width="6"/>`+P.vs([[-38,-50],[24,-52]],dk2(c,.3))+P.band(60,0,30,c,d,[-45,-32,-20,20,32,45])+P.door(0,37)+P.win(-3,-63,10,lit,d)},
+ // 3 버섯 집: 넓은 갓에 크림 점, 크림 골지 기둥
+ (c,lit)=>{const d=dk2(c),P=HDP,k=P.cr(c);return so('M-36-50C-42-14-38 0-26 0H26C38 0 42-14 36-50Z',k,d)+`<path d="M-26-36v24M26-36v24" fill="none" stroke="${mix(c,d,.35)}" stroke-width="3.2"/>`+so('M-62-52C-66-108-36-132 0-132S66-108 62-52Q0-36-62-52Z',c,d)+[[-40,-74,8],[30,-108,7],[44,-70,9],[-6,-116,5]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${k}"/>`).join('')+P.vs([[2,-66]],dk2(c,.3))+P.door(0,37)+P.win(-12,-90,10.5,lit,d)},
+ // 4 별밤 집: 밤색 둥근 지붕에 별 셋, 꼭대기에 초승달
+ (c,lit)=>{const n=mix(c,'#2E2A5C',.55),d='#2B2547',P=HDP,st=(x,y,r)=>`<path d="M${x} ${y-r}Q${x+r*.2} ${y-r*.2} ${x+r} ${y}Q${x+r*.2} ${y+r*.2} ${x} ${y+r}Q${x-r*.2} ${y+r*.2} ${x-r} ${y}Q${x-r*.2} ${y-r*.2} ${x} ${y-r}Z" fill="#FFE9A0"/>`;return so('M-50-22C-60-72-40-108 0-110S60-72 50-22Z',n,d)+st(-4,-88,8)+st(30,-66,6.5)+st(-36,-44,5)+st(10,-50,4)+P.band(60,0,34,c,dk2(c),[-45,-32,-20,20,32,45])+P.door()+P.win(-27,-64,10.5,lit,d)+so('M-6-146C-22-142-24-118-6-112C2-110 12-114 16-121C4-118-6-126-6-146Z','#FFE08A','#B98426')},
+ // 5 털실 성: 몸통 하나에 털실공 지붕 셋. 공 테두리는 무늬 위에 한 선으로
+ (c,lit)=>{const d=dk2(c),P=HDP,B=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/><path d="M${x-r*.62} ${y-r*.25}Q${x} ${y-r*.75} ${x+r*.6} ${y-r*.3}M${x-r*.66} ${y+r*.25}Q${x} ${y-r*.3} ${x+r*.66} ${y+r*.2}" fill="none" stroke="${mix(f,'#ffffff',.55)}" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${mix(dk2(f,.4),DINK,.6)}" stroke-width="3.6"/>`;return B(-36,-86,18,'#A9CFE8')+B(36,-86,18,'#C9B6EA')+so('M-52-8V-56Q-52-66-42-66H42Q52-66 52-56V-8Q52 0 44 0H-44Q-52 0-52-8Z',mix(c,'#ffffff',.3),d)+P.vs([[-43,-36]],dk2(c,.25))+`<path d="M0-124V-146" fill="none" stroke="#B9832B" stroke-width="3.4"/>`+so('M1-146L17-140L1-134Z','#F6D480','#B9832B')+B(0,-102,23,'#F6D480')+P.band(58,-50,24,c,d,[-42,-28,-14,14,28,42])+P.door(0,37)+P.win(29,-24,9.5,lit,d)}
+],
+hutD=(c,lit,ho=0)=>`<svg viewBox="-66 -152 132 168">${sha(62,11)}${(HD[ho]||HD[0])(c,lit)}</svg>`,
+hutDS=(c,lit,ho)=>dood(hutD(c,lit,ho),'h'+c+lit+ho);
 function twDraw(now){
  const c=twSize();
  if(!c)return;
@@ -456,7 +565,7 @@ function twDraw(now){
   x.lineCap='butt';
   for(const f of vis){const o=cell(f);x.save();x.translate(o.x,o.y);if(ds)x.setLineDash(ds);x.stroke(p);x.stroke(s);x.restore()}
  };
- lay(RV,RH,'#E3B7A4',80);
+ lay(RV,RH,'#B08A78',87);lay(RV,RH,'#E3B7A4',79);
  lay(RV,RH,'#F9DCC9',72);
  lay(RSV,RSH,'#F3C3B4',72);
  lay(RV,RH,'#ffffff',3,[5,9]);
@@ -507,7 +616,7 @@ function twDraw(now){
     ()=>{
      if(d.t=='fl'){
       x.fillStyle=d.c;
-      for(let i=0;i<5;i++){x.beginPath();x.arc(d.x+Math.sin(i*1.257)*5,d.y-Math.cos(i*1.257)*5,4,0,7);x.fill()}
+      x.strokeStyle='#8A6A55';x.lineWidth=1.6;x.beginPath();for(let i=0;i<5;i++){x.moveTo(d.x+Math.sin(i*1.257)*5+4,d.y-Math.cos(i*1.257)*5);x.arc(d.x+Math.sin(i*1.257)*5,d.y-Math.cos(i*1.257)*5,4,0,7)}x.stroke();x.fill();
       x.fillStyle='#F2C25B';
       x.beginPath();
       x.arc(d.x,d.y,3,0,7);
@@ -553,8 +662,8 @@ function twDraw(now){
      if(yd)img(art('y'+yd,()=>`<svg viewBox="-32 -74 66 82">${YARD[yd]}</svg>`,66,82),l.x-54,l.y+16,-32,-74,66,82,.62);
      const g=art('w'+h.w.join(),()=>`<svg viewBox="0 0 108 40">${h.w.map(([a,b],i)=>`<g transform="translate(${54+(i-(h.w.length-1)/2)*34} 21) scale(.27)">${workArt(a,b)}</g>`).join('')}</svg>`,108,40);
      if(h.w.length){
-      x.strokeStyle='#A8714B';
-      x.lineWidth=4;
+      x.strokeStyle=mix('#A8714B',DINK,.6);
+      x.lineWidth=4.6;
       x.beginPath();
       x.moveTo(l.x-56,l.y+72);
       x.lineTo(l.x-56,l.y+34);
@@ -613,7 +722,7 @@ function twDraw(now){
      }
     }
    ]);
-   lab.push([h.n+'の家',l.x,l.y+18,15,me?'#C24D6B':'#FFFAF5',me?'#fff':'#5A3650']);
+   lab.push([fkN(h)+'の家',l.x,l.y+18,15,me?'#C24D6B':'#FFFAF5',me?'#fff':'#5A3650']);
    if(h.bot)lab.push(['ココの住民',l.x,l.y-4,10.5,'#F9DB92','#5A3650']);
    if(lit)glow.push([l.x,l.y-69]);
    if(!me&&!h.rest&&!LV.m.has(h.id)&&!T.camps.l.some(q=>q.some(v=>v.i==h.id))&&!(T.camp!=null&&T.pp?.some(v=>v.id==h.id))){
@@ -706,8 +815,13 @@ function twDraw(now){
  mmDraw(now);
  campMood(x,cm,t,dt);
  x.setTransform(1,0,0,1,-x0*k,-y0*k);
+ const ml=lab.find(l=>l[4]=='#C24D6B'&&l[3]==12.5);
+ if(ml){
+  const W=l=>{x.font=`700 ${l[3]*.86*k}px "Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif`;return x.measureText(l[0]).width/k/2+9};
+  for(const l of lab)if(l!=ml&&l[3]>=15&&Math.abs(l[1]-ml[1])<W(l)+W(ml)+2&&Math.abs(l[2]-ml[2])<(l[3]+12.5)*.8+1)ml[2]=l[2]+(l[3]+12.5)*.8+2
+ }
  for(const l of lab)pill(x,k,...l);
- ttlAll(x,k,[{k:S.tt?.on,X:m.x,y:m.y+17,me:1},...[...LV.m.values()].filter(o=>o.h).map(o=>({k:o.h.tt,X:o.x,y:o.y+17}))],lab);
+ ttlAll(x,k,[{k:S.tt?.on,X:m.x,y:ml?ml[2]:m.y+17,me:1},...[...LV.m.values()].filter(o=>o.h).map(o=>({k:o.h.tt,X:o.x,y:o.y+17}))],lab);
  tagDraw(x,k);
  coBub(x);
  tkDraw(x,now);
@@ -719,7 +833,7 @@ function twDraw(now){
   e.dataset.k=nk;
   T.near2=near;
   e.hidden=!near||!!(near[3]&&near[2]!='c'&&near[2]!='t'&&near[3].id==S.town?.id);
-  if(near)e.textContent=near[3]?near[2]=='c'?'いっしょに座る':near[2]=='t'?'木を見る':near[2]=='b'?'ベンチに座る':near[2]=='e'?'教室に入る':near[2]=='n'?'情報局を見る':near[2]=='q'?'クイズを解く':(near[3].id==S.town?.id?'わが家':near[3].n+'の家')+' に入る':S.town?'ここに引っ越す':'ここに住む'
+  if(near)e.textContent=near[3]?near[2]=='c'?'いっしょに座る':near[2]=='t'?'木を見る':near[2]=='b'?'ベンチに座る':near[2]=='e'?'教室に入る':near[2]=='n'?'情報局を見る':near[2]=='q'?'クイズを解く':(near[3].id==S.town?.id?'わが家':fkN(near[3])+'の家')+' に入る':S.town?'ここに引っ越す':'ここに住む'
  }
  T.nr=near;
  const fd=din?c01(((now-din.t)-110)/90):T.fade;
@@ -1037,10 +1151,10 @@ const mpRd=(()=>{
 function mpWood([f,n,o]){
  const e=thm(f),
  c=(f-1)%6,
- tr=(e.sea?palmS(e.t[0]):treeS(e.t[0],c==3)).replace(/<\/?svg[^>]*>/g,''),
+ tr=dood(e.sea?palmS(e.t[0]):treeS(e.t[0],c==3),'mp'+f,{k:.8,h:0}).replace(/<\/?svg[^>]*>/g,''),
  at=(x,y,s,g)=>`<g transform="translate(${x} ${y}) scale(${s})">${g}</g>`,
  cn=T.camps.n[c];
- return`<button data-a="twGo" data-id="${f}" ${f==T.f?'aria-current="true"':''}><svg viewBox="0 0 105 140" aria-hidden="true"><path d="M0 0H105V140H0Z" fill="${e.g}"/>${e.sea?`<path d="M${SEAX/8} 0H105V140H${SEAX/8}Z" fill="#7FC6DC"/><path d="M${SEAX/8} 0q-4 12 0 23t0 24t0 23t0 23t0 24t0 23" fill="none" stroke="#fff" stroke-width="2.500"/>`:''}<path d="${mpRd}" fill="none" stroke="#D9BFA6" stroke-width="13"/><path d="${mpRd}" fill="none" stroke="#FFF6EC" stroke-width="10"/>${at(18,57,.36,tr)}${at(35,34,.26,tr)}${at(e.sea?80:79,53,e.sea?.27:.33,LAND[c]())}${at(17,97,.28,tr)}${e.sea?'':at(90,99,.28,tr)}</svg><span><b>${woodN(f)}</b><small>${n?n+'軒':'空いている森'}${cn?`、${CAMPS[c].n.replace(' 広場','')} ${cn}人`:''}</small></span>${o?`<i aria-label="${o}人が編んでいます">${o}</i>`:''}</button>`
+ return`<button data-a="twGo" data-id="${f}" ${f==T.f?'aria-current="true"':''}><svg viewBox="0 0 105 140" aria-hidden="true"><path d="M0 0H105V140H0Z" fill="${e.g}"/>${e.sea?`<path d="M${SEAX/8} 0H105V140H${SEAX/8}Z" fill="#7FC6DC"/><path d="M${SEAX/8} 0q-4 12 0 23t0 24t0 23t0 23t0 24t0 23" fill="none" stroke="#fff" stroke-width="2.500"/>`:''}<path d="${mpRd}" fill="none" stroke="#D9BFA6" stroke-width="13"/><path d="${mpRd}" fill="none" stroke="#FFF6EC" stroke-width="10"/>${at(18,57,.36,tr)}${at(35,34,.26,tr)}${at(e.sea?80:79,53,e.sea?.27:.33,doodIn(LAND[c](),'-86 -114 172 126','ml'+c,{k:.8,h:0}))}${at(17,97,.28,tr)}${e.sea?'':at(90,99,.28,tr)}</svg><span><b>${woodN(f)}</b><small>${n?n+'軒':'空いている森'}${cn?`、${CAMPS[c].n.replace(' 広場','')} ${cn}人`:''}</small></span>${o?`<i aria-label="${o}人が編んでいます">${o}</i>`:''}</button>`
 }
 function mpDraw(m){
  const by=new Map((m?.f||[]).map(q=>[q[0],q])),
@@ -1051,7 +1165,15 @@ function mpDraw(m){
  me=T.me,
  h=w&&lot(w.f,w.s),
  dn=TR.v;
- smk('map',mapSheet),sheet(`<h2>森の地図</h2><p class="muted mps">${!m?'行きたい所を押すと歩いて行きます。':`行きたい所を押すと歩いて行きます。${m.on?`今${m.on}人が編んでいます。`:m.bot?`全部で${m.all}軒と、ココの住民${m.bot}軒が暮らしています。`:`全部で${m.all}軒。`}`}</p><div class="mpb2" style="aspect-ratio:${CW*COLS}/${H}"><div class="mpt" style="height:${(PKH/H*100).toFixed(3)}%"><button data-a="trGo" ${T.f<0?'aria-current="true"':''}><svg viewBox="0 0 105 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 0H105V100H0Z" fill="#B9D494"/><path d="M52.500 58V100" stroke="#D9BFA6" stroke-width="13"/><path d="M52.500 58V100" stroke="#FFF6EC" stroke-width="10"/><ellipse cx="52.500" cy="62" rx="36" ry="13" fill="#FFF6EC" stroke="#D9BFA6" stroke-width="1.500"/></svg><em class="mptr">${trMini()}</em><span><b>大きな木の公園</b>${dn&&!dn.d?`<small>木の服 ${Math.floor(dn.r/dn.g*100)}%</small>`:''}</span></button></div><div class="mpg">${[...Array(T.last)].map((_,i)=>mpWood(by.get(i+1)||[i+1,0,0])).join('')}</div>${h?`<div class="mph" style="${at(h.x,h.y)}" role="img" aria-label="わたしの家"><svg viewBox="-16 -16 32 32"><path d="M-13 0L0-12L13 0H9V12H-9V0Z" fill="#C24D6B" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M-3 12V4H3V12Z" fill="#fff"/></svg></div>`:''}${me?`<div class="mpm" style="${at(me.x,me.y)}" role="img" aria-label="今いる場所">${dFace2()}<b>わたし</b></div>`:''}</div>${w?`<button type="button" class="btn dfx lvh" style="margin-top:14px" data-a="lvHid" aria-pressed="${!S.opt.hid}"><b>歩いている姿を見せる</b><i></i></button>`:''}`)
+ smk('map',mapSheet),sheet(`<h2>森の地図</h2><p class="muted mps">${!m?'行きたい所を押すと歩いて行きます。':`行きたい所を押すと歩いて行きます。${m.on?`今${m.on}軒が編んでいます。`:m.bot?`全部で${m.all}軒と、ココの住民${m.bot}軒が暮らしています。`:`全部で${m.all}軒。`}`}</p><div class="mpb2" style="aspect-ratio:${CW*COLS}/${H}"><div class="mpt" style="height:${(PKH/H*100).toFixed(3)}%"><button data-a="trGo" ${T.f<0?'aria-current="true"':''}><svg viewBox="0 0 105 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 0H105V100H0Z" fill="#B9D494"/><path d="M52.500 58V100" stroke="#D9BFA6" stroke-width="13"/><path d="M52.500 58V100" stroke="#FFF6EC" stroke-width="10"/><ellipse cx="52.500" cy="62" rx="36" ry="13" fill="#FFF6EC" stroke="#D9BFA6" stroke-width="1.500"/></svg><em class="mptr">${trMini()}</em><span><b>大きな木の公園</b>${dn&&!dn.d?`<small>木の服 ${Math.floor(dn.r/dn.g*100)}%</small>`:''}</span></button></div><div class="mpg">${[...Array(T.last)].map((_,i)=>mpWood(by.get(i+1)||[i+1,0,0])).join('')}</div>${h?`<div class="mph" style="${at(h.x,h.y)}" role="img" aria-label="わたしの家"><svg viewBox="-16 -16 32 32"><path d="M-13 0L0-12L13 0H9V12H-9V0Z" fill="#C24D6B" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M-3 12V4H3V12Z" fill="#fff"/></svg></div>`:''}${me?`<div class="mpm" style="${at(me.x,me.y)}" role="img" aria-label="今いる場所">${dFace2()}<b>わたし</b></div>`:''}</div>${w?`<button type="button" class="btn dfx lvh" style="margin-top:14px" data-a="lvHid" aria-pressed="${!S.opt.hid}"><b>歩いている姿を見せる</b><i></i></button>`:''}`);
+ mpFix()
+}
+// 내 표시나 집이 숲 이름표에 걸리면 이름표 바로 위로 올린다. 둘이 겹치면 집을 옆으로 민다
+function mpFix(){
+ const R=e=>e.getBoundingClientRect(),hit=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom-2&&a.bottom>b.top+2,
+ N=[...document.querySelectorAll('.mpb2 button>span')],me=$('.mpm'),hm=$('.mph');
+ for(const e of[me,hm]){if(!e)continue;e.style.translate='';const q=N.map(R).find(q=>hit(R(e),q));if(q)e.style.translate=`0 ${Math.round(q.top-R(e).bottom+2)}px`}
+ if(me&&hm&&hit(R(me),R(hm))){const y=hm.style.translate.split(' ')[1]||'0px',d=R(hm).left+15<R(me).left+22&&R(me).left>40?-34:34;hm.style.translate=`${Math.round(R(me).left+22-R(hm).left-15)+d}px ${y}`}
 }
 let mpC=null;
 async function mapSheet(){
@@ -1099,14 +1221,14 @@ function trek(X,Y,then){
 // 창을 닫고 걷기 시작한다. 모임터에 앉아 있었으면 먼저 일어난다
 function walkTo(X,Y,then){close();if(T.camp!=null)campOut();if(!T.me||tab!='town'){tab='town';view=null;render();nav()}hap(6);trek(X,Y,then)}
 const faceS=h=>`<svg viewBox="-68 -162 136 178">${critter(h.k,h.c,{cloth:h.cl||'#D98891',acc:ACCS[h.ac]?h.ac:'',knit:false})}</svg>`,
-row=h=>`<button class="twr" data-a="twIn" data-id="${h.id}">${h.k?faceS(h):''}<span><b>${esc(h.n)}</b><small>${h.f?woodN(h.f):''}${h.on?' いま編んでいます':''}</small></span></button>`;
+row=h=>`<button class="twr" data-a="twIn" data-id="${h.id}">${h.k?faceS(h):''}<span><b>${esc(fkN(h))}</b><small>${h.f?woodN(h.f):''}${h.on?`<em>${h.f?' · ':''}編んでいます</em>`:''}</small></span></button>`;
 // 뜨친: 요청을 보내고 상대가 수락하면 서로 뜨친이 된다
 const palN=n=>{
  T.rq=n||0;
  const d=$('.twb .rqn');
  if(d){d.hidden=!T.rq;d.textContent=T.rq>9?'9+':T.rq||'';d.closest('button').setAttribute('aria-label',T.rq?`編みとも、届いた申請${T.rq}件`:'編みとも')}
 };
-const palRow=(h,b)=>`<div class="twr">${`<button class="pin" data-a="twIn" data-id="${h.id}">${h.k?faceS(h):''}<span><b>${esc(h.n)}</b><small>${h.f?woodN(h.f):''}${h.on?' いま編んでいます':''}</small></span></button>`}${b.map(([m,t,c])=>`<button class="btn ${c||''}" data-a="palAct" data-id="${m}.${h.id}">${t}</button>`).join('')}</div>`;
+const palRow=(h,b)=>`<div class="twr">${`<button class="pin" data-a="twIn" data-id="${h.id}">${h.k?faceS(h):''}<span><b>${esc(fkN(h))}</b><small>${h.f?woodN(h.f):''}${h.on?`<em>${h.f?' · ':''}編んでいます</em>`:''}</small></span></button>`}${b.map(([m,t,c])=>`<button class="btn ${c||''}" data-a="palAct" data-id="${m}.${h.id}">${t}</button>`).join('')}</div>`;
 async function palsDraw(){
  const b=$('#twl.pals');
  if(!b)return;
@@ -1120,20 +1242,22 @@ async function palsDraw(){
  const on=new Set([...d.fr,...d.rq,...d.sent].map(h=>h.id)),old=(S.fr||[]).filter(q=>!on.has(q.id)&&q.id!=S.town?.id);
  if(old.length!=S.fr.length){S.fr=old;save()}
  const L=(t,l,f)=>l.length?`<p class="pl">${t}</p>${l.map(f).join('')}`:'';
- b.innerHTML=L(`届いた編み図 ${(d.pt||[]).length}`,d.pt||[],shRow)+L(`届いた申請 ${d.rq.length}`,d.rq,h=>palRow(h,[['yes','承認','main'],['no','ことわる']]))+L(`編みとも ${d.fr.length}人`,d.fr,h=>palRow(h,[]))+L('送った申請',d.sent,h=>palRow(h,[['undo','取り消す']]))+L('前に保存した家',old.slice(0,30),h=>palRow({...h,k:''},[['ask','申請']]))||`<p class="muted" style="margin-top:16px">${S.town?'まだ編みともがいません。名前で探すか、遊びに行った家で編みとも申請を送ってみてください。':'家を建てると、編みとも申請をやりとりできます。'}</p>`;
+ b.innerHTML=L(`届いた編み図 ${(d.pt||[]).length}`,d.pt||[],shRow)+L(`届いた申請 ${d.rq.length}`,d.rq,h=>palRow(h,[['yes','承認','main'],['no','ことわる']]))+L(`編みとも ${d.fr.length}人`,d.fr,h=>palRow(h,[]))+L('送った申請',d.sent,h=>palRow(h,[['undo','取り消す']]))+L('前に保存した家',old.slice(0,30),h=>palRow({...h,k:''},[['ask','申請']]))||`<div class="bde"><b>まだ編みともがいません</b><p>${S.town?'名前でさがすか、遊びに行った家で編みともの申請を送ってみてください。':'家を建てると、編みとも申請をやりとりできます。'}</p></div>`;
  fillImgs(b)
 }
 async function palsSheet(){
  smk('pal',palsSheet),sheet(`<h2>編みとも</h2><form data-tw="find" class="cf"><input name="q" maxlength="8" placeholder="名前で探す" aria-label="編みともの名前" autocomplete="off"><button class="btn main">探す</button></form><div id="twl" class="pals" aria-live="polite"><p class="muted" style="margin-top:16px">だれがいるか見ています</p></div>${S.town?'<button class="btn" style="width:100%;margin-top:16px" data-a="twInv">友だちをとなりの家に呼ぶ</button>':''}`);
  await palsDraw()
 }
+const FKNM=['そでちゃん','いとの木','あみかけ','ぼうしの家のどんぐり','あみばりねずみ','のこり糸'],
+fkN=h=>h.bot&&LANG!='ko'&&FKNM[h.bot-1]||h.n;
 const FOLKT=[
- 'ボプリは一日に数段だけ編みます。ゆっくりでも毎日編みます。',
- 'トロンイは気に入らないとほどいて編み直します。だから段がときどき減ります。',
- 'アロギは色が大好き。作品ごとに色が違います。',
- 'クボギは昼はうとうと、夜に編みます。',
- 'チョッコは習ったばかり。コースターばかり編みます。',
- 'ソルソリは編みながらつい考えごとをします。それでも最後まで編みます。'
+ 'そでちゃんは一日に数段だけ編みます。ゆっくりでも毎日編みます。だから、そでがどんどん長くなります。',
+ 'いとの木は気に入らないとほどいて編み直します。だから段がときどき減ります。',
+ 'あみかけは、まだ編みかけです。色が大好きで、作品ごとに色が違います。',
+ 'ぼうしの家のどんぐりは、昼はぼうしの中でうとうと、夜に編みます。',
+ 'あみばりねずみは習ったばかり。ふくれっつらでコースターばかり編みます。',
+ 'のこり糸は巣から空を見て、つい考えごとをします。それでも最後まで編みます。'
 ],
 FKN='ココの住民',
 FKC='ココが連れてきた住民です。人ではなく、決まったとおりに動きます。',
@@ -1226,7 +1350,7 @@ async function moveIn(n,o){
 function joinSheet(at){
  T.jat=Array.isArray(at)?at:null;
  const l=hangs();
- sheet(`<h2>あみもりに引っ越す</h2><form data-tw="join"><label class="dn"><span class="pl">編みともが呼ぶ名前</span><input name="n" maxlength="8" autocomplete="off" placeholder="本名ではなくニックネームで" value="${esc(S.me.name||'')}" required></label><p class="pl">家の色</p>${roofs(S.roof||ROOF[0])}<p class="muted">引っ越してくると、ニックネーム、もぞっこ、かざった作品${l.length?` ${l.length}個`:''}の名前と段数、編んだ時間、毛糸、針、そしていま編んでいるかどうかが、あみもりに来ただれにでも見えます。写真は別にオンにするまで見えません。あみもりから引っ越すと、これらはすべて消えます。</p><button class="btn main" style="width:100%">ここに引っ越す</button></form><button class="lk" data-a="acIn">もうアカウントがあります</button>`)
+ sheet(`<h2>あみもりに引っ越す</h2><form data-tw="join"><label class="dn"><span class="pl">編みともが呼ぶ名前</span><input name="n" maxlength="8" autocomplete="off" placeholder="本名ではなくニックネームで" value="${esc(S.me.name||'')}" required></label><p class="pl">家の色</p>${roofs(S.roof||ROOF[0])}<p class="muted">引っ越してくると、ニックネーム、もぞっこ、かざった作品${l.length?` ${l.length}個`:''}の名前と段数、編んだ時間、毛糸、針、そしていま編んでいるかどうかが、あみもりに来ただれにでも見えます。写真は別にオンにするまで見えません。あみもりから引っ越すと、これらはすべて消えます。</p><button class="btn main" style="width:100%">ここに引っ越す</button></form><button type="button" class="lkp" data-a="acIn">もうアカウントがあります</button>`)
 }
 /* ---------- 집 안 전시관 ---------- */
 let HS=null;
@@ -1320,7 +1444,7 @@ async function house(id,bk,walk){
  if(mine){S.town.n=h.n;S.town.gs=h.cnt.reduce((a,b)=>a+b,0);save();twDot(T.gift=S.town.gs)}
  const fr=palTx[h.pal||0],tot=h.cnt.reduce((a,b)=>a+b,0),RM=sqHtml(h,!mine);
  const gf=!mine&&!!S.town;
- smk('hs',()=>house(HS.id,1)),sheet(`<div class="rf${mine?' my':''}${gf?' gf':''}${mine||S.town&&h.pal==1?'':' vw'}" tabindex="-1" autofocus style="${rfVar(h)}">${RM}<div class="tw1"><h2>${esc(h.n)}の部屋</h2>${h.bot?'<small>ココの住民</small>':''}${ttlTag(mine?S.tt?.on:h.tt)}</div>${h.hid?'<p class="rfw">通報が何度かあったため、いまは自分にだけ見えます。</p>':''}${mine?`<button class="cob" data-a="hsMore" aria-label="家の管理">${ic('hut')}</button>`:h.bot||!S.town?'':`<button class="cob" data-a="hsMore" aria-label="もっと見る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h.1M12 12h.1M18.5 12h.1" stroke-width="3.6"/></svg></button>`}${h.bot?'<div class="rfh" id="sqh" role="note" hidden><p><b class="fkt">'+FKN+'</b> '+(FOLKT[h.bot-1]||'')+' '+FKC+'</p></div>':''}${gf?h.sent?'<div class="rfg ok"><p>今日の贈りものは届けました。</p></div>':`<div class="rfg"><p class="pl">ドアの前にプレゼントを置いていく</p><div class="gifts">${GIFT.map((g,i)=>`<button data-a="twGift" data-id="${i}">${giftSvg(i)}<small>${g}</small></button>`).join('')}</div></div>`:''}<div class="twb">${mine?`${tkOn()&&S.town?`<button class="fb fbt" data-a="rfTalk" aria-label="話す">${ic('talk')}</button>`:''}`:`<button class="fb rfx" data-a="close">${ic('up')}外へ</button>${S.town?h.bot||h.pal==1?'':`<button class="fb ${fr[1]=='main'?'pri':'sub'}" data-a="twFr">${fr[0]}</button>`:`<button class="fb pri" data-a="twJoin" data-id="${h.id}">このとなりに引っ越す</button>`}`}</div></div>`);
+ smk('hs',()=>house(HS.id,1)),sheet(`<div class="rf${mine?' my':''}${gf?' gf':''}${mine||S.town&&h.pal==1?'':' vw'}" tabindex="-1" autofocus style="${rfVar(h)}">${RM}<div class="tw1"><h2>${esc(fkN(h))}の部屋</h2>${h.bot?'<small>ココの住民</small>':''}${ttlTag(mine?S.tt?.on:h.tt)}</div>${h.hid?'<p class="rfw">通報が何度かあったため、いまは自分にだけ見えます。</p>':''}${mine?`<button class="cob" data-a="hsMore" aria-label="家の管理">${ic('hut')}</button>`:h.bot||!S.town?'':`<button class="cob" data-a="hsMore" aria-label="もっと見る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h.1M12 12h.1M18.5 12h.1" stroke-width="3.6"/></svg></button>`}${h.bot?'<div class="rfh" id="sqh" role="note" hidden><p><b class="fkt">'+FKN+'</b> '+(FOLKT[h.bot-1]||'')+' '+FKC+'</p></div>':''}${gf?h.sent?'<div class="rfg ok"><p>今日の贈りものは届けました。</p></div>':`<div class="rfg"><p class="pl">ドアの前にプレゼントを置いていく</p><div class="gifts">${GIFT.map((g,i)=>`<button data-a="twGift" data-id="${i}">${giftSvg(i)}<small>${g}</small></button>`).join('')}</div></div>`:''}<div class="twb">${mine?`${tkOn()&&S.town?`<button class="fb fbt" data-a="rfTalk" aria-label="話す">${ic('talk')}</button>`:''}`:`<button class="fb rfx" data-a="close">${ic('up')}外へ</button>${S.town?h.bot||h.pal==1?'':`<button class="fb ${fr[1]=='main'?'pri':'sub'}" data-a="twFr">${fr[0]}</button>`:`<button class="fb pri" data-a="twJoin" data-id="${h.id}">このとなりに引っ越す</button>`}`}</div></div>`);
  // 코코 주민 소개는 주민마다 처음 두 번만 뜬다
  const tk='rmb'+h.bot;
  if(h.bot&&(!bk||walk)&&(S.opt[tk]||0)<2){S.opt[tk]=(S.opt[tk]||0)+1;save();rfTip(2)}
@@ -1342,7 +1466,7 @@ function workScene(h,w){
  wd=mix(h.o,'#7a4a5a',.32),
  st=mix(wall,'#ffffff',D[0]==5?.45:.4),
  W=350;
- return`<svg viewBox="-0 70 350 290" role="img" aria-label="${esc(h.n)}さんの壁にかかった${esc(w.n)}"><path d="M0 0H${W}V310H0Z" fill="${wall}"/>${wallS(D[0],W,wall,st,h.o)}<path d="M0 296H${W}V312H0Z" fill="${mix(wall,'#ffffff',.65)}" stroke="${wd}" stroke-width="2.5"/>${floorS(D[1],W)}<ellipse cx="66" cy="346" rx="44" ry="8" fill="#6b3a4a" opacity=".25"/><g transform="translate(66 345) scale(.86)">${critter(h.k,h.c,{cloth:h.cl,acc:ACCS[h.ac]?h.ac:'',yarn:w.c,len:20,knit:!!h.on})}</g><g transform="translate(222 190)"><rect x="-98" y="-98" width="196" height="196" rx="20" fill="#6b3a4a" opacity=".18" transform="translate(0 5)"/><rect x="-98" y="-98" width="196" height="196" rx="20" fill="#FFFAF5" stroke="${wd}" stroke-width="5"/><g transform="scale(1.34)">${workPart(w,99)}</g>${(w.ch||[]).slice(0,8).map((c,i)=>`<g transform="translate(${CHP[(w.ch.length-1-i)%8]}) rotate(${i%2?9:-9})"><circle r="16" fill="${CHC[c.k]}" stroke="#fff" stroke-width="3.500"/><path d="${CHG[c.k]}" fill="#fff"/></g>`).join('')}</g></svg>`
+ return`<svg viewBox="-0 70 350 290" role="img" aria-label="${esc(fkN(h))}さんの壁にかかった${esc(w.n)}"><path d="M0 0H${W}V310H0Z" fill="${wall}"/>${wallS(D[0],W,wall,st,h.o)}<path d="M0 296H${W}V312H0Z" fill="${mix(wall,'#ffffff',.65)}" stroke="${wd}" stroke-width="2.5"/>${floorS(D[1],W)}<ellipse cx="66" cy="346" rx="44" ry="8" fill="#6b3a4a" opacity=".25"/><g transform="translate(66 345) scale(.86)">${critter(h.k,h.c,{cloth:h.cl,acc:ACCS[h.ac]?h.ac:'',yarn:w.c,len:20,knit:!!h.on})}</g><g transform="translate(222 190)"><rect x="-98" y="-98" width="196" height="196" rx="20" fill="#6b3a4a" opacity=".18" transform="translate(0 5)"/><rect x="-98" y="-98" width="196" height="196" rx="20" fill="#FFFAF5" stroke="${wd}" stroke-width="5"/><g transform="scale(1.34)">${workPart(w,99)}</g>${(w.ch||[]).slice(0,8).map((c,i)=>`<g transform="translate(${CHP[(w.ch.length-1-i)%8]}) rotate(${i%2?9:-9})"><circle r="16" fill="${CHC[c.k]}" stroke="#fff" stroke-width="3.500"/><path d="${CHG[c.k]}" fill="#fff"/></g>`).join('')}</g></svg>`
 }
 const CHG=[
  'M0-9L2.300-2.300L9 0L2.300 2.300L0 9L-2.300 2.300L-9 0L-2.300-2.300Z',
@@ -1358,7 +1482,7 @@ function workSheet(i){
  pc=w.r>1&&w.t>=600?w.t/w.r:0,
  kd=WORKS[w.k][0],
  sub=[w.n==kd?'':kd,w.nd,w.y].filter(Boolean).map(esc).join(', ');
- sheet(`<button class="lk" data-a="twBack">${esc(h.n)}の部屋へ</button><div class="wkh">${workScene(h,w)}</div><h2>${esc(w.n)}</h2><p class="wst${h.on?' on':''}"><i></i>${w.d?'完成した作品です':h.on?`${esc(h.n)}さんは今編んでいます`:`${esc(h.n)}さんはひと休み中です`}</p><div class="st3"><div><b>${w.r}${LANG=='en'&&w.r==1&&w.u!='cm'?' row':unT(w.u)}</b><small>${w.g&&!w.d?`目標は${w.g}${unT(w.u)}`:w.d?'編み終わりました':'ここまで'}</small></div>${w.t>59?`<div><b>${hm(w.t)}</b><small>編んだ時間</small></div>`:''}${pc?`<div><b>${pc<60?'1分もかかりません':hm(pc)}</b><small>${w.u=='cm'?'1cmにかかる時間':'1段にかかる時間'}</small></div>`:''}</div>${sub?`<p class="muted wsu">${sub}</p>`:''}${w.ph?`<img class="wkp" alt="${esc(w.n)}の写真" src="${API}photo?id=${h.id}&i=${w.i}&v=${w.ph}">`:''}${h.mine||me?'':`<h3>${w.d?'お祝いをつける':`${w.r}${unT(w.u)}に応援をつける`}</h3><div class="chp">${CHR.map((c,k)=>`<button data-a="wkCh" data-id="${i}.${k}"><svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="19" fill="${CHC[k]}"/><path d="${CHG[k]}" fill="#fff" transform="scale(1.200)"/></svg>${c[0]}</button>`).join('')}</div>`}${L.length?`<h3>この作品についた応援 ${L.length}個</h3>${L.slice(0,20).map(c=>chRow(c,w.u)).join('')}`:h.mine?'<p class="muted">遊びに来た人が応援をつけると、段数と一緒にここに残ります。</p>':''}`);
+ sheet(`<button type="button" class="lkb" data-a="twBack">${esc(fkN(h))}の部屋へ</button><div class="wkh">${workScene(h,w)}</div><h2>${esc(w.n)}</h2><p class="wst${h.on?' on':''}"><i></i>${w.d?'完成した作品です':h.on?`${esc(fkN(h))}さんは今編んでいます`:`${esc(fkN(h))}さんはひと休み中です`}</p><div class="st3"><div><b>${w.r}${LANG=='en'&&w.r==1&&w.u!='cm'?' row':unT(w.u)}</b><small>${w.g&&!w.d?`目標は${w.g}${unT(w.u)}`:w.d?'編み終わりました':'ここまで'}</small></div>${w.t>59?`<div><b>${hm(w.t)}</b><small>編んだ時間</small></div>`:''}${pc?`<div><b>${pc<60?'1分もかかりません':hm(pc)}</b><small>${w.u=='cm'?'1cmにかかる時間':'1段にかかる時間'}</small></div>`:''}</div>${sub?`<p class="muted wsu">${sub}</p>`:''}${w.ph?`<img class="wkp" alt="${esc(w.n)}の写真" src="${API}photo?id=${h.id}&i=${w.i}&v=${w.ph}">`:''}${h.mine||me?'':`<h3>${w.d?'お祝いをつける':`${w.r}${unT(w.u)}に応援をつける`}</h3><div class="chp">${CHR.map((c,k)=>`<button data-a="wkCh" data-id="${i}.${k}"><svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="19" fill="${CHC[k]}"/><path d="${CHG[k]}" fill="#fff" transform="scale(1.200)"/></svg>${c[0]}</button>`).join('')}</div>`}${L.length?`<h3>この作品についた応援 ${L.length}個</h3>${L.slice(0,20).map(c=>chRow(c,w.u)).join('')}`:h.mine?'<p class="muted">遊びに来た人が応援をつけると、段数と一緒にここに残ります。</p>':''}`);
  const m=$('.wkp');
  if(m)m.onerror=()=>m.remove()
 }
@@ -1396,7 +1520,7 @@ WA.wkCh=async(q,e,el)=>{
   $('#sheet').scrollTop=y;
   hap('win');
   hearts();
-  toast(`${h.n}さんの作品に応援をつけました`)
+  toast(`${fkN(h)}さんの作品に応援をつけました`)
  }catch(x){
   for(const b of document.querySelectorAll('.chp button'))b.disabled=false;
   x.message=='sent'?toast('さっきつけました。次の応援は3時間後につけられます'):oops(x)
@@ -1418,6 +1542,7 @@ async function dcPrev(at){
   mw:q?Math.ceil(q.clientWidth/q.clientHeight*GH):0
  };
  dcH=h;
+ if(q&&typeof rfVar=='function')q.style.cssText=rfVar(h);
  const b=$('.hall>div');
  if(!b)return;
  const H=$('.hall').clientHeight,W=H*320/412;
@@ -1430,7 +1555,7 @@ async function dcPrev(at){
 const dcSw=(i,j)=>i==0?`<svg viewBox="0 0 104 104"><path d="M0 0H104V104H0Z" fill="${j==4?mix(S.roof||ROOF[0],'#23244E',.78):mix(S.roof||ROOF[0],'#FFF3E6',.72)}"/>${wallS(j,104,'',mix(j==4?'#5A5B86':mix(S.roof||ROOF[0],'#FFF3E6',.72),'#ffffff',.5),S.roof||ROOF[0])}</svg>`:i==1?`<svg viewBox="0 312 88 88">${floorS(j,88)}</svg>`:j?`<svg viewBox="${i==4?'-36 -74 72 80':'-80 -154 160 164'}">${(i==4?YARD:PROP)[j]}</svg>`:'<svg viewBox="-20 -20 40 40"><path d="M-9-9L9 9M9-9L-9 9" stroke="#C9A08A" stroke-width="4" stroke-linecap="round" fill="none"/></svg>';
 function decoSheet(){
  const D=dcOf({dc:S.deco});
- sheet(`<div class="dhd"><div class="hall dch" aria-hidden="true"><div></div></div><button class="x" data-a="close" aria-label="閉じる">×</button>${dcTabs('house')}</div><p class="pl">家の色</p><div id="roofs">${roofs(S.roof||ROOF[0])}</div>${DECO.map(([n,l],i)=>i==2||i==3?'':`<p class="pl">${n}${i==4?' （外から見えます）':''}</p><div class="dcs">${l.map((t,j)=>`<button data-a="dcSet" data-id="${i}${j}" aria-pressed="${D[i]==j}">${dcSw(i,j)}<small>${t}</small></button>`).join('')}</div>`).join('')}<div class="dcend"><button class="btn main" data-a="dcDone">かざり終わり</button></div>`);
+ sheet(`<div class="dhd"><h2>かざる</h2><div class="hall dch" aria-hidden="true"><div></div></div><button class="x" data-a="close" aria-label="閉じる">×</button>${dcTabs('house')}</div><p class="pl">家の色</p><div id="roofs">${roofs(S.roof||ROOF[0])}</div>${DECO.map(([n,l],i)=>i==2||i==3?'':`<p class="pl">${n}${i==4?' （外から見えます）':''}</p><div class="dcs">${l.map((t,j)=>`<button data-a="dcSet" data-id="${i}${j}" aria-pressed="${D[i]==j}">${dcSw(i,j)}<small>${t}</small></button>`).join('')}</div>`).join('')}<div class="dcend"><button class="btn main" data-a="dcDone">かざり終わり</button></div>`);
  dcPrev();
  dcSee()
 }
@@ -1663,8 +1788,8 @@ function qzBoard(x,d,t){
  boardD(x,'クイズ',d.x,d.y,15,'#FFE9A8','#C98F2E');
  const y=d.y-72-Math.abs(Math.sin((t||0)*2.4+d.x))*5;
  x.fillStyle='#E8758F';
- x.strokeStyle='#A93555';
- x.lineWidth=2.5;
+ x.strokeStyle=mix('#A93555',DINK,.6);
+ x.lineWidth=3.2;
  x.beginPath();
  x.arc(d.x,y,11,0,7);
  x.fill();

@@ -145,7 +145,7 @@ function comeback(){
  const t=S.timer;
  if(!t)return;
  wake(1);
- if(Date.now()-t.last>12*3600e3)sheet(`<h2>아직 뜨는 중이에요?</h2><p>타이머가 ${hm(running())}째 돌고 있어요. 마지막으로 단을 센 건 ${hm((Date.now()-t.last)/1000)} 전이에요.</p><div class="row"><button class="btn" data-a="keep">계속 떴어요</button><button class="btn main" data-a="trim">마지막 단까지만</button></div><button class="tcl" data-a="secS" data-id="${t.pid}">시간을 직접 고칠게요</button>`)
+ if(Date.now()-t.last>12*3600e3)sheet(`<h2>아직 뜨는 중이에요?</h2><p>타이머가 ${hm(running())}째 돌고 있어요. 마지막으로 단을 센 건 ${hm((Date.now()-t.last)/1000)} 전이에요.</p><div class="row"><button class="btn" data-a="keep">계속 떴어요</button><button class="btn main" data-a="trim">마지막 단까지만</button></div><button type="button" class="lkp" data-i="clock" data-a="secS" data-id="${t.pid}">시간을 직접 고칠게요</button>`)
 }
 // 바늘 글에서 찾는 말(코바늘·crochet·かぎ針 / 대바늘·줄바늘·장갑바늘·knitting·circular·棒針·輪針). 번역기가 건드리지 않게 부호로 적는다
 const PCKC=new RegExp('\\ucf54\\ubc14\\ub298|crochet|\\u304b\\u304e\\u91dd','i'),PCKK=new RegExp('\\ub300\\ubc14\\ub298|\\uc904\\ubc14\\ub298|\\uc7a5\\uac11\\ubc14\\ub298|knitting|circular|\\u68d2\\u91dd|\\u8f2a\\u91dd','i');
@@ -198,7 +198,7 @@ pcSheet=p=>{
  const l=(p.pc||[]).slice(-10),n=l.length,k=pcK(p),on=pcOn(p),w=S.timer?.pid==p.id,v=pcNow(p),a=pcAvg(p),W=320,H=168,
  q=l.map(x=>x[1]),mn=Math.min(...q,a),mx=Math.max(...q,a),r=Math.max(mx-mn,a*.25,4),m0=(mn+mx)/2,
  Y=s=>+(90+(s-m0)/r*84).toFixed(1),X=i=>+(n>1?20+i*(W-44)/(n-1):40).toFixed(1),
- day=t=>{const d=new Date(t);return dk(t)==dk()?'오늘':`${d.getMonth()+1}.${d.getDate()}`},
+ day=t=>{const d=new Date(t);return dk(t)==dk()?'오늘':dayTxt(dk(t)).replace(/ [^ ]+$/,'')},
  clk=t=>{const d=new Date(t);return`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`},
  L=l.map((x,i)=>[X(i),Y(x[1])]),
  path=L.map(([x,y],i)=>{if(!i)return`M${x} ${y}`;const[a0,b0]=L[i-1],h=(x-a0)*.42;return`C${(a0+h).toFixed(1)} ${b0} ${(x-h).toFixed(1)} ${y} ${x} ${y}`}).join(''),
@@ -215,7 +215,7 @@ pcRow=p=>{
  if(!n||U(p)=='cm')return'';
  const v=l.at(-1)[1],a=pcAvg(p),c=pcCmp(p),W=300,H=92,q=l.map(x=>x[1]),mn=Math.min(...q,a),mx=Math.max(...q,a),r=Math.max(mx-mn,a*.25,4),m0=(mn+mx)/2,
  Y=s=>+(H/2+(s-m0)/r*56).toFixed(1),X=i=>+(n>1?16+i*(W-36)/(n-1):W/2).toFixed(1),
- day=t=>{const d=new Date(t);return dk(t)==dk()?'오늘':`${d.getMonth()+1}.${d.getDate()}`},
+ day=t=>{const d=new Date(t);return dk(t)==dk()?'오늘':dayTxt(dk(t)).replace(/ [^ ]+$/,'')},
  L=l.map((x,i)=>[X(i),Y(x[1])]),
  path=L.map(([x,y],i)=>{if(!i)return`M${x} ${y}`;const[a0,b0]=L[i-1],h=(x-a0)*.42;return`C${(a0+h).toFixed(1)} ${b0} ${(x-h).toFixed(1)} ${y} ${x} ${y}`}).join(''),
  [ex,ey]=L[n-1];

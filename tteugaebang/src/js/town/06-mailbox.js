@@ -55,8 +55,8 @@ function qzBoard(x,d,t){
  boardD(x,'퀴즈',d.x,d.y,15,'#FFE9A8','#C98F2E');
  const y=d.y-72-Math.abs(Math.sin((t||0)*2.4+d.x))*5;
  x.fillStyle='#E8758F';
- x.strokeStyle='#A93555';
- x.lineWidth=2.5;
+ x.strokeStyle=mix('#A93555',DINK,.6);
+ x.lineWidth=3.2;
  x.beginPath();
  x.arc(d.x,y,11,0,7);
  x.fill();

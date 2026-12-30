@@ -130,7 +130,7 @@ async function rmBig(g,go,dy){
  try{await rmArt()}catch(e){}
  const f=sqFin(),n=sqN(),nx=rmNx(),me=RM_STEP.findIndex(q=>q[0]==n),l=nx?S.projects.filter(p=>p.status=='done'&&!p.photos?.length).slice(-4).reverse():[];
  smk('rmb',()=>rmBig(0,go,dy));
- sheet(`<h2>${g?'Your room got bigger':'Bigger room'}</h2><p class="muted" style="margin-top:-8px">${g?`Your finished photo made this a ${RM_STEP[me][1]}. There is space for ${RM_STEP[me][3]-RM_STEP[me-1][3]} more items.`:'Finish a project and add a photo to make your room bigger. Once it grows, it never shrinks.'}</p><ol class="rst">${RM_STEP.map(([s,t,c,m],i)=>`<li class="${s<n?'ok':s==n?'me':''}">${rmPic(i)}<span><b>${t}</b><small>${c?`Finished photos: ${c}`:'The room you start with'}</small><small>Space for ${m} items</small></span><em>${s<n?'Done':s==n?'My room now':`${f}/${c} photo${(c)==1?'':'s'}`}</em></li>`).join('')}</ol><p class="muted">Every 100 rows adds space for one more item. You have ${rmMax()} spaces now.</p>${l.length?`<p class="pl">Just needs a photo</p><div class="grp">${l.map(p=>gon('mvPic" data-id="'+p.id,esc(p.name),'Finished! Just one photo to go')).join('')}</div>`:''}${g?`<button class="btn main wd" data-a="rmSee">See my room</button>${go?`<button class="lk" data-a="${dy?'rmDye':'openP'}" data-id="${go}" style="display:block">Back to the project</button>`:''}`:''}`);
+ sheet(`<h2>${g?'Your room got bigger':'Bigger room'}</h2><p class="muted" style="margin-top:-8px">${g?`Your finished photo made this a ${RM_STEP[me][1]}. There is space for ${RM_STEP[me][3]-RM_STEP[me-1][3]} more items.`:'Finish a project and add a photo to make your room bigger. Once it grows, it never shrinks.'}</p><ol class="rst">${RM_STEP.map(([s,t,c,m],i)=>`<li class="${s<n?'ok':s==n?'me':''}">${rmPic(i)}<span><b>${t}</b><small>${c?`Finished photos: ${c}`:'The room you start with'}</small><small>Space for ${m} items</small></span><em>${s<n?'Done':s==n?'My room now':`${f}/${c} photo${(c)==1?'':'s'}`}</em></li>`).join('')}</ol><p class="muted">Every 100 rows adds space for one more item. You have ${rmMax()} spaces now.</p>${l.length?`<p class="pl">Just needs a photo</p><div class="grp">${l.map(p=>gon('mvPic" data-id="'+p.id,esc(p.name),'Finished! Just one photo to go')).join('')}</div>`:''}${g?`<button class="btn main wd" data-a="rmSee">See my room</button>${go?`<button type="button" class="lkp" data-a="${dy?'rmDye':'openP'}" data-id="${go}">Back to the project</button>`:''}`:''}`);
  paint($('#sheet'));if(g){fx('big');hap('win');hearts()}
 }
 
@@ -160,17 +160,17 @@ function rmOld(s){const g=c=>parseInt(c,36)||0,it=[],wall=[];
  return{n:Math.max(3,n),fix:wall.length?1:0,it}}
 // 코코 주민 여섯 집: [벽지와 바닥, 놓인 것]. 서버는 방을 모르고, 앱이 성격에 맞게 꾸며 보여 준다
 const RM_FOLK=[
- // 보풀이: 느려도 매일. 하늘색 털실이 가득한 방
+ // 소매: 느려도 매일. 하늘색 털실이 가득한 방
  ['00000',[['f',86,164,346,3],['f',45,50,250,3],['f',14,252,268,3],['f',18,196,216,0],['f',41,120,214,0],['f',3,60,366,0],['f',80,282,344,0],['k',0,122,72,1],['w',45,204,74,0],['k',1,274,50,2]]],
- // 또롱이: 풀고 다시 뜨기. 난로가 있는 가을 방
+ // 실나무: 풀고 다시 뜨기. 난로가 있는 가을 방
  ['50000',[['f',82,160,340,0],['f',7,110,222,0],['f',12,62,300,2],['f',17,250,346,0],['f',41,250,250,0],['f',74,196,214,0],['f',15,56,372,0],['k',0,126,74,1],['w',60,204,24,0],['k',1,206,84,2]]],
- // 알록이: 색 욕심
+ // 덜뜬이: 색 욕심
  ['11000',[['f',84,160,336,0],['f',50,64,268,2],['f',45,258,262,5],['f',71,118,212,0],['f',13,196,214,0],['f',81,42,344,0],['f',67,272,356,0],['w',57,206,78,0],['w',53,170,20,0],['k',0,122,82,0],['k',1,276,50,2]]],
- // 꾸벅이: 밤에 뜬다. 별밤 벽지에 달과 별
+ // 모자집 도토리: 밤에 뜬다. 별밤 벽지에 달과 별
  ['40000',[['f',86,162,344,7],['f',55,84,254,7],['f',78,196,216,0],['f',79,262,256,0],['f',75,250,336,0],['f',18,48,350,0],['w',59,190,52,0],['k',0,122,82,0],['w',46,274,46,0],['w',53,168,16,0]]],
- // 첫코: 이제 막 배웠다. 작은 살림
+ // 바늘도치: 이제 막 배웠다. 작은 살림
  ['20000',[['f',87,160,342,0],['f',5,70,256,0],['f',46,196,214,0],['f',8,258,330,0],['f',2,120,214,0],['f',48,54,350,0],['f',65,254,250,0],['k',0,118,72,0],['k',1,194,64,2],['k',2,264,48,2],['w',63,224,124,0]]],
- // 솔솔이: 딴생각. 음악과 보라색
+ // 자투리: 딴생각. 음악과 보라색
  ['30000',[['f',85,160,340,5],['f',62,112,220,0],['f',49,250,280,5],['f',61,196,214,0],['f',70,38,248,0],['f',52,58,350,5],['f',72,284,352,0],['w',56,206,72,0],['k',0,122,68,0],['w',55,276,46,0]]]];
 const rmFolk=h=>{const q=RM_FOLK[h.bot-1];if(!q)return null;const o={n:4,fix:1,it:[]};q[1].forEach(([t,v,x,y,c])=>rmPut(o.it,t,v,c,x,y));return o};
 // 액자를 한 번도 안 만졌으면 작품 두 개를 창문 옆에 걸어 둔다
@@ -270,7 +270,7 @@ function sqGo(walk){
  if(SQ)rfPaint(SQ.h);if(!SQ||!$('.sqv'))return;const{h,ro,live}=SQ,in0=walk&&(live||!ro),F=in0?[160,390]:sqFree();sqDraw();
  const yarn=w=>w?[w.c,/코바늘/.test(w.nd||'')?1:0]:[];
  if(live||!ro)sqMan([S.town?.id||'me',S.town?.n||h.n,S.me.kind,S.me.color,S.me.cloth,S.me.acc||'',F[0],rmYo(F[1]),...yarn(hangs().map(workOut)[0])]);
- else sqMan([h.id,h.n,h.k,h.c,h.cl,h.ac||'',F[0],rmYo(F[1]),...yarn(h.on&&h.w[0])]);
+ else sqMan([h.id,fkN(h),h.k,h.c,h.cl,h.ac||'',F[0],rmYo(F[1]),...yarn(h.on&&h.w[0])]);
  rmX();if(in0)sqIn(walk.hand);
  if(!ro){const N=rmNews();if(N?.length)setTimeout(()=>$('.sqv')&&toast(N.length>2?`You got ${N.length} new things. Tap Decorate`:`New for your room: ${N.join(', ')}`),900)}
  if(live){const me=SQ,go=()=>{if(SQ!=me)return clearInterval(me.tm);if(!$('.sqv')||!$('#sheet').open)return sqBye();
@@ -325,7 +325,7 @@ function sqMan(q){const w=$('.sqpp');if(!w||!SQ||SQ.pp.has(q[0]))return;const x=
 function sqGone(i,p){clearTimeout(p.pk);p.e.remove();p.b.remove();p.fr?.remove();SQ.pp.delete(i)}
 function sqUpright(p){if(p.mid){[p.x,p.y]=p.mid;p.mid=null}p.lg=null;clearTimeout(p.pk);clearTimeout(p.g);p.hid=null;p.at=null;p.e.classList.remove('sit');p.b.classList.remove('hid');p.b.style.removeProperty('--nm');p.fr?.remove();p.fr=null}
 // 앉은 그림: 사람 그림을 몸과 손(뜨는 것까지)으로 갈라 그 사이에 무릎 담요를 끼운다. 손과 작품은 늘 맨 앞이다
-function sqSeat(q,v){const o={cloth:q[4],yarn:q[8]||'#C24D6B',len:16,hook:!!q[9]},A=critter(q[2],q[3],{...o,knit:!!q[8]}),n=A.indexOf('</g>\n ')+4,S=fitS(dDec(kk(q[2]))||dDec(DOOS[0][0])),w=Math.max(...S[0].p.filter(p=>p[1]>-34).map(p=>Math.abs(p[0])),20),L=RMB.lap(v,w,dFill(kk(q[2])),o.yarn);
+function sqSeat(q,v){const Pc=dPic(kk(q[2]));if(Pc)return`<svg viewBox="-70 -150 140 190"><g transform="scale(${RMB.seat[v].k||1})">${picS(Pc,'r',0)}</g></svg>`;const o={cloth:q[4],yarn:q[8]||'#C24D6B',len:16,hook:!!q[9]},A=critter(q[2],q[3],{...o,knit:!!q[8]}),n=A.indexOf('</g>\n ')+4,S=fitS(dDec(kk(q[2]))||dDec(DOOS[0][0])),w=Math.max(...S[0].p.filter(p=>p[1]>-34).map(p=>Math.abs(p[0])),20),L=RMB.lap(v,w,dFill(kk(q[2])),o.yarn);
  return`<svg viewBox="-70 -150 140 190"><g transform="scale(${RMB.seat[v].k||1})">${L.b}${A.slice(0,n).replace(/<ellipse[^>]*opacity="\.17"\/>/,'')}</g>${L.f}<g>${A.slice(n)}</g></svg>`}
 // 의자의 앞 조각(팔걸이, 바구니 테두리)을 사람 앞에 한 겹 더 놓는다. 이미 구운 물건 그림에서 오려 쓴다
 function sqFront(p,q){const f=RMB.seat[q.v].fr,s=f&&[...document.querySelectorAll('.sqv>i>canvas.sqit')].find(c=>c.sq==q),w=$('.sqpp');if(!s||!w)return;const g=rmGeo(SQ.h,q),c=document.createElement('canvas'),x=c.getContext('2d'),k=(c.width=s.width)/g.b[2];c.height=s.height;x.scale(k,k);x.translate(-g.b[0],-g.b[1]);x.clip(new Path2D(f));x.setTransform(1,0,0,1,0,0);x.drawImage(s,0,0);c.className='sqfr';sqAt(c,q,g,rmK(SQ.o.n,q));c.style.zIndex=13+Math.round(q.y);p.fr=c;w.append(c)}
@@ -378,7 +378,7 @@ document.addEventListener('pointerup',sqUp);document.addEventListener('pointerca
 /* ===== 6. 같이 있기 ===== */
 function sqSay([i,n,s]){const p=SQ?.pp.get(i);if(!p||tkNo(i)||i!=S.town?.id&&!tkOn())return;fx(i==S.town?.id?'pop':'popo');const q=p.b.querySelector('q');q.textContent=s;clearTimeout(p.s);p.s=setTimeout(()=>q.textContent='',5500)}
 function sqLive(d){if(!SQ||!$('.sqv'))return;
- if(d.rl){SQ.in=1;d.rl.filter(q=>!tkNo(q[0])).forEach(sqMan);const p=SQ.pp.get(S.town?.id);if(p)sqTell(p);(SQ.q||[]).forEach(c=>lvSend({c}));SQ.q=[];if(SQ.ro&&sqNew(SQ.h.id)){toast(`Knock knock, you're visiting ${SQ.h.n}'s room`);hap(8)}}
+ if(d.rl){SQ.in=1;d.rl.filter(q=>!tkNo(q[0])).forEach(sqMan);const p=SQ.pp.get(S.town?.id);if(p)sqTell(p);(SQ.q||[]).forEach(c=>lvSend({c}));SQ.q=[];if(SQ.ro&&sqNew(SQ.h.id)){toast(`Knock knock, you're visiting ${fkN(SQ.h)}'s room`);hap(8)}}
  if(d.ri&&!tkNo(d.ri[0])){sqMan(d.ri);if(sqNew('i'+d.ri[0])){toast(`${d.ri[1]} came to visit`);hap(12);fx('bell')}}
  if(d.rm)sqMove(d.rm[0],d.rm[1],clampN(rmYi(d.rm[2]),186,394));
  if(d.ro&&d.ro!=(S.town?.id||'me')){const p=SQ.pp.get(d.ro);if(p)sqGone(d.ro,p)}

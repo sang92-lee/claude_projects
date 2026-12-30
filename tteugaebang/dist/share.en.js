@@ -14,7 +14,7 @@ async function shSheet(id){
  if(!n&&!u)return toast('Add a pattern first');
  let d;
  try{d=await api('pals')}catch(e){return oops(e)}
- if(!d.fr.length)return sheet(`<h2>Send pattern to a pal</h2><p class="muted">No pals yet. Visit a home and send a pal request.</p><button class="btn main wd" data-a="twPals">Find pals</button>`);
+ if(!d.fr.length)return sheet(`<h2>Send pattern to a pal</h2><div class="bde"><b>No knit pals yet</b><p>Send a pal request from a home you visit.</p></div><button class="btn main wd" data-a="twPals">Find pals</button>`);
  sheet(`<h2>Send pattern to a pal</h2><p class="muted">${esc(p.name)}, ${shWhat(Math.min(n,SHM),u)}${n>SHM?`. Up to ${SHM} pages at a time`:''}</p><p class="pl">Who is it for?</p><div class="grp shl" role="radiogroup" aria-label="Pal to receive it">${d.fr.map(h=>`<button class="gr shr" role="radio" aria-checked="false" data-a="shTo" data-id="${h.id}">${h.k?faceS(h):''}<b>${esc(h.n)}</b></button>`).join('')}</div><label class="shc"><input type="checkbox" id="shok"><span>I made this pattern, or I'm allowed to share it</span></label><p class="muted">Purchased patterns belong to their maker, so they can't be sent. Your pen notes are left out.</p><button class="btn main wd" data-a="shGo" data-id="${id}">Send</button>`);
  fillImgs($('#sheet'))
 }

@@ -109,8 +109,8 @@ const G={k:1,E:384,H:700};
 function fit(){
  const W=Math.min(document.documentElement.clientWidth,480);
  G.k=W/390;
- const need=70*G.k+346+(document.querySelector('.now .pcv')?(innerHeight<=700?18:42):0),H=Math.min(innerHeight,1000)-($('#tabs').offsetHeight||66);
- G.E=Math.max(204,Math.min(430,(H-need)/G.k));
+ const need=70*G.k+(innerHeight<=600?306:346)+(document.querySelector('.now .pcv')?(innerHeight<=700?18:42):0),H=Math.min(innerHeight,1000)-($('#tabs').offsetHeight||66);
+ G.E=Math.max(innerHeight<=600?150:204,Math.min(430,(H-need)/G.k));
  G.H=Math.round(Math.max(H,G.E*G.k+need));
  const r=$('.room');
  if(r){r.style.height=G.H+'px';r.style.setProperty('--top',Math.round((G.E+68)*G.k)+'px')}
@@ -348,6 +348,7 @@ let bg=null,bgKey='',folk=[],meArt=null,roomN=0,grown=null;
 const cache=new Map(),calm=matchMedia('(prefers-reduced-motion:reduce)');
 const keepC=(K,v)=>{cache.set(K,v);if(cache.size>90)cache.delete(cache.keys().next().value);return v};
 async function sprite(k,c,o){
+ if(o.knit===false)o={...o,home:true};
  const K=[k,c,o.yarn,o.cloth,o.acc,o.len,o.knit,o.hook,o.focus,o.big,G.k,JSON.stringify(o.sz||0)].join();
  if(cache.has(K))return cache.get(K);
  const q=Math.min(3,G.k*dpr())*(o.big?1.8:.95);

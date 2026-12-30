@@ -128,7 +128,7 @@ function campUI(){
  if(!b)return townTab();
  if(!b.querySelector('.cbar'))tBits=['.tw1','.gear','.twb'].map(q=>b.querySelector(q).outerHTML);
  b.classList.add('sit');
- campBits(`<div class="tw1"><b>${C.n}</b><small><i></i>${(T.pp?.length||0)+1} here</small></div>`,`<button class="gear" data-a="cMute" aria-label="Turn circle sound ${S.opt.cq?'On':'Off'}"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/>${S.opt.cq?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M17 9q3 3 0 6M19.500 6.500q5 5.500 0 11"/>'}</svg></button>`,
+ campBits(`<div class="tw1"><b>${C.n}</b><small><i></i>${(T.pp?.length||0)+1} around the fire</small></div>`,`<button class="gear" data-a="cMute" aria-label="Turn circle sound ${S.opt.cq?'On':'Off'}"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/>${S.opt.cq?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M17 9q3 3 0 6M19.500 6.500q5 5.500 0 11"/>'}</svg></button>`,
  `<div class="twb cbar">${p?`<button class="tg${on?' on':''}" data-a="timer" aria-label="${on?'Rest':'Start knitting'}">${ic(on?'stop':'play')}${on?`<span class="tm">${clock(running())}</span>`:'Start'}</button><button class="rw" data-a="pickP"><small>${esc(p.name)}</small><b>${Math.round(p.rows*10)/10}${(Math.round(p.rows*10)/10)==1&&U(p)!='cm'?' row':U(p)}</b></button><button class="pm" data-a="cDec" aria-label="Remove one">${ic('minus')}</button><button class="pm pl1" data-a="cRow" aria-label="Add one">${ic('plus')}</button>`:'<button class="btn main" data-a="editP" style="flex:1">Pick a project to knit</button>'}</div>`);
  b.querySelector('.cside')?.remove();
  b.insertAdjacentHTML('beforeend',`<div class="cside"><div class="emo" ${T.emo?'':'hidden'}>${EMO.map((e,i)=>`<button data-a="cEmo" data-id="${i}">${e}</button>`).join('')}</div><button class="rb" data-a="tkOpen" aria-label="Talk">${ic('talk')}<i class="dot tkn" ${TK.nw?'':'hidden'}></i></button><button class="rb" data-a="cSay" aria-label="Say something" aria-expanded="${!!T.emo}">${ic('smile')}</button><button class="rb" data-a="cOut" aria-label="Stand up">${ic('up')}</button></div>`);
@@ -216,6 +216,11 @@ function campLay(x,ci,d,f,{I,lab,img,t,now}){
    e(186,118,mix(C.mat,'#ffffff',.5));
    e(174,107,mix(C.mat,'#4a3040',.18),4);
    e(174,106,C.mat);
+   x.strokeStyle=DINK+'a0';
+   x.lineWidth=3.2;
+   x.beginPath();
+   x.ellipse(cx,cy-5,186.5,118.5,.012,0,7);
+   x.stroke();
    x.strokeStyle=mix(C.mat,'#ffffff',.5);
    x.lineWidth=4;
    x.setLineDash([9,8]);
@@ -264,6 +269,9 @@ function campLay(x,ci,d,f,{I,lab,img,t,now}){
     x.beginPath();
     x.ellipse(X,Y-1,34,10.5,0,0,7);
     x.fill();
+    x.strokeStyle=DINK+'b0';
+    x.lineWidth=2.4;
+    x.stroke();
     x.strokeStyle='#ffffff88';
     x.lineWidth=1.4;
     x.setLineDash([3,3]);
@@ -488,7 +496,7 @@ function acLost(){
  if(typeof tab!='undefined'&&!$('#sheet').open)render();
  toast('Your account password was changed or the account was deleted, so you\'ve been logged out. Please log in again')
 }
-const acMan=()=>sheet(`<h2>Manage account</h2><p class="muted">Logged in as ${esc(S.acct)}.</p><div class="grp">${bxRow(1)}${gon('acIdS','Change ID','The name you log in with')}${gon('acPw','Change password','This logs you out on your other phones')}${gon('rcNew','Get a new recovery code','For when you forget your password')}${gon('acOut','Log out','Saves your records first')}</div><button class="lk" data-a="acDel" style="display:block">Delete account</button>`);
+const acMan=()=>sheet(`<h2>Manage account</h2><p class="muted">Logged in as ${esc(S.acct)}.</p><div class="grp">${bxRow(1)}${gon('acIdS','Change ID','The name you log in with')}${gon('acPw','Change password','This logs you out on your other phones')}${gon('rcNew','Get a new recovery code','For when you forget your password')}${gon('acOut','Log out','Saves your records first')}</div><button type="button" class="lkp del" data-i="bin" data-a="acDel">Delete account</button>`);
 const acPw=()=>sheet(`<h2>Change password</h2><form data-tw="repw"><p class="muted">Changing it logs you out on all your other phones.</p><input name="id" value="${esc(S.acct)}" autocomplete="username" hidden><label class="dn"><span class="pl">Current password</span><input name="pw0" type="password" maxlength="64" autocomplete="current-password" required></label><label class="dn"><span class="pl">New password</span><input name="pw1" type="password" maxlength="64" autocomplete="new-password" placeholder="At least 8 characters" required></label>${pwEye}<p class="ace" role="alert"></p><button class="btn main" style="width:100%">Replace</button></form>`);
 document.addEventListener('submit',async e=>{
  const F=e.target;
@@ -562,7 +570,7 @@ document.addEventListener('submit',async e=>{
   }[q.message]||'Please check your internet connection and tap again')
  }
 });
-const acOut=()=>sheet(`<h2>Log out?</h2><p>We'll save your current records to your account first. Even if you clear them from this phone, they'll come back when you log in again.</p><button class="btn main" style="width:100%;margin-bottom:12px" data-a="acOut2" data-id="keep">Log out, keep records on phone</button><button class="btn" style="width:100%;margin-bottom:12px" data-a="acOut2" data-id="wipe">Log out and clear this phone</button><button class="lk" data-a="close" style="display:block">Cancel</button>`);
+const acOut=()=>sheet(`<h2>Log out?</h2><p>We'll save your current records to your account first. Even if you clear them from this phone, they'll come back when you log in again.</p><button class="btn main" style="width:100%;margin-bottom:12px" data-a="acOut2" data-id="keep">Log out, keep records on phone</button><button class="btn" style="width:100%;margin-bottom:12px" data-a="acOut2" data-id="wipe">Log out and clear this phone</button><button type="button" class="lkp" data-a="close">Cancel</button>`);
 async function acOut2(m,e,el){
  el.disabled=true;
  el.textContent='Saving';
@@ -607,9 +615,9 @@ async function acOut2(m,e,el){
  nav();
  toast('Logged out')
 }
-const acDel=()=>sheet(`<h2>Delete your account?</h2><p>Your home, knit pals, gifts, and the records and photos saved to your account will all be deleted from the server. This can't be undone. Records on this phone will stay.</p><button class="btn bad" style="width:100%" data-a="twLeave">Delete account</button><button class="lk" data-a="close" style="display:block">Cancel</button>`);
+const acDel=()=>sheet(`<h2>Delete your account?</h2><p>Your home, knit pals, gifts, and the records and photos saved to your account will all be deleted from the server. This can't be undone. Records on this phone will stay.</p><button class="btn bad" style="width:100%" data-a="twLeave">Delete account</button><button type="button" class="lkp" data-a="close">Cancel</button>`);
 Object.assign(WA,{acMan,acIdS,acPw,acOut,acOut2,acDel});
-const acSheet=(m,id='')=>sheet(`<h2>${m=='new'?S.town?'Create an account for my home':'Create account':'Log in'}</h2><form data-tw="acct" data-m="${m}"><p class="muted">${m=='new'?(bxEmpty(S)?'Even if you change phones, this ID brings back your home and records.':'Your current records stay as they are and are saved to your account too. They\'ll come back even if you change phones.'):'Enter the ID and password you signed up with. An ID can be used in one place at a time, so logging in here will close it everywhere else.'}</p><label class="dn"><span class="pl">ID</span><input name="id" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="${m=='new'?'2–12 letters or numbers':''}" value="${esc(id)}" required></label><label class="dn"><span class="pl">Password</span><input name="pw" type="password" maxlength="64" autocomplete="${m=='new'?'new':'current'}-password" placeholder="${m=='new'?'At least 8 characters':''}" required></label>${pwEye}<p class="ace" role="alert"></p><button class="btn main" style="width:100%">${m=='new'?'Create account':'Log in'}</button></form>${m=='new'?'<p class="muted" style="margin-top:12px">You\'ll get a recovery code when you make your account. You\'ll need it if you forget your password. Your knitting records, photos and patterns are saved to your account too, and other people can\'t see them.</p><button class="lk" data-a="prv" style="display:block">Privacy</button>':''}<button class="lk" data-a="${m=='new'?'acIn':'acNew'}" style="display:block">${m=='new'?'I already have an account':'I don\'t have an account'}</button>${m=='new'?'':'<button class="lk" data-a="rcAsk" style="display:block">I forgot my password</button><button class="lk" data-a="kAsk" style="display:block">Return with home key</button>'}`);
+const acSheet=(m,id='')=>sheet(`<h2>${m=='new'?S.town?'Create an account for my home':'Create account':'Log in'}</h2><form data-tw="acct" data-m="${m}"><p class="muted">${m=='new'?(bxEmpty(S)?'Even if you change phones, this ID brings back your home and records.':'Your current records stay as they are and are saved to your account too. They\'ll come back even if you change phones.'):'Enter the ID and password you signed up with. An ID can be used in one place at a time, so logging in here will close it everywhere else.'}</p><label class="dn"><span class="pl">ID</span><input name="id" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="${m=='new'?'2–12 letters or numbers':''}" value="${esc(id)}" required></label><label class="dn"><span class="pl">Password</span><input name="pw" type="password" maxlength="64" autocomplete="${m=='new'?'new':'current'}-password" placeholder="${m=='new'?'At least 8 characters':''}" required></label>${pwEye}<p class="ace" role="alert"></p><button class="btn main" style="width:100%">${m=='new'?'Create account':'Log in'}</button></form>${m=='new'?'<p class="muted" style="margin-top:12px">You\'ll get a recovery code when you make your account. You\'ll need it if you forget your password. Your knitting records, photos and patterns are saved to your account too, and other people can\'t see them. <button type="button" class="lk" data-a="prv">Privacy</button></p>':''}${m=='new'?'<button type="button" class="lkp" data-a="acIn">I already have an account</button>':'<div class="grp lks"><button type="button" class="gr lkr" data-i="lock" data-a="rcAsk">I forgot my password</button><button type="button" class="gr lkr" data-i="plus" data-a="acNew">I don\'t have an account</button><button type="button" class="gr lkr" data-i="key" data-a="kAsk">Return with home key</button></div>'}`);
 // 복구 번호: 비밀번호를 잊었을 때 새로 정하는 번호. 폰에서 만들고, 서버에는 알아볼 수 없게 바꾼 값만 둔다. 한 번 쓰면 새로 나온다
 let rcAft=0;
 const RC='23456789ABCDEFGHJKMNPQRSTUVWXYZ',
@@ -631,7 +639,7 @@ async function rcMake(c){
  rcP='';
  sheet(`<h2>Write down your recovery code</h2><p>If you forget your password, you can reset it with this code.<br>We show it only once.</p><p class="rcc" translate="no">${c}</p><p class="muted">Take a screenshot or write it on paper. Don't share it with anyone.</p><button class="btn wd" data-a="rcCp" data-id="${c}">Copy</button><button class="btn main wd" data-a="close">I wrote it down</button>`)
 }
-const rcNew=()=>sheet('<h2>Get a new recovery code?</h2><p>A new code makes the old one stop working.</p><form data-tw="rcn"><label class="dn"><span class="pl">Current password</span><input name="pw0" type="password" maxlength="64" autocomplete="current-password" required></label><p class="ace" role="alert"></p><button class="btn main" style="width:100%">Get a new code</button></form><button class="lk" data-a="acMan" style="display:block">Cancel</button>');
+const rcNew=()=>sheet('<h2>Get a new recovery code?</h2><p>A new code makes the old one stop working.</p><form data-tw="rcn"><label class="dn"><span class="pl">Current password</span><input name="pw0" type="password" maxlength="64" autocomplete="current-password" required></label><p class="ace" role="alert"></p><button class="btn main" style="width:100%">Get a new code</button></form><button type="button" class="lkp" data-a="acMan">Cancel</button>');
 document.addEventListener('submit',async e=>{
  const F=e.target;
  if(F.dataset?.tw!='rcn')return;
@@ -639,7 +647,7 @@ document.addEventListener('submit',async e=>{
  if(await acKey(S.acct,new FormData(F).get('pw0')||'')!=S.fk)return void(F.querySelector('.ace').textContent='The current password isn\'t right');
  rcMake()
 });
-const rcAsk=()=>sheet(`<h2>Reset your password</h2><form data-tw="rcv"><p class="muted">You need the recovery code you got when you made your account.</p><label class="dn"><span class="pl">ID</span><input name="id" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" required></label><label class="dn"><span class="pl">Recovery code</span><input name="rc" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-2345-EFGH-6789" required></label><label class="dn"><span class="pl">New password</span><input name="pw1" type="password" maxlength="64" autocomplete="new-password" placeholder="At least 8 characters" required></label>${pwEye}<p class="ace" role="alert"></p><button class="btn main" style="width:100%">Set new password</button></form><button class="lk" data-a="acIn" style="display:block">Back to log in</button>`);
+const rcAsk=()=>sheet(`<h2>Reset your password</h2><form data-tw="rcv"><p class="muted">You need the recovery code you got when you made your account.</p><label class="dn"><span class="pl">ID</span><input name="id" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" required></label><label class="dn"><span class="pl">Recovery code</span><input name="rc" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-2345-EFGH-6789" required></label><label class="dn"><span class="pl">New password</span><input name="pw1" type="password" maxlength="64" autocomplete="new-password" placeholder="At least 8 characters" required></label>${pwEye}<p class="ace" role="alert"></p><button class="btn main" style="width:100%">Set new password</button></form><button type="button" class="lkp" data-a="acIn">Back to log in</button>`);
 document.addEventListener('submit',async e=>{
  const F=e.target;
  if(F.dataset?.tw!='rcv')return;
@@ -762,7 +770,7 @@ function onbDraw(){
  s==9?`<header><button class="obk" data-a="oBack" aria-label="Behind"><svg viewBox="0 0 24 24"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></button></header><div class="oc ogc"><h1>Welcome to Knitwood</h1><p>What shall we do first?</p><div class="ogl">${OGL.map(([k,a,b])=>`<button class="ogo" data-a="oGo" data-id="${k}"><span class="ogi">${OGO[k]}</span><span class="ogt"><b>${a}</b><small>${b}</small></span></button>`).join('')}</div><p class="ogn">You can find the rest in the tabs below anytime</p></div>`:
  `<header><button class="obk" data-a="oBack" aria-label="Behind"><svg viewBox="0 0 24 24"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></button><div class="odot" role="img" aria-label="Step ${s} of 3">${[1,2,3].map(i=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div></header><div class="oc">${
  s==1?`<h1>Choose your name<br>for Knitwood</h1><p>A nickname is better than your real name. You can change it once later.</p><input id="on" maxlength="8" autocomplete="off" enterkeyhint="next" placeholder="e.g. Yarnball" value="${esc(obx.n)}" aria-label="Name"><small id="onc">${obx.n.length}/8</small><p class="nmm" id="nmm" role="status"></p>`:
- s==2?`<h1>Let's make<br>${esc(obx.n)}'s Wiggly</h1><p>Wobbly lines are fine. We'll smooth them out for you.</p><div class="ome">${me()}</div><button class="btn on" data-a="oDraw">${S.doos.some(d=>d.k==S.me.kind)?'Edit drawing':'Draw my own'}</button><p class="opl">Or pick one here</p><div class="opk">${l.map(([k,n])=>`<button data-a="oPick" data-id="${esc(k)}" aria-label="${esc(n)}" aria-pressed="${k==S.me.kind}">${dFace(k)}</button>`).join('')}</div>`:
+ s==2?`<h1>Let's make<br>${esc(obx.n)}'s Wiggly</h1><p>Wobbly lines are fine. We'll smooth them out for you.</p><div class="ome">${me()}</div><button class="btn on" data-a="oDraw">${S.doos.some(d=>d.k==S.me.kind)?'Edit drawing':'Draw my own'}</button><p class="opl">Or pick one here</p><div class="opk">${l.map(([k,n])=>`<button data-a="oPick" data-id="${esc(k)}" aria-label="${esc(n)}" aria-pressed="${k==dMap(S.me.kind)}">${dFace(k)}</button>`).join('')}</div>`:
  `<h1>Pick the hat house<br>you'd like to live in</h1><p>You can decorate the inside after you move in.</p><div class="oho"><svg viewBox="-70 -156 140 172">${hutS(S.roof||ROOF[0],1).replace(/<\/?svg[^>]*>/g,'')}</svg>${me()}</div><div id="oroof">${ROOF.map(c=>`<button data-a="oRoof" data-id="${c}" aria-label="Home color" aria-pressed="${c==(S.roof||ROOF[0])}"><canvas width="4" height="4" data-c="${c}"></canvas></button>`).join('')}</div><p class="onote">Once you move in, people in Knitwood can see your nickname, Wiggly, displayed projects, and whether you're knitting now. Photos stay hidden until you turn them on, and you can move out anytime.</p>`}</div><div class="ob"><button class="btn main" data-a="oNext" ${s==1&&!obx.n.trim()?'disabled':''}>${s==3?'Enter Knitwood':'Next'}</button>${s==3?'<button class="ol" data-a="oAlone">Try it on my own first</button>':''}</div>`;
  for(const c of e.querySelectorAll('#oroof canvas')){const x=c.getContext('2d');x.fillStyle=c.dataset.c;x.fillRect(0,0,4,4)}
  if(s==0){
@@ -776,7 +784,7 @@ function onbDraw(){
    const w=Math.min(W,460,H*i.width/i.height)*d;
    x.drawImage(i,(c.width-w)/2,(c.height-w*i.height/i.width)/2,w,w*i.height/i.width)
   };
-  i.src=LANG=='ko'?'hello.jpg?v=66':'hello.'+LANG+'.jpg?v=67'
+  i.src=LANG=='ko'?'hello.jpg?v=214':'hello.'+LANG+'.jpg?v=214'
  }else fillImgs(e)
 }
 document.addEventListener('input',e=>{

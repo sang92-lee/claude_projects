@@ -2,12 +2,12 @@
 const DV=[-68,-158,136,170];
 let dr=null;
 const mine=()=>S.doos.findIndex(d=>d.k==S.me.kind),
-dName=k=>(S.doos.find(d=>d.k==k)||S.pals.find(d=>d.k==k)||{n:DOOS.find(d=>d[0]==k)?.[1]||'꼬물이'}).n;
-const dFace=k=>`<svg viewBox="-68 -162 136 178">${doodle(k,{knit:false})}</svg>`;
+dName=k=>(S.doos.find(d=>d.k==k)||S.pals.find(d=>d.k==k)||{n:DOOS.find(d=>d[0]==dMap(k))?.[1]||'꼬물이'}).n;
+const dFace=k=>`<svg viewBox="-68 -162 136 178">${doodle(k,{knit:false,pose:'F'})}</svg>`;
 // 꾸미기 창 맨 위 칸
 function dRow(){
  const a=[...S.doos.map(d=>[d.k,d.n]),...DOOS],i=mine();
- return`<p class="pl">누구로 뜰까요?</p>${pick('me.kind',S.me.kind,a.map(([k,n])=>[k,dFace(k)+esc(n),'cr']))}${isD(S.me.kind)?`<div class="row" style="margin-top:-6px"><button type="button" class="btn" data-a="dEdit">얘를 고치기</button><button type="button" class="btn" data-a="dNew">새로 그리기</button></div><button type="button" class="lk" data-a="dSend" style="display:block">친구에게 보내기</button>${i>=0?'<button type="button" class="lk" data-a="dDel">이 그림 지우기</button>':''}`:'<button type="button" class="btn" style="width:100%;margin-bottom:8px" data-a="dNew">새로 그리기</button>'}<button type="button" class="lk" data-a="dGet" style="display:block;margin-bottom:12px">친구가 보낸 그림 받기</button>`
+ return`<p class="pl">누구로 뜰까요?</p>${pick('me.kind',dMap(S.me.kind),a.map(([k,n])=>[k,dFace(k)+esc(n),'cr']))}${isD(S.me.kind)?`<div class="row" style="margin-top:-6px"><button type="button" class="btn" data-a="dEdit">얘를 고치기</button><button type="button" class="btn" data-a="dNew">새로 그리기</button></div>`:'<button type="button" class="btn" style="width:100%;margin-bottom:8px" data-a="dNew">새로 그리기</button>'}<div class="grp lks">${isD(S.me.kind)?'<button type="button" class="gr lkr" data-i="send" data-a="dSend">친구에게 보내기</button>':''}<button type="button" class="gr lkr" data-i="get" data-a="dGet">친구가 보낸 그림 받기</button></div>${isD(S.me.kind)&&i>=0?'<button type="button" class="lkp del" data-i="bin" data-a="dDel">이 그림 지우기</button>':''}`
 }
 function dSheet(){
  const n=dr.n;
@@ -178,7 +178,7 @@ function dDraw(){
  x.moveTo(-60,5);
  x.lineTo(60,5);
  x.stroke();
- if(!dr.S.length&&!dr.live){x.strokeStyle='#E3CDBF';x.lineWidth=2;x.stroke(new Path2D(dPath(dDec(DOOS[0][0])[0].p,true,still,0)))}
+ if(!dr.S.length&&!dr.live){x.strokeStyle='#E3CDBF';x.lineWidth=2;x.stroke(new Path2D(dPath(dDec0(DOO0[0][0])[0].p,true,still,0)))}
  x.setLineDash([]);
  {
   const k=dLastU(dr.S);
@@ -763,13 +763,13 @@ function ezHat(L,i){
  const B=boxOf(L[0].p),t=ezTop(L,B.x),y=Math.max(t,-134);
  return[...L.filter((q,j)=>{if(!j)return 1;const b=boxOf(q.p);return!(b.y<t+3&&Math.abs(b.x-B.x)<26&&b.w<44)}),...ezPut(EZA[i][1],B.x,y,1)]
 }
-const ezBody=(L,i)=>{const b=dDec(DOOS[i][0])[0];return[{...b,c:L[0]?.c??b.c,w:L[0]?.w??b.w}]};
+const ezBody=(L,i)=>{const b=dDec0(DOO0[i][0])[0];return[{...b,c:L[0]?.c??b.c,w:L[0]?.w??b.w}]};
 function ezUI(){
  const e=$('#dez');
  if(!e)return;
  const has=dr.S.length,
  t=has?dr.z||'face':'body',
- N=t=='body'?DOOS.map((d,i)=>[i,d[1]]):(t=='face'?EZF:EZA).map((d,i)=>[i,d[0]]),
+ N=t=='body'?DOO0.map((d,i)=>[i,`몸 ${i+1}`]):(t=='face'?EZF:EZA).map((d,i)=>[i,d[0]]),
  mk=i=>t=='body'?(L=>{const n=ezBody(L,i);return L.length>1?ezFace(n,0):n})(dr.S):t=='face'?ezFace(dr.S,i):ezHat(dr.S,i);
  e.innerHTML=`<div class="ezt" role="tablist">${[['body','몸'],['face','얼굴'],['hat','장식']].map(([k,n])=>`<button type="button" role="tab" data-a="ezT" data-id="${k}" aria-selected="${k==t}" ${!has&&k!='body'?'disabled':''}>${n}</button>`).join('')}</div><div class="recs">${N.map(([i,n])=>`<button type="button" data-a="ezP" data-id="${i}" aria-label="${n}">${dFace(dEnc(mk(i)))}</button>`).join('')}</div>`;
  paint(e);

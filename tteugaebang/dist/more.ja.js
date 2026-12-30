@@ -16,7 +16,7 @@ function ptSheet(id){
  if(!p)return;
  const l=p.parts||[],u=U(p),sg=PT[ptKind(kindOf(p))].filter(n=>!l.some(q=>q.n==n));
  smk('pt',()=>P(id)?ptSheet(id):close()),sheet(`<h2>パーツごとに数える</h2><p>${l.length?'いま編むパーツを選んでおくと、「1段」を押したとき全体といっしょに増えます。':'前身ごろやそでのように分けて編むとき、パーツごとに別々に数えます。全体の段数もそのまま増えます。'}</p>
- ${l.length?`<div class="grp ptl">${l.map(q=>`<div class="gr pt${q.id==p.part?' on':''}"><button class="ptn" data-a="ptPick" data-id="${q.id}" data-p="${id}" aria-pressed="${q.id==p.part}"><i></i><span><b>${esc(q.n)}</b><small>${q.g?q.v>=q.g?'編めました':`あと${r1(q.g-q.v)}${u}です`:q.id==p.part?'いま編んでいます':'押すとこのパーツを数えます'}</small></span></button><button class="pts" data-a="ptAdd" data-id="${q.id}" data-p="${id}" data-d="-1" aria-label="${esc(q.n)}をひとつ減らす">−</button><button class="ptv" data-a="ptEd" data-id="${q.id}" data-p="${id}" aria-label="${esc(q.n)}を直す">${q.v}${q.g?`<small>/${q.g}</small>`:''}</button><button class="pts" data-a="ptAdd" data-id="${q.id}" data-p="${id}" data-d="1" aria-label="${esc(q.n)}をひとつ足す">+</button></div>`).join('')}</div>${p.part?`<button class="lk" data-a="ptPick" data-id="" data-p="${id}">パーツなしで全体だけ数える</button>`:''}`:''}
+ ${l.length?`<div class="grp ptl">${l.map(q=>`<div class="gr pt${q.id==p.part?' on':''}"><button class="ptn" data-a="ptPick" data-id="${q.id}" data-p="${id}" aria-pressed="${q.id==p.part}"><i></i><span><b>${esc(q.n)}</b><small>${q.g?q.v>=q.g?'編めました':`あと${r1(q.g-q.v)}${u}です`:q.id==p.part?'いま編んでいます':'押すとこのパーツを数えます'}</small></span></button><button class="pts" data-a="ptAdd" data-id="${q.id}" data-p="${id}" data-d="-1" aria-label="${esc(q.n)}をひとつ減らす">−</button><button class="ptv" data-a="ptEd" data-id="${q.id}" data-p="${id}" aria-label="${esc(q.n)}を直す">${q.v}${q.g?`<small>/${q.g}</small>`:''}</button><button class="pts" data-a="ptAdd" data-id="${q.id}" data-p="${id}" data-d="1" aria-label="${esc(q.n)}をひとつ足す">+</button></div>`).join('')}</div>${p.part?`<button type="button" class="lkp" data-a="ptPick" data-id="" data-p="${id}">パーツなしで全体だけ数える</button>`:''}`:''}
  <h3>パーツを足す</h3>${sg.length?`<div class="pick">${sg.map(n=>`<button type="button" data-a="ptNew" data-id="${id}" data-n="${n}">${n}</button>`).join('')}</div>`:''}<form data-mf="pt" data-id="${id}"><div class="mrow m2"><label class="f">自分で書く<input name="n" maxlength="14" required placeholder="ポケット"></label><button class="btn">追加</button></div></form>`)
 }
 function ptMake(p,n){const q={id:uid(),n,v:0,g:0};(p.parts||=[]).push(q);if(!ptNow(p))p.part=q.id;save();panel();hap('ok');ptSheet(p.id)}
@@ -97,9 +97,9 @@ async function binClean(){
  save();
  for(const p of o)await binDrop(p)
 }
-const binRow=()=>S.bin?.length?`<button class="lk binl" data-a="binS">消した作品 ${S.bin.length}個</button>`:'';
+const binRow=()=>S.bin?.length?`<button type="button" class="lkp far" data-i="bin" data-a="binS">消した作品 ${S.bin.length}個</button>`:'';
 function binSheet(){
- smk('bin',binSheet),sheet(`<h2>消した作品</h2><p>消した日から30日間ここにあります。そのあとは完全になくなります。</p><div class="grp">${(S.bin||[]).map(p=>`<div class="gr bnr">${workSvg(kindOf(p),hex(p.color||YCOL[0]))}<span><b>${esc(p.name)}</b><small>${p.rows}${U(p)}、あと${binLeft(p)}日</small></span><button class="btn" data-a="binUp" data-id="${p.id}">元に戻す</button><button class="binx" data-a="binX" data-id="${p.id}" aria-label="${esc(p.name)}を完全に消す">×</button></div>`).join('')||'<div class="gr"><span>空っぽです。</span></div>'}</div>`)
+ smk('bin',binSheet),sheet(`<h2>消した作品</h2><p>消した日から30日間ここにあります。そのあとは完全になくなります。</p><div class="grp">${(S.bin||[]).map(p=>`<div class="gr bnr">${workSvg(kindOf(p),hex(p.color||YCOL[0]))}<span><b>${esc(p.name)}</b><small>${fcts([p.rows+U(p),`あと${binLeft(p)}日`])}</small></span><button class="btn" data-a="binUp" data-id="${p.id}">元に戻す</button><button class="binx" data-a="binX" data-id="${p.id}" aria-label="${esc(p.name)}を完全に消す">×</button></div>`).join('')||'<div class="gr"><span>空っぽです。</span></div>'}</div>`)
 }
 /* ---------- 뜬 시간 고치기: 켜 둔 채 잊은 시간을 날짜별로 뺀다. 작품의 합계와 달력이 같이 바뀐다 ---------- */
 let TC=null;
@@ -131,11 +131,11 @@ function tcH(){
  v=tcNow(),
  b=tcMin(id,k),
  B=(d,t)=>`<button type="button" data-a="tcD" data-id="${d}" ${d<0&&!v?'disabled':''}>${t}</button>`;
- return`${w.length>1?`<p class="pl">作品</p><div class="pick">${w.map(i=>`<button type="button" data-a="tcI" data-id="${i}" aria-pressed="${i==id}">${esc(P(i).name)}</button>`).join('')}</div>`:''}<p class="pl">いつ</p><div class="pick">${L.map(q=>`<button type="button" data-a="tcK" data-id="${q}" aria-pressed="${q==k}">${tcL(q)}</button>`).join('')}</div>
+ return`${w.length>1?`<p class="pl">作品</p><div class="pick one nmp">${w.map(i=>`<button type="button" data-a="tcI" data-id="${i}" aria-pressed="${i==id}">${esc(P(i).name)}</button>`).join('')}</div>`:''}<p class="pl">いつ</p><div class="pick one">${L.map(q=>`<button type="button" data-a="tcK" data-id="${q}" aria-pressed="${q==k}">${tcL(q)}</button>`).join('')}</div>
  <div class="tcv" aria-live="polite"><b>${tcM(v*60)}</b><small>${v==b?k=='old'?'日ごとの記録を始める前の時間です':'今の記録です':v<b?`${tcM(b*60)}から${tcM((b-v)*60)}引きました`:`${tcM(b*60)}に${tcM((v-b)*60)}足しました`}</small></div>
- <div class="tcb">${B(-60,'−1時間')}${B(-10,'−10分')}${B(-1,'−1分')}${B(60,'+1時間')}${B(10,'+10分')}${B(1,'+1分')}</div><button type="button" class="tcl" data-a="tcD" data-id="0" ${v?'':'style="visibility:hidden"'}>この時間を全部引く</button><button type="button" class="btn main wd" data-a="tcOk">保存</button>`
+ <div class="tcb">${B(-60,'−1時間')}${B(-10,'−10分')}${B(-1,'−1分')}${B(60,'+1時間')}${B(10,'+10分')}${B(1,'+1分')}</div><button type="button" class="lkp del" data-a="tcD" data-id="0" ${v?'':'style="visibility:hidden"'}>この時間を全部引く</button><button type="button" class="btn main wd" data-a="tcOk">保存</button>`
 }
-function tcR(){const e=$('#tc');if(e)e.innerHTML=tcH()}
+function tcR(){const e=$('#tc');if(e){e.innerHTML=tcH();dcSee()}}
 Object.assign(A,{
  ptS:id=>ptSheet(id),
  ptNew(id,e,el){ptMake(P(id),el.dataset.n)},
@@ -189,7 +189,7 @@ Object.assign(A,{
    f:k?'c':el?.dataset.r?'r':'p',
    w:k?dayN(k).L.filter(([i,v])=>P(i)&&v.s>=60).map(q=>q[0]):[id]
   };
-  sheet(`<h2>編んだ時間を直す</h2><p>つけっぱなしだった時間を引いてください。カレンダーの記録も一緒に変わります。</p><div id="tc">${tcH()}</div>`)
+  sheet(`<h2>編んだ時間を直す</h2><p>つけっぱなしだった時間を引いてください。カレンダーの記録も一緒に変わります。</p><div id="tc">${tcH()}</div>`);dcSee()
  },
  tcI(id){TC.id=id;tcR()},
  tcK(k){TC.k=k;tcR()},
@@ -1097,5 +1097,5 @@ const duRow=p=>{
  bell=on||ask,
  st=[d>3&&'3日前',d>1&&'前日'].filter(Boolean),
  s=d<2?'':on?d>3?'3日前と前日の朝10時にお知らせします':'前日の朝10時にお知らせします':ask?'':'締め切りが近いと、アプリを開いたときにお知らせします';
- return`<div class="grp dur fvdu${d<=3?' hot':''}"><div class="fvdh">${DUS}<span>${n?`<b>1日${n}${U(p)}ずつで間に合います</b>`:''}<small${n?'':' class="b"'}>${dueTxt(p)}</small></span></div>${bell&&st.length?`<ol class="fvln${on?' on':''}"><li><i class="t"></i><small>今日</small></li>${st.map(q=>`<li><i>${FVBL}</i><small>${q}</small></li>`).join('')}<li><i class="g">${DUS}</i><small>${t.getMonth()+1}月${t.getDate()}日</small></li></ol>`:''}${s?`<p class="fvds${on?' on':''}">${on?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>':''}${s}</p>`:''}${ask?`<button class="btn" data-a="duA" data-id="${p.id}">${FVBL}締め切り前に知らせる</button>`:''}${on&&d>1?`<button class="lk" style="display:block;margin:0 auto" data-a="duO" data-id="${p.id}">お知らせを切る</button>`:''}</div>`
+ return`<div class="grp dur fvdu${d<=3?' hot':''}"><div class="fvdh">${DUS}<span>${n?`<b>1日${n}${U(p)}ずつで間に合います</b>`:''}<small${n?'':' class="b"'}>${dueTxt(p)}</small></span></div>${bell&&st.length?`<ol class="fvln${on?' on':''}"><li><i class="t"></i><small>今日</small></li>${st.map(q=>`<li><i>${FVBL}</i><small>${q}</small></li>`).join('')}<li><i class="g">${DUS}</i><small>${t.getMonth()+1}月${t.getDate()}日</small></li></ol>`:''}${s?`<p class="fvds${on?' on':''}">${on?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>':''}${s}</p>`:''}${ask?`<button class="btn" data-a="duA" data-id="${p.id}">${FVBL}締め切り前に知らせる</button>`:''}${on&&d>1?`<button type="button" class="lkp" data-a="duO" data-id="${p.id}">お知らせを切る</button>`:''}</div>`
 };

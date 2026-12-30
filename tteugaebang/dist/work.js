@@ -283,7 +283,7 @@ function rowsSheet(ttl,sub='',tc){
  if(!p)return;
  const cm=U(p)=='cm';
  if(cm&&!sub)sub='시작한 코부터 바늘 바로 아래까지 재요.';
- sheet(`<h2>${ttl||(cm?'지금 몇 cm예요?':'몇 단까지 떴어요?')}</h2>${sub?`<p class="muted" style="margin-top:-8px">${sub}</p>`:''}${tc?`<button class="tcl" data-a="secS" data-id="${tc}" data-r="1">잘못 켜 둔 시간 빼기</button>`:''}<form data-f="r" data-id="${p.id}">${step('rows',p.rows,1,cm)}<div class="pick add">${(cm?[1,3,5,10]:[2,5,10,20]).map(n=>`<button type="button" data-a="stp" data-id="rows" data-d="${n}">+${n}</button>`).join('')}</div><button class="btn main" style="width:100%">이만큼 떴어요</button><button type="button" class="btn" style="width:100%;margin-top:10px" data-a="shoot">${cm?'사진으로 색 맞추기':'사진으로 세기'}</button></form>`)
+ sheet(`<h2>${ttl||(cm?'지금 몇 cm예요?':'몇 단까지 떴어요?')}</h2>${sub?`<p class="muted" style="margin-top:-8px">${sub}</p>`:''}${tc?`<button type="button" class="lkp" data-i="clock" data-a="secS" data-id="${tc}" data-r="1">잘못 켜 둔 시간 빼기</button>`:''}<form data-f="r" data-id="${p.id}">${step('rows',p.rows,1,cm)}<div class="pick add">${(cm?[1,3,5,10]:[2,5,10,20]).map(n=>`<button type="button" data-a="stp" data-id="rows" data-d="${n}">+${n}</button>`).join('')}</div><button class="btn main" style="width:100%">이만큼 떴어요</button><button type="button" class="btn" style="width:100%;margin-top:10px" data-a="shoot">${cm?'사진으로 색 맞추기':'사진으로 세기'}</button></form>`)
 }
 /* ---------- 사진으로 단 세기: 폰 안에서만 계산하고 사진은 어디에도 보내지 않는다 ---------- */
 let sc=null;
@@ -1258,11 +1258,13 @@ function cupGo(){
 const eyeY=(()=>{
  let K,V;
  return()=>{
-  const k=kk(S.me.kind);
-  if(k===K)return V;
-  K=k;
+  const k=kk(S.me.kind),kq=k+(isD(k)&&picM(k)?1:0);
+  if(kq===K)return V;
+  K=kq;
   V=-94;
-  if(isD(k)){
+  const m=isD(k)&&picM(k);
+  if(m)V=m[0];
+  else if(isD(k)){
    const d=dDec(k),
    P=d?fitS(d).slice(1).filter(s=>s.t=='p'):[],
    e=P.filter(s=>s.p.length==1&&!s.c),

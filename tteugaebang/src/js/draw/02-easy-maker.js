@@ -65,13 +65,13 @@ function ezHat(L,i){
  const B=boxOf(L[0].p),t=ezTop(L,B.x),y=Math.max(t,-134);
  return[...L.filter((q,j)=>{if(!j)return 1;const b=boxOf(q.p);return!(b.y<t+3&&Math.abs(b.x-B.x)<26&&b.w<44)}),...ezPut(EZA[i][1],B.x,y,1)]
 }
-const ezBody=(L,i)=>{const b=dDec(DOOS[i][0])[0];return[{...b,c:L[0]?.c??b.c,w:L[0]?.w??b.w}]};
+const ezBody=(L,i)=>{const b=dDec0(DOO0[i][0])[0];return[{...b,c:L[0]?.c??b.c,w:L[0]?.w??b.w}]};
 function ezUI(){
  const e=$('#dez');
  if(!e)return;
  const has=dr.S.length,
  t=has?dr.z||'face':'body',
- N=t=='body'?DOOS.map((d,i)=>[i,d[1]]):(t=='face'?EZF:EZA).map((d,i)=>[i,d[0]]),
+ N=t=='body'?DOO0.map((d,i)=>[i,`몸 ${i+1}`]):(t=='face'?EZF:EZA).map((d,i)=>[i,d[0]]),
  mk=i=>t=='body'?(L=>{const n=ezBody(L,i);return L.length>1?ezFace(n,0):n})(dr.S):t=='face'?ezFace(dr.S,i):ezHat(dr.S,i);
  e.innerHTML=`<div class="ezt" role="tablist">${[['body','몸'],['face','얼굴'],['hat','장식']].map(([k,n])=>`<button type="button" role="tab" data-a="ezT" data-id="${k}" aria-selected="${k==t}" ${!has&&k!='body'?'disabled':''}>${n}</button>`).join('')}</div><div class="recs">${N.map(([i,n])=>`<button type="button" data-a="ezP" data-id="${i}" aria-label="${n}">${dFace(dEnc(mk(i)))}</button>`).join('')}</div>`;
  paint(e);

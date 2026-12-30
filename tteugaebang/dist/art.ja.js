@@ -107,9 +107,9 @@ const furOf=(k,c)=>{
 const hookS=(pose,y,ln='#5B7F9C')=>`<g transform="translate(${pose=='R'?6:pose=='L'?-5:0} ${pose=='R'?-3:0})"><path d="M31-25L-5-38M-5-38q-6-3-5 3" fill="none" stroke="${ln}" stroke-width="4.6" stroke-linecap="round"/><path d="M31-25L-5-38" fill="none" stroke="#C6DCEA" stroke-width="2" stroke-linecap="round"/><path d="M33-24L21-29" fill="none" stroke="#E58A9A" stroke-width="6" stroke-linecap="round"/><ellipse cx="4" cy="-35" rx="3" ry="5.500" fill="none" stroke="${mix(y,'#3a1a28',.2)}" stroke-width="2.4"/></g><path d="M-21-35Q-14-46 ${pose=='R'?0:-9}-39" fill="none" stroke="${y}" stroke-width="2.200" stroke-linecap="round"/>`;
 // 예전 동물 친구들은 모두 꼬물이로 바꿔 보여준다
 const kk=k=>isD(k)?k:DOOS[(Object.keys(KINDS).indexOf(k)+DOOS.length)%DOOS.length][0];
-function critter(k,c,{yarn='#AE3A5B',cloth='#4F86A6',acc='',len=12,knit=true,seed=3,pose='',focus=false,paws=true,sz={},hook=false}={}){
+function critter(k,c,{yarn='#AE3A5B',cloth='#4F86A6',acc='',len=12,knit=true,seed=3,pose='',focus=false,paws=true,sz={},hook=false,home=false}={}){
  k=kk(k);
- if(isD(k))return doodle(k,{yarn,len,knit,pose,paws,hook});
+ if(isD(k))return doodle(k,{yarn,len,knit,pose,paws,hook,home});
  const zz=n=>(sz?.[n]||CUTE[k]?.[n]||100)/100,be0=zz('body');
  EZ=zz('ear');
  c=furOf(k,c);
@@ -214,7 +214,7 @@ function nest({room,hour,stash,frames,E,h}){
  ${bulbs}<circle cx="195" cy="${E-60}" r="230" fill="url(#gl)" opacity="${nt?.38:.35}"/></svg>`
 }
 const pawOf=(k,c,s)=>{
- if(isD(k))return`<svg viewBox="-15 -13 30 26"><g transform="translate(-21 31)">${dHand(1,dFill(k),s)}</g></svg>`;
+ if(isD(k)){const m=picM(k);return`<svg viewBox="-15 -13 30 26"><g transform="${m?`scale(${m[2]}) `:''}translate(-21 31)">${dHand(1,m?m[1]:dFill(k),s)}</g></svg>`}
  const f=furOf(k,c);
  return`<svg viewBox="-15 -13 30 26"><path d="${fuzz(0,0,11.5,9.5,12,1.6,s)}" fill="${f}" stroke="${mix(f,'#4a2416',.4)}" stroke-width="1.3"/></svg>`
 };

@@ -4,7 +4,9 @@ const isD=k=>typeof k=='string'&&k.startsWith('d:'),
 DPAL=['#2B2226','#FFFFFF','#F7A6AE','#F2C25B','#A9CF8B','#9CC4E4','#C8A2DC','#E8694F','#A9744F','#FFF1CF'];
 // 획: {t:b 몸 / p 선 / f 칠, c 색 번호, w 굵기 1~9, p [[x,y]...]}
 const dEnc=S=>'d:'+S.map(s=>s.t+s.c+s.w+s.p.map(([x,y])=>[x*2+140,y*2+340].map(v=>Math.max(0,Math.min(1295,Math.round(v))).toString(36).padStart(2,'0')).join('')).join('')).join('.');
-const dDec=k=>{
+const DMAP=new Map,dMap=k=>DMAP.get(k)||k,dDec=k=>dDec0(dMap(k));
+// dDec0: 글자 그대로 풀기. dDec: 옛 기본 13종이면 여섯 아이로 바꿔 풀기
+const dDec0=k=>{
  if(!isD(k)||k.length>9000||!/^d:[0-9a-z.]+$/.test(k))return null;
  const o=[];
  for(const q of k.slice(2).split('.')){
@@ -105,7 +107,8 @@ function dHand(s,c,seed){
  const d=dPath(p,true,r,1.4);
  return`<path d="${d}" fill="${c}" stroke="${DPAL[0]}" stroke-width="3"/>`
 }
-function doodle(k,{yarn='#AE3A5B',len=12,knit=true,pose='',paws=true,hook=false}={}){
+function doodle(k,{yarn='#AE3A5B',len=12,knit=true,pose='',paws=true,hook=false,home=false}={}){
+ const P=dPic(k);if(P)return knit?picS(P,'kb')+picKnit(P,{yarn,len,pose,hook}):home?picH(P,pose=='b'||pose=='U'?'hb':'h'):picS(P,picN[pose]||'s');
  const S=fitS(dDec(k)||dDec(DOOS[0][0])),
  c=DPAL[S[0].c],
  j={L:2,R:5,b:8,U:8,TL:2,TR:5}[pose]||2,
@@ -118,8 +121,8 @@ function doodle(k,{yarn='#AE3A5B',len=12,knit=true,pose='',paws=true,hook=false}
  ${knit?`<g transform="translate(0 ${lf})"><g transform="translate(0 -31)">${piece(yarn,len,32)}<path d="M-16 0V${Math.max(5,len)}M16 0V${Math.max(5,len)}M-16 ${Math.max(5,len)}H16" fill="none" stroke="${DPAL[0]}" stroke-width="2.6" stroke-linecap="round"/></g>${hook?hookS(pose,yarn,DPAL[0]):`<path d="M-27-22L14-43M27-22L-14-43" stroke="${DPAL[0]}" stroke-width="5.4" stroke-linecap="round"/><path d="M-27-22L14-43M27-22L-14-43" stroke="#E9C98E" stroke-width="2.4" stroke-linecap="round"/>`}</g>`:''}
  <g fill="none" stroke="${DPAL[0]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${[-1,1].map(s=>`<g transform="translate(${ox(s)} ${up(s)})">${hw(s)<37?'':`<path d="M${s*33}-37Q${s*30}-39 ${s*26}-37M${s*34}-26Q${s*30}-24 ${s*26}-26"/>`}${paws?dHand(s,c,j+s+3):''}</g>`).join('')}</g></g>`
 }
-/* 처음부터 있는 애들 */
-const DOOS=(()=>{
+/* 옛 기본 13종. 고르는 목록에는 안 나오고, 대응표와 쉬운 만들기의 몸 틀로만 쓴다 */
+const DOO0=(()=>{
  const T=Math.PI*2,
  el=(cx,cy,rx,ry,g=()=>1,n=20,a0=0,a1=T)=>Array.from({length:n},(_,i)=>{const a=a0+(a1-a0)*i/(a1-a0==T?n:n-1),q=g(a);return[cx+Math.cos(a)*rx*q,cy+Math.sin(a)*ry*q]}),
  xy=t=>t.split(' ').map(q=>q.split(',').map(Number)),
@@ -253,6 +256,68 @@ const DOOS=(()=>{
   ]
  ].map(([s,n])=>[dEnc(s),n])
 })();
+/* 처음부터 있는 애들: 여섯. 글자('d:…')는 손그림 획이고, 글자가 이것과 똑같을 때만 원화 그림(PNG)으로 나온다.
+   그림을 아직 못 받았거나 못 받으면 같은 글자의 손그림 획으로 나온다 */
+const DOOS=[
+ ['d:b453w9m2o9m1w9k1m9g1i5y1m4s1u4m203u2g3u2n4q2u3u3a3u3h4q3o3u443u4b4q4i3u4y3u554q5c3u5s3u5y4m664s6a5y669g5w9k549m.p44604c6o4k765k7a6s727s.f037j8c7f8n768u6u8u6l8n6h8c6l816u7u767u7f81.f437e8c7b8l728q6t8o6n8h6n876t80727y7b83.p916q8870827a8a.p9226542e5e2m54.p9258585g5i5o58.p923q523y5c4652.p92208o288y2g8o.p925c8s5k925s8s.p05345y.p054o5y.f03426k416q3w6s3r6q3q6k3r6e3w6c416e.f232r6i2n6o2e6q256o216i256c2e6a2n6c.f235r6i5n6o5e6q556o516i556c5e6a5n6c.p076w3u0o4g.p346w3u0o4g.f03134g0z4q0r4v0h4t0a4l0a4b0h430r410z46.f730y4g0v4n0o4q0h4n0e4g0h490o460v49.p04349k349y.p044o9k4o9y','あみかけ'],
+ ['d:b353w9o2s9c22881u701u6414600w5k12501c4s1g3o242o34264826582k603g6c4c6g4s6q506w5k6o605y645y705q88509c.f231a501g3o242o34264826582k603g6c4c6i50.f93104y6s4y6y5k6q6212620u5k.p05124y2s4u504u6q4y.p0514622s5y505y6o62.p031s521s5s.p032g522g5s.p033652365s.p033w523w5s.p034m524m5s.p035c525c5s.p036052605s.f833g4s3g403o3m443m4c404c4s.p043g4q3g403o3m443m4c404c4q.f33484a464d424d404a42474647.f334s325m325m3w4s3w.p034s325m32.p035m325m3w.p035m3w4s3w.p034s3w4s32.p025732573w.p024s3h5m3h.f93401q3w223m293a2930222w1q301e3a173m173w1e.p05401q3w223m293a2930222w1q301e3a173m173w1e401q3w22.p02381i3e1s.p023m1g3o1q.p246q5w76607c6g726s6s6k6y6a.p042q6e326m3e6e.p044e6e4q6m526e.p033o6u3w6y446u.f232q6w2m712e732671226w266r2e6p2m6r.f235q6w5m715e735671526w566r5e6p5m6r.p043e9m3ea0.p044e9m4ea0','ぼうしの家のどんぐり'],
+ ['d:b553w9m349m2i9i2e8o267m1y8o1q9k179o0q9k0p8w128m1a7k1r6g285u2i5m2c582i4u2o4o2q3s2u303c2q3w2o4g2q4y30523s544o5a4u5g585a5m5k5u616g6i7k6q8m738w729k6l9o629k5u8o5m7m5e8o5a9i4o9m.f832m4s2q3s2u2y3c2o4g2o4y2y523s564s.f934w344r3c4e3h3w3j3e3h313c2w34312x3e2r3w2p4e2r4r2x.p034w344r3c4e3h3w3j3e3h313c2w34312x3e2r3w2p4e2r4r2x4w344r3c.p824i344e39433c3p3c3e393a343e2z3p2w432w4e2z4i34.p823q343w3142343w373q34.p022w3o2y42.p024w3k4u3w.p02304e324k.p03422q4626441q.f4346224k1g581i4y22.p0346224k1g581i4y2246224k1g.f43441s3o18361g3k1w.p03441s3o18361g3k1w441s3o18.f932e4q5e4q5k585c5q2g5q2858.p052i4q3w4m5a4q.p052g5q3w5s5c5q.p03324u325k.p033m4u3m5k.p03464u465k.p034q4u4q5k.p04343u3k3u.p04483u4o3u.p033s484048.f233b46394a324c2v4a2t462v4232403942.f234z464x4a4q4c4j4a4h464j424q404x42.f9328685k685k6q286q.p222e6k2s6c366k3k6c3y6k4c6c4q6k546c5g6k.p04267m286w2e64.p045m7m5k6w5e64.p04108m1794199m.p046s8m6l946j9m.p020v8y0z9g.p026x8y6t9g.p023096309k.p023k963k9k.p024896489k.p024s964s9k','そでちゃん'],
+ ['d:b853w9g349m1y9m2c8o2k7k2o6c2u5o2u5n2d59204q1u441v3i232x2h2f2z223l1v471v4t225b2f5p2x5x3i5y445s4q5f594y5n4y5o546c587k5g8o5u9m4o9m.p073c34281m.p343c34281m.p074k345q1m.p344k345q1m.f032n1m2j1w2b21211z1u1r1u1h21192b172j1c.f732i1m2f1t281w211t1y1m211f281c2f1f.f03651m611w5t215j1z5c1r5c1h5j195t17611c.f53601m5x1t5q1w5j1t5g1m5j1f5q1c5x1f.f435x3w5t4j5j53535j4j5t3w5x395t2p5j29531z4j1v3w1z39292p2p29391z3w1v4j1z53295j2p5t39.p05515l4p5s4b5x3w5y3h5x335s2r5l.p12223k2w3244365g2s.p121y46323o4i3u5s3e.p12244u3a4c4m4i5s44.p122o5e3o504o565g4u.p122o2g3i264i2c.p445m54645k686g5w765e7i.p043e6e.p044e6e.p033m6u3r6y3w6u416y466u.f23396u376y30702t6y2r6u2t6q306o376q.f23516u4z6y4s704l6y4j6u4l6q4s6o4z6q.p913c8c3a94.p914c844e90','いとの木'],
+ ['d:b953w9m2k9m1c9m0e9i0e9g1i5y265c38504g4y5k586g5w7074708g6o9g609m509m.p074c583w24.p344c583w24.p075658521m.p345658521m.p075y5k681y.p345y5k681y.p076i64742y.p346i64742y.f034b24472e3z2j3p2h3i293i1z3p1r3z1p471u.f734624432b3w2e3p2b3m243p1x3w1u431x.f035h1m5d1w55214v1z4o1r4o1h4v1955175d1c.f335c1m591t521w4v1t4s1m4v1f521c591f.f036n1y6j286b2d612b5u235u1t611l6b1j6j1o.f536i1y6f25682861255y1y611r681o6f1r.f037j2y7f38773d6x3b6q336q2t6x2l772j7f2o.f437e2y7b3574386x356u2y6x2r742o7b2r.p635k4g5w465k3w5w3m5m3c.f63384y4g4w5k566i5w7274728g6q9g609o2q9o32902i8g327s2k74366g2q5s3a5c.p042q9m32902i8g327s2k74366g2q5s3a5c3850.f633x583u5g3m5l3e5j385c38543e4x3m4v3u50.p043x583u5g3m5l3e5j385c38543e4x3m4v3u503x583u5g.p12485k4g5u4o5k.p125c5q5k605s5q.p124c6k4k6u4s6k.p12646m6c6w6k6m.p12648k6c8u6k8k.p123k8u3s94408u.p12647k6c7u6k7k.f030u9c0s9i0m9m0f9l0b9f0b990f930m920s96.p05166c265w.f03226q206x1u6z1o6x1m6q1o6j1u6h206j.p030q8o108c1c8i.f231t7g1q7l1i7n1a7l177g1a7b1i791q7b.p04289m28a0.p045c9m5ca0','あみばりねずみ'],
+ ['d:b153w9m289m1c980w88107c2074286c285c2s4g3g444c44504g5k5c5k6c5s746s7c6w886g985k9m.f830y7a28723w785k726u7a6y886i985k9o289o1a980u88.p05107a28723w785k726s7a.p23167u2k7k3w7w587k6m7u.p53128i2s8a4g8m6g8a.p331k923c9a50906c96.p921s8s3g8o5c8w.p24127g0i700q6i.p546q7g7a72766i.p346m8w7a8y7e8k.p44148s0g8s.p233w443m3k40384c3k423u.p043i5e.p044m5c.f034a604865446840653y60405v445s485v.f23375w34612w632o612l5w2o5r2w5p345r.f235h5u5e5z56614y5z4v5u4y5p565n5e5p','のこり糸']
+];
+/* 옛 기본 13종(감자·식빵…)은 저장된 글자를 고치지 않고, 그릴 때만 여섯 중 하나로 바꿔 보인다. 이 표를 비우면 옛 모습으로 돌아간다 */
+[0,1,2,3,4,5,0,1,2,3,4,5,0].forEach((j,i)=>DMAP.set(DOO0[i][0],DOOS[j][0]));
+/* 원화 아이의 뜨개 조각: 편물(지금 작품의 실 색·길이)·바늘·코·손을 코드로 그려 몸 그림(kb) 위에 얹는다.
+   자리 값은 원화(art213m/gen5.py)의 뜨개 자리를 앱 단위로 옮긴 것. A·B=바늘 [손잡이x,y,끝x,y], q=편물 [위왼,위오,아래왼,아래오 x], fl=바닥 y, lp=코 x 셋,
+   z=굵기 배율, u=먹선 배율, hc=손 색, h=[왼손,오른손] 자리(없으면 null). 쓰는 요소는 g·path·circle·ellipse 뿐이라 bake() 가 그대로 그린다 */
+const PKIT={'deol':{'A':[-61.55,-27.5,-36.89,-32.62],'B':[-33.16,-26.1,-48.98,-34.71],'q':[-55.96,-39.68,-57.36,-37.82],'fl':-1.5,'lp':[-53.64,-47.59,-41.54],'z':0.233,'u':0.352,'hc':'#9FD06E','h':[null,[-36.89,-28.66]]},'doto':{'A':[-59.85,-24.65,-25.41,-31.8],'B':[-20.21,-22.7,-42.31,-34.73],'q':[-52.05,-29.31,-54.0,-26.71],'fl':-1.16,'lp':[-48.8,-40.36,-31.91],'z':0.325,'u':0.342,'hc':'#F6DE9E','h':[null,[-25.41,-26.28]]},'somae':{'A':[-19.8,-28.98,15.18,-36.24],'B':[20.46,-27.0,-1.98,-39.21],'q':[-11.88,11.22,-13.86,13.86],'fl':-6.6,'lp':[-8.58,0.0,8.58],'z':0.33,'u':0.3,'hc':'#7DB9EA','h':[[-14.52,-30.38],[15.18,-30.63]]},'namu':{'A':[16.38,-27.09,52.55,-34.6],'B':[58.01,-25.05,34.81,-37.67],'q':[24.57,48.46,22.52,51.19],'fl':-1.5,'lp':[27.98,36.86,45.73],'z':0.341,'u':0.341,'hc':'#A9744E','h':[[21.84,-28.57],null]},'jatu':{'A':[-18.27,-36.46,15.12,-43.39],'B':[20.16,-34.57,-1.26,-46.23],'q':[-10.71,11.34,-12.6,13.86],'fl':-4.65,'lp':[-7.56,0.63,8.82],'z':0.315,'u':0.315,'hc':'#FFF7E8','h':[[-13.23,-37.83],[15.12,-38.04]]},'dochi':{'A':[-59.4,-10.5,-33.0,-17.76],'B':[-23.76,-5.22,-42.9,-21.06],'q':[-56.1,-34.98,-58.74,-32.34],'fl':-1.59,'lp':[-52.8,-45.54,-38.28],'z':0.238,'u':0.33,'hc':'#FFEBCB','h':[[-32.67,-16.77],[-26.73,-8.19]]}},
+pkM={L:[0,0,0,0,0,0],R:[2,-6,-4,5,-5,0],b:[-4,6,5,-3,5,0],U:[1,-9,-2,-4,-8,-4],TL:[0,-2,0,1,-2,-6],TR:[3,-10,-5,6,-9,0]};
+function picKnit(P,{yarn='#AE3A5B',len=12,pose='',hook=false}={}){
+ const K=P.kit,z=K.z,u=K.u,O='#2A2422',M=(pkM[pose]||pkM.L).map(v=>v*z),r=rnd((Object.keys(pkM).indexOf(pose)+2)*53),j=a=>(r()-.5)*a,n1=v=>Math.round(v*10)/10,
+ [ax,ay0,bx,by0]=K.A,ay=ay0+M[5],by=by0+M[5]*.5,yA=x=>ay+(x-ax)*(by-ay)/(bx-ax),L=Math.hypot(bx-ax,by-ay),ux=(bx-ax)/L,uy=(by-ay)/L,
+ lum=(c=>(parseInt(c.slice(1,3),16)*299+parseInt(c.slice(3,5),16)*587+parseInt(c.slice(5,7),16)*114)/255000)(yarn),sh=lum>.42?mix(yarn,O,.34):mix(yarn,'#ffffff',.45),
+ t=Math.max(0,Math.min(1,(len-4)/26)),tl=[K.q[0],yA(K.q[0])+1.2],tr=[K.q[1],yA(K.q[1])+1.2],av=K.fl-Math.max(tl[1],tr[1]),f=.4+.6*t,
+ bl=[tl[0]+(K.q[2]-tl[0])*f,Math.max(tl[1],tr[1])+av*f],br=[tr[0]+(K.q[3]-tr[0])*f,bl[1]],
+ ln=(a,b,w,c)=>`<path d="M${n1(a[0])} ${n1(a[1])}Q${n1((a[0]+b[0])/2+j(1.6*z/.3))} ${n1((a[1]+b[1])/2+j(1.6*z/.3))} ${n1(b[0])} ${n1(b[1])}" fill="none" stroke="${c}" stroke-width="${n1(w)}"/>`,
+ stick=(a,b,kc)=>ln(a,b,9*z+8*u,O)+ln(a,b,9*z,'#EDB45C')+`<circle cx="${n1(a[0])}" cy="${n1(a[1])}" r="${n1(11*z)}" fill="${kc}" stroke="${O}" stroke-width="${n1(7*u)}"/>`,
+ hand=(p,dy=0)=>p?`<ellipse cx="${n1(p[0])}" cy="${n1(p[1]+dy)}" rx="${n1(12*z)}" ry="${n1(10*z)}" fill="${K.hc}" stroke="${O}" stroke-width="${n1(7*u)}"/>`:'';
+ let o=`<path d="M${n1(tl[0])} ${n1(tl[1])}L${n1(tr[0])} ${n1(tr[1])}Q${n1((tr[0]+br[0])/2+j(2))} ${n1((tr[1]+br[1])/2)} ${n1(br[0])} ${n1(br[1])}Q${n1((bl[0]+br[0])/2)} ${n1(bl[1]+1+j(1.4))} ${n1(bl[0])} ${n1(bl[1])}Q${n1((tl[0]+bl[0])/2+j(2))} ${n1((tl[1]+bl[1])/2)} ${n1(tl[0])} ${n1(tl[1])}Z" fill="${yarn}" stroke="${O}" stroke-width="${n1(9*u)}"/>`;
+ // 코 무늬: 실 색보다 어둡거나(밝은 실) 밝은(어두운 실) V 를 줄마다 어긋나게
+ const rs=7.2*z/.3,vw=2.7*z/.3,vh=1.5*z/.3;let v='',row=0;
+ for(let y=tl[1]+rs*.95;y<bl[1]-vh-1;y+=rs,row++){const g=(y-tl[1])/Math.max(1,bl[1]-tl[1]),x0=tl[0]+(bl[0]-tl[0])*g,x1=tr[0]+(br[0]-tr[0])*g,n=row%2?2:3;
+  for(let i=0;i<n;i++){const x=x0+(x1-x0)*(i+(row%2?1:.5))/3,yy=y+(x-x0)/(x1-x0)*(tr[1]-tl[1])*(1-g);v+=`M${n1(x-vw)} ${n1(yy-vh)}L${n1(x+j(.6))} ${n1(yy+vh)}L${n1(x+vw)} ${n1(yy-vh)}`}}
+ if(v)o+=`<path d="${v}" fill="none" stroke="${sh}" stroke-width="${n1(5*u)}"/>`;
+ const B=[K.B[0]+M[0],K.B[1]+M[1],K.B[2]+M[2],K.B[3]+M[3]],rh=K.h[1]&&[K.h[1][0],K.h[1][1]+M[4]],lh=K.h[0]&&[K.h[0][0],K.h[0][1]+M[5]];
+ if(hook){
+  // 코바늘 하나: 편물 위 오른쪽 모서리의 고리에 바늘 끝이 걸리고, 고리에서 나온 실이 오른손(없으면 손잡이) 쪽으로 간다
+  const T=[tr[0]-1.5*z/.3+M[2]*.4,tr[1]-2.2*z/.3+M[3]*.4],G=[B[0],B[1]],mid=[G[0]+(T[0]-G[0])*.38,G[1]+(T[1]-G[1])*.38],
+  lp=(x,y,a)=>`<ellipse cx="${n1(x)}" cy="${n1(y)}" rx="${n1(a)}" ry="${n1(a*.8)}" fill="${yarn}" stroke="${O}" stroke-width="${n1(6*u)}"/>`;
+  for(const x of K.lp)o+=lp(x,yA(x)+1.2,5.5*z);
+  o+=lp(tr[0]-1,tr[1]-.6,7*z);
+  o+=ln(T,[G[0]-3*z/.3,G[1]-9*z/.3],4*z+7*u,O)+ln(T,[G[0]-3*z/.3,G[1]-9*z/.3],4*z,yarn);
+  o+=ln(G,T,6*z+8*u,O)+ln(G,T,6*z,'#C6DCEA')+ln(G,mid,10*z+8*u,O)+ln(G,mid,10*z,'#E58A9A');
+  o+=`<path d="M${n1(T[0])} ${n1(T[1])}q${n1(-4*z)} ${n1(-1*z)} ${n1(-3*z)} ${n1(5*z)}" fill="none" stroke="${O}" stroke-width="${n1(5*z+3*u)}"/>`;
+ }else{
+  o+=stick([B[0],B[1]],[B[2],B[3]],'#FFD35C')+stick([ax,ay],[bx,by],'#E4575F');
+  // 코 셋: 바늘을 감고 내려와 편물 윗단에 이어진다
+  for(const x of K.lp){const y=yA(x),hw=7*z,lg=17*z,nx=-uy,ny=ux,d=`M${n1(x-ux*hw+nx*lg)} ${n1(y-uy*hw+ny*lg)}C${n1(x-ux*hw*1.35-nx*(lg+u))} ${n1(y-uy*hw*1.35-ny*(lg+u))} ${n1(x+ux*hw*1.35-nx*(lg+u))} ${n1(y+uy*hw*1.35-ny*(lg+u))} ${n1(x+ux*hw+nx*lg)} ${n1(y+uy*hw+ny*lg)}`;
+   o+=`<path d="${d}" fill="none" stroke="${O}" stroke-width="${n1(8*z+8*u)}"/><path d="${d}" fill="none" stroke="${yarn}" stroke-width="${n1(8*z)}"/>`}
+ }
+ return`<g stroke-linecap="round" stroke-linejoin="round">${o}${hand(lh)}${hand(rh)}</g>`
+}
+/* 원화 그림. f=파일 이름 앞머리, 정사각 그림(352px, 도장만 240px)을 x -66, y -126 에 한 변 132 로 놓는다(발끝이 y=0) */
+const PICQ=['s','kb','b','r','st','l','h','hb'],PICV=2,
+PICF=new Map(['deol','doto','somae','namu','dochi','jatu'].map((f,i)=>[DOOS[i][0],{f:'f-'+f,kit:PKIT[f],ok:0,u(q){return`${this.f}-${q}.png?v=${PICV}`}}])),
+dPic=k=>{const P=PICF.get(dMap(k));return P&&P.ok?P:null},
+picS=(P,q,sh=1)=>`${sh?'<ellipse cx="2" cy="5" rx="42" ry="6" fill="#2b2018" opacity=".17"/>':''}<image href="${P.u(q)}" x="-66" y="-126" width="132" height="132"/>`,
+/* 홈·집중 화면용: 방석에 앉은 그림(330×485)을 x -66, y -168 에 폭 132 높이 194 로. 얼굴이 손뜨개(y -50 아래)보다 위에 있다 */
+picH=(P,q)=>`<ellipse cx="2" cy="5" rx="44" ry="6" fill="#2b2018" opacity=".17"/><image href="${P.u(q)}" x="-66" y="-168" width="132" height="194"/>`,
+/* 아이마다: 홈 그림의 눈높이(e), 손 색(c), 손 크기(z) */
+PICM={deol:[-73,'#9FD06E',1],doto:[-69,'#F6DE9E',.92],somae:[-71,'#7DB9EA',1],namu:[-66,'#A9744E',.92],dochi:[-69,'#FFEBCB',.85],jatu:[-73,'#FFF7E8',.92]},
+picM=k=>{const P=PICF.get(dMap(k));return P&&P.ok?PICM[P.f.slice(2)]:null},
+picN={b:'b',U:'b',F:'l'};
+for(const P of PICF.values()){let n=0;for(const q of PICQ){const i=new Image;i.onload=()=>{if(++n==PICQ.length){P.ok=1;typeof tArt!='undefined'&&tArt.clear()}};i.src=P.u(q)}}
 
 const dUnd=s=>s.t=='f'||s.t=='p'&&s.w==9&&s.p.length>1,
 dLastU=S=>{let k=0;S.forEach((s,i)=>{if(i&&dUnd(s))k=i});return k},

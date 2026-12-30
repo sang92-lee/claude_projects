@@ -18,7 +18,8 @@ F=[
  'icon-192.png?v=@판@',
  'icon-192.png',
  'icon-512.png',
- 'icon-mask.png'
+ 'icon-mask.png',
+ ...['deol','doto','somae','namu','dochi','jatu'].flatMap(n=>['s','kb','b','r','st','l','h','hb'].map(q=>`f-${n}-${q}.png?v=2`))
 ],
 // 수업 그림과 소리는 쓸 때 받는다. 받은 뒤에는 번호가 바뀔 때까지 폰에 둔다
 LZ=['knit.m4a?v=@소리:knit@','fire.m4a?v=@소리:fire@',...PICS.split(' ').map(n=>(n=n.split('.'),'h-'+n[0]+'.webp?v='+n[1]))],

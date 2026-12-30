@@ -84,46 +84,12 @@ const DEX=[
   ]
  }
 ];
-const dxS=(k,c='')=>`<svg class="${c}" viewBox="-18 -30 36 36">${(k[0]=='u'?UQ[k[1]]:DEX[k[0]].l[k[1]])[1]}</svg>`,
+const dxS=(k,c='')=>dood(`<svg class="${c}" viewBox="-18 -30 36 36">${(k[0]=='u'?UQ[k[1]]:DEX[k[0]].l[k[1]])[1]}</svg>`,'dx'+k,{k:.95}),
 dxAll=DEX.flatMap((g,i)=>g.l.map((_,j)=>''+i+j)),
 dxN=i=>DEX[i].l.filter((_,j)=>S.dex?.[''+i+j]).length,
 dxOk=i=>dxN(i)>4;
 const HOUSE=['모자 집',...DEX.map(g=>g.n),'털실 성'],CAS=4;// 드문 보물 여섯 가지 중 넷이면 성
 // 집 모양: 묶음마다 하나. 색은 고른 집 색 그대로 쓴다
-function houseS(c,lit,ho){
- const d=dk2(c),
- l=mix(c,'#ffffff',.5),
- win=(y=-74,s=d)=>`<circle cy="${y}" r="13" fill="${lit?'#FFE08A':'#8FA6B8'}" stroke="${s}" stroke-width="3"/><path d="M0 ${y-12}v24M-12 ${y}h24" fill="none" stroke="${s}" stroke-width="2.400"/>`,
- door=so('M-17 0V-24Q-17-44 0-44T17-24V0Z','#A8714B',dk2('#A8714B',.4))+'<circle cx="8" cy="-18" r="2.600" fill="#FFE9B0"/>';
- let b='';
- if(ho==1){
-  const n='#D9A66B',nd='#7A4A28';
-  b=so('M-46-88Q-56-40-34-10Q-24 0 0 0T34-10Q56-40 46-88Z',n,nd)+`<path d="M-34-78Q-40-40-26-14M34-78Q40-40 26-14" fill="none" stroke="#EBC797" stroke-width="4" opacity=".8"/>`+so('M-56-86Q-58-132 0-134T56-86Q28-74 0-76T-56-86Z',c,d)+`<path d="M-44-94q9 9 18 1q9 9 18 0q9 9 18 0q9 9 18 0q8 8 16-1M-38-108q9 8 18 0q9 8 19 0q9 8 19 0q9 8 18 0M-24-121q8 7 16 0q8 7 16 0q8 7 16 0" fill="none" stroke="${l}" stroke-width="3.400" stroke-linecap="round" opacity=".85"/>`+so('M-4-133Q-4-146 6-148',"none",d)+win(-62,nd)
- }
- else if(ho==2){
-  b=so('M-56-14Q-62-62-34-82L-22-112L2-146L16-108Q56-92 58-40Q58 0 20 0H-30Q-52 0-56-14Z',c,d)+`<path d="M-22-110Q0-98 17-106M-35-82Q4-62 42-84M-53-44Q0-22 57-50" fill="none" stroke="${l}" stroke-width="5" stroke-linecap="round" opacity=".85"/>`+so('M22 0Q58-4 56-36Q34-40 26-18Z',l,d)+win(-68)
- }
- else if(ho==3){
-  b=so('M-32-62Q-42-10-34-4Q-24 0 0 0T34-4Q42-10 32-62Z','#FFF3E2','#8A5F5A')+so('M-62-54Q-62-136 0-138T62-54Q30-40 0-42T-62-54Z',c,d)+[[-38,-78,8],[-22,-112,7],[22,-114,8],[42,-80,9],[-52,-58,4.500],[4,-128,4]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".92"/>`).join('')+win()
- }
- else if(ho==5){
-  // 털실 성: 실뭉치 지붕에 무늬 뜬 탑
-  const W=(x,y,r,s='#7A4A5E')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${lit?'#FFE08A':'#8FA6B8'}" stroke="${s}" stroke-width="2.600"/><path d="M${x} ${y-r}v${2*r}M${x-r} ${y}h${2*r}" stroke="${s}" stroke-width="1.800"/>`,
-  K=(x0,x1,y0,y1)=>{
-   let q='';
-   for(let y=y0;y<y1;y+=9)for(let x=x0;x<x1;x+=10)q+=`M${x} ${y}l5 5l5-5`;
-   return`<path d="${q}" fill="none" stroke="${l}" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>`
-  },
-  B=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${dk2(f)}" stroke-width="3"/><path d="M${x-r*.8} ${y-r*.3}Q${x} ${y-r} ${x+r*.8} ${y-r*.2}M${x-r*.85} ${y+r*.25}Q${x} ${y-r*.45} ${x+r*.85} ${y+r*.3}M${x-r*.6} ${y+r*.7}Q${x} ${y+r*.1} ${x+r*.6} ${y+r*.7}" fill="none" stroke="${mix(f,'#ffffff',.5)}" stroke-width="2.600" stroke-linecap="round"/>`,
-  F=x=>`<path d="M${x}-88V-124" stroke="#C99A5B" stroke-width="3.200" stroke-linecap="round"/>`+so2(`M${x}-124l15 5l-15 6Z`,'#F6D480','#B9832B',1.6);
-  b=F(-45)+F(45)+'<path d="M0-118V-134" stroke="#C99A5B" stroke-width="3.400"/>'+so('M-60 0V-64H-31V0Z',c,d)+so('M60 0V-64H31V0Z',c,d)+K(-55.500,-36,-54,-6)+K(35.500,55,-54,-6)+so('M-34 0V-84h9v7h10v-7h10v7h10v-7h10v7h10v-7h9V0Z',l,d)+B(-45,-77,16,'#A9CFE8')+B(45,-77,16,'#C9B6EA')+B(0,-102,20,'#F6D480')+so2('M0-151L3.200-142.500L12.300-142L5.200-136.300L7.600-127.500L0-132.500L-7.600-127.500L-5.200-136.300L-12.300-142L-3.200-142.500Z','#FFE27A','#B9832B',1.8)+W(-45,-34,8)+W(45,-34,8)+W(0,-60,9.500)
- }
- else{
-  const n=mix(c,'#2E2A5C',.55),nd='#241F47';
-  b=so('M-54 0Q-62-60-40-94Q-22-118 0-118T40-94Q62-60 54 0Z',n,nd)+[[-34,-70,4],[-22,-98,3],[30,-92,4],[38,-58,3],[-42,-36,3],[36,-24,2.600]].map(([x,y,r])=>`<path d="M${x} ${y-r*2}L${x+r*.6} ${y-r*.6}L${x+r*2} ${y}L${x+r*.6} ${y+r*.6}L${x} ${y+r*2}L${x-r*.6} ${y+r*.6}L${x-r*2} ${y}L${x-r*.6} ${y-r*.6}Z" fill="#FFE9A0"/>`).join('')+so('M6-150A17 17 0 1 0 17-122A14 14 0 1 1 6-150Z','#FFE08A','#B98426')+win(-74,nd)
- }
- return`<svg viewBox="-66 -152 132 168">${sha(62,11)}${b}${door}</svg>`
-}
 /* ---------- 드문 보물: 많이 뜨거나 오래 드나든 사람에게만, 하나씩 한 번만 나타난다 ----------
    잇달아 온 날이 아니라 그냥 온 날을 다 더한다(쉬었다 와도 줄지 않게). 주울 때까지 내 숲 길가에서 기다린다 */
 const UQ=[
@@ -240,7 +206,7 @@ function uqDraw(x,f,I,img,m,t,glow){
 const uqN=()=>UQ.filter((_,i)=>S.dex?.['u'+i]).length,
 uqSec=()=>{
  const n=uqN(),ok=n>=CAS,on=S.ho==5,ur=uqRows(),ud=uqDays();
- return`<section class="dxg dxu${ok?' ok':''}"><div class="dxh">${houseS(S.roof||ROOF[0],1,5).replace('<svg','<svg aria-hidden="true"')}<span><b>드문 보물</b><small>${ok?'털실 성을 지을 수 있어요!':'네 가지를 모으면 털실 성을 지어요'}</small></span><em>${n}/${UQ.length}</em></div><div class="dxl">${UQ.map((u,i)=>{const k='u'+i,h=S.dex?.[k],v=uqV(u),on=!h&&v>=u[3];return`<div class="${h?'':'no'}">${dxS(k)}<small>${h?u[0]:on?'길가에 있어요!':u[2]=='r'?`${u[3]}단 뜨기`:u[2]=='q'?`퀴즈 ${u[3]}개 맞히기`:`${u[3]}일 들르기`}</small>${h||on?'':`<u role="progressbar" aria-valuemin="0" aria-valuemax="${u[3]}" aria-valuenow="${Math.min(v,u[3])}" aria-label="${u[2]=='r'?`지금 ${v}단`:u[2]=='q'?`지금 ${v}개`:`지금 ${v}일`}"><s style="width:${Math.min(100,v/u[3]*100)}%"></s></u>`}</div>`}).join('')}</div><p class="muted">지금까지 ${ur}단 떴고, ${ud}일 들렀어요. 쉬었다 와도 줄지 않아요.</p>${S.ok.x>=1?`<details class="okd"><summary>적은 단보다 적게 보여요</summary><p>작품 기록에는 적은 대로 다 남아 있어요. 보물, 방 가구, 나무에는 뜰 만한 시간이 지난 단만 세요.</p><p>뜨기 시작을 누르고 뜨면 뜬 시간만큼 다 세요. 안 누르고 나중에 적으면 하루에 60단까지 세요. 하루에 세는 단은 모두 200단까지예요.</p></details>`:''}${ok?`<button class="btn wd ${on?'on':'main'}" data-a="dxHo" data-id="${on?0:5}">${on?'모자 집으로 돌아가기':'이 집으로 바꾸기'}</button>`:''}</section>`
+ return`<section class="dxg dxu${ok?' ok':''}"><div class="dxh">${hutS(S.roof||ROOF[0],1,5).replace('<svg','<svg aria-hidden="true"')}<span><b>드문 보물</b><small>${ok?'털실 성을 지을 수 있어요!':'네 가지를 모으면 털실 성을 지어요'}</small></span><em>${n}/${UQ.length}</em></div><div class="dxl">${UQ.map((u,i)=>{const k='u'+i,h=S.dex?.[k],v=uqV(u),on=!h&&v>=u[3];return`<div class="${h?'':'no'}">${dxS(k)}<small>${h?u[0]:on?'길가에 있어요!':u[2]=='r'?`${u[3]}단 뜨기`:u[2]=='q'?`퀴즈 ${u[3]}개 맞히기`:`${u[3]}일 들르기`}</small>${h||on?'':`<u role="progressbar" aria-valuemin="0" aria-valuemax="${u[3]}" aria-valuenow="${Math.min(v,u[3])}" aria-label="${u[2]=='r'?`지금 ${v}단`:u[2]=='q'?`지금 ${v}개`:`지금 ${v}일`}"><s style="width:${Math.min(100,v/u[3]*100)}%"></s></u>`}</div>`}).join('')}</div><p class="muted">지금까지 ${ur}단 떴고, ${ud}일 들렀어요. 쉬었다 와도 줄지 않아요.</p>${S.ok.x>=1?`<details class="okd"><summary>적은 단보다 적게 보여요</summary><p>작품 기록에는 적은 대로 다 남아 있어요. 보물, 방 가구, 나무에는 뜰 만한 시간이 지난 단만 세요.</p><p>뜨기 시작을 누르고 뜨면 뜬 시간만큼 다 세요. 안 누르고 나중에 적으면 하루에 60단까지 세요. 하루에 세는 단은 모두 200단까지예요.</p></details>`:''}${ok?`<button class="btn wd ${on?'on':'main'}" data-a="dxHo" data-id="${on?0:5}">${on?'모자 집으로 돌아가기':'이 집으로 바꾸기'}</button>`:''}</section>`
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(uqVisit,1500)});
 // 인터넷이 느리면 app.js가 2.6초보다 늦게 온다. 조각이 다 온 뒤부터 잰다
@@ -334,7 +300,7 @@ function dexSheet(){
  save();
  dxDot();
  const all=dxAll.filter(k=>S.dex?.[k]).length;
- smk('dex',dexSheet),sheet(`<h2>주운 것 도감</h2><p class="muted" style="margin-top:-8px">${all?`스무 가지 중에 ${all}가지를 모았어요. `:''}다섯 가지를 다 모으면 우리 집을 그 집으로 바꿀 수 있어요.</p>${DEX.map((g,i)=>{const n=dxN(i),ok=n>4,on=(S.ho||0)==i+1;return`<section class="dxg${ok?' ok':''}"><div class="dxh">${houseS(S.roof||ROOF[0],1,i+1).replace('<svg','<svg aria-hidden="true"')}<span><b>${g.n}</b><small>${ok?'다 모았어요!':g.h}</small></span><em>${n}/5</em></div><div class="dxl">${g.l.map(([t],j)=>{const c=S.dex?.[''+i+j];return`<div class="${c?'':'no'}">${dxS(''+i+j)}<small>${c?t:j==4?'뜨다 보면':'?'}</small>${c>1?`<i>${c}</i>`:''}</div>`}).join('')}</div>${ok?`<button class="btn wd ${on?'on':'main'}" data-a="dxHo" data-id="${on?0:i+1}">${on?'모자 집으로 돌아가기':'이 집으로 바꾸기'}</button>`:''}</section>`}).join('')}${uqSec()}<p class="muted">하루에 10단, 30단, 60단을 뜰 때마다 실바구니에서도 하나씩 나와요.</p>`)
+ smk('dex',dexSheet),sheet(`<h2>주운 것 도감</h2><p class="muted" style="margin-top:-8px">${all?`스무 가지 중에 ${all}가지를 모았어요. `:''}다섯 가지를 다 모으면 우리 집을 그 집으로 바꿀 수 있어요.</p>${DEX.map((g,i)=>{const n=dxN(i),ok=n>4,on=(S.ho||0)==i+1;return`<section class="dxg${ok?' ok':''}"><div class="dxh">${hutS(S.roof||ROOF[0],1,i+1).replace('<svg','<svg aria-hidden="true"')}<span><b>${g.n}</b><small>${ok?'다 모았어요!':g.h}</small></span><em>${n}/5</em></div><div class="dxl">${g.l.map(([t],j)=>{const c=S.dex?.[''+i+j];return`<div class="${c?'':'no'}">${dxS(''+i+j)}<small>${c?t:j==4?'뜨다 보면':'?'}</small>${c>1?`<i>${c}</i>`:''}</div>`}).join('')}</div>${ok?`<button class="btn wd ${on?'on':'main'}" data-a="dxHo" data-id="${on?0:i+1}">${on?'모자 집으로 돌아가기':'이 집으로 바꾸기'}</button>`:''}</section>`}).join('')}${uqSec()}<p class="muted">하루에 10단, 30단, 60단을 뜰 때마다 실바구니에서도 하나씩 나와요.</p>`)
 }
 Object.assign(WA,{
  dxS:dexSheet,

@@ -25,6 +25,7 @@ function bcDraw(){
  const u=U(p),mk=(p.marks||[]).filter(m=>m.row>=p.rows).sort((a,b)=>a.row-b.row)[0],on=mk&&mk.row==p.rows;
  BC.querySelector('.bcn').textContent=Math.round(p.rows*10)/10;
  BC.querySelector('.bcu').textContent=u;
+ BC.style.setProperty('--n',BC.querySelector('.bcn').textContent.length);
  const e=BC.querySelector('.bcm');
  e.className='bcm'+(on?' on':'');
  e.textContent=on?mk.text:mk?`${mk.row} ${u}: ${mk.text}`:p.goal?p.rows<p.goal?`${Math.round((p.goal-p.rows)*10)/10}${u} to go`:'All done!':'';
@@ -1543,7 +1544,7 @@ const NRC=[
  ['5','Thick yarn','5.5~8','JP 11 and up','6.5~9','Choose by mm'],
  ['6','Very thick yarn','8~12.75','Jumbo 8mm and up','9~15','Choose by mm']
 ];
-const nrTb=k=>`<div class="grp"><table class="ndl nrc"><thead><tr><th>Yarn<small>Label no.</small></th>${k!=1?'<th>Needles<small>Japan size</small></th>':''}${k!=0?'<th>Crochet hook<small>Japan size</small></th>':''}</tr></thead><tbody>${NRC.map(r=>`<tr${r[0]=='4'&&k==0||r[0]=='3'&&k==1?' class="on"':''}><th><b>${r[1]}</b><small>No. ${r[0]}</small></th>${[[2,3],[4,5]].filter((_,i)=>k==2||k==i).map(([a,b])=>`<td>${r[a]}mm<small>${r[b]}</small></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const nrTb=k=>`<div class="grp"><table class="ndl nrc"><thead><tr><th>Yarn<small>Label no.</small></th>${k!=1?'<th>Needles<small>mm, Japan size</small></th>':''}${k!=0?'<th>Crochet hook<small>mm, Japan size</small></th>':''}</tr></thead><tbody>${NRC.map(r=>`<tr${r[0]=='4'&&k==0||r[0]=='3'&&k==1?' class="on"':''}><th><b>${r[1]}</b><small>No. ${r[0]}</small></th>${[[2,3],[4,5]].filter((_,i)=>k==2||k==i).map(([a,b])=>`<td>${r[a]}<small>${r[b]}</small></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const nrBox=k=>`<h3>Suggested needle sizes</h3><p class="muted">${k?'For your first try, medium-thin yarn and a 5mm hook are easy to hold.':'For your first try, medium-thick yarn and 5mm needles are easy to hold.'} If the yarn label gives a needle size, follow that first.</p>${nrTb(k)}<p class="muted nrn">Size numbers vary a little by country and brand. Check the mm when you buy.</p>`;
 let ED={i:0,c:0};
 const edN=()=>EDU.filter(e=>S.edu?.[e.i]).length,edC=()=>Math.max(edN(),S.edc||0);

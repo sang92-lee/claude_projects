@@ -7,6 +7,7 @@ function bcDraw(){
  const u=U(p),mk=(p.marks||[]).filter(m=>m.row>=p.rows).sort((a,b)=>a.row-b.row)[0],on=mk&&mk.row==p.rows;
  BC.querySelector('.bcn').textContent=Math.round(p.rows*10)/10;
  BC.querySelector('.bcu').textContent=u;
+ BC.style.setProperty('--n',BC.querySelector('.bcn').textContent.length);
  const e=BC.querySelector('.bcm');
  e.className='bcm'+(on?' on':'');
  e.textContent=on?mk.text:mk?`${mk.row}${u}에 ${mk.text}`:p.goal?p.rows<p.goal?`${Math.round((p.goal-p.rows)*10)/10}${u} 남았어요`:'다 떴어요!':'';

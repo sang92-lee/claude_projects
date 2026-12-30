@@ -1,7 +1,7 @@
 /* ---------- 코코: 마을을 굴러다니는 안내 실뭉치 (사람 아님, 준비해 둔 답만 한다) ---------- */
 // 폰마다 한 명씩 따로 나온다. 서버로 보내는 것은 없다
 const CO={x:0,y:0,on:0,path:[],sp:80,next:0,dir:1,tr:[],say:'',st:0,q:[],gap:0,key:'',was:[],tour:null,log:[]};
-const coS=(z=0)=>`<svg viewBox="-32 -62 64 70"><path d="M2-42Q-8-56 4-58Q14-57 8-49Q3-44 0-49" fill="none" stroke="#C98F2E" stroke-width="3.4" stroke-linecap="round"/><g transform="translate(0 -21)">${ball('#F5CB6B',22)}<circle r="22" fill="none" stroke="#C98F2E" stroke-width="2.4"/><ellipse cy="2" rx="16" ry="11.500" fill="#F9DB92"/>${z?'<path d="M-10 0q3 3 6 0M4 0q3 3 6 0" fill="none" stroke="#5A3650" stroke-width="2.4" stroke-linecap="round"/>':'<circle cx="-7" r="3.200" fill="#5A3650"/><circle cx="7" r="3.200" fill="#5A3650"/><circle cx="-6" cy="-1.200" r="1.100" fill="#fff"/><circle cx="8" cy="-1.200" r="1.100" fill="#fff"/>'}<ellipse cx="-12" cy="5" rx="3.200" ry="2.200" fill="#F09A9F"/><ellipse cx="12" cy="5" rx="3.200" ry="2.200" fill="#F09A9F"/><path d="M-3 5q3 3.500 6 0" fill="none" stroke="#5A3650" stroke-width="2.200" stroke-linecap="round"/></g></svg>`;
+const coS=(z=0)=>dood(`<svg viewBox="-32 -62 64 70"><path d="M2-42Q-8-56 4-58Q14-57 8-49Q3-44 0-49" fill="none" stroke="#C98F2E" stroke-width="3.4" stroke-linecap="round"/><g transform="translate(0 -21)">${ball('#F5CB6B',22)}<circle r="22" fill="none" stroke="#C98F2E" stroke-width="2.4"/><ellipse cy="2" rx="16" ry="11.500" fill="#F9DB92"/>${z?'<path d="M-10 0q3 3 6 0M4 0q3 3 6 0" fill="none" stroke="#5A3650" stroke-width="2.4" stroke-linecap="round"/>':'<circle cx="-7" r="3.200" fill="#5A3650"/><circle cx="7" r="3.200" fill="#5A3650"/><circle cx="-6" cy="-1.200" r="1.100" fill="#fff"/><circle cx="8" cy="-1.200" r="1.100" fill="#fff"/>'}<ellipse cx="-12" cy="5" rx="3.200" ry="2.200" fill="#F09A9F"/><ellipse cx="12" cy="5" rx="3.200" ry="2.200" fill="#F09A9F"/><path d="M-3 5q3 3.500 6 0" fill="none" stroke="#5A3650" stroke-width="2.200" stroke-linecap="round"/></g></svg>`,'co'+z,{m:1,c:.18});
 const coOn=()=>S.opt.co!==false;
 function coSay(...l){CO.q=l.filter(Boolean);CO.say=CO.q.shift()||'';CO.st=performance.now();CO.gap=CO.st}
 const coLen=s=>2200+s.length*95;
@@ -39,7 +39,7 @@ function coTalk(){
   const nz=h.on?'':napOf(n[2]*7+n[1]);
   return[
    'h'+h.id+nz,
-   h.on?`${h.n}네는 지금 뜨는 중이에요`:nz=='zz'?`쉿, ${h.n}네 꼬물이는 자고 있어요`:nz=='sl'?`${h.n}네 꼬물이는 졸린가 봐요`:nz=='up'?`${h.n}네 꼬물이는 막 일어났어요`:`여긴 ${h.n}네 집이에요`,
+   h.on?`${fkN(h)}네는 지금 뜨는 중이에요`:nz=='zz'?`쉿, ${fkN(h)}네 꼬물이는 자고 있어요`:nz=='sl'?`${fkN(h)}네 꼬물이는 졸린가 봐요`:nz=='up'?`${fkN(h)}네 꼬물이는 막 일어났어요`:`여긴 ${fkN(h)}네 집이에요`,
    w?`작품이 ${w}개 걸려 있어요. 구경해 볼까요?`:'아직 걸어둔 작품은 없대요'
   ]
  }
@@ -86,7 +86,7 @@ function coTour(){
  const at=s=>{const l=lot(f,s);return{x:l.x+34,y:Math.min(l.y+92,c.y+CH-24)}},
  H=w?[...w.m].filter(([,h])=>h.id!=S.town?.id&&!h.hid):[],
  near=(a,b)=>Math.hypot(lot(f,a).x-c.x-420,lot(f,a).y-c.y-560)-Math.hypot(lot(f,b).x-c.x-420,lot(f,b).y-c.y-560);
- if(H.length){const[s,h]=H.sort((a,b)=>near(a[0],b[0]))[0];A.push([at(s),`여긴 ${h.n}네 집이에요`,'들어가면 작품을 보고 선물도 둘 수 있어요'])}
+ if(H.length){const[s,h]=H.sort((a,b)=>near(a[0],b[0]))[0];A.push([at(s),`여긴 ${fkN(h)}네 집이에요`,'들어가면 작품을 보고 선물도 둘 수 있어요'])}
  if(w){
   const e=[...Array(12).keys()].filter(s=>!w.m.has(s)).sort(near);
   if(S.town?.f==f)A.push([at(S.town.s),'여기가 우리 집!','작품을 걸면 놀러 온 사람이 볼 수 있어요']);
@@ -171,7 +171,7 @@ function coDraw(x,I,lab,see,t,dt,now){
    napFx(x,nz,CO.x+10,CO.y-46,t,1)
   }
  ]);
- lab.push(['코코 안내',CO.x,CO.y+15,11.5,'#F9DB92','#5A3650'])
+ if(Math.abs(CO.x-T.me.x)>64||Math.abs(CO.y-T.me.y)>46)lab.push(['코코 안내',CO.x,CO.y+15,11.5,'#F9DB92','#5A3650'])
 }
 // 말풍선은 확대해도 늘 읽기 좋은 크기로
 function coBub(x){
@@ -334,7 +334,7 @@ function coSheet(){
  CO.say='';
  CO.q=[];
  CO.gap=performance.now();
- sheet(`<div class="coh">${coS()}<span><h2>코코</h2><small>뜨숲 안내 실뭉치</small></span></div><div class="col" role="log" aria-live="polite">${(CO.log.length?CO.log:[{t:'무엇이든 물어보세요. 뜨개질도, 뜨숲 쓰는 법도 좋아요.'}]).map(coRow).join('')}</div><div class="pick cop">${coMore()}</div><form class="cf cof" data-co="1"><input name="q" maxlength="60" autocomplete="off" placeholder="코코에게 물어보기" aria-label="코코에게 물어보기"><button class="btn main">묻기</button></form><p class="coz"><button type="button" class="lk" data-a="coHide">${coOn()?'코코 쉬게 하기':'코코 다시 부르기'}</button></p>`);
+ sheet(`<div class="coh">${coS()}<span><h2>코코</h2><small>뜨숲 안내 실뭉치</small></span></div><div class="col" role="log" aria-live="polite">${(CO.log.length?CO.log:[{t:'무엇이든 물어보세요. 뜨개질도, 뜨숲 쓰는 법도 좋아요.'}]).map(coRow).join('')}</div><div class="pick cop">${coMore()}</div><form class="cf cof" data-co="1"><input name="q" maxlength="60" autocomplete="off" placeholder="코코에게 물어보기" aria-label="코코에게 물어보기"><button class="btn main">묻기</button></form><button type="button" class="lkp" data-a="coHide">${coOn()?'코코 쉬게 하기':'코코 다시 부르기'}</button>`);
  if(CO.log.length)coEndS()
 }
 function coEndS(){const a=[...document.querySelectorAll('.col .coq')].at(-1);if(a)a.scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'})}

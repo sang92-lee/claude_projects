@@ -14,7 +14,7 @@ async function shSheet(id){
  if(!n&&!u)return toast('先に編み図を入れてください');
  let d;
  try{d=await api('pals')}catch(e){return oops(e)}
- if(!d.fr.length)return sheet(`<h2>編みともに編み図を送る</h2><p class="muted">まだ編みともがいません。遊びに行った家で編みともの申請を送ってみてください。</p><button class="btn main wd" data-a="twPals">編みともを探す</button>`);
+ if(!d.fr.length)return sheet(`<h2>編みともに編み図を送る</h2><div class="bde"><b>まだ編みともがいません</b><p>遊びに行った家で編みともの申請を送ってみてください。</p></div><button class="btn main wd" data-a="twPals">編みともを探す</button>`);
  sheet(`<h2>編みともに編み図を送る</h2><p class="muted">${esc(p.name)}, ${shWhat(Math.min(n,SHM),u)}${n>SHM?`。一度に${SHM}ページまで送れます`:''}</p><p class="pl">だれに送りますか？</p><div class="grp shl" role="radiogroup" aria-label="受け取る編みとも">${d.fr.map(h=>`<button class="gr shr" role="radio" aria-checked="false" data-a="shTo" data-id="${h.id}">${h.k?faceS(h):''}<b>${esc(h.n)}</b></button>`).join('')}</div><label class="shc"><input type="checkbox" id="shok"><span>自分で作ったか、分けてもよいと言われた編み図です</span></label><p class="muted">買った編み図は作った人のものなので送れません。ペンの書き込みは入れずに送ります。</p><button class="btn main wd" data-a="shGo" data-id="${id}">送る</button>`);
  fillImgs($('#sheet'))
 }

@@ -1116,3 +1116,224 @@ body:has(#sheet[open] .rfs) #toast.up{top:auto!important;bottom:calc(74px + var(
 @keyframes rfV{from{opacity:1}to{opacity:0}}
 @keyframes rfU{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.rfs,.rf #sqp,.rf #sqp[hidden]{transition:none}.rfh,#sheet.rfin .rfs,#sheet.rfout .rfs,#sheet.rfin .rf :is(.tw1,.cob,.twb,.sqb,.sqc,.rfg,.rfh){animation:none}#sheet.rfin .rfv{animation:rfV .15s linear backwards}#sheet.rfout .rfv{animation:rfV .15s linear reverse both}}
+/* 덜 중요한 동작들. 밑줄 글자 단추(.lk .tcl)를 네 꼴로 나눴다. 지금 스타일 맨 뒤에 붙인다
+   .lks > .lkr  줄 묶음: 동작이 둘 넘게 모인 자리
+   .lkp         알약: 하나만 있는 자리 (.del 지우기, .far 위에서 더 떨어뜨림). 둘을 나란히 두면 .lkw 로 감싼다
+   .lk          글 속 글자
+   .lkb         뒤로
+   그림은 data-i 로 고른다. 글을 바꿔도(두 번 눌러 지우기) 그림은 남는다 */
+[data-i=send]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 4L10.500 13.500'/%3E%3Cpath d='M20 4l-5.500 16l-4-6.500L4 9.500z'/%3E%3C/svg%3E")}
+[data-i=get]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v10M7.500 10l4.500 4.500L16.500 10'/%3E%3Cpath d='M4.500 15.500V18a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-2.500'/%3E%3C/svg%3E")}
+[data-i=bin]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.500 7h15M9.500 7V4.500h5V7'/%3E%3Cpath d='M6.500 7l1 13h9l1-13M10.500 11v5M13.500 11v5'/%3E%3C/svg%3E")}
+[data-i=clock]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Cpath d='M12 7.500V12l3 2'/%3E%3C/svg%3E")}
+[data-i=bell]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15z'/%3E%3Cpath d='M10.500 21h3'/%3E%3C/svg%3E")}
+[data-i=dice]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4.500' y='4.500' width='15' height='15' rx='4'/%3E%3Cpath d='M9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01' stroke-width='2.600'/%3E%3C/svg%3E")}
+[data-i=undo]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.500 5L4.500 9l4 4M4.500 9h9.500a5.300 5.300 0 0 1 0 10.600H9'/%3E%3C/svg%3E")}
+[data-i=lock]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='10.500' width='14' height='9.500' rx='3'/%3E%3Cpath d='M8 10.500V8a4 4 0 0 1 8 0v2.500M12 14.500v2'/%3E%3C/svg%3E")}
+[data-i=plus]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10' cy='8.500' r='4'/%3E%3Cpath d='M3.500 20c.5-4 3-6 6.500-6c1.500 0 2.800.4 3.800 1M18 14.500v6M15 17.500h6'/%3E%3C/svg%3E")}
+[data-i=key]{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='8' cy='8' r='4'/%3E%3Cpath d='M11 11l8.500 8.500M16.500 16.500l2.500-2.500'/%3E%3C/svg%3E")}
+.lkr:after,.lkp[data-i]:before,.lkb:before{content:"";flex:none;width:20px;height:20px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.lkr:after,.lkp[data-i]:before{opacity:.72}
+/* 줄 묶음. .gr:before 는 줄 사이 금이라 그림은 :after 를 앞으로 당겨 쓴다 */
+.lkr{display:flex;align-items:center;gap:12px;min-height:52px;padding:13px 16px;font:600 15px/22px var(--f);color:var(--ink)}
+.lkr:after{order:-1;width:22px;height:22px}
+.lkr:active{background:var(--trk)}
+.lkr+.lkr:before{left:50px}
+.btn+.lks,form+.lks{margin-top:14px}
+/* 알약 */
+.lkp,.tcl,.tcl.sf{display:flex;align-items:center;justify-content:center;gap:7px;box-sizing:border-box;width:fit-content;max-width:100%;min-height:44px;margin:10px auto;padding:8px 18px;border-radius:22px;background:var(--trk);font:600 14.5px/20px var(--f);color:var(--ink);text-align:center;text-decoration:none;text-wrap:balance;transition:transform .12s}
+.lkp:active,.tcl:active{transform:scale(.97)}
+.lkp[data-i]{padding-left:14px}
+.lkp[data-i]:before{width:18px;height:18px}
+/* 큰 단추와 붙어 보이지 않게, 뒤에 오는 숫자 칸과도 띄운다 */
+.btn+.lkp,form+.lkp{margin-top:14px}
+.lkp+form{margin-top:18px}
+.lkp.far{margin-top:20px}
+/* 지우기: 채우지 않고 한 톤 낮춰 따로 둔다 */
+.lkp.del{margin-top:16px;background:none;color:var(--sub)}
+.lkw{display:flex;flex-wrap:wrap;gap:10px 8px;margin:6px 0 0}
+.lkw .lkp{flex:1 0 auto;margin:0;padding:8px 10px}
+/* 글 속 글자: 글줄은 그대로 두고 누르는 자리만 위아래로 넓힌다 */
+.lk,.ysr small .lk{position:relative;display:inline-block;min-height:0;padding:0;font:inherit;font-weight:700;color:var(--berry);text-decoration:none}
+.lk:after{content:"";position:absolute;inset:-13px -8px}
+/* 뒤로 */
+.lkb{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7l7 7'/%3E%3C/svg%3E");display:flex;align-items:center;gap:4px;width:fit-content;max-width:calc(100% - 52px);min-height:44px;margin:-6px 0 6px -6px;padding:0 10px 0 2px;font:600 15px/20px var(--f);color:var(--sub);text-align:left}
+.lkb:active{color:var(--ink)}
+/* 빈 화면의 두 번째 단추 */
+.btn.newb.newb{display:block;width:fit-content;min-height:44px;margin:14px auto 8px;padding:0 18px;border-radius:22px;background:var(--trk)!important;color:var(--ink)!important;font-size:14.5px;text-decoration:none}
+:root.night .btn.newb.newb{background:var(--soft)!important}
+/* 새로워졌어요 알림의 "바꾸기", 우편함 도장 접기 */
+#nver b{margin-right:-10px;padding:6px 14px;border-radius:16px;background:var(--main);color:#fff;font-weight:700;text-decoration:none}
+.fmsd summary{gap:6px;font-weight:600;text-decoration:none}
+.fmsd summary:after{content:"";width:7px;height:7px;margin-top:-4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.fmsd[open] summary:after{margin-top:4px;transform:rotate(225deg)}
+:root.night :is(.lkp,.tcl):not(.del){background:var(--soft)}
+:root.night :is(.lk,.ysr small .lk){color:#FFB3C3}
+:is(.lk,.lkp,.lkr,.lkb,.tcl):focus-visible{outline:3px solid var(--main);outline-offset:2px}
+.lkr:focus-visible{outline-offset:-3px;border-radius:20px}
+/* 디자인 점검 213a·213b 고치기. style.css 와 links.css 뒤에 붙인다. A·B 는 보고서 번호 */
+.nb{display:inline-block;max-width:100%}
+
+/* A1 편하게 세기: 자릿수(--n)에 맞춰 숫자가 한 줄에 들어오게, 단위는 늘 옆에 */
+.bch b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bcn{font-size:min(46vw,34vh,calc((100vw - 92px)/(var(--n,2)*.58)));white-space:nowrap}
+.bcu{flex:none;white-space:nowrap}
+:root:is([lang=en],[lang=ja]) .bcn{font-size:min(46vw,34vh,calc((100vw - 124px)/(var(--n,2)*.58)))}
+/* A2 어두운 모드: 이 화면도 같이 어둡게 (화면 끄고 세기의 .dim 은 그대로) */
+:root.night .bc:not(.dim){background:var(--dbg);color:var(--ink)}
+:root.night .bc:not(.dim) .bcn{color:#FF9DB3}
+:root.night .bc:not(.dim) :is(.bcf button,.bch .x){background:var(--grp);color:var(--ink)}
+:root.night .bc:not(.dim) .bcf [aria-pressed=true]{background:#5F3550;box-shadow:inset 0 0 0 2px #FF9DB3;color:#FFD9E1}
+
+/* A4·B18 알림끼리: 위에 검은 알림이 떠 있으면 새 칭호 상자가 그 아래로, 마을에서는 작은 지도 아래로 */
+.ttln{transition:opacity .2s,top .2s}
+body:has(.town) .ttln{top:calc(178px + var(--st))}
+body:has(#toast.up.show) .ttln{top:calc(108px + var(--st))}
+
+/* A5·A8 뜨기 카드 */
+.hm .hb .mark:not(.ttb){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;line-height:16px;word-break:keep-all;margin-left:-3px;padding:0 3px;border-radius:0}
+.hm .cn.r{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:48px;font:600 12px/14px var(--f)}
+.hm .cn.r:before{content:"";width:30px;height:30px;border-radius:50%;background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A0606F' stroke-width='2.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 6.500l5.500 5.500L10 17.500'/%3E%3C/svg%3E") center/20px no-repeat}
+:root.night .hm .cn.r:before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F0C4CF' stroke-width='2.600' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 6.500l5.500 5.500L10 17.500'/%3E%3C/svg%3E")}
+.hm .num{font-size:78px}
+@media(max-height:700px){.hm .num{font-size:66px}}
+/* 아주 작은 폰: 왼쪽 그림이 '자세히'와 같은 창을 여니 글자 단추를 빼고 이름에 자리를 준다 */
+@media(max-width:345px){.card.hm .ha .cn.r{display:none}.hm .pc{width:46px;height:46px}}
+
+@media(max-width:345px) and (max-height:600px){.home :is(.lvh0,.lvn){display:none!important}}
+
+/* A6 작은 폰 두 줄 꺾임 */
+:root[lang=ko] :is(.pick.seg,.ezt,.sqsg) button{white-space:nowrap}
+.pick.add button{padding:0 4px;white-space:nowrap}
+.row>[data-a=editP]{flex:2}
+@media(max-width:345px){
+ :is(.pick.seg,.ezt) button{padding:0 2px;font-size:13px;letter-spacing:-.03em}
+ .alt{grid-template-columns:minmax(0,1fr)}
+ .pick.add button{font-size:13.5px}
+}
+/* A21 영어: 칸 나눈 단추와 짧은 단추는 한 줄 */
+:root[lang=en] :is(.pick.seg,.ezt) button{padding:0 2px;font-size:13px;letter-spacing:-.03em;white-space:nowrap}
+:root[lang=en] .pick.add button{font-size:13px;letter-spacing:-.02em}
+:root[lang=en] .hm .yc small{line-height:12px;font-size:11px}
+
+/* A7·A22·B10·B15 누르는 자리와 고르는 단추 높이는 모두 44 */
+.x{width:44px;height:44px;top:15px;right:14px}
+.pick.seg button,.dhd~.pick.seg button,.ezt button,.sqsg button{min-height:44px;height:auto;border-radius:11px}
+.mlr .btn{min-height:44px}
+.qzn button{width:44px;height:44px}
+@media(max-width:345px){.qzn{gap:3px}}
+.calp .cal{column-gap:0;padding-left:6px;padding-right:6px}
+.calp .day>:is(svg,canvas):not(.fnm,.dum){inset:2px;width:calc(100% - 4px);height:calc(100% - 4px)}
+.gear,.note,.pen{width:44px;height:44px}
+.talk,.alone{min-height:44px}
+.home .note{right:62px}
+
+/* A9·A16·A19 고르는 조각 줄 */
+.pick button:has(>.yb0),.pick.nmp button{display:block;max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.pick button:has(>.yb0){line-height:44px}
+/* 실이 여덟 넘으면 두 줄로 옆으로 넘긴다 */
+.pick:has(>button:nth-child(9)>.yb0){flex-flow:column wrap;align-items:flex-start;align-content:flex-start;height:112px;overflow:auto hidden;margin-left:-20px;margin-right:-20px;padding:2px 36px 2px 20px;scrollbar-width:none}
+.pick.one{flex-wrap:nowrap;overflow:auto hidden;margin-left:-20px;margin-right:-20px;padding:2px 36px 2px 20px;scrollbar-width:none}
+.pick.one>button{flex:none}
+.pick.one::-webkit-scrollbar,.pick:has(>button:nth-child(9)>.yb0)::-webkit-scrollbar{display:none}
+.pick.one,.pick:has(>button:nth-child(9)>.yb0),.dhd~.pick:not(.seg),.dhd~.dcs,.dhd~#roofs{-webkit-mask:linear-gradient(90deg,#000 calc(100% - 40px),#0003);mask:linear-gradient(90deg,#000 calc(100% - 40px),#0003)}
+.dhd~.pick:not(.seg),.dhd~.dcs,.dhd~#roofs{padding-right:36px}
+.pick[data-n=lfq]{flex-wrap:nowrap;gap:6px}
+.pick[data-n=lfq] button{flex:1;min-width:0;padding:0 2px}
+.pick[data-n=rep]{display:grid;grid-template-columns:repeat(4,1fr)}
+
+/* A10 바늘 크기 표 */
+.nrc th,.nrc td{padding-left:6px;padding-right:6px}
+.nrc tbody th{padding-left:16px;width:36%}
+.nrc :is(th,td):last-child{padding-right:14px}
+.nrc td small{white-space:normal;word-break:keep-all}
+
+/* A11 실 카드: 이름은 그림 아래에서 폭을 다 쓰고 두 줄까지 */
+.yls .cy{top:calc((50vw - 21px)*.547 - 58px)}
+.yls b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-right:0;margin-top:15px}
+.yls small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+/* A12 지운 작품 */
+.bnr.bnr>span>b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow-wrap:anywhere}
+.bnr .btn.btn{position:relative;flex:none;min-height:36px;padding:0 12px;border-radius:18px;font-size:13.5px}
+.bnr .btn:after{content:"";position:absolute;inset:-4px}
+.bnr{gap:8px}
+.binx{margin-left:-4px}
+
+/* A14 달력 */
+.sum b{white-space:nowrap}
+.calp .cal .day .dum{left:auto;right:3px}
+.calp .cal .day.fin .dum{left:3px;right:auto}
+@media(max-width:345px){.sum b{font-size:17px}}
+
+/* A17 펼치는 줄: 모두 오른쪽 ⌄ */
+form[data-f]>details>summary{display:flex;align-items:center;gap:12px;list-style:none;font-weight:600;color:var(--ink);line-height:22px}
+form[data-f]>details>summary::-webkit-details-marker{display:none}
+:is(form[data-f]>details,.wqs details,.okd)>summary:after{content:"";flex:none;margin:-4px 4px 0 auto;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);opacity:.5}
+:is(form[data-f]>details,.wqs details,.okd)[open]>summary:after{margin-top:4px;transform:rotate(225deg)}
+
+/* A18 어두운 모드 단추 */
+:root.night .btn.bad.bad.bad{background:none;color:var(--berry)}
+:root.night .sec button{color:var(--berry)}
+:root.night input[type=range]{color-scheme:dark;accent-color:#FF9DB3}
+
+/* A19 꾸미기 창 */
+.dhd>h2{position:absolute;z-index:4;left:16px;top:15px;margin:0;padding:0 15px;border-radius:22px;background:var(--hc);color:var(--hi);font:700 16px/44px var(--f)}
+.dhd .hall.dch{background:linear-gradient(var(--wl,#F6E3DC) 45.15%,var(--fl,#EBC8AE) 0)}
+
+/* A24 도안 도구 줄: 넘길 수 있다는 표시 */
+.vt{padding-right:30px;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 40px),#0002);mask:linear-gradient(90deg,#000 calc(100% - 40px),#0002)}
+
+/* B1·B2·B3 어두운 모드 */
+:root.night .mlr.nw{background:#4F3350;border-color:#C96A85}
+.qzs output{color:var(--ink)}
+:root.night .qzn button{background:var(--grp);border-color:var(--ln2);color:var(--sub)}
+:root.night .qzn button.ok{background:#33503A;border-color:#6FA262;color:#CDEBC0}
+:root.night .qzn button[aria-pressed=true]{border-color:#FF9DB3;color:#FFD9E1}
+.fl{color:var(--ink)}
+.fl small{color:var(--sub)}
+:root.night :is(.bta,.phk:not(.on)){background:var(--grp);border-color:var(--ln2);color:var(--ink)}
+:root.night .bta::placeholder{color:var(--sub);opacity:.8}
+:root.night .phk svg{stroke:var(--berry)}
+:root.night .phk+.nt{background:var(--grp);color:var(--sub)}
+
+/* B4 숲 지도: 숲 이름이 내 표시보다 위 (자리 비키기는 mpFix) */
+.mpb2 button>span{z-index:3}
+
+/* B5·B11 한 칸씩 따라 하기: 그림 칸 아래 17% 빈자리는 '움직임' 단추가 있는 장 몫이다. 화면이 낮거나 글이 긴 말에서는 그 빈자리를 접고,
+   아이폰 사파리 높이에서는 접은 만큼 그림을 키운다 */
+@media(max-height:700px){.stc .stg{height:auto}}
+:root:is([lang=en],[lang=ja]) .stc .stg{height:auto}
+@media(min-height:601px) and (max-height:700px){.stc{--h:max(220px,calc(90dvh - 410px))}.stc .stt{min-height:120px}}
+.str:before{content:"";position:absolute;left:0;right:0;bottom:100%;height:22px;background:linear-gradient(transparent,var(--dbg));pointer-events:none}
+
+/* B6 꼬물이 그리기: 그림판을 조금 낮춰 도구 줄이 다 보이게, 붙은 단추 위에는 흐림 */
+@media(max-height:779px){#dpad{height:32dvh}}
+#dwrap>.dend{position:relative}
+#dwrap>.dend:before{content:"";position:absolute;left:-20px;right:-20px;bottom:100%;height:16px;background:linear-gradient(transparent,var(--dbg));pointer-events:none}
+
+/* B7 방 제목: 이름은 다 보이고 칭호가 줄어든다 */
+.rf .tw1 h2{flex:none;max-width:100%}
+.rf .tw1 .ttl{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* B8 켜고 끄는 줄 */
+.btn.dfx[aria-pressed=true]{box-shadow:none;color:var(--ink)}
+
+/* B12 */
+.trg b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow-wrap:anywhere;line-height:17px}
+:root[lang=en] .edk{gap:2px}
+:root[lang=en] .edk button{font-size:12px;letter-spacing:-.045em}
+
+/* B13 뜨친 줄의 상태 */
+.twr small em{font-style:normal;font-weight:600;color:var(--berry)}
+
+/* B17 내 집 단추와 알림 점 */
+.twb .fb.pri{justify-content:center;min-width:64px}
+.fb .dot{background:#C24D6B;box-shadow:0 0 0 2px #fff}
+/* B19 큰 공지: 제목도 본문도 왼쪽 */
+.nwb{text-align:left}
+.nwb .nwc{margin-left:0;margin-right:0}
+#sheet .nwb h2{padding-right:44px;text-wrap:wrap}
+.nwb p{margin-left:0;margin-right:0}
+/* 320 폭에서 아래 장식 그림이 화면을 옆으로 밀던 것 */
+html,body{overflow-x:clip}

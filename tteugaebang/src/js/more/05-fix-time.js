@@ -28,11 +28,11 @@ function tcH(){
  v=tcNow(),
  b=tcMin(id,k),
  B=(d,t)=>`<button type="button" data-a="tcD" data-id="${d}" ${d<0&&!v?'disabled':''}>${t}</button>`;
- return`${w.length>1?`<p class="pl">작품</p><div class="pick">${w.map(i=>`<button type="button" data-a="tcI" data-id="${i}" aria-pressed="${i==id}">${esc(P(i).name)}</button>`).join('')}</div>`:''}<p class="pl">언제</p><div class="pick">${L.map(q=>`<button type="button" data-a="tcK" data-id="${q}" aria-pressed="${q==k}">${tcL(q)}</button>`).join('')}</div>
+ return`${w.length>1?`<p class="pl">작품</p><div class="pick one nmp">${w.map(i=>`<button type="button" data-a="tcI" data-id="${i}" aria-pressed="${i==id}">${esc(P(i).name)}</button>`).join('')}</div>`:''}<p class="pl">언제</p><div class="pick one">${L.map(q=>`<button type="button" data-a="tcK" data-id="${q}" aria-pressed="${q==k}">${tcL(q)}</button>`).join('')}</div>
  <div class="tcv" aria-live="polite"><b>${tcM(v*60)}</b><small>${v==b?k=='old'?'날짜별로 나눠 적기 전 시간이에요':'지금 적힌 시간이에요':v<b?`${tcM(b*60)}에서 ${tcM((b-v)*60)} 뺐어요`:`${tcM(b*60)}에 ${tcM((v-b)*60)} 더했어요`}</small></div>
- <div class="tcb">${B(-60,'−1시간')}${B(-10,'−10분')}${B(-1,'−1분')}${B(60,'+1시간')}${B(10,'+10분')}${B(1,'+1분')}</div><button type="button" class="tcl" data-a="tcD" data-id="0" ${v?'':'style="visibility:hidden"'}>이 시간 모두 빼기</button><button type="button" class="btn main wd" data-a="tcOk">저장</button>`
+ <div class="tcb">${B(-60,'−1시간')}${B(-10,'−10분')}${B(-1,'−1분')}${B(60,'+1시간')}${B(10,'+10분')}${B(1,'+1분')}</div><button type="button" class="lkp del" data-a="tcD" data-id="0" ${v?'':'style="visibility:hidden"'}>이 시간 모두 빼기</button><button type="button" class="btn main wd" data-a="tcOk">저장</button>`
 }
-function tcR(){const e=$('#tc');if(e)e.innerHTML=tcH()}
+function tcR(){const e=$('#tc');if(e){e.innerHTML=tcH();dcSee()}}
 Object.assign(A,{
  ptS:id=>ptSheet(id),
  ptNew(id,e,el){ptMake(P(id),el.dataset.n)},
@@ -86,7 +86,7 @@ Object.assign(A,{
    f:k?'c':el?.dataset.r?'r':'p',
    w:k?dayN(k).L.filter(([i,v])=>P(i)&&v.s>=60).map(q=>q[0]):[id]
   };
-  sheet(`<h2>뜬 시간 고치기</h2><p>잘못 켜 둔 시간을 빼 주세요. 달력 기록도 같이 바뀌어요.</p><div id="tc">${tcH()}</div>`)
+  sheet(`<h2>뜬 시간 고치기</h2><p>잘못 켜 둔 시간을 빼 주세요. 달력 기록도 같이 바뀌어요.</p><div id="tc">${tcH()}</div>`);dcSee()
  },
  tcI(id){TC.id=id;tcR()},
  tcK(k){TC.k=k;tcR()},

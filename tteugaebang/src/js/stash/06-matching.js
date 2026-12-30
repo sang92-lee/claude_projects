@@ -52,7 +52,8 @@ function palUI(){
  const s=$('#sheet').open?$('#sheet').scrollTop:0,y=Y(plB)||S.yarns.find(here)||S.yarns[0];
  plB=y.id;
  sheet(`<h2>어울리는 색</h2><p class="pl">어떤 실로 뜰까요?</p>${pick('plb',plB,S.yarns.filter(here).map(y=>[y.id,`<svg class="yb0" viewBox="-15 -15 30 30">${ball(hex(y.color),13)}</svg>${esc(y.name)}`]))}<p class="pl">마음에 드는 걸 누르면 이 색으로 새 작품을 시작해요</p>${palHtml(hex(y.color),'palGo')}<p class="muted">색 고리에서 어울리는 자리를 고른 거예요. 비슷한 실이 선반에 있으면 그 실 색으로 보여줘요.</p>`);
- $('#sheet').scrollTop=s
+ $('#sheet').scrollTop=s;
+ dcSee()
 }
 Object.assign(WA,{
  left(id){const p=P(id),v=leftOf(p),f=fOf(v);lf={id,f,w:linkY(p)?Math.max(0,Math.round(v-f)):0,t:0};leftUI()},

@@ -1,7 +1,7 @@
 /* ---------- 코코: 마을을 굴러다니는 안내 실뭉치 (사람 아님, 준비해 둔 답만 한다) ---------- */
 // 폰마다 한 명씩 따로 나온다. 서버로 보내는 것은 없다
 const CO={x:0,y:0,on:0,path:[],sp:80,next:0,dir:1,tr:[],say:'',st:0,q:[],gap:0,key:'',was:[],tour:null,log:[]};
-const coS=(z=0)=>`<svg viewBox="-32 -62 64 70"><path d="M2-42Q-8-56 4-58Q14-57 8-49Q3-44 0-49" fill="none" stroke="#C98F2E" stroke-width="3.4" stroke-linecap="round"/><g transform="translate(0 -21)">${ball('#F5CB6B',22)}<circle r="22" fill="none" stroke="#C98F2E" stroke-width="2.4"/><ellipse cy="2" rx="16" ry="11.500" fill="#F9DB92"/>${z?'<path d="M-10 0q3 3 6 0M4 0q3 3 6 0" fill="none" stroke="#5A3650" stroke-width="2.4" stroke-linecap="round"/>':'<circle cx="-7" r="3.200" fill="#5A3650"/><circle cx="7" r="3.200" fill="#5A3650"/><circle cx="-6" cy="-1.200" r="1.100" fill="#fff"/><circle cx="8" cy="-1.200" r="1.100" fill="#fff"/>'}<ellipse cx="-12" cy="5" rx="3.200" ry="2.200" fill="#F09A9F"/><ellipse cx="12" cy="5" rx="3.200" ry="2.200" fill="#F09A9F"/><path d="M-3 5q3 3.500 6 0" fill="none" stroke="#5A3650" stroke-width="2.200" stroke-linecap="round"/></g></svg>`;
+const coS=(z=0)=>dood(`<svg viewBox="-32 -62 64 70"><path d="M2-42Q-8-56 4-58Q14-57 8-49Q3-44 0-49" fill="none" stroke="#C98F2E" stroke-width="3.4" stroke-linecap="round"/><g transform="translate(0 -21)">${ball('#F5CB6B',22)}<circle r="22" fill="none" stroke="#C98F2E" stroke-width="2.4"/><ellipse cy="2" rx="16" ry="11.500" fill="#F9DB92"/>${z?'<path d="M-10 0q3 3 6 0M4 0q3 3 6 0" fill="none" stroke="#5A3650" stroke-width="2.4" stroke-linecap="round"/>':'<circle cx="-7" r="3.200" fill="#5A3650"/><circle cx="7" r="3.200" fill="#5A3650"/><circle cx="-6" cy="-1.200" r="1.100" fill="#fff"/><circle cx="8" cy="-1.200" r="1.100" fill="#fff"/>'}<ellipse cx="-12" cy="5" rx="3.200" ry="2.200" fill="#F09A9F"/><ellipse cx="12" cy="5" rx="3.200" ry="2.200" fill="#F09A9F"/><path d="M-3 5q3 3.500 6 0" fill="none" stroke="#5A3650" stroke-width="2.200" stroke-linecap="round"/></g></svg>`,'co'+z,{m:1,c:.18});
 const coOn=()=>S.opt.co!==false;
 function coSay(...l){CO.q=l.filter(Boolean);CO.say=CO.q.shift()||'';CO.st=performance.now();CO.gap=CO.st}
 const coLen=s=>2200+s.length*95;
@@ -39,7 +39,7 @@ function coTalk(){
   const nz=h.on?'':napOf(n[2]*7+n[1]);
   return[
    'h'+h.id+nz,
-   h.on?`${h.n} is knitting right now`:nz=='zz'?`Shh, ${h.n}'s Wiggly is asleep`:nz=='sl'?`${h.n}'s Wiggly looks sleepy`:nz=='up'?`${h.n}'s Wiggly just woke up`:`This is ${h.n}'s home`,
+   h.on?`${fkN(h)} is knitting right now`:nz=='zz'?`Shh, ${fkN(h)}'s Wiggly is asleep`:nz=='sl'?`${fkN(h)}'s Wiggly looks sleepy`:nz=='up'?`${fkN(h)}'s Wiggly just woke up`:`This is ${fkN(h)}'s home`,
    w?`${w} project${(w)==1?'':'s'} are on display. Want to take a look?`:'No projects on display yet'
   ]
  }
@@ -86,7 +86,7 @@ function coTour(){
  const at=s=>{const l=lot(f,s);return{x:l.x+34,y:Math.min(l.y+92,c.y+CH-24)}},
  H=w?[...w.m].filter(([,h])=>h.id!=S.town?.id&&!h.hid):[],
  near=(a,b)=>Math.hypot(lot(f,a).x-c.x-420,lot(f,a).y-c.y-560)-Math.hypot(lot(f,b).x-c.x-420,lot(f,b).y-c.y-560);
- if(H.length){const[s,h]=H.sort((a,b)=>near(a[0],b[0]))[0];A.push([at(s),`This is ${h.n}'s home`,'Go in to see projects and leave a gift'])}
+ if(H.length){const[s,h]=H.sort((a,b)=>near(a[0],b[0]))[0];A.push([at(s),`This is ${fkN(h)}'s home`,'Go in to see projects and leave a gift'])}
  if(w){
   const e=[...Array(12).keys()].filter(s=>!w.m.has(s)).sort(near);
   if(S.town?.f==f)A.push([at(S.town.s),'This is our home!','Hang up your projects and visitors can see them']);
@@ -171,7 +171,7 @@ function coDraw(x,I,lab,see,t,dt,now){
    napFx(x,nz,CO.x+10,CO.y-46,t,1)
   }
  ]);
- lab.push(['Coco, your guide',CO.x,CO.y+15,11.5,'#F9DB92','#5A3650'])
+ if(Math.abs(CO.x-T.me.x)>64||Math.abs(CO.y-T.me.y)>46)lab.push(['Coco, your guide',CO.x,CO.y+15,11.5,'#F9DB92','#5A3650'])
 }
 // 말풍선은 확대해도 늘 읽기 좋은 크기로
 function coBub(x){
@@ -334,7 +334,7 @@ function coSheet(){
  CO.say='';
  CO.q=[];
  CO.gap=performance.now();
- sheet(`<div class="coh">${coS()}<span><h2>Coco</h2><small>The yarn ball who shows you around Knitwood</small></span></div><div class="col" role="log" aria-live="polite">${(CO.log.length?CO.log:[{t:'Ask me anything, about knitting or using Knitwood.'}]).map(coRow).join('')}</div><div class="pick cop">${coMore()}</div><form class="cf cof" data-co="1"><input name="q" maxlength="60" autocomplete="off" placeholder="Ask Coco" aria-label="Ask Coco"><button class="btn main">Ask</button></form><p class="coz"><button type="button" class="lk" data-a="coHide">${coOn()?'Let Coco rest':'Call Coco back'}</button></p>`);
+ sheet(`<div class="coh">${coS()}<span><h2>Coco</h2><small>The yarn ball who shows you around Knitwood</small></span></div><div class="col" role="log" aria-live="polite">${(CO.log.length?CO.log:[{t:'Ask me anything, about knitting or using Knitwood.'}]).map(coRow).join('')}</div><div class="pick cop">${coMore()}</div><form class="cf cof" data-co="1"><input name="q" maxlength="60" autocomplete="off" placeholder="Ask Coco" aria-label="Ask Coco"><button class="btn main">Ask</button></form><button type="button" class="lkp" data-a="coHide">${coOn()?'Let Coco rest':'Call Coco back'}</button>`);
  if(CO.log.length)coEndS()
 }
 function coEndS(){const a=[...document.querySelectorAll('.col .coq')].at(-1);if(a)a.scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'})}

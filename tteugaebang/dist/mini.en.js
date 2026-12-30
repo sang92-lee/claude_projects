@@ -49,7 +49,7 @@ function mmDraw(now){
  x.stroke();
  x.fillStyle='#8A5A34';
  x.fillRect(X(TX)-1.200*d,X(TY)-4*d,2.400*d,6*d);
- dot(TX,TY-200,5,'#6FA765');
+ dot(TX,TY-200,5,'#6FA765',DINK);
  for(const o of LV.m.values())dot(o.x??o.tx,o.y??o.ty,2.200,'#5A3650','#fff');
  if(S.town){
   const l=lot(S.town.f,S.town.s),a=X(l.x),e=X(l.y),z=6*d;

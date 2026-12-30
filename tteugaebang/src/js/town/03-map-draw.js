@@ -87,7 +87,7 @@ function twDraw(now){
   x.lineCap='butt';
   for(const f of vis){const o=cell(f);x.save();x.translate(o.x,o.y);if(ds)x.setLineDash(ds);x.stroke(p);x.stroke(s);x.restore()}
  };
- lay(RV,RH,'#E3B7A4',80);
+ lay(RV,RH,'#B08A78',87);lay(RV,RH,'#E3B7A4',79);
  lay(RV,RH,'#F9DCC9',72);
  lay(RSV,RSH,'#F3C3B4',72);
  lay(RV,RH,'#ffffff',3,[5,9]);
@@ -138,7 +138,7 @@ function twDraw(now){
     ()=>{
      if(d.t=='fl'){
       x.fillStyle=d.c;
-      for(let i=0;i<5;i++){x.beginPath();x.arc(d.x+Math.sin(i*1.257)*5,d.y-Math.cos(i*1.257)*5,4,0,7);x.fill()}
+      x.strokeStyle='#8A6A55';x.lineWidth=1.6;x.beginPath();for(let i=0;i<5;i++){x.moveTo(d.x+Math.sin(i*1.257)*5+4,d.y-Math.cos(i*1.257)*5);x.arc(d.x+Math.sin(i*1.257)*5,d.y-Math.cos(i*1.257)*5,4,0,7)}x.stroke();x.fill();
       x.fillStyle='#F2C25B';
       x.beginPath();
       x.arc(d.x,d.y,3,0,7);
@@ -184,8 +184,8 @@ function twDraw(now){
      if(yd)img(art('y'+yd,()=>`<svg viewBox="-32 -74 66 82">${YARD[yd]}</svg>`,66,82),l.x-54,l.y+16,-32,-74,66,82,.62);
      const g=art('w'+h.w.join(),()=>`<svg viewBox="0 0 108 40">${h.w.map(([a,b],i)=>`<g transform="translate(${54+(i-(h.w.length-1)/2)*34} 21) scale(.27)">${workArt(a,b)}</g>`).join('')}</svg>`,108,40);
      if(h.w.length){
-      x.strokeStyle='#A8714B';
-      x.lineWidth=4;
+      x.strokeStyle=mix('#A8714B',DINK,.6);
+      x.lineWidth=4.6;
       x.beginPath();
       x.moveTo(l.x-56,l.y+72);
       x.lineTo(l.x-56,l.y+34);
@@ -244,7 +244,7 @@ function twDraw(now){
      }
     }
    ]);
-   lab.push([h.n+'네',l.x,l.y+18,15,me?'#C24D6B':'#FFFAF5',me?'#fff':'#5A3650']);
+   lab.push([fkN(h)+'네',l.x,l.y+18,15,me?'#C24D6B':'#FFFAF5',me?'#fff':'#5A3650']);
    if(h.bot)lab.push(['코코 주민',l.x,l.y-4,10.5,'#F9DB92','#5A3650']);
    if(lit)glow.push([l.x,l.y-69]);
    if(!me&&!h.rest&&!LV.m.has(h.id)&&!T.camps.l.some(q=>q.some(v=>v.i==h.id))&&!(T.camp!=null&&T.pp?.some(v=>v.id==h.id))){
@@ -337,8 +337,13 @@ function twDraw(now){
  mmDraw(now);
  campMood(x,cm,t,dt);
  x.setTransform(1,0,0,1,-x0*k,-y0*k);
+ const ml=lab.find(l=>l[4]=='#C24D6B'&&l[3]==12.5);
+ if(ml){
+  const W=l=>{x.font=`700 ${l[3]*.86*k}px "Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif`;return x.measureText(l[0]).width/k/2+9};
+  for(const l of lab)if(l!=ml&&l[3]>=15&&Math.abs(l[1]-ml[1])<W(l)+W(ml)+2&&Math.abs(l[2]-ml[2])<(l[3]+12.5)*.8+1)ml[2]=l[2]+(l[3]+12.5)*.8+2
+ }
  for(const l of lab)pill(x,k,...l);
- ttlAll(x,k,[{k:S.tt?.on,X:m.x,y:m.y+17,me:1},...[...LV.m.values()].filter(o=>o.h).map(o=>({k:o.h.tt,X:o.x,y:o.y+17}))],lab);
+ ttlAll(x,k,[{k:S.tt?.on,X:m.x,y:ml?ml[2]:m.y+17,me:1},...[...LV.m.values()].filter(o=>o.h).map(o=>({k:o.h.tt,X:o.x,y:o.y+17}))],lab);
  tagDraw(x,k);
  coBub(x);
  tkDraw(x,now);
@@ -350,7 +355,7 @@ function twDraw(now){
   e.dataset.k=nk;
   T.near2=near;
   e.hidden=!near||!!(near[3]&&near[2]!='c'&&near[2]!='t'&&near[3].id==S.town?.id);
-  if(near)e.textContent=near[3]?near[2]=='c'?'같이 앉기':near[2]=='t'?'나무 보기':near[2]=='b'?'벤치에 앉기':near[2]=='e'?'교실 들어가기':near[2]=='n'?'정보원 보기':near[2]=='q'?'퀴즈 풀기':(near[3].id==S.town?.id?'내 집':near[3].n+'네')+' 들어가기':S.town?'여기로 이사하기':'여기 살기'
+  if(near)e.textContent=near[3]?near[2]=='c'?'같이 앉기':near[2]=='t'?'나무 보기':near[2]=='b'?'벤치에 앉기':near[2]=='e'?'교실 들어가기':near[2]=='n'?'정보원 보기':near[2]=='q'?'퀴즈 풀기':(near[3].id==S.town?.id?'내 집':fkN(near[3])+'네')+' 들어가기':S.town?'여기로 이사하기':'여기 살기'
  }
  T.nr=near;
  const fd=din?c01(((now-din.t)-110)/90):T.fade;

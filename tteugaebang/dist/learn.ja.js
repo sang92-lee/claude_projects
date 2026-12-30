@@ -25,6 +25,7 @@ function bcDraw(){
  const u=U(p),mk=(p.marks||[]).filter(m=>m.row>=p.rows).sort((a,b)=>a.row-b.row)[0],on=mk&&mk.row==p.rows;
  BC.querySelector('.bcn').textContent=Math.round(p.rows*10)/10;
  BC.querySelector('.bcu').textContent=u;
+ BC.style.setProperty('--n',BC.querySelector('.bcn').textContent.length);
  const e=BC.querySelector('.bcm');
  e.className='bcm'+(on?' on':'');
  e.textContent=on?mk.text:mk?`${mk.row}${u}で ${mk.text}`:p.goal?p.rows<p.goal?`あと${Math.round((p.goal-p.rows)*10)/10}${u}です`:'編めました！':'';
@@ -1543,7 +1544,7 @@ const NRC=[
  ['5','太い糸(極太〜超極太)','5.5~8','11号から','6.5~9','mmで選びます'],
  ['6','とても太い糸(超極太)','8~12.75','ジャンボ8mmから','9~15','mmで選びます']
 ];
-const nrTb=k=>`<div class="grp"><table class="ndl nrc"><thead><tr><th>毛糸<small>海外の糸の番号</small></th>${k!=1?'<th>棒針<small>日本の号数</small></th>':''}${k!=0?'<th>かぎ針<small>日本の号数</small></th>':''}</tr></thead><tbody>${NRC.map(r=>`<tr${r[0]=='4'&&k==0||r[0]=='3'&&k==1?' class="on"':''}><th><b>${r[1]}</b><small>${r[0]}番</small></th>${[[2,3],[4,5]].filter((_,i)=>k==2||k==i).map(([a,b])=>`<td>${r[a]}mm<small>${r[b]}</small></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const nrTb=k=>`<div class="grp"><table class="ndl nrc"><thead><tr><th>毛糸<small>海外の糸の番号</small></th>${k!=1?'<th>棒針<small>mm、日本の号数</small></th>':''}${k!=0?'<th>かぎ針<small>mm、日本の号数</small></th>':''}</tr></thead><tbody>${NRC.map(r=>`<tr${r[0]=='4'&&k==0||r[0]=='3'&&k==1?' class="on"':''}><th><b>${r[1]}</b><small>${r[0]}番</small></th>${[[2,3],[4,5]].filter((_,i)=>k==2||k==i).map(([a,b])=>`<td>${r[a]}<small>${r[b]}</small></td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const nrBox=k=>`<h3>おすすめの針の号数</h3><p class="muted">${k?'はじめてなら、中くらいの糸にかぎ針5mm(8/0号)が持ちやすいです。':'はじめてなら、少し太い糸に棒針5mm(10号くらい)が持ちやすいです。'} 糸のラベルに針のサイズが書いてあれば、まずそれに合わせます。</p>${nrTb(k)}<p class="muted nrn">号数は国やメーカーで少しちがいます。買うときはmmを見ると確実です。</p>`;
 let ED={i:0,c:0};
 const edN=()=>EDU.filter(e=>S.edu?.[e.i]).length,edC=()=>Math.max(edN(),S.edc||0);

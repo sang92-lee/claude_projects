@@ -128,7 +128,7 @@ function campUI(){
  if(!b)return townTab();
  if(!b.querySelector('.cbar'))tBits=['.tw1','.gear','.twb'].map(q=>b.querySelector(q).outerHTML);
  b.classList.add('sit');
- campBits(`<div class="tw1"><b>${C.n}</b><small><i></i>${(T.pp?.length||0)+1}명</small></div>`,`<button class="gear" data-a="cMute" aria-label="모임터 소리 ${S.opt.cq?'켜기':'끄기'}"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/>${S.opt.cq?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M17 9q3 3 0 6M19.500 6.500q5 5.500 0 11"/>'}</svg></button>`,
+ campBits(`<div class="tw1"><b>${C.n}</b><small><i></i>둘러앉은 ${(T.pp?.length||0)+1}명</small></div>`,`<button class="gear" data-a="cMute" aria-label="모임터 소리 ${S.opt.cq?'켜기':'끄기'}"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/>${S.opt.cq?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M17 9q3 3 0 6M19.500 6.500q5 5.500 0 11"/>'}</svg></button>`,
  `<div class="twb cbar">${p?`<button class="tg${on?' on':''}" data-a="timer" aria-label="${on?'쉬기':'뜨기 시작'}">${ic(on?'stop':'play')}${on?`<span class="tm">${clock(running())}</span>`:'시작'}</button><button class="rw" data-a="pickP"><small>${esc(p.name)}</small><b>${Math.round(p.rows*10)/10}${U(p)}</b></button><button class="pm" data-a="cDec" aria-label="하나 빼기">${ic('minus')}</button><button class="pm pl1" data-a="cRow" aria-label="하나 더하기">${ic('plus')}</button>`:'<button class="btn main" data-a="editP" style="flex:1">뜰 작품 고르기</button>'}</div>`);
  b.querySelector('.cside')?.remove();
  b.insertAdjacentHTML('beforeend',`<div class="cside"><div class="emo" ${T.emo?'':'hidden'}>${EMO.map((e,i)=>`<button data-a="cEmo" data-id="${i}">${e}</button>`).join('')}</div><button class="rb" data-a="tkOpen" aria-label="말하기">${ic('talk')}<i class="dot tkn" ${TK.nw?'':'hidden'}></i></button><button class="rb" data-a="cSay" aria-label="한마디 하기" aria-expanded="${!!T.emo}">${ic('smile')}</button><button class="rb" data-a="cOut" aria-label="일어나기">${ic('up')}</button></div>`);
@@ -216,6 +216,11 @@ function campLay(x,ci,d,f,{I,lab,img,t,now}){
    e(186,118,mix(C.mat,'#ffffff',.5));
    e(174,107,mix(C.mat,'#4a3040',.18),4);
    e(174,106,C.mat);
+   x.strokeStyle=DINK+'a0';
+   x.lineWidth=3.2;
+   x.beginPath();
+   x.ellipse(cx,cy-5,186.5,118.5,.012,0,7);
+   x.stroke();
    x.strokeStyle=mix(C.mat,'#ffffff',.5);
    x.lineWidth=4;
    x.setLineDash([9,8]);
@@ -264,6 +269,9 @@ function campLay(x,ci,d,f,{I,lab,img,t,now}){
     x.beginPath();
     x.ellipse(X,Y-1,34,10.5,0,0,7);
     x.fill();
+    x.strokeStyle=DINK+'b0';
+    x.lineWidth=2.4;
+    x.stroke();
     x.strokeStyle='#ffffff88';
     x.lineWidth=1.4;
     x.setLineDash([3,3]);

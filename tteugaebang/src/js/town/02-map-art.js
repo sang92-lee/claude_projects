@@ -31,17 +31,13 @@ function art(K,mk,w,h){
  a={c:null};
  tArt.set(K,a);
  if(tArt.size>170)tArt.delete(tArt.keys().next().value);
- bake(mk(),w*T.q,h*T.q).then(c=>a.c=c,()=>{}).finally(()=>baking--);
+ bake(DOK.test(K)?dood(mk(),K):mk(),w*T.q,h*T.q).then(c=>a.c=c,()=>{}).finally(()=>baking--);
  return null
 }
 const so=(p,f,s,w=3)=>`<path d="${p}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`,
 dk2=(c,t=.24)=>mix(c,'#5a3040',t),
 sha=(w,h=9)=>`<ellipse cx="0" cy="2" rx="${w}" ry="${h}" fill="#4d5a3a" opacity=".2"/>`;
-const hutS=(c,lit,ho=0)=>{
- if(ho)return houseS(c,lit,ho);
- const d=dk2(c),l=mix(c,'#ffffff',.5);
- return`<svg viewBox="-66 -152 132 168">${sha(62,11)}${so('M-50-24C-58-96-30-124 0-124S58-96 50-24Z',c,d)}<path d="M-34-34C-40-84-22-112-10-118M-12-32C-14-80-8-108-3-120M12-32C14-80 8-108 3-120M34-34C40-84 22-112 10-118" fill="none" stroke="${l}" stroke-width="4" opacity=".75"/>${so('M-46-34H46Q60-34 60-18T46-2H-46Q-60-2-60-18T-46-34Z',l,d)}<path d="${[-44,-32,32,44].map(q=>`M${q}-27v18`).join('')}" fill="none" stroke="${d}" stroke-width="3" opacity=".45"/><path d="${fuzz(0,-130,16,15,14,3,4)}" fill="${l}" stroke="${d}" stroke-width="3"/>${so('M-17 0V-26Q-17-46 0-46T17-26V0Z','#A8714B',dk2('#A8714B',.4))}<circle cx="8" cy="-19" r="2.6" fill="#FFE9B0"/><circle cx="0" cy="-74" r="14" fill="${lit?'#FFE08A':'#8FA6B8'}" stroke="${d}" stroke-width="3"/><path d="M0-87v26M-13-74h26" fill="none" stroke="${d}" stroke-width="2.4"/></svg>`
-};
+const hutS=(c,lit,ho=0)=>hutDS(c,lit,ho);
 const treeS=(c,k)=>k?`<svg viewBox="-34 -96 68 106">${sha(24,7)}<path d="M0 0V-20" fill="none" stroke="#A8714B" stroke-width="9"/>${[0,1,2].map(i=>so(`M${-28+i*6}-${14+i*24}Q0-${4+i*24} ${28-i*6}-${14+i*24}L0-${58+i*17}Z`,mix(c,'#ffffff',i*.14),dk2(c))).join('')}</svg>`:`<svg viewBox="-34 -96 68 106">${sha(22,7)}<path d="M0 0V-26" fill="none" stroke="#A8714B" stroke-width="9"/><g transform="translate(0 -52)">${ball(c,27)}<circle r="27" fill="none" stroke="${dk2(c)}" stroke-width="3"/></g></svg>`;
 // 해변: 야자나무, 조개와 불가사리. 바다는 숲 오른쪽 끝에 있다
 const SEAX=800,seaX=y=>SEAX+8*Math.sin(y/CH*Math.PI*10)+5*Math.sin(y/CH*Math.PI*22);
@@ -78,7 +74,7 @@ function seaDraw(x,o,t){
 const mushS=c=>`<svg viewBox="-18 -30 36 36">${sha(12,4)}${so('M-5 0V-10H5V0Z','#FFF6E6','#C9A08A',2.4)}${so('M-14-9Q-13-25 0-25T14-9Z',c,dk2(c),2.6)}<circle cx="-5" cy="-16" r="2.4" fill="#fff"/><circle cx="5" cy="-14" r="2" fill="#fff"/></svg>`;
 // 숲마다 다른 쉼터
 const LAND=[
- ()=>`<path d="M-30-4L28-16M30-4L-28-16" fill="none" stroke="#8A5A34" stroke-width="11"/><path d="M0-14Q-30-22-18-48Q-12-40-8-44Q-10-66 6-78Q4-60 16-52Q30-30 0-14Z" fill="#F2914A" stroke="#C25A2E" stroke-width="3"/><path d="M0-16Q-14-24-4-42Q14-28 0-16Z" fill="#FFE08A"/><ellipse cx="-60" cy="-8" rx="16" ry="10" fill="#A8714B" stroke="#6B4028" stroke-width="3"/><ellipse cx="60" cy="-8" rx="16" ry="10" fill="#A8714B" stroke="#6B4028" stroke-width="3"/>`,
+ ()=>`<path d="M-30-4L28-16M30-4L-28-16" fill="none" stroke="#8A5A34" stroke-width="11"/><path d="M0-14Q-30-22-18-48Q-12-40-8-44Q-10-66 6-78Q4-60 16-52Q30-30 0-14Z" fill="#F2914A" stroke="#C25A2E" stroke-width="3"/><path d="M0-16Q-14-24-4-42Q14-28 0-16Z" fill="#FFE08A"/><path d="M-76-11V-1Q-76 7 -60 7T-44-1V-11Z" fill="#96623F" stroke="#6B4028" stroke-width="3"/><ellipse data-n="1" cx="-60" cy="-11" rx="16" ry="7.500" fill="#D2A277" stroke="#6B4028" stroke-width="3.400"/><ellipse data-n="1" cx="-60" cy="-11" rx="7.500" ry="3.200" fill="none" stroke="#A8714B" stroke-width="2"/><path d="M44-11V-1Q44 7 60 7T76-1V-11Z" fill="#96623F" stroke="#6B4028" stroke-width="3"/><ellipse data-n="1" cx="60" cy="-11" rx="16" ry="7.500" fill="#D2A277" stroke="#6B4028" stroke-width="3.400"/><ellipse data-n="1" cx="60" cy="-11" rx="7.500" ry="3.200" fill="none" stroke="#A8714B" stroke-width="2"/>`,
  ()=>`<path d="M0 0V-46" fill="none" stroke="#A8714B" stroke-width="15"/><path d="${fuzz(0,-76,50,34,18,5,3)}" fill="#F7C6D0" stroke="#C98292" stroke-width="3"/><circle cx="-20" cy="-82" r="5" fill="#fff"/><circle cx="14" cy="-92" r="5" fill="#fff"/><circle cx="24" cy="-68" r="5" fill="#fff"/><path d="M-66-4v-14M-26-4v-14M-72-20h52" fill="none" stroke="#8A5A34" stroke-width="7"/>`,
  ()=>`<path d="M-40 2L-26-86" fill="none" stroke="#B98A5E" stroke-width="6"/><path d="M-84-62Q-74-108-24-110Q26-104 34-54Q22-64 10-55Q-2-66-14-58Q-26-68-38-60Q-50-70-62-61Q-74-70-84-62Z" fill="#F2857B" stroke="#B8574F" stroke-width="3"/><path d="M-24-109Q-46-92-38-60Q-26-68-14-58Q-4-90-24-109ZM-24-109Q-70-100-84-62Q-74-70-62-61Q-56-94-24-109ZM-24-109Q8-96 10-55Q22-64 34-54Q26-100-24-109Z" fill="#FFF6E6" opacity=".55"/><path d="M-8 2L4-18H40L48 2" fill="none" stroke="#B98A5E" stroke-width="5"/><path d="M-12-14L-2-34L10-20H44Q48-14 42-12H6Z" fill="#8FC9DE" stroke="#4F8CA8" stroke-width="3"/><path d="M52 4V-18H58V-24H63V-18H69V-24H74V-18H80V4Z" fill="#EBCB8B" stroke="#B9914F" stroke-width="3"/><path d="M62 4V-6Q66-12 70-6V4Z" fill="#B9914F"/>`,
  ()=>`<circle cy="-24" r="28" fill="#fff" stroke="#9DB6C6" stroke-width="3"/><circle cy="-66" r="21" fill="#fff" stroke="#9DB6C6" stroke-width="3"/><path d="M-18-50Q0-38 18-50L20-42Q0-30-20-42Z" fill="#E8694F" stroke="#A8412F" stroke-width="2.5"/><circle cx="-7" cy="-70" r="2.8" fill="#3A2430"/><circle cx="7" cy="-70" r="2.8" fill="#3A2430"/><path d="M0-64l14 4l-14 3Z" fill="#F09A4A"/><path d="M-19-80Q0-100 19-80Z" fill="#8FBAD6" stroke="#4D7594" stroke-width="3"/>`,
@@ -139,15 +135,22 @@ const boardD=(x,t,X,Y,z=13,bg='#F4DDB4',ed='#A8714B')=>{
  x.beginPath();
  x.ellipse(X,Y,20,5,0,0,7);
  x.fill();
- x.strokeStyle='#8A5A34';
- x.lineWidth=7;
  x.beginPath();
  x.moveTo(X,Y);
  x.lineTo(X,Y-27);
+ x.strokeStyle=DINK;
+ x.lineWidth=9.6;
  x.stroke();
+ x.strokeStyle='#8A5A34';
+ x.lineWidth=5.4;
+ x.stroke();
+ x.save();
+ x.translate(X,T0+h/2);
+ x.rotate(Math.sin(X*.7+Y)*.035);
+ x.translate(-X,-T0-h/2);
  x.fillStyle=bg;
- x.strokeStyle=ed;
- x.lineWidth=3.5;
+ x.strokeStyle=mix(ed,DINK,.72);
+ x.lineWidth=4;
  x.beginPath();
  x.roundRect(X-w/2,T0,w,h,5);
  x.fill();
@@ -155,7 +158,8 @@ const boardD=(x,t,X,Y,z=13,bg='#F4DDB4',ed='#A8714B')=>{
  x.fillStyle='#5A3650';
  x.textAlign='center';
  x.textBaseline='middle';
- x.fillText(t,X,T0+h/2+z*.06)
+ x.fillText(t,X,T0+h/2+z*.06);
+ x.restore()
 };
 const pill=(x,k,t,X,y,z=15,bg='#FFFAF5',fg='#5A3650')=>{
  x.font=`700 ${z*.86*k}px "Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif`;

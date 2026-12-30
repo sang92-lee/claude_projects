@@ -9,10 +9,10 @@ const mpRd=(()=>{
 function mpWood([f,n,o]){
  const e=thm(f),
  c=(f-1)%6,
- tr=(e.sea?palmS(e.t[0]):treeS(e.t[0],c==3)).replace(/<\/?svg[^>]*>/g,''),
+ tr=dood(e.sea?palmS(e.t[0]):treeS(e.t[0],c==3),'mp'+f,{k:.8,h:0}).replace(/<\/?svg[^>]*>/g,''),
  at=(x,y,s,g)=>`<g transform="translate(${x} ${y}) scale(${s})">${g}</g>`,
  cn=T.camps.n[c];
- return`<button data-a="twGo" data-id="${f}" ${f==T.f?'aria-current="true"':''}><svg viewBox="0 0 105 140" aria-hidden="true"><path d="M0 0H105V140H0Z" fill="${e.g}"/>${e.sea?`<path d="M${SEAX/8} 0H105V140H${SEAX/8}Z" fill="#7FC6DC"/><path d="M${SEAX/8} 0q-4 12 0 23t0 24t0 23t0 23t0 24t0 23" fill="none" stroke="#fff" stroke-width="2.500"/>`:''}<path d="${mpRd}" fill="none" stroke="#D9BFA6" stroke-width="13"/><path d="${mpRd}" fill="none" stroke="#FFF6EC" stroke-width="10"/>${at(18,57,.36,tr)}${at(35,34,.26,tr)}${at(e.sea?80:79,53,e.sea?.27:.33,LAND[c]())}${at(17,97,.28,tr)}${e.sea?'':at(90,99,.28,tr)}</svg><span><b>${woodN(f)}</b><small>${n?n+'집':'빈 숲'}${cn?`, ${CAMPS[c].n.replace(' 모임터','')} ${cn}명`:''}</small></span>${o?`<i aria-label="${o}명 뜨는 중">${o}</i>`:''}</button>`
+ return`<button data-a="twGo" data-id="${f}" ${f==T.f?'aria-current="true"':''}><svg viewBox="0 0 105 140" aria-hidden="true"><path d="M0 0H105V140H0Z" fill="${e.g}"/>${e.sea?`<path d="M${SEAX/8} 0H105V140H${SEAX/8}Z" fill="#7FC6DC"/><path d="M${SEAX/8} 0q-4 12 0 23t0 24t0 23t0 23t0 24t0 23" fill="none" stroke="#fff" stroke-width="2.500"/>`:''}<path d="${mpRd}" fill="none" stroke="#D9BFA6" stroke-width="13"/><path d="${mpRd}" fill="none" stroke="#FFF6EC" stroke-width="10"/>${at(18,57,.36,tr)}${at(35,34,.26,tr)}${at(e.sea?80:79,53,e.sea?.27:.33,doodIn(LAND[c](),'-86 -114 172 126','ml'+c,{k:.8,h:0}))}${at(17,97,.28,tr)}${e.sea?'':at(90,99,.28,tr)}</svg><span><b>${woodN(f)}</b><small>${n?n+'집':'빈 숲'}${cn?`, ${CAMPS[c].n.replace(' 모임터','')} ${cn}명`:''}</small></span>${o?`<i aria-label="${o}명 뜨는 중">${o}</i>`:''}</button>`
 }
 function mpDraw(m){
  const by=new Map((m?.f||[]).map(q=>[q[0],q])),
@@ -23,7 +23,15 @@ function mpDraw(m){
  me=T.me,
  h=w&&lot(w.f,w.s),
  dn=TR.v;
- smk('map',mapSheet),sheet(`<h2>숲 지도</h2><p class="muted mps">${!m?'가고 싶은 곳을 누르면 걸어가요.':`가고 싶은 곳을 누르면 걸어가요. ${m.on?`지금 ${m.on}명이 뜨고 있어요.`:m.bot?`모두 ${m.all}집과 코코 주민 ${m.bot}집이 살아요.`:`모두 ${m.all}집이 살아요.`}`}</p><div class="mpb2" style="aspect-ratio:${CW*COLS}/${H}"><div class="mpt" style="height:${(PKH/H*100).toFixed(3)}%"><button data-a="trGo" ${T.f<0?'aria-current="true"':''}><svg viewBox="0 0 105 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 0H105V100H0Z" fill="#B9D494"/><path d="M52.500 58V100" stroke="#D9BFA6" stroke-width="13"/><path d="M52.500 58V100" stroke="#FFF6EC" stroke-width="10"/><ellipse cx="52.500" cy="62" rx="36" ry="13" fill="#FFF6EC" stroke="#D9BFA6" stroke-width="1.500"/></svg><em class="mptr">${trMini()}</em><span><b>중앙나무공원</b>${dn&&!dn.d?`<small>나무 옷 ${Math.floor(dn.r/dn.g*100)}%</small>`:''}</span></button></div><div class="mpg">${[...Array(T.last)].map((_,i)=>mpWood(by.get(i+1)||[i+1,0,0])).join('')}</div>${h?`<div class="mph" style="${at(h.x,h.y)}" role="img" aria-label="우리 집"><svg viewBox="-16 -16 32 32"><path d="M-13 0L0-12L13 0H9V12H-9V0Z" fill="#C24D6B" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M-3 12V4H3V12Z" fill="#fff"/></svg></div>`:''}${me?`<div class="mpm" style="${at(me.x,me.y)}" role="img" aria-label="내가 있는 곳">${dFace2()}<b>나</b></div>`:''}</div>${w?`<button type="button" class="btn dfx lvh" style="margin-top:14px" data-a="lvHid" aria-pressed="${!S.opt.hid}"><b>걷는 내 모습 보여주기</b><i></i></button>`:''}`)
+ smk('map',mapSheet),sheet(`<h2>숲 지도</h2><p class="muted mps">${!m?'가고 싶은 곳을 누르면 걸어가요.':`가고 싶은 곳을 누르면 걸어가요. ${m.on?`지금 ${m.on}집이 뜨는 중이에요.`:m.bot?`모두 ${m.all}집과 코코 주민 ${m.bot}집이 살아요.`:`모두 ${m.all}집이 살아요.`}`}</p><div class="mpb2" style="aspect-ratio:${CW*COLS}/${H}"><div class="mpt" style="height:${(PKH/H*100).toFixed(3)}%"><button data-a="trGo" ${T.f<0?'aria-current="true"':''}><svg viewBox="0 0 105 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 0H105V100H0Z" fill="#B9D494"/><path d="M52.500 58V100" stroke="#D9BFA6" stroke-width="13"/><path d="M52.500 58V100" stroke="#FFF6EC" stroke-width="10"/><ellipse cx="52.500" cy="62" rx="36" ry="13" fill="#FFF6EC" stroke="#D9BFA6" stroke-width="1.500"/></svg><em class="mptr">${trMini()}</em><span><b>중앙나무공원</b>${dn&&!dn.d?`<small>나무 옷 ${Math.floor(dn.r/dn.g*100)}%</small>`:''}</span></button></div><div class="mpg">${[...Array(T.last)].map((_,i)=>mpWood(by.get(i+1)||[i+1,0,0])).join('')}</div>${h?`<div class="mph" style="${at(h.x,h.y)}" role="img" aria-label="우리 집"><svg viewBox="-16 -16 32 32"><path d="M-13 0L0-12L13 0H9V12H-9V0Z" fill="#C24D6B" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M-3 12V4H3V12Z" fill="#fff"/></svg></div>`:''}${me?`<div class="mpm" style="${at(me.x,me.y)}" role="img" aria-label="내가 있는 곳">${dFace2()}<b>나</b></div>`:''}</div>${w?`<button type="button" class="btn dfx lvh" style="margin-top:14px" data-a="lvHid" aria-pressed="${!S.opt.hid}"><b>걷는 내 모습 보여주기</b><i></i></button>`:''}`);
+ mpFix()
+}
+// 내 표시나 집이 숲 이름표에 걸리면 이름표 바로 위로 올린다. 둘이 겹치면 집을 옆으로 민다
+function mpFix(){
+ const R=e=>e.getBoundingClientRect(),hit=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom-2&&a.bottom>b.top+2,
+ N=[...document.querySelectorAll('.mpb2 button>span')],me=$('.mpm'),hm=$('.mph');
+ for(const e of[me,hm]){if(!e)continue;e.style.translate='';const q=N.map(R).find(q=>hit(R(e),q));if(q)e.style.translate=`0 ${Math.round(q.top-R(e).bottom+2)}px`}
+ if(me&&hm&&hit(R(me),R(hm))){const y=hm.style.translate.split(' ')[1]||'0px',d=R(hm).left+15<R(me).left+22&&R(me).left>40?-34:34;hm.style.translate=`${Math.round(R(me).left+22-R(hm).left-15)+d}px ${y}`}
 }
 let mpC=null;
 async function mapSheet(){
@@ -71,14 +79,14 @@ function trek(X,Y,then){
 // 창을 닫고 걷기 시작한다. 모임터에 앉아 있었으면 먼저 일어난다
 function walkTo(X,Y,then){close();if(T.camp!=null)campOut();if(!T.me||tab!='town'){tab='town';view=null;render();nav()}hap(6);trek(X,Y,then)}
 const faceS=h=>`<svg viewBox="-68 -162 136 178">${critter(h.k,h.c,{cloth:h.cl||'#D98891',acc:ACCS[h.ac]?h.ac:'',knit:false})}</svg>`,
-row=h=>`<button class="twr" data-a="twIn" data-id="${h.id}">${h.k?faceS(h):''}<span><b>${esc(h.n)}</b><small>${h.f?woodN(h.f):''}${h.on?' 지금 뜨는 중':''}</small></span></button>`;
+row=h=>`<button class="twr" data-a="twIn" data-id="${h.id}">${h.k?faceS(h):''}<span><b>${esc(fkN(h))}</b><small>${h.f?woodN(h.f):''}${h.on?`<em>${h.f?' · ':''}지금 뜨는 중</em>`:''}</small></span></button>`;
 // 뜨친: 요청을 보내고 상대가 수락하면 서로 뜨친이 된다
 const palN=n=>{
  T.rq=n||0;
  const d=$('.twb .rqn');
  if(d){d.hidden=!T.rq;d.textContent=T.rq>9?'9+':T.rq||'';d.closest('button').setAttribute('aria-label',T.rq?`뜨친, 받은 요청 ${T.rq}개`:'뜨친')}
 };
-const palRow=(h,b)=>`<div class="twr">${`<button class="pin" data-a="twIn" data-id="${h.id}">${h.k?faceS(h):''}<span><b>${esc(h.n)}</b><small>${h.f?woodN(h.f):''}${h.on?' 지금 뜨는 중':''}</small></span></button>`}${b.map(([m,t,c])=>`<button class="btn ${c||''}" data-a="palAct" data-id="${m}.${h.id}">${t}</button>`).join('')}</div>`;
+const palRow=(h,b)=>`<div class="twr">${`<button class="pin" data-a="twIn" data-id="${h.id}">${h.k?faceS(h):''}<span><b>${esc(fkN(h))}</b><small>${h.f?woodN(h.f):''}${h.on?`<em>${h.f?' · ':''}지금 뜨는 중</em>`:''}</small></span></button>`}${b.map(([m,t,c])=>`<button class="btn ${c||''}" data-a="palAct" data-id="${m}.${h.id}">${t}</button>`).join('')}</div>`;
 async function palsDraw(){
  const b=$('#twl.pals');
  if(!b)return;
@@ -92,20 +100,22 @@ async function palsDraw(){
  const on=new Set([...d.fr,...d.rq,...d.sent].map(h=>h.id)),old=(S.fr||[]).filter(q=>!on.has(q.id)&&q.id!=S.town?.id);
  if(old.length!=S.fr.length){S.fr=old;save()}
  const L=(t,l,f)=>l.length?`<p class="pl">${t}</p>${l.map(f).join('')}`:'';
- b.innerHTML=L(`받은 도안 ${(d.pt||[]).length}`,d.pt||[],shRow)+L(`받은 요청 ${d.rq.length}`,d.rq,h=>palRow(h,[['yes','수락','main'],['no','거절']]))+L(`뜨친 ${d.fr.length}명`,d.fr,h=>palRow(h,[]))+L('보낸 요청',d.sent,h=>palRow(h,[['undo','취소']]))+L('전에 담아둔 집',old.slice(0,30),h=>palRow({...h,k:''},[['ask','요청']]))||`<p class="muted" style="margin-top:16px">${S.town?'아직 뜨친이 없어요. 이름으로 찾거나 놀러 간 집에서 뜨친 요청을 보내보세요.':'집을 지으면 뜨친 요청을 주고받을 수 있어요.'}</p>`;
+ b.innerHTML=L(`받은 도안 ${(d.pt||[]).length}`,d.pt||[],shRow)+L(`받은 요청 ${d.rq.length}`,d.rq,h=>palRow(h,[['yes','수락','main'],['no','거절']]))+L(`뜨친 ${d.fr.length}명`,d.fr,h=>palRow(h,[]))+L('보낸 요청',d.sent,h=>palRow(h,[['undo','취소']]))+L('전에 담아둔 집',old.slice(0,30),h=>palRow({...h,k:''},[['ask','요청']]))||`<div class="bde"><b>아직 뜨친이 없어요</b><p>${S.town?'이름으로 찾거나, 놀러 간 집에서 뜨친 요청을 보내 보세요.':'집을 지으면 뜨친 요청을 주고받을 수 있어요.'}</p></div>`;
  fillImgs(b)
 }
 async function palsSheet(){
  smk('pal',palsSheet),sheet(`<h2>뜨친</h2><form data-tw="find" class="cf"><input name="q" maxlength="8" placeholder="이름으로 찾기" aria-label="뜨친 이름" autocomplete="off"><button class="btn main">찾기</button></form><div id="twl" class="pals" aria-live="polite"><p class="muted" style="margin-top:16px">누가 있나 보고 있어요</p></div>${S.town?'<button class="btn" style="width:100%;margin-top:16px" data-a="twInv">친구를 옆집으로 부르기</button>':''}`);
  await palsDraw()
 }
+const FKNM=['소매','실나무','덜뜬이','모자집 도토리','바늘도치','자투리'],
+fkN=h=>h.bot&&LANG!='ko'&&FKNM[h.bot-1]||h.n;
 const FOLKT=[
- '보풀이는 하루에 몇 단씩만 떠요. 느려도 매일 떠요.',
- '또롱이는 마음에 안 들면 풀고 다시 떠요. 그래서 단이 가끔 줄어요.',
- '알록이는 색 욕심이 많아요. 작품마다 색이 달라요.',
- '꾸벅이는 낮에는 졸고 밤에 떠요.',
- '첫코는 이제 막 배웠어요. 컵받침만 계속 떠요.',
- '솔솔이는 뜨다가 자꾸 딴생각을 해요. 그래도 끝까지 떠요.'
+ '소매는 하루에 몇 단씩만 떠요. 느려도 매일 떠요. 그래서 소매가 자꾸 길어져요.',
+ '실나무는 마음에 안 들면 풀고 다시 떠요. 그래서 단이 가끔 줄어요.',
+ '덜뜬이는 아직 덜 떠졌어요. 색 욕심이 많아서 작품마다 색이 달라요.',
+ '모자집 도토리는 낮에는 모자 속에서 졸고 밤에 떠요.',
+ '바늘도치는 이제 막 배웠어요. 뾰로통한 얼굴로 컵받침만 계속 떠요.',
+ '자투리는 둥지에서 하늘을 보다 자꾸 딴생각을 해요. 그래도 끝까지 떠요.'
 ],
 FKN='코코 주민',
 FKC='코코가 데려온 주민이에요. 사람이 아니고, 정해진 대로 움직여요.',
@@ -198,5 +208,5 @@ async function moveIn(n,o){
 function joinSheet(at){
  T.jat=Array.isArray(at)?at:null;
  const l=hangs();
- sheet(`<h2>뜨숲으로 이사 오기</h2><form data-tw="join"><label class="dn"><span class="pl">뜨친들이 부를 이름</span><input name="n" maxlength="8" autocomplete="off" placeholder="본명 말고 별명으로" value="${esc(S.me.name||'')}" required></label><p class="pl">집 색</p>${roofs(S.roof||ROOF[0])}<p class="muted">이사 오면 별명, 캐릭터, 걸어둔 작품${l.length?` ${l.length}개`:''}의 이름과 단수, 뜬 시간, 실, 바늘, 그리고 지금 뜨는 중인지가 뜨숲에 온 누구에게나 보여요. 사진은 따로 켜기 전에는 안 보여요. 이사 가면 모두 지워져요.</p><button class="btn main" style="width:100%">여기로 이사 오기</button></form><button class="lk" data-a="acIn">이미 계정이 있어요</button>`)
+ sheet(`<h2>뜨숲으로 이사 오기</h2><form data-tw="join"><label class="dn"><span class="pl">뜨친들이 부를 이름</span><input name="n" maxlength="8" autocomplete="off" placeholder="본명 말고 별명으로" value="${esc(S.me.name||'')}" required></label><p class="pl">집 색</p>${roofs(S.roof||ROOF[0])}<p class="muted">이사 오면 별명, 캐릭터, 걸어둔 작품${l.length?` ${l.length}개`:''}의 이름과 단수, 뜬 시간, 실, 바늘, 그리고 지금 뜨는 중인지가 뜨숲에 온 누구에게나 보여요. 사진은 따로 켜기 전에는 안 보여요. 이사 가면 모두 지워져요.</p><button class="btn main" style="width:100%">여기로 이사 오기</button></form><button type="button" class="lkp" data-a="acIn">이미 계정이 있어요</button>`)
 }

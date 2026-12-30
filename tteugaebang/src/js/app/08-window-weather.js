@@ -156,6 +156,7 @@ async function room(){
  draw();
  drawPv()
 }
+let LBS=[];
 function label(x,k,s,n,t,me){
  if(!me&&LANG!='ko'){
   t=t.replace(/^(\d+) min$/,'$1m');
@@ -168,7 +169,14 @@ function label(x,k,s,n,t,me){
  x.font=`700 ${10.4*k}px "Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif`;
  const a=x.measureText(n).width;
  x.font=`600 ${9.8*k}px "Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif`;
- const b=x.measureText(t).width,w=a+b+17*k,h=18*k,X=Math.max(3*k,Math.min(387*k-w,s.x*k-w/2)),Y=s.ty*k;
+ let b=x.measureText(t).width,w=a+b+17*k,X=Math.max(3*k,Math.min(387*k-w,s.x*k-w/2)),Y=s.ty*k;
+ const h=18*k,bad=()=>LBS.find(q=>X<q[2]+3*k&&X+w>q[0]-3*k&&Y<q[3]+1*k&&Y+h>q[1]-1*k);
+ // 겹치면 옆으로, 그래도 겹치면 시간을 떼고 옆으로, 마지막에는 위로
+ const slip=()=>{const q=bad();if(!q)return;const L=q[0]-4*k-w,R=q[2]+4*k,o=X;for(X of s.x*k<(q[0]+q[2])/2?[L,R]:[R,L])if(X>=3*k&&X+w<=387*k&&Math.abs(X-o)<26*k&&!bad())return;X=o};
+ slip();
+ if(bad()&&!me){t='';b=0;w=a+13*k;X=Math.max(3*k,Math.min(387*k-w,s.x*k-w/2));slip()}
+ for(let q,i=0;i<3&&(q=bad());i++)Y=q[1]-h-2*k;
+ LBS.push([X,Y,X+w,Y+h]);
  x.beginPath();
  x.roundRect(X,Y,w,h,h/2);
  x.fillStyle=me?'#C24D6B':'#FFFDF8';

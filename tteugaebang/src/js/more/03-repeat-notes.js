@@ -17,7 +17,7 @@ function rmList(f){
  s=g('s');
  let c=g('c');
  const o=[];
- if(s<1||n<1||(n>1&&e<1)||!t)return o;
+ if(s<1||n<1||(n>1&&e<1)||!t||d&&g('k')<1)return o;
  for(let i=0;i<n;i++){
   let x=t;
   if(d){x=`${g('k')}${t.replace('코 ','코 ')}`;if(c){c+=(d=='-'?-1:1)*g('k');if(c<1)break;x+=`, 그러면 ${c}코`}}

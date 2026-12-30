@@ -18,6 +18,7 @@ function acLost(){
  S.acct='';
  S.fk='';
  S.town=null;
+ dvHide();
  BX={};
  bxKeep();
  LV.hi=null;
@@ -126,6 +127,7 @@ async function acOut2(m,e,el){
  S.acct='';
  S.fk='';
  S.town=null;
+ dvHide();
  S.fr=[];
  BX={};
  bxKeep();
@@ -146,7 +148,7 @@ async function acOut2(m,e,el){
 }
 const acDel=()=>sheet(`<h2>계정을 지울까요?</h2><p>집과 뜨친, 받은 선물, 계정에 저장한 뜨개 기록과 사진이 서버에서 모두 지워지고 되돌릴 수 없어요. 이 폰에 있는 기록은 그대로 남아요.</p><button class="btn bad" style="width:100%" data-a="twLeave">계정 지우기</button><button class="lk" data-a="close" style="display:block">그만두기</button>`);
 Object.assign(WA,{acMan,acIdS,acPw,acOut,acOut2,acDel});
-const acSheet=(m,id='')=>sheet(`<h2>${m=='new'?S.town?'내 집에 계정 만들기':'계정 만들기':'로그인'}</h2><form data-tw="acct" data-m="${m}"><p class="muted">${m=='new'?(bxEmpty(S)?'폰을 바꿔도 이 아이디로 내 집과 기록이 돌아와요.':'지금 기록은 그대로 있고, 계정에도 저장돼요. 폰을 바꿔도 돌아와요.'):'계정을 만들 때 쓴 아이디와 비밀번호를 넣어 주세요.'}</p><label class="dn"><span class="pl">아이디</span><input name="id" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="${m=='new'?'한글, 영어, 숫자 2~12자':''}" value="${esc(id)}" required></label><label class="dn"><span class="pl">비밀번호</span><input name="pw" type="password" maxlength="64" autocomplete="${m=='new'?'new':'current'}-password" placeholder="${m=='new'?'8자 이상':''}" required></label>${pwEye}<p class="ace" role="alert"></p><button class="btn main" style="width:100%">${m=='new'?'계정 만들기':'로그인'}</button></form>${m=='new'?'<p class="muted" style="margin-top:12px">비밀번호를 잊으면 다시 찾아드릴 수 없어요. 다른 데서 쓰지 않는 비밀번호로 정해 주세요. 뜨개 기록, 사진, 도안도 계정에 함께 저장되고 나만 볼 수 있어요.</p>':''}<button class="lk" data-a="${m=='new'?'acIn':'acNew'}" style="display:block">${m=='new'?'이미 계정이 있어요':'계정이 없어요'}</button>${m=='new'?'':'<button class="lk" data-a="kAsk" style="display:block">집 열쇠로 돌아가기</button>'}`);
+const acSheet=(m,id='')=>sheet(`<h2>${m=='new'?S.town?'내 집에 계정 만들기':'계정 만들기':'로그인'}</h2><form data-tw="acct" data-m="${m}"><p class="muted">${m=='new'?(bxEmpty(S)?'폰을 바꿔도 이 아이디로 내 집과 기록이 돌아와요.':'지금 기록은 그대로 있고, 계정에도 저장돼요. 폰을 바꿔도 돌아와요.'):'계정을 만들 때 쓴 아이디와 비밀번호를 넣어 주세요. 한 아이디는 한 곳에서만 쓸 수 있어서, 여기서 로그인하면 다른 곳은 종료됩니다.'}</p><label class="dn"><span class="pl">아이디</span><input name="id" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="${m=='new'?'한글, 영어, 숫자 2~12자':''}" value="${esc(id)}" required></label><label class="dn"><span class="pl">비밀번호</span><input name="pw" type="password" maxlength="64" autocomplete="${m=='new'?'new':'current'}-password" placeholder="${m=='new'?'8자 이상':''}" required></label>${pwEye}<p class="ace" role="alert"></p><button class="btn main" style="width:100%">${m=='new'?'계정 만들기':'로그인'}</button></form>${m=='new'?'<p class="muted" style="margin-top:12px">비밀번호를 잊으면 다시 찾아드릴 수 없어요. 다른 데서 쓰지 않는 비밀번호로 정해 주세요. 뜨개 기록, 사진, 도안도 계정에 함께 저장되고 나만 볼 수 있어요.</p>':''}<button class="lk" data-a="${m=='new'?'acIn':'acNew'}" style="display:block">${m=='new'?'이미 계정이 있어요':'계정이 없어요'}</button>${m=='new'?'':'<button class="lk" data-a="kAsk" style="display:block">집 열쇠로 돌아가기</button>'}`);
 Object.assign(WA,{acNew:()=>acSheet('new'),acIn:()=>acSheet('in')});
 // 서버에 있는 내 집으로 들어간다 (열쇠, 로그인 둘 다)
 function comeHome(r){
@@ -192,6 +194,7 @@ document.addEventListener('submit',async e=>{
   S.fk=k;
   S.acct=id;
   save();
+  await dvAsk(1);
   if(r.id&&!nw){comeHome(await api('me'));if(await bxStart()&&!bxEmpty(S))toast('기록까지 모두 돌아왔어요');return}
   if(!nw)S.town=null;
   await bxStart();

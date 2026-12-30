@@ -42,20 +42,22 @@ async function api(p,b,raw,ms=12000){
  try{
   r=await fetch(API+p,{
    method:b===undefined?'GET':'POST',
-   headers:S.fk?{'x-yarn':S.fk}:{},
+   headers:S.fk?{'x-yarn':S.fk,...(S.acct&&dvId?{'x-dev':dvId}:{})}:{},
    body:b===undefined?undefined:raw?b:JSON.stringify(b),
    cache:'no-store',
-   keepalive:p=='put'&&JSON.stringify(b).length<3e4,
+   keepalive:(p=='put'||p=='dev')&&JSON.stringify(b).length<3e4,
    signal:AbortSignal.timeout(ms)
   })
  }catch(e){throw Error('net')}const j=await r.text().then(t=>JSON.parse(window.SRVT?t.replace(/"(뜨친|이사 간 뜨친|뜨는 중인 것)"/g,(m,k)=>JSON.stringify(SRVT[k])):t)).catch(()=>null);
- if(r.status==401&&j?.error=='login'&&/^(box|blob)/.test(p)&&S.acct)acLost();
+ if(r.status==401&&j?.error=='login'&&/^(box|blob|dev)/.test(p)&&S.acct)acLost();
+ // 이 아이디를 다른 곳에서 열었다
+ if(S.acct&&(r.status==409&&j?.error=='other'||j?.of))dvKick(j.n);
  if(!r.ok||!j)throw Object.assign(Error(j?.error||'net'),{n:j?.n,d:j?.d});
  return j
 }
 // 코코가 멈춘 까닭. 채팅, 정보원, 막힌 단 방법이 같은 말을 쓴다
 const cocoNo=(k,n,d)=>k=='bad'||k=='foul'?`코코가 멈췄어요. 상처 주는 말은 올릴 수 없어요${n?`. ${n}번 더 쓰면 7일 동안 쉬어야 해요`:''}`:k=='adult'?`코코가 멈췄어요. 야한 말은 올릴 수 없어요${n?`. ${n}번 더 쓰면 7일 동안 쉬어야 해요`:''}`:k=='ad'?'코코가 멈췄어요. 광고는 올릴 수 없어요':k=='link'?'코코가 멈췄어요. 링크나 연락처는 올릴 수 없어요':k=='spam'?'코코가 멈췄어요. 같은 말을 되풀이하고 있어요':k=='mute'?`거친 말을 여러 번 써서 코코가 ${d||7}일 동안 쉬게 했어요`:'';
-const oops=e=>(hap('no'),toast)({
+const oops=e=>e.message=='other'?0:(hap('no'),toast)({
  name:'이미 누가 쓰는 이름이에요. 다른 이름은 어때요?',
  once:'이름은 한 번만 바꿀 수 있어요',
  net:'숲에 연결이 안 돼요. 인터넷을 확인해 주세요',
@@ -88,7 +90,9 @@ const workOut=p=>({
 });
 // 뜨기 시작을 안 눌러도 20분 안에 단을 셌으면 뜨는 중(2)이다
 const knOn=()=>S.timer?1:S.projects.some(p=>(p.lt||0)>Math.max(S.rst||0,Date.now()-12e5))?2:0;
-const faceOut=()=>({k:S.me.kind,c:S.me.color,cl:S.me.cloth,ac:S.me.acc||'',o:S.roof||ROOF[0],dc:S.deco||'00000',ho:S.ho||0,rm:S.myr||''}),
+// 친구에게도 지금 방 크기로 보인다
+const rmFace=()=>{const n=typeof sqN=='function'?sqN():3;return S.myr?S.myr.replace(/^y[2-5]/,'y'+n):n>3?sqEnc(sqMine()):''};
+const faceOut=()=>({k:S.me.kind,c:S.me.color,cl:S.me.cloth,ac:S.me.acc||'',o:S.roof||ROOF[0],dc:S.deco||'00000',ho:S.ho||0,rm:rmFace()}),
 putOut=()=>({...faceOut(),w:hangs().map(workOut),on:knOn(),cp:T.camp==null?0:1,...trOut()});
 let sent='',sentOn=0,sentT=0,sending=0,twA=0,twB=0;
 // 뜨기 시작하거나 쉬면 바로 알린다. 곧 화면을 꺼도 가도록 잠깐만 모았다 보낸다

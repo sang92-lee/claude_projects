@@ -572,6 +572,29 @@ export class Forest {
   if (me) { this.key.delete(a); me.a = na; this.key.set(na, me.id); await this.save(me); }  // 쓰던 집을 계정에 잇는다
   return out({id: me?.id || ''});
  }
+ // 한 아이디는 한 곳에서만 쓴다. dv:계정 = {d: 지금 쓰는 곳, t: 거기서 쓰기 시작한 때, tm: 화면을 끄고 뜨는 시간을 재는 중}
+ // 먼저 쓰던 곳이 켜져 있거나 시간을 재고 있으면 물어보고(f), 아니면 바로 옮긴다. x-dev를 안 보내는 옛 판은 막지 않는다
+ dvOf(req) { const d = req.headers.get('x-dev') || ''; return /^[0-9a-f]{16}$/.test(d) ? d : ''; }
+ async dvGet(a) { const u = a && await this.st.get('k:' + a); return u ? {u, o: await this.st.get('dv:' + u) || null} : null; }
+ dvSend(a, o, ok) { for (const w of this.state.getWebSockets?.() || []) { const b = w.deserializeAttachment(); if (b?.k === a && b.v && ok(b.v)) try { w.send(JSON.stringify(o)); } catch (e) {} } }
+ async dev(req, d, a, t) {
+  const v = this.dvOf(req), g = v && await this.dvGet(a);
+  if (!v) return out({error: 'bad'}, 400);
+  if (!g) return out({error: 'login'}, 401);
+  if (this.slow('dv' + a, 200, 6e5)) return out({error: 'slow'}, 429);
+  const o = g.o, tm = d.tm ? t : 0, me = !o || o.d === v;
+  if (me) { if (!o || !!o.tm !== !!tm) await this.st.put('dv:' + g.u, {d: v, t: o?.t || t, tm}); return out({on: 1}); }
+  const ago = Math.max(0, t - o.t);
+  if (d.h) return out({on: 0, ago});
+  const live = this.socks().some(w => { const b = w.deserializeAttachment(); return b.k === a && b.v === o.d; });
+  if (!d.f && (live || t - (o.tm || 0) < 12 * 36e5)) return out({on: 0, ago, tm: live ? 0 : 1});
+  await this.st.put('dv:' + g.u, {d: v, t, tm});
+  // 먼저 쓰던 곳을 멈추고, 그 폰이 숲에 서 있던 자리도 비운다
+  for (const w of this.socks()) { const b = w.deserializeAttachment(); if (b.k !== a || !b.v || b.v === v) continue; const id = b.id, p = b.p, r = b.r; b.id = ''; b.p = b.s = b.r = null; w.serializeAttachment(b); if (id && p) this.tell({b: id}, null, w); if (id && r) this.tell({ro: id}, q => q.r === r, w); }
+  this.dvSend(a, {dv: 0}, x => x !== v);
+  this.count();
+  return out({on: 1, mv: 1, ago});
+ }
  // 비밀번호 바꾸기: 열쇠가 바뀌므로 다른 폰에서는 모두 로그아웃된다
  async repass(d, a, me, u, na) {
   if (!a || this.slow('pw' + a, 6, 6e5)) return out({error: a ? 'slow' : 'login'}, a ? 429 : 401);
@@ -685,16 +708,20 @@ export class Forest {
   const b = G ? null : new Uint8Array(await req.arrayBuffer()),
   was = await this.st.get('b:' + k),
   v = Math.floor(+u.searchParams.get('v')) || 0;
-  if (G) return !was ? out({v: 0}) : was.v === v ? out({v, same: 1}) : out({v: was.v, s: new TextDecoder().decode(was.b)});
+  if (G) return !was ? out({v: 0}) : was.v === v ? out({v, same: 1}) : out({v: was.v, s: new TextDecoder().decode(was.b), l: was.l});
   if ((was?.v || 0) !== v) return out({error: 'old'}, 409);
   if (b.length > 1200000) return out({error: 'big'}, 413);
   const s = new TextDecoder().decode(b);
   try { if (!Array.isArray(JSON.parse(s).s.projects)) throw 0; } catch (e) { return out({error: 'json'}, 400); }
   const nv = Math.max(Date.now(), v + 1);
-  await this.st.put('b:' + k, {v: nv, b});
+  const n = u.searchParams.get('n') || '';
+  await this.st.put('b:' + k, {v: nv, b, l: [...was?.l || [], ...(/^[a-z0-9]{4,40}$/i.test(n) ? [n] : [])].slice(-20)});
   const l = await this.st.get('bi:' + k) || [], keep = l.filter(x => s.includes('"' + x + '"'));
   if (keep.length !== l.length) { for (const x of l) if (!keep.includes(x)) await this.st.delete('bf:' + k + ':' + x); await this.st.put('bi:' + k, keep); }
-  return out({v: nv});
+  // 멈춘 폰이 마지막으로 보낸 기록이면, 지금 쓰는 폰에 새 기록이 왔다고 알린다
+  const dv = this.dvOf(req), g = dv && await this.dvGet(a), of = g?.o && g.o.d !== dv ? 1 : 0;
+  if (of) this.dvSend(a, {bx: 1}, x => x === g.o.d);
+  return out(of ? {v: nv, of, n: Math.max(0, Date.now() - g.o.t)} : {v: nv});
  }
  // 함뜨: 같은 도안을 각자 뜨면서 얼마나 떴는지와 사진 한 장만 나눈다. 방 번호를 아는 사람만 들어온다. 채팅은 없다
  async room(id, t) {
@@ -901,6 +928,7 @@ export class Forest {
    for (const x of await this.st.get('bi:' + u) || []) await this.st.delete('bf:' + u + ':' + x);
    await this.st.delete('bi:' + u);
    await this.st.delete('b:' + u);
+   await this.st.delete('dv:' + u);
   }
   if (me) {
     const T = this.tr;
@@ -971,10 +999,12 @@ export class Forest {
   let d;
   try { d = JSON.parse(m); } catch (e) { return; } if (!d || typeof d !== 'object') return;
   const key = typeof d.k === 'string' && /^[0-9a-f]{48}$/.test(d.k) ? await hash(d.k) : '';
+  // 다른 곳에서 쓰는 중인 아이디면 이 폰은 구경만 한다
+  const dv = typeof d.v === 'string' && /^[0-9a-f]{16}$/.test(d.v) ? d.v : '', dg = key && dv ? await this.dvGet(key) : null, off = !!dg?.o && dg.o.d !== dv;
   if (key) a = ws.deserializeAttachment();  // 기다리는 사이 바뀌었을 수 있어 다시 읽는다
   a.t = Date.now();
   const was = a.p, wid = a.id;
-  if (typeof d.k === 'string') { a.id = this.H.get(this.key.get(key))?.id || ''; a.p = null; if (was && wid) this.tell({b: wid}, null, ws); }
+  if (typeof d.k === 'string') { a.id = off ? '' : this.H.get(this.key.get(key))?.id || ''; a.k = key; a.v = dv; a.p = null; if (was && wid) this.tell({b: wid}, null, ws); }
   const h = a.id && this.H.get(a.id);
   if ('p' in d && !a.r) a.p = h && !h.hid ? xy(d.p) : null;
   ws.serializeAttachment(a);
@@ -1542,6 +1572,8 @@ export class Forest {
    return out({ok: 1});
   }
   if (p === 'acct') return this.acct(req, d, a, me);
+  if (p === 'dev') return this.dev(req, d, a, t);
+  { const v = this.dvOf(req), g = v && await this.dvGet(a); if (g?.o && g.o.d !== v && p !== 'leave' && p !== 'voice') return out({error: 'other', n: Math.max(0, t - g.o.t)}, 409); }
   if (p === 'join') {
    if (me) return out({id: me.id, f: me.f, s: me.s});
    if (this.H.size >= 6000) return out({error: 'full'}, 503);

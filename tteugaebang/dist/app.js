@@ -45,7 +45,9 @@ del=(st,k)=>dbdo(st,'readwrite',o=>o.delete(k)),
 keys=st=>dbdo(st,'readonly',o=>o.getAllKeys());
 let saveT;
 function save(){
- S.t=Date.now();
+ // 같은 순간에 두 번 저장해도 값이 달라야 '바뀐 것 없음'으로 잘못 보지 않는다
+ const t=Date.now(),d=(S.t||0)-t;
+ S.t=d>=0&&d<1e3?S.t+1:t;
  let ok=true;
  try{localStorage.setItem('tteugaebang',JSON.stringify(S))}catch(e){ok=false}clearTimeout(saveT);
  saveT=setTimeout(flush,ok?400:0)
@@ -165,9 +167,30 @@ function sheet(h){
  fillImgs(d);
  nav()
 }
-const close=()=>$('#sheet').open&&$('#sheet').close();
+// 방(room.js)은 나중에 오는 파일이라, 와 있을 때만 묻는다
+const inRm=q=>typeof rmIn=='function'&&rmIn(q);
+let shOk=0;
+const close=()=>{if($('#sheet').open){shOk=1;$('#sheet').close()}};
+// ×나 창 바깥을 눌렀을 때: 집 안에서 연 창이면 방으로 돌아간다. 방에서는 문으로 걸어 나간다
+function shX(){
+ const i=bkUp.findIndex(q=>q[0]=='hs');
+ if(inRm())return shBk();
+ if(i>=0&&bkMe?.[0]!='hs'){bkUp.length=i+1;return bkGo()}
+ close()
+}
+// 한 걸음 뒤로. 폰의 뒤로 가기와 Esc가 같이 쓴다
+function shBk(){
+ if(bkMe?.[0]=='edu'&&edT())A.edTab(0);
+ else if(inRm())$('.sqv.ed')?WA.sqEd():rmStay();
+ else if(bkUp.length)bkGo();
+ else close()
+}
+// 안드로이드 크롬의 뒤로 가기는 온 길을 안 거치고 창을 통째로 닫는다. 그래서 여기서 한 걸음으로 바꾼다
+// 연달아 누르면 못 막게 되는데(cancelable이 거짓), 그때는 닫힌 뒤에 다시 연다
+$('#sheet').addEventListener('cancel',e=>{if(e.target.id=='sheet'&&e.cancelable){e.preventDefault();shBk()}});
+$('#sheet').addEventListener('close',()=>{if(shOk)shOk=0;else if(bkUp.length||inRm(1)||bkMe?.[0]=='edu'&&edT()){$('#sheet').showModal();shBk()}});
 addEventListener('DOMContentLoaded',()=>$('#sheet').addEventListener('close',()=>{if($('#sheet .stc,#sheet .edo,#sheet .crl'))spkOff()}));
-$('#sheet').addEventListener('click',e=>{if(e.target.id=='sheet')close()});
+$('#sheet').addEventListener('click',e=>{if(e.target.id=='sheet')shX()});
 // 창 안에서 누르는 동안은 창이 줄었다 늘었다 하지 않는다. 다른 창으로 넘어가면 풀린다
 $('#sheet').addEventListener('click',e=>{const d=e.currentTarget;if(d.open)d.style.minHeight=`min(${d.offsetHeight}px,90dvh)`},true);
 const day=k=>S.days[k]||={sec:0,rows:0};
@@ -244,6 +267,8 @@ function start(p){
 }
 function stop(){
  const t=S.timer,p=P(t.pid),s=commit();
+ // 화면을 끈 채 알림에서 쉬었으면 서버에도 그만 뜬다고 알린다
+ if(document.hidden&&S.acct&&dvTm){dvTm=0;api('dev',{h:1,tm:0}).catch(()=>{})}
  wake(0);
  sound();
  save();
@@ -265,8 +290,10 @@ for(const q of['touchend','click','pageshow'])addEventListener(q,acBack,{capture
 document.addEventListener('visibilitychange',acBack);
 // 아이폰 무음 스위치: 켜 두면 무음이어도 들린다. 말을 듣는 동안은 마이크가 막히지 않게 원래대로 둔다
 const aud=()=>{const s=navigator.audioSession,v=S.opt.loud&&!(typeof VO!='undefined'&&VO.on)?'playback':'auto';if(s&&s.type!=v)try{s.type=v}catch(e){}};
+let tkL=0;
 function tick(up){
  if(!S.opt.tick)return;
+ tkL=performance.now();
  try{
   const c=ac(),o=c.createOscillator(),g=c.createGain();
   o.frequency.value=up?660:420;
@@ -291,8 +318,10 @@ const okS=()=>S.ok||=okOf(S,Date.now());
 const okNeed=p=>{const m=p?.sec>=600&&p.rows>=10?p.sec/p.rows/(U(p)=='cm'?3:1):0;return m?Math.min(60,Math.max(15,m*.4)):20};
 // 잰 시간은 그대로, 안 잰 시간은 하루에 60단 뜰 만큼까지 모인다
 function okTime(now=Date.now()){
- const o=okS(),
- dt=Math.max(0,(now-o.t)/1000),
+ const o=okS();
+ // 시계가 앞서 있던 폰에서 온 앞날 시각은 지금으로 되돌린다
+ if(o.t>now+36e5){o.t=now;if(o.d[0]>dk(now))o.d=[dk(now),0,0]}
+ const dt=Math.max(0,(now-o.t)/1000),
  tm=S.timer?Math.min(dt,Math.max(0,(now-Math.max(o.t,S.timer.start))/1000)):0,
  b=Math.min(OKD,OKB*Math.max(1,dt/86400));
  o.m=Math.min(14400,(o.m||0)+tm);
@@ -554,7 +583,7 @@ function air(c,v){
  for(let i=0;i<f;i++){const k=i/f*Math.PI/2;y[i]=a[i]*Math.sin(k)+a[L+i]*Math.cos(k)}
  return b
 }
-let mst,play={},sndN=0;
+let mst,play={},sndN=0,sndQ=0;
 const sndOn=()=>!!S.timer||!!$('#sheet').open&&!!$('#snds');
 const setVol=()=>{if(mst)mst.gain.setTargetAtTime((S.opt.vol??60)/60,ac().currentTime,.05)};
 // 음악 한 겹, 배경 한 겹을 따로 튼다. 바뀔 때는 부드럽게 겹쳐 넘어간다
@@ -578,12 +607,13 @@ async function recGet(c,n){
 }
 async function sound(){
  const my=++sndN,
- on=sndOn(),
+ on=sndOn()&&!(typeof dvOff!='undefined'&&dvOff),
  want={
   mus:on?S.opt.mus||'piano':'none',
-  amb:tab=='town'&&(T.camp!=null||T.amb)?(S.opt.cq?'none':campNow()):on?ambNow():'none',
+  amb:typeof dvOff!='undefined'&&dvOff?'none':tab=='town'&&(T.camp!=null||T.amb)?(S.opt.cq?'none':campNow()):on?ambNow():'none',
   clk:on&&S.opt.clk!==false?'knit':'none'
  };
+ sndQ=want.mus!='none'||want.amb!='none'||want.clk!='none';
  aud();
  if(want.mus=='none'&&want.amb=='none'&&want.clk=='none'&&!play.mus&&!play.amb&&!play.clk)return;
  try{
@@ -672,11 +702,118 @@ setInterval(()=>{
 },30);
 function sndSheet(){
  const o=S.opt;
+ // 처음 상태를 적어 둔다. 음악이나 배경을 바꿔도 효과음 스위치가 따라 바뀌지 않게
+ o.fx??=fxOn();
  ac();
- sheet(`<div id="snds"><h2>소리</h2><p class="muted sbt">고르면 바로 들려요. 창을 닫으면 뜨는 동안에만 나와요.</p><div class="grp">${grw('음악','',pick('opt.mus',o.mus||'piano',[['none','없음'],['piano','피아노'],['box','오르골']]))}${grw('배경 소리','',pick('opt.amb',o.amb||'auto',[['auto','날씨대로'],['rain','빗소리'],['fire','장작불'],['none','없음']]))}</div><div class="grp">${swr('opt.clk',o.clk!==false,'뜨개바늘 소리','사각사각 은은하게')}${swr('opt.tick',o.tick,'단 셀 때 톡 소리')}</div><div class="grp"><label class="gr vol"><b>소리 크기</b><input type="range" min="5" max="120" value="${o.vol??60}" data-vol="1"></label>${navigator.audioSession?swr('opt.loud',o.loud,'무음 모드에서도 듣기','켜면 다른 앱에서 듣던 소리는 멈춰요'):''}</div><button class="btn main wd" data-a="close">좋아요</button></div>`);
+ sheet(`<div id="snds"><h2>소리</h2><p class="muted sbt">고르면 바로 들려요. 음악과 배경, 바늘 소리는 뜨는 동안에만 나와요.</p><div class="grp">${grw('음악','',pick('opt.mus',o.mus||'piano',[['none','없음'],['piano','피아노'],['box','오르골']]))}${grw('배경 소리','',pick('opt.amb',o.amb||'auto',[['auto','날씨대로'],['rain','빗소리'],['fire','장작불'],['none','없음']]))}</div><div class="grp">${swr('opt.clk',o.clk!==false,'뜨개바늘 소리','사각사각 은은하게')}${swr('opt.tick',o.tick,'단 셀 때 톡 소리')}${swr('opt.fx',fxOn(),'작은 효과음','문, 발소리, 줍는 소리, 쪽지 소리')}</div><div class="grp"><label class="gr vol"><b>소리 크기</b><input type="range" min="5" max="120" value="${o.vol??60}" data-vol="1"></label>${navigator.audioSession?swr('opt.loud',o.loud,'무음 모드에서도 듣기','켜면 다른 앱에서 듣던 소리는 멈춰요'):''}</div><button class="btn main wd" data-a="close">좋아요</button></div>`);
  sound()
 }
 $('#sheet').addEventListener('close',()=>sound());
+/* ---------- 작은 효과음: 문, 발소리, 줍기, 쪽지, 가구. 음원 없이 직접 만든다 ---------- */
+// 음악, 배경, 바늘 소리를 다 꺼 두고 조용히 쓰던 사람에게는 처음부터 꺼져 있다
+const fxOn=()=>!!(S.opt.fx??!(S.opt.mus=='none'&&S.opt.amb=='none'&&S.opt.clk===false));
+const fxB={},fxT={};
+let fxL=0;
+// 바람 소리처럼 거친 소리 한 줌: at 시작, d 길이, lo hi 낮은 소리와 높은 소리를 얼마나 남기나, v 크기
+function fxN(a,sr,at,d,lo,hi,v,pw=1.4){
+ let k=0,l=0,h=0;
+ const o=at*sr|0,n=d*sr|0;
+ for(let i=0;i<n&&o+i<a.length;i++){const w=Math.random()*2-1;k+=hi*(w-k);l+=hi*(k-l);h+=lo*(l-h);a[o+i]+=(l-h)*Math.sin(Math.PI*(i/n)**.6)**pw*v}
+}
+// 두드리는 소리: m [높이, 크기, 빨리 사그라드는 정도] 여러 개
+function fxM(a,sr,at,m,v){
+ const o=at*sr|0,k=.985+Math.random()*.03;
+ for(const[f,g,d]of m){const w=2*Math.PI*f*k/sr;for(let i=0;o+i<a.length;i++){const e=Math.exp(-i/sr*d);if(e<.001)break;a[o+i]+=Math.sin(w*i)*g*e*v*Math.min(1,i/(sr*.0008))}}
+}
+// 오르골 한 음: 배경 음악 오르골과 같은 소리. s 는 솔에서 몇 칸 위인지
+function fxO(a,sr,at,s,v){
+ const o=at*sr|0,w=2*Math.PI*392*2**(s/12)/sr;
+ for(let i=0;o+i<a.length;i++){const t=i/sr;a[o+i]+=Math.min(1,i/90)*Math.exp(-t*4.2)*(Math.sin(w*i)+.28*Math.sin(w*3.01*i)*Math.exp(-t*7))*v}
+}
+// 물방울처럼 휙 올라가는 소리
+function fxG(a,sr,at,d,f0,f1,v){
+ const o=at*sr|0,n=d*sr|0;
+ let p=0;
+ for(let i=0;i<n&&o+i<a.length;i++){const u=i/n;p+=2*Math.PI*(f0+(f1-f0)*u*u)/sr;a[o+i]+=Math.sin(p)*Math.sin(Math.PI*u**.5)*v}
+}
+// 이름: [길이, 크기, 만드는 법, 다시 나기까지 쉬는 시간]
+const FX={
+ // 걷기: 풀밭은 사박, 마루는 톡
+ step:[.12,.05,(a,r)=>{fxN(a,r,0,.075,.04,.22,1);fxN(a,r,.03,.06,.1,.35,.35)},200],
+ floor:[.14,.05,(a,r)=>{fxM(a,r,0,[[150,1,48],[290,.45,75],[640,.16,130]],.7);fxN(a,r,0,.03,.1,.4,.25)},200],
+ // 문: 들어갈 때는 빗장과 문종, 나갈 때는 빗장만
+ door:[1,.075,(a,r)=>{fxM(a,r,0,[[240,1,40],[610,.5,65],[1320,.2,120]],.6);fxM(a,r,.1,[[190,1,34],[480,.4,60]],.7);fxO(a,r,.2,16,.4);fxO(a,r,.33,12,.34)},900],
+ out:[.35,.07,(a,r)=>{fxM(a,r,0,[[230,1,40],[590,.5,65],[1250,.2,120]],.6);fxM(a,r,.13,[[165,1,30],[410,.4,55]],.9)},900],
+ bell:[1.2,.07,(a,r)=>{fxO(a,r,0,16,.6);fxO(a,r,.26,12,.55)},3e3],
+ // 줍기, 기쁜 일
+ pick:[.7,.07,(a,r)=>{fxG(a,r,0,.075,360,860,.8);fxO(a,r,.07,12,.4)},120],
+ win:[1.5,.085,(a,r)=>[0,4,7,12].forEach((s,i)=>fxO(a,r,i*.1+(i==3?.03:0),s,.42)),900],
+ big:[2.6,.1,(a,r)=>{[0,4,7,12,16,19].forEach((s,i)=>fxO(a,r,i*.11,s,.36));[0,7,12,16].forEach(s=>fxO(a,r,.86,s,.28))},1500],
+ // 종이: 수업 장면과 도안을 넘길 때
+ page:[.24,.045,(a,r)=>{fxN(a,r,0,.1,.2,.5,.6);fxN(a,r,.06,.16,.14,.4,1,2)},110],
+ // 가구: 들 때는 톡, 놓을 때는 턱
+ lift:[.12,.045,(a,r)=>{fxM(a,r,0,[[430,1,62],[960,.35,110]],.7);fxN(a,r,.02,.07,.1,.4,.3)},90],
+ put:[.2,.08,(a,r)=>{fxM(a,r,0,[[135,1,34],[285,.55,55],[880,.16,130]],.9);fxN(a,r,0,.035,.08,.4,.35)},90],
+ away:[.2,.05,(a,r)=>fxN(a,r,0,.18,.1,.34,1,1.8),90],
+ // 우편함과 쪽지
+ box:[.4,.05,(a,r)=>{fxM(a,r,0,[[640,.8,38],[1210,.7,34],[2310,.35,52]],.6);fxM(a,r,.09,[[520,.6,46],[980,.5,44]],.5)},400],
+ post:[.55,.055,(a,r)=>{fxN(a,r,0,.17,.16,.42,.9,2);fxM(a,r,.2,[[600,.8,40],[1150,.6,38],[2200,.25,60]],.6)},400],
+ mail:[1,.07,(a,r)=>{fxO(a,r,0,7,.5);fxO(a,r,.14,12,.5)},1500],
+ // 말풍선: 내 말은 조금 높게, 다른 사람 말은 낮고 작게
+ pop:[.09,.055,(a,r)=>fxG(a,r,0,.07,470,760,1),120],
+ popo:[.1,.035,(a,r)=>fxG(a,r,0,.08,330,500,1),350],
+ // 안 될 때, 앉을 때, 찻잔
+ no:[.5,.06,(a,r)=>{fxM(a,r,0,[[220,1,15],[880,.18,40]],.7);fxM(a,r,.14,[[185,1,13],[740,.16,38]],.7)},700],
+ sit:[.26,.075,(a,r)=>{fxN(a,r,0,.22,.01,.07,2.4);fxN(a,r,.03,.12,.08,.3,.25)},300],
+ cup:[.5,.03,(a,r)=>{fxM(a,r,0,[[2090,.8,16],[3480,.5,26],[5570,.25,42]],.6);fxM(a,r,.07,[[2150,.4,20],[3560,.25,30]],.5)},250]
+};
+// 같은 소리를 세 벌 만들어 두고 돌려 쓴다. 크기는 가장 큰 곳을 1로 맞춘다
+function fxBuf(c,k){
+ const L=fxB[k]||=[];
+ if(L.length<3){
+  const sr=c.sampleRate,[d,,f]=FX[k],b=c.createBuffer(1,d*sr|0,sr),a=b.getChannelData(0),z=Math.min(a.length,sr*.02|0);
+  f(a,sr);
+  let m=0;
+  for(let i=0;i<z;i++)a[a.length-1-i]*=i/z;
+  for(const x of a)m=Math.max(m,Math.abs(x));
+  if(m)for(let i=0;i<a.length;i++)a[i]/=m;
+  L.push(b);
+  return b
+ }
+ return L[Math.random()*3|0]
+}
+function fx(k){
+ const q=FX[k],n=performance.now();
+ // 말로 세는 동안에는 마이크가 듣지 않게, 모임터 소리를 꺼 두면 마을도 조용하게
+ if(!q||!fxOn()||document.hidden||typeof VO!='undefined'&&VO.on||S.opt.cq&&tab=='town'&&!$('#sheet').open)return;
+ if(n-(fxT[k]??-1e5)<q[3]||k=='win'&&n-(fxT.big??-1e5)<1500)return;
+ // 화면을 한 번도 안 만졌으면 폰이 소리를 막는다
+ if(!AC&&navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;
+ fxT[k]=fxL=n;
+ try{
+  const c=ac(),go=()=>{
+   // 뒤늦게 켜졌으면 지나간 소리는 내지 않는다
+   if(performance.now()-n>600||document.hidden)return;
+   if(!mst){mst=c.createGain();mst.gain.value=(S.opt.vol??60)/60;mst.connect(c.destination)}
+   const s=c.createBufferSource(),g=c.createGain();
+   s.buffer=fxBuf(c,k);
+   s.playbackRate.value=q[0]<.4?.95+Math.random()*.1:1;
+   g.gain.value=q[1]*(q[0]<.2?.8+Math.random()*.4:1);
+   s.connect(g).connect(mst);
+   s.start()
+  };
+  aud();
+  c.state=='running'?go():c.resume().then(go).catch(()=>{})
+ }catch(e){}
+}
+// 마을에서 걸을 때: 통통 뛰는 그림이 땅에 닿는 순간마다 사박
+let fxK=0;
+const fxStep=t=>{const k=Math.floor(t/95/Math.PI);if(k!=fxK){fxK=k;fx('step')}};
+// 아무 소리도 안 나면 소리 장치를 쉬게 해서 배터리를 아낀다. 알람이 켜져 있으면 그대로 둔다
+setInterval(()=>{
+ if(AC?.state!='running'||sndQ||play.mus||play.amb||play.clk||performance.now()-Math.max(fxL,tkL)<9e3||typeof VO!='undefined'&&VO.on||alR||AL.l?.some(a=>a.on))return;
+ AC.suspend().catch(()=>{})
+},5e3);
 /* ---------- 방 ---------- */
 /* 손님들: 지금은 앱 속 친구들. 시각에 따라 드나들고 그만큼 떠 나간다.
    나중에 진짜 사람을 앉히려면 guests()가 같은 모양({seat,name,k,c,y,s,acc,what,goal,row,min})을 서버에서 받아 돌려주면 된다 */
@@ -952,6 +1089,7 @@ let hd=0,hWait=null,hBusy=false;
 const edT=()=>bkMe?.[0]=='edu'?+([...document.querySelectorAll('.edk button')].findIndex(e=>e.getAttribute('aria-selected')=='true')>0):bkUp.some(q=>q[0]=='edu')?+((ED.v?ED.i:Math.max(0,EDU.findIndex(e=>!S.edu?.[e.i])))>=EDC[1][3]):0;
 const layers=()=>($('#cp').open?1:0)+(tab!='home')+(tab=='town'&&T.camp!=null)+!!view+($('#sheet').open?1+bkUp.length+edT():0)+(typeof BC!='undefined'&&!!BC);
 function nav(){
+ $('#app').inert=!!view||typeof BC!='undefined'&&!!BC;
  clearTimeout(hWait);
  if(hBusy)return;
  const n=layers();
@@ -963,7 +1101,7 @@ addEventListener('popstate',e=>{
  if(hBusy){hBusy=false;nav();return}clearTimeout(hWait);
  for(let i=0;i<9&&layers()>hd;i++){
   if($('#cp').open)$('#cp').close();
-  else if($('#sheet').open)bkMe?.[0]=='edu'&&edT()?A.edTab(0):bkUp.length?bkGo():close();
+  else if($('#sheet').open){if(inRm()){shBk();nav();break}shBk()}
   else if(BC)bcOff();
   else if(view)A.closeV();
   else if(T.camp!=null)campOut();
@@ -971,6 +1109,7 @@ addEventListener('popstate',e=>{
  }
 });
 $('#sheet').addEventListener('close',nav);
+addEventListener('keydown',e=>{if(e.key!='Escape'||e.isComposing||e.defaultPrevented||document.querySelector('dialog[open]'))return;if(typeof BC!='undefined'&&BC)bcOff();else if(view)A.closeV()});
 /* 손맛: 안드로이드는 진동, 아이폰은 스위치 딸깍임을 빌린다 */
 // 뜻마다 느낌이 다르다: 눈금 톡, 한 단 콕, 열 단 콕콕, 메모 도착 길게, 해냈어요, 안 돼요, 자리에 앉기
 const HPT={
@@ -988,6 +1127,7 @@ const HPT={
 };
 let sw0,hapT=0;
 function hap(p=12){
+ if(p=='win'||p=='no'||p=='sit')fx(p);
  if(S.opt.hap===false)return;
  const n=performance.now();
  if(p=='tick'){if(n<hapT)return;hapT=n+45}else hapT=n+90;
@@ -1633,7 +1773,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>계정과 설정</h2><div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'손님')}</b><small>${S.acct?`${esc(S.acct)} 계정으로 로그인했어요`:'아직 로그인하지 않았어요'}</small></span></div>${S.town?gon('nameS','이름 바꾸기','뜨숲에서 부르는 이름, 한 번만'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','집 열쇠 보기')+gon('twLeave','뜨숲에서 이사 가기','집을 비우고 나가요'):''}</div>
  <h3>뜨는 동안</h3><div class="grp">${grw('단 적었는지 물어보기','뜨는 중에 한동안 단을 안 적으면',pick('opt.ask',o.ask,[[0,'끄기'],[20,'20분'],[30,'30분'],[60,'1시간']]))}${grw('손목 쉬기 알림','화면을 켜둔 동안',pick('opt.brk',o.brk,[[0,'끄기'],[20,'20분'],[40,'40분'],[60,'1시간']]))}${swr('opt.hap',o.hap!==false,'누를 때 톡 진동')}${gon('alSheet','알람','벽시계를 눌러도 열려요')}${gon('snd','소리','음악, 배경 소리, 바늘 소리')}</div>
  <h3>뜨숲 마을</h3><div class="grp">${swr('opt.mm',o.mm!==false,'작은 지도 보이기')}${swr('opt.ch',o.ch!==false,'다른 사람 말 보이기')}${S.blk?.length?gon('tkList','말을 안 보는 사람',`${S.blk.length}명`):''}</div>
- <h3>앱</h3><div class="grp">${gon('voc','의견 보내기','불편한 점이나 바라는 것을 알려 주세요')}${grw('언어 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','홈 화면에 위젯 놓기','앱을 안 열고도 한 단을 적어요'):'':(AND?'':gon('install','홈 화면에 설치하기','앱처럼 바로 열려요'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','앱 설치하기','위젯과 뜨는 중 알림이 돼요'):''}<details class="gr fz"><summary>파일로 따로 저장하기</summary><p class="muted">${S.backup?`마지막 저장: ${dk(S.backup)}`:'계정과 별도로, 모든 기록을 파일 하나로 받아둘 수 있어요.'}</p><div class="row"><button class="btn" data-a="backup">파일로 저장</button><button class="btn" data-a="restore">불러오기</button></div><button class="btn wd" data-a="snaps">며칠 전으로 되돌리기</button></details></div><p class="muted ver">${'뜨숲'} 187</p>`)
+ <h3>앱</h3><div class="grp">${gon('voc','의견 보내기','불편한 점이나 바라는 것을 알려 주세요')}${grw('언어 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','홈 화면에 위젯 놓기','앱을 안 열고도 한 단을 적어요'):'':(AND?'':gon('install','홈 화면에 설치하기','앱처럼 바로 열려요'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','앱 설치하기','위젯과 뜨는 중 알림이 돼요'):''}<details class="gr fz"><summary>파일로 따로 저장하기</summary><p class="muted">${S.backup?`마지막 저장: ${dk(S.backup)}`:'계정과 별도로, 모든 기록을 파일 하나로 받아둘 수 있어요.'}</p><div class="row"><button class="btn" data-a="backup">파일로 저장</button><button class="btn" data-a="restore">불러오기</button></div><button class="btn wd" data-a="snaps">며칠 전으로 되돌리기</button></details></div><p class="muted ver">${'뜨숲'} 188</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -1788,6 +1928,7 @@ async function openV(id){
  view={id,tool:'hand',z:p.zoom||1,hist:[]};
  close();
  vdraw();
+ $('#viewer [data-a=closeV]').focus({preventScroll:true});
  document.body.style.overflow='hidden';
  const s=$('.vs');
  // 폰을 눕혔거나 다른 폰에서 봤으면 쪽 너비가 다르다. 너비에 맞춰 같은 자리를 찾는다
@@ -1795,7 +1936,10 @@ async function openV(id){
  s.scrollTop=(p.scroll||0)*w/(p.sw||w);
  window.bxMiss?.()
 }
+// 다시 그려도 누르던 단추에 그대로 머문다
+const vFo=()=>{const e=document.activeElement?.closest?.('#viewer [data-a]'),s=e&&`#viewer [data-a="${e.dataset.a}"]`+(e.dataset.id?`[data-id="${e.dataset.id}"]`:'');return()=>s&&$(s)?.focus({preventScroll:true})};
 function vdraw(){
+ const fo=vFo();
  const p=P(view.id),v=$('#viewer'),old=$('.vs')?.scrollTop,ol=$('.vs')?.scrollLeft;
  v.hidden=false;
  v.innerHTML=`<div class="vt"><button data-a="closeV" aria-label="닫기" style="font-size:24px">‹</button><button data-a="guide" aria-pressed="${p.guide.on}">단 표시줄</button>${[['hand','넘기기'],['pen','펜'],['hl','형광펜'],['er','지우개']].map(([k,n])=>`<button data-a="tool" data-id="${k}" aria-pressed="${view.tool==k}">${n}</button>`).join('')}<button data-a="undo">되돌리기</button><button data-a="zoom" data-id="-1" aria-label="작게">−</button><button data-a="zoom" data-id="1" aria-label="크게">+</button><button data-a="addPg">쪽 넣기</button><button data-a="shV">뜨친에게</button><button data-a="clearPg">도안 비우기</button></div>
@@ -1808,7 +1952,8 @@ function vdraw(){
  // 단추를 누를 때마다 새로 그리므로, 보던 자리 기억하기도 그때마다 다시 건다
  s.addEventListener('scroll',()=>{const q=view&&P(view.id);if(q){q.scroll=s.scrollTop;q.sw=$('.vs .pg').offsetWidth;q.zoom=view.z}});
  vbar();
- nav()
+ nav();
+ fo()
 }
 // 다른 폰에서 이 도안의 쪽이나 표시를 바꾸면 열린 화면도 맞춘다. 그리는 중이면 손을 뗀 뒤에 한다
 let vBusy=()=>0;
@@ -1831,9 +1976,10 @@ function ink(i){
  s.innerHTML=(view.tool=='hand'?(g.links||[]).map(l=>`<a href="${esc(l.u)}" target="_blank" rel="noopener noreferrer"><rect x="${l.x*1000}" y="${l.y*1000*g.r}" width="${l.w*1000}" height="${l.h*1000*g.r}" fill="#3F6457" fill-opacity=".1" stroke="#3F6457" stroke-width="1.5"/></a>`).join(''):'')+(strokes[g.b]||[]).map(k=>`<polyline points="${(k.p[1]?k.p:[k.p[0],k.p[0]]).map(q=>q.join()).join(' ')}" fill="none" stroke="${k.t=='hl'?'#F5C518':'#C22F55'}" stroke-width="${k.t=='hl'?22:4}" stroke-opacity="${k.t=='hl'?.42:1}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')
 }
 function vbar(){
- const p=P(view.id),g=p.guide,e=$('.vb');
+ const p=P(view.id),g=p.guide,e=$('.vb'),fo=vFo();
  if(!e)return;
  e.innerHTML=`${g.on?`<div class="gb"><span>한 단 높이</span><button data-a="gh" data-id="-1" aria-label="좁게">−</button><button data-a="gh" data-id="1" aria-label="넓게">+</button><button data-a="gd">${g.up?'위로 올라가요':'아래로 내려가요'}</button><button data-a="gp">보는 쪽으로</button></div>`:''}<div class="count"><button class="minus" data-a="dec" aria-label="한 단 빼기">−</button><div class="num" aria-live="polite">${p.rows}<small>${un1(p.rows,U(p))}</small></div><button class="plus" data-a="inc">${U(p)=='cm'?'1cm':'한 단'} +</button></div>`;
+ fo();
  gpos()
 }
 function gpos(){
@@ -1928,7 +2074,7 @@ async function restore(){
  const[f]=await ask('.json,application/json');
  if(!f)return;
  let o;
- try{o=JSON.parse(await f.text());if(o.app!='tteugaebang'||!Array.isArray(o.state?.projects)||!Array.isArray(o.state?.yarns))throw 0}catch(e){return toast('뜨숲에서 저장한 파일이 아니에요')}
+ try{o=JSON.parse(await f.text());if(o.app!='tteugaebang'||!Array.isArray(o.state?.projects)||!Array.isArray(o.state?.yarns)||[...o.state.projects,...o.state.yarns].some(q=>!q||typeof q!='object'))throw 0}catch(e){return toast('뜨숲에서 저장한 파일이 아니에요')}
  sheet(`<h2>이 파일로 바꿀까요?</h2><p>작품 ${o.state.projects.length}개, 실 ${o.state.yarns.length}개가 들어 있어요. 지금 이 기기에 있는 기록은 이 내용으로 바뀌어요.</p><div class="row"><button class="btn" data-a="close">그만두기</button><button class="btn main" id="rgo">바꾸기</button></div>`);
  $('#rgo').onclick=async()=>{
   try{
@@ -1954,7 +2100,7 @@ const A={
   try{localStorage.setItem('tteu-lang',k);sessionStorage.setItem('tteu-hi',1)}catch(e){}save();
   setTimeout(()=>location.reload(),60)
  },
- close,
+ close:shX,
  install:instSheet,
  async doinst(){
   const e=window.installEv;
@@ -1986,7 +2132,7 @@ const A={
   if(w=='win')return toast(wxTxt());
   if(/^w\d$/.test(w))return openP(wallW[+w[1]].id);
   if(w=='ball')return A.left(cur().id);
-  if(w=='cup')return hap('tick'),cupGo();
+  if(w=='cup')return hap('tick'),fx('cup'),cupGo();
   if(w=='blanket'){if(cur())A.inc();return}const g=guests().find(g=>g.seat===w);
   if(!g){if(w=='me'){say('me',S.timer?pickOne(['지금 말 시키면 코 놓쳐요','한 코, 두 코…','손이 착착 움직인다']):'오늘도 한 단 떠볼까');hearts()}return}
   hearts(w);
@@ -2030,6 +2176,7 @@ const A={
  st(id,e,el){
   const p=P(id);
   if(p.status==el.dataset.v)return;
+  const z=sqN();
   if(el.dataset.v!='plan')planGo(p);
   p.status=el.dataset.v;
   if(/plan|wait/.test(p.status)&&S.cur==id){if(S.timer?.pid==id)commit();S.cur=S.projects.find(x=>x.status=='ing')?.id||null}
@@ -2040,18 +2187,20 @@ const A={
    save();
    render();
    openP(id);
-   hap('win');
-   toast(`${DONE[kindOf(p)]||DONE.etc} ${p.photos?.length?'사진은 작품 탭에서 볼 수 있어요':'사진을 넣으면 작품 탭에 같이 보여요'}`)
+   if(rmGrow(z))return rmBig(1,id);
+   fx('big');hap('win');
+   toast(`${DONE[kindOf(p)]||DONE.etc} ${p.photos?.length?'사진은 작품 탭에서 볼 수 있어요':S.town&&rmNx()?'사진을 넣으면 내 방이 넓어져요':'사진을 넣으면 작품 탭에 같이 보여요'}`)
   }else{if(!S.cur&&p.status=='ing')S.cur=id;save();render();openP(id)}
  },
  delM(id,e,el){if(!twice(el,'지우기'))return;P(id).marks.splice(+el.dataset.i,1);save();panel();openP(id)},
  async addPhoto(id){
   let dy=0;
   sc=null;
-  const fs=await ask('image/*',true);
+  const fs=await ask('image/*',true),z=sqN();
   let p=P(id);
   for(const f of fs)try{const o=await shrink(f,1400),k=uid();await put('blob',k,o.b);p=P(id)||p;(p.photos||=[]).push(k);save();await dye(p,o.b,undefined,false);dy=1}catch(e){full(e)||toast('이 사진은 열지 못했어요')}p=P(id)||p;save();
   render();
+  if(rmGrow(z))return rmBig(1,id,dy);
   dy?dyeSheet(p):openP(id)
  },
  photo(b,e,el){
@@ -2061,6 +2210,7 @@ const A={
  async delPh(b,e,el){
   if(!el.dataset.y)return void(el.dataset.y=1,el.textContent='한 번 더 누르면 지워요');
   const id=el.dataset.p,p=P(id);
+  sqN();
   p.photos=p.photos.filter(x=>x!=b);
   // 숲에 보여 주던 사진이면 숲에서도 내린다
   const q=S.hph[id];
@@ -2115,7 +2265,7 @@ const A={
   hap(v?'ok':'tick');
   if(b=='clk')sound();
   if(b=='loud')aud();
-  if(b=='tick'&&v)tick(1)
+  if(b=='tick'&&v)tick(1);if(b=='fx'&&v)fx('pick')
  },
  pk(_,e,el){
   el.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b==el));
@@ -2144,7 +2294,7 @@ const A={
   hap('tick')
  },
  pattern:id=>openV(id),
- closeV(){save();view=null;$('#viewer').hidden=true;$('#viewer').innerHTML='';document.body.style.overflow='';render()},
+ closeV(){save();view=null;$('#app').inert=false;$('#viewer').hidden=true;$('#viewer').innerHTML='';document.body.style.overflow='';render();$('.acts [data-a=pattern]')?.focus({preventScroll:true})},
  tool(id){view.tool=id;vdraw()},
  undo(){const h=view.hist.pop();if(!h)return;strokes[h[0]]=h[2];put('kv','st:'+h[0],h[2]);ink(h[1])},
  zoom(id){const a=$('.vs'),h=a.clientHeight/2,m=a.scrollTop+h,c=a.clientWidth/2,x=a.scrollLeft+c,o=view.z;view.z=Math.max(1,Math.min(3,o+ +id*.5));P(view.id).zoom=view.z;vdraw();const b=$('.vs');b.scrollTop=m*view.z/o-h;b.scrollLeft=x*view.z/o-c},
@@ -2382,7 +2532,7 @@ const hello=()=>{
  probe();
  comeback();
  catchup();
- window.bxHi?.();
+ window.dvAsk?.().then(()=>{if(!dvOff)bxHi()});
  if(/[?&]install/.test(location.search)&&!isApp())setTimeout(()=>{if(!$('#sheet').open)instSheet()},2500);
  navigator.storage?.persist?.().catch(()=>{});
  if('serviceWorker'in navigator&&location.protocol!='file:'){

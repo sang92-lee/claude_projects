@@ -279,7 +279,7 @@ function dxDraw(x,f,I,img,m,t){
    g.l.push(q.id);
    const r=dxGet(q.k);
    T.pop={x:q.x,y:q.y,k:q.k,t:performance.now()};
-   hap(r.nw?'win':12);
+   r.nw||fx('pick');hap(r.nw?'win':12);
    toast(r.full?`Picked up: ${jo(r.n,'','')}. You can now build: ${jo(DEX[r.i].n,'','')}!`:r.nw?`New find: ${r.n}! Added to your collection (${dxN(r.i)}/5)`:`Picked up another: ${jo(r.n,'','')}`);
    dxDot();
    if(r.full)setTimeout(()=>{if(tab=='town'&&!$('#sheet').open)dexSheet()},1700);

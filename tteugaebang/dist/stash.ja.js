@@ -1274,8 +1274,9 @@ function ggOut(){
  if(!e)return;
  let c=Math.round(g.s*g.w/10);
  const r=Math.round(g.r*g.l/10),p=cur(),c0=c;
- if(g.m>1&&c)c=Math.max(1,Math.round(c/g.m))*g.m;
- e.innerHTML=c>0&&r>0&&isFinite(c+r)?`<div><small>作り目の数</small><b>${c}<i>目</i></b></div><div><small>編む段数</small><b>${r}<i>段</i></b></div>${c!=c0?`<p>模様${g.m}目に合わせて、${c0}目を${c}目に変えました。幅は${Math.round(c/g.s*100)/10}cmになります。</p>`:''}${p&&p.status!='done'&&U(p)=='段'?`<button type="button" class="btn ggb" data-a="ggGoal" data-id="${r}">${esc(p.name)}の目標を${r}段に</button>`:''}`:'<p>目と段、幅と長さをうめると、すぐに計算します。</p>'
+ const m=Math.round(g.m);
+ if(m>1&&c)c=Math.max(1,Math.round(c/m))*m;
+ e.innerHTML=c>0&&r>0&&isFinite(c+r)?`<div><small>作り目の数</small><b>${c}<i>目</i></b></div><div><small>編む段数</small><b>${r}<i>段</i></b></div>${c!=c0?`<p>模様${m}目に合わせて、${c0}目を${c}目に変えました。幅は${Math.round(c/g.s*100)/10}cmになります。</p>`:''}${p&&p.status!='done'&&U(p)=='段'?`<button type="button" class="btn ggb" data-a="ggGoal" data-id="${r}">${esc(p.name)}の目標を${r}段に</button>`:''}`:'<p>目と段、幅と長さをうめると、すぐに計算します。</p>'
 }
 function tmOut(){
  const e=$('#tml');

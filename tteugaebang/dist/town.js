@@ -42,20 +42,22 @@ async function api(p,b,raw,ms=12000){
  try{
   r=await fetch(API+p,{
    method:b===undefined?'GET':'POST',
-   headers:S.fk?{'x-yarn':S.fk}:{},
+   headers:S.fk?{'x-yarn':S.fk,...(S.acct&&dvId?{'x-dev':dvId}:{})}:{},
    body:b===undefined?undefined:raw?b:JSON.stringify(b),
    cache:'no-store',
-   keepalive:p=='put'&&JSON.stringify(b).length<3e4,
+   keepalive:(p=='put'||p=='dev')&&JSON.stringify(b).length<3e4,
    signal:AbortSignal.timeout(ms)
   })
  }catch(e){throw Error('net')}const j=await r.text().then(t=>JSON.parse(window.SRVT?t.replace(/"(뜨친|이사 간 뜨친|뜨는 중인 것)"/g,(m,k)=>JSON.stringify(SRVT[k])):t)).catch(()=>null);
- if(r.status==401&&j?.error=='login'&&/^(box|blob)/.test(p)&&S.acct)acLost();
+ if(r.status==401&&j?.error=='login'&&/^(box|blob|dev)/.test(p)&&S.acct)acLost();
+ // 이 아이디를 다른 곳에서 열었다
+ if(S.acct&&(r.status==409&&j?.error=='other'||j?.of))dvKick(j.n);
  if(!r.ok||!j)throw Object.assign(Error(j?.error||'net'),{n:j?.n,d:j?.d});
  return j
 }
 // 코코가 멈춘 까닭. 채팅, 정보원, 막힌 단 방법이 같은 말을 쓴다
 const cocoNo=(k,n,d)=>k=='bad'||k=='foul'?`코코가 멈췄어요. 상처 주는 말은 올릴 수 없어요${n?`. ${n}번 더 쓰면 7일 동안 쉬어야 해요`:''}`:k=='adult'?`코코가 멈췄어요. 야한 말은 올릴 수 없어요${n?`. ${n}번 더 쓰면 7일 동안 쉬어야 해요`:''}`:k=='ad'?'코코가 멈췄어요. 광고는 올릴 수 없어요':k=='link'?'코코가 멈췄어요. 링크나 연락처는 올릴 수 없어요':k=='spam'?'코코가 멈췄어요. 같은 말을 되풀이하고 있어요':k=='mute'?`거친 말을 여러 번 써서 코코가 ${d||7}일 동안 쉬게 했어요`:'';
-const oops=e=>(hap('no'),toast)({
+const oops=e=>e.message=='other'?0:(hap('no'),toast)({
  name:'이미 누가 쓰는 이름이에요. 다른 이름은 어때요?',
  once:'이름은 한 번만 바꿀 수 있어요',
  net:'숲에 연결이 안 돼요. 인터넷을 확인해 주세요',
@@ -88,7 +90,9 @@ const workOut=p=>({
 });
 // 뜨기 시작을 안 눌러도 20분 안에 단을 셌으면 뜨는 중(2)이다
 const knOn=()=>S.timer?1:S.projects.some(p=>(p.lt||0)>Math.max(S.rst||0,Date.now()-12e5))?2:0;
-const faceOut=()=>({k:S.me.kind,c:S.me.color,cl:S.me.cloth,ac:S.me.acc||'',o:S.roof||ROOF[0],dc:S.deco||'00000',ho:S.ho||0,rm:S.myr||''}),
+// 친구에게도 지금 방 크기로 보인다
+const rmFace=()=>{const n=typeof sqN=='function'?sqN():3;return S.myr?S.myr.replace(/^y[2-5]/,'y'+n):n>3?sqEnc(sqMine()):''};
+const faceOut=()=>({k:S.me.kind,c:S.me.color,cl:S.me.cloth,ac:S.me.acc||'',o:S.roof||ROOF[0],dc:S.deco||'00000',ho:S.ho||0,rm:rmFace()}),
 putOut=()=>({...faceOut(),w:hangs().map(workOut),on:knOn(),cp:T.camp==null?0:1,...trOut()});
 let sent='',sentOn=0,sentT=0,sending=0,twA=0,twB=0;
 // 뜨기 시작하거나 쉬면 바로 알린다. 곧 화면을 꺼도 가도록 잠깐만 모았다 보낸다
@@ -645,7 +649,7 @@ function twDraw(now){
    const h={k:S.me.kind,c:S.me.color,cl:S.me.cloth,ac:S.me.acc},
    kn=!!knOn(),
    a=art('me'+h.k+h.c+h.cl+h.ac+(kn?pcol(cur())+kHk():''),()=>folkS(kn?{...h,w:[[0,pcol(cur()),kHk()]]}:h,kn),BOX[2]*3*.5,BOX[3]*.5),
-   j=m.walk?Math.abs(Math.sin(now/95))*8:0;
+   j=m.walk?(fxStep(now),Math.abs(Math.sin(now/95))*8):0;
    x.fillStyle='#4d3a4a44';
    x.beginPath();
    x.ellipse(m.x,m.y+1,24-j*.6,7,0,0,7);
@@ -1198,18 +1202,22 @@ function floorS(i,W){
  }
  return s
 }
-async function house(id){
- smk('hs',()=>house(id));
- sheet('<h2>똑똑</h2><p class="muted">문을 열고 있어요</p>');
- const k=shK;
- let h;
- try{h=await api('house?id='+id)}catch(e){if(shK==k)close();return oops(e)}
- if(!$('#sheet').open||shK!=k)return;
+// bk: 방에서 연 창에서 돌아올 때. 조금 전에 본 방이면 기다리지 않고 바로 보여 준다
+async function house(id,bk){
+ let h=bk&&HS?.id==id&&Date.now()-HS.at<3e5?HS:null;
+ if(!h){
+  smk('hs',()=>house(id,1));
+  sheet('<h2>똑똑</h2><p class="muted">문을 열고 있어요</p>');
+  const k=shK;
+  try{if(id==S.town?.id&&HS?.at===0){while(sending)await new Promise(r=>setTimeout(r,100));await twSync(1)}h=await api('house?id='+id);h.at=Date.now()}catch(e){if(shK!=k||!$('#sheet').open)return;if(!bk||HS?.id!=id){close();return oops(e)}h=HS}
+  if(!$('#sheet').open||shK!=k)return;
+ }
  HS=h;
+ bk||fx('door');
  const mine=h.mine;
  if(mine){S.town.n=h.n;S.town.gs=h.cnt.reduce((a,b)=>a+b,0);save();twDot(T.gift=S.town.gs)}
  const fr=palTx[h.pal||0],tot=h.cnt.reduce((a,b)=>a+b,0),RM=sqHtml(h,!mine);
- smk('hs',()=>house(HS.id)),sheet(`<h2>${esc(h.n)}네 방</h2><p class="muted" id="sqh" style="margin-top:-8px">${mine||h.pal==1?rmHow():h.bot?'벽의 액자를 누르면 작품을 볼 수 있어요.':'뜨친이 되면 들어가서 같이 놀 수 있어요.'}</p>${RM}${h.hid?'<p class="muted">신고가 여러 번 들어와서 지금은 나에게만 보여요.</p>':''}${h.bot?'<p class="muted"><b class="fkt">'+FKN+'</b> '+(FOLKT[h.bot-1]||'')+' '+FKC+'</p>':''}${mine?`<button class="btn" style="width:100%" data-a="hsMore">집 관리</button>`
+ smk('hs',()=>house(HS.id,1)),sheet(`<h2>${esc(h.n)}네 방</h2><p class="muted" id="sqh" style="margin-top:-8px">${mine||h.pal==1?rmHow():h.bot?'벽의 액자를 누르면 작품을 볼 수 있어요.':'뜨친이 되면 들어가서 같이 놀 수 있어요.'}</p>${RM}${h.hid?'<p class="muted">신고가 여러 번 들어와서 지금은 나에게만 보여요.</p>':''}${h.bot?'<p class="muted"><b class="fkt">'+FKN+'</b> '+(FOLKT[h.bot-1]||'')+' '+FKC+'</p>':''}${mine?`<button class="btn" style="width:100%" data-a="hsMore">집 관리</button>`
  :(S.town?`${h.bot||h.pal==1?'':`<button class="btn ${fr[1]}" style="width:100%;margin-bottom:16px" data-a="twFr">${fr[0]}</button>`}${h.sent?'<p class="muted">오늘 선물은 잘 전했어요.</p>':`<p class="pl">문 앞에 선물 두고 가기</p><div class="gifts">${GIFT.map((g,i)=>`<button data-a="twGift" data-id="${i}">${giftSvg(i)}<small>${g}</small></button>`).join('')}</div>`}${h.bot?'':`<button class="btn" style="width:100%;margin-top:14px" data-a="hsMore">더 보기</button>`}`:`<button class="btn main" style="width:100%" data-a="twJoin" data-id="${h.id}">이 옆집으로 이사 오기</button>`)}`);
  sqGo();
 }
@@ -1218,7 +1226,7 @@ function moreSheet(){
  if(!h)return;
  smk('hsm',moreSheet);
  if(!h.mine)return sheet(`<h2>${esc(h.n)} 님</h2><div class="grp">${gon('twWalk','집 앞으로 가기')}${h.pal==1?gon('cutA','뜨친 끊기'):''}${RPD.has('h'+h.id)?'':gon('twRep','신고하기','이상한 이름이나 그림이 있으면 알려 주세요')}</div>${RPD.has('h'+h.id)?'<p class="muted">신고한 집이에요.</p>':''}<button class="btn" style="width:100%;margin-top:16px" data-a="twBack">방으로</button>`);
- sheet(`<h2>집 관리</h2><div class="grp">${gon('dcOpen','집 색과 벽지, 마당')}${gon('twHang','벽에 걸 작품 고르기')}${gon('mvHow','이사하기',mvPay().length?`완성작으로 ${mvPay().length}번 갈 수 있어요`:'작품을 완성하고 사진을 올리면 갈 수 있어요')}</div>${h.from?.length?`<p class="pl">받은 선물</p><div class="gfs">${h.from.map(g=>`<span>${giftSvg(g.k)}<small>${esc(g.n)}</small></span>`).join('')}</div>`:''}<button class="btn" style="width:100%;margin-top:16px" data-a="twBack">방으로</button>`)
+ sheet(`<h2>집 관리</h2><div class="grp">${gon('dcOpen','집 색과 벽지, 마당')}${gon('twHang','벽에 걸 작품 고르기')}${gon('rmBig','방 넓히기',rmNxT())}${gon('mvHow','이사하기',mvPay().length?`완성작으로 ${mvPay().length}번 갈 수 있어요`:'작품을 완성하고 사진을 올리면 갈 수 있어요')}</div>${h.from?.length?`<p class="pl">받은 선물</p><div class="gfs">${h.from.map(g=>`<span>${giftSvg(g.k)}<small>${esc(g.n)}</small></span>`).join('')}</div>`:''}<button class="btn" style="width:100%;margin-top:16px" data-a="twBack">방으로</button>`)
 }
 /* 작품 하나 보기: 그 집 벽에 걸린 모습, 지금 뜨는 중인지, 단마다 남은 응원 */
 const CHP=[[-62,-58],[66,-30],[-70,8],[70,40],[-46,66],[40,-74],[0,82],[-88,-26]],CHC=['#F2C25B','#F09A9F','#8FBAD6'];
@@ -1397,7 +1405,6 @@ Object.assign(WA,{
  async dcDone(){while(sending)await new Promise(r=>setTimeout(r,100));await twSync(1);house(S.town.id)},
  twEnter(){const n=T.near2;n&&enter(n[1],n[2],n[3])},
  twOut(){tab='town';render();nav();S.town?jump(S.town.f,S.town.s):jump(Math.max(1,T.f||1))},
- twRoom(){close();tab='home';render();scrollTo(0,0)},
  twMap:mapSheet,
  twPals:palsSheet,
  nameS:nameSheet,
@@ -1405,7 +1412,7 @@ Object.assign(WA,{
  twHang:hangSheet,
  twIn:house,
  twWork:workSheet,
- twBack(){house(HS.id)},
+ twBack(){house(HS.id,1)},
  twGo(f){f=+f;T.last=Math.max(T.last,f);const c=cell(f);walkTo(c.x+vx(CH/2),c.y+hy(CW/2)+14)},
  twHere(){T.follow=1;T.vx=T.vy=0},
  twHome(){
@@ -1473,12 +1480,14 @@ Object.assign(WA,{
   let l=hangs().map(p=>p.id);
   if(l.includes(id)){l=l.filter(q=>q!=id);delete S.hph[id]}else{if(l.length>7)return toast('여덟 개까지만 걸 수 있어요');l.push(id)}
   S.hang=l;
+  if(HS)HS.at=0;
   save();
   const y=$('#sheet').scrollTop;
   hangSheet();
   $('#sheet').scrollTop=y
  },
  async twPh(id){
+  if(HS)HS.at=0;
   if(hphOn(id)){try{await api('photo?i='+id,new Blob([]),1)}catch(e){if(e.message!='none')return oops(e)}delete S.hph[id];save()}else{S.hph[id]=1;save();twSync(2)}const y=$('#sheet').scrollTop;
   hangSheet();
   $('#sheet').scrollTop=y
@@ -1496,6 +1505,7 @@ const mbxS=f=>`<svg viewBox="-22 -56 44 60"><ellipse cx="0" cy="1" rx="13" ry="3
 let MLW=null,MLL=[];
 const mailAt=async h=>{
  if(!S.town)return joinSheet();
+ fx('box');
  if(h.id==S.town.id)return mailBox();
  let r=h;
  if(r.pal==null)try{r=await api('house?id='+h.id)}catch(e){return oops(e)}if(r.bot)return toast('코코 주민은 쪽지를 받지 않아요. 집에 놀러 가 보세요');
@@ -1522,7 +1532,7 @@ function mailWrite(id,n){
  sheet(`<h2>쪽지 쓰기</h2><div class="twr"><span><b>${esc(n)}</b><small>받는 사람</small></span></div><textarea class="mlt" maxlength="120" rows="4" aria-label="쪽지 내용" placeholder="응원 한마디를 적어 보세요"></textarea><p class="muted">받는 사람만 볼 수 있어요. 뜨친끼리만 넣을 수 있고, 넣기 전에 코코가 살펴봐요.</p><button class="btn main wd" data-a="mlSend">우편함에 넣기</button>`)
 }
 Object.assign(WA,{
- mlBox(){mailBox()},
+ mlBox(){fx('box');mailBox()},
  mlW(){mailWrite(HS.id,HS.n)},
  mlTo(id){const q=MLL.find(q=>q.id==id);if(q)mailWrite(id,q.n)},
  async mlDel(k,e,el){
@@ -1534,7 +1544,7 @@ Object.assign(WA,{
   const s=$('#sheet .mlt').value.trim();
   if(!s)return toast('쪽지에 적을 말을 써 주세요');
   el.disabled=true;
-  try{await api('mail',{op:'send',to:MLW.id,s});hap('ok');close();toast('우편함에 쪽지를 넣었어요')}catch(x){
+  try{await api('mail',{op:'send',to:MLW.id,s});hap('ok');fx('post');close();toast('우편함에 쪽지를 넣었어요')}catch(x){
    el.disabled=false;
    const m={bad:'쪽지로 보내기 어려운 말이 있어요. 고쳐서 다시 넣어 주세요',none:'뜨친끼리만 쪽지를 넣을 수 있어요',slow:'쪽지를 많이 넣었어요. 조금 뒤에 다시 넣어 주세요',full:'그 뜨친의 우편함이 가득 찼어요. 뜨친이 쪽지를 꺼낸 뒤에 다시 넣어 주세요'}[x.message];
    m?toast(m):oops(x)

@@ -1274,8 +1274,9 @@ function ggOut(){
  if(!e)return;
  let c=Math.round(g.s*g.w/10);
  const r=Math.round(g.r*g.l/10),p=cur(),c0=c;
- if(g.m>1&&c)c=Math.max(1,Math.round(c/g.m))*g.m;
- e.innerHTML=c>0&&r>0&&isFinite(c+r)?`<div><small>Cast on</small><b>${c}<i> sts</i></b></div><div><small>Rows to knit</small><b>${r}<i> rows</i></b></div>${c!=c0?`<p>Changed ${c0} stitches to ${c} to fit the ${g.m}-stitch repeat. The width will be ${Math.round(c/g.s*100)/10}cm.</p>`:''}${p&&p.status!='done'&&U(p)==' rows'?`<button type="button" class="btn ggb" data-a="ggGoal" data-id="${r}">Set ${esc(p.name)} goal to ${r} row${(r)==1?'':'s'}</button>`:''}`:'<p>Fill in stitches, rows, width, and length, and we\'ll do the math right away.</p>'
+ const m=Math.round(g.m);
+ if(m>1&&c)c=Math.max(1,Math.round(c/m))*m;
+ e.innerHTML=c>0&&r>0&&isFinite(c+r)?`<div><small>Cast on</small><b>${c}<i> sts</i></b></div><div><small>Rows to knit</small><b>${r}<i> rows</i></b></div>${c!=c0?`<p>Changed ${c0} stitches to ${c} to fit the ${m}-stitch repeat. The width will be ${Math.round(c/g.s*100)/10}cm.</p>`:''}${p&&p.status!='done'&&U(p)==' rows'?`<button type="button" class="btn ggb" data-a="ggGoal" data-id="${r}">Set ${esc(p.name)} goal to ${r} row${(r)==1?'':'s'}</button>`:''}`:'<p>Fill in stitches, rows, width, and length, and we\'ll do the math right away.</p>'
 }
 function tmOut(){
  const e=$('#tml');

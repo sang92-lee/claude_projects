@@ -28,6 +28,7 @@ function flH(id,say){
   `<image href="h-${f}.webp?v=${HV[f]}" width="340" height="290"/>`+
   (q.d?`<path d="${q.d}" stroke="#A8762A" stroke-width="3" stroke-dasharray="1 7"/>`:'')+
   (q.b||[]).map(d=>`<path d="${d}" stroke="#fff" stroke-width="15"/><path d="${d}" stroke="#E4572E" stroke-width="7"/>`).join('')+
+  (q.o||[]).map(([x,y,a,b])=>`<path d="M${x} ${y}L${a} ${b}" stroke="#fff" stroke-width="7"/><path d="M${x} ${y}L${a} ${b}" stroke="#E4572E" stroke-width="3"/><circle cx="${a}" cy="${b}" r="8" fill="#fff"/><circle cx="${a}" cy="${b}" r="5.5" fill="#E4572E"/>`).join('')+
   (q.n||[]).map(n=>NB(...n)).join('')+
   (q.t||[]).map(t=>flT(...t)).join('')+
   mvB(id),

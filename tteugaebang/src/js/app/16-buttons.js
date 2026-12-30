@@ -10,7 +10,7 @@ const A={
   try{localStorage.setItem('tteu-lang',k);sessionStorage.setItem('tteu-hi',1)}catch(e){}save();
   setTimeout(()=>location.reload(),60)
  },
- close,
+ close:shX,
  install:instSheet,
  async doinst(){
   const e=window.installEv;
@@ -42,7 +42,7 @@ const A={
   if(w=='win')return toast(wxTxt());
   if(/^w\d$/.test(w))return openP(wallW[+w[1]].id);
   if(w=='ball')return A.left(cur().id);
-  if(w=='cup')return hap('tick'),cupGo();
+  if(w=='cup')return hap('tick'),fx('cup'),cupGo();
   if(w=='blanket'){if(cur())A.inc();return}const g=guests().find(g=>g.seat===w);
   if(!g){if(w=='me'){say('me',S.timer?pickOne(['지금 말 시키면 코 놓쳐요','한 코, 두 코…','손이 착착 움직인다']):'오늘도 한 단 떠볼까');hearts()}return}
   hearts(w);
@@ -86,6 +86,7 @@ const A={
  st(id,e,el){
   const p=P(id);
   if(p.status==el.dataset.v)return;
+  const z=sqN();
   if(el.dataset.v!='plan')planGo(p);
   p.status=el.dataset.v;
   if(/plan|wait/.test(p.status)&&S.cur==id){if(S.timer?.pid==id)commit();S.cur=S.projects.find(x=>x.status=='ing')?.id||null}
@@ -96,18 +97,20 @@ const A={
    save();
    render();
    openP(id);
-   hap('win');
-   toast(`${DONE[kindOf(p)]||DONE.etc} ${p.photos?.length?'사진은 작품 탭에서 볼 수 있어요':'사진을 넣으면 작품 탭에 같이 보여요'}`)
+   if(rmGrow(z))return rmBig(1,id);
+   fx('big');hap('win');
+   toast(`${DONE[kindOf(p)]||DONE.etc} ${p.photos?.length?'사진은 작품 탭에서 볼 수 있어요':S.town&&rmNx()?'사진을 넣으면 내 방이 넓어져요':'사진을 넣으면 작품 탭에 같이 보여요'}`)
   }else{if(!S.cur&&p.status=='ing')S.cur=id;save();render();openP(id)}
  },
  delM(id,e,el){if(!twice(el,'지우기'))return;P(id).marks.splice(+el.dataset.i,1);save();panel();openP(id)},
  async addPhoto(id){
   let dy=0;
   sc=null;
-  const fs=await ask('image/*',true);
+  const fs=await ask('image/*',true),z=sqN();
   let p=P(id);
   for(const f of fs)try{const o=await shrink(f,1400),k=uid();await put('blob',k,o.b);p=P(id)||p;(p.photos||=[]).push(k);save();await dye(p,o.b,undefined,false);dy=1}catch(e){full(e)||toast('이 사진은 열지 못했어요')}p=P(id)||p;save();
   render();
+  if(rmGrow(z))return rmBig(1,id,dy);
   dy?dyeSheet(p):openP(id)
  },
  photo(b,e,el){
@@ -117,6 +120,7 @@ const A={
  async delPh(b,e,el){
   if(!el.dataset.y)return void(el.dataset.y=1,el.textContent='한 번 더 누르면 지워요');
   const id=el.dataset.p,p=P(id);
+  sqN();
   p.photos=p.photos.filter(x=>x!=b);
   // 숲에 보여 주던 사진이면 숲에서도 내린다
   const q=S.hph[id];
@@ -171,7 +175,7 @@ const A={
   hap(v?'ok':'tick');
   if(b=='clk')sound();
   if(b=='loud')aud();
-  if(b=='tick'&&v)tick(1)
+  if(b=='tick'&&v)tick(1);if(b=='fx'&&v)fx('pick')
  },
  pk(_,e,el){
   el.parentNode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b==el));
@@ -200,7 +204,7 @@ const A={
   hap('tick')
  },
  pattern:id=>openV(id),
- closeV(){save();view=null;$('#viewer').hidden=true;$('#viewer').innerHTML='';document.body.style.overflow='';render()},
+ closeV(){save();view=null;$('#app').inert=false;$('#viewer').hidden=true;$('#viewer').innerHTML='';document.body.style.overflow='';render();$('.acts [data-a=pattern]')?.focus({preventScroll:true})},
  tool(id){view.tool=id;vdraw()},
  undo(){const h=view.hist.pop();if(!h)return;strokes[h[0]]=h[2];put('kv','st:'+h[0],h[2]);ink(h[1])},
  zoom(id){const a=$('.vs'),h=a.clientHeight/2,m=a.scrollTop+h,c=a.clientWidth/2,x=a.scrollLeft+c,o=view.z;view.z=Math.max(1,Math.min(3,o+ +id*.5));P(view.id).zoom=view.z;vdraw();const b=$('.vs');b.scrollTop=m*view.z/o-h;b.scrollLeft=x*view.z/o-c},
@@ -438,7 +442,7 @@ const hello=()=>{
  probe();
  comeback();
  catchup();
- window.bxHi?.();
+ window.dvAsk?.().then(()=>{if(!dvOff)bxHi()});
  if(/[?&]install/.test(location.search)&&!isApp())setTimeout(()=>{if(!$('#sheet').open)instSheet()},2500);
  navigator.storage?.persist?.().catch(()=>{});
  if('serviceWorker'in navigator&&location.protocol!='file:'){

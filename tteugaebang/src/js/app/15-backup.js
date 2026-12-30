@@ -26,7 +26,7 @@ async function restore(){
  const[f]=await ask('.json,application/json');
  if(!f)return;
  let o;
- try{o=JSON.parse(await f.text());if(o.app!='tteugaebang'||!Array.isArray(o.state?.projects)||!Array.isArray(o.state?.yarns))throw 0}catch(e){return toast('뜨숲에서 저장한 파일이 아니에요')}
+ try{o=JSON.parse(await f.text());if(o.app!='tteugaebang'||!Array.isArray(o.state?.projects)||!Array.isArray(o.state?.yarns)||[...o.state.projects,...o.state.yarns].some(q=>!q||typeof q!='object'))throw 0}catch(e){return toast('뜨숲에서 저장한 파일이 아니에요')}
  sheet(`<h2>이 파일로 바꿀까요?</h2><p>작품 ${o.state.projects.length}개, 실 ${o.state.yarns.length}개가 들어 있어요. 지금 이 기기에 있는 기록은 이 내용으로 바뀌어요.</p><div class="row"><button class="btn" data-a="close">그만두기</button><button class="btn main" id="rgo">바꾸기</button></div>`);
  $('#rgo').onclick=async()=>{
   try{

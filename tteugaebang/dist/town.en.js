@@ -42,20 +42,22 @@ async function api(p,b,raw,ms=12000){
  try{
   r=await fetch(API+p,{
    method:b===undefined?'GET':'POST',
-   headers:S.fk?{'x-yarn':S.fk}:{},
+   headers:S.fk?{'x-yarn':S.fk,...(S.acct&&dvId?{'x-dev':dvId}:{})}:{},
    body:b===undefined?undefined:raw?b:JSON.stringify(b),
    cache:'no-store',
-   keepalive:p=='put'&&JSON.stringify(b).length<3e4,
+   keepalive:(p=='put'||p=='dev')&&JSON.stringify(b).length<3e4,
    signal:AbortSignal.timeout(ms)
   })
  }catch(e){throw Error('net')}const j=await r.text().then(t=>JSON.parse(window.SRVT?t.replace(/"(뜨친|이사 간 뜨친|뜨는 중인 것)"/g,(m,k)=>JSON.stringify(SRVT[k])):t)).catch(()=>null);
- if(r.status==401&&j?.error=='login'&&/^(box|blob)/.test(p)&&S.acct)acLost();
+ if(r.status==401&&j?.error=='login'&&/^(box|blob|dev)/.test(p)&&S.acct)acLost();
+ // 이 아이디를 다른 곳에서 열었다
+ if(S.acct&&(r.status==409&&j?.error=='other'||j?.of))dvKick(j.n);
  if(!r.ok||!j)throw Object.assign(Error(j?.error||'net'),{n:j?.n,d:j?.d});
  return j
 }
 // 코코가 멈춘 까닭. 채팅, 정보원, 막힌 단 방법이 같은 말을 쓴다
 const cocoNo=(k,n,d)=>k=='bad'||k=='foul'?`Coco stopped this. Hurtful words can't be posted${n?`. ${n} more and you take a 7-day break`:''}`:k=='adult'?`Coco stopped this. Sexual content can't be posted${n?`. ${n} more and you take a 7-day break`:''}`:k=='ad'?'Coco stopped this. Ads can\'t be posted':k=='link'?'Coco stopped this. Links and contact details can\'t be posted':k=='spam'?'Coco stopped this. You are repeating the same thing':k=='mute'?`Too many harsh words. Coco gave you a ${d||7}-day break`:'';
-const oops=e=>(hap('no'),toast)({
+const oops=e=>e.message=='other'?0:(hap('no'),toast)({
  name:'Someone already uses that name. How about another?',
  once:'You can only change your name once',
  net:'Can\'t reach the forest. Please check your internet',
@@ -88,7 +90,9 @@ const workOut=p=>({
 });
 // 뜨기 시작을 안 눌러도 20분 안에 단을 셌으면 뜨는 중(2)이다
 const knOn=()=>S.timer?1:S.projects.some(p=>(p.lt||0)>Math.max(S.rst||0,Date.now()-12e5))?2:0;
-const faceOut=()=>({k:S.me.kind,c:S.me.color,cl:S.me.cloth,ac:S.me.acc||'',o:S.roof||ROOF[0],dc:S.deco||'00000',ho:S.ho||0,rm:S.myr||''}),
+// 친구에게도 지금 방 크기로 보인다
+const rmFace=()=>{const n=typeof sqN=='function'?sqN():3;return S.myr?S.myr.replace(/^y[2-5]/,'y'+n):n>3?sqEnc(sqMine()):''};
+const faceOut=()=>({k:S.me.kind,c:S.me.color,cl:S.me.cloth,ac:S.me.acc||'',o:S.roof||ROOF[0],dc:S.deco||'00000',ho:S.ho||0,rm:rmFace()}),
 putOut=()=>({...faceOut(),w:hangs().map(workOut),on:knOn(),cp:T.camp==null?0:1,...trOut()});
 let sent='',sentOn=0,sentT=0,sending=0,twA=0,twB=0;
 // 뜨기 시작하거나 쉬면 바로 알린다. 곧 화면을 꺼도 가도록 잠깐만 모았다 보낸다
@@ -645,7 +649,7 @@ function twDraw(now){
    const h={k:S.me.kind,c:S.me.color,cl:S.me.cloth,ac:S.me.acc},
    kn=!!knOn(),
    a=art('me'+h.k+h.c+h.cl+h.ac+(kn?pcol(cur())+kHk():''),()=>folkS(kn?{...h,w:[[0,pcol(cur()),kHk()]]}:h,kn),BOX[2]*3*.5,BOX[3]*.5),
-   j=m.walk?Math.abs(Math.sin(now/95))*8:0;
+   j=m.walk?(fxStep(now),Math.abs(Math.sin(now/95))*8):0;
    x.fillStyle='#4d3a4a44';
    x.beginPath();
    x.ellipse(m.x,m.y+1,24-j*.6,7,0,0,7);
@@ -1198,18 +1202,22 @@ function floorS(i,W){
  }
  return s
 }
-async function house(id){
- smk('hs',()=>house(id));
- sheet('<h2>Knock knock</h2><p class="muted">Opening the door</p>');
- const k=shK;
- let h;
- try{h=await api('house?id='+id)}catch(e){if(shK==k)close();return oops(e)}
- if(!$('#sheet').open||shK!=k)return;
+// bk: 방에서 연 창에서 돌아올 때. 조금 전에 본 방이면 기다리지 않고 바로 보여 준다
+async function house(id,bk){
+ let h=bk&&HS?.id==id&&Date.now()-HS.at<3e5?HS:null;
+ if(!h){
+  smk('hs',()=>house(id,1));
+  sheet('<h2>Knock knock</h2><p class="muted">Opening the door</p>');
+  const k=shK;
+  try{if(id==S.town?.id&&HS?.at===0){while(sending)await new Promise(r=>setTimeout(r,100));await twSync(1)}h=await api('house?id='+id);h.at=Date.now()}catch(e){if(shK!=k||!$('#sheet').open)return;if(!bk||HS?.id!=id){close();return oops(e)}h=HS}
+  if(!$('#sheet').open||shK!=k)return;
+ }
  HS=h;
+ bk||fx('door');
  const mine=h.mine;
  if(mine){S.town.n=h.n;S.town.gs=h.cnt.reduce((a,b)=>a+b,0);save();twDot(T.gift=S.town.gs)}
  const fr=palTx[h.pal||0],tot=h.cnt.reduce((a,b)=>a+b,0),RM=sqHtml(h,!mine);
- smk('hs',()=>house(HS.id)),sheet(`<h2>${esc(h.n)}'s room</h2><p class="muted" id="sqh" style="margin-top:-8px">${mine||h.pal==1?rmHow():h.bot?'Tap a frame on the wall to see the work.':'Become knit pals to come in and hang out.'}</p>${RM}${h.hid?'<p class="muted">This home was reported several times, so only you can see it for now.</p>':''}${h.bot?'<p class="muted"><b class="fkt">'+FKN+'</b> '+(FOLKT[h.bot-1]||'')+' '+FKC+'</p>':''}${mine?`<button class="btn" style="width:100%" data-a="hsMore">Manage house</button>`
+ smk('hs',()=>house(HS.id,1)),sheet(`<h2>${esc(h.n)}'s room</h2><p class="muted" id="sqh" style="margin-top:-8px">${mine||h.pal==1?rmHow():h.bot?'Tap a frame on the wall to see the work.':'Become knit pals to come in and hang out.'}</p>${RM}${h.hid?'<p class="muted">This home was reported several times, so only you can see it for now.</p>':''}${h.bot?'<p class="muted"><b class="fkt">'+FKN+'</b> '+(FOLKT[h.bot-1]||'')+' '+FKC+'</p>':''}${mine?`<button class="btn" style="width:100%" data-a="hsMore">Manage house</button>`
  :(S.town?`${h.bot||h.pal==1?'':`<button class="btn ${fr[1]}" style="width:100%;margin-bottom:16px" data-a="twFr">${fr[0]}</button>`}${h.sent?'<p class="muted">Today\'s gift is delivered.</p>':`<p class="pl">Leave a gift at the door</p><div class="gifts">${GIFT.map((g,i)=>`<button data-a="twGift" data-id="${i}">${giftSvg(i)}<small>${g}</small></button>`).join('')}</div>`}${h.bot?'':`<button class="btn" style="width:100%;margin-top:14px" data-a="hsMore">See more</button>`}`:`<button class="btn main" style="width:100%" data-a="twJoin" data-id="${h.id}">Move in next door</button>`)}`);
  sqGo();
 }
@@ -1218,7 +1226,7 @@ function moreSheet(){
  if(!h)return;
  smk('hsm',moreSheet);
  if(!h.mine)return sheet(`<h2>${esc(h.n)}</h2><div class="grp">${gon('twWalk','Go to front door')}${h.pal==1?gon('cutA','Remove knit pal'):''}${RPD.has('h'+h.id)?'':gon('twRep','Report','Tell us if a name or picture seems wrong')}</div>${RPD.has('h'+h.id)?'<p class="muted">You reported this home.</p>':''}<button class="btn" style="width:100%;margin-top:16px" data-a="twBack">Back to the room</button>`);
- sheet(`<h2>Manage house</h2><div class="grp">${gon('dcOpen','House color, wallpaper and yard')}${gon('twHang','Choose works for the wall')}${gon('mvHow','Move',mvPay().length?`Your finished work covers ${mvPay().length} move(s)`:'Finish a project and add a photo to move')}</div>${h.from?.length?`<p class="pl">Gifts received</p><div class="gfs">${h.from.map(g=>`<span>${giftSvg(g.k)}<small>${esc(g.n)}</small></span>`).join('')}</div>`:''}<button class="btn" style="width:100%;margin-top:16px" data-a="twBack">Back to the room</button>`)
+ sheet(`<h2>Manage house</h2><div class="grp">${gon('dcOpen','House color, wallpaper and yard')}${gon('twHang','Choose works for the wall')}${gon('rmBig','Bigger room',rmNxT())}${gon('mvHow','Move',mvPay().length?`Your finished work covers ${mvPay().length} move(s)`:'Finish a project and add a photo to move')}</div>${h.from?.length?`<p class="pl">Gifts received</p><div class="gfs">${h.from.map(g=>`<span>${giftSvg(g.k)}<small>${esc(g.n)}</small></span>`).join('')}</div>`:''}<button class="btn" style="width:100%;margin-top:16px" data-a="twBack">Back to the room</button>`)
 }
 /* 작품 하나 보기: 그 집 벽에 걸린 모습, 지금 뜨는 중인지, 단마다 남은 응원 */
 const CHP=[[-62,-58],[66,-30],[-70,8],[70,40],[-46,66],[40,-74],[0,82],[-88,-26]],CHC=['#F2C25B','#F09A9F','#8FBAD6'];
@@ -1397,7 +1405,6 @@ Object.assign(WA,{
  async dcDone(){while(sending)await new Promise(r=>setTimeout(r,100));await twSync(1);house(S.town.id)},
  twEnter(){const n=T.near2;n&&enter(n[1],n[2],n[3])},
  twOut(){tab='town';render();nav();S.town?jump(S.town.f,S.town.s):jump(Math.max(1,T.f||1))},
- twRoom(){close();tab='home';render();scrollTo(0,0)},
  twMap:mapSheet,
  twPals:palsSheet,
  nameS:nameSheet,
@@ -1405,7 +1412,7 @@ Object.assign(WA,{
  twHang:hangSheet,
  twIn:house,
  twWork:workSheet,
- twBack(){house(HS.id)},
+ twBack(){house(HS.id,1)},
  twGo(f){f=+f;T.last=Math.max(T.last,f);const c=cell(f);walkTo(c.x+vx(CH/2),c.y+hy(CW/2)+14)},
  twHere(){T.follow=1;T.vx=T.vy=0},
  twHome(){
@@ -1473,12 +1480,14 @@ Object.assign(WA,{
   let l=hangs().map(p=>p.id);
   if(l.includes(id)){l=l.filter(q=>q!=id);delete S.hph[id]}else{if(l.length>7)return toast('You can only hang up to eight');l.push(id)}
   S.hang=l;
+  if(HS)HS.at=0;
   save();
   const y=$('#sheet').scrollTop;
   hangSheet();
   $('#sheet').scrollTop=y
  },
  async twPh(id){
+  if(HS)HS.at=0;
   if(hphOn(id)){try{await api('photo?i='+id,new Blob([]),1)}catch(e){if(e.message!='none')return oops(e)}delete S.hph[id];save()}else{S.hph[id]=1;save();twSync(2)}const y=$('#sheet').scrollTop;
   hangSheet();
   $('#sheet').scrollTop=y
@@ -1496,6 +1505,7 @@ const mbxS=f=>`<svg viewBox="-22 -56 44 60"><ellipse cx="0" cy="1" rx="13" ry="3
 let MLW=null,MLL=[];
 const mailAt=async h=>{
  if(!S.town)return joinSheet();
+ fx('box');
  if(h.id==S.town.id)return mailBox();
  let r=h;
  if(r.pal==null)try{r=await api('house?id='+h.id)}catch(e){return oops(e)}if(r.bot)return toast('Coco\'s folk don\'t take notes. Visit their home instead');
@@ -1522,7 +1532,7 @@ function mailWrite(id,n){
  sheet(`<h2>Write a note</h2><div class="twr"><span><b>${esc(n)}</b><small>To</small></span></div><textarea class="mlt" maxlength="120" rows="4" aria-label="Note" placeholder="Write a few kind words"></textarea><p class="muted">Only the person you send it to can see it. Notes are for knit pals only, and Coco checks them first.</p><button class="btn main wd" data-a="mlSend">Put in mailbox</button>`)
 }
 Object.assign(WA,{
- mlBox(){mailBox()},
+ mlBox(){fx('box');mailBox()},
  mlW(){mailWrite(HS.id,HS.n)},
  mlTo(id){const q=MLL.find(q=>q.id==id);if(q)mailWrite(id,q.n)},
  async mlDel(k,e,el){
@@ -1534,7 +1544,7 @@ Object.assign(WA,{
   const s=$('#sheet .mlt').value.trim();
   if(!s)return toast('Write something in the note first');
   el.disabled=true;
-  try{await api('mail',{op:'send',to:MLW.id,s});hap('ok');close();toast('Your note is in the mailbox')}catch(x){
+  try{await api('mail',{op:'send',to:MLW.id,s});hap('ok');fx('post');close();toast('Your note is in the mailbox')}catch(x){
    el.disabled=false;
    const m={bad:'Some words can\'t go in a note. Please change them and try again.',none:'Only knit pals can leave notes',slow:'You\'ve left a lot of notes. Try again a little later.',full:'Your knit pal\'s mailbox is full. Please try again after they have read their notes'}[x.message];
    m?toast(m):oops(x)

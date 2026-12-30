@@ -279,7 +279,7 @@ function dxDraw(x,f,I,img,m,t){
    g.l.push(q.id);
    const r=dxGet(q.k);
    T.pop={x:q.x,y:q.y,k:q.k,t:performance.now()};
-   hap(r.nw?'win':12);
+   r.nw||fx('pick');hap(r.nw?'win':12);
    toast(r.full?`${jo(r.n,'を','を')}拾いました。${jo(DEX[r.i].n,'を','を')}建てられます！`:r.nw?`はじめて見る${r.n}！図鑑に入れました（${dxN(r.i)}/5）`:`${jo(r.n,'を','を')}また拾いました`);
    dxDot();
    if(r.full)setTimeout(()=>{if(tab=='town'&&!$('#sheet').open)dexSheet()},1700);

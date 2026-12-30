@@ -472,6 +472,7 @@ function acLost(){
  S.acct='';
  S.fk='';
  S.town=null;
+ dvHide();
  BX={};
  bxKeep();
  LV.hi=null;
@@ -580,6 +581,7 @@ async function acOut2(m,e,el){
  S.acct='';
  S.fk='';
  S.town=null;
+ dvHide();
  S.fr=[];
  BX={};
  bxKeep();
@@ -600,7 +602,7 @@ async function acOut2(m,e,el){
 }
 const acDel=()=>sheet(`<h2>Delete your account?</h2><p>Your home, knit pals, gifts, and the records and photos saved to your account will all be deleted from the server. This can't be undone. Records on this phone will stay.</p><button class="btn bad" style="width:100%" data-a="twLeave">Delete account</button><button class="lk" data-a="close" style="display:block">Cancel</button>`);
 Object.assign(WA,{acMan,acIdS,acPw,acOut,acOut2,acDel});
-const acSheet=(m,id='')=>sheet(`<h2>${m=='new'?S.town?'Create an account for my home':'Create account':'Log in'}</h2><form data-tw="acct" data-m="${m}"><p class="muted">${m=='new'?(bxEmpty(S)?'Even if you change phones, this ID brings back your home and records.':'Your current records stay as they are and are saved to your account too. They\'ll come back even if you change phones.'):'Please enter the ID and password you used to create your account.'}</p><label class="dn"><span class="pl">ID</span><input name="id" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="${m=='new'?'2–12 letters or numbers':''}" value="${esc(id)}" required></label><label class="dn"><span class="pl">Password</span><input name="pw" type="password" maxlength="64" autocomplete="${m=='new'?'new':'current'}-password" placeholder="${m=='new'?'At least 8 characters':''}" required></label>${pwEye}<p class="ace" role="alert"></p><button class="btn main" style="width:100%">${m=='new'?'Create account':'Log in'}</button></form>${m=='new'?'<p class="muted" style="margin-top:12px">If you forget your password, we can\'t recover it. Please choose one you don\'t use anywhere else. Your knitting records, photos, and patterns are saved to your account too, and only you can see them.</p>':''}<button class="lk" data-a="${m=='new'?'acIn':'acNew'}" style="display:block">${m=='new'?'I already have an account':'I don\'t have an account'}</button>${m=='new'?'':'<button class="lk" data-a="kAsk" style="display:block">Return with home key</button>'}`);
+const acSheet=(m,id='')=>sheet(`<h2>${m=='new'?S.town?'Create an account for my home':'Create account':'Log in'}</h2><form data-tw="acct" data-m="${m}"><p class="muted">${m=='new'?(bxEmpty(S)?'Even if you change phones, this ID brings back your home and records.':'Your current records stay as they are and are saved to your account too. They\'ll come back even if you change phones.'):'Enter the ID and password you signed up with. An ID can be used in one place at a time, so logging in here will close it everywhere else.'}</p><label class="dn"><span class="pl">ID</span><input name="id" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="${m=='new'?'2–12 letters or numbers':''}" value="${esc(id)}" required></label><label class="dn"><span class="pl">Password</span><input name="pw" type="password" maxlength="64" autocomplete="${m=='new'?'new':'current'}-password" placeholder="${m=='new'?'At least 8 characters':''}" required></label>${pwEye}<p class="ace" role="alert"></p><button class="btn main" style="width:100%">${m=='new'?'Create account':'Log in'}</button></form>${m=='new'?'<p class="muted" style="margin-top:12px">If you forget your password, we can\'t recover it. Please choose one you don\'t use anywhere else. Your knitting records, photos, and patterns are saved to your account too, and only you can see them.</p>':''}<button class="lk" data-a="${m=='new'?'acIn':'acNew'}" style="display:block">${m=='new'?'I already have an account':'I don\'t have an account'}</button>${m=='new'?'':'<button class="lk" data-a="kAsk" style="display:block">Return with home key</button>'}`);
 Object.assign(WA,{acNew:()=>acSheet('new'),acIn:()=>acSheet('in')});
 // 서버에 있는 내 집으로 들어간다 (열쇠, 로그인 둘 다)
 function comeHome(r){
@@ -646,6 +648,7 @@ document.addEventListener('submit',async e=>{
   S.fk=k;
   S.acct=id;
   save();
+  await dvAsk(1);
   if(r.id&&!nw){comeHome(await api('me'));if(await bxStart()&&!bxEmpty(S))toast('Everything is back, records and all');return}
   if(!nw)S.town=null;
   await bxStart();

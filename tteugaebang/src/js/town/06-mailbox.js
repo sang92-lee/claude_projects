@@ -3,6 +3,7 @@ const mbxS=f=>`<svg viewBox="-22 -56 44 60"><ellipse cx="0" cy="1" rx="13" ry="3
 let MLW=null,MLL=[];
 const mailAt=async h=>{
  if(!S.town)return joinSheet();
+ fx('box');
  if(h.id==S.town.id)return mailBox();
  let r=h;
  if(r.pal==null)try{r=await api('house?id='+h.id)}catch(e){return oops(e)}if(r.bot)return toast('코코 주민은 쪽지를 받지 않아요. 집에 놀러 가 보세요');
@@ -29,7 +30,7 @@ function mailWrite(id,n){
  sheet(`<h2>쪽지 쓰기</h2><div class="twr"><span><b>${esc(n)}</b><small>받는 사람</small></span></div><textarea class="mlt" maxlength="120" rows="4" aria-label="쪽지 내용" placeholder="응원 한마디를 적어 보세요"></textarea><p class="muted">받는 사람만 볼 수 있어요. 뜨친끼리만 넣을 수 있고, 넣기 전에 코코가 살펴봐요.</p><button class="btn main wd" data-a="mlSend">우편함에 넣기</button>`)
 }
 Object.assign(WA,{
- mlBox(){mailBox()},
+ mlBox(){fx('box');mailBox()},
  mlW(){mailWrite(HS.id,HS.n)},
  mlTo(id){const q=MLL.find(q=>q.id==id);if(q)mailWrite(id,q.n)},
  async mlDel(k,e,el){
@@ -41,7 +42,7 @@ Object.assign(WA,{
   const s=$('#sheet .mlt').value.trim();
   if(!s)return toast('쪽지에 적을 말을 써 주세요');
   el.disabled=true;
-  try{await api('mail',{op:'send',to:MLW.id,s});hap('ok');close();toast('우편함에 쪽지를 넣었어요')}catch(x){
+  try{await api('mail',{op:'send',to:MLW.id,s});hap('ok');fx('post');close();toast('우편함에 쪽지를 넣었어요')}catch(x){
    el.disabled=false;
    const m={bad:'쪽지로 보내기 어려운 말이 있어요. 고쳐서 다시 넣어 주세요',none:'뜨친끼리만 쪽지를 넣을 수 있어요',slow:'쪽지를 많이 넣었어요. 조금 뒤에 다시 넣어 주세요',full:'그 뜨친의 우편함이 가득 찼어요. 뜨친이 쪽지를 꺼낸 뒤에 다시 넣어 주세요'}[x.message];
    m?toast(m):oops(x)

@@ -279,7 +279,7 @@ function dxDraw(x,f,I,img,m,t){
    g.l.push(q.id);
    const r=dxGet(q.k);
    T.pop={x:q.x,y:q.y,k:q.k,t:performance.now()};
-   hap(r.nw?'win':12);
+   r.nw||fx('pick');hap(r.nw?'win':12);
    toast(r.full?`${jo(r.n,'을','를')} 주웠어요. ${jo(DEX[r.i].n,'을','를')} 지을 수 있어요!`:r.nw?`처음 보는 ${r.n}! 도감에 넣었어요 (${dxN(r.i)}/5)`:`${jo(r.n,'을','를')} 또 주웠어요`);
    dxDot();
    if(r.full)setTimeout(()=>{if(tab=='town'&&!$('#sheet').open)dexSheet()},1700);

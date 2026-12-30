@@ -164,7 +164,7 @@ function air(c,v){
  for(let i=0;i<f;i++){const k=i/f*Math.PI/2;y[i]=a[i]*Math.sin(k)+a[L+i]*Math.cos(k)}
  return b
 }
-let mst,play={},sndN=0;
+let mst,play={},sndN=0,sndQ=0;
 const sndOn=()=>!!S.timer||!!$('#sheet').open&&!!$('#snds');
 const setVol=()=>{if(mst)mst.gain.setTargetAtTime((S.opt.vol??60)/60,ac().currentTime,.05)};
 // 음악 한 겹, 배경 한 겹을 따로 튼다. 바뀔 때는 부드럽게 겹쳐 넘어간다
@@ -188,12 +188,13 @@ async function recGet(c,n){
 }
 async function sound(){
  const my=++sndN,
- on=sndOn(),
+ on=sndOn()&&!(typeof dvOff!='undefined'&&dvOff),
  want={
   mus:on?S.opt.mus||'piano':'none',
-  amb:tab=='town'&&(T.camp!=null||T.amb)?(S.opt.cq?'none':campNow()):on?ambNow():'none',
+  amb:typeof dvOff!='undefined'&&dvOff?'none':tab=='town'&&(T.camp!=null||T.amb)?(S.opt.cq?'none':campNow()):on?ambNow():'none',
   clk:on&&S.opt.clk!==false?'knit':'none'
  };
+ sndQ=want.mus!='none'||want.amb!='none'||want.clk!='none';
  aud();
  if(want.mus=='none'&&want.amb=='none'&&want.clk=='none'&&!play.mus&&!play.amb&&!play.clk)return;
  try{
@@ -282,8 +283,10 @@ setInterval(()=>{
 },30);
 function sndSheet(){
  const o=S.opt;
+ // 처음 상태를 적어 둔다. 음악이나 배경을 바꿔도 효과음 스위치가 따라 바뀌지 않게
+ o.fx??=fxOn();
  ac();
- sheet(`<div id="snds"><h2>소리</h2><p class="muted sbt">고르면 바로 들려요. 창을 닫으면 뜨는 동안에만 나와요.</p><div class="grp">${grw('음악','',pick('opt.mus',o.mus||'piano',[['none','없음'],['piano','피아노'],['box','오르골']]))}${grw('배경 소리','',pick('opt.amb',o.amb||'auto',[['auto','날씨대로'],['rain','빗소리'],['fire','장작불'],['none','없음']]))}</div><div class="grp">${swr('opt.clk',o.clk!==false,'뜨개바늘 소리','사각사각 은은하게')}${swr('opt.tick',o.tick,'단 셀 때 톡 소리')}</div><div class="grp"><label class="gr vol"><b>소리 크기</b><input type="range" min="5" max="120" value="${o.vol??60}" data-vol="1"></label>${navigator.audioSession?swr('opt.loud',o.loud,'무음 모드에서도 듣기','켜면 다른 앱에서 듣던 소리는 멈춰요'):''}</div><button class="btn main wd" data-a="close">좋아요</button></div>`);
+ sheet(`<div id="snds"><h2>소리</h2><p class="muted sbt">고르면 바로 들려요. 음악과 배경, 바늘 소리는 뜨는 동안에만 나와요.</p><div class="grp">${grw('음악','',pick('opt.mus',o.mus||'piano',[['none','없음'],['piano','피아노'],['box','오르골']]))}${grw('배경 소리','',pick('opt.amb',o.amb||'auto',[['auto','날씨대로'],['rain','빗소리'],['fire','장작불'],['none','없음']]))}</div><div class="grp">${swr('opt.clk',o.clk!==false,'뜨개바늘 소리','사각사각 은은하게')}${swr('opt.tick',o.tick,'단 셀 때 톡 소리')}${swr('opt.fx',fxOn(),'작은 효과음','문, 발소리, 줍는 소리, 쪽지 소리')}</div><div class="grp"><label class="gr vol"><b>소리 크기</b><input type="range" min="5" max="120" value="${o.vol??60}" data-vol="1"></label>${navigator.audioSession?swr('opt.loud',o.loud,'무음 모드에서도 듣기','켜면 다른 앱에서 듣던 소리는 멈춰요'):''}</div><button class="btn main wd" data-a="close">좋아요</button></div>`);
  sound()
 }
 $('#sheet').addEventListener('close',()=>sound());

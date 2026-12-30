@@ -66,7 +66,7 @@ function rmList(f){
  s=g('s');
  let c=g('c');
  const o=[];
- if(s<1||n<1||(n>1&&e<1)||!t)return o;
+ if(s<1||n<1||(n>1&&e<1)||!t||d&&g('k')<1)return o;
  for(let i=0;i<n;i++){
   let x=t;
   if(d){x=`${g('k')}${t.replace(' sts ',' sts ')}`;if(c){c+=(d=='-'?-1:1)*g('k');if(c<1)break;x+=`, then ${c} sts`}}
@@ -221,6 +221,7 @@ Object.assign(A,{
  async delP2(id){
   const p=P(id);
   if(!p)return;
+  sqN();
   if(S.timer?.pid==id)commit();
   S.projects=S.projects.filter(x=>x.id!=id);
   (S.bin||=[]).unshift({...p,del:Date.now()});

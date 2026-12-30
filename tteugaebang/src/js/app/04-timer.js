@@ -69,6 +69,8 @@ function start(p){
 }
 function stop(){
  const t=S.timer,p=P(t.pid),s=commit();
+ // 화면을 끈 채 알림에서 쉬었으면 서버에도 그만 뜬다고 알린다
+ if(document.hidden&&S.acct&&dvTm){dvTm=0;api('dev',{h:1,tm:0}).catch(()=>{})}
  wake(0);
  sound();
  save();

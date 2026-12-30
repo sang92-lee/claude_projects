@@ -26,8 +26,10 @@ const WYQ={
  'tf1':[['왜 뒤집어요?','코바늘은 오른쪽에서 왼쪽으로만 떠요. 줄 끝에 오면 왼쪽 끝이에요. 뒤집으면 그 끝이 다시 오른쪽이 돼서 이어서 뜰 수 있어요']],
  'tf2s':[['왜 실을 먼저 감아요?','감은 실이 바늘에 고리로 하나 더 남아요. 그만큼 코의 키가 커져요. 짧은뜨기와 시작이 다른 점은 이것뿐이에요']],
  'tf2x':[['왜 고리가 X자로 꼬여요?','바늘 끝을 앞으로 눕히면 고리도 따라 돌아서 그래요. 틀린 게 아니에요. 실을 꺼내면 저절로 풀려요']],
+ 'tf3':[['짧은뜨기랑 뭐가 달라요?','짧은뜨기는 여기서 고리가 2개, 긴뜨기는 3개예요. 처음에 감아 둔 실이 고리로 하나 더 있어요. 빼는 건 둘 다 한 번에 다 빼요']],
  'tf4':[['왜 고리 3개를 한 번에 빼요?','한 번에 빼면 긴뜨기, 나눠 빼면 한길긴뜨기가 돼요. 나눠 뺄수록 키가 커져요']],
  'tf5n':[['책에서는 사슬 2개를 한 코로 세던데요?','그렇게 세는 책도 있어요. 그때는 첫 코를 건너뛰고 둘째 코부터 떠요. 이 수업은 세지 않고 첫 코부터 떠요. 도안이 있으면 도안에 적힌 대로 해요']],
+ 'tq3':[['긴뜨기랑 뭐가 달라요?','여기까지는 긴뜨기와 똑같아요. 고리도 3개예요. 빼는 것만 달라요. 긴뜨기는 3개를 한 번에 빼요. 한길긴뜨기는 짧은뜨기처럼 2개씩, 두 번 빼요']],
  'tg4':[['왜 2개씩 나눠서 빼요?','실을 한 번 더 걸 때마다 코가 위로 한 칸 자라요. 그래서 긴뜨기보다 키가 커요']],
  'tg6':[['왜 이름이 한길이에요?','실을 한 번 감고 떠서 한길이에요. 두 번 감고 뜨면 두길긴뜨기예요']],
  'tg6n':[['책에는 사슬 3개라고 나와요','3개를 뜨고 그걸 한 코로 세는 방법이에요. 이 수업처럼 2개를 뜨고 안 세면 줄 끝에 구멍이 덜 생겨요. 도안이 있으면 도안에 적힌 대로 해요']],
@@ -67,6 +69,8 @@ wqAll=()=>{
  (WYL[e.i]||[]).forEach(x=>o.push(x));
  return o
 },
+// 고리 수와 빼는 법 비교: 긴뜨기 수업에는 두 줄, 한길긴뜨기 수업에는 세 줄
+cmpBox=i=>i!='f'&&i!='g'?'':`<h3>앞에서 배운 뜨기와 비교해요</h3><div class="grp"><table class="ndl cmp"><thead><tr><th>이름</th><th>바늘에 걸린 고리</th><th>빼는 법</th></tr></thead><tbody><tr><td>짧은뜨기</td><td>2개</td><td>2개를 한 번에</td></tr><tr${i=='f'?' class="on"':''}><td>긴뜨기</td><td>3개</td><td>3개를 한 번에</td></tr>${i=='g'?'<tr class="on"><td>한길긴뜨기</td><td>3개</td><td>2개씩 두 번</td></tr>':''}</tbody></table></div><p class="muted">${i=='g'?'한길긴뜨기는 긴뜨기처럼 시작하고, 짧은뜨기처럼 2개씩 빼요.</p><p class="muted">빼는 고리를 다 더하면 짧은뜨기 2개, 긴뜨기 3개, 한길긴뜨기 4개예요.':'긴뜨기는 실을 먼저 감아서 고리가 하나 더 많아요.'}</p>`,
 wqBox=()=>{
  const L=wqAll();
  return L.length?`<h3>왜 이렇게 해요?</h3><div class="wqs">${L.map(([a,b])=>`<details><summary>${LR(a)}</summary><p>${crLn(LR(b))}</p></details>`).join('')}</div>`:''
@@ -86,10 +90,10 @@ function stDraw(){
  q('.sph').innerHTML=L[k][2]||'';
  q('.stc p').innerHTML=crLn(L[k][0]);
  q('.stg').innerHTML=L[k][1];
- $('#sheet .in,#sheet')?.scrollTo?.(0,0);
  q('.stq').innerHTML=(WYQ[wqId(L[k][1])]||[]).map(([a])=>`<button data-a="stWy" aria-expanded="false">${LR(a)}</button><div class="stw" hidden></div>`).join('');
  q('.str [data-a=stPv]').disabled=!k;
  q('.str .main').textContent=k<L.length-1?'다음':'다 했어요';
+ {const d=$('#sheet'),R=s=>q(s).getBoundingClientRect();d.scrollTop=0;const v=R('.stc p').bottom-R('.str').top+8;if(v>0)d.scrollTop=Math.min(v,R('.stc').top-d.getBoundingClientRect().top-8)}
  S.opt.sr?spk(L[k][0]):spkOff()
 }
 Object.assign(A,{
@@ -103,9 +107,9 @@ Object.assign(A,{
   if(S.opt.sr)on?spk(LR(w[1])):spkOff()
  },
  stGo(){edRs();CR.rd=0;clearTimeout(CR.tm);spkOff();ST.e=ED.i;ST.k=STM[EDU[ED.i].i]?.[0]||0;stPage()},
- stPv(){if(ST.k){ST.k--;hap('tick');stDraw()}},
+ stPv(){if(ST.k){ST.k--;hap('tick');S.opt.sr||fx('page');stDraw()}},
  stNx(){
-  if(ST.k<ST.L.length-1){ST.k++;hap('tick');return stDraw()}
+  if(ST.k<ST.L.length-1){ST.k++;hap('tick');S.opt.sr||fx('page');return stDraw()}
   ST.k=0;
   stSv();
   spkOff();

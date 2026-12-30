@@ -273,6 +273,7 @@ let hd=0,hWait=null,hBusy=false;
 const edT=()=>bkMe?.[0]=='edu'?+([...document.querySelectorAll('.edk button')].findIndex(e=>e.getAttribute('aria-selected')=='true')>0):bkUp.some(q=>q[0]=='edu')?+((ED.v?ED.i:Math.max(0,EDU.findIndex(e=>!S.edu?.[e.i])))>=EDC[1][3]):0;
 const layers=()=>($('#cp').open?1:0)+(tab!='home')+(tab=='town'&&T.camp!=null)+!!view+($('#sheet').open?1+bkUp.length+edT():0)+(typeof BC!='undefined'&&!!BC);
 function nav(){
+ $('#app').inert=!!view||typeof BC!='undefined'&&!!BC;
  clearTimeout(hWait);
  if(hBusy)return;
  const n=layers();
@@ -284,7 +285,7 @@ addEventListener('popstate',e=>{
  if(hBusy){hBusy=false;nav();return}clearTimeout(hWait);
  for(let i=0;i<9&&layers()>hd;i++){
   if($('#cp').open)$('#cp').close();
-  else if($('#sheet').open)bkMe?.[0]=='edu'&&edT()?A.edTab(0):bkUp.length?bkGo():close();
+  else if($('#sheet').open){if(inRm()){shBk();nav();break}shBk()}
   else if(BC)bcOff();
   else if(view)A.closeV();
   else if(T.camp!=null)campOut();
@@ -292,6 +293,7 @@ addEventListener('popstate',e=>{
  }
 });
 $('#sheet').addEventListener('close',nav);
+addEventListener('keydown',e=>{if(e.key!='Escape'||e.isComposing||e.defaultPrevented||document.querySelector('dialog[open]'))return;if(typeof BC!='undefined'&&BC)bcOff();else if(view)A.closeV()});
 /* 손맛: 안드로이드는 진동, 아이폰은 스위치 딸깍임을 빌린다 */
 // 뜻마다 느낌이 다르다: 눈금 톡, 한 단 콕, 열 단 콕콕, 메모 도착 길게, 해냈어요, 안 돼요, 자리에 앉기
 const HPT={
@@ -309,6 +311,7 @@ const HPT={
 };
 let sw0,hapT=0;
 function hap(p=12){
+ if(p=='win'||p=='no'||p=='sit')fx(p);
  if(S.opt.hap===false)return;
  const n=performance.now();
  if(p=='tick'){if(n<hapT)return;hapT=n+45}else hapT=n+90;

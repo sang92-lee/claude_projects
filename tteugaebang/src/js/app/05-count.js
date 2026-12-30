@@ -7,8 +7,10 @@ for(const q of['touchend','click','pageshow'])addEventListener(q,acBack,{capture
 document.addEventListener('visibilitychange',acBack);
 // 아이폰 무음 스위치: 켜 두면 무음이어도 들린다. 말을 듣는 동안은 마이크가 막히지 않게 원래대로 둔다
 const aud=()=>{const s=navigator.audioSession,v=S.opt.loud&&!(typeof VO!='undefined'&&VO.on)?'playback':'auto';if(s&&s.type!=v)try{s.type=v}catch(e){}};
+let tkL=0;
 function tick(up){
  if(!S.opt.tick)return;
+ tkL=performance.now();
  try{
   const c=ac(),o=c.createOscillator(),g=c.createGain();
   o.frequency.value=up?660:420;
@@ -33,8 +35,10 @@ const okS=()=>S.ok||=okOf(S,Date.now());
 const okNeed=p=>{const m=p?.sec>=600&&p.rows>=10?p.sec/p.rows/(U(p)=='cm'?3:1):0;return m?Math.min(60,Math.max(15,m*.4)):20};
 // 잰 시간은 그대로, 안 잰 시간은 하루에 60단 뜰 만큼까지 모인다
 function okTime(now=Date.now()){
- const o=okS(),
- dt=Math.max(0,(now-o.t)/1000),
+ const o=okS();
+ // 시계가 앞서 있던 폰에서 온 앞날 시각은 지금으로 되돌린다
+ if(o.t>now+36e5){o.t=now;if(o.d[0]>dk(now))o.d=[dk(now),0,0]}
+ const dt=Math.max(0,(now-o.t)/1000),
  tm=S.timer?Math.min(dt,Math.max(0,(now-Math.max(o.t,S.timer.start))/1000)):0,
  b=Math.min(OKD,OKB*Math.max(1,dt/86400));
  o.m=Math.min(14400,(o.m||0)+tm);

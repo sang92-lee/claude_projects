@@ -280,7 +280,7 @@ function twDraw(now){
    const h={k:S.me.kind,c:S.me.color,cl:S.me.cloth,ac:S.me.acc},
    kn=!!knOn(),
    a=art('me'+h.k+h.c+h.cl+h.ac+(kn?pcol(cur())+kHk():''),()=>folkS(kn?{...h,w:[[0,pcol(cur()),kHk()]]}:h,kn),BOX[2]*3*.5,BOX[3]*.5),
-   j=m.walk?Math.abs(Math.sin(now/95))*8:0;
+   j=m.walk?(fxStep(now),Math.abs(Math.sin(now/95))*8):0;
    x.fillStyle='#4d3a4a44';
    x.beginPath();
    x.ellipse(m.x,m.y+1,24-j*.6,7,0,0,7);

@@ -64,8 +64,25 @@ const rmNear=it=>Math.min(1,rmStat(it.k)/(rmNeed(it,rmOwn(it)+1)||1));
 function rmNews(){const first=!S.rmo,o=S.rmo||={},N=[];for(const it of RMI.values()){const n=rmOwn(it);if(n>(o[it.id]||0)){o[it.id]=n;N.push(it.n)}}if(N.length)save();return first?null:N}
 // 수업을 마쳤을 때 생긴 물건 이름 (learn.js)
 const rmGift=(a,b)=>[...RMI.values()].find(it=>it.k=='e'&&rmCalc(it,b)>rmCalc(it,a))?.n;
-// 방 크기: 완성 사진 0장 3, 1장 4, 3장 5. 자리는 크기마다 정해져 있고 100단마다 하나씩 늘어난다
-const sqN=()=>{const f=sqFin();return f>=3?5:f>=1?4:3},rmMax=()=>Math.min(60,[0,0,0,18,28,40][sqN()]+Math.floor(uqRows()/100));
+// 방 크기: [크기, 이름, 완성 사진 몇 장, 물건 자리]. 100단마다 한 자리씩 더 늘고, 한 번 넓어진 방은 줄지 않는다(S.rmz)
+const RM_STEP=[[3,'小さい部屋',0,18],[4,'ふつうの部屋',1,28],[5,'大きい部屋',3,40]];
+const sqN=()=>{const n=Math.max(S.rmz||3,...RM_STEP.filter(q=>sqFin()>=q[2]).map(q=>q[0]));if(n>(S.rmz||3))S.rmz=n;return n},rmMax=()=>Math.min(60,[0,0,0,18,28,40][sqN()]+Math.floor(uqRows()/100));
+
+// 다음 크기까지: 꾸미기의 '곧 생겨요' 맨 위와 집 관리에 보인다
+const rmNx=()=>RM_STEP.find(q=>q[0]>sqN()),
+rmNxT=()=>{const q=rmNx();return q?`完成写真${q[2]}枚で${q[1]}になります。今は${sqFin()}枚`:'いちばん大きい部屋です'},
+rmPic=i=>`<svg viewBox="-0 0 120 90" aria-hidden="true">${window.RMB?.step?.[i]||''}</svg>`,
+rmCard=()=>{const q=rmNx();return q?`<button type="button" class="rbg" data-a="rmBig">${rmPic(RM_STEP.indexOf(q))}<span><b>部屋を広げる</b><small>${rmNxT()}</small><i style="--w:${Math.round(sqFin()/q[2]*100)}%"></i></span></button>`:''};
+// w: 사진을 올리기 전 크기. 넓어졌으면 그 크기를, 아니면 0을 준다
+function rmGrow(w){const n=Math.max(w,sqN());if(n>w)save();return S.town&&n>w?n:0}
+// g: 방금 넓어졌을 때 보여 주는 축하
+async function rmBig(g,go,dy){
+ try{await rmArt()}catch(e){}
+ const f=sqFin(),n=sqN(),nx=rmNx(),me=RM_STEP.findIndex(q=>q[0]==n),l=nx?S.projects.filter(p=>p.status=='done'&&!p.photos?.length).slice(-4).reverse():[];
+ smk('rmb',()=>rmBig(0,go,dy));
+ sheet(`<h2>${g?'部屋が広くなりました':'部屋を広げる'}</h2><p class="muted" style="margin-top:-8px">${g?`完成写真を載せたので、これからは${RM_STEP[me][1]}です。物をあと${RM_STEP[me][3]-RM_STEP[me-1][3]}個置けます。`:'作品を完成させて写真を載せると部屋が広くなります。一度広くなった部屋は小さくなりません。'}</p><ol class="rst">${RM_STEP.map(([s,t,c,m],i)=>`<li class="${s<n?'ok':s==n?'me':''}">${rmPic(i)}<span><b>${t}</b><small>${c?`完成写真 ${c}枚`:'最初からある部屋'}</small><small>置ける物 ${m}個</small></span><em>${s<n?'済み':s==n?'今の部屋':`${f}/${c}枚`}</em></li>`).join('')}</ol><p class="muted">100段編むごとに、置ける物が1つずつ増えます。今は全部で${rmMax()}個です。</p>${l.length?`<p class="pl">写真をのせるだけの作品</p><div class="grp">${l.map(p=>gon('mvPic" data-id="'+p.id,esc(p.name),'完成しました。あとは写真1枚だけ')).join('')}</div>`:''}${g?`<button class="btn main wd" data-a="rmSee">自分の部屋を見に行く</button>${go?`<button class="lk" data-a="${dy?'rmDye':'openP'}" data-id="${go}" style="display:block">作品に戻る</button>`:''}`:''}`);
+ paint($('#sheet'));if(g){fx('big');hap('win');hearts()}
+}
 
 /* ===== 2. 방을 글로 적기 =====
    y<크기><액자를 스스로 정했나 0|1> 다음에 하나마다 여덟 글자: 종류 번호2 색 x2 y2 */
@@ -146,7 +163,7 @@ async function sqPaint(h,o,w,mem={}){await rmArt();const D=dcOf(h),nt=dayTone().
  return C}
 let SQ=null;
 async function sqDraw(){const v=$('.sqv'),me=SQ;if(!v||!me)return;const no=me.dn=(me.dn||0)+1;let C;
- try{C=await sqPaint(me.h,me.o,me.cw||=v.clientWidth*2,me.mem||={})}catch(e){if(SQ==me)toast('部屋の絵を受け取れませんでした。インターネットを確認してください');return}
+ try{C=await sqPaint(me.h,me.o,me.cw||=v.clientWidth*2,me.mem||={})}catch(e){if(SQ==me)toast('部屋の絵を受け取れませんでした。インターネットを確認してください');return}rmX();
  const i=$('.sqv>i');if(!i||SQ!=me||me.dn!=no)return;i.replaceChildren(...C);sqKs();sqSl();if(!me.up){me.up=1;for(const p of me.pp.values())sqRest(p)}}
 
 /* ===== 4. 꾸미기 ===== */
@@ -166,9 +183,9 @@ function sqPick(){const e=$('#sqp');if(!e||!SQ||SQ.ro||!window.RMB)return;const 
  const wk=t=>(SQ.h.w||[]).slice(0,8).map((w,j)=>cell(t+j,esc(w.n),'',rmBadge(t,j))).join('');
  const box=(n,s)=>s?`<p class="pl">${n}</p><div class="rmt">${s}</div>`:'';
  e.innerHTML=`<div class="sqsg">${[['own','持ちもの'],['soon','もうすぐ'],['work','わたしの作品']].map(([k,n])=>`<button type="button" data-a="sqTab" data-id="${k}" aria-pressed="${tb==k}">${n}</button>`).join('')}</div>`
-  +(tb=='own'?'<p class="muted" id="sqc"></p>'+box('床に置くもの',own('f'))+box('壁にかけるもの',own('w')):tb=='soon'?`<p class="muted">近い順に並んでいます。押すともらい方がわかります。</p><div class="rmt">${soon}</div>`
+  +(tb=='own'?'<p class="muted" id="sqc"></p>'+box('床に置くもの',own('f'))+box('壁にかけるもの',own('w')):tb=='soon'?`${rmCard()}<p class="muted">近い順に並んでいます。押すともらい方がわかります。</p><div class="rmt">${soon}</div>`
   :wk('k')?box('額に入れて壁にかける',wk('k'))+box('台に立てて床に置く',wk('b')):'<p class="muted">まだ飾る作品がありません。編みはじめると、ここに出てきます。</p>');
- rmNote();rmThumb(e)}
+ rmNote();rmThumb(e);if(tb=='soon')paint(e)}
 // 놓은 것/가진 것
 const rmBadge=(t,v)=>{const n=rmCnt(t,v),it=RMI.get(t+v);return`${n}/${Math.max(n,it?rmOwn(it):1)}`};
 const rmFull=b=>{const[a,n]=b.split('/');return a==n?' class="on"':''};
@@ -177,7 +194,7 @@ const rmTallies=()=>document.querySelectorAll('#sqp em[data-n]').forEach(e=>{con
 function rmThumb(e){const me=SQ,M=me.th||=new Map(),io=new IntersectionObserver(async L=>{for(const x of L){if(!x.isIntersecting)continue;const i=x.target,id=i.dataset.t;io.unobserve(i);let c=M.get(id);
   if(!c){const g=rmGeo(me.h,{t:id[0],v:+id.slice(1),c:0,x:0,y:0});if(!g)continue;const m=Math.max(g.h[2],g.h[3])*1.14,b=[g.h[0]+g.h[2]/2-m/2,g.h[1]+g.h[3]/2-m/2,m,m];c=await bake(`<svg viewBox="${b.join(' ')}">${g.s}</svg>`,160,160);M.set(id,c)}
   if(i.isConnected)i.replaceChildren(c)}},{rootMargin:'160px'});e.querySelectorAll('i[data-t]').forEach(i=>io.observe(i))}
-function rmNote(){const e=$('#sqn'),t=$('#sqc');if(!e||!SQ)return;const n=SQ.o.it.length,m=rmMax(),f=sqFin(),sz=sqN();if(t)t.textContent=`押すと置かれ、引っぱると動きます。今 ${n}/${m}個`;e.textContent=`今${n}個置いていて、全部で${m}個まで置けます。 `+(m<60?`100段編むごとに置ける数が1つ増えます。 `:'')+(sz==3?'完成した作品に写真をのせると、置ける数が10増えます。':sz==4?`完成写真が3枚になると、置ける数が12増えます。今は${f}枚です。`:'')}
+function rmNote(){const t=$('#sqc');if(!t||!SQ)return;const n=SQ.o.it.length,m=rmMax();t.textContent=`押すと置かれ、引っぱると動きます。今 ${n}/${m}個`;}
 function sqKeep(){SQ.o.fix=1;S.myr=sqEnc(SQ.o);SQ.dt=1;save()}
 // 새 물건은 다른 물건에서 가장 먼 빈 곳에. 벽은 창문과 문을 피한다
 function sqSpot(t){const wall=t=='w'||t=='k',L=SQ.o.it.filter(q=>(q.t=='w'||q.t=='k')==wall&&!rmRug(q)),X=wall?[165,122,207,100,240,280,60]:[160,90,230,55,265,125,195],Y=wall?[74,110,30,140]:[300,255,345,225,380];let B=null;
@@ -185,9 +202,9 @@ function sqSpot(t){const wall=t=='w'||t=='k',L=SQ.o.it.filter(q=>(q.t=='w'||q.t=
 let SD=null;
 function sqHit(x,y){const L=SQ.o.it.filter(q=>{const[l,t,w,h]=sqBx(q);return x>=l&&x<=l+w&&y>=t&&y<=t+h});if(L.includes(SQ.sel))return SQ.sel;const z=q=>rmGeo(SQ.h,q).z*100+SQ.o.it.indexOf(q);return L.sort((a,b)=>z(b)-z(a))[0]||null}
 const sqPt=e=>{const b=$('.sqv').getBoundingClientRect();return[(e.clientX-b.left)/b.width*320,(e.clientY-b.top)/b.height*412]};
-document.addEventListener('pointerdown',e=>{const g=e.target.closest?.('.sqe');if(!g||!SQ||SD||!window.RMB||e.target.closest('button'))return;const[x,y]=sqPt(e),q=sqHit(x,y);SQ.sel=q;sqSl();if(!q)return;try{g.setPointerCapture(e.pointerId)}catch(_){}SD={id:e.pointerId,q,dx:q.x-x,dy:q.y-y};hap(6)});
+document.addEventListener('pointerdown',e=>{const g=e.target.closest?.('.sqe');if(!g||!SQ||SD||!window.RMB||e.target.closest('button'))return;const[x,y]=sqPt(e),q=sqHit(x,y);SQ.sel=q;sqSl();if(!q)return;try{g.setPointerCapture(e.pointerId)}catch(_){}SD={id:e.pointerId,q,dx:q.x-x,dy:q.y-y};hap(6);fx('lift')});
 document.addEventListener('pointermove',e=>{if(!SD||e.pointerId!=SD.id||!SQ)return;const[x,y]=sqPt(e),q=SD.q,[a,b]=rmCl(q.t,Math.round(x+SD.dx),Math.round(y+SD.dy));if(a==q.x&&b==q.y)return;q.x=a;q.y=b;SD.mv=1;const c=[...document.querySelectorAll('.sqit')].find(c=>c.sq==q),g=rmGeo(SQ.h,q);if(c&&g)sqAt(c,q,g,rmK(SQ.o.n,q));sqSl()});
-function sqEnd(e){if(!SD||e.pointerId!=SD.id)return;const{mv,q}=SD;SD=null;if(!mv||!SQ)return;hap(8);sqKeep();if(rmLit(q))sqDraw();else sqKs()}
+function sqEnd(e){if(!SD||e.pointerId!=SD.id)return;const{mv,q}=SD;SD=null;if(!mv||!SQ)return;hap(8);fx('put');sqKeep();if(rmLit(q))sqDraw();else sqKs()}
 document.addEventListener('pointerup',sqEnd);document.addEventListener('pointercancel',sqEnd);
 async function sqSv(){if(SQ)SQ.dt=0;while(sending)await new Promise(r=>setTimeout(r,100));twSync(1)}
 // 액자를 누르면 그 작품이 열린다
@@ -197,16 +214,23 @@ function sqKs(){const k=$('.sqk');if(k&&SQ)k.innerHTML=SQ.o.it.filter(q=>q.t=='k
 const sqSn={},sqNew=k=>{const t=Date.now(),b=t-(sqSn[k]||0)>6e5;sqSn[k]=t;return b};
 const rmHow=()=>'床をタップするか、ドラッグして歩きます。いすを押すと座り、大きな家具の上のほうを押すと後ろに隠れます。ドアか下のマットから外へ出られます。';
 function sqHtml(h,ro){const live=!!S.town&&(!ro||h.pal==1);sqBye();if(!ro)h={...h,...faceOut(),n:S.town?.n||h.n};if(h.bot)h={...h,dc:RM_FOLK[h.bot-1]?.[0]||h.dc};SQ={h,o:h.bot&&rmFolk(h)||sqHg(ro?sqDec(h.rm):sqMine(),h),ro,sel:null,pp:new Map(),live};
- return`<div class="sqv"><i></i><div class="sqpp" aria-hidden="true"></div><div class="sqt"></div><div class="sqk"></div><div class="sqj" hidden><i></i></div>${ro?'':'<div class="sqe"><div class="sqsl" hidden><button type="button" data-a="sqDel" aria-label="選んだものを外す">×</button></div><div class="sqcl" hidden></div></div>'}</div><form class="sqc"${SQ.live&&tkOn()?'':' hidden'}><textarea rows="1" maxlength="40" autocomplete="off" enterkeyhint="enter" aria-label="部屋の中で話す" placeholder="部屋の中で話す"></textarea><button class="btn">送る</button></form>${ro?'':`<div id="sqp" hidden></div><p class="muted" id="sqn" hidden></p><div class="twg sqb"><button class="btn" data-a="sqEd" aria-pressed="false">かざる</button><button class="btn main" data-a="twRoom">編みもの部屋に座る</button></div>`}`}
+ return`<div class="sqv"><i></i><div class="sqpp" aria-hidden="true"></div><div class="sqt"></div><div class="sqk"></div><div class="sqj" hidden><i></i></div>${ro?'':'<div class="sqe"><div class="sqsl" hidden><button type="button" data-a="sqDel" aria-label="選んだものを外す">×</button></div><div class="sqcl" hidden></div></div>'}</div><form class="sqc"${SQ.live&&tkOn()?'':' hidden'}><textarea rows="1" maxlength="40" autocomplete="off" enterkeyhint="enter" aria-label="部屋の中で話す" placeholder="部屋の中で話す"></textarea><button class="btn">送る</button></form>${ro?'':`<div id="sqp" hidden></div><div class="sqb"><button class="btn wd" data-a="sqEd" aria-pressed="false">かざる</button></div>`}`}
 function sqGo(){if(!SQ||!$('.sqv'))return;const{h,ro,live}=SQ,F=sqFree();sqDraw();
  const yarn=w=>w?[w.c,/코바늘/.test(w.nd||'')?1:0]:[];
  if(live||!ro)sqMan([S.town?.id||'me',S.town?.n||h.n,S.me.kind,S.me.color,S.me.cloth,S.me.acc||'',F[0],rmYo(F[1]),...yarn(hangs().map(workOut)[0])]);
  else sqMan([h.id,h.n,h.k,h.c,h.cl,h.ac||'',F[0],rmYo(F[1]),...yarn(h.on&&h.w[0])]);
+ rmX();
  if(!ro){const N=rmNews();if(N===null)setTimeout(()=>$('.sqv')&&toast('ここが自分の部屋です。「かざる」を押してみてください'),900);else if(N.length)setTimeout(()=>$('.sqv')&&toast(N.length>2?`新しいものが${N.length}個もらえました。「かざる」を押してみてください`:`部屋に置ける新しいもの：${N.join(', ')}`),900)}
  if(live){const me=SQ,go=()=>{if(SQ!=me)return clearInterval(me.tm);if(!$('.sqv')||!$('#sheet').open)return sqBye();
   if(SQ.q?.length&&performance.now()-SQ.qt>9000){const t=$('.sqc textarea'),q=SQ.q.join(' ');SQ.q=[];if(t&&!t.value)t.value=q.slice(0,40);toast('通信が遅くて、まだ送れていません。もう一度送ってください。')}
   if(SQ.on&&SQ.ws!=LV.ws){SQ.on=SQ.in=0;for(const[i,p]of SQ.pp)if(i!=S.town?.id)sqGone(i,p)}
   if(!SQ.on&&LV.ws?.readyState==1&&LV.ok){SQ.on=1;SQ.ws=LV.ws;lvSend({r:h.id})}else if(!SQ.on&&!LV.ws){LV.t=0;lvOpen()}};SQ.tm=setInterval(go,120);go()}}
+// 내가 방 안에 서 있나. 밖에서 구경만 하는 방은 아니다
+const rmIn=q=>!!SQ&&!SQ.ex&&!!$('.sqv')&&(q||$('#sheet').open)&&(!SQ.ro||!!SQ.live)&&SQ.pp.has(S.town?.id||'me');
+// 방에서는 창을 닫는 단추 대신 문으로 나간다. 안 보이는 단추는 화면을 읽어 주는 기능과 글자판을 쓰는 사람을 위한 것이다
+function rmX(){const x=$('#sheet .x'),on=rmIn()&&!!window.RMB;if(!x||!$('.sqv'))return;x.classList.toggle('xr',on);x.dataset.a=on?'sqExit':'close';x.setAttribute('aria-label',on?'ドアから出る':'閉じる')}
+let rmSt=0;
+function rmStay(){const v=$('.sqv');v.classList.remove('mt');void v.offsetWidth;v.classList.add('mt');clearTimeout(rmSt);rmSt=setTimeout(()=>v.classList.remove('mt'),1700);hap(8);toast('ドアの前のマットまで下りると外に出ます')}
 function sqBye(){if(!SQ)return;clearInterval(SQ.tm);for(const p of SQ.pp.values())clearTimeout(p.pk);if(SQ.dt)sqSv();if(SQ.on){lvSend({r:0});LV.px=null}SQ.on=0;SQ.in=0}
 
 /* ===== 5. 걷기, 앉기, 숨기 =====
@@ -225,7 +249,7 @@ function sqMan(q){const w=$('.sqpp');if(!w||!SQ||SQ.pp.has(q[0]))return;const x=
  Promise.resolve(bake(`<svg viewBox="-70 -150 140 160">${critter(q[2],q[3],{cloth:q[4],acc:ACCS[q[5]]?q[5]:'',knit:!!q[8],yarn:q[8]||'#C24D6B',len:16,hook:!!q[9]})}</svg>`,196,224)).then(c=>e.isConnected&&e.querySelector('i')?.replaceWith(c));if(SQ.up)sqRest(p)}
 function sqGone(i,p){clearTimeout(p.pk);p.e.remove();p.b.remove();SQ.pp.delete(i)}
 function sqUpright(p){clearTimeout(p.pk);clearTimeout(p.g);p.hid=null;p.e.classList.remove('sit');p.b.classList.remove('hid')}
-function sqMove(i,x,y,then){const p=SQ?.pp.get(i);if(!p)return;const d=Math.hypot(x-p.x,y-p.y),s=Math.max(.15,d/110);sqUpright(p);p.e.classList.toggle('flip',x<p.x);p.e.classList.add('go');sqPos(p,x,y,Math.max(y,p.y)+10,s);p.x=x;p.y=y;p.g=setTimeout(()=>{p.e.classList.remove('go');p.e.style.zIndex=Math.round(y)+10;then?then(p):sqRest(p)},s*1000)}
+function sqMove(i,x,y,then){const p=SQ?.pp.get(i);if(!p)return;const d=Math.hypot(x-p.x,y-p.y),s=Math.max(.15,d/110);sqUpright(p);p.e.classList.toggle('flip',x<p.x);p.e.classList.add('go');if(i==(S.town?.id||'me'))for(let t=0;t<s*1000-80;t+=320)setTimeout(()=>p.e.isConnected&&p.e.classList.contains('go')&&fx('floor'),t);sqPos(p,x,y,Math.max(y,p.y)+10,s);p.x=x;p.y=y;p.g=setTimeout(()=>{p.e.classList.remove('go');p.e.style.zIndex=Math.round(y)+10;then?then(p):sqRest(p)},s*1000)}
 // 멈춘 자리에서: 의자 앞이면 앉고, 큰 가구 뒤면 숨는다. 자리만 보고 정해서 친구 화면에서도 똑같이 보인다
 function sqRest(p){if(!SQ||!window.RMB||!p.e.isConnected)return;const n=SQ.o.n,F=SQ.o.it.filter(q=>q.t=='f'&&rmA(q)&&!rmRug(q)),near=L=>L.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
  const hide=near(F.filter(q=>{const a=rmA(q),k=rmK(n,q);return a.hide&&Math.abs(q.x+a.hide.x*k-p.x)<a.w*k*.36&&p.y<q.y-6*k&&p.y>q.y+(a.hide.y-16)*k}));
@@ -238,15 +262,15 @@ function sqHide(p,q){const h=rmA(q).hide,k=rmK(SQ.o.n,q),z=9+q.y,down=()=>sqPos(
 function rmTap(x,y){if(window.RMB){const n=SQ.o.n,q=SQ.o.it.filter(q=>{if(q.t!='f'||!rmA(q)||rmRug(q))return 0;const[l,t,w,h]=sqBx(q);return x>=l&&x<=l+w&&y>=t&&y<=t+h}).sort((a,b)=>b.y-a.y)[0];
   if(q){const a=rmA(q),k=rmK(n,q);if(a.hide&&(!a.sit||y<q.y+a.top*k*.55))return[Math.round(q.x+a.hide.x*k),Math.round(Math.max(187,q.y+a.hide.y*k))];if(a.sit)return[q.x,Math.min(394,q.y+3)]}}
  return y<172?null:rmWalk(x,y)}
-const sqDoor=(x,y)=>x>244&&x<306&&y>80&&y<192,sqMat=(x,y)=>x>122&&x<198&&y>394;
+const sqDoor=(x,y)=>x>244&&x<306&&y>80&&y<192,sqMat=(x,y)=>x>112&&x<208&&y>366;
 const sqTell=p=>{if(SQ?.in)lvSend({rp:[Math.round(p.x),rmYo(p.y)]})};
-function sqOut(p,door){if(!SQ||SQ.ex)return;SQ.ex=1;SJ=null;const J=$('.sqj'),me=SQ,h=SQ.h;if(J)J.hidden=true;sqUpright(p);sqPos(p,door?276:160,door?188:446,p.y+10,.5);for(const e of[p.e,p.b]){e.style.transition='left .5s linear,top .5s linear,opacity .3s linear .2s';e.style.opacity=0}p.e.classList.add('go');hap(10);
+function sqOut(p,door){if(!SQ||SQ.ex)return;SQ.ex=1;SJ=null;const J=$('.sqj'),me=SQ,h=SQ.h;if(J)J.hidden=true;sqUpright(p);sqPos(p,door?276:160,door?188:446,p.y+10,.5);for(const e of[p.e,p.b]){e.style.transition='left .5s linear,top .5s linear,opacity .3s linear .2s';e.style.opacity=0}p.e.classList.add('go');hap(10);fx('out');
  setTimeout(()=>{if(SQ!=me||!$('.sqv'))return;close();if(tab!='town'||T.camp!=null||!T.me||h.f==null)return;jump(h.f,h.s);const a=front(h.f,h.s),d=stand(h.f,h.s);T.me={x:a.x,y:a.y,walk:0};trek(d.x-26,d.y+34)},560)}
 // 끌어서 걷기: 손가락이 닿은 곳이 조이스틱이 된다
 let SJ=null;
 function sqJoy(now){if(!SJ||!SQ)return;const p=SQ.pp.get(S.town?.id||'me');if(!p)return;const dt=Math.min(.05,(now-SJ.t)/1000);SJ.t=now;
  if(SJ.on){const low=p.y>391,x=clampN(p.x+SJ.vx*150*dt,low?130:18,low?190:302),y0=p.y+SJ.vy*150*dt,y=clampN(y0,202,x>126&&x<194?424:390);if(y>412)return sqOut(p);
-  if(Math.abs(SJ.vx)>.15)p.e.classList.toggle('flip',SJ.vx<0);p.x=x;p.y=y;sqPos(p,x,y,y+10,0);p.e.classList.add('go');if(y<=390&&now-SJ.s>250){SJ.s=now;sqTell(p)}}
+  if(Math.abs(SJ.vx)>.15)p.e.classList.toggle('flip',SJ.vx<0);p.x=x;p.y=y;sqPos(p,x,y,y+10,0);p.e.classList.add('go');if(now-(SJ.f||0)>320){SJ.f=now;fx('floor')}if(y<=390&&now-SJ.s>250){SJ.s=now;sqTell(p)}}
  requestAnimationFrame(sqJoy)}
 document.addEventListener('pointerdown',e=>{const t=e.target.closest?.('.sqt');if(!t||!SQ||SJ||SQ.ex||!SQ.pp.has(S.town?.id||'me')||SQ.ro&&!SQ.live)return;try{t.setPointerCapture(e.pointerId)}catch(_){}SJ={id:e.pointerId,x:e.clientX,y:e.clientY,vx:0,vy:0,on:0,t:performance.now(),s:0,el:t};requestAnimationFrame(sqJoy)});
 document.addEventListener('pointermove',e=>{if(!SJ||e.pointerId!=SJ.id)return;const dx=e.clientX-SJ.x,dy=e.clientY-SJ.y,d=Math.hypot(dx,dy),z=Math.min(1,d/44),J=$('.sqj');if(!SJ.on&&d<10)return;
@@ -260,13 +284,13 @@ function sqUp(e){if(!SJ||e.pointerId!=SJ.id)return;const j=SJ,me=S.town?.id||'me
 document.addEventListener('pointerup',sqUp);document.addEventListener('pointercancel',sqUp);
 
 /* ===== 6. 같이 있기 ===== */
-function sqSay([i,n,s]){const p=SQ?.pp.get(i);if(!p||tkNo(i)||i!=S.town?.id&&!tkOn())return;const q=p.b.querySelector('q');q.textContent=s;clearTimeout(p.s);p.s=setTimeout(()=>q.textContent='',5500)}
+function sqSay([i,n,s]){const p=SQ?.pp.get(i);if(!p||tkNo(i)||i!=S.town?.id&&!tkOn())return;fx(i==S.town?.id?'pop':'popo');const q=p.b.querySelector('q');q.textContent=s;clearTimeout(p.s);p.s=setTimeout(()=>q.textContent='',5500)}
 function sqLive(d){if(!SQ||!$('.sqv'))return;
  if(d.rl){SQ.in=1;d.rl.filter(q=>!tkNo(q[0])).forEach(sqMan);const p=SQ.pp.get(S.town?.id);if(p)sqTell(p);(SQ.q||[]).forEach(c=>lvSend({c}));SQ.q=[];if(SQ.ro&&sqNew(SQ.h.id)){toast(`トントン、${SQ.h.n}の部屋に遊びに来ました`);hap(8)}}
- if(d.ri&&!tkNo(d.ri[0])){sqMan(d.ri);if(sqNew('i'+d.ri[0])){toast(`${d.ri[1]}さんが遊びに来ました`);hap(12)}}
+ if(d.ri&&!tkNo(d.ri[0])){sqMan(d.ri);if(sqNew('i'+d.ri[0])){toast(`${d.ri[1]}さんが遊びに来ました`);hap(12);fx('bell')}}
  if(d.rm)sqMove(d.rm[0],d.rm[1],clampN(rmYi(d.rm[2]),186,394));
- if(d.ro){const p=SQ.pp.get(d.ro);if(p)sqGone(d.ro,p)}
- if(d.rx){SQ.live=0;SQ.q=[];clearInterval(SQ.tm);const c=$('.sqc');if(c)c.hidden=true;toast(d.rx=='full'?'部屋がいっぱいです。いまは見るだけです':'編みともだけが入れます')}}
+ if(d.ro&&d.ro!=(S.town?.id||'me')){const p=SQ.pp.get(d.ro);if(p)sqGone(d.ro,p)}
+ if(d.rx){SQ.live=0;SQ.q=[];clearInterval(SQ.tm);rmX();const c=$('.sqc');if(c)c.hidden=true;toast(d.rx=='full'?'部屋がいっぱいです。いまは見るだけです':'編みともだけが入れます')}}
 document.addEventListener('submit',e=>{const f=e.target.closest?.('.sqc');if(!f)return;e.preventDefault();const q=f.querySelector('textarea'),s=q.value.replace(/\s+/g,' ').trim();q.focus({preventScroll:true});if(!s){q.value='';return}if(!SQ?.live)return toast(TKX.far);if(SQ.in)lvSend({c:s});else{SQ.q||=[];if(SQ.q.length>2)return toast(TKX.far);SQ.q.push(s);SQ.qt=performance.now()}q.value='';hap(6)});
 // 보내도 글자판이 그대로 있게: 단추가 포커스를 뺏지 않고, 줄바꿈은 보내기로 쓴다
 for(const t of['pointerdown','mousedown'])document.addEventListener(t,e=>{if(e.target.closest?.('.sqc button'))e.preventDefault()});
@@ -275,15 +299,19 @@ document.addEventListener('input',e=>{const f=e.target.closest?.('.sqc');if(f&&e
 
 Object.assign(WA,{
  hsMore(){moreSheet()},
+ rmBig(){rmBig()},
+ rmDye(id){dyeSheet(P(id))},
+ rmSee(){house(S.town.id)},
+ sqExit(){const i=S.town?.id||'me';if(rmIn())sqMove(i,160,390,p=>sqOut(p))},
  cutA(){const h=HS;smk('cut',WA.cutA);sheet(`<h2>${esc(h.n)}さんとの編みともをやめますか？</h2><p class="muted">おたがいの部屋に入ったり、メモを送ったりできなくなります。また編みともになるには、申請が必要です。</p><div class="twg"><button class="btn" data-a="twBack">そのままにする</button><button class="btn main" data-a="cutY">やめる</button></div>`)},
  async cutY(q,e,el){el.disabled=true;try{await palDo('cut',HS.id,HS.n);house(HS.id)}catch(x){el.disabled=false;oops(x)}},
- async sqEd(){const el=$('[data-a=sqEd]'),v=$('.sqv');if(!SQ||SQ.ro||!v)return;const on=!v.classList.contains('ed');v.classList.toggle('ed',on);el.setAttribute('aria-pressed',on);el.textContent=on?'かざりおわり':'かざる';$('#sqp').hidden=$('#sqn').hidden=!on;$('#sqh').hidden=on;SQ.sel=null;sqSl();$('#sheet').scrollTop=0;
+ async sqEd(){const el=$('[data-a=sqEd]'),v=$('.sqv');if(!SQ||SQ.ro||!v)return;const on=!v.classList.contains('ed');v.classList.toggle('ed',on);el.setAttribute('aria-pressed',on);el.textContent=on?'かざりおわり':'かざる';$('#sqp').hidden=!on;$('#sqh').hidden=on;SQ.sel=null;sqSl();$('#sheet').scrollTop=0;
   if(on){try{await rmArt()}catch(x){return}sqPick()}else if(SQ.dt)sqSv()},
  sqTab(t){if(!SQ||SQ.tb==t)return;SQ.tb=t;SQ.sel=null;sqSl();sqPick();hap(6)},
- sqDel(){if(!SQ?.sel)return;SQ.o.it=SQ.o.it.filter(q=>q!=SQ.sel);SQ.sel=null;sqSl();sqKeep();sqDraw();rmTallies();rmNote();hap(8)},
+ sqDel(){if(!SQ?.sel)return;SQ.o.it=SQ.o.it.filter(q=>q!=SQ.sel);SQ.sel=null;sqSl();sqKeep();sqDraw();rmTallies();rmNote();hap(8);fx('away')},
  sqCol(c){if(!SQ?.sel)return;SQ.sel.c=+c;sqKeep();sqDraw();hap(6)},
  sqSet(id){if(!SQ||SQ.ro||!window.RMB)return;const t=id[0],v=+id.slice(1),it=RMI.get(id),own=it?rmOwn(it):SQ.h.w?.[v]?1:0,at=SQ.o.it.findLast(q=>q.t==t&&q.v==v);
   if(!own)return toast(rmLong(it));
   if(rmCnt(t,v)>=own){SQ.sel=at;sqSl();return toast(!it?'もう部屋にあります。指で動かせます。':own<it.m?`持っている${own}個は全部置きました。もう1個もらう方法です。 `+rmLong(it):'もう部屋にあります。指で動かせます。')}
   if(SQ.o.it.length>=rmMax())return toast(`今は${rmMax()}個まで置けます。100段編むごとに1つ増えます`);
-  const[x,y]=sqSpot(t),q={t,v,c:0,x,y};[q.x,q.y]=rmCl(t,x,y);SQ.o.it.push(q);SQ.sel=q;sqKeep();sqDraw();rmTallies();rmNote();hap(8)}});
+  const[x,y]=sqSpot(t),q={t,v,c:0,x,y};[q.x,q.y]=rmCl(t,x,y);SQ.o.it.push(q);SQ.sel=q;sqKeep();sqDraw();rmTallies();rmNote();hap(8);fx('put')}});

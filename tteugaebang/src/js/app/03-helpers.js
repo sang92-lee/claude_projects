@@ -68,9 +68,30 @@ function sheet(h){
  fillImgs(d);
  nav()
 }
-const close=()=>$('#sheet').open&&$('#sheet').close();
+// 방(room.js)은 나중에 오는 파일이라, 와 있을 때만 묻는다
+const inRm=q=>typeof rmIn=='function'&&rmIn(q);
+let shOk=0;
+const close=()=>{if($('#sheet').open){shOk=1;$('#sheet').close()}};
+// ×나 창 바깥을 눌렀을 때: 집 안에서 연 창이면 방으로 돌아간다. 방에서는 문으로 걸어 나간다
+function shX(){
+ const i=bkUp.findIndex(q=>q[0]=='hs');
+ if(inRm())return shBk();
+ if(i>=0&&bkMe?.[0]!='hs'){bkUp.length=i+1;return bkGo()}
+ close()
+}
+// 한 걸음 뒤로. 폰의 뒤로 가기와 Esc가 같이 쓴다
+function shBk(){
+ if(bkMe?.[0]=='edu'&&edT())A.edTab(0);
+ else if(inRm())$('.sqv.ed')?WA.sqEd():rmStay();
+ else if(bkUp.length)bkGo();
+ else close()
+}
+// 안드로이드 크롬의 뒤로 가기는 온 길을 안 거치고 창을 통째로 닫는다. 그래서 여기서 한 걸음으로 바꾼다
+// 연달아 누르면 못 막게 되는데(cancelable이 거짓), 그때는 닫힌 뒤에 다시 연다
+$('#sheet').addEventListener('cancel',e=>{if(e.target.id=='sheet'&&e.cancelable){e.preventDefault();shBk()}});
+$('#sheet').addEventListener('close',()=>{if(shOk)shOk=0;else if(bkUp.length||inRm(1)||bkMe?.[0]=='edu'&&edT()){$('#sheet').showModal();shBk()}});
 addEventListener('DOMContentLoaded',()=>$('#sheet').addEventListener('close',()=>{if($('#sheet .stc,#sheet .edo,#sheet .crl'))spkOff()}));
-$('#sheet').addEventListener('click',e=>{if(e.target.id=='sheet')close()});
+$('#sheet').addEventListener('click',e=>{if(e.target.id=='sheet')shX()});
 // 창 안에서 누르는 동안은 창이 줄었다 늘었다 하지 않는다. 다른 창으로 넘어가면 풀린다
 $('#sheet').addEventListener('click',e=>{const d=e.currentTarget;if(d.open)d.style.minHeight=`min(${d.offsetHeight}px,90dvh)`},true);
 const day=k=>S.days[k]||={sec:0,rows:0};

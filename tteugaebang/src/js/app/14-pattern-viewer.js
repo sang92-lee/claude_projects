@@ -9,6 +9,7 @@ async function openV(id){
  view={id,tool:'hand',z:p.zoom||1,hist:[]};
  close();
  vdraw();
+ $('#viewer [data-a=closeV]').focus({preventScroll:true});
  document.body.style.overflow='hidden';
  const s=$('.vs');
  // 폰을 눕혔거나 다른 폰에서 봤으면 쪽 너비가 다르다. 너비에 맞춰 같은 자리를 찾는다
@@ -16,7 +17,10 @@ async function openV(id){
  s.scrollTop=(p.scroll||0)*w/(p.sw||w);
  window.bxMiss?.()
 }
+// 다시 그려도 누르던 단추에 그대로 머문다
+const vFo=()=>{const e=document.activeElement?.closest?.('#viewer [data-a]'),s=e&&`#viewer [data-a="${e.dataset.a}"]`+(e.dataset.id?`[data-id="${e.dataset.id}"]`:'');return()=>s&&$(s)?.focus({preventScroll:true})};
 function vdraw(){
+ const fo=vFo();
  const p=P(view.id),v=$('#viewer'),old=$('.vs')?.scrollTop,ol=$('.vs')?.scrollLeft;
  v.hidden=false;
  v.innerHTML=`<div class="vt"><button data-a="closeV" aria-label="닫기" style="font-size:24px">‹</button><button data-a="guide" aria-pressed="${p.guide.on}">단 표시줄</button>${[['hand','넘기기'],['pen','펜'],['hl','형광펜'],['er','지우개']].map(([k,n])=>`<button data-a="tool" data-id="${k}" aria-pressed="${view.tool==k}">${n}</button>`).join('')}<button data-a="undo">되돌리기</button><button data-a="zoom" data-id="-1" aria-label="작게">−</button><button data-a="zoom" data-id="1" aria-label="크게">+</button><button data-a="addPg">쪽 넣기</button><button data-a="shV">뜨친에게</button><button data-a="clearPg">도안 비우기</button></div>
@@ -29,7 +33,8 @@ function vdraw(){
  // 단추를 누를 때마다 새로 그리므로, 보던 자리 기억하기도 그때마다 다시 건다
  s.addEventListener('scroll',()=>{const q=view&&P(view.id);if(q){q.scroll=s.scrollTop;q.sw=$('.vs .pg').offsetWidth;q.zoom=view.z}});
  vbar();
- nav()
+ nav();
+ fo()
 }
 // 다른 폰에서 이 도안의 쪽이나 표시를 바꾸면 열린 화면도 맞춘다. 그리는 중이면 손을 뗀 뒤에 한다
 let vBusy=()=>0;
@@ -52,9 +57,10 @@ function ink(i){
  s.innerHTML=(view.tool=='hand'?(g.links||[]).map(l=>`<a href="${esc(l.u)}" target="_blank" rel="noopener noreferrer"><rect x="${l.x*1000}" y="${l.y*1000*g.r}" width="${l.w*1000}" height="${l.h*1000*g.r}" fill="#3F6457" fill-opacity=".1" stroke="#3F6457" stroke-width="1.5"/></a>`).join(''):'')+(strokes[g.b]||[]).map(k=>`<polyline points="${(k.p[1]?k.p:[k.p[0],k.p[0]]).map(q=>q.join()).join(' ')}" fill="none" stroke="${k.t=='hl'?'#F5C518':'#C22F55'}" stroke-width="${k.t=='hl'?22:4}" stroke-opacity="${k.t=='hl'?.42:1}" stroke-linecap="round" stroke-linejoin="round"/>`).join('')
 }
 function vbar(){
- const p=P(view.id),g=p.guide,e=$('.vb');
+ const p=P(view.id),g=p.guide,e=$('.vb'),fo=vFo();
  if(!e)return;
  e.innerHTML=`${g.on?`<div class="gb"><span>한 단 높이</span><button data-a="gh" data-id="-1" aria-label="좁게">−</button><button data-a="gh" data-id="1" aria-label="넓게">+</button><button data-a="gd">${g.up?'위로 올라가요':'아래로 내려가요'}</button><button data-a="gp">보는 쪽으로</button></div>`:''}<div class="count"><button class="minus" data-a="dec" aria-label="한 단 빼기">−</button><div class="num" aria-live="polite">${p.rows}<small>${un1(p.rows,U(p))}</small></div><button class="plus" data-a="inc">${U(p)=='cm'?'1cm':'한 단'} +</button></div>`;
+ fo();
  gpos()
 }
 function gpos(){

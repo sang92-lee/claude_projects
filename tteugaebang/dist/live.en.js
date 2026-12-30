@@ -3,28 +3,33 @@
 const LV={ws:null,n:0,m:new Map(),id:'',t:0,wait:0,px:null,sy:0};
 const lvUrl=()=>location.origin.replace(/^http/,'ws')+API+'live';
 function lvOpen(){
- if(LV.ws||document.hidden||!navigator.onLine||Date.now()<LV.t)return;
+ if(LV.ws||dvOff||document.hidden||!navigator.onLine||Date.now()<LV.t)return;
  let w;
  try{w=new WebSocket(lvUrl())}catch(e){return}LV.ws=w;
  LV.t=Date.now()+(LV.wait=Math.min(9e4,(LV.wait||3000)*2));
- w.onopen=()=>{twOld();T.ask={};LV.wait=0;LV.px=null;LV.sy=0;lvHi()};
+ w.onopen=()=>{if(LV.dv)dvAsk();LV.dv=1;twOld();T.ask={};LV.wait=0;LV.px=null;LV.sy=0;lvHi()};
  w.onmessage=e=>{if(LV.ws==w)lvGet(e.data)};
  w.onclose=w.onerror=()=>{if(LV.ws!=w)return;LV.ws=null;LV.n=0;LV.m.clear();lvShow()}
 }
 const lvSend=o=>{if(LV.ws?.readyState==1)LV.ws.send(JSON.stringify(o))},
-lvHi=()=>{LV.hi=S.town?.id||'';LV.ok=0;lvSend({k:S.town&&S.fk?S.fk:''})};
+lvKey=()=>(S.town?.id||'')+'|'+(S.acct||''),
+lvHi=()=>{LV.hi=lvKey();LV.ok=0;lvSend({k:(S.town||S.acct)&&S.fk?S.fk:'',v:S.acct?dvId:''})};
 function lvGet(s){
  let d;
  if(s=='pong')return;
  try{d=JSON.parse(s)}catch(e){return}if(d.out)return void setTimeout(()=>{if(S.acct)api('box?v='+(BX.v||0)).catch(()=>{})},3000);
- if(d.q=='ham'||d.q=='cheer'){toast(d.q=='ham'?`${d.w} joined '${d.r}'`:`${d.w} cheered: ${CHR[d.k]?.[0]||'You\'ve got this'}`);hap(12);HL=null;hmB=0;d.q=0}
+ if(d.dv===0)return dvKick(0);
+ if(d.bx)dvPull();
+ if(d.me!=null&&LV.mv){LV.mv=0;dvPull()}
+ if(d.q=='ham'||d.q=='cheer'){fx('mail');toast(d.q=='ham'?`${d.w} joined '${d.r}'`:`${d.w} cheered: ${CHR[d.k]?.[0]||'You\'ve got this'}`);hap(12);HL=null;hmB=0;d.q=0}
  if(d.q=='tip'){toast(`Your tip just helped ${d.w}!`);hap('ok');hearts();d.q=0}
  if(d.q){
+  if(d.q!='off')fx('mail');
   if(d.q=='ask'){palN((T.rq||0)+1);toast(`${d.w} sent you a knit pal request`);hap(12)}else if(d.q=='pat'){palN((T.rq||0)+1);toast(`${d.w} sent you a pattern. Open Pals to get it`);hap(12)}else if(d.q=='yes')hap('ok'),toast(`You and ${d.w} are now knit pals`);
   else palN(Math.max(0,(T.rq||0)-1));
   palsDraw()
  }
- if(d.ml){T.ml=(T.ml||0)+1;toast('A note arrived in your mailbox');hap(12)}
+ if(d.ml){fx('mail');T.ml=(T.ml||0)+1;toast('A note arrived in your mailbox');hap(12)}
  if(d.wc)twSync(2);
  if(d.rl||d.ri||d.rm||d.ro||d.rx)sqLive(d);
  if(d.t&&typeof SQ!='undefined'&&SQ?.in)sqSay(d.t);
@@ -59,7 +64,7 @@ setInterval(()=>{
  if(document.hidden||typeof tab=='undefined')return;
  if(!LV.ws)return lvOpen();
  if(LV.ws.readyState!=1)return;
- if(LV.hi!=(S.town?.id||''))lvHi();
+ if(LV.hi!=lvKey())lvHi();
  const n=Date.now();
  if(n-(LV.pg||0)>45000){LV.pg=n;LV.ws.send('ping')}if(!LV.ok)return;
  const on=tab=='town'&&T.camp==null&&T.me&&S.town&&!S.opt.hid;
@@ -128,12 +133,12 @@ async function bxPack(){
 // 같은 작품이면 칸마다 본다: 한쪽만 고친 칸은 고친 쪽을, 둘 다 고친 칸은 더 많이 뜬 쪽을 남긴다
 const tcE=(a,b,k)=>(a.e||0)==(b.e||0)?Math.max(a[k]||0,b[k]||0):((a.e||0)>(b.e||0)?a:b)[k]||0;
 // 하루치 작품별 기록. 한쪽만 단↔센티를 바꿨으면 합친 작품의 단위(U)와 같은 쪽을 남긴다
-const dayW=(a,b,U,c={})=>{
- const on=(x,y,z,f)=>z==null?f:x==z?y:y==z?x:f;
+const dayW=(a,b,U,C)=>{
+ const c=C||{},on=(x,y,z,f)=>z==null?f:x==z?y:y==z||x==y?x:f;
  const o={...b,...a};
  for(const i in o)if(a[i]&&b[i]){
   const e=!!a[i].u==!!b[i].u,q=!e&&!!b[i].u==U(i)?b[i]:a[i];
-  o[i]={...b[i],...a[i],s:on(a[i].s||0,b[i].s||0,c[i]&&(c[i].s||0),tcE(a[i],b[i],'s')),u:e?a[i].u??b[i].u:q.u,r:e?on(a[i].r||0,b[i].r||0,c[i]&&!!c[i].u==!!a[i].u?c[i].r||0:null,Math.max(a[i].r||0,b[i].r||0)):q.r||0}
+  o[i]={...b[i],...a[i],s:!C||a[i].e!=c[i]?.e&&b[i].e!=c[i]?.e?tcE(a[i],b[i],'s'):on(a[i].s||0,b[i].s||0,c[i]?.s||0,Math.max(0,(a[i].s||0)+(b[i].s||0)-(c[i]?.s||0))),u:e?a[i].u??b[i].u:q.u,r:e?on(a[i].r||0,b[i].r||0,c[i]&&!!c[i].u==!!a[i].u?c[i].r||0:null,Math.max(a[i].r||0,b[i].r||0)):q.r||0}
  }
  return o
 };
@@ -162,7 +167,8 @@ function bxMix(a,b,c){
    for(const k of G)n[k]=w[k]
   }else{
    for(const k of['marks','links'])if(p[k]||q[k])n[k]=lst(p[k],q[k],o[k],v=>JSON.stringify(v));
-   if(p.parts||q.parts)n.parts=lst(p.parts,q.parts,o.parts,g=>g.id).map(g=>{const[x,y,z]=[p,q,o].map(l=>l.parts?.find(v=>v.id==g.id));return x&&y?fld((y.v||0)>(x.v||0)?y:x,x,y,z):g})
+   if(p.parts||q.parts)n.parts=lst(p.parts,q.parts,o.parts,g=>g.id).map(g=>{const[x,y,z]=[p,q,o].map(l=>l.parts?.find(v=>v.id==g.id));return x&&y?fld((y.v||0)>(x.v||0)?y:x,x,y,z):g});
+   if(n.parts?.length&&!eqJ(p.rows,o.rows)&&!eqJ(q.rows,o.rows)){const g=l=>(l.parts||[]).reduce((t,v)=>t+(v.v||0),0),R=l=>r1((l.rows||0)-g(l));if(R(p)==R(o)&&R(q)==R(o))n.rows=r1(R(o)+g(n))}
   }
   if(p.photos||q.photos)n.photos=lst(p.photos,q.photos,o.photos);
   if(p.pages||q.pages)n.pages=lst(p.pages,q.pages,o.pages,g=>g.b);
@@ -183,7 +189,7 @@ function bxMix(a,b,c){
  uc=i=>{const p=pj.find(p=>p.id==i);return(p?p.unit:un(i))=='cm'},
  days={...a.days};
  for(const[k,v]of Object.entries(b.days||{})){
-  const w=days[k],W=w&&dayW(w.w||{},v.w||{},uc,c?.days?.[k]?.w);
+  const w=days[k],W=w&&dayW(w.w||{},v.w||{},uc,c&&(c.days?.[k]?.w||{}));
   days[k]=w?{
    ...v,
    ...w,
@@ -223,18 +229,24 @@ function bxMix(a,b,c){
  };
  if(a.blk||b.blk)n.blk=[...(a.blk||[]),...(b.blk||[]).filter(q=>!(a.blk||[]).some(p=>p.i==q.i))].slice(-200);
  if(a.mvd||b.mvd)n.mvd=[...new Set([...(a.mvd||[]),...(b.mvd||[])])];
- for(const k of new Set([...Object.keys(a),...Object.keys(b)]))if(!/^(projects|yarns|days|dex|ho|doos|pals|blk|mvd|bin|cur|t|ndl|edu|qz|qp|hm|ok|me|rmo)$/.test(k)&&b[k]!==undefined&&(c?eqJ(a[k],c[k]):nilV(a[k])||eqJ(a[k],fresh()[k])))n[k]=b[k];
+ for(const k of new Set([...Object.keys(a),...Object.keys(b)]))if(!/^(projects|yarns|days|dex|ho|doos|pals|blk|mvd|bin|cur|t|ndl|edu|qz|qp|hm|ok|me|rmo|rmz)$/.test(k)&&b[k]!==undefined&&(c?eqJ(a[k],c[k]):nilV(a[k])||eqJ(a[k],fresh()[k])))n[k]=b[k];
  // 설정과 방은 칸마다 본다
  if(c)for(const k of['opt','room'])if(a[k]&&b[k]){
   const o=c[k]||{};
   n[k]={...b[k],...a[k]};
   for(const i in n[k])if(eqJ(a[k][i],o[i])&&b[k][i]!==undefined)n[k][i]=b[k][i]
  }
+ if(a.hph||b.hph){const o=c?.hph||{},x=a.hph||{},y=b.hph||{};n.hph={};for(const i in{...y,...x}){const v=eqJ(x[i],o[i])?y[i]:x[i];if(v!==undefined)n.hph[i]=v}}
+ if(c)for(const y of n.yarns){
+  const q=[a,b,c].map(s=>s.yarns?.find(v=>v.id==y.id)?.qty),us=l=>l.reduce((t,p)=>{const o=c.projects.find(v=>v.id==p.id);return t+(o&&p.yarn==y.id?((p.rows||0)-(o.rows||0))/rateOf(p):0)},0),A=us(a.projects),B=us(b.projects);
+  if(q.every(v=>+v>0)&&A&&B&&Math.abs(+q[0]+A-q[2])<.01&&Math.abs(+q[1]+B-q[2])<.01)y.qty=String(r4(Math.max(0,q[2]-us(pj))))
+ }
  if(a.ndl||b.ndl)n.ndl=by(a.ndl,b.ndl,0,c?.ndl);
  for(const k of['edu','qz','qp','hm'])if(a[k]||b[k])n[k]={...b[k],...a[k]};
  for(const k in c?.hm||{})if(!a.hm?.[k]||!b.hm?.[k])delete n.hm?.[k];
  n.edc=Math.max(a.edc||0,b.edc||0);
  if(a.rmo||b.rmo){n.rmo={...a.rmo};for(const k in b.rmo||{})n.rmo[k]=Math.max(n.rmo[k]||0,b.rmo[k])}
+ if(a.rmz||b.rmz)n.rmz=Math.max(a.rmz||0,b.rmz||0);
  n.ok=okMix(a,b,c,days);
  if((b.vis?.n||0)>(n.vis?.n||0))n.vis={...b.vis};
  n.bin=by(a.bin,b.bin,0,c?.bin).filter(p=>!n.projects.some(q=>q.id==p.id));
@@ -255,10 +267,19 @@ async function bxPull(){
  bxUp(r.s);
  let c=null;
  // 보냈는데 답을 못 받은 기록이 서버에 그대로 있으면, 그것이 마지막으로 같았던 기록이다
- try{const q=await get('kv','bxp');c=JSON.parse(q===r.s?q:await get('kv','bxb'))}catch(e){}
+ try{const q=await get('kv','bxp');c=JSON.parse(q===r.s||BX.sd&&BX.sn&&r.l?.includes(BX.sn)?q:BX.nb==2?'null':await get('kv',BX.nb?'bxn':'bxb'))}catch(e){}
  // 계정을 지우고 새로 만들었으면 예전 짝과 견주지 않는다
  if(c&&!BX.ok){const I=new Set([...o.s.projects,...o.s.bin||[]].map(p=>p.id));if(!c.s.projects.some(p=>I.has(p.id)))c=null}
  if(!(BX.ok&&BX.t===S.t))try{await put('kv',snapAt()+' Before merging',JSON.parse(JSON.stringify(S)))}catch(e){}
+ // 실패할 수 있는 저장(도안 표시, 새 짝)을 먼저 하고, 기록은 그 뒤에 한 번에 바꾼다. 중간에 끊겨도 두 번 합치지 않는다
+ let mk=0,vc=0,nb=1;
+ for(const[k,v]of Object.entries(o.st||{}))if(/^[a-z0-9]+$/i.test(k)&&Array.isArray(v)){
+  const l0=await get('kv','st:'+k),l=view&&strokes[k],h=l||l0,m=Array.isArray(h)?stMix(h,v,c?.st?.[k]||[]):v;
+  if(!eqJ(m,v))mk=1;
+  if(l&&!eqJ(l,m)){strokes[k]=m;for(const q of view.hist)if(q[0]==k)q[2]=stMix(q[2],v,c?.st?.[k]||[]);vc=1}
+  await put('kv','st:'+k,m)
+ }
+ try{await put('kv','bxn',r.s)}catch(e){nb=2}
  const mine={fk:S.fk,fko:S.fko,acct:S.acct,town:S.town,timer:S.timer},clean=BX.ok&&BX.t===S.t,was=S.me;
  let n=bxEmpty(S)||clean?{...o.s}:bxMix(S,o.s,c?.s);
  if(S.town&&!clean)n.me={...o.s.me,...was};
@@ -266,26 +287,18 @@ async function bxPull(){
  // 작품은 없어도 수업, 퀴즈, 바늘, 그린 꼬물이가 있으면 계정 것과 합친다
  if(!clean&&bxEmpty(S)){const m=bxMix(S,o.s,c?.s);for(const k of['doos','pals','ndl','edu','edc','qz','qp','dex','blk','mvd'])if(m[k]!=null)n[k]=m[k]}
  const mix=!clean;
- let mk=0,vc=0;
  adopt({...n,...mine});
- const t0=S.t;
- for(const[k,v]of Object.entries(o.st||{}))if(/^[a-z0-9]+$/i.test(k)&&Array.isArray(v)){
-  const l0=await get('kv','st:'+k),l=view&&strokes[k],h=l||l0,m=Array.isArray(h)?stMix(h,v,c?.st?.[k]||[]):v;
-  if(!eqJ(m,v))mk=1;
-  if(l&&!eqJ(l,m)){strokes[k]=m;for(const q of view.hist)if(q[0]==k)q[2]=stMix(q[2],v,c?.st?.[k]||[]);vc=1}
-  await put('kv','st:'+k,m)
- }
- if(view)await vPull(vc);
- // 받는 사이에 센 단은 아직 안 보낸 것이다
- const ch=S.t!==t0;
  save();
- const t=S.t;
- await flush();
- try{await put('kv','bxb',r.s);await put('kv','bxu',bxL())}catch(e){}BX.v=r.v;
+ BX.v=r.v;
  BX.ok=1;
  BX.sd=0;
- BX.t=mix||mk||ch?0:t;
+ BX.nb=nb;
+ // 이 뒤에 센 단은 S.t가 달라져서 다음에 보낸다
+ BX.t=mix||mk?0:S.t;
  bxKeep();
+ if(view)await vPull(vc);
+ await flush();
+ try{await put('kv','bxb',r.s);await put('kv','bxu',bxL());BX.nb=0;bxKeep()}catch(e){}
  render();
  bxGet();
  return 1
@@ -330,10 +343,11 @@ async function bxSync(now){
    const t=S.t,j=await bxPack();
    if(j!==bxJ){
     // 답이 안 올 수도 있으니, 보내기 전에 무엇을 보냈는지 적어 둔다
-    try{await put('kv','bxp',j)}catch(e){}
+    BX.sn=uid();
+    try{await put('kv','bxp',j)}catch(e){BX.sn=''}
     BX.sd=1;
     bxKeep();
-    try{const r=await api('box?v='+(BX.v||0),new Blob([j]),1);BX.v=r.v;BX.sd=0;bxJ=j;bxUp(j);try{await put('kv','bxb',j);await put('kv','bxu',bxL())}catch(e){}}catch(e){if(e.message!='old')throw e;await bxPull();continue}
+    try{const r=await api('box?v='+(BX.v||0)+'&n='+BX.sn,new Blob([j]),1);BX.v=r.v;BX.sd=0;bxJ=j;bxUp(j);try{await put('kv','bxb',j);BX.nb=0;await put('kv','bxu',bxL())}catch(e){BX.nb=2}}catch(e){if(e.message!='old')throw e;await bxPull();continue}
    }
    BX.t=t;
    BX.at=Date.now();
@@ -350,9 +364,92 @@ let bxJ='';
 // 마지막으로 같았던 기록이 누구 것인지. 아이디를 바꿔도 집은 그대로다
 const bxL=()=>[S.acct,S.town?.id||''];
 async function bxStart(){BX={u:S.acct,on:1,v:0,ok:0,up:[]};bxKeep();try{const u=[].concat(await get('kv','bxu')||[]);if(!u.some(x=>x&&bxL().includes(x)))await del('kv','bxb')}catch(e){}await bxSync(1);return BX.ok&&BX.at}
-setInterval(()=>{if(!document.hidden)bxSync()},15000);
+setInterval(()=>{if(!document.hidden&&!dvOff)bxSync()},15000);
 function bxHi(){if(bxOn()&&BX.ok&&!bxB&&typeof S!='undefined'&&!$('#sheet').open&&!view){bxB=1;bxPull().catch(()=>{}).finally(()=>bxB=0)}}
-document.addEventListener('visibilitychange',()=>document.hidden?void bxSync():bxHi());
+document.addEventListener('visibilitychange',async()=>{
+ if(document.hidden){
+  if(dvOff||typeof S=='undefined')return;
+  bxSync();
+  // 화면을 끄고 뜨는 중이면 서버에 알린다. 그래야 다른 곳에서 열 때 물어본다
+  if(S.acct&&dvId&&!!S.timer!=!!dvTm){dvTm=S.timer?1:0;api('dev',{h:1,tm:dvTm}).catch(()=>{})}
+  return
+ }
+ await dvAsk();
+ if(!dvOff)bxHi()
+});
+/* ---------- 한 아이디는 한 곳에서만 쓴다. 다른 곳에서 열면 여기는 멈추고, 누르면 다시 여기서 쓴다 ---------- */
+const dvId=(()=>{try{let v=localStorage.getItem('tteu-dev')||'';if(!/^[0-9a-f]{16}$/.test(v)){v=[...crypto.getRandomValues(new Uint8Array(8))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('tteu-dev',v)}return v}catch(e){return''}})();
+let dvOff=0,dvB=0,dvTm=0;
+// 여기서 써도 되는지 묻는다. f: 다른 곳을 멈추고 여기서 쓰겠다고 눌렀다
+async function dvAsk(f){
+ if(!dvId||typeof S=='undefined'||!S.acct||!S.fk||!navigator.onLine||document.hidden||dvB)return;
+ dvB=1;
+ try{
+  const r=await api('dev',{f:f?1:0,tm:S.timer?1:0});
+  dvTm=S.timer?1:0;
+  // 다른 곳에서 열었던 때까지만 시간을 잰 것으로 친다
+  if(r.ago!=null)dvCut(r.ago);
+  if(!r.on){dvShow(r.tm);dvUp();return}
+  const was=dvOff;
+  dvHide();
+  if(r.mv){if(!was||f)toast('You are using it here now. Everywhere else is closed');LV.hi=null}
+  if(was||r.mv){LV.t=0;LV.mv=1;LV.hi=null;lvOpen();dvPull();sent='';twSync(1);sound()}
+ }catch(e){
+  // 인터넷이 끊겼으면 막지 않는다. 다시 이어지면 그때 묻는다
+  if(f){dvHide();oops(e)}
+ }finally{dvB=0}
+}
+function dvCut(ago=0){
+ const t=Date.now()-ago;
+ if(!S.timer||S.timer.start>=t)return;
+ commit(Date.now()-S.timer.last>12*36e5?Math.max(S.timer.start,Math.min(t,S.timer.last)):t);wake(0);sound();save();
+ if($('#sheet [data-a=trim]'))close();
+ if(typeof BC!='undefined'&&BC)bcOff();else render()
+}
+async function dvUp(){for(let i=0;i<60&&S.acct&&await bxSync()&&BX.more&&dvOff;i++)await new Promise(r=>setTimeout(r,500))}
+async function dvPull(){
+ if(!bxOn())return;
+ for(let i=0;i<50&&bxB;i++)await new Promise(r=>setTimeout(r,200));
+ if(dvOff)return;
+ bxB=1;
+ try{await bxPull()}catch(e){}finally{bxB=0}
+ bxSync()
+}
+// 다른 곳에서 이 아이디를 열었다: 재던 시간을 적고, 남은 기록을 계정에 마저 올리고, 멈춘다
+async function dvKick(ago=0){
+ if(dvOff||!S.acct)return;
+ dvOff=1;
+ dvCut(ago);
+ dvShow(0,1);
+ for(let i=0;i<50&&bxB;i++)await new Promise(r=>setTimeout(r,200));
+ await dvUp();
+ if(!dvOff)return;
+ const w=LV.ws;
+ LV.ws=null;
+ LV.m.clear();
+ try{w?.close()}catch(e){}
+}
+function dvShow(tm,k){
+ if(!S.acct)return dvHide();
+ dvOff=1;
+ dvCut();
+ if(typeof BC!='undefined'&&BC)bcOff();
+ sound();
+ let d=$('#dvw');
+ if(!d){d=document.createElement('dialog');d.id='dvw';d.addEventListener('cancel',e=>e.preventDefault());d.addEventListener('close',()=>{if(dvOff)d.showModal()});document.body.append(d)}
+ d.innerHTML=`<h2>${k?'Opened somewhere else':'In use somewhere else'}</h2><p>${k?'An ID can be used in one place at a time, so it is closed here. Your records are not deleted.':tm?'The knitting timer is running somewhere else. If you use it here, the other place will close. The time counted there is kept.':'An ID can be used in one place at a time. If you use it here, the other place will close. Your records carry over.'}</p><button class="btn main wd" data-a="dvUse">Use it here</button>`;
+ if(!d.open)d.showModal()
+}
+function dvHide(){dvOff=0;const d=$('#dvw');if(d?.open)d.close()}
+WA.dvUse=async(q,e,el)=>{
+ if(!navigator.onLine){dvHide();return toast('We will check again when you are back online')}
+ el.disabled=true;
+ close();
+ for(let i=0;i<90&&dvB;i++)await new Promise(r=>setTimeout(r,150));
+ await dvAsk(1);
+ if(el.isConnected)el.disabled=false
+};
+addEventListener('online',()=>dvAsk());
 const bxTx=()=>{
  const d=new Date(BX.at||0),h=d.getHours();
  return BX.at?`${dk(BX.at)==dk()?'Today':`${d.getMonth()+1}/${d.getDate()}`} ${h%12||12}:${String(d.getMinutes()).padStart(2,'0')} ${h<12?'AM':'PM'}`:''
@@ -393,6 +490,8 @@ function tkGet(d){
  const[i,n,s]=d.t,me=i==S.town?.id;
  if(tkNo(i))return;
  TK.l.push({i,n,s,me,k:++TK.k,t:Date.now()});
+ // 말풍선이 보일 때만 소리를 낸다
+ if(me||tab=='town'&&!$('#sheet').open&&!view)fx(me?'pop':'popo');
  tkOld();
  if(TK.l.length>30)TK.l.shift();
  TK.b.set(i,{s,t:performance.now()});

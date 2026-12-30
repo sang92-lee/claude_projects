@@ -29,7 +29,7 @@ const rowSay=p=>{
  const m=(p.marks||[]).filter(m=>m.row==p.rows).map(m=>m.text).join(', ');
  spk(`${Math.round(p.rows*10)/10}${U(p)}${m?', '+m:p.goal==p.rows?', 다 떴어요!':''}`)
 };
-function bcOff(){if(!BC)return;voOff();clearInterval(BC.iv);BC.remove();BC=null;spkOff();if(!S.timer)wake(0);render();nav()}
+function bcOff(){if(!BC)return;voOff();clearInterval(BC.iv);BC.remove();BC=null;spkOff();if(!S.timer)wake(0);render();nav();$('[data-a=bcOpen]')?.focus({preventScroll:true})}
 Object.assign(A,{
  bcOpen(){
   if(!cur()||BC)return;
@@ -38,6 +38,7 @@ Object.assign(A,{
   BC.className='bc';
   BC.setAttribute('role','dialog');
   BC.setAttribute('aria-label','편하게 세기');
+  BC.setAttribute('aria-modal','true');
   BC.innerHTML=`<div class="bch"><b>${esc(cur().name)}</b><button class="x" data-a="bcX" aria-label="닫기">×</button></div><button class="bca" data-a="bcUp" aria-label="한 단 더하기"><span class="bcn"></span><span class="bcu"></span></button><p class="bcm" aria-live="polite"></p><p class="bct"></p><div class="bcf"><button data-a="bcDn">−1</button><button data-a="bcS" aria-pressed="${S.opt.spk!==false}">읽어 주기</button><button data-a="voT" aria-pressed="false">말로 세기</button><button data-a="mdT" aria-pressed="${mdOn()}">화면 끄고 세기</button></div>`;
   document.body.append(BC);
   if(S.opt.va&&S.opt.vo&&!mdOn())voOn();
@@ -49,6 +50,7 @@ Object.assign(A,{
   wake(1);
   bcDraw();
   nav();
+  BC.querySelector('.bca').focus({preventScroll:true});
   if(!S.opt.bcs){S.opt.bcs=1;save();toast('손등으로 톡 쳐도 세져요')}
  },
  bcUp(q,e){if(e.detail===0)bcTap(1)},

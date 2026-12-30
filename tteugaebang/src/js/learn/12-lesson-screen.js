@@ -1,3 +1,5 @@
+// 장면이 늘어도 멈춘 그림을 찾아 번호를 센다
+const stmNo=e=>{const w=STM[e.i],n=(NEWT[e.x||'bchdfg'[e.k]]||[]).findIndex(s=>s[1]==w[1]);return(n<0?w[0]:n)+1};
 function edPage(){
  ED.t||=Date.now();
  spkOff();
@@ -6,7 +8,7 @@ function edPage(){
  clearTimeout(CR.tm);
  CR.x=e.x||'';
  if(e.k!=null)CR.k=e.k;
- smk('ed',edPage),sheet(`<h2>${e.t}</h2><p class="muted">수업 ${ED.i+1}. ${e.s}</p>${edWay()}${whyBox(e)}${e.k!=null||e.x?`<button class="btn main wd" data-a="stGo">${STM[e.i]?`<small>${STM[e.i][0]+1}번째 장면부터</small>이어서 따라 하기`:'한 칸씩 따라 하기'}</button>`:''}<ol class="edo">${e.p.map(t=>`<li>${LR(t)}</li>`).join('')}</ol><button class="btn wd" data-a="edRd">소리로 듣기</button>${e.i=='b'?nrBox(1):e.i=='k'?nrBox(0):''}${e.k!=null||e.x?`<h3>그림 보고 따라 해요</h3>${crBox()}`:''}${e.n?`<h3>연습해요</h3><button class="edb" data-a="edCnt" aria-live="polite">${edPr()}</button>`:''}${wqBox()}<h3>코코의 답</h3>${e.f.map(([a,b])=>`<div class="edf"><b>${LR(a)}</b><p>${LR(b)}</p></div>`).join('')}${hpBox(e.i)}${e.mk?'<button class="btn main wd" data-a="edMk">컵받침 뜨기 시작</button>':''}${last?`<div class="row"><button class="btn" data-a="edu">수업 목록</button><button class="btn${e.mk?'':' main'}" data-a="edOk">다 배웠어요</button></div>`:`<button class="btn main wd" data-a="edOk"><small>다음 수업</small>${EDU[ED.i+1].t}</button><button class="btn wd" data-a="edu">수업 목록</button>`}`)
+ smk('ed',edPage),sheet(`<h2>${e.t}</h2><p class="muted">수업 ${ED.i+1}. ${e.s}</p>${edWay()}${whyBox(e)}${e.k!=null||e.x?`<button class="btn main wd" data-a="stGo">${STM[e.i]?`<small>${stmNo(e)}번째 장면부터</small>이어서 따라 하기`:'한 칸씩 따라 하기'}</button>`:''}<ol class="edo">${e.p.map(t=>`<li>${LR(t)}</li>`).join('')}</ol>${cmpBox(e.i)}<button class="btn wd" data-a="edRd">소리로 듣기</button>${e.i=='b'?nrBox(1):e.i=='k'?nrBox(0):''}${e.k!=null||e.x?`<h3>그림 보고 따라 해요</h3>${crBox()}`:''}${e.n?`<h3>연습해요</h3><button class="edb" data-a="edCnt" aria-live="polite">${edPr()}</button>`:''}${wqBox()}<h3>코코의 답</h3>${e.f.map(([a,b])=>`<div class="edf"><b>${LR(a)}</b><p>${LR(b)}</p></div>`).join('')}${hpBox(e.i)}${e.mk?'<button class="btn main wd" data-a="edMk">컵받침 뜨기 시작</button>':''}${last?`<div class="row"><button class="btn" data-a="edu">수업 목록</button><button class="btn${e.mk?'':' main'}" data-a="edOk">다 배웠어요</button></div>`:`<button class="btn main wd" data-a="edOk"><small>다음 수업</small>${EDU[ED.i+1].t}</button><button class="btn wd" data-a="edu">수업 목록</button>`}`)
 }
 Object.assign(A,{
  edTab(i){
@@ -30,7 +32,7 @@ Object.assign(A,{
   const n0=edC(),ek=EDU[ED.i].i,dy=new Date().toDateString();
   if((S.edd||={})[ek]!=dy&&(!S.edu?.[ek]||Date.now()-(ED.t||0)>2e4)){S.edd[ek]=dy;S.edc=n0+1}(S.edu||={})[ek]=1;
   save();
-  hap('ok');
+  hap('ok');fx('win');
   const n1=edC(),gift=rmGift(n0,n1);
   if(gift)setTimeout(()=>toast(`내 방에 놓을 새 가구가 생겼어요: ${gift}`),ED.i<EDU.length-1&&!EDU[ED.i].mk?0:2600);
   if(ED.i<EDU.length-1&&!EDU[ED.i].mk){spkOff();ED={i:ED.i+1,c:0,v:1};edPage();$('#sheet .in,#sheet')?.scrollTo?.(0,0)}else{toast(EDU[ED.i].mk?'이제 뜨개인이에요!':'이제 대바늘로 뜰 수 있어요!');eduSheet()}

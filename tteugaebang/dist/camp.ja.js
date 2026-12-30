@@ -472,6 +472,7 @@ function acLost(){
  S.acct='';
  S.fk='';
  S.town=null;
+ dvHide();
  BX={};
  bxKeep();
  LV.hi=null;
@@ -580,6 +581,7 @@ async function acOut2(m,e,el){
  S.acct='';
  S.fk='';
  S.town=null;
+ dvHide();
  S.fr=[];
  BX={};
  bxKeep();
@@ -600,7 +602,7 @@ async function acOut2(m,e,el){
 }
 const acDel=()=>sheet(`<h2>アカウントを消しますか？</h2><p>家と編みとも、もらったプレゼント、アカウントに保存した編みものの記録と写真がサーバーからすべて消え、元に戻せません。このスマホにある記録はそのまま残ります。</p><button class="btn bad" style="width:100%" data-a="twLeave">アカウントを消す</button><button class="lk" data-a="close" style="display:block">やめる</button>`);
 Object.assign(WA,{acMan,acIdS,acPw,acOut,acOut2,acDel});
-const acSheet=(m,id='')=>sheet(`<h2>${m=='new'?S.town?'わたしの家にアカウントを作る':'アカウントを作る':'ログイン'}</h2><form data-tw="acct" data-m="${m}"><p class="muted">${m=='new'?(bxEmpty(S)?'スマホを変えても、このIDでわたしの家と記録が戻ります。':'いまの記録はそのままで、アカウントにも保存されます。スマホを変えても戻ります。'):'アカウントを作ったときのIDとパスワードを入れてください。'}</p><label class="dn"><span class="pl">ID</span><input name="id" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="${m=='new'?'日本語・英字・数字で2〜12文字':''}" value="${esc(id)}" required></label><label class="dn"><span class="pl">パスワード</span><input name="pw" type="password" maxlength="64" autocomplete="${m=='new'?'new':'current'}-password" placeholder="${m=='new'?'8文字以上':''}" required></label>${pwEye}<p class="ace" role="alert"></p><button class="btn main" style="width:100%">${m=='new'?'アカウントを作る':'ログイン'}</button></form>${m=='new'?'<p class="muted" style="margin-top:12px">パスワードを忘れると、もう調べることができません。ほかで使っていないパスワードにしてください。編みものの記録、写真、編み図もアカウントにいっしょに保存され、自分だけが見られます。</p>':''}<button class="lk" data-a="${m=='new'?'acIn':'acNew'}" style="display:block">${m=='new'?'もうアカウントがあります':'アカウントがありません'}</button>${m=='new'?'':'<button class="lk" data-a="kAsk" style="display:block">家のかぎで戻る</button>'}`);
+const acSheet=(m,id='')=>sheet(`<h2>${m=='new'?S.town?'わたしの家にアカウントを作る':'アカウントを作る':'ログイン'}</h2><form data-tw="acct" data-m="${m}"><p class="muted">${m=='new'?(bxEmpty(S)?'スマホを変えても、このIDでわたしの家と記録が戻ります。':'いまの記録はそのままで、アカウントにも保存されます。スマホを変えても戻ります。'):'アカウントを作ったときのIDとパスワードを入れてください。1つのIDは1か所でしか使えないので、ここでログインするとほかの場所は終了します。'}</p><label class="dn"><span class="pl">ID</span><input name="id" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="${m=='new'?'日本語・英字・数字で2〜12文字':''}" value="${esc(id)}" required></label><label class="dn"><span class="pl">パスワード</span><input name="pw" type="password" maxlength="64" autocomplete="${m=='new'?'new':'current'}-password" placeholder="${m=='new'?'8文字以上':''}" required></label>${pwEye}<p class="ace" role="alert"></p><button class="btn main" style="width:100%">${m=='new'?'アカウントを作る':'ログイン'}</button></form>${m=='new'?'<p class="muted" style="margin-top:12px">パスワードを忘れると、もう調べることができません。ほかで使っていないパスワードにしてください。編みものの記録、写真、編み図もアカウントにいっしょに保存され、自分だけが見られます。</p>':''}<button class="lk" data-a="${m=='new'?'acIn':'acNew'}" style="display:block">${m=='new'?'もうアカウントがあります':'アカウントがありません'}</button>${m=='new'?'':'<button class="lk" data-a="kAsk" style="display:block">家のかぎで戻る</button>'}`);
 Object.assign(WA,{acNew:()=>acSheet('new'),acIn:()=>acSheet('in')});
 // 서버에 있는 내 집으로 들어간다 (열쇠, 로그인 둘 다)
 function comeHome(r){
@@ -646,6 +648,7 @@ document.addEventListener('submit',async e=>{
   S.fk=k;
   S.acct=id;
   save();
+  await dvAsk(1);
   if(r.id&&!nw){comeHome(await api('me'));if(await bxStart()&&!bxEmpty(S))toast('記録まで全部戻りました');return}
   if(!nw)S.town=null;
   await bxStart();

@@ -119,6 +119,7 @@ Object.assign(A,{
  async delP2(id){
   const p=P(id);
   if(!p)return;
+  sqN();
   if(S.timer?.pid==id)commit();
   S.projects=S.projects.filter(x=>x.id!=id);
   (S.bin||=[]).unshift({...p,del:Date.now()});

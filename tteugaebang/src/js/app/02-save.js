@@ -16,7 +16,9 @@ del=(st,k)=>dbdo(st,'readwrite',o=>o.delete(k)),
 keys=st=>dbdo(st,'readonly',o=>o.getAllKeys());
 let saveT;
 function save(){
- S.t=Date.now();
+ // 같은 순간에 두 번 저장해도 값이 달라야 '바뀐 것 없음'으로 잘못 보지 않는다
+ const t=Date.now(),d=(S.t||0)-t;
+ S.t=d>=0&&d<1e3?S.t+1:t;
  let ok=true;
  try{localStorage.setItem('tteugaebang',JSON.stringify(S))}catch(e){ok=false}clearTimeout(saveT);
  saveT=setTimeout(flush,ok?400:0)

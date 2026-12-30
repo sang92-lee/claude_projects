@@ -730,8 +730,9 @@ function twDraw(now){
     ph=s*1.9+f,
     nz=napOf(s*7+f,!!on),
     st=on||nz=='zz',
-    X=d.x+(st?0:h.bot?Math.sin(t*.11+ph)*52+Math.sin(t*.5+ph)*4:Math.sin(t*.5+ph)*7),
-    Y=d.y+(st?0:h.bot?Math.sin(t*.17+ph*2)*16+12:Math.sin(t*.31+ph)*5);
+    X0=d.x+(st?0:h.bot?Math.sin(t*.11+ph)*52+Math.sin(t*.5+ph)*4:Math.sin(t*.5+ph)*7),
+    Y=d.y+(st?0:h.bot?Math.sin(t*.17+ph*2)*16+12:Math.sin(t*.31+ph)*5),
+    X=X0+aside(h.id,X0,Y,m,dt);
     I.push([
      Y,
      ()=>{
@@ -901,7 +902,16 @@ function go(X,Y,then){
  T.vx=T.vy=0;
  if(calm.matches){Object.assign(m,p.at(-1));T.path=[{x:m.x,y:m.y}]}
 }
+// 내가 집 앞에 멈춰 서면 집주인이 옆으로 한 걸음 비켜서 둘이 나란히 보인다
+function aside(id,X,Y,m,dt){
+ const M=T.as||=new Map(),a=X-m.x,q=!m.walk&&T.camp==null&&Math.abs(Y-m.y)<46&&a>-90&&a<48?48-a:0,o=M.get(id);
+ const v=o==null||!dt?q:o+(q-o)*Math.min(1,dt*5);
+ M.set(id,Math.abs(v)<.05?0:v);
+ (T.ap||=new Map).set(id,[X+v,Y,performance.now()]);
+ return v
+}
 function jump(f,s=-1){
+ T.as?.clear();
  if(T.camp!=null){T.camp=null;if(S.town)api('camp',{r:-1}).catch(()=>{});sound();if(tab=='town')townTab()}
  f=Math.max(1,f);
  T.last=Math.max(T.last,f);
@@ -979,7 +989,7 @@ const hitHouse=(X,Y)=>{
   for(let s=0;s<12;s++){
    const l=lot(f,s),h=w.m.get(s),d=stand(f,s);
    if(h&&Math.abs(X-l.x+84)<24&&Y<l.y+66&&Y>l.y)return{f,s,h,mb:1};
-   if(Math.abs(X-l.x)<58&&Y<l.y+(h?.w.length?76:30)&&Y>l.y-(h?138:58)||h&&!h.rest&&Math.abs(X-d.x)<26&&Y<d.y+8&&Y>d.y-74)return{f,s,h}
+   if(Math.abs(X-l.x)<58&&Y<l.y+(h?.w.length?76:30)&&Y>l.y-(h?138:58)||h&&!h.rest&&Math.abs(X-d.x-(T.as?.get(h.id)||0))<26&&Y<d.y+8&&Y>d.y-74)return{f,s,h}
   }
  }
 };

@@ -14,11 +14,13 @@ function coFree(x,y){
  if(Math.abs(x-c.x-262)<80&&y-c.y>410&&y-c.y<540)return false;
  return Math.hypot((x-c.x-645)/1.65,y-c.y-395)>105
 }
+// 코코는 집주인 위에도 겹쳐 서지 않는다
+const coFolk=(x,y)=>[...T.ap?.values()||[]].some(([X,Y,n])=>performance.now()-n<400&&Math.abs(X-x)<46&&Math.abs(Y-y)<44);
 function coSpot(a,b){
  const m=T.me,
  hid=(x,y)=>y<0?PKD.some(([k,X,Y])=>k!='fl'&&Math.abs(X-x)<48&&y<Y+4&&y>Y-88):decoOf(cellAt(x,Math.max(y,12))).some(d=>d.t=='tree'&&Math.abs(d.x-x)<44&&y<d.y+4&&y>d.y-84);/* 나무 뒤에 숨지 않게 */for(let i=0;i<24;i++){
   const q=Math.random()*6.283,r=a+Math.random()*(b-a),x=m.x+Math.cos(q)*r,y=m.y+Math.sin(q)*r*.8;
-  if(coFree(x,y)&&(i>20||(Math.abs(x-m.x)>62||y<m.y-88)&&!hid(x,y)))return{x,y}
+  if(coFree(x,y)&&(i>20||(Math.abs(x-m.x)>62||y<m.y-88)&&!hid(x,y)&&!coFolk(x,y)))return{x,y}
  }
  return null
 }
@@ -137,7 +139,7 @@ function coStep(dt,now){
 function coDraw(x,I,lab,see,t,dt,now){
  if(!coOn()||!T.me)return;
  coStep(dt,now);
- if(!T.me.walk&&!CO.path.length&&!CO.tour&&now-(CO.sd||0)>900&&Math.abs(CO.x-T.me.x)<48&&Math.abs(CO.y-T.me.y)<44){CO.sd=now;const p=coSpot(62,105);p&&coTo(p,90)}/* 겹쳐 서면 비켜 준다 */if(!see(CO.x,CO.y,60,80))return;
+ if(!T.me.walk&&!CO.path.length&&!CO.tour&&now-(CO.sd||0)>900&&(Math.abs(CO.x-T.me.x)<48&&Math.abs(CO.y-T.me.y)<44||coFolk(CO.x,CO.y))){CO.sd=now;const p=coSpot(62,105);p&&coTo(p,90)}/* 겹쳐 서면 비켜 준다 */if(!see(CO.x,CO.y,60,80))return;
  const j=CO.w&&t?Math.abs(Math.sin(now/110))*7:t?Math.abs(Math.sin(t*1.7))*1.6:0;
  I.push([
   CO.y,

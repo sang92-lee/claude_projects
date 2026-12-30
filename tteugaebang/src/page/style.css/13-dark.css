@@ -137,3 +137,72 @@
 .hm:has(.mark.go) .num{transform:translateY(6px)}
 /* 203: 메모를 어느 단수로 셀지 */
 .mkp{display:block;margin:0 0 10px}.mkp select{display:block;width:100%;min-height:48px;margin-top:6px;border:1.5px solid var(--line);border-radius:15px;padding:0 12px;font:600 15px var(--f);background:var(--inp);color:var(--ink)}
+/* 페이스 (디자인팀 art206p) */
+/* 페이스: 뜨기 화면의 밑단 줄, 쉴 때 카드, 작품 자세히의 실 그림 */
+.card.hm:has(.pcv){height:238px;padding-bottom:0}
+.hm .pcv{position:relative;display:flex;align-items:center;flex:none;box-sizing:border-box;width:calc(100% + 32px);height:40px;margin:2px -16px 0;padding:0 16px 0 14px;border-radius:0 0 24px 24px;background:#F8EEEB;color:var(--hi);text-align:left;white-space:nowrap}
+/* 고무단처럼 세로로 짠 윗선 */
+.hm .pcv:before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:repeating-linear-gradient(90deg,#DDBFC0 0 3px,transparent 3px 8px)}
+.hm .pcv:after{content:"";position:absolute;inset:-2px 0}
+.pci{flex:none;width:28px;height:28px;margin:3px 7px 0 0}
+.pcn{margin-top:3px;font:600 14px/20px var(--f)}
+.pcv b{margin:3px 0 0 9px;font:800 22px/26px var(--f);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.pcv small{margin:8px 0 0 2px;font:600 13px/18px var(--f);color:var(--hs)}
+.pcv em{flex:1;min-width:0;margin:3px 0 0 10px;overflow:hidden;text-overflow:ellipsis;text-align:right;font:500 13px/18px var(--f);color:var(--hs)}
+.pcv.on{background:#FCDDE3}
+.pcv.on:before{background:repeating-linear-gradient(90deg,#E58DA0 0 3px,transparent 3px 8px)}
+.pcv.on b{color:#A93553}
+.pcv.on em{color:#A93553;font-weight:700}
+.pcv.on small{color:#7A4A58}
+.pch{transform-origin:16px 18.5px}
+.pcv.on .pch{animation:pch 4s steps(8) infinite}
+@keyframes pch{to{transform:rotate(360deg)}}
+.pcv:active{filter:brightness(.97)}
+.pcv:focus-visible{outline:3px solid var(--main);outline-offset:-3px}
+:root.night .pcv{background:#51405D}
+:root.night .pcv:before{background:repeating-linear-gradient(90deg,#7C6689 0 3px,transparent 3px 8px)}
+:root.night .pcv.on{background:#6A3A55}
+:root.night .pcv.on:before{background:repeating-linear-gradient(90deg,#B0647F 0 3px,transparent 3px 8px)}
+:root.night .pcv.on :is(b,em){color:#FFD3DC}
+:root.night .pcv.on small{color:#F0C4CF}
+
+/* 키 작은 폰에서는 줄을 낮춰 '한 단' 단추가 탭 위에 다 보이게 */
+@media(max-height:700px){.card.hm:has(.pcv){height:214px}.hm .pcv{height:34px;margin-top:0}.hm .pcv:after{inset:-5px 0}.pci{width:24px;height:24px}.pcv b{font-size:20px}}
+
+/* 쉴 때 카드: 바늘에 걸린 편물 한 장 */
+.pcz{position:fixed;z-index:60;left:50%;top:calc(70px + var(--st));box-sizing:border-box;width:min(316px,calc(100vw - 44px));padding:46px 16px 14px;border-radius:4px 4px 22px 22px;background:var(--card);color:var(--ink);text-align:center;box-shadow:0 0 0 1px var(--line),0 10px 28px #3b2a3640;transform:translateX(-50%);animation:pcz .3s cubic-bezier(.2,.8,.3,1);transition:opacity .2s}
+.pcw{position:absolute;left:0;top:-14px;width:100%;height:50px;overflow:visible}
+.pcw1{width:calc(100% + 24px)}
+.pcx{position:absolute;right:4px;top:36px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:none;color:var(--sub)}
+.pcx svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.pcz p{margin:0}
+.pcz .pch1{padding:0 34px;font:600 15px/22px var(--f);text-wrap:balance}
+.pcz dl{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;margin:6px 0 0}
+.pcz .m{grid-column:1/-1}
+.pcz dt{font:500 13px/18px var(--f);color:var(--sub)}
+.pcz dd{margin:0;font:700 17px/24px var(--f);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pcz .m dd{font:800 42px/48px var(--f);letter-spacing:-.02em;color:var(--main)}
+.pcz .m dd small{margin-left:3px;font:600 16px/20px var(--f);letter-spacing:0;color:var(--sub)}
+:root.night .pcz .m dd{color:#FFB3C3}
+.pcup{margin:12px 0 0;padding:9px 12px;border-radius:14px;background:#FFF1CC;color:#5A3F1E;font:600 14px/20px var(--f);text-align:center;text-wrap:balance}
+.pcz .pcup{margin-top:12px}
+:root.night .pcup{background:#5C4936;color:#FFE9C4}
+.pcz.bye{opacity:0}
+@keyframes pcz{from{opacity:0;transform:translate(-50%,-14px)}}
+
+/* 작품 자세히 */
+.pcg{padding:14px 16px;border-radius:20px;background:var(--grp)}
+.pcgt{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:4px 12px}
+.pcgv{font:800 30px/34px var(--f);letter-spacing:-.02em;color:var(--main);font-variant-numeric:tabular-nums}
+.pcgv small{margin-left:3px;font:600 14px/18px var(--f);letter-spacing:0;color:var(--sub)}
+:root.night .pcgv{color:#FFB3C3}
+.pcga{font:700 16px/22px var(--f);font-variant-numeric:tabular-nums}
+.pcga small{margin-right:7px;font:500 13px/18px var(--f);color:var(--sub)}
+.pcgs{display:block;width:100%;height:auto;margin:8px 0 2px;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.pcgs .av{stroke:var(--sub);stroke-width:1.5;stroke-dasharray:2 6;opacity:.7}
+.pcgs .y1{stroke:#B4506B;stroke-width:6}.pcgs .y2{stroke:#F2A5B5;stroke-width:3.2}
+.pcgs .dt{fill:#FFF9EF;stroke:#6B3346;stroke-width:2}
+.pcgx{display:flex;justify-content:space-between;gap:8px;font:500 12.5px/18px var(--f);color:var(--sub);font-variant-numeric:tabular-nums}
+.pcg1{margin:6px 0 0;font-size:14px;line-height:1.5;color:var(--sub)}
+@media(prefers-reduced-motion:reduce){.pcv.on .pch,.pcz{animation:none}}
+:root[lang=ko] :is(.pcz,.pcg,.pcup){word-break:keep-all}

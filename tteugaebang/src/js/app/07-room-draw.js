@@ -109,7 +109,7 @@ const G={k:1,E:384,H:700};
 function fit(){
  const W=Math.min(document.documentElement.clientWidth,480);
  G.k=W/390;
- const need=70*G.k+346,H=Math.min(innerHeight,1000)-($('#tabs').offsetHeight||66);
+ const need=70*G.k+346+(document.querySelector('.now .pcv')?(innerHeight<=700?18:42):0),H=Math.min(innerHeight,1000)-($('#tabs').offsetHeight||66);
  G.E=Math.max(204,Math.min(430,(H-need)/G.k));
  G.H=Math.round(Math.max(H,G.E*G.k+need));
  const r=$('.room');

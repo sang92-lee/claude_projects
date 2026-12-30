@@ -66,6 +66,7 @@ const A={
  dcTab(t){if(t!='house')return decoS(t);if(!S.town){joinSheet();return toast('집이 생기면 집도 꾸밀 수 있어요')}A.dcOpen()},
  editP:id=>editP(id),
  openP,
+ pcX(){pcHide()},
  pickP(){
   const L=[['ing','뜨는 중'],['wait','쉬는 중'],['plan','뜰 예정']].map(([k,t])=>[t,S.projects.filter(p=>k=='ing'?!/wait|plan|done/.test(p.status):p.status==k)]).filter(q=>q[1].length);
   sheet(`<h2>무엇을 뜰까요?</h2>${L.map(([t,l])=>`${L.length>1?`<div class="sec">${t}</div>`:''}<div class="list">${l.map(p=>item(p).replace('openP','use')).join('')}</div>`).join('')}<div class="row"><button class="btn main" data-a="editP">새 작품</button></div>`)

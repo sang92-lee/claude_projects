@@ -103,6 +103,7 @@ mkSel=p=>p.parts?.length?`<label class="f mkp">어느 단수로 셀까요<select
 function bump(p,d){
  if(!p||p.rows+d<0)return;
  p.lt=Date.now();
+ ttlMark(d);
  if(!S.timer&&!sentOn)twSoon();
  const was=p.rows;
  p.rows=r1(p.rows+d);

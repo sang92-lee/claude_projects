@@ -206,3 +206,43 @@
 .pcg1{margin:6px 0 0;font-size:14px;line-height:1.5;color:var(--sub)}
 @media(prefers-reduced-motion:reduce){.pcv.on .pch,.pcz{animation:none}}
 :root[lang=ko] :is(.pcz,.pcg,.pcup){word-break:keep-all}
+/* 칭호 (디자인팀 art205t) */
+/* 칭호: 옷 안쪽 천 라벨 모양의 딱지, 고르는 창, 새 칭호 알림 */
+.ttl{position:relative;display:inline-block;box-sizing:border-box;max-width:100%;padding:3px 12px;border:1px solid #B98F6B;border-radius:4px;background:#FFF4E0;color:#4B3345;font:600 13px/18px var(--f);overflow-wrap:anywhere}
+.ttl:before,.ttl:after{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:0;border-left:2px dashed #D9788C}
+.ttl:after{left:auto;right:4px}
+.ttl.t1{background:#FBD9DF;border-color:#B4667A}.ttl.t2{background:#FBE09A;border-color:#A87B2C}
+.ttl.t1:before,.ttl.t1:after,.ttl.t2:before,.ttl.t2:after{border-color:#FFFAF0}
+
+/* 고르는 창 */
+.ttlv{position:sticky;top:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;margin:0 -20px;padding:6px 20px 8px;background:var(--dbg)}
+.ttlm{max-width:100%;padding:4px 14px;border-radius:16px;background:#C24D6B;color:#fff;font:700 15px/22px var(--f);overflow-wrap:anywhere}
+.ttlr{position:relative;display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:60px;padding:8px 16px 8px 12px;text-align:left;color:var(--ink);background:none}
+.ttlr+.ttlr:before{content:"";position:absolute;left:64px;right:16px;top:0;height:1px;background:var(--ln2,var(--line))}
+.ttlr>i,.ttln>i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#FFF1DC}
+.ttlr>i svg,.ttln>i svg{display:block;width:28px;height:28px}
+.ttlr>.ttl0{box-sizing:border-box;border:2px dashed var(--sub);background:none;opacity:.6}
+.ttlr>span{flex:1;min-width:0}
+.ttlr b{display:block;font:600 15.5px/22px var(--f);overflow-wrap:anywhere}
+.ttlr small{display:block;margin-top:1px;font:400 13.5px/19px var(--f);color:var(--sub);text-wrap:pretty}
+.ttlk{flex:none;width:24px;height:24px;fill:none;stroke:var(--main);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
+:root.night .ttlk{stroke:#F7B3C2}
+.ttlr[aria-pressed=true] .ttlk{visibility:visible}
+.ttlr[aria-pressed=true] b{font-weight:800}
+button.ttlr:active{background:var(--soft)}
+button.ttlr:focus-visible{outline:3px solid var(--main);outline-offset:-3px;border-radius:20px}
+.ttlr.no>i{filter:grayscale(1);opacity:.45}
+.ttlr.no b{color:var(--sub);font-weight:500}
+
+/* 새 칭호 알림: 위에서 살짝 내려왔다 사라진다 */
+.ttln{position:fixed;z-index:60;left:50%;top:calc(64px + var(--st));display:flex;align-items:center;gap:10px;box-sizing:border-box;width:max-content;max-width:min(360px,calc(100vw - 24px));padding:8px 8px 8px 10px;border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 6px 20px #3b2a3633;transform:translateX(-50%);animation:ttln .28s cubic-bezier(.2,.8,.3,1);transition:opacity .2s}
+.ttln>span{flex:1;min-width:0}
+.ttln small{display:block;font:500 12.5px/17px var(--f);color:var(--sub)}
+.ttln b{display:block;font:700 15.5px/21px var(--f);overflow-wrap:anywhere}
+.ttln .btn{flex:none;min-height:44px;margin-left:6px;padding:0 16px;border-radius:14px;font-size:14.5px}
+.ttln.bye{opacity:0}
+@keyframes ttln{from{opacity:0;transform:translate(-50%,-10px)}}
+@media(prefers-reduced-motion:reduce){.ttln{animation:none}}
+:root[lang=ko] :is(.ttlr,.ttln,.ttl){word-break:keep-all}
+/* 맨 위 층(popover)에 올려도 디자인 자리 그대로: 브라우저가 주는 가운데 맞춤과 테두리를 지운다 */
+.ttln,.pcz{margin:0;right:auto;bottom:auto;border:0;overflow:visible}

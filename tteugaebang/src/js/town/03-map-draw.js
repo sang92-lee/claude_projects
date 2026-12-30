@@ -338,6 +338,7 @@ function twDraw(now){
  campMood(x,cm,t,dt);
  x.setTransform(1,0,0,1,-x0*k,-y0*k);
  for(const l of lab)pill(x,k,...l);
+ ttlAll(x,k,[{k:S.tt?.on,X:m.x,y:m.y+17,me:1},...[...LV.m.values()].filter(o=>o.h).map(o=>({k:o.h.tt,X:o.x,y:o.y+17}))],lab);
  tagDraw(x,k);
  coBub(x);
  tkDraw(x,now);

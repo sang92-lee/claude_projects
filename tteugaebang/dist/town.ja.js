@@ -92,7 +92,7 @@ const workOut=p=>({
 const knOn=()=>S.timer?1:S.projects.some(p=>(p.lt||0)>Math.max(S.rst||0,Date.now()-12e5))?2:0;
 // 친구에게도 지금 방 크기로 보인다
 const rmFace=()=>{const n=typeof sqN=='function'?sqN():3;return S.myr?S.myr.replace(/^y[2-5]/,'y'+n):n>3?sqEnc(sqMine()):''};
-const faceOut=()=>({k:S.me.kind,c:S.me.color,cl:S.me.cloth,ac:S.me.acc||'',o:S.roof||ROOF[0],dc:S.deco||'00000',ho:S.ho||0,rm:rmFace()}),
+const faceOut=()=>({k:S.me.kind,c:S.me.color,cl:S.me.cloth,ac:S.me.acc||'',o:S.roof||ROOF[0],dc:S.deco||'00000',ho:S.ho||0,rm:rmFace(),tt:S.tt?.on||''}),
 putOut=()=>({...faceOut(),w:hangs().map(workOut),on:knOn(),cp:T.camp==null?0:1,...trOut()});
 let sent='',sentOn=0,sentT=0,sending=0,twA=0,twB=0;
 // 뜨기 시작하거나 쉬면 바로 알린다. 곧 화면을 꺼도 가도록 잠깐만 모았다 보낸다
@@ -707,6 +707,7 @@ function twDraw(now){
  campMood(x,cm,t,dt);
  x.setTransform(1,0,0,1,-x0*k,-y0*k);
  for(const l of lab)pill(x,k,...l);
+ ttlAll(x,k,[{k:S.tt?.on,X:m.x,y:m.y+17,me:1},...[...LV.m.values()].filter(o=>o.h).map(o=>({k:o.h.tt,X:o.x,y:o.y+17}))],lab);
  tagDraw(x,k);
  coBub(x);
  tkDraw(x,now);
@@ -1319,7 +1320,7 @@ async function house(id,bk,walk){
  if(mine){S.town.n=h.n;S.town.gs=h.cnt.reduce((a,b)=>a+b,0);save();twDot(T.gift=S.town.gs)}
  const fr=palTx[h.pal||0],tot=h.cnt.reduce((a,b)=>a+b,0),RM=sqHtml(h,!mine);
  const gf=!mine&&!!S.town;
- smk('hs',()=>house(HS.id,1)),sheet(`<div class="rf${mine?' my':''}${gf?' gf':''}${mine||S.town&&h.pal==1?'':' vw'}" tabindex="-1" autofocus style="${rfVar(h)}">${RM}<div class="tw1"><h2>${esc(h.n)}の部屋</h2>${h.bot?'<small>ココの住民</small>':''}</div>${h.hid?'<p class="rfw">通報が何度かあったため、いまは自分にだけ見えます。</p>':''}${mine?`<button class="cob" data-a="hsMore" aria-label="家の管理">${ic('hut')}</button>`:h.bot||!S.town?'':`<button class="cob" data-a="hsMore" aria-label="もっと見る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h.1M12 12h.1M18.5 12h.1" stroke-width="3.6"/></svg></button>`}${h.bot?'<div class="rfh" id="sqh" role="note" hidden><p><b class="fkt">'+FKN+'</b> '+(FOLKT[h.bot-1]||'')+' '+FKC+'</p></div>':''}${gf?h.sent?'<div class="rfg ok"><p>今日の贈りものは届けました。</p></div>':`<div class="rfg"><p class="pl">ドアの前にプレゼントを置いていく</p><div class="gifts">${GIFT.map((g,i)=>`<button data-a="twGift" data-id="${i}">${giftSvg(i)}<small>${g}</small></button>`).join('')}</div></div>`:''}<div class="twb">${mine?`${tkOn()&&S.town?`<button class="fb fbt" data-a="rfTalk" aria-label="話す">${ic('talk')}</button>`:''}`:`<button class="fb rfx" data-a="close">${ic('up')}外へ</button>${S.town?h.bot||h.pal==1?'':`<button class="fb ${fr[1]=='main'?'pri':'sub'}" data-a="twFr">${fr[0]}</button>`:`<button class="fb pri" data-a="twJoin" data-id="${h.id}">このとなりに引っ越す</button>`}`}</div></div>`);
+ smk('hs',()=>house(HS.id,1)),sheet(`<div class="rf${mine?' my':''}${gf?' gf':''}${mine||S.town&&h.pal==1?'':' vw'}" tabindex="-1" autofocus style="${rfVar(h)}">${RM}<div class="tw1"><h2>${esc(h.n)}の部屋</h2>${h.bot?'<small>ココの住民</small>':''}${ttlTag(mine?S.tt?.on:h.tt)}</div>${h.hid?'<p class="rfw">通報が何度かあったため、いまは自分にだけ見えます。</p>':''}${mine?`<button class="cob" data-a="hsMore" aria-label="家の管理">${ic('hut')}</button>`:h.bot||!S.town?'':`<button class="cob" data-a="hsMore" aria-label="もっと見る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h.1M12 12h.1M18.5 12h.1" stroke-width="3.6"/></svg></button>`}${h.bot?'<div class="rfh" id="sqh" role="note" hidden><p><b class="fkt">'+FKN+'</b> '+(FOLKT[h.bot-1]||'')+' '+FKC+'</p></div>':''}${gf?h.sent?'<div class="rfg ok"><p>今日の贈りものは届けました。</p></div>':`<div class="rfg"><p class="pl">ドアの前にプレゼントを置いていく</p><div class="gifts">${GIFT.map((g,i)=>`<button data-a="twGift" data-id="${i}">${giftSvg(i)}<small>${g}</small></button>`).join('')}</div></div>`:''}<div class="twb">${mine?`${tkOn()&&S.town?`<button class="fb fbt" data-a="rfTalk" aria-label="話す">${ic('talk')}</button>`:''}`:`<button class="fb rfx" data-a="close">${ic('up')}外へ</button>${S.town?h.bot||h.pal==1?'':`<button class="fb ${fr[1]=='main'?'pri':'sub'}" data-a="twFr">${fr[0]}</button>`:`<button class="fb pri" data-a="twJoin" data-id="${h.id}">このとなりに引っ越す</button>`}`}</div></div>`);
  // 코코 주민 소개는 주민마다 처음 두 번만 뜬다
  const tk='rmb'+h.bot;
  if(h.bot&&(!bk||walk)&&(S.opt[tk]||0)<2){S.opt[tk]=(S.opt[tk]||0)+1;save();rfTip(2)}
@@ -1331,7 +1332,7 @@ function moreSheet(){
  if(!h)return;
  smk('hsm',moreSheet);
  if(!h.mine)return sheet(`<h2>${esc(h.n)}さん</h2><div class="grp">${gon('twWalk','家の前へ行く')}${h.pal==1?gon('cutA','編みともをやめる'):''}${RPD.has('h'+h.id)?'':gon('twRep','通報する','おかしな名前や絵があれば知らせてください')}</div>${RPD.has('h'+h.id)?'<p class="muted">通報した家です。</p>':''}<button class="btn" style="width:100%;margin-top:16px" data-a="twBack">部屋へ</button>`);
- sheet(`<h2>家の管理</h2><div class="grp">${gon('dcOpen','家の色と壁紙、庭')}${gon('twHang','壁に飾る作品を選ぶ')}${gon('rmBig','部屋を広げる',rmNxT())}${gon('mvHow','引っ越す',mvPay().length?`完成した作品で${mvPay().length}回引っ越せます`:'作品を完成して写真をのせると引っ越せます')}</div>${h.from?.length?`<p class="pl">もらったプレゼント</p><div class="gfs">${h.from.map(g=>`<span>${giftSvg(g.k)}<small>${esc(g.n)}</small></span>`).join('')}</div>`:''}<button class="btn" style="width:100%;margin-top:16px" data-a="twBack">部屋へ</button>`)
+ sheet(`<h2>家の管理</h2><div class="grp">${gon('ttlOpen','称号をえらぶ',TTL[S.tt?.on]?.n||'編んでいるともらえます')}${gon('dcOpen','家の色と壁紙、庭')}${gon('twHang','壁に飾る作品を選ぶ')}${gon('rmBig','部屋を広げる',rmNxT())}${gon('mvHow','引っ越す',mvPay().length?`完成した作品で${mvPay().length}回引っ越せます`:'作品を完成して写真をのせると引っ越せます')}</div>${h.from?.length?`<p class="pl">もらったプレゼント</p><div class="gfs">${h.from.map(g=>`<span>${giftSvg(g.k)}<small>${esc(g.n)}</small></span>`).join('')}</div>`:''}<button class="btn" style="width:100%;margin-top:16px" data-a="twBack">部屋へ</button>`)
 }
 /* 작품 하나 보기: 그 집 벽에 걸린 모습, 지금 뜨는 중인지, 단마다 남은 응원 */
 const CHP=[[-62,-58],[66,-30],[-70,8],[70,40],[-46,66],[40,-74],[0,82],[-88,-26]],CHC=['#F2C25B','#F09A9F','#8FBAD6'];
@@ -1674,3 +1675,153 @@ function qzBoard(x,d,t){
  x.textBaseline='middle';
  x.fillText('?',d.x,y+1)
 }
+/* ---------- 칭호 딱지 ----------
+   옷 안쪽에 다는 천 라벨 모양. 지도에서는 이름표 바로 아래에 매달린다. t는 천 색: 0 크림, 1 분홍(천 단), 2 노랑(만 단). 순위가 아니라 실 색이 다른 것뿐이다
+   n 이름과 h 얻는 법은 예시 글이니 정한 글로 바꿔 쓰면 된다 */
+const TTL={
+ new:{n:'編み物ビギナー',h:'あみもりに引っ越すともらえます'},
+ first:{n:'はじめの一段',h:'最初の段を記録するともらえます'},
+ steady:{n:'こつこつ編み人',h:'編んだ日が合わせて30日になるともらえます'},
+ r100:{n:'百段編み人',h:'合わせて100段編むともらえます'},
+ r1000:{n:'千段の職人',h:'合わせて1,000段編むともらえます',t:1},
+ r10000:{n:'万段の伝説',h:'合わせて10,000段編むともらえます',t:2},
+ owl:{n:'夜編みフクロウ',h:'夜11時すぎに編んだ日が10回でもらえます'},
+ dawn:{n:'夜明けの編み人',h:'朝7時前に編んだ日が10回でもらえます'},
+ done:{n:'完成の味',h:'作品を一つ完成させるともらえます'},
+ octo:{n:'同時進行の達人',h:'作品を五つ同時に編むともらえます'},
+ yarn:{n:'毛糸長者',h:'毛糸を20個登録するともらえます'},
+ coco:{n:'ココのなかよし',h:'ココの住民と10日いっしょに編むともらえます'},
+ pace:{n:'ペースメーカー',h:'ペースを10回計るともらえます'},
+ frog:{n:'ほどいた経験者',h:'編んだ段をほどいたことがあるともらえます'},
+ pal:{n:'いっしょ編み仲間',h:'いっしょ編みの部屋に入るともらえます'}
+},
+TTLC=[['#FFF4E0','#B98F6B','#D9788C'],['#FBD9DF','#B4667A','#FFFAF0'],['#FBE09A','#A87B2C','#FFFAF0']],
+// 고르는 창과 알림에 쓰는 작은 그림. viewBox 0 0 32 32
+ttlIc=k=>{
+ const O='#6B4636',s=(d,w=2)=>`<path d="${d}" fill="none" stroke="${O}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,f=(d,c)=>`<path d="${d}" fill="${c}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`,
+ b=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${O}" stroke-width="2"/>`+s(`M${x-r*.8} ${y-r*.15}Q${x} ${y-r*.75} ${x+r*.8} ${y-r*.3}M${x-r*.5} ${y+r*.7}Q${x-r*.2} ${y} ${x+r*.75} ${y+r*.2}`,1.6),
+ e=(a,y,c)=>`<circle cx="${a}" cy="${y}" r="1.5" fill="${O}"/><circle cx="${c}" cy="${y}" r="1.5" fill="${O}"/>`,
+ v=(y,c)=>[8,16,24].map(x=>f(`M${x} ${y+6}L${x-4} ${y}L${x-4} ${y-4}L${x} ${y+1}L${x+4} ${y-4}L${x+4} ${y}Z`,c)).join('');
+ return`<svg viewBox="0 0 32 32" aria-hidden="true">${({
+  new:()=>s('M16 27V15')+f('M16 16Q6 17 5 8Q15 6 16 16Z','#A9CF8B')+f('M16 14Q17 5 27 6Q26 16 16 14Z','#C5E0A8')+s('M9 27H23'),
+  first:()=>s('M4 22L28 13',5)+'<path d="M4 22L28 13" stroke="#E6BE8E" stroke-width="2" stroke-linecap="round"/>'+'<path d="M12 27C10 12 13 7 17 8C21 9 20 18 18 26" fill="none" stroke="#6B4636" stroke-width="6" stroke-linecap="round"/><path d="M12 27C10 12 13 7 17 8C21 9 20 18 18 26" fill="none" stroke="#EE93A6" stroke-width="3" stroke-linecap="round"/>',
+  steady:()=>f('M6 8H26V27H6Z','#FFFDF6')+f('M6 8H26V13H6Z','#EE93A6')+s('M11 5V10M21 5V10')+s('M11 20L15 23.500L21 17',2.4),
+  r100:()=>v(12,'#EE93A6')+v(21,'#FBD0D8'),
+  r1000:()=>v(8,'#EE93A6')+v(16,'#FFF1DC')+v(24,'#EE93A6'),
+  r10000:()=>f('M6 7H21Q26 7 26 12V26H11Q6 26 6 21Z','#F2C25B')+f('M21 7Q17 8 17 12H26Q26 7 21 7Z','#FBE3A6')+s('M10 17H22M10 21.500H22'),
+  owl:()=>f('M7 6L12 9H20L25 6V18Q25 27 16 27T7 18Z','#C4A8DA')+'<circle cx="12" cy="15" r="4" fill="#FFFDF6" stroke="#6B4636" stroke-width="1.8"/><circle cx="20" cy="15" r="4" fill="#FFFDF6" stroke="#6B4636" stroke-width="1.8"/>'+e(12.5,15,19.5)+f('M14.500 19H17.500L16 21.500Z','#F2C25B'),
+  dawn:()=>f('M8 21A8 8 0 0 1 24 21Z','#F9C46B')+s('M4 21H28M9 25.500H23M16 6V9M6 11L8 13M26 11L24 13'),
+  done:()=>f('M11 6L4 10L7 16L10 14.500V26H22V14.500L25 16L28 10L21 6Q16 10 11 6Z','#EE93A6')+s('M12.500 19L15 21.500L19.500 16.500',2.2),
+  octo:()=>f('M8 14Q8 5 16 5T24 14V19Q28 20 27 25Q24 27 22 22Q21 28 18 27Q16 26 16 23Q16 26 14 27Q11 28 10 22Q8 27 5 25Q4 20 8 19Z','#F4A08C')+e(13,14,19)+s('M14.500 17Q16 18.500 17.500 17',1.6),
+  yarn:()=>b(16,11,6.500,'#EE93A6')+b(9.500,21,6.500,'#F2C25B')+b(22.500,21,6.500,'#9CC4DE'),
+  coco:()=>s('M16 9Q11 3 17 3.500Q21 5 17 8',1.8)+'<circle cx="16" cy="18" r="9.500" fill="#F5CB6B" stroke="#6B4636" stroke-width="2"/>'+e(12.5,17.5,19.5)+s('M14 21Q16 23 18 21',1.6),
+  help:()=>f('M4 20H9L14 17.500Q18 18 17 21H22L27 18Q29.500 19 27 22L20 27H9H4Z','#FCDCC4')+f('M16 13C8 8 12 2.500 16 6.500C20 2.500 24 8 16 13Z','#EE93A6'),
+  pace:()=>s('M16 4V8M13 4H19')+'<circle cx="16" cy="18" r="9.500" fill="#D3E7F2" stroke="#6B4636" stroke-width="2"/>'+s('M16 18V12.500M16 18L20 20',2.2),
+  frog:()=>f('M5 7H20V15H5Z','#EE93A6')+s('M8 11H17',1.6)+'<path d="M20 15Q9 16 11 20T22 20T24 25T8 26" fill="none" stroke="#6B4636" stroke-width="5" stroke-linecap="round"/><path d="M20 15Q9 16 11 20T22 20T24 25T8 26" fill="none" stroke="#EE93A6" stroke-width="2.200" stroke-linecap="round"/>',
+  pal:()=>b(10,18,7,'#EE93A6')+b(22,18,7,'#9CC4DE')+s('M10 11Q10 5 16 7Q22 5 22 11',1.8)
+ })[k]()}</svg>`},
+// 창과 방에서 쓰는 딱지
+ttlTag=k=>TTL[k]?`<span class="ttl t${TTL[k].t||0}">${TTL[k].n}</span>`:'';
+
+/* 지도: X와 y는 이름표(pill)에 준 값 그대로, z는 이름표 크기. 배율 k는 pill과 같다 */
+const TTLF='"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif',TTLW=new Map(),
+ttlW=(x,k,t)=>{const q=t+k;if(!TTLW.has(q)){x.font=`600 ${10.6*k}px ${TTLF}`;TTLW.set(q,x.measureText(t).width/k+16);if(TTLW.size>99)TTLW.delete(TTLW.keys().next().value)}return TTLW.get(q)};
+function ttlDraw(x,k,key,X,y,z=12.5){
+ const q=TTL[key];
+ if(!q)return;
+ const[bg,ed,st]=TTLC[q.t||0],w=ttlW(x,k,q.n),h=15.5,L=X-w/2,U=y+z*.8+1.5;
+ x.fillStyle=bg;
+ x.strokeStyle=ed;
+ x.lineWidth=k;
+ x.beginPath();
+ x.roundRect(L*k,U*k,w*k,h*k,3*k);
+ x.fill();
+ x.stroke();
+ // 양 끝을 꿰맨 실
+ x.strokeStyle=st;
+ x.lineWidth=1.5*k;
+ x.lineCap='round';
+ x.beginPath();
+ for(const a of[L+3.6,L+w-3.6])for(const b of[4,8.6]){x.moveTo(a*k,(U+b)*k);x.lineTo(a*k,(U+b+2.6)*k)}
+ x.stroke();
+ x.font=`600 ${10.6*k}px ${TTLF}`;
+ x.fillStyle='#4B3345';
+ x.textAlign='center';
+ x.textBaseline='middle';
+ x.fillText(q.n,X*k,(U+h/2+.6)*k)
+}
+/* 여럿 모였을 때: 내 것은 늘, 다른 사람은 가까운 넷까지만. 이름표, 다른 사람 몸, 먼저 놓인 딱지와 겹치면 그 사람 것은 쉬어 간다
+   P=[{k:칭호,X,y,me:1}] (칭호가 없는 사람도 k 없이 넣으면 얼굴을 안 가린다), lab은 이름표 목록 그대로 */
+function ttlAll(x,k,P,lab){
+ const me=P.find(p=>p.me),d=p=>me?Math.hypot(p.X-me.X,p.y-me.y):0,
+ B=lab.map(([t,X,y,z=15])=>{x.font=`700 ${z*.86*k}px ${TTLF}`;const w=x.measureText(t).width/k+18;return[X-w/2,y-z*.8,X+w/2,y+z*.8,X,y]});
+ for(const p of P)B.push([p.X-18,p.y-68,p.X+18,p.y-20,p.X,p.y]);
+ let n=0;
+ for(const p of P.filter(p=>TTL[p.k]).sort((a,b)=>(b.me||0)-(a.me||0)||d(a)-d(b))){
+  if(!p.me&&(n>3||d(p)>190))break;
+  const w=ttlW(x,k,TTL[p.k].n),U=p.y+(p.z||12.5)*.8+1.5,b=[p.X-w/2,U,p.X+w/2,U+15.5];
+  if(!p.me){if(B.some(q=>!(q[4]==p.X&&q[5]==p.y)&&b[0]<q[2]+2&&b[2]>q[0]-2&&b[1]<q[3]&&b[3]>q[1]))continue;n++}
+  B.push([...b]);
+  ttlDraw(x,k,p.k,p.X,p.y,p.z)
+ }
+}
+
+/* 고르는 창: me 이름, on 지금 건 칭호(없으면 ''), got 얻은 칭호들. 누르면 data-a="ttlSet" data-id=칭호 (안 걸기는 빈 값) */
+const ttlPick=(me,on,got)=>{
+ const ok='<svg class="ttlk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>',
+ row=(k,g)=>g?`<button type="button" class="ttlr" data-a="ttlSet" data-id="${k}" aria-pressed="${k==on}"><i>${ttlIc(k)}</i><span><b>${TTL[k].n}</b></span>${ok}</button>`:`<div class="ttlr no"><i>${ttlIc(k)}</i><span><b>${TTL[k].n}</b><small>${TTL[k].h}</small></span></div>`,
+ K=Object.keys(TTL),G=K.filter(k=>got.includes(k)),N=K.filter(k=>!got.includes(k));
+ return`<h2>称号</h2><div class="ttlv"><span class="ttlm">${me}</span>${ttlTag(on)}</div><h3>つけられる称号</h3><div class="grp ttlg"><button type="button" class="ttlr" data-a="ttlSet" data-id="" aria-pressed="${!on}"><i class="ttl0"></i><span><b>つけない</b></span>${ok}</button>${G.map(k=>row(k,1)).join('')}</div>${N.length?`<h3>編んでいるともらえます</h3><div class="grp ttlg">${N.map(k=>row(k,0)).join('')}</div>`:''}`
+},
+// 새 칭호 알림. body 끝에 넣고 5초쯤 뒤 .bye 를 붙였다가 지운다
+ttlNew=k=>`<div class="ttln" role="status"><i>${ttlIc(k)}</i><span><small>新しい称号をもらいました</small><b>${TTL[k].n}</b></span><button type="button" class="btn" data-a="ttlSet" data-id="${k}">かざる</button></div>`;
+
+/* ---------- 칭호 얻기: 뜨다 보면 저절로 생기고, 한 번 얻으면 안 사라진다. 벌도 순위도 없다 ---------- */
+const ttlS=()=>S.tt||={got:{},on:'',owl:[],dawn:[]},
+ttlRows=()=>Math.max(Object.values(S.days||{}).reduce((a,d)=>a+(d.rows||0),0),S.projects.reduce((a,p)=>a+(U(p)=='cm'?0:p.rows||0),0)),
+TTLOK={
+ new:()=>!!S.town,
+ first:()=>ttlRows()>0,
+ steady:()=>Object.values(S.days||{}).filter(d=>d.rows>0).length>=30,
+ r100:()=>ttlRows()>=100,
+ r1000:()=>ttlRows()>=1000,
+ r10000:()=>ttlRows()>=10000,
+ owl:()=>ttlS().owl.length>=10,
+ dawn:()=>ttlS().dawn.length>=10,
+ done:()=>S.projects.some(p=>p.status=='done'),
+ octo:()=>S.projects.filter(p=>p.status=='ing').length>=5,
+ yarn:()=>(S.yarns||[]).length>=20,
+ coco:()=>(S.fm?.n||0)>=10,
+ pace:()=>S.projects.reduce((a,p)=>a+(p.pc?.length||0),0)>=10,
+ frog:()=>!!ttlS().frog,
+ pal:()=>Object.keys(S.hm||{}).length>0
+},
+ttlGot=()=>Object.keys(TTL).filter(k=>ttlS().got[k]);
+let ttlNt=0;
+function ttlBye(){clearTimeout(ttlNt);const e=document.querySelector('.ttln');if(!e)return;e.classList.add('bye');setTimeout(()=>e.remove(),200)}
+// 단을 더하거나 뺄 때 부른다: 밤·새벽에 뜬 날과 풀어 본 일을 적는다
+function ttlMark(d){
+ const o=ttlS(),h=new Date().getHours(),k=dk();
+ if(d<0)o.frog=1;
+ else if(d>0){const l=h>=23||h<4?o.owl:h<7?o.dawn:null;if(l&&!l.includes(k)&&l.length<10)l.push(k)}
+ clearTimeout(ttlMark.t);ttlMark.t=setTimeout(ttlCheck,1500)
+}
+function ttlCheck(){
+ const o=ttlS(),nw=[];
+ for(const k in TTL)if(!o.got[k]&&TTLOK[k]()){o.got[k]=Date.now();nw.push(k)}
+ if(!nw.length)return;
+ const top=nw.at(-1);
+ // 아직 아무것도 골라 본 적이 없으면 처음 얻은 칭호를 걸어 둔다
+ if(!o.set&&!o.on){o.on=nw[0];if(typeof twSoon=='function')twSoon()}
+ save();
+ if(!S.town||document.querySelector('#sheet[open]'))return;
+ ttlBye();document.querySelector('.ttln')?.remove();
+ document.body.insertAdjacentHTML('beforeend',ttlNew(top));
+ const e=document.querySelector('.ttln');
+ try{e.popover='manual';e.showPopover()}catch(x){}
+ ttlNt=setTimeout(ttlBye,6000)
+}
+Object.assign(WA,{
+ ttlOpen(){ttlCheck();smk('ttl',WA.ttlOpen);sheet(ttlPick(esc(S.town?.n||S.me.name||'わたし'),ttlS().on,ttlGot()))},
+ ttlSet(id){const o=ttlS();if(id&&!o.got[id])return;o.on=id||'';o.set=1;save();ttlBye();if(typeof twSoon=='function')twSoon();WA.ttlOpen();toast(id?'称号をつけました':'称号をはずしました')}
+});

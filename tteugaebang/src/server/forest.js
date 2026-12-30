@@ -100,6 +100,8 @@ const LINK = /https?:|www\.|[a-z0-9]\.(com|net|org|kr|jp|me|io|gg|ly|xyz)\b|@|�
 const OWN = ['gohshli29z'];  // 의견과 신고를 읽는 집(만든 사람)
 const HEX = /^#[0-9a-f]{6}$/i, ID = /^[a-z0-9]{10}$/;
 const ACC = v => /^[a-z]{1,12}$/.test(v) ? v : '';
+// 칭호: 정해 둔 이름만 받는다
+const TTS = new Set('new first steady r100 r1000 r10000 owl dawn done octo yarn coco pace frog pal'.split(' ')), TT = v => TTS.has(v) ? v : '';
 const DC = v => /^[0-9]{5}$/.test(v) ? v : '00000';
 const RM = v => typeof v === 'string' && (/^[2-5][0-9a-z]{6,31}$/.test(v) || /^z[2-5](?:[fw][0-9a-z]{5}){0,42}$/.test(v) || /^y[2-5][01](?:[fwkb][0-9a-z]{7}){0,60}$/.test(v)) ? v : '';
 const RPY = ['욕설이나 괴롭힘', '야하거나 불쾌한 내용', '광고나 도배', '전화번호 같은 개인 정보', '다른 이유'];
@@ -536,6 +538,7 @@ export class Forest {
    c: h.c,
    cl: h.cl,
    ac: h.ac,
+   tt: h.tt || '',
    o: h.o,
    dc: h.dc,
    ho: h.ho || 0,
@@ -1723,11 +1726,12 @@ export class Forest {
   if (p === 'put') {
    const nn = d.n === undefined ? me.n : nice(d.n, 8, me.n);
    if (nn !== me.n) { if (me.nc) return out({error: 'once'}, 409); if (this.taken(nn, me.id)) return out({error: 'name'}, 409); }
-   const look = () => [me.k, me.n, me.c, me.cl, me.o, me.ac, me.dc, me.ho || 0, !!d.on, me.w.slice(0, 3).map(w => w.k + w.c)].join(),
+   const look = () => [me.k, me.n, me.c, me.cl, me.o, me.ac, me.dc, me.ho || 0, me.tt || '', !!d.on, me.w.slice(0, 3).map(w => w.k + w.c)].join(),
    was = look() + (me.on > t);
    if (d.k !== undefined) { if (!okKind(d.k)) return out({error: 'kind'}, 400); me.k = d.k; }
    if (nn !== me.n) { me.n = nn; me.nc = 1; } for (const q of ['c', 'cl', 'o']) if (HEX.test(d[q])) me[q] = d[q];
    if (d.ac !== undefined) me.ac = ACC(d.ac);
+   if (d.tt !== undefined) me.tt = TT(d.tt);
    if (d.dc !== undefined) me.dc = DC(d.dc);
    if (d.rm !== undefined) me.rm = RM(d.rm);
    if (d.ho !== undefined) me.ho = num(d.ho, 5);

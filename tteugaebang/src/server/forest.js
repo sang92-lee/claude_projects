@@ -560,6 +560,8 @@ export class Forest {
   const u = await hash('id:' + id), na = await hash(k);
   if (d.m === 'pw') return this.repass(d, a, me, u, na);
   if (d.m === 'id') return this.reid(d, a, me, id, u, na);
+  if (d.m === 'rc') return this.recNew(a, u, na);
+  if (d.m === 're') return this.recUse(d, u, na, ip);
   // 같은 곳에서 한 아이디를 열 번, 여러 곳에서 합쳐 예순 번 틀리면 십 분 쉰다 (남이 틀려서 주인까지 못 들어오는 일을 줄인다)
   if (this.slow((nw ? 'an' : 'ai') + ip, nw ? 20 : 30, 6e5) || (!nw && (this.slow('au' + u + ip, 10, 6e5) || this.slow('ag' + u, 60, 6e5)))) return out({error: 'slow'}, 429);
   const was = await this.st.get('u:' + u);
@@ -604,6 +606,25 @@ export class Forest {
   if (this.key.has(na) || await this.st.get('k:' + na)) return out({error: 'bad'}, 409);
   await this.st.put('u:' + u, {...o, a: na});
   await this.rekey(a, me, na, B);
+  return out({ok: 1});
+ }
+ // 복구 번호: 로그인한 사람만 새로 만들고, 해시만 적어 둔다
+ async recNew(a, u, h) {
+  if (!a || this.slow('rc' + a, 10, 6e5)) return out({error: a ? 'slow' : 'login'}, a ? 429 : 401);
+  const o = await this.st.get('u:' + u);
+  if (o?.a !== a || await this.st.get('k:' + a) !== (o.u || u)) return out({error: 'login'}, 401);
+  await this.st.put('u:' + u, {...o, r: h});
+  return out({ok: 1});
+ }
+ // 비밀번호를 잊은 사람: 복구 번호가 맞으면 새 열쇠로 바꾼다. 번호는 한 번 쓰면 없어진다
+ async recUse(d, u, na, ip) {
+  if (this.slow('ai' + ip, 30, 6e5) || this.slow('ru' + u + ip, 6, 6e5) || this.slow('rg' + u, 30, 6e5)) return out({error: 'slow'}, 429);
+  const r = String(d.r || ''), o = await this.st.get('u:' + u);
+  if (!/^[0-9a-f]{48}$/.test(r) || !o?.a || !o.r || o.r !== await hash(r)) return out({error: 'login'}, 401);
+  const {r: _, ...keep} = o, a = o.a;
+  if (na !== a && (this.key.has(na) || await this.st.get('k:' + na))) return out({error: 'bad'}, 409);
+  await this.st.put('u:' + u, {...keep, a: na});
+  if (na !== a) await this.rekey(a, this.H.get(this.key.get(a)), na, o.u || u);
   return out({ok: 1});
  }
  // 아이디 바꾸기: 기록 상자는 처음 아이디 자리(B)에 그대로 두고 새 아이디가 그 자리를 가리킨다. 처음 아이디는 남이 못 쓰게 표시만 남긴다

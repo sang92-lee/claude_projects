@@ -20,13 +20,14 @@ function render(){
  }
  if(tab=='work'){
   setTimeout(hmLoad,60);
-  v.innerHTML=`<div class="page"><div class="head"><h1>작품</h1><button class="btn" data-a="tools">도구</button><button class="btn main" data-a="editP">새 작품</button></div>${hamCard()}${S.projects.length?wkSrch()+`<div id="wkl">${wkList()}</div><button class="hmc" style="margin-top:16px" data-a="edu"><span class="hmi"><svg class="hf" viewBox="-24 -24 48 48" aria-hidden="true">${ball('#E0A83C',18)}</svg></span><span class="hmt"><b>뜨개 배우기</b><small>그림을 보며 한 칸씩 따라 해요</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`:`<div class="empty"><svg viewBox="-66 -150 132 172">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,sz:S.me.sz,len:16})}</svg><p>아직 적어둔 작품이 없어요.</p><button class="btn main" data-a="editP">첫 작품 고르기</button><button class="btn newb" data-a="edu">뜨개가 처음이에요, 배울래요</button></div>`}${binRow()}${peek('천천히 떠도 괜찮아요')}</div>`
+  v.innerHTML=`<div class="page"><div class="head"><h1>작품</h1><button class="btn" data-a="tools">도구</button><button class="btn main" data-a="editP">새 작품</button></div>${hamCard()}${S.projects.length?(edNow()<0?'':edCard())+wkSrch()+`<div id="wkl">${wkList()}</div>${edNow()<0?edCard():''}`:`<div class="empty"><svg viewBox="-66 -150 132 172">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,sz:S.me.sz,len:16})}</svg><p>아직 적어둔 작품이 없어요.</p><button class="btn main" data-a="editP">첫 작품 고르기</button><button class="btn newb" data-a="edu">뜨개가 처음이에요, 배울래요</button></div>`}${binRow()}${peek('천천히 떠도 괜찮아요')}</div>`
  }
  if(tab=='town'){townTab()}
  if(tab=='yarn'){v.innerHTML=yarnTab();pile()}
  if(tab=='cal')cal();
  fillImgs(v);
- nav()
+ nav();
+ tpGo()
 }
 // 목록 화면 아래에 모여 앉은 친구들
 const peek=t=>{

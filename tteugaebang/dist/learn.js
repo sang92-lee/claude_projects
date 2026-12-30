@@ -1561,8 +1561,8 @@ const edTb=i=>{
  return`<div class="edk" role="tablist" aria-label="수업 종류">${EDC.map(([n,,,f,c,q],j)=>`<button role="tab" aria-selected="${j==g}" data-a="edTab" data-id="${j}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ok(f,c)==c?'M5 12.500l4.500 4.500L19 7.500':q}"/></svg>${n}</button>`).join('')}</div><div class="edw">${EDC.map(([,t,,f,c],j)=>`<div role="tabpanel" class="${j==g?'on':''}"><div class="edq"><h3>${t}</h3><small>${ok(f,c)==c?'다 배웠어요':`${ok(f,c)}/${c}`}</small></div><div class="grp edl">${EDU.slice(f,f+c).map((e,x)=>edRow(e,f+x)).join('')}</div></div>`).join('')}</div>`
 };
 function eduSheet(){
- const n=edN(),nx=EDU.findIndex(e=>!S.edu?.[e.i]);
- smk('edu',eduSheet),sheet(`<h2>코코 교실</h2><p class="muted">코바늘을 처음 잡는 사람도 순서대로 따라 하면 컵받침 하나가 완성돼요. 대바늘은 코 잡기와 겉뜨기를 배워요. ${n?`수업 ${EDU.length}개 중 ${n}개를 마쳤어요.`:''}</p><p id="hpm" class="hpm" hidden></p>${nx>=0?`<button class="btn main wd" data-a="edGo" data-id="${nx}">${n?'이어서 배우기':'처음부터 배우기'}</button>`:''}<div id="edt">${edTb(ED.v?ED.i:Math.max(0,nx))}</div>`);
+ const n=edN(),nw=edNow(),nx=nw>=0?nw:EDU.findIndex(e=>!S.edu?.[e.i]);
+ smk('edu',eduSheet),sheet(`<h2>코코 교실</h2><p class="muted">코바늘을 처음 잡는 사람도 순서대로 따라 하면 컵받침 하나가 완성돼요. 대바늘은 코 잡기와 겉뜨기를 배워요. ${n?`수업 ${EDU.length}개 중 ${n}개를 마쳤어요.`:''}</p><p id="hpm" class="hpm" hidden></p>${nx>=0?`<button class="btn main wd" data-a="edGo" data-id="${nx}">${nw>=0?`<small>${edNowT(nw)}</small>이어서 배우기`:'처음부터 배우기'}</button>`:''}<div id="edt">${edTb(ED.v?ED.i:Math.max(0,nx))}</div>`);
  hpSum()
 }
 const edPr=()=>{
@@ -1734,6 +1734,10 @@ function edWay(){
 }
 // 장면이 늘어도 멈춘 그림을 찾아 번호를 센다
 const stmNo=e=>{const w=STM[e.i],n=(NEWT[e.x||'bchdfg'[e.k]]||[]).findIndex(s=>s[1]==w[1]);return(n<0?w[0]:n)+1};
+// 배우던 수업: 하다 만 수업, 없으면 마친 수업 다음. 시작한 적이 없으면 -1
+const edNow=()=>{let r=-1;EDU.forEach((e,i)=>{if(STM[e.i]&&!S.edu?.[e.i])r=i});return r>=0?r:edN()?EDU.findIndex(e=>!S.edu?.[e.i]):-1},
+edNowT=i=>`${EDU[i].t}${STM[EDU[i].i]?`, ${stmNo(EDU[i])}번째 장면`:''}`,
+edCard=()=>{const i=edNow();return`<button class="hmc" style="margin-top:16px" data-a="${i<0?'edu':'edGo'}"${i<0?'':` data-id="${i}"`}><span class="hmi"><svg class="hf" viewBox="-24 -24 48 48" aria-hidden="true">${ball('#E0A83C',18)}</svg></span><span class="hmt"><b>${i<0?'뜨개 배우기':'이어서 배우기'}</b><small>${i<0?'그림을 보며 한 칸씩 따라 해요':edNowT(i)}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`};
 function edPage(){
  ED.t||=Date.now();
  spkOff();

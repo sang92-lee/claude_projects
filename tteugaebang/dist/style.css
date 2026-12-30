@@ -227,6 +227,43 @@ canvas.bk{position:absolute!important;inset:0!important;width:100%!important;hei
 /* 그리는 창: 그림판은 그대로 있고 아래 도구만 움직인다 */
 dialog:has(#dwrap){height:min(94dvh,900px);overflow:hidden}.sh:has(#dwrap){height:100%;max-height:none;overflow:hidden;padding-bottom:0;box-sizing:border-box}#dwrap{height:100%;display:flex;flex-direction:column}#dwrap>*{flex:none}#dwrap>h2{margin-bottom:6px}#dtip{margin:0 0 8px!important;padding-right:44px;min-height:20px}#dpad{height:38dvh;max-height:360px}#dwrap>.dbot{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:12px -20px 0;padding:0 20px 8px;-webkit-overflow-scrolling:touch}.dend{display:grid;padding:10px 0 calc(12px + var(--sb))}
 .dpw{position:relative}.dun{position:absolute;left:-12px;top:0;width:54px;height:58px;border-radius:18px;background:var(--soft);color:var(--ink);display:grid;justify-items:center;align-content:center;gap:2px;padding:0;z-index:1}.dun svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.dun small{font:600 11.5px/14px var(--f)}.dun:disabled{opacity:.4}
+.owh{margin:0 0 10px;text-align:center;font:700 15.5px/1.5 var(--f);word-break:keep-all}.rcc{margin:14px 0;padding:16px 8px;border-radius:16px;background:var(--card);text-align:center;font:700 20px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.03em;user-select:all;-webkit-user-select:all}#sheet .btn.main>small{display:block;font-weight:500;font-size:12.5px;opacity:.9}
+/* 디자인팀 첫 화면 카드 */
+/* 처음 화면: 뭐 하러 오셨어요? 카드 셋. 1번(처음 배워요)만 노란 바탕에 크게, 나머지 둘은 줄로만 나눈다 */
+#onb .ogl{display:flex;flex-direction:column;margin-top:18px}
+#onb .ogo{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:0 12px;width:100%;min-height:96px;margin:0;padding:6px 4px;border:0;border-radius:20px;background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .14s ease-out,background-color .14s}
+#onb .ogi{display:block;line-height:0}
+#onb .ogi svg{display:block;width:100%;height:auto;overflow:hidden}
+#onb .ogt{display:block;min-width:0}
+#onb .ogo b,#onb .ogo small{display:block;word-break:keep-all;overflow-wrap:break-word;text-wrap:pretty}
+#onb .ogo b{font-size:17px;line-height:1.32;font-weight:700;letter-spacing:-.01em}
+#onb .ogo small{margin-top:3px;font-size:13.5px;line-height:1.42;font-weight:400;color:var(--sub)}
+#onb .ogo[data-id=learn]{grid-template-columns:136px minmax(0,1fr);min-height:140px;margin-bottom:10px;padding:10px 14px 10px 8px;border-radius:24px;background:#FFEDB8}
+#onb .ogo[data-id=learn] b{font-size:20px;line-height:1.28}
+#onb .ogo[data-id=learn] small{margin-top:5px;font-size:14px;color:#6B5147}
+#onb .ogo[data-id=knit]{border-radius:20px 20px 0 0;border-bottom:1px solid var(--line)}
+#onb .ogo[data-id=town]{border-radius:0 0 20px 20px}
+#onb .ogo:active{transform:scale(.98);background-color:var(--soft)}
+#onb .ogo[data-id=learn]:active{background-color:#FFE29A}
+#onb .ogo:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+#onb .ogn{margin:auto 0 0;padding-top:14px;font-size:12.5px;line-height:1.5;text-align:center;color:var(--sub);text-wrap:balance}
+:root[lang=en] #onb .ogo b,:root[lang=en] #onb .ogo small{word-break:normal}
+:root[lang=en] #onb .ogo[data-id=learn]{grid-template-columns:112px minmax(0,1fr)}
+:root[lang=en] #onb .ogo[data-id=learn] small{font-size:13.5px}
+:root[lang=ja] #onb .ogo b,:root[lang=ja] #onb .ogo small{word-break:auto-phrase}
+@media(hover:hover){#onb .ogo:hover{background-color:var(--soft)}#onb .ogo[data-id=learn]:hover{background-color:#FFE6A3}}
+@media(min-width:380px){#onb .ogo{grid-template-columns:112px minmax(0,1fr);min-height:108px}#onb .ogo b{font-size:18px}}
+/* 긴 폰: 1번 그림을 위에 크게 */
+@media(min-height:760px){#onb .ogo[data-id=learn]{grid-template-columns:minmax(0,1fr)!important;padding:16px 20px 18px}#onb .ogo[data-id=learn] .ogi{width:min(220px,64%);margin:0 auto 8px}#onb .ogo[data-id=learn] b{font-size:22px}#onb .ogo[data-id=learn] small{font-size:14.5px}}
+:root.night #onb .ogo[data-id=learn]{background:#5A4636;color:#FFF3DC}
+:root.night #onb .ogo[data-id=learn] small{color:#F0DDC4}
+:root.night #onb .ogo[data-id=learn]:active{background-color:#6A5340}
+@media(prefers-reduced-motion:reduce){#onb .ogo{transition:none}#onb .ogo:active{transform:none}}
+
+/* 탭마다 처음 한 번 짚어 주기 */
+#tp{position:fixed;inset:0;z-index:28;touch-action:none;animation:tpi .2s ease-out}@keyframes tpi{from{opacity:0}}.tph{position:absolute;box-shadow:0 0 0 200vmax rgba(48,30,42,.62);outline:3px solid #FFE08A;transition:all .25s cubic-bezier(.2,.8,.2,1)}
+.tpb{position:absolute;left:16px;right:16px;max-width:420px;margin:auto;display:grid;grid-template-columns:52px 1fr;gap:4px 12px;align-items:center;padding:14px 14px 12px;border-radius:20px;background:var(--card);color:var(--ink)}.tpc :is(svg,canvas){display:block;width:52px;height:auto;aspect-ratio:64/70}.tpm b{font-size:17px}.tpm p{margin:3px 0 0;font-size:14.5px;line-height:1.5;color:var(--sub);word-break:keep-all}.tpn{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;margin-top:6px}.tpn em{font:600 13px var(--f);color:var(--sub)}.tpx{min-width:88px;min-height:44px;text-align:start;font:600 14px var(--f);color:var(--sub)}.tpn .tpk{min-width:104px;min-height:44px}
+@media(prefers-reduced-motion:reduce){#tp,.tph{animation:none;transition:none}}
 /* 어두운 화면에서 삼성 브라우저가 중간 밝기 글자를 더 어둡게 바꿔서, 중요한 글자는 거의 흰색으로 둔다 */
 :root.night{--hn:#FFF1F4;--hs:#F0E6EC;--sub:#EADFE6;--berry:#FFE6EC}
 :root.night #tabs button:not([aria-current]){opacity:.6}

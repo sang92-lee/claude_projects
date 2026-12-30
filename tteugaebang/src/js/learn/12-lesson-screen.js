@@ -1,5 +1,9 @@
 // 장면이 늘어도 멈춘 그림을 찾아 번호를 센다
 const stmNo=e=>{const w=STM[e.i],n=(NEWT[e.x||'bchdfg'[e.k]]||[]).findIndex(s=>s[1]==w[1]);return(n<0?w[0]:n)+1};
+// 배우던 수업: 하다 만 수업, 없으면 마친 수업 다음. 시작한 적이 없으면 -1
+const edNow=()=>{let r=-1;EDU.forEach((e,i)=>{if(STM[e.i]&&!S.edu?.[e.i])r=i});return r>=0?r:edN()?EDU.findIndex(e=>!S.edu?.[e.i]):-1},
+edNowT=i=>`${EDU[i].t}${STM[EDU[i].i]?`, ${stmNo(EDU[i])}번째 장면`:''}`,
+edCard=()=>{const i=edNow();return`<button class="hmc" style="margin-top:16px" data-a="${i<0?'edu':'edGo'}"${i<0?'':` data-id="${i}"`}><span class="hmi"><svg class="hf" viewBox="-24 -24 48 48" aria-hidden="true">${ball('#E0A83C',18)}</svg></span><span class="hmt"><b>${i<0?'뜨개 배우기':'이어서 배우기'}</b><small>${i<0?'그림을 보며 한 칸씩 따라 해요':edNowT(i)}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`};
 function edPage(){
  ED.t||=Date.now();
  spkOff();

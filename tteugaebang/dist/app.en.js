@@ -1492,7 +1492,7 @@ function panel(){
  const p=cur();
  if(!p){
   el.dataset.k='';
-  el.innerHTML=`<div class="card nw0">${S.projects.length&&S.projects.every(q=>q.status=='done')?'<h2>What shall we make next?</h2><p>Your finished projects are safe in the Projects tab.<br>Pick something new to make.</p><button class="btn main" data-a="editP">Pick a new project</button>':`<h2>What shall we start with?</h2><p>Pick what you're knitting right now.<br>Every row you knit makes it grow here too.</p><button class="btn main" data-a="${S.projects.length?'pickP">Choose a project':'editP">Choose your first project'}</button>`}${S.projects.length?'':'<button class="btn newb" data-a="edu">I\'m new to this, teach me</button>'}</div>`;
+  el.innerHTML=`<div class="card nw0">${S.projects.length&&S.projects.every(q=>q.status=='done')?'<h2>What shall we make next?</h2><p>Your finished projects are safe in the Projects tab.<br>Pick something new to make.</p><button class="btn main" data-a="editP">Pick a new project</button>':edNow()>=0&&!S.projects.length?`<h2>Pick up<br>where you stopped?</h2><p>${edNowT(edNow())}</p><button class="btn main" data-a="edGo" data-id="${edNow()}">Keep learning</button>`:`<h2>What shall we start with?</h2><p>Pick what you're knitting right now.<br>Every row you knit makes it grow here too.</p><button class="btn main" data-a="${S.projects.length?'pickP">Choose a project':'editP">Choose your first project'}</button>`}${S.projects.length?'':edNow()>=0?'<button class="btn newb" data-a="editP">Add what I\'m making</button>':'<button class="btn newb" data-a="edu">I\'m new to this, teach me</button>'}</div>`;
   return
  }
  const nx=(p.marks||[]).filter(m=>m.row>p.rows).sort((a,b)=>a.row-b.row)[0],
@@ -1566,13 +1566,14 @@ function render(){
  }
  if(tab=='work'){
   setTimeout(hmLoad,60);
-  v.innerHTML=`<div class="page"><div class="head"><h1>Projects</h1><button class="btn" data-a="tools">Tools</button><button class="btn main" data-a="editP">New project</button></div>${hamCard()}${S.projects.length?wkSrch()+`<div id="wkl">${wkList()}</div><button class="hmc" style="margin-top:16px" data-a="edu"><span class="hmi"><svg class="hf" viewBox="-24 -24 48 48" aria-hidden="true">${ball('#E0A83C',18)}</svg></span><span class="hmt"><b>Learn to crochet and knit</b><small>Follow the pictures one step at a time</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`:`<div class="empty"><svg viewBox="-66 -150 132 172">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,sz:S.me.sz,len:16})}</svg><p>No projects here yet.</p><button class="btn main" data-a="editP">Pick first project</button><button class="btn newb" data-a="edu">I'm new to this, teach me</button></div>`}${binRow()}${peek('It\'s okay to go slow')}</div>`
+  v.innerHTML=`<div class="page"><div class="head"><h1>Projects</h1><button class="btn" data-a="tools">Tools</button><button class="btn main" data-a="editP">New project</button></div>${hamCard()}${S.projects.length?(edNow()<0?'':edCard())+wkSrch()+`<div id="wkl">${wkList()}</div>${edNow()<0?edCard():''}`:`<div class="empty"><svg viewBox="-66 -150 132 172">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,sz:S.me.sz,len:16})}</svg><p>No projects here yet.</p><button class="btn main" data-a="editP">Pick first project</button><button class="btn newb" data-a="edu">I'm new to this, teach me</button></div>`}${binRow()}${peek('It\'s okay to go slow')}</div>`
  }
  if(tab=='town'){townTab()}
  if(tab=='yarn'){v.innerHTML=yarnTab();pile()}
  if(tab=='cal')cal();
  fillImgs(v);
- nav()
+ nav();
+ tpGo()
 }
 // 목록 화면 아래에 모여 앉은 친구들
 const peek=t=>{
@@ -1774,7 +1775,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>Account and settings</h2><div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'Guest')}</b><small>${S.acct?`Logged in as ${esc(S.acct)}`:'Not logged in yet'}</small></span></div>${S.town?gon('nameS','Change name','Your name in Knitwood, one change only'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','See home key')+gon('twLeave','Move out of Knitwood','Leave your house and move out'):''}</div>
  <h3>While knitting</h3><div class="grp">${grw('Ask if I logged my rows','When no rows are added for a while',pick('opt.ask',o.ask,[[0,'Off'],[20,'20 min'],[30,'30 min'],[60,'1 hour']]))}${grw('Wrist break reminder','While the screen is on',pick('opt.brk',o.brk,[[0,'Off'],[20,'20 min'],[40,'40 min'],[60,'1 hour']]))}${swr('opt.hap',o.hap!==false,'Buzz on tap')}${gon('alSheet','Alarm','You can also tap the wall clock')}${gon('snd','Sound','Music, background, needles')}</div>
  <h3>Knitwood village</h3><div class="grp">${swr('opt.mm',o.mm!==false,'Show mini map')}${swr('opt.ch',o.ch!==false,'Show what others say')}${S.blk?.length?gon('tkList','People you muted',`${S.blk.length} here`):''}</div>
- <h3>App</h3><div class="grp">${gon('voc','Send feedback','Tell us what\'s awkward or what you\'d like')}${grw('Language','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','Put a widget on the home screen','Count a row without opening the app'):'':(AND?'':gon('install','Install on home screen','Opens right away, like an app'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','Install the app','Widgets and a knitting timer notification'):''}<details class="gr fz"><summary>Save separately as a file</summary><p class="muted">${S.backup?`Last saved: ${dk(S.backup)}`:'Apart from your account, you can also save all your records as a single file.'}</p><div class="row"><button class="btn" data-a="backup">Save as file</button><button class="btn" data-a="restore">Load</button></div><button class="btn wd" data-a="snaps">Go back a few days</button></details></div><p class="muted ver">${'Knitwood'} 193</p>`)
+ <h3>App</h3><div class="grp">${gon('voc','Send feedback','Tell us what\'s awkward or what you\'d like')}${gon('tpRe','Show the tips again','Shows each tab\'s tips one by one again')}${gon('prv','Privacy','What we save and who can see it')}${grw('Language','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','Put a widget on the home screen','Count a row without opening the app'):'':(AND?'':gon('install','Install on home screen','Opens right away, like an app'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','Install the app','Widgets and a knitting timer notification'):''}<details class="gr fz"><summary>Save separately as a file</summary><p class="muted">${S.backup?`Last saved: ${dk(S.backup)}`:'Apart from your account, you can also save all your records as a single file.'}</p><div class="row"><button class="btn" data-a="backup">Save as file</button><button class="btn" data-a="restore">Load</button></div><button class="btn wd" data-a="snaps">Go back a few days</button></details></div><p class="muted ver">${'Knitwood'} 194</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -2551,3 +2552,57 @@ function dueS(p){
  const d=dueN(p),t=new Date(p.due+'T12:00'),a=`${t.getMonth()+1}/${t.getDate()}`;
  return d>1?`${a}, ${d} day${(d)==1?'':'s'} left`:d==1?`${a}, tomorrow`:d==0?`${a}, today`:`${a}, overdue`
 }
+/* ---------- 탭마다 처음 눌렀을 때: 큰 단추를 하나씩 짚어 준다. 톡 누르면 다음, 한 번 보면 다시 안 뜬다 ---------- */
+const TPS={
+ home:[['.yb','Finished a row?','Tap the yarn ball to add a row'],['[data-a=timer]','It keeps time too','Tap to track how long you knit'],['.talk','Knit together','This takes you to the village']],
+ work:[['.head .main','Start a new project here','Pick what you\'re making'],['#wkl .item','Your projects','Tap one to see its photos, pattern and notes'],['[data-a=edu],.page [data-a=edGo]','Learn to crochet and knit','Follow the pictures one move at a time']],
+ town:[['.twj','Walk around','Drag the circle to walk that way'],['.mm','Forest map','Tap to visit other forests'],['.fb.pri',' homes','Decorate your room and hang up your work here'],['[data-a=coS]','Coco','Ask me when you\'re stuck']],
+ yarn:[['.head .main','Add yarn from a photo','Yarn balls in your photo go into the basket'],['[data-a=ysTab]:nth-of-type(2)','Needles too','List your needles so you don\'t buy doubles']],
+ cal:[['.cal','Your knitting days','Even one row puts a yarn ball on the day'],['.sum','This month','See your days, hours and rows']]
+};
+let tpT=0;
+const tpOn=()=>$('#tp');
+// 화면에 있는 것만 고른다. 아직 없는 단추는 건너뛴다
+const tpL=()=>(TPS[tab]||[]).filter(([q])=>{const e=document.querySelector('#view '+q),r=e?.getBoundingClientRect();return r&&r.width&&r.bottom>20});
+function tpGo(){
+ clearTimeout(tpT);
+ if(S.opt.t1?.[tab]||tpOn())return;
+ const k=tab;
+ tpT=setTimeout(()=>{
+  if(tab!=k||S.opt.t1?.[k]||tpOn()||document.hidden)return;
+  if($('#sheet').open||$('#onb')||$('#splash')||document.querySelector('dialog[open]')||T.camp!=null)return tpGo();
+  // 뜨기 화면은 뜨는 작품이 생긴 다음에 알려 준다
+  const L=k=='home'&&!cur()?[]:tpL();
+  if(!L.length)return;
+  (S.opt.t1||={})[k]=1;
+  save();
+  const e=document.createElement('div');
+  e.id='tp';
+  e.setAttribute('role','dialog');
+  e.setAttribute('aria-modal','true');
+  document.body.append(e);
+  tpDraw(e,L,0);
+  e.addEventListener('click',v=>{
+   v.stopPropagation();
+   hap('tick');
+   const i=+e.dataset.i+1;
+   if(v.target.closest('.tpx')||i>=L.length||tab!=k)return tpEnd();
+   tpDraw(e,L,i)
+  })
+ },650)
+}
+function tpEnd(){tpOn()?.remove()}
+function tpDraw(e,L,i){
+ const[q,h,t]=L[i],o=document.querySelector('#view '+q);
+ if(!o)return tpEnd();
+ if(tab!='home'&&tab!='town'&&o.getBoundingClientRect().bottom>innerHeight-80)o.scrollIntoView({block:'center'});
+ const r=o.getBoundingClientRect(),p=6,up=r.top+r.height/2>innerHeight*.5,rd=Math.min(28,parseFloat(getComputedStyle(o).borderRadius)||14)+p,round=o.matches('.twj,.yb');
+ e.dataset.i=i;
+ e.innerHTML=`<i class="tph" style="left:${r.left-p}px;top:${r.top-p}px;width:${r.width+p*2}px;height:${r.height+p*2}px;border-radius:${round&&!o.matches('.yb')?'50%':rd+'px'}"></i><div class="tpb" style="${up?`bottom:${innerHeight-r.top+20}px`:`top:${Math.min(r.bottom+20,innerHeight-190)}px`}"><span class="tpc">${coS()}</span><span class="tpm"><b>${h}</b><p>${t}</p></span><span class="tpn"><button class="tpx">${i<L.length-1?'Stop':''}</button><em>${L.length>1?`${i+1}/${L.length}`:''}</em><button class="btn main tpk">${i<L.length-1?'Next':'Got it'}</button></span></div>`;
+ fillImgs(e);
+ e.setAttribute('aria-label',h);
+ e.querySelector('.tpk').focus({preventScroll:true})
+}
+addEventListener('resize',tpEnd);
+addEventListener('popstate',tpEnd);
+Object.assign(A,{tpRe(){S.opt.t1={};save();close();tpEnd();tab='home';render();toast(cur()?'Tap a tab to see its tips again':'Pick a project to see tips for the knitting screen too')}});

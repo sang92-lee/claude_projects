@@ -1492,7 +1492,7 @@ function panel(){
  const p=cur();
  if(!p){
   el.dataset.k='';
-  el.innerHTML=`<div class="card nw0">${S.projects.length&&S.projects.every(q=>q.status=='done')?'<h2>다음엔 무엇을 떠볼까요?</h2><p>다 뜬 작품은 작품 탭에 그대로 있어요.<br>새로 뜰 것을 골라주세요.</p><button class="btn main" data-a="editP">새 작품 고르기</button>':`<h2>무엇부터 떠볼까요?</h2><p>지금 뜨고 있는 걸 골라주세요.<br>한 단 뜰 때마다 여기서도 같이 길어져요.</p><button class="btn main" data-a="${S.projects.length?'pickP">작품 고르기':'editP">첫 작품 고르기'}</button>`}${S.projects.length?'':'<button class="btn newb" data-a="edu">뜨개가 처음이에요, 배울래요</button>'}</div>`;
+  el.innerHTML=`<div class="card nw0">${S.projects.length&&S.projects.every(q=>q.status=='done')?'<h2>다음엔 무엇을 떠볼까요?</h2><p>다 뜬 작품은 작품 탭에 그대로 있어요.<br>새로 뜰 것을 골라주세요.</p><button class="btn main" data-a="editP">새 작품 고르기</button>':edNow()>=0&&!S.projects.length?`<h2>배우던 곳부터<br>이어 갈까요?</h2><p>${edNowT(edNow())}</p><button class="btn main" data-a="edGo" data-id="${edNow()}">이어서 배우기</button>`:`<h2>무엇부터 떠볼까요?</h2><p>지금 뜨고 있는 걸 골라주세요.<br>한 단 뜰 때마다 여기서도 같이 길어져요.</p><button class="btn main" data-a="${S.projects.length?'pickP">작품 고르기':'editP">첫 작품 고르기'}</button>`}${S.projects.length?'':edNow()>=0?'<button class="btn newb" data-a="editP">뜨고 있는 작품 적기</button>':'<button class="btn newb" data-a="edu">뜨개가 처음이에요, 배울래요</button>'}</div>`;
   return
  }
  const nx=(p.marks||[]).filter(m=>m.row>p.rows).sort((a,b)=>a.row-b.row)[0],
@@ -1566,13 +1566,14 @@ function render(){
  }
  if(tab=='work'){
   setTimeout(hmLoad,60);
-  v.innerHTML=`<div class="page"><div class="head"><h1>작품</h1><button class="btn" data-a="tools">도구</button><button class="btn main" data-a="editP">새 작품</button></div>${hamCard()}${S.projects.length?wkSrch()+`<div id="wkl">${wkList()}</div><button class="hmc" style="margin-top:16px" data-a="edu"><span class="hmi"><svg class="hf" viewBox="-24 -24 48 48" aria-hidden="true">${ball('#E0A83C',18)}</svg></span><span class="hmt"><b>뜨개 배우기</b><small>그림을 보며 한 칸씩 따라 해요</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`:`<div class="empty"><svg viewBox="-66 -150 132 172">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,sz:S.me.sz,len:16})}</svg><p>아직 적어둔 작품이 없어요.</p><button class="btn main" data-a="editP">첫 작품 고르기</button><button class="btn newb" data-a="edu">뜨개가 처음이에요, 배울래요</button></div>`}${binRow()}${peek('천천히 떠도 괜찮아요')}</div>`
+  v.innerHTML=`<div class="page"><div class="head"><h1>작품</h1><button class="btn" data-a="tools">도구</button><button class="btn main" data-a="editP">새 작품</button></div>${hamCard()}${S.projects.length?(edNow()<0?'':edCard())+wkSrch()+`<div id="wkl">${wkList()}</div>${edNow()<0?edCard():''}`:`<div class="empty"><svg viewBox="-66 -150 132 172">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,sz:S.me.sz,len:16})}</svg><p>아직 적어둔 작품이 없어요.</p><button class="btn main" data-a="editP">첫 작품 고르기</button><button class="btn newb" data-a="edu">뜨개가 처음이에요, 배울래요</button></div>`}${binRow()}${peek('천천히 떠도 괜찮아요')}</div>`
  }
  if(tab=='town'){townTab()}
  if(tab=='yarn'){v.innerHTML=yarnTab();pile()}
  if(tab=='cal')cal();
  fillImgs(v);
- nav()
+ nav();
+ tpGo()
 }
 // 목록 화면 아래에 모여 앉은 친구들
 const peek=t=>{
@@ -1774,7 +1775,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>계정과 설정</h2><div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'손님')}</b><small>${S.acct?`${esc(S.acct)} 계정으로 로그인했어요`:'아직 로그인하지 않았어요'}</small></span></div>${S.town?gon('nameS','이름 바꾸기','뜨숲에서 부르는 이름, 한 번만'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','집 열쇠 보기')+gon('twLeave','뜨숲에서 이사 가기','집을 비우고 나가요'):''}</div>
  <h3>뜨는 동안</h3><div class="grp">${grw('단 적었는지 물어보기','뜨는 중에 한동안 단을 안 적으면',pick('opt.ask',o.ask,[[0,'끄기'],[20,'20분'],[30,'30분'],[60,'1시간']]))}${grw('손목 쉬기 알림','화면을 켜둔 동안',pick('opt.brk',o.brk,[[0,'끄기'],[20,'20분'],[40,'40분'],[60,'1시간']]))}${swr('opt.hap',o.hap!==false,'누를 때 톡 진동')}${gon('alSheet','알람','벽시계를 눌러도 열려요')}${gon('snd','소리','음악, 배경 소리, 바늘 소리')}</div>
  <h3>뜨숲 마을</h3><div class="grp">${swr('opt.mm',o.mm!==false,'작은 지도 보이기')}${swr('opt.ch',o.ch!==false,'다른 사람 말 보이기')}${S.blk?.length?gon('tkList','말을 안 보는 사람',`${S.blk.length}명`):''}</div>
- <h3>앱</h3><div class="grp">${gon('voc','의견 보내기','불편한 점이나 바라는 것을 알려 주세요')}${grw('언어 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','홈 화면에 위젯 놓기','앱을 안 열고도 한 단을 적어요'):'':(AND?'':gon('install','홈 화면에 설치하기','앱처럼 바로 열려요'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','앱 설치하기','위젯과 뜨는 중 알림이 돼요'):''}<details class="gr fz"><summary>파일로 따로 저장하기</summary><p class="muted">${S.backup?`마지막 저장: ${dk(S.backup)}`:'계정과 별도로, 모든 기록을 파일 하나로 받아둘 수 있어요.'}</p><div class="row"><button class="btn" data-a="backup">파일로 저장</button><button class="btn" data-a="restore">불러오기</button></div><button class="btn wd" data-a="snaps">며칠 전으로 되돌리기</button></details></div><p class="muted ver">${'뜨숲'} 193</p>`)
+ <h3>앱</h3><div class="grp">${gon('voc','의견 보내기','불편한 점이나 바라는 것을 알려 주세요')}${gon('tpRe','사용법 다시 보기','탭을 처음 누를 때처럼 하나씩 알려 드려요')}${gon('prv','개인정보 안내','무엇을 저장하고 누구에게 보이는지')}${grw('언어 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','홈 화면에 위젯 놓기','앱을 안 열고도 한 단을 적어요'):'':(AND?'':gon('install','홈 화면에 설치하기','앱처럼 바로 열려요'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','앱 설치하기','위젯과 뜨는 중 알림이 돼요'):''}<details class="gr fz"><summary>파일로 따로 저장하기</summary><p class="muted">${S.backup?`마지막 저장: ${dk(S.backup)}`:'계정과 별도로, 모든 기록을 파일 하나로 받아둘 수 있어요.'}</p><div class="row"><button class="btn" data-a="backup">파일로 저장</button><button class="btn" data-a="restore">불러오기</button></div><button class="btn wd" data-a="snaps">며칠 전으로 되돌리기</button></details></div><p class="muted ver">${'뜨숲'} 194</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -2551,3 +2552,57 @@ function dueS(p){
  const d=dueN(p),t=new Date(p.due+'T12:00'),a=`${t.getMonth()+1}월 ${t.getDate()}일`;
  return d>1?`${a}, ${d}일 남음`:d==1?`${a}, 내일`:d==0?`${a}, 오늘`:`${a}, 지났어요`
 }
+/* ---------- 탭마다 처음 눌렀을 때: 큰 단추를 하나씩 짚어 준다. 톡 누르면 다음, 한 번 보면 다시 안 뜬다 ---------- */
+const TPS={
+ home:[['.yb','한 단 떴나요?','실뭉치를 누르면 단수가 올라가요'],['[data-a=timer]','시간도 재요','누르면 뜬 시간이 쌓여요'],['.talk','다 같이 떠요','여기로 가면 뜨숲 마을이 나와요']],
+ work:[['.head .main','새 작품은 여기서','무엇을 뜨는지 골라 적어요'],['#wkl .item','뜨던 작품','누르면 사진과 도안, 메모를 볼 수 있어요'],['[data-a=edu],.page [data-a=edGo]','뜨개 배우기','그림을 보며 한 동작씩 따라 해요']],
+ town:[['.twj','걸어 다녀요','동그라미를 끌면 그쪽으로 걸어요'],['.mm','숲 지도','누르면 다른 숲으로 가 볼 수 있어요'],['.fb.pri','집','여기로 가면 방을 꾸미고 작품을 걸어요'],['[data-a=coS]','코코','막히면 저한테 물어보세요']],
+ yarn:[['.head .main','실을 찍어 넣어요','사진 속 실뭉치가 바구니에 담겨요'],['[data-a=ysTab]:nth-of-type(2)','바늘도 있어요','가진 바늘을 적어 두면 또 안 사도 돼요']],
+ cal:[['.cal','뜬 날이 모여요','한 단이라도 뜨면 실뭉치가 찍혀요'],['.sum','이번 달 기록','며칠, 몇 시간, 몇 단 떴는지 보여요']]
+};
+let tpT=0;
+const tpOn=()=>$('#tp');
+// 화면에 있는 것만 고른다. 아직 없는 단추는 건너뛴다
+const tpL=()=>(TPS[tab]||[]).filter(([q])=>{const e=document.querySelector('#view '+q),r=e?.getBoundingClientRect();return r&&r.width&&r.bottom>20});
+function tpGo(){
+ clearTimeout(tpT);
+ if(S.opt.t1?.[tab]||tpOn())return;
+ const k=tab;
+ tpT=setTimeout(()=>{
+  if(tab!=k||S.opt.t1?.[k]||tpOn()||document.hidden)return;
+  if($('#sheet').open||$('#onb')||$('#splash')||document.querySelector('dialog[open]')||T.camp!=null)return tpGo();
+  // 뜨기 화면은 뜨는 작품이 생긴 다음에 알려 준다
+  const L=k=='home'&&!cur()?[]:tpL();
+  if(!L.length)return;
+  (S.opt.t1||={})[k]=1;
+  save();
+  const e=document.createElement('div');
+  e.id='tp';
+  e.setAttribute('role','dialog');
+  e.setAttribute('aria-modal','true');
+  document.body.append(e);
+  tpDraw(e,L,0);
+  e.addEventListener('click',v=>{
+   v.stopPropagation();
+   hap('tick');
+   const i=+e.dataset.i+1;
+   if(v.target.closest('.tpx')||i>=L.length||tab!=k)return tpEnd();
+   tpDraw(e,L,i)
+  })
+ },650)
+}
+function tpEnd(){tpOn()?.remove()}
+function tpDraw(e,L,i){
+ const[q,h,t]=L[i],o=document.querySelector('#view '+q);
+ if(!o)return tpEnd();
+ if(tab!='home'&&tab!='town'&&o.getBoundingClientRect().bottom>innerHeight-80)o.scrollIntoView({block:'center'});
+ const r=o.getBoundingClientRect(),p=6,up=r.top+r.height/2>innerHeight*.5,rd=Math.min(28,parseFloat(getComputedStyle(o).borderRadius)||14)+p,round=o.matches('.twj,.yb');
+ e.dataset.i=i;
+ e.innerHTML=`<i class="tph" style="left:${r.left-p}px;top:${r.top-p}px;width:${r.width+p*2}px;height:${r.height+p*2}px;border-radius:${round&&!o.matches('.yb')?'50%':rd+'px'}"></i><div class="tpb" style="${up?`bottom:${innerHeight-r.top+20}px`:`top:${Math.min(r.bottom+20,innerHeight-190)}px`}"><span class="tpc">${coS()}</span><span class="tpm"><b>${h}</b><p>${t}</p></span><span class="tpn"><button class="tpx">${i<L.length-1?'그만 보기':''}</button><em>${L.length>1?`${i+1}/${L.length}`:''}</em><button class="btn main tpk">${i<L.length-1?'다음':'알겠어요'}</button></span></div>`;
+ fillImgs(e);
+ e.setAttribute('aria-label',h);
+ e.querySelector('.tpk').focus({preventScroll:true})
+}
+addEventListener('resize',tpEnd);
+addEventListener('popstate',tpEnd);
+Object.assign(A,{tpRe(){S.opt.t1={};save();close();tpEnd();tab='home';render();toast(cur()?'탭을 누르면 다시 하나씩 알려 드려요':'작품을 고르면 뜨기 화면도 알려 드려요')}});

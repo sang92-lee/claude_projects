@@ -23,13 +23,13 @@ function coSpot(a,b){
  return null
 }
 function coTo(p,sp){if(!p)return;CO.path=route(CO,p);CO.sp=sp}
-function coPut(){const p=coSpot(60,110)||{x:T.me.x+50,y:T.me.y+10};Object.assign(CO,p,{path:[],tr:[],on:1,next:performance.now()+2500})}
+function coPut(){const p=coSpot(70,110)||{x:T.me.x+66,y:T.me.y+10};Object.assign(CO,p,{path:[],tr:[],on:1,next:performance.now()+2500})}
 // 지금 서 있는 곳을 보고 할 말을 고른다. 같은 곳에서는 되풀이하지 않는다
 function coTalk(){
  const m=T.me,f=cellAt(m.x,m.y),n=T.near2;
  if(f<0){if(CO.f==f)return null;CO.f=f;return['f'+f,'This is Tree Park!','Home of the Coco Tree, which we all dress together']}
  if(!isWood(f))return null;
- if(!S.opt.coHi){S.opt.coHi=1;save();return['hi','Hello, I\'m Coco!','I\'m the ball of yarn who shows you around Knitwood','Curious about something? Just tap me and ask']}
+ if(!S.opt.coHi){S.opt.coHi=1;save();return['hi','Hello, I\'m Coco!','Walk along the path to find neighbors and a campfire circle','Tap me to learn or ask anything']}
  if(n&&n[2]=='q'){if(CO.f=='q'+f)return null;CO.f='q'+f;return['q'+f,'It\'s the quiz sign!','Count the stitches and rows in a photo and guess']}
  if(n&&n[2]!='c'){
   const h=n[3];
@@ -246,7 +246,7 @@ const COQ=[
  ['How do I add yarn?',[/(?:실(을|은|도)?(어떻게|사진|넣|등록|추가)|사진으로)|addyarn|addmyyarn|addingyarn|yarnphoto|photoofyarn|photoofmyyarn|fromaphoto|registeryarn/i],'Take a photo on the Yarn tab and I\'ll find the balls of yarn and add them. If something\'s off, draw around the yarn with your finger.',['coTab','Go to Yarn tab','yarn']],
  ['I want to count sleeves or fronts separately',[/(?:부위|소매|앞판|뒤판|따로세)|sleeve|frontpiece|backpiece|separately|parts|bodypart/i],'Open a project and you can split it into parts. Each part keeps its own row count.',['coTab','Go to Projects','work']],
  ['Can I restore a deleted project?',[/(?:지운|삭제|되살|실수로|복구)|deleted|delete|restore|recover|undelete|byaccident|accidentally/i],'You can restore a project within 30 days of deleting it. Look under Deleted projects at the bottom of the Projects tab.',['coTab','Go to Projects','work']],
- ['How do I keep my records safe?',[/(?:계정|로그인|비밀번호|백업|날아|날라|기록.*(저장|지키)|폰.*바꾸)|account|login|password|backup|losemyrecords|losemydata|savemyrecords|recordssafe|newphone|changephone/i],'Create an account and your records will come back even if you change phones. Passwords can\'t be recovered, so be sure to write yours down.',['set','Open Account and settings']],
+ ['How do I keep my records safe?',[/(?:계정|로그인|비밀번호|백업|날아|날라|기록.*(저장|지키)|폰.*바꾸)|account|login|password|backup|losemyrecords|losemydata|savemyrecords|recordssafe|newphone|changephone/i],'Make an account and your records come back even on a new phone. Be sure to write down the recovery code in case you forget your password.',['set','Open Account and settings']],
  ['Are there widgets?',[/(?:위젯|홈화면|아이폰|갤럭시|안드로이드|설치)|widget|homescreen|iphone|galaxy|android|install/i],'On Android, the test version of the app has widgets. There\'s no widget for iPhone yet, but you can add Knitwood to your home screen and use it like an app.',['set','Open settings']],
  ['I want to change the sounds',[/(?:소리|음악|시끄|볼륨|조용)|sounds|thesound|music|noisy|tooloud|volume|quiet|mute/i],'You can turn music, background sounds, and needle sounds on and off separately.',['snd','Open sounds']],
  ['I\'m stuck on a row',[/(?:막혔|막혀|막힌|안돼|안되|모르겠)|stuck|can'?t|cannot|don'?t (get|know|understand)|confus/i],'Every lesson in Coco\'s Class has answers for when you\'re stuck. You can also see what worked for people who knitted it before you.',['edu','Open Coco\'s Class']],

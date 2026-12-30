@@ -158,6 +158,9 @@ function rcCode(){let s='';while(s.length<16)for(const b of crypto.getRandomValu
 let rcP='',rcNet='';
 async function rcMake(c){
  c=typeof c=='string'&&c?c:rcCode();
+ // 번호 창이 뜰 때까지 큰 공지가 끼어들지 않게 한다
+ window.RCB=1;
+ setTimeout(()=>{window.RCB=0},9000);
  try{await api('acct',{m:'rc',id:S.acct,k:await rcKey(c)})}catch(x){
   if(x.message=='slow')return toast('잠깐 뒤에 다시 눌러 주세요');
   // 같은 번호로 다시 보낸다. 서버에는 저장됐는데 답만 끊겼어도 번호가 어긋나지 않는다
@@ -191,7 +194,7 @@ document.addEventListener('submit',async e=>{
   fkey();
   await api('acct',{m:'re',id,k:await acKey(id,n),r:await rcKey(c)});
   acSheet('in',id);
-  rcAft=1;
+  rcAft=id;
   const f=$('form[data-tw=acct]');
   f.elements.pw.value=n;
   toast('비밀번호를 바꿨어요');
@@ -253,7 +256,7 @@ document.addEventListener('submit',async e=>{
   S.acct=id;
   save();
   await dvAsk(1);
-  const rc=nw||rcAft;
+  const rc=nw||rcAft===id;
   rcAft=0;
   if(r.id&&!nw){comeHome(await api('me'));if(await bxStart()&&!bxEmpty(S))toast('기록까지 모두 돌아왔어요');if(rc)rcMake();return}
   if(!nw)S.town=null;

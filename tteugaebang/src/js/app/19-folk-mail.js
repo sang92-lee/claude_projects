@@ -4,7 +4,8 @@
 const FMN=[['보풀이','sheep','#F3E9DA','#8FBAD6','muff'],['또롱이','fox','#E5956A','#93B08C','beret'],['알록이','chick','#F2C25B','#B79CCB','ribbon'],['꾸벅이','koala','#B9B4C4','#F3E3C8','hat'],['첫코','hog','#C9A98A','#F09A9F','flower']],
 FMA=[3,5,4,6,5,3,8],
 fmDn=d=>Math.round(new Date(d+'T00:00:00').getTime()/864e5),
-fmRows=()=>Math.floor(S.days?.[dk()]?.rows||0),
+// cm로 세는 작품은 앱의 다른 곳처럼 1cm를 3단으로 친다
+fmRows=()=>{const d=S.days?.[dk()];return Math.floor((d?.rows||0)+(d?.cm||0)*3)},
 fmNew=()=>(S.fm?.l||[]).filter(q=>q.nw).length,
 fmFace=b=>`<svg class="fmf" viewBox="-68 -162 136 178" aria-hidden="true">${critter(FMN[b][1],FMN[b][2],{cloth:FMN[b][3],acc:FMN[b][4],knit:false})}</svg>`;
 function fmPut(k,a,b){

@@ -17,7 +17,7 @@ async function nwGet(f){
 function nwBig(){
  const q=NW.l.find(q=>q.big&&q.t>(S.opt.nwR||0)&&q.t>(S.opt.nwB||0));
  if(!q)return;
- if($('#sheet').open||$('#onb')||$('#splash')||$('#tp')||document.querySelector('dialog[open]')||T.camp!=null||document.hidden)return setTimeout(nwBig,4000);
+ if(window.RCB||$('#sheet').open||$('#onb')||$('#splash')||$('#tp')||document.querySelector('dialog[open]')||T.camp!=null||document.hidden)return setTimeout(nwBig,4000);
  S.opt.nwB=q.t;
  save();
  sheet(`<div class="nwb"><span class="nwc">${coS()}</span><small>공지</small><h2>${esc(q.h)}</h2><p>${esc(q.x)}</p>${nwLink(q)}<button class="btn main wd" data-a="nwOk">알겠어요</button></div>`);

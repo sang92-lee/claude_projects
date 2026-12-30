@@ -8,6 +8,32 @@ function bank(end=Date.now()){
  if(p)p.sec=(p.sec||0)+tot;
  return tot
 }
+/* ---------- 뜨기 페이스: 시간을 재며 뜬 단으로 한 단에 걸린 시간을 적는다. 남과 견주지 않고 내 지난 기록만 보여 준다 ---------- */
+const pcT=v=>{const m=Math.floor(v/60),s=v%60;return m?s?`${m}분 ${s}초`:`${m}분`:`${s}초`},
+pcAvg=p=>{const l=(p.pc||[]).slice(-5),d=l.reduce((a,q)=>a+q[2],0);return d?Math.round(l.reduce((a,q)=>a+q[1]*q[2],0)/d):0};
+function pcAdd(p,s,d){
+ if(!p||U(p)=='cm'||!(d>=1)||s<60)return 0;
+ const v=Math.round(s/d);
+ if(v<3||v>3600)return 0;
+ (p.pc||=[]).push([Date.now(),v,Math.round(d)]);
+ p.pc=p.pc.slice(-80);
+ delete p.pq;
+ return v
+}
+// 한 주 넘게 전의 내 기록보다 빨라졌을 때만 말한다. 느려진 날은 아무 말도 안 한다
+function pcCmp(p){
+ const l=p.pc||[],n=l.at(-1);
+ if(!n)return'';
+ const q=l.find(x=>n[0]-x[0]>=6.5*864e5&&n[0]-x[0]<100*864e5);
+ if(!q||q[1]-n[1]<Math.max(3,q[1]*.05))return'';
+ const w=Math.round((n[0]-q[0])/6048e5),g=pcT(q[1]-n[1]);
+ return w<=1?`지난주보다 한 단에 ${g} 빨라졌어요`:w<4?`${w}주 전보다 한 단에 ${g} 빨라졌어요`:w<8?`한 달 전보다 한 단에 ${g} 빨라졌어요`:`${Math.round(w/4.3)}달 전보다 한 단에 ${g} 빨라졌어요`
+}
+// 달리기 시계처럼 2'05" 꼴. 재는 중이면 지금 페이스, 아니면 지난 기록
+const pcM=v=>`${Math.floor(v/60)}'${String(v%60).padStart(2,'0')}"`,
+pcNow=p=>{if(U(p)=='cm')return 0;const t=S.timer;if(t&&t.pid==p.id&&t.r0!=null){const d=p.rows-t.r0,s=(Date.now()-t.start)/1000;if(d>=1&&s>=60)return Math.round(s/d)}return p.pc?.at(-1)?.[1]||0},
+pcTag=p=>pcNow(p)?`뜨페 ${pcM(pcNow(p))}/${U(p)}`:'';
+const pcRow=p=>p.pc?.length?`<div class="sec">뜨페 · 뜨기 페이스</div><div class="ml pcl"><b>한 단에 ${pcT(p.pc.at(-1)[1])}</b><span>${p.pc.length>1?`지난 ${Math.min(5,p.pc.length)}번 평균 ${pcT(pcAvg(p))}`:'시간을 재며 뜨면 다음에도 재 드려요'}</span></div>${pcCmp(p)?`<div class="ml pcl pcu"><b>${pcCmp(p)}</b></div>`:''}`:'';
 function commit(end=Date.now()){if(!S.timer)return 0;const tot=bank(end);okTime(end);S.timer=null;S.rst=end;if(!BC)wake(0);tmNote();twSoon();window.mdOff?.();return tot}
 const running=()=>S.timer?(Date.now()-S.timer.start)/1000:0;
 // 화면 켜 두기는 하나만 잡는다. 겹쳐 잡으면 놓아도 화면이 안 꺼진다
@@ -57,7 +83,7 @@ function tmAct(a){
 }
 navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.tm)tmAct(e.data.tm)});
 function start(p){
- S.timer={pid:p.id,start:Date.now(),last:Date.now(),brk:Date.now()};
+ S.timer={pid:p.id,start:Date.now(),last:Date.now(),brk:Date.now(),r0:p.rows};
  twSoon();
  window.mdAuto?.(p);
  wake(1);
@@ -68,14 +94,15 @@ function start(p){
  if(!solo())say('me','시작! 천천히 떠요')
 }
 function stop(){
- const t=S.timer,p=P(t.pid),s=commit();
+ const t=S.timer,p=P(t.pid),s=commit(),pc=pcAdd(p,s,p?r1(p.rows-(t.r0??p.rows)):0);
+ if(p&&!pc&&s>=60&&U(p)!='cm')p.pq={s,t:Date.now()};
  // 화면을 끈 채 알림에서 쉬었으면 서버에도 그만 뜬다고 알린다
  if(document.hidden&&S.acct&&dvTm){dvTm=0;api('dev',{h:1,tm:0}).catch(()=>{})}
  wake(0);
  sound();
  save();
  render();/* 뜨면서 계속 셌으면 다시 묻지 않는다 */if(s>=60&&p&&p.id==S.cur&&!(p.lt>t.start&&Date.now()-p.lt<9e5))return rowsSheet('얼마나 떴어요?',`${hm(s)} 떴어요. ${U(p)=='cm'?'길이':'단수'}만 적고 푹 쉬어요.`,p.id);
- toast(s<60?s>2?`${s}초 떴어요. 잘 쉬어요!`:'잘 쉬어요':`${hm(s)} 떴어요. 잘 쉬어요!`)
+ toast(s<60?s>2?`${s}초 떴어요. 잘 쉬어요!`:'잘 쉬어요':pc?pcCmp(p)||`${hm(s)} 떴어요. 뜨페는 한 단에 ${pcT(pc)}! 잘 쉬어요`:`${hm(s)} 떴어요. 잘 쉬어요!`)
 }
 function comeback(){
  const t=S.timer;

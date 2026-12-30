@@ -540,6 +540,8 @@ function setRows(p,n,sure){
  if(!d)return toast(`${n}${u}のままです`);
  if(d<=-3&&!sure){rdP=[p.id,n];return sheet(`<h2>${n}${u}に減らしますか？</h2><p>今は${p.rows}${u}です。${r1(-d)}${u}減ります。</p><div class="row"><button class="btn" data-a="close">そのままにする</button><button class="btn main" data-a="rowDn">減らす</button></div>`.replace('段に','段に'))}
  bump(p,d);
+ const pq=p.pq,pc=d>0&&pq&&Date.now()-pq.t<9e5?pcAdd(p,pq.s,d):0;
+ if(pc){save();return toast(pcCmp(p)||`${d}${u}足しました。1段に${pcT(pc)}のペース！`)}
  const c=u=='cm'?3:1,k=Math.round((d*c-okL)/c*10)/10;
  toast(d>0?okL>0?k>0?`${d}${u}足しました。今${n}${u}！宝物と部屋の家具には${k}${u}だけ数えました`:`${d}${u}足しました。今${n}${u}！今回は記録にだけ残しました`:`${d}${u}足しました。いま${n}${u}！`:`${n}${u}に直しました`.replace('段に','段に'))
 }

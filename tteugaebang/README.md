@@ -209,3 +209,4 @@
 - v206: 이름을 '페이스'로. 디자인팀 모양(design/pace206): 뜨기 카드 아래 줄 pcBar, 쉴 때 카드 pcEnd/pcShow, 자세히의 실 그림 pcRow. fit()의 need 가 줄 높이만큼 늘어남.
 - v207: 칭호 15개(town/07-titles.js, 디자인 design/title207). 뜨다 보면 저절로 얻고(S.tt.got) 하나를 골라 이름 아래에 건다(S.tt.on → put 의 tt → 서버 card 의 tt). 처음 얻은 칭호는 저절로 걸림. 집 관리 › 칭호 고르기. 알림·쉴 때 카드가 popover 로 떠도 위쪽 자리에 오게 CSS 고침.
 - v208: 칭호 50개(그림·묶음 창은 design/title208). 뜨린이→뜨내기. 고르는 창은 얻은 것을 위에 모으고 못 얻은 것은 6묶음으로 접음(TTLG). 조건은 TTLOK, 한 번에 뜬 시간은 S.tt.lg, 10단 넘게 푼 일은 S.tt.frog10.
+- v209: 위젯 새 모양(시안 design/widget209, 앱 쪽은 tteusup-app). 웹은 nat.js 에서 위젯에 페이스(pc·r0·pu), 오늘 뜬 단(td·tk), 칭호(tt·tl)를 더 보냄.

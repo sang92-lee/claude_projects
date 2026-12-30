@@ -20,7 +20,14 @@ function nvPush(){
    st:t&&t.pid==p.id?t.start:0,
    c:pcol(p),
    mk:(p.marks||[]).map(m=>[mkR(p,m),m.text]).filter(m=>m[0]<1e9&&m[0]>=p.rows-3).sort((a,b)=>a[0]-b[0]).slice(0,20),
-   dn:'다 떴어요!'
+   dn:'다 떴어요!',
+   pc:U(p)=='cm'?0:p.pc?.at(-1)?.[1]||0,
+   r0:t&&t.pid==p.id&&t.r0!=null?t.r0:-1,
+   pu:pcU(),
+   td:Math.round((S.days?.[dk()]?.[U(p)=='cm'?'cm':'rows']||0)*10)/10,
+   tk:dk(),
+   tt:TTL[S.tt?.on]?.n||'',
+   tl:TTL[S.tt?.on]?.t||0
   }:{p:''});
   if(o!=nvS){nvS=o;NV.setState(o)}
   const k=JSON.stringify([S.me,p&&pcol(p)]);
@@ -83,7 +90,7 @@ if(NV){
  wake=on=>NV.awake(!!on);
  tmNote=async ask=>{if(ask&&S.timer)NV.askNotify();nvPush()};
  navigator.share=async o=>NV.share([o.text,o.url].filter(Boolean).join('\n'));
- window.nvInit=()=>{nvReady=1;nvOps();nvPush()};
+ window.nvInit=()=>{nvReady=1;nvOps();nvPush();setTimeout(nvNew,4000)};
  window.nvSaved=ok=>{if(ok){S.backup=Date.now();save()}toast(ok?'파일로 저장했어요':'파일로 저장하지 못했어요')};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)nvOps()})
 }
@@ -147,3 +154,10 @@ if(!window.TteuNative?.bar){
 }
 // 예전 앱을 쓰고 있으면 새로 받는 길을 알려 준다
 const nvOld=t=>sheet(`<h2>앱을 새로 받아 주세요</h2><p class="muted">${t} 새 앱에서 돼요. 받아서 설치하면 지금 앱 위에 덮어써져요. 기록은 그대로 있어요.</p><button class="btn main wd" data-a="apk">새 앱 받기</button>`);
+
+// 예전 앱 파일을 쓰는 사람에게 새 위젯을 한 번만 알린다 (앱의 위젯 판 번호가 2보다 작을 때)
+function nvNew(){
+ if(!NV||(NV.wv?NV.wv():1)>=2||S.opt.wv>=2||!S.projects.length||$('#sheet').open)return;
+ S.opt.wv=2;save();
+ sheet(`<h2>위젯이 새로워졌어요</h2><p>홈 화면 위젯에 페이스, 오늘 뜬 단, 칭호가 보이고 되돌리기 단추가 생겼어요. 새 앱 파일을 받아 설치하면 바뀌어요. 기록은 그대로예요.</p><div class="row"><button class="btn main" data-a="apk">새 앱 파일 받기</button></div>`)
+}

@@ -1,0 +1,33 @@
+/* 달력 탭의 "내 페이스". pace3.css 뒤에 붙인다 */
+#calp{margin:14px 0 12px;scroll-margin-top:12px}
+#calp h2{margin:0 4px 10px;font:700 16px/24px var(--f);color:var(--ink)}
+.clpb{padding:14px 16px 16px}
+.clpg{display:block;width:100%;height:auto;overflow:visible;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.clpg .gl{stroke:var(--ln2,var(--line));stroke-width:1.5;stroke-dasharray:2 6}
+.clpg text{fill:var(--sub);font:500 13px/1 var(--f);font-variant-numeric:tabular-nums}
+.clpg text.on{fill:var(--ink);font-weight:700}
+.clpg .dt,.clpk .dt{fill:#FFF9EF;stroke-width:2}
+.clph{margin:4px 0 0;font:500 13px/18px var(--f);color:var(--sub);text-align:center}
+/* 종류 줄: 그래프 색 설명을 겸한다 */
+.clpk{margin:10px 0 0;padding:0;list-style:none;border-top:2px dashed var(--ln2,var(--line))}
+.clpk li{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:0 10px;padding:10px 0 0}
+.clpk li>svg{width:26px;height:14px;fill:none;stroke-linecap:round}
+.clpk .pck{font:600 14.5px/24px var(--f);color:var(--ink)}
+.clpk p{grid-column:2/-1;margin:1px 0 0;font:500 13.5px/19px var(--f);color:var(--sub);text-wrap:pretty}
+.clpk b{font:700 18px/24px var(--f);color:var(--ink);font-variant-numeric:tabular-nums}
+.clpk b i{margin-right:6px;font:500 13px/18px var(--f);color:var(--sub)}
+.clpk b small{margin-left:1px;font:500 13px/18px var(--f);color:var(--sub)}
+#calp h3{margin:14px 0 6px;padding-top:12px;border-top:2px dashed var(--ln2,var(--line));font:600 14px/20px var(--f);color:var(--ink)}
+.clp0{margin:6px 0 0;font:500 14.5px/22px var(--f);color:var(--ink);text-align:center;text-wrap:balance}
+.clp1{margin:4px 0;color:var(--sub)}
+.clpb .pcgs{margin:0}
+/* 작품 줄: 누르면 그 작품의 페이스 창 */
+.clpj .gr{display:flex;align-items:center;gap:10px;min-height:60px;padding:9px 12px 9px 16px;color:var(--ink)}
+.clpj span{flex:1;min-width:0}
+.clpj span b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 15px/22px var(--f)}
+.clpj span small{display:block;font:500 13px/18px var(--f);color:var(--sub)}
+.clpj strong{flex:none;font:700 17px/24px var(--f);font-variant-numeric:tabular-nums}
+.clpj strong{white-space:nowrap}.clpj strong small{display:inline;margin-left:1px;font:500 13px/18px var(--f);color:var(--sub)}
+.clpj svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--sub);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.clpj .gr:active{background:var(--soft)}
+:root[lang=ko] #calp{word-break:keep-all}

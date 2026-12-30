@@ -1,0 +1,28 @@
+/* 페이스의 바늘 종류. 13-dark.css 의 페이스 부분 바로 뒤에 붙인다 */
+.pck{display:inline-flex;align-items:center;gap:2px;font-style:normal;white-space:nowrap}
+.pck svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+/* 띠: '페이스' 아래에 작게 두 줄로. 옆으로는 자리를 거의 안 쓴다 */
+.pcn{flex:none}
+.pcn:has(.pck){display:flex;flex-direction:column;align-items:flex-start;margin-top:4px;font:600 12.5px/15px var(--f)}
+.pcn .pck{margin-left:-2px;font:600 12px/15px var(--f);color:var(--hs)}
+.pcv.on .pck{color:#7A4A58}
+:root.night .pcv.on .pck{color:#F0C4CF}
+.pcv b,.pcv small{flex:none}
+.hm .pcv em{margin-left:8px}
+/* 쉴 때 카드 */
+.pcz .m .pck{margin-left:7px;padding:1px 9px 1px 6px;border-radius:11px;background:var(--soft);color:var(--ink);font:600 13px/20px var(--f)}
+/* 작품 창: 내 평균 */
+.pcka{margin-top:10px;padding-top:10px;border-top:2px dashed var(--ln2,var(--line))}
+.pcka p{margin:0 0 6px;font:500 13px/18px var(--f);color:var(--sub)}
+.pcka>div{display:flex;gap:8px}
+.pcka span{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 8px;box-sizing:border-box;padding:7px 11px;border-radius:12px;color:var(--sub)}
+.pcka .pck{font:600 13px/20px var(--f)}
+.pcka b{font:700 17px/24px var(--f);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pcka small{margin-left:1px;font:500 13px/18px var(--f)}
+.pcka .on{background:#FCE3E8;color:#A93553}
+.pcka .on b{font-weight:800}
+.pcka .on small{color:#7A4A58}
+:root.night .pcka .on{background:#6A3A55;color:#FFD3DC}
+:root.night .pcka .on small{color:#F0C4CF}
+@media(max-height:700px){.pcn:has(.pck){margin-top:4px;font-size:12px;line-height:14px}.pcn .pck{font-size:11.5px;line-height:14px}}
+@media(max-width:340px){.hm .pcv{padding:0 12px 0 10px}.hm .pci{margin-right:5px}.hm .pcv b{margin-left:5px}.hm .pcv small{margin-left:1px;font-size:12px}.hm .pcv em{margin-left:4px}}

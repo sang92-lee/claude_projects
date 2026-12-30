@@ -1777,7 +1777,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>アカウントと設定</h2>${nwNew()?`<div class="grp">${NWR()}</div>`:''}<div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'お客さん')}</b><small>${S.acct?`${esc(S.acct)}のアカウントでログインしています`:'まだログインしていません'}</small></span></div>${S.town?gon('nameS','名前を変える','あみもりでの呼び名、1回だけ'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','家のかぎを見る')+gon('twLeave','あみもりから引っ越す','家を空けて出ていきます'):''}</div>
  <h3>編んでいるあいだ</h3><div class="grp">${grw('段を書いたか聞く','編んでいる途中、しばらく段を書いていないとき',pick('opt.ask',o.ask,[[0,'オフ'],[20,'20分'],[30,'30分'],[60,'1時間']]))}${grw('手首を休めるお知らせ','画面をつけているあいだ',pick('opt.brk',o.brk,[[0,'オフ'],[20,'20分'],[40,'40分'],[60,'1時間']]))}${swr('opt.hap',o.hap!==false,'押したらトンと振動')}${gon('alSheet','アラーム','壁の時計を押しても開きます')}${gon('snd','音','音楽、環境音、針の音')}</div>
  <h3>あみもりの村</h3><div class="grp">${swr('opt.mm',o.mm!==false,'小さな地図を表示')}${swr('opt.ch',o.ch!==false,'ほかの人の言葉を表示')}${S.blk?.length?gon('tkList','言葉を見ない人',`${S.blk.length}人`):''}</div>
- <h3>アプリ</h3><div class="grp">${nwNew()?'':NWR()}${gon('voc','意見を送る','困ったことやほしいものを教えてください')}${gon('tpRe','使い方をもう一度見る','最初のときのように、タブごとに1つずつ案内します')}${gon('prv','プライバシーについて','何を保存して、だれに見えるのか')}${grw('言語 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','ホーム画面にウィジェットを置く','アプリを開かなくても一段書けます'):'':(AND?'':gon('install','ホーム画面に追加','アプリのようにすぐ開けます'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','アプリをインストール','ウィジェットと「編み中」通知が使えます'):''}<details class="gr fz"><summary>ファイルにも保存しておく</summary><p class="muted">${S.backup?`最後の保存: ${dk(S.backup)}`:'アカウントとは別に、すべての記録を1つのファイルで保存しておけます。'}</p><div class="row"><button class="btn" data-a="backup">ファイルに保存</button><button class="btn" data-a="restore">読み込む</button></div><button class="btn wd" data-a="snaps">数日前に戻す</button></details></div><p class="muted ver">${'あみもり'} 195</p>`)
+ <h3>アプリ</h3><div class="grp">${nwNew()?'':NWR()}${gon('voc','意見を送る','困ったことやほしいものを教えてください')}${gon('tpRe','使い方をもう一度見る','最初のときのように、タブごとに1つずつ案内します')}${gon('prv','プライバシーについて','何を保存して、だれに見えるのか')}${grw('言語 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','ホーム画面にウィジェットを置く','アプリを開かなくても一段書けます'):'':(AND?'':gon('install','ホーム画面に追加','アプリのようにすぐ開けます'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','アプリをインストール','ウィジェットと「編み中」通知が使えます'):''}<details class="gr fz"><summary>ファイルにも保存しておく</summary><p class="muted">${S.backup?`最後の保存: ${dk(S.backup)}`:'アカウントとは別に、すべての記録を1つのファイルで保存しておけます。'}</p><div class="row"><button class="btn" data-a="backup">ファイルに保存</button><button class="btn" data-a="restore">読み込む</button></div><button class="btn wd" data-a="snaps">数日前に戻す</button></details></div><p class="muted ver">${'あみもり'} 196</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -2556,16 +2556,17 @@ function dueS(p){
 }
 /* ---------- 탭마다 처음 눌렀을 때: 큰 단추를 하나씩 짚어 준다. 톡 누르면 다음, 한 번 보면 다시 안 뜬다 ---------- */
 const TPS={
- home:[['.yb','1段編めましたか？','毛糸玉を押すと段数が増えます'],['[data-a=timer]','時間もはかります','押すと編んだ時間がたまります'],['.talk','みんなで編もう','ここから村に行けます']],
+ home:[['.yb','1段編めましたか？','毛糸玉を押すと段数が増えます'],['[data-a=timer]','時間もはかります','押すと編んだ時間がたまります'],['.talk[data-a=twOut]','みんなで編もう','ここから村に行けます']],
  work:[['.head .main','新しい作品はここから','何を編むか選んで記録します'],['#wkl .item','編んでいる作品','押すと写真や編み図、メモが見られます'],['[data-a=edu],.page [data-a=edGo]','編み方を習う','絵を見ながら1動作ずつまねします']],
- town:[['.twj','歩いてみよう','丸を動かすと、その方向に歩きます'],['.mm','森の地図','押すとほかの森に行けます'],['.fb.pri','軒','ここで部屋を飾って作品をかけます'],['[data-a=coS]','ココ','困ったら私に聞いてね']],
+ town:[['.twj','歩いてみよう','丸を動かすと、その方向に歩きます'],['.mm','森の地図','押すとほかの森に行けます'],['.fb.pri','わが家','ここで部屋を飾って作品をかけます'],['[data-a=coS]','ココ','困ったら私に聞いてね']],
  yarn:[['.head .main','糸を撮って入れます','写真の毛糸玉がかごに入ります'],['[data-a=ysTab]:nth-of-type(2)','針もあります','持っている針を書いておくと、同じ物を買わずにすみます']],
  cal:[['.cal','編んだ日が集まります','1段でも編むと毛糸玉がつきます'],['.sum','今月の記録','編んだ日数、時間、段数が見えます']]
 };
 let tpT=0;
 const tpOn=()=>$('#tp');
 // 화면에 있는 것만 고른다. 아직 없는 단추는 건너뛴다
-const tpL=()=>(TPS[tab]||[]).filter(([q])=>{const e=document.querySelector('#view '+q),r=e?.getBoundingClientRect();return r&&r.width&&r.bottom>20});
+const tpSeen=k=>S.opt.t1s?.[k]||[];
+const tpL=()=>(TPS[tab]||[]).map((s,i)=>[...s,i]).filter(([q,,,i])=>{if(tpSeen(tab).includes(i))return 0;const e=document.querySelector('#view '+q),r=e?.getBoundingClientRect();return r&&r.width&&r.bottom>20});
 function tpGo(){
  clearTimeout(tpT);
  if(S.opt.t1?.[tab]||tpOn())return;
@@ -2576,24 +2577,35 @@ function tpGo(){
   // 뜨기 화면은 뜨는 작품이 생긴 다음에 알려 준다
   const L=k=='home'&&!cur()?[]:tpL();
   if(!L.length)return;
-  (S.opt.t1||={})[k]=1;
-  save();
   const e=document.createElement('div');
   e.id='tp';
   e.setAttribute('role','dialog');
   e.setAttribute('aria-modal','true');
+  e.L=L;
+  e.k=k;
   document.body.append(e);
   tpDraw(e,L,0);
   e.addEventListener('click',v=>{
    v.stopPropagation();
    hap('tick');
    const i=+e.dataset.i+1;
-   if(v.target.closest('.tpx')||i>=L.length||tab!=k)return tpEnd();
+   if(v.target.closest('.tpx')||i>=L.length||tab!=k)return tpEnd(1);
    tpDraw(e,L,i)
   })
  },650)
 }
-function tpEnd(){tpOn()?.remove()}
+// 끝까지 봤거나 그만 보기를 눌렀을 때만 봤다고 적는다. 화면이 돌거나 뒤로 가서 꺼진 것은 다시 보여 준다
+function tpEnd(done){
+ const e=tpOn();
+ if(!e)return;
+ if(done===1&&e.L){
+  const s=new Set([...tpSeen(e.k),...e.L.map(q=>q[3])]);
+  (S.opt.t1s||={})[e.k]=[...s];
+  if(s.size>=TPS[e.k].length)(S.opt.t1||={})[e.k]=1;
+  save()
+ }
+ e.remove()
+}
 function tpDraw(e,L,i){
  const[q,h,t]=L[i],o=document.querySelector('#view '+q);
  if(!o)return tpEnd();
@@ -2602,12 +2614,15 @@ function tpDraw(e,L,i){
  e.dataset.i=i;
  e.innerHTML=`<i class="tph" style="left:${r.left-p}px;top:${r.top-p}px;width:${r.width+p*2}px;height:${r.height+p*2}px;border-radius:${round&&!o.matches('.yb')?'50%':rd+'px'}"></i><div class="tpb" style="${up?`bottom:${innerHeight-r.top+20}px`:`top:${Math.min(r.bottom+20,innerHeight-190)}px`}"><span class="tpc">${coS()}</span><span class="tpm"><b>${h}</b><p>${t}</p></span><span class="tpn"><button class="tpx">${i<L.length-1?'止める':''}</button><em>${L.length>1?`${i+1}/${L.length}`:''}</em><button class="btn main tpk">${i<L.length-1?'次へ':'わかりました'}</button></span></div>`;
  fillImgs(e);
+ // 작은 화면이나 가로 화면에서 말풍선이 밖으로 나가지 않게
+ const b=e.querySelector('.tpb'),br=b.getBoundingClientRect();
+ if(br.top<8){b.style.bottom='auto';b.style.top='8px'}else if(br.bottom>innerHeight-8){b.style.top='auto';b.style.bottom='8px'}
  e.setAttribute('aria-label',h);
  e.querySelector('.tpk').focus({preventScroll:true})
 }
-addEventListener('resize',tpEnd);
-addEventListener('popstate',tpEnd);
-Object.assign(A,{tpRe(){S.opt.t1={};save();close();tpEnd();tab='home';render();toast(cur()?'タブを押すと、もう一度1つずつ案内します':'作品を選ぶと、編む画面も案内します')}});
+addEventListener('resize',()=>{const e=tpOn();if(e?.L)tpDraw(e,e.L,+e.dataset.i)});
+addEventListener('popstate',()=>{if(tpOn()){tpEnd();tpGo()}});
+Object.assign(A,{tpRe(){S.opt.t1={};S.opt.t1s={};save();close();tpEnd();tab='home';render();toast(cur()?'タブを押すと、もう一度1つずつ案内します':'作品を選ぶと、編む画面も案内します')}});
 /* ---------- 공지사항: 만든 사람이 올린 소식. 새 공지는 설정 단추에 N, 큰 공지는 앱을 열 때 한 번만 ---------- */
 let NW={l:[],own:0,t:0};
 const nwNew=()=>NW.l.some(q=>q.t>(S.opt.nwR||0)),
@@ -2617,7 +2632,7 @@ nwLink=q=>q.u?`<a class="btn nwu" href="${esc(q.u)}" target="_blank" rel="noopen
 async function nwGet(f){
  if(typeof S=='undefined'||!S.opt||typeof api!='function')return setTimeout(nwGet,1500);
  if(f!==1&&Date.now()-NW.t<6e5)return;
- try{const r=await api('news');NW={l:r.l||[],own:r.own,t:Date.now()}}catch(x){return}
+ try{const r=await api('news');NW={l:r.l||[],own:r.own,t:Date.now()}}catch(x){NW.er=1;return}
  // 처음 온 사람에게 오래된 공지를 새것처럼 보이지 않는다
  if(S.opt.nwR==null){S.opt.nwR=Date.now()-14*864e5;save()}
  nwDot();
@@ -2637,14 +2652,14 @@ Object.assign(A,{
  async news(){
   await nwGet(1);
   const was=S.opt.nwR||0;
-  smk('news',A.news),sheet(`<h2>お知らせ</h2>${NW.l.length?`<div class="nwl">${NW.l.map(q=>`<article class="nwr${q.t>was?' new':''}"><small>${nwDay(q.t)}${q.t>was?'<span class="sr"> 新しいお知らせ</span>':''}</small><b>${esc(q.h)}</b><p>${esc(q.x)}</p>${nwLink(q)}${NW.own?`<button type="button" class="btn nwd" data-a="nwDel" data-id="${q.i}">消す</button>`:''}</article>`).join('')}</div>`:'<p class="nwe">お知らせはまだありません</p>'}${NW.own?`<div class="nwf"><label class="f">タイトル<input id="nwh" maxlength="40"></label><label class="f">内容<textarea id="nwx" maxlength="800" rows="4"></textarea></label><label class="f">リンク（なくてもOK）<input id="nwu" maxlength="200" inputmode="url" placeholder="https://"></label><label class="eye"><input type="checkbox" id="nwg"> アプリを開いたとき大きく表示</label><button type="button" class="btn main wd" data-a="nwAdd">お知らせを出す</button></div>`:''}<div class="grp nwv">${gon('voc','意見を送る','困ったことやほしいものを教えてください')}</div>`);
+  smk('news',A.news),sheet(`<h2>お知らせ</h2>${NW.l.length?`<div class="nwl">${NW.l.map(q=>`<article class="nwr${q.t>was?' new':''}"><small>${nwDay(q.t)}${q.t>was?'<span class="sr"> 新しいお知らせ</span>':''}</small><b>${esc(q.h)}</b><p>${esc(q.x)}</p>${nwLink(q)}${NW.own?`<button type="button" class="btn nwd" data-a="nwDel" data-id="${q.i}">消す</button>`:''}</article>`).join('')}</div>`:NW.er&&!NW.t?'<p class="nwe">お知らせを読み込めませんでした。インターネット接続を確認してください</p>':'<p class="nwe">お知らせはまだありません</p>'}${NW.own?`<div class="nwf"><label class="f">タイトル<input id="nwh" maxlength="40"></label><label class="f">内容<textarea id="nwx" maxlength="800" rows="4"></textarea></label><label class="f">リンク（なくてもOK）<input id="nwu" maxlength="200" inputmode="url" placeholder="https://"></label><label class="eye"><input type="checkbox" id="nwg"> アプリを開いたとき大きく表示</label><button type="button" class="btn main wd" data-a="nwAdd">お知らせを出す</button></div>`:''}<div class="grp nwv">${gon('voc','意見を送る','困ったことやほしいものを教えてください')}</div>`);
   if(NW.l[0]&&NW.l[0].t>was){S.opt.nwR=NW.l[0].t;save();nwDot()}
  },
  async nwAdd(i,e,el){
   const h=$('#nwh').value.trim(),x=$('#nwx').value.trim(),u=$('#nwu').value.trim();
   if(!h)return $('#nwh').focus();
   if(!x)return $('#nwx').focus();
-  if(u&&!/^https:\/\/\S+$/.test(u))return toast('リンクは https:// で始めてください');
+  if(u&&!/^https:\/\/[^\s<>"'\\]{4,190}$/.test(u))return toast('リンクは https:// で始め、引用符なしで190文字までです');
   if(!twice(el,'もう一度押すと全員に表示されます'))return;
   el.disabled=true;
   try{await api('news',{h,x,u,big:$('#nwg').checked?1:0});toast('お知らせを出しました');A.news()}catch(x){el.disabled=false;oops(x)}
@@ -2654,3 +2669,67 @@ Object.assign(A,{
 });
 setTimeout(nwGet,2500);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)nwGet()});
+/* ---------- 코코 주민 쪽지: 봇 주민이 우편함에 넣고 가는 짧은 쪽지 ----------
+   오랜만에 오면 반기고, 하루에 한 번 몇 단만 같이 뜨자고 한다. 다 뜨면 고맙다는 쪽지가 온다.
+   안 해도 아무 일 없고, 다음 날 새 쪽지가 온다. 서버를 쓰지 않고 폰에만 적는다(S.fm) */
+const FMN=[['보풀이','sheep','#F3E9DA','#8FBAD6','muff'],['또롱이','fox','#E5956A','#93B08C','beret'],['알록이','chick','#F2C25B','#B79CCB','ribbon'],['꾸벅이','koala','#B9B4C4','#F3E3C8','hat'],['첫코','hog','#C9A98A','#F09A9F','flower']],
+FMA=[3,5,4,6,5,3,8],
+fmDn=d=>Math.round(new Date(d+'T00:00:00').getTime()/864e5),
+fmRows=()=>Math.floor(S.days?.[dk()]?.rows||0),
+fmNew=()=>(S.fm?.l||[]).filter(q=>q.nw).length,
+fmFace=b=>`<svg class="fmf" viewBox="-68 -162 136 178" aria-hidden="true">${critter(FMN[b][1],FMN[b][2],{cloth:FMN[b][3],acc:FMN[b][4],knit:false})}</svg>`;
+function fmPut(k,a,b){
+ const f=S.fm;
+ f.l.unshift({i:Date.now().toString(36)+k,t:Date.now(),k,a,b,nw:1});
+ f.l=f.l.slice(0,10)
+}
+// 쪽지 글: 볼 때 만든다. 그래야 고른 말로 나온다
+function fmT(q){
+ const[n,m]=q.a;
+ if(q.k=='hi')return`${n}日ぶりですね！そのあいだに私はマフラーを${m}段編みました。ポストの前を通るたびに思い出していました。今日は1段だけでも十分です。`;
+ if(q.k=='ty')return`今日は${n}段いっしょに編んでくれてありがとう。おかげで私も最後まで編めました。いっしょに編んだ日が${m}日になりました。`;
+ const a=S.fm.ask,on=a&&a.i==q.i&&a.d==dk()&&!a.done;
+ return`今日、私と${n}段だけいっしょに編みませんか？私もいま編んでいます。できなくても大丈夫です。`+(on?` （${Math.min(n,Math.max(0,fmRows()-a.r0))}/${n}段）`:'')
+}
+const fmList=()=>{
+ const l=S.fm?.l||[];
+ if(!l.length)return'';
+ const h=`<h3 class="fmh">ココの住民が入れていったメモ</h3>${l.map(q=>`<div class="mlr fmr${q.nw?' nw':''}">${fmFace(q.b)}<b>${FMN[q.b][0]}</b><small>${mlDay(q.t)}</small>${q.nw?'<i class="mln" role="img" aria-label="新しい手紙">N</i>':''}<p>${fmT(q)}</p></div>`).join('')}${S.fm.n?`<p class="muted fmc">ココの住民といっしょに編んだ日 ${S.fm.n}日</p>`:''}`;
+ for(const q of l)q.nw=0;
+ save();
+ return h
+};
+// 앱을 열 때와 마을에 들어갈 때 본다
+function fmTick(){
+ if(typeof S=='undefined'||!S.town||!S.days)return;
+ const f=S.fm||={l:[],seen:'',ask:null,n:0},d=dk(),dn=fmDn(d);
+ let put=0;
+ if(f.seen&&f.seen!=d){const g=dn-fmDn(f.seen);if(g>=3){fmPut('hi',[g,4+g*3%17],(dn+2)%5);put=1}}
+ if(f.ask?.d!=d){
+  const b=dn%5,n=FMA[dn%7];
+  fmPut('ask',[n],b);
+  f.ask={d,b,n,r0:fmRows(),done:0,i:f.l[0].i};
+  put=1
+ }
+ if(f.seen!=d||put){f.seen=d;save()}
+ if(put&&typeof T!='undefined'){T.ml=(T.ml||0)+1}
+ return put
+}
+// 오늘 부탁한 만큼 떴는지 본다
+function fmCheck(){
+ const a=typeof S!='undefined'&&S.fm?.ask;
+ if(!a||a.done||document.hidden)return;
+ if(a.d!=dk())return void fmTick();
+ if(fmRows()<a.r0)a.r0=fmRows();
+ if(fmRows()-a.r0<a.n)return;
+ a.done=1;
+ S.fm.n=(S.fm.n||0)+1;
+ fmPut('ty',[a.n,S.fm.n],a.b);
+ save();
+ if(typeof T!='undefined')T.ml=(T.ml||0)+1;
+ fx('mail');
+ hap('ok');
+ toast(`${FMN[a.b][0]}がポストにお礼のメモを入れました`)
+}
+setTimeout(()=>{fmTick();setInterval(fmCheck,4000)},3000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)fmTick()});

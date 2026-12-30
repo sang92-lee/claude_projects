@@ -128,7 +128,7 @@ async function wood(f,force){
   T.err=0;
   T.woods.set(f,{at:Date.now(),m:new Map(r.l.map(h=>[h.s,h]))});
   if(T.woods.size>14)T.woods.delete(T.woods.keys().next().value);
-  if(S.town){twDot(r.gift);palN(r.rq);T.ml=r.ml||0}
+  if(S.town){twDot(r.gift);palN(r.rq);T.ml=(r.ml||0)+fmNew()}
  }catch(e){T.err=1;if(!T.told){T.told=1;oops(e)}}
 }
 const twDot=n=>{T.gift=n;$('.twb .pri .dot')?.toggleAttribute('hidden',!(n>(S.town?.gs||0)))};

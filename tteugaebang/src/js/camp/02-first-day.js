@@ -155,14 +155,26 @@ const RC='23456789ABCDEFGHJKMNPQRSTUVWXYZ',
 rcN=v=>String(v||'').normalize('NFKC').toUpperCase().replace(/[^0-9A-Z]/g,''),
 rcKey=v=>acKey('rc:',rcN(v));
 function rcCode(){let s='';while(s.length<16)for(const b of crypto.getRandomValues(new Uint8Array(24)))if(b<248&&s.length<16)s+=RC[b%31];return s.match(/.{4}/g).join('-')}
-async function rcMake(){
- const c=rcCode();
+let rcP='',rcNet='';
+async function rcMake(c){
+ c=typeof c=='string'&&c?c:rcCode();
  try{await api('acct',{m:'rc',id:S.acct,k:await rcKey(c)})}catch(x){
-  return toast(x.message=='slow'?'잠깐 뒤에 다시 눌러 주세요':'복구 번호를 못 만들었어요. 계정 관리에서 다시 받을 수 있어요')
+  if(x.message=='slow')return toast('잠깐 뒤에 다시 눌러 주세요');
+  // 같은 번호로 다시 보낸다. 서버에는 저장됐는데 답만 끊겼어도 번호가 어긋나지 않는다
+  rcP=c;
+  return sheet('<h2>복구 번호를 저장하지 못했어요</h2><p>인터넷 연결을 확인하고 다시 눌러 주세요. 저장이 끝나기 전에는 전에 받은 번호가 통하지 않을 수 있어요.</p><button class="btn main wd" data-a="rcAgain">다시 하기</button>')
  }
+ rcP='';
  sheet(`<h2>복구 번호를 적어 두세요</h2><p>비밀번호를 잊으면 이 번호로 다시 정할 수 있어요.<br>지금 한 번만 보여 드려요.</p><p class="rcc" translate="no">${c}</p><p class="muted">화면을 찍어 두거나 종이에 적어 주세요. 다른 사람에게는 알려 주지 마세요.</p><button class="btn wd" data-a="rcCp" data-id="${c}">복사하기</button><button class="btn main wd" data-a="close">적어 뒀어요</button>`)
 }
-const rcNew=()=>sheet('<h2>복구 번호를 새로 받을까요?</h2><p>새 번호를 받으면 전에 받은 번호는 못 써요.</p><button class="btn main wd" data-a="rcGo">새로 받기</button><button class="lk" data-a="acMan" style="display:block">그만두기</button>');
+const rcNew=()=>sheet('<h2>복구 번호를 새로 받을까요?</h2><p>새 번호를 받으면 전에 받은 번호는 못 써요.</p><form data-tw="rcn"><label class="dn"><span class="pl">지금 비밀번호</span><input name="pw0" type="password" maxlength="64" autocomplete="current-password" required></label><p class="ace" role="alert"></p><button class="btn main" style="width:100%">새로 받기</button></form><button class="lk" data-a="acMan" style="display:block">그만두기</button>');
+document.addEventListener('submit',async e=>{
+ const F=e.target;
+ if(F.dataset?.tw!='rcn')return;
+ e.preventDefault();
+ if(await acKey(S.acct,new FormData(F).get('pw0')||'')!=S.fk)return void(F.querySelector('.ace').textContent='지금 비밀번호가 달라요');
+ rcMake()
+});
 const rcAsk=()=>sheet(`<h2>비밀번호 다시 정하기</h2><form data-tw="rcv"><p class="muted">계정을 만들 때 받은 복구 번호가 있어야 해요.</p><label class="dn"><span class="pl">아이디</span><input name="id" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" required></label><label class="dn"><span class="pl">복구 번호</span><input name="rc" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-2345-EFGH-6789" required></label><label class="dn"><span class="pl">새 비밀번호</span><input name="pw1" type="password" maxlength="64" autocomplete="new-password" placeholder="8자 이상" required></label>${pwEye}<p class="ace" role="alert"></p><button class="btn main" style="width:100%">새 비밀번호로 바꾸기</button></form><button class="lk" data-a="acIn" style="display:block">로그인으로 돌아가기</button>`);
 document.addEventListener('submit',async e=>{
  const F=e.target;
@@ -187,12 +199,14 @@ document.addEventListener('submit',async e=>{
  }catch(q){
   b.disabled=false;
   b.textContent=tx;
-  er({login:'아이디나 복구 번호가 달라요',slow:'여러 번 시도해서 잠깐 쉬어야 해요. 10분 뒤에 다시 해주세요'}[q.message]||'인터넷 연결을 확인하고 다시 눌러 주세요')
+  const m=q.message;
+  if(m!='login'&&m!='slow')rcNet=id;
+  er(m=='login'&&rcNet==id?'방금 바뀌었을 수 있어요. 로그인 화면에서 새 비밀번호를 넣어 보세요':{login:'아이디나 복구 번호가 달라요',slow:'여러 번 시도해서 잠깐 쉬어야 해요. 10분 뒤에 다시 해주세요'}[q.message]||'인터넷 연결을 확인하고 다시 눌러 주세요')
  }
 });
 // 개인정보 안내: 실제로 저장하고 보내는 것만 적는다. 저장하는 것이 바뀌면 여기도 고친다
 const prv=()=>sheet(`<h2>개인정보 안내</h2><h3>이 폰에만 있는 것</h3><p>계정을 만들지 않으면 뜨개 기록, 사진, 도안은 이 폰에만 저장돼요.</p><h3>계정을 만들면</h3><p>뜨개 기록, 사진, 도안이 서버에 저장돼요. 다른 사용자에게는 보이지 않아요. 비밀번호는 서버로 보내지 않고, 아이디와 복구 번호는 알아볼 수 없게 바꾼 값만 둬요. 이메일과 전화번호는 받지 않아요.</p><h3>뜨숲 마을에 이사 오면</h3><p>별명, 꼬물이, 집, 걸어 둔 작품, 지금 뜨는 중인지가 다른 사람에게 보여요. 쪽지와 올린 글, 사진은 서버에 저장돼요. 마을에서 한 말은 저장하지 않고, 신고를 살펴보려고 마지막 몇 마디만 잠깐 기억해요.</p><h3>다른 회사로 가는 것</h3><p>서버는 클라우드플레어(Cloudflare)를 써요. 사진으로 실을 넣으면 그 사진 한 장을 앤트로픽(Anthropic)의 AI가 읽고, 우리 서버에는 사진을 저장하지 않아요. 창밖 날씨는 고른 도시나 10km쯤으로 어림한 위치를 오픈메테오(Open-Meteo)에 물어봐요. 알림을 켜면 폰 회사의 알림 서버를 거쳐요.</p><h3>지우고 싶을 때</h3><p>계정과 설정에서 계정을 지우거나 이사 가면 집과 기록, 사진이 서버에서 지워져요. 광고에 쓰거나 팔지 않아요.</p><h3>만 14세 미만이라면</h3><p>보호자에게 먼저 물어보고 함께 써 주세요.</p><p class="muted">궁금한 점은 의견 보내기로 물어봐 주세요. 2026년 12월 30일부터</p>`);
-Object.assign(WA,{prv,rcNew,rcAsk,rcGo:()=>rcMake(),async rcCp(c){try{await navigator.clipboard.writeText(c);toast('복사했어요. 안전한 곳에 붙여 두세요')}catch(e){toast('복사하지 못했어요. 화면을 찍어 두세요')}}});
+Object.assign(WA,{prv,rcNew,rcAsk,rcAgain:()=>rcMake(rcP),async rcCp(c){try{await navigator.clipboard.writeText(c);toast('복사했어요. 안전한 곳에 붙여 두세요')}catch(e){toast('복사하지 못했어요. 화면을 찍어 두세요')}}});
 Object.assign(WA,{acNew:()=>acSheet('new'),acIn:()=>acSheet('in')});
 // 서버에 있는 내 집으로 들어간다 (열쇠, 로그인 둘 다)
 function comeHome(r){

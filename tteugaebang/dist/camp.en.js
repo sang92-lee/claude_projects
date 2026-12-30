@@ -616,14 +616,26 @@ const RC='23456789ABCDEFGHJKMNPQRSTUVWXYZ',
 rcN=v=>String(v||'').normalize('NFKC').toUpperCase().replace(/[^0-9A-Z]/g,''),
 rcKey=v=>acKey('rc:',rcN(v));
 function rcCode(){let s='';while(s.length<16)for(const b of crypto.getRandomValues(new Uint8Array(24)))if(b<248&&s.length<16)s+=RC[b%31];return s.match(/.{4}/g).join('-')}
-async function rcMake(){
- const c=rcCode();
+let rcP='',rcNet='';
+async function rcMake(c){
+ c=typeof c=='string'&&c?c:rcCode();
  try{await api('acct',{m:'rc',id:S.acct,k:await rcKey(c)})}catch(x){
-  return toast(x.message=='slow'?'Please try again in a moment':'Couldn\'t make a recovery code. You can get one in Manage account')
+  if(x.message=='slow')return toast('Please try again in a moment');
+  // 같은 번호로 다시 보낸다. 서버에는 저장됐는데 답만 끊겼어도 번호가 어긋나지 않는다
+  rcP=c;
+  return sheet('<h2>Couldn\'t save your recovery code</h2><p>Check your internet connection and tap again. Until it\'s saved, your old code may not work.</p><button class="btn main wd" data-a="rcAgain">Try again</button>')
  }
+ rcP='';
  sheet(`<h2>Write down your recovery code</h2><p>If you forget your password, you can reset it with this code.<br>We show it only once.</p><p class="rcc" translate="no">${c}</p><p class="muted">Take a screenshot or write it on paper. Don't share it with anyone.</p><button class="btn wd" data-a="rcCp" data-id="${c}">Copy</button><button class="btn main wd" data-a="close">I wrote it down</button>`)
 }
-const rcNew=()=>sheet('<h2>Get a new recovery code?</h2><p>A new code makes the old one stop working.</p><button class="btn main wd" data-a="rcGo">Get a new code</button><button class="lk" data-a="acMan" style="display:block">Cancel</button>');
+const rcNew=()=>sheet('<h2>Get a new recovery code?</h2><p>A new code makes the old one stop working.</p><form data-tw="rcn"><label class="dn"><span class="pl">Current password</span><input name="pw0" type="password" maxlength="64" autocomplete="current-password" required></label><p class="ace" role="alert"></p><button class="btn main" style="width:100%">Get a new code</button></form><button class="lk" data-a="acMan" style="display:block">Cancel</button>');
+document.addEventListener('submit',async e=>{
+ const F=e.target;
+ if(F.dataset?.tw!='rcn')return;
+ e.preventDefault();
+ if(await acKey(S.acct,new FormData(F).get('pw0')||'')!=S.fk)return void(F.querySelector('.ace').textContent='The current password isn\'t right');
+ rcMake()
+});
 const rcAsk=()=>sheet(`<h2>Reset your password</h2><form data-tw="rcv"><p class="muted">You need the recovery code you got when you made your account.</p><label class="dn"><span class="pl">ID</span><input name="id" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" required></label><label class="dn"><span class="pl">Recovery code</span><input name="rc" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-2345-EFGH-6789" required></label><label class="dn"><span class="pl">New password</span><input name="pw1" type="password" maxlength="64" autocomplete="new-password" placeholder="At least 8 characters" required></label>${pwEye}<p class="ace" role="alert"></p><button class="btn main" style="width:100%">Set new password</button></form><button class="lk" data-a="acIn" style="display:block">Back to log in</button>`);
 document.addEventListener('submit',async e=>{
  const F=e.target;
@@ -648,12 +660,14 @@ document.addEventListener('submit',async e=>{
  }catch(q){
   b.disabled=false;
   b.textContent=tx;
-  er({login:'That ID or recovery code doesn\'t match',slow:'Too many tries, so let\'s take a short break. Please try again in 10 minutes'}[q.message]||'Please check your internet connection and tap again')
+  const m=q.message;
+  if(m!='login'&&m!='slow')rcNet=id;
+  er(m=='login'&&rcNet==id?'It may have just been changed. Try logging in with your new password':{login:'That ID or recovery code doesn\'t match',slow:'Too many tries, so let\'s take a short break. Please try again in 10 minutes'}[q.message]||'Please check your internet connection and tap again')
  }
 });
 // 개인정보 안내: 실제로 저장하고 보내는 것만 적는다. 저장하는 것이 바뀌면 여기도 고친다
 const prv=()=>sheet(`<h2>Privacy</h2><h3>What stays on this phone</h3><p>Without an account, your knitting records, photos and patterns are saved only on this phone.</p><h3>If you make an account</h3><p>Your knitting records, photos and patterns are saved on the server. Other users can't see them. Your password is never sent to the server, and your ID and recovery code are kept only in scrambled form. We don't ask for an email or phone number.</p><h3>If you move into the village</h3><p>Other people can see your nickname, Wiggly, house, the pieces you hang up, and whether you're knitting now. Notes, posts and photos you share are saved on the server. What you say in the village isn't saved; only the last few lines are kept briefly so reports can be checked.</p><h3>What goes to other companies</h3><p>Our server runs on Cloudflare. When you add yarn from a photo, Anthropic's AI reads that one photo, and we don't save it on our server. For the weather outside the window, we send Open-Meteo the city you picked or a location rounded to about 10 km. Notifications go through your phone maker's service.</p><h3>When you want it deleted</h3><p>Delete your account or move out in Account and settings, and your house, records and photos are removed from the server. We don't use them for ads or sell them.</p><h3>If you're under 14</h3><p>Please ask a parent or guardian first and use it together.</p><p class="muted">If you have questions, use Send feedback. In effect from December 30, 2026</p>`);
-Object.assign(WA,{prv,rcNew,rcAsk,rcGo:()=>rcMake(),async rcCp(c){try{await navigator.clipboard.writeText(c);toast('Copied. Please paste it somewhere safe')}catch(e){toast('Couldn\'t copy. Take a screenshot instead')}}});
+Object.assign(WA,{prv,rcNew,rcAsk,rcAgain:()=>rcMake(rcP),async rcCp(c){try{await navigator.clipboard.writeText(c);toast('Copied. Please paste it somewhere safe')}catch(e){toast('Couldn\'t copy. Take a screenshot instead')}}});
 Object.assign(WA,{acNew:()=>acSheet('new'),acIn:()=>acSheet('in')});
 // 서버에 있는 내 집으로 들어간다 (열쇠, 로그인 둘 다)
 function comeHome(r){

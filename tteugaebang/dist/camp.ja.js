@@ -616,14 +616,26 @@ const RC='23456789ABCDEFGHJKMNPQRSTUVWXYZ',
 rcN=v=>String(v||'').normalize('NFKC').toUpperCase().replace(/[^0-9A-Z]/g,''),
 rcKey=v=>acKey('rc:',rcN(v));
 function rcCode(){let s='';while(s.length<16)for(const b of crypto.getRandomValues(new Uint8Array(24)))if(b<248&&s.length<16)s+=RC[b%31];return s.match(/.{4}/g).join('-')}
-async function rcMake(){
- const c=rcCode();
+let rcP='',rcNet='';
+async function rcMake(c){
+ c=typeof c=='string'&&c?c:rcCode();
  try{await api('acct',{m:'rc',id:S.acct,k:await rcKey(c)})}catch(x){
-  return toast(x.message=='slow'?'少したってからもう一度押してください':'復旧コードを作れませんでした。アカウント管理でもう一度もらえます')
+  if(x.message=='slow')return toast('少したってからもう一度押してください');
+  // 같은 번호로 다시 보낸다. 서버에는 저장됐는데 답만 끊겼어도 번호가 어긋나지 않는다
+  rcP=c;
+  return sheet('<h2>復旧番号を保存できませんでした</h2><p>インターネット接続を確認して、もう一度押してください。保存が終わるまでは、前の番号が使えないことがあります。</p><button class="btn main wd" data-a="rcAgain">もう一度</button>')
  }
+ rcP='';
  sheet(`<h2>復旧コードをメモしてください</h2><p>パスワードを忘れたら、このコードで決め直せます。<br>表示するのは今だけです。</p><p class="rcc" translate="no">${c}</p><p class="muted">画面を撮るか、紙に書いておいてください。ほかの人には教えないでください。</p><button class="btn wd" data-a="rcCp" data-id="${c}">コピー</button><button class="btn main wd" data-a="close">メモしました</button>`)
 }
-const rcNew=()=>sheet('<h2>新しい復旧コードをもらいますか？</h2><p>新しいコードをもらうと、前のコードは使えなくなります。</p><button class="btn main wd" data-a="rcGo">新しくもらう</button><button class="lk" data-a="acMan" style="display:block">やめる</button>');
+const rcNew=()=>sheet('<h2>新しい復旧コードをもらいますか？</h2><p>新しいコードをもらうと、前のコードは使えなくなります。</p><form data-tw="rcn"><label class="dn"><span class="pl">いまのパスワード</span><input name="pw0" type="password" maxlength="64" autocomplete="current-password" required></label><p class="ace" role="alert"></p><button class="btn main" style="width:100%">新しくもらう</button></form><button class="lk" data-a="acMan" style="display:block">やめる</button>');
+document.addEventListener('submit',async e=>{
+ const F=e.target;
+ if(F.dataset?.tw!='rcn')return;
+ e.preventDefault();
+ if(await acKey(S.acct,new FormData(F).get('pw0')||'')!=S.fk)return void(F.querySelector('.ace').textContent='いまのパスワードがちがいます');
+ rcMake()
+});
 const rcAsk=()=>sheet(`<h2>パスワードを決め直す</h2><form data-tw="rcv"><p class="muted">アカウントを作ったときに受け取った復旧コードが必要です。</p><label class="dn"><span class="pl">ID</span><input name="id" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" required></label><label class="dn"><span class="pl">復旧コード</span><input name="rc" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-2345-EFGH-6789" required></label><label class="dn"><span class="pl">新しいパスワード</span><input name="pw1" type="password" maxlength="64" autocomplete="new-password" placeholder="8文字以上" required></label>${pwEye}<p class="ace" role="alert"></p><button class="btn main" style="width:100%">新しいパスワードにする</button></form><button class="lk" data-a="acIn" style="display:block">ログインに戻る</button>`);
 document.addEventListener('submit',async e=>{
  const F=e.target;
@@ -648,12 +660,14 @@ document.addEventListener('submit',async e=>{
  }catch(q){
   b.disabled=false;
   b.textContent=tx;
-  er({login:'IDか復旧コードが違います',slow:'何度も試したので、少しお休みが必要です。10分後にもう一度お試しください'}[q.message]||'インターネット接続を確認して、もう一度押してください')
+  const m=q.message;
+  if(m!='login'&&m!='slow')rcNet=id;
+  er(m=='login'&&rcNet==id?'すでに変わっているかもしれません。ログイン画面で新しいパスワードを入れてみてください':{login:'IDか復旧コードが違います',slow:'何度も試したので、少しお休みが必要です。10分後にもう一度お試しください'}[q.message]||'インターネット接続を確認して、もう一度押してください')
  }
 });
 // 개인정보 안내: 실제로 저장하고 보내는 것만 적는다. 저장하는 것이 바뀌면 여기도 고친다
 const prv=()=>sheet(`<h2>プライバシーについて</h2><h3>このスマホにだけあるもの</h3><p>アカウントを作らなければ、編みものの記録、写真、編み図はこのスマホにだけ保存されます。</p><h3>アカウントを作ると</h3><p>編みものの記録、写真、編み図がサーバーに保存されます。ほかの利用者には見えません。パスワードはサーバーに送らず、IDと復旧コードは読み取れない形に変えた値だけを置きます。メールアドレスと電話番号は受け取りません。</p><h3>村に引っ越してくると</h3><p>ニックネーム、もぞっこ、家、かけた作品、いま編んでいるかどうかが、ほかの人に見えます。メモと投稿した文章、写真はサーバーに保存されます。村で話した言葉は保存せず、通報を確認するために最後の数言だけを少しの間覚えています。</p><h3>ほかの会社に送られるもの</h3><p>サーバーはCloudflareを使っています。写真から糸を入れると、その写真1枚をAnthropicのAIが読み取り、こちらのサーバーには写真を保存しません。窓の外の天気は、選んだ都市か、10kmほどにぼかした位置をOpen-Meteoに送って調べます。通知をオンにすると、スマホの会社の通知サーバーを通ります。</p><h3>消したいとき</h3><p>「アカウントと設定」でアカウントを削除するか引っ越すと、家と記録、写真がサーバーから消えます。広告に使ったり、売ったりしません。</p><h3>14歳未満の方へ</h3><p>先に保護者に聞いて、いっしょに使ってください。</p><p class="muted">質問は「意見を送る」からどうぞ。2026年12月30日から</p>`);
-Object.assign(WA,{prv,rcNew,rcAsk,rcGo:()=>rcMake(),async rcCp(c){try{await navigator.clipboard.writeText(c);toast('コピーしました。安全なところに貼っておいてください')}catch(e){toast('コピーできませんでした。画面を撮っておいてください')}}});
+Object.assign(WA,{prv,rcNew,rcAsk,rcAgain:()=>rcMake(rcP),async rcCp(c){try{await navigator.clipboard.writeText(c);toast('コピーしました。安全なところに貼っておいてください')}catch(e){toast('コピーできませんでした。画面を撮っておいてください')}}});
 Object.assign(WA,{acNew:()=>acSheet('new'),acIn:()=>acSheet('in')});
 // 서버에 있는 내 집으로 들어간다 (열쇠, 로그인 둘 다)
 function comeHome(r){

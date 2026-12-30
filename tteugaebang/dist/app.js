@@ -1777,7 +1777,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>계정과 설정</h2>${nwNew()?`<div class="grp">${NWR()}</div>`:''}<div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'손님')}</b><small>${S.acct?`${esc(S.acct)} 계정으로 로그인했어요`:'아직 로그인하지 않았어요'}</small></span></div>${S.town?gon('nameS','이름 바꾸기','뜨숲에서 부르는 이름, 한 번만'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','집 열쇠 보기')+gon('twLeave','뜨숲에서 이사 가기','집을 비우고 나가요'):''}</div>
  <h3>뜨는 동안</h3><div class="grp">${grw('단 적었는지 물어보기','뜨는 중에 한동안 단을 안 적으면',pick('opt.ask',o.ask,[[0,'끄기'],[20,'20분'],[30,'30분'],[60,'1시간']]))}${grw('손목 쉬기 알림','화면을 켜둔 동안',pick('opt.brk',o.brk,[[0,'끄기'],[20,'20분'],[40,'40분'],[60,'1시간']]))}${swr('opt.hap',o.hap!==false,'누를 때 톡 진동')}${gon('alSheet','알람','벽시계를 눌러도 열려요')}${gon('snd','소리','음악, 배경 소리, 바늘 소리')}</div>
  <h3>뜨숲 마을</h3><div class="grp">${swr('opt.mm',o.mm!==false,'작은 지도 보이기')}${swr('opt.ch',o.ch!==false,'다른 사람 말 보이기')}${S.blk?.length?gon('tkList','말을 안 보는 사람',`${S.blk.length}명`):''}</div>
- <h3>앱</h3><div class="grp">${nwNew()?'':NWR()}${gon('voc','의견 보내기','불편한 점이나 바라는 것을 알려 주세요')}${gon('tpRe','사용법 다시 보기','탭을 처음 누를 때처럼 하나씩 알려 드려요')}${gon('prv','개인정보 안내','무엇을 저장하고 누구에게 보이는지')}${grw('언어 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','홈 화면에 위젯 놓기','앱을 안 열고도 한 단을 적어요'):'':(AND?'':gon('install','홈 화면에 설치하기','앱처럼 바로 열려요'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','앱 설치하기','위젯과 뜨는 중 알림이 돼요'):''}<details class="gr fz"><summary>파일로 따로 저장하기</summary><p class="muted">${S.backup?`마지막 저장: ${dk(S.backup)}`:'계정과 별도로, 모든 기록을 파일 하나로 받아둘 수 있어요.'}</p><div class="row"><button class="btn" data-a="backup">파일로 저장</button><button class="btn" data-a="restore">불러오기</button></div><button class="btn wd" data-a="snaps">며칠 전으로 되돌리기</button></details></div><p class="muted ver">${'뜨숲'} 195</p>`)
+ <h3>앱</h3><div class="grp">${nwNew()?'':NWR()}${gon('voc','의견 보내기','불편한 점이나 바라는 것을 알려 주세요')}${gon('tpRe','사용법 다시 보기','탭을 처음 누를 때처럼 하나씩 알려 드려요')}${gon('prv','개인정보 안내','무엇을 저장하고 누구에게 보이는지')}${grw('언어 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','홈 화면에 위젯 놓기','앱을 안 열고도 한 단을 적어요'):'':(AND?'':gon('install','홈 화면에 설치하기','앱처럼 바로 열려요'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','앱 설치하기','위젯과 뜨는 중 알림이 돼요'):''}<details class="gr fz"><summary>파일로 따로 저장하기</summary><p class="muted">${S.backup?`마지막 저장: ${dk(S.backup)}`:'계정과 별도로, 모든 기록을 파일 하나로 받아둘 수 있어요.'}</p><div class="row"><button class="btn" data-a="backup">파일로 저장</button><button class="btn" data-a="restore">불러오기</button></div><button class="btn wd" data-a="snaps">며칠 전으로 되돌리기</button></details></div><p class="muted ver">${'뜨숲'} 196</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -2556,16 +2556,17 @@ function dueS(p){
 }
 /* ---------- 탭마다 처음 눌렀을 때: 큰 단추를 하나씩 짚어 준다. 톡 누르면 다음, 한 번 보면 다시 안 뜬다 ---------- */
 const TPS={
- home:[['.yb','한 단 떴나요?','실뭉치를 누르면 단수가 올라가요'],['[data-a=timer]','시간도 재요','누르면 뜬 시간이 쌓여요'],['.talk','다 같이 떠요','여기로 가면 뜨숲 마을이 나와요']],
+ home:[['.yb','한 단 떴나요?','실뭉치를 누르면 단수가 올라가요'],['[data-a=timer]','시간도 재요','누르면 뜬 시간이 쌓여요'],['.talk[data-a=twOut]','다 같이 떠요','여기로 가면 뜨숲 마을이 나와요']],
  work:[['.head .main','새 작품은 여기서','무엇을 뜨는지 골라 적어요'],['#wkl .item','뜨던 작품','누르면 사진과 도안, 메모를 볼 수 있어요'],['[data-a=edu],.page [data-a=edGo]','뜨개 배우기','그림을 보며 한 동작씩 따라 해요']],
- town:[['.twj','걸어 다녀요','동그라미를 끌면 그쪽으로 걸어요'],['.mm','숲 지도','누르면 다른 숲으로 가 볼 수 있어요'],['.fb.pri','집','여기로 가면 방을 꾸미고 작품을 걸어요'],['[data-a=coS]','코코','막히면 저한테 물어보세요']],
+ town:[['.twj','걸어 다녀요','동그라미를 끌면 그쪽으로 걸어요'],['.mm','숲 지도','누르면 다른 숲으로 가 볼 수 있어요'],['.fb.pri','내 집','여기로 가면 방을 꾸미고 작품을 걸어요'],['[data-a=coS]','코코','막히면 저한테 물어보세요']],
  yarn:[['.head .main','실을 찍어 넣어요','사진 속 실뭉치가 바구니에 담겨요'],['[data-a=ysTab]:nth-of-type(2)','바늘도 있어요','가진 바늘을 적어 두면 또 안 사도 돼요']],
  cal:[['.cal','뜬 날이 모여요','한 단이라도 뜨면 실뭉치가 찍혀요'],['.sum','이번 달 기록','며칠, 몇 시간, 몇 단 떴는지 보여요']]
 };
 let tpT=0;
 const tpOn=()=>$('#tp');
 // 화면에 있는 것만 고른다. 아직 없는 단추는 건너뛴다
-const tpL=()=>(TPS[tab]||[]).filter(([q])=>{const e=document.querySelector('#view '+q),r=e?.getBoundingClientRect();return r&&r.width&&r.bottom>20});
+const tpSeen=k=>S.opt.t1s?.[k]||[];
+const tpL=()=>(TPS[tab]||[]).map((s,i)=>[...s,i]).filter(([q,,,i])=>{if(tpSeen(tab).includes(i))return 0;const e=document.querySelector('#view '+q),r=e?.getBoundingClientRect();return r&&r.width&&r.bottom>20});
 function tpGo(){
  clearTimeout(tpT);
  if(S.opt.t1?.[tab]||tpOn())return;
@@ -2576,24 +2577,35 @@ function tpGo(){
   // 뜨기 화면은 뜨는 작품이 생긴 다음에 알려 준다
   const L=k=='home'&&!cur()?[]:tpL();
   if(!L.length)return;
-  (S.opt.t1||={})[k]=1;
-  save();
   const e=document.createElement('div');
   e.id='tp';
   e.setAttribute('role','dialog');
   e.setAttribute('aria-modal','true');
+  e.L=L;
+  e.k=k;
   document.body.append(e);
   tpDraw(e,L,0);
   e.addEventListener('click',v=>{
    v.stopPropagation();
    hap('tick');
    const i=+e.dataset.i+1;
-   if(v.target.closest('.tpx')||i>=L.length||tab!=k)return tpEnd();
+   if(v.target.closest('.tpx')||i>=L.length||tab!=k)return tpEnd(1);
    tpDraw(e,L,i)
   })
  },650)
 }
-function tpEnd(){tpOn()?.remove()}
+// 끝까지 봤거나 그만 보기를 눌렀을 때만 봤다고 적는다. 화면이 돌거나 뒤로 가서 꺼진 것은 다시 보여 준다
+function tpEnd(done){
+ const e=tpOn();
+ if(!e)return;
+ if(done===1&&e.L){
+  const s=new Set([...tpSeen(e.k),...e.L.map(q=>q[3])]);
+  (S.opt.t1s||={})[e.k]=[...s];
+  if(s.size>=TPS[e.k].length)(S.opt.t1||={})[e.k]=1;
+  save()
+ }
+ e.remove()
+}
 function tpDraw(e,L,i){
  const[q,h,t]=L[i],o=document.querySelector('#view '+q);
  if(!o)return tpEnd();
@@ -2602,12 +2614,15 @@ function tpDraw(e,L,i){
  e.dataset.i=i;
  e.innerHTML=`<i class="tph" style="left:${r.left-p}px;top:${r.top-p}px;width:${r.width+p*2}px;height:${r.height+p*2}px;border-radius:${round&&!o.matches('.yb')?'50%':rd+'px'}"></i><div class="tpb" style="${up?`bottom:${innerHeight-r.top+20}px`:`top:${Math.min(r.bottom+20,innerHeight-190)}px`}"><span class="tpc">${coS()}</span><span class="tpm"><b>${h}</b><p>${t}</p></span><span class="tpn"><button class="tpx">${i<L.length-1?'그만 보기':''}</button><em>${L.length>1?`${i+1}/${L.length}`:''}</em><button class="btn main tpk">${i<L.length-1?'다음':'알겠어요'}</button></span></div>`;
  fillImgs(e);
+ // 작은 화면이나 가로 화면에서 말풍선이 밖으로 나가지 않게
+ const b=e.querySelector('.tpb'),br=b.getBoundingClientRect();
+ if(br.top<8){b.style.bottom='auto';b.style.top='8px'}else if(br.bottom>innerHeight-8){b.style.top='auto';b.style.bottom='8px'}
  e.setAttribute('aria-label',h);
  e.querySelector('.tpk').focus({preventScroll:true})
 }
-addEventListener('resize',tpEnd);
-addEventListener('popstate',tpEnd);
-Object.assign(A,{tpRe(){S.opt.t1={};save();close();tpEnd();tab='home';render();toast(cur()?'탭을 누르면 다시 하나씩 알려 드려요':'작품을 고르면 뜨기 화면도 알려 드려요')}});
+addEventListener('resize',()=>{const e=tpOn();if(e?.L)tpDraw(e,e.L,+e.dataset.i)});
+addEventListener('popstate',()=>{if(tpOn()){tpEnd();tpGo()}});
+Object.assign(A,{tpRe(){S.opt.t1={};S.opt.t1s={};save();close();tpEnd();tab='home';render();toast(cur()?'탭을 누르면 다시 하나씩 알려 드려요':'작품을 고르면 뜨기 화면도 알려 드려요')}});
 /* ---------- 공지사항: 만든 사람이 올린 소식. 새 공지는 설정 단추에 N, 큰 공지는 앱을 열 때 한 번만 ---------- */
 let NW={l:[],own:0,t:0};
 const nwNew=()=>NW.l.some(q=>q.t>(S.opt.nwR||0)),
@@ -2617,7 +2632,7 @@ nwLink=q=>q.u?`<a class="btn nwu" href="${esc(q.u)}" target="_blank" rel="noopen
 async function nwGet(f){
  if(typeof S=='undefined'||!S.opt||typeof api!='function')return setTimeout(nwGet,1500);
  if(f!==1&&Date.now()-NW.t<6e5)return;
- try{const r=await api('news');NW={l:r.l||[],own:r.own,t:Date.now()}}catch(x){return}
+ try{const r=await api('news');NW={l:r.l||[],own:r.own,t:Date.now()}}catch(x){NW.er=1;return}
  // 처음 온 사람에게 오래된 공지를 새것처럼 보이지 않는다
  if(S.opt.nwR==null){S.opt.nwR=Date.now()-14*864e5;save()}
  nwDot();
@@ -2637,14 +2652,14 @@ Object.assign(A,{
  async news(){
   await nwGet(1);
   const was=S.opt.nwR||0;
-  smk('news',A.news),sheet(`<h2>공지사항</h2>${NW.l.length?`<div class="nwl">${NW.l.map(q=>`<article class="nwr${q.t>was?' new':''}"><small>${nwDay(q.t)}${q.t>was?'<span class="sr"> 새 공지</span>':''}</small><b>${esc(q.h)}</b><p>${esc(q.x)}</p>${nwLink(q)}${NW.own?`<button type="button" class="btn nwd" data-a="nwDel" data-id="${q.i}">지우기</button>`:''}</article>`).join('')}</div>`:'<p class="nwe">아직 공지가 없어요</p>'}${NW.own?`<div class="nwf"><label class="f">제목<input id="nwh" maxlength="40"></label><label class="f">내용<textarea id="nwx" maxlength="800" rows="4"></textarea></label><label class="f">주소 (없어도 돼요)<input id="nwu" maxlength="200" inputmode="url" placeholder="https://"></label><label class="eye"><input type="checkbox" id="nwg"> 앱을 열 때 크게 보여 주기</label><button type="button" class="btn main wd" data-a="nwAdd">공지 올리기</button></div>`:''}<div class="grp nwv">${gon('voc','의견 보내기','불편한 점이나 바라는 것을 알려 주세요')}</div>`);
+  smk('news',A.news),sheet(`<h2>공지사항</h2>${NW.l.length?`<div class="nwl">${NW.l.map(q=>`<article class="nwr${q.t>was?' new':''}"><small>${nwDay(q.t)}${q.t>was?'<span class="sr"> 새 공지</span>':''}</small><b>${esc(q.h)}</b><p>${esc(q.x)}</p>${nwLink(q)}${NW.own?`<button type="button" class="btn nwd" data-a="nwDel" data-id="${q.i}">지우기</button>`:''}</article>`).join('')}</div>`:NW.er&&!NW.t?'<p class="nwe">공지를 불러오지 못했어요. 인터넷 연결을 확인해 주세요</p>':'<p class="nwe">아직 공지가 없어요</p>'}${NW.own?`<div class="nwf"><label class="f">제목<input id="nwh" maxlength="40"></label><label class="f">내용<textarea id="nwx" maxlength="800" rows="4"></textarea></label><label class="f">주소 (없어도 돼요)<input id="nwu" maxlength="200" inputmode="url" placeholder="https://"></label><label class="eye"><input type="checkbox" id="nwg"> 앱을 열 때 크게 보여 주기</label><button type="button" class="btn main wd" data-a="nwAdd">공지 올리기</button></div>`:''}<div class="grp nwv">${gon('voc','의견 보내기','불편한 점이나 바라는 것을 알려 주세요')}</div>`);
   if(NW.l[0]&&NW.l[0].t>was){S.opt.nwR=NW.l[0].t;save();nwDot()}
  },
  async nwAdd(i,e,el){
   const h=$('#nwh').value.trim(),x=$('#nwx').value.trim(),u=$('#nwu').value.trim();
   if(!h)return $('#nwh').focus();
   if(!x)return $('#nwx').focus();
-  if(u&&!/^https:\/\/\S+$/.test(u))return toast('주소는 https://로 시작해야 해요');
+  if(u&&!/^https:\/\/[^\s<>"'\\]{4,190}$/.test(u))return toast('주소는 https://로 시작하고, 따옴표 없이 190자까지예요');
   if(!twice(el,'한 번 더 누르면 모두에게 보여요'))return;
   el.disabled=true;
   try{await api('news',{h,x,u,big:$('#nwg').checked?1:0});toast('공지를 올렸어요');A.news()}catch(x){el.disabled=false;oops(x)}
@@ -2654,3 +2669,67 @@ Object.assign(A,{
 });
 setTimeout(nwGet,2500);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)nwGet()});
+/* ---------- 코코 주민 쪽지: 봇 주민이 우편함에 넣고 가는 짧은 쪽지 ----------
+   오랜만에 오면 반기고, 하루에 한 번 몇 단만 같이 뜨자고 한다. 다 뜨면 고맙다는 쪽지가 온다.
+   안 해도 아무 일 없고, 다음 날 새 쪽지가 온다. 서버를 쓰지 않고 폰에만 적는다(S.fm) */
+const FMN=[['보풀이','sheep','#F3E9DA','#8FBAD6','muff'],['또롱이','fox','#E5956A','#93B08C','beret'],['알록이','chick','#F2C25B','#B79CCB','ribbon'],['꾸벅이','koala','#B9B4C4','#F3E3C8','hat'],['첫코','hog','#C9A98A','#F09A9F','flower']],
+FMA=[3,5,4,6,5,3,8],
+fmDn=d=>Math.round(new Date(d+'T00:00:00').getTime()/864e5),
+fmRows=()=>Math.floor(S.days?.[dk()]?.rows||0),
+fmNew=()=>(S.fm?.l||[]).filter(q=>q.nw).length,
+fmFace=b=>`<svg class="fmf" viewBox="-68 -162 136 178" aria-hidden="true">${critter(FMN[b][1],FMN[b][2],{cloth:FMN[b][3],acc:FMN[b][4],knit:false})}</svg>`;
+function fmPut(k,a,b){
+ const f=S.fm;
+ f.l.unshift({i:Date.now().toString(36)+k,t:Date.now(),k,a,b,nw:1});
+ f.l=f.l.slice(0,10)
+}
+// 쪽지 글: 볼 때 만든다. 그래야 고른 말로 나온다
+function fmT(q){
+ const[n,m]=q.a;
+ if(q.k=='hi')return`${n}일 만이에요! 그동안 저는 목도리를 ${m}단 더 떴어요. 우편함 앞을 지날 때마다 생각났어요. 오늘은 한 단만 떠도 충분해요.`;
+ if(q.k=='ty')return`오늘 ${n}단을 같이 떠 줘서 고마워요. 덕분에 저도 끝까지 떴어요. 같이 뜬 날이 ${m}일이 됐어요.`;
+ const a=S.fm.ask,on=a&&a.i==q.i&&a.d==dk()&&!a.done;
+ return`오늘 저랑 ${n}단만 같이 뜰래요? 저도 지금 뜨고 있어요. 못 떠도 괜찮아요.`+(on?` (${Math.min(n,Math.max(0,fmRows()-a.r0))}/${n}단)`:'')
+}
+const fmList=()=>{
+ const l=S.fm?.l||[];
+ if(!l.length)return'';
+ const h=`<h3 class="fmh">코코 주민이 넣고 간 쪽지</h3>${l.map(q=>`<div class="mlr fmr${q.nw?' nw':''}">${fmFace(q.b)}<b>${FMN[q.b][0]}</b><small>${mlDay(q.t)}</small>${q.nw?'<i class="mln" role="img" aria-label="새 쪽지">N</i>':''}<p>${fmT(q)}</p></div>`).join('')}${S.fm.n?`<p class="muted fmc">코코 주민과 같이 뜬 날 ${S.fm.n}일</p>`:''}`;
+ for(const q of l)q.nw=0;
+ save();
+ return h
+};
+// 앱을 열 때와 마을에 들어갈 때 본다
+function fmTick(){
+ if(typeof S=='undefined'||!S.town||!S.days)return;
+ const f=S.fm||={l:[],seen:'',ask:null,n:0},d=dk(),dn=fmDn(d);
+ let put=0;
+ if(f.seen&&f.seen!=d){const g=dn-fmDn(f.seen);if(g>=3){fmPut('hi',[g,4+g*3%17],(dn+2)%5);put=1}}
+ if(f.ask?.d!=d){
+  const b=dn%5,n=FMA[dn%7];
+  fmPut('ask',[n],b);
+  f.ask={d,b,n,r0:fmRows(),done:0,i:f.l[0].i};
+  put=1
+ }
+ if(f.seen!=d||put){f.seen=d;save()}
+ if(put&&typeof T!='undefined'){T.ml=(T.ml||0)+1}
+ return put
+}
+// 오늘 부탁한 만큼 떴는지 본다
+function fmCheck(){
+ const a=typeof S!='undefined'&&S.fm?.ask;
+ if(!a||a.done||document.hidden)return;
+ if(a.d!=dk())return void fmTick();
+ if(fmRows()<a.r0)a.r0=fmRows();
+ if(fmRows()-a.r0<a.n)return;
+ a.done=1;
+ S.fm.n=(S.fm.n||0)+1;
+ fmPut('ty',[a.n,S.fm.n],a.b);
+ save();
+ if(typeof T!='undefined')T.ml=(T.ml||0)+1;
+ fx('mail');
+ hap('ok');
+ toast(`${FMN[a.b][0]}가 고맙다는 쪽지를 우편함에 넣었어요`)
+}
+setTimeout(()=>{fmTick();setInterval(fmCheck,4000)},3000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)fmTick()});

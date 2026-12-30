@@ -265,7 +265,7 @@ async function wood(f,force){
   T.err=0;
   T.woods.set(f,{at:Date.now(),m:new Map(r.l.map(h=>[h.s,h]))});
   if(T.woods.size>14)T.woods.delete(T.woods.keys().next().value);
-  if(S.town){twDot(r.gift);palN(r.rq);T.ml=r.ml||0}
+  if(S.town){twDot(r.gift);palN(r.rq);T.ml=(r.ml||0)+fmNew()}
  }catch(e){T.err=1;if(!T.told){T.told=1;oops(e)}}
 }
 const twDot=n=>{T.gift=n;$('.twb .pri .dot')?.toggleAttribute('hidden',!(n>(S.town?.gs||0)))};
@@ -1629,7 +1629,7 @@ async function mailBox(){
  T.ml=0;
  const B=new Set((S.blk||[]).map(q=>q.i));
  MLL=r.l.filter(q=>!B.has(q.id));
- smk('mlb',mailBox),sheet(`<h2>우편함</h2><p class="muted">뜨친이 넣고 간 쪽지예요. 나만 볼 수 있고 30일 동안 남아요.</p>${MLL.length?MLL.map(q=>`<div class="mlr${q.nw?' nw':''}"><b>${esc(q.n)}</b><small>${mlDay(q.t)}</small>${q.nw?'<i class="mln" role="img" aria-label="새 쪽지">N</i>':''}<p>${esc(q.s)}</p><div>${q.pal?`<button class="btn" data-a="mlTo" data-id="${q.id}">답장 쓰기</button>`:''}<button class="btn" data-a="mlDel" data-id="${q.k}">버리기</button></div></div>`).join(''):'<p class="muted">아직 쪽지가 없어요. 뜨친 집 앞 우편함을 누르면 쪽지를 넣을 수 있어요.</p>'}`)
+ smk('mlb',mailBox),sheet(`<h2>우편함</h2><p class="muted">뜨친이 넣고 간 쪽지예요. 나만 볼 수 있고 30일 동안 남아요.</p>${MLL.length?MLL.map(q=>`<div class="mlr${q.nw?' nw':''}"><b>${esc(q.n)}</b><small>${mlDay(q.t)}</small>${q.nw?'<i class="mln" role="img" aria-label="새 쪽지">N</i>':''}<p>${esc(q.s)}</p><div>${q.pal?`<button class="btn" data-a="mlTo" data-id="${q.id}">답장 쓰기</button>`:''}<button class="btn" data-a="mlDel" data-id="${q.k}">버리기</button></div></div>`).join(''):S.fm?.l?.length?'':'<p class="muted">아직 쪽지가 없어요. 뜨친 집 앞 우편함을 누르면 쪽지를 넣을 수 있어요.</p>'}${fmList()}`)
 }
 function mailWrite(id,n){
  MLW={id,n};

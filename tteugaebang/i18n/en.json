@@ -3578,5 +3578,18 @@
 "이번 달 기록": "This month",
 "며칠, 몇 시간, 몇 단 떴는지 보여요": "See your days, hours and rows",
 "무엇부터 해볼까요?": "What shall we do first?",
-"뜨숲에 오신 걸 환영합니다": "Welcome to Knitwood"
+"뜨숲에 오신 걸 환영합니다": "Welcome to Knitwood",
+"공지사항": "Notices",
+"새 공지": "New notice",
+"새 소식과 바뀐 점": "News and changes",
+"아직 공지가 없어요": "No notices yet",
+"열어 보기": "Open",
+"공지": "Notice",
+"제목": "Title",
+"주소 (없어도 돼요)": "Link (optional)",
+"앱을 열 때 크게 보여 주기": "Show it big when the app opens",
+"공지 올리기": "Post notice",
+"한 번 더 누르면 모두에게 보여요": "Tap again to show it to everyone",
+"공지를 올렸어요": "Notice posted",
+"주소는 https://로 시작해야 해요": "The link must start with https://"
 }

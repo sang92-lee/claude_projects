@@ -104,6 +104,8 @@ const DC = v => /^[0-9]{5}$/.test(v) ? v : '00000';
 const RM = v => typeof v === 'string' && (/^[2-5][0-9a-z]{6,31}$/.test(v) || /^z[2-5](?:[fw][0-9a-z]{5}){0,42}$/.test(v) || /^y[2-5][01](?:[fwkb][0-9a-z]{7}){0,60}$/.test(v)) ? v : '';
 const RPY = ['욕설이나 괴롭힘', '야하거나 불쾌한 내용', '광고나 도배', '전화번호 같은 개인 정보', '다른 이유'];
 const why = d => (RPY[d.y] && Number.isInteger(d.y) ? `[${RPY[d.y]}] ` + (d.yx ? text(d.yx, 200) + ' / ' : '') : '');
+// 공지 글: 줄바꿈은 살린다
+const note = (s, n) => String(s ?? '').replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069<>]/g, ' ').replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, n);
 const text = (s, n) => String(s ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 // 코코의 검열: 올라오는 말을 모두 먼저 살펴본다. bad 상처 주는 말, adult 야한 말, ad 광고, link 링크와 연락처, spam 되풀이
 // 뜨개 이야기('다시 발목', '새끼손가락', '건강간식', '강아지 토토', '도서관 대출')는 지나가게 한다
@@ -1371,6 +1373,10 @@ export class Forest {
   if (p === 'box' || p === 'blob') { if (!G && req.method !== 'POST') return out({error: 'method'}, 405); return this.box(req, p, u, a, G); }
   if (G && p === 'kal') return this.kal(req, u, null, me, t, true);
   if (G && p === 'vapid') return out({k: (await this.vapid()).k});
+  if (G && p === 'news') {
+   const l = this.NW ||= [...(await this.st.list({prefix: 'nw:'})).values()].sort((x, y) => y.t - x.t);
+   return out({l, own: me && OWN.includes(me.id) ? 1 : 0});
+  }
   if (G && p === 'voc') {
     if (!me || !OWN.includes(me.id)) return out({own: 0});
    const l = [...(await this.st.list({prefix: 'vo:'})).values()].sort((x, y) => y.t - x.t);
@@ -1569,6 +1575,24 @@ export class Forest {
    } else if (this.A.delete(k)) await this.st.delete(k);
    await this.wake();
    return out({ok: 1, n: l.length});
+  }
+  // 공지: 만든 사람만 올리고 지운다. 서른 개까지 둔다
+  if (p === 'news') {
+   if (!me || !OWN.includes(me.id)) return out({error: 'none'}, 404);
+   if (d.del) {
+    if (!/^nw:[0-9]{14}[a-z0-9]{10}$/.test(d.del)) return out({error: 'bad'}, 400);
+    await this.st.delete(d.del);
+    this.NW = null;
+    return out({ok: 1});
+   }
+   const h = text(d.h, 40), x = note(d.x, 800), u = typeof d.u === 'string' && /^https:\/\/[^\s<>"'\\]{4,190}$/.test(d.u) ? d.u : '';
+   if (!h || !x || d.u && !u) return out({error: 'bad'}, 400);
+   const l = [...(await this.st.list({prefix: 'nw:'})).keys()].sort();
+   for (const i of l.slice(0, Math.max(0, l.length - 29))) await this.st.delete(i);
+   const i = 'nw:' + String(t).padStart(14, '0') + newId();
+   await this.st.put(i, {i, t, h, x, u, big: d.big ? 1 : 0});
+   this.NW = null;
+   return out({ok: 1});
   }
   if (p === 'voc') {
    // 신고로 가려진 집을 만든 사람이 다시 보이게 한다. 그 뒤 30일은 신고만으로 가려지지 않는다

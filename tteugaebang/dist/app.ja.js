@@ -1557,7 +1557,7 @@ function render(){
  const v=$('#view');
  lastLen=null;
  if(tab=='home'){
-  v.innerHTML=`<div class="home"><div class="room"><canvas data-a="poke" role="img" aria-label="もぞっこたちが大きなブランケットをいっしょにかけて編みものをしています"></canvas><button class="talk" data-a="chat"></button><button class="gear" data-a="set" aria-label="アカウントと設定"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.3"/><circle cx="9" cy="17" r="2.3"/></svg></button><button class="note" data-a="snd" aria-label="編みながら聞く音"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button><button class="pen" data-a="deco" data-id="me" aria-label="かざる"><svg viewBox="0 0 24 24"><path d="M4.500 19.500l1-4.500L16 4.500l3.500 3.500L9 18.500zM13.500 7l3.500 3.500"/></svg></button><button class="alone" data-a="solo">みんなと</button><div class="inst" hidden></div><section class="now"></section></div></div>`;
+  v.innerHTML=`<div class="home"><div class="room"><canvas data-a="poke" role="img" aria-label="もぞっこたちが大きなブランケットをいっしょにかけて編みものをしています"></canvas><button class="talk" data-a="chat"></button><button class="gear" data-a="set" aria-label="アカウントと設定"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.3"/><circle cx="9" cy="17" r="2.3"/></svg><i class="nwn" role="img" aria-label="新しいお知らせ" hidden>N</i></button><button class="note" data-a="snd" aria-label="編みながら聞く音"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button><button class="pen" data-a="deco" data-id="me" aria-label="かざる"><svg viewBox="0 0 24 24"><path d="M4.500 19.500l1-4.500L16 4.500l3.500 3.500L9 18.500zM13.500 7l3.500 3.500"/></svg></button><button class="alone" data-a="solo">みんなと</button><div class="inst" hidden></div><section class="now"></section></div></div>`;
   fit();
   room();
   panel();
@@ -1573,6 +1573,7 @@ function render(){
  if(tab=='cal')cal();
  fillImgs(v);
  nav();
+ nwDot();
  tpGo()
 }
 // 목록 화면 아래에 모여 앉은 친구들
@@ -1770,12 +1771,13 @@ function dcKeep(f){
  $('#sheet').scrollTop=t
 }
 // 오른쪽 위 단추: 계정과 설정만 둔다. 꾸미기는 내 집에서 한다
+const NWR=()=>gon('news','お知らせ'+(nwNew()?' <i class="nwn" role="img" aria-label="新しいお知らせ">N</i>':''),NW.l[0]?esc(NW.l[0].h):'新しいお知らせと変更点');
 function settings(){
  const o=S.opt;
- smk('set',settings),sheet(`<h2>アカウントと設定</h2><div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'お客さん')}</b><small>${S.acct?`${esc(S.acct)}のアカウントでログインしています`:'まだログインしていません'}</small></span></div>${S.town?gon('nameS','名前を変える','あみもりでの呼び名、1回だけ'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','家のかぎを見る')+gon('twLeave','あみもりから引っ越す','家を空けて出ていきます'):''}</div>
+ smk('set',settings),sheet(`<h2>アカウントと設定</h2>${nwNew()?`<div class="grp">${NWR()}</div>`:''}<div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'お客さん')}</b><small>${S.acct?`${esc(S.acct)}のアカウントでログインしています`:'まだログインしていません'}</small></span></div>${S.town?gon('nameS','名前を変える','あみもりでの呼び名、1回だけ'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','家のかぎを見る')+gon('twLeave','あみもりから引っ越す','家を空けて出ていきます'):''}</div>
  <h3>編んでいるあいだ</h3><div class="grp">${grw('段を書いたか聞く','編んでいる途中、しばらく段を書いていないとき',pick('opt.ask',o.ask,[[0,'オフ'],[20,'20分'],[30,'30分'],[60,'1時間']]))}${grw('手首を休めるお知らせ','画面をつけているあいだ',pick('opt.brk',o.brk,[[0,'オフ'],[20,'20分'],[40,'40分'],[60,'1時間']]))}${swr('opt.hap',o.hap!==false,'押したらトンと振動')}${gon('alSheet','アラーム','壁の時計を押しても開きます')}${gon('snd','音','音楽、環境音、針の音')}</div>
  <h3>あみもりの村</h3><div class="grp">${swr('opt.mm',o.mm!==false,'小さな地図を表示')}${swr('opt.ch',o.ch!==false,'ほかの人の言葉を表示')}${S.blk?.length?gon('tkList','言葉を見ない人',`${S.blk.length}人`):''}</div>
- <h3>アプリ</h3><div class="grp">${gon('voc','意見を送る','困ったことやほしいものを教えてください')}${gon('tpRe','使い方をもう一度見る','最初のときのように、タブごとに1つずつ案内します')}${gon('prv','プライバシーについて','何を保存して、だれに見えるのか')}${grw('言語 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','ホーム画面にウィジェットを置く','アプリを開かなくても一段書けます'):'':(AND?'':gon('install','ホーム画面に追加','アプリのようにすぐ開けます'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','アプリをインストール','ウィジェットと「編み中」通知が使えます'):''}<details class="gr fz"><summary>ファイルにも保存しておく</summary><p class="muted">${S.backup?`最後の保存: ${dk(S.backup)}`:'アカウントとは別に、すべての記録を1つのファイルで保存しておけます。'}</p><div class="row"><button class="btn" data-a="backup">ファイルに保存</button><button class="btn" data-a="restore">読み込む</button></div><button class="btn wd" data-a="snaps">数日前に戻す</button></details></div><p class="muted ver">${'あみもり'} 194</p>`)
+ <h3>アプリ</h3><div class="grp">${nwNew()?'':NWR()}${gon('voc','意見を送る','困ったことやほしいものを教えてください')}${gon('tpRe','使い方をもう一度見る','最初のときのように、タブごとに1つずつ案内します')}${gon('prv','プライバシーについて','何を保存して、だれに見えるのか')}${grw('言語 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','ホーム画面にウィジェットを置く','アプリを開かなくても一段書けます'):'':(AND?'':gon('install','ホーム画面に追加','アプリのようにすぐ開けます'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','アプリをインストール','ウィジェットと「編み中」通知が使えます'):''}<details class="gr fz"><summary>ファイルにも保存しておく</summary><p class="muted">${S.backup?`最後の保存: ${dk(S.backup)}`:'アカウントとは別に、すべての記録を1つのファイルで保存しておけます。'}</p><div class="row"><button class="btn" data-a="backup">ファイルに保存</button><button class="btn" data-a="restore">読み込む</button></div><button class="btn wd" data-a="snaps">数日前に戻す</button></details></div><p class="muted ver">${'あみもり'} 195</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -2606,3 +2608,49 @@ function tpDraw(e,L,i){
 addEventListener('resize',tpEnd);
 addEventListener('popstate',tpEnd);
 Object.assign(A,{tpRe(){S.opt.t1={};save();close();tpEnd();tab='home';render();toast(cur()?'タブを押すと、もう一度1つずつ案内します':'作品を選ぶと、編む画面も案内します')}});
+/* ---------- 공지사항: 만든 사람이 올린 소식. 새 공지는 설정 단추에 N, 큰 공지는 앱을 열 때 한 번만 ---------- */
+let NW={l:[],own:0,t:0};
+const nwNew=()=>NW.l.some(q=>q.t>(S.opt.nwR||0)),
+nwDot=()=>{const n=typeof S!='undefined'&&S.opt&&nwNew();for(const e of document.querySelectorAll('.gear .nwn'))e.hidden=!n},
+nwDay=t=>new Date(t).toLocaleDateString(LANG=='ko'?'ko-KR':LANG),
+nwLink=q=>q.u?`<a class="btn nwu" href="${esc(q.u)}" target="_blank" rel="noopener">開く</a>`:'';
+async function nwGet(f){
+ if(typeof S=='undefined'||!S.opt||typeof api!='function')return setTimeout(nwGet,1500);
+ if(f!==1&&Date.now()-NW.t<6e5)return;
+ try{const r=await api('news');NW={l:r.l||[],own:r.own,t:Date.now()}}catch(x){return}
+ // 처음 온 사람에게 오래된 공지를 새것처럼 보이지 않는다
+ if(S.opt.nwR==null){S.opt.nwR=Date.now()-14*864e5;save()}
+ nwDot();
+ nwBig()
+}
+// 큰 공지: 다른 창이 떠 있으면 기다렸다가, 한 번만 보여 준다
+function nwBig(){
+ const q=NW.l.find(q=>q.big&&q.t>(S.opt.nwR||0)&&q.t>(S.opt.nwB||0));
+ if(!q)return;
+ if($('#sheet').open||$('#onb')||$('#splash')||$('#tp')||document.querySelector('dialog[open]')||T.camp!=null||document.hidden)return setTimeout(nwBig,4000);
+ S.opt.nwB=q.t;
+ save();
+ sheet(`<div class="nwb"><span class="nwc">${coS()}</span><small>お知らせ</small><h2>${esc(q.h)}</h2><p>${esc(q.x)}</p>${nwLink(q)}<button class="btn main wd" data-a="nwOk">わかりました</button></div>`);
+ fillImgs($('#sheet'))
+}
+Object.assign(A,{
+ async news(){
+  await nwGet(1);
+  const was=S.opt.nwR||0;
+  smk('news',A.news),sheet(`<h2>お知らせ</h2>${NW.l.length?`<div class="nwl">${NW.l.map(q=>`<article class="nwr${q.t>was?' new':''}"><small>${nwDay(q.t)}${q.t>was?'<span class="sr"> 新しいお知らせ</span>':''}</small><b>${esc(q.h)}</b><p>${esc(q.x)}</p>${nwLink(q)}${NW.own?`<button type="button" class="btn nwd" data-a="nwDel" data-id="${q.i}">消す</button>`:''}</article>`).join('')}</div>`:'<p class="nwe">お知らせはまだありません</p>'}${NW.own?`<div class="nwf"><label class="f">タイトル<input id="nwh" maxlength="40"></label><label class="f">内容<textarea id="nwx" maxlength="800" rows="4"></textarea></label><label class="f">リンク（なくてもOK）<input id="nwu" maxlength="200" inputmode="url" placeholder="https://"></label><label class="eye"><input type="checkbox" id="nwg"> アプリを開いたとき大きく表示</label><button type="button" class="btn main wd" data-a="nwAdd">お知らせを出す</button></div>`:''}<div class="grp nwv">${gon('voc','意見を送る','困ったことやほしいものを教えてください')}</div>`);
+  if(NW.l[0]&&NW.l[0].t>was){S.opt.nwR=NW.l[0].t;save();nwDot()}
+ },
+ async nwAdd(i,e,el){
+  const h=$('#nwh').value.trim(),x=$('#nwx').value.trim(),u=$('#nwu').value.trim();
+  if(!h)return $('#nwh').focus();
+  if(!x)return $('#nwx').focus();
+  if(u&&!/^https:\/\/\S+$/.test(u))return toast('リンクは https:// で始めてください');
+  if(!twice(el,'もう一度押すと全員に表示されます'))return;
+  el.disabled=true;
+  try{await api('news',{h,x,u,big:$('#nwg').checked?1:0});toast('お知らせを出しました');A.news()}catch(x){el.disabled=false;oops(x)}
+ },
+ async nwDel(i,e,el){if(!twice(el,'もう一度'))return;try{await api('news',{del:i});A.news()}catch(x){oops(x)}},
+ nwOk(){close()}
+});
+setTimeout(nwGet,2500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)nwGet()});

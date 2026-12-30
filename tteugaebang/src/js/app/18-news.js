@@ -1,0 +1,46 @@
+/* ---------- 공지사항: 만든 사람이 올린 소식. 새 공지는 설정 단추에 N, 큰 공지는 앱을 열 때 한 번만 ---------- */
+let NW={l:[],own:0,t:0};
+const nwNew=()=>NW.l.some(q=>q.t>(S.opt.nwR||0)),
+nwDot=()=>{const n=typeof S!='undefined'&&S.opt&&nwNew();for(const e of document.querySelectorAll('.gear .nwn'))e.hidden=!n},
+nwDay=t=>new Date(t).toLocaleDateString(LANG=='ko'?'ko-KR':LANG),
+nwLink=q=>q.u?`<a class="btn nwu" href="${esc(q.u)}" target="_blank" rel="noopener">열어 보기</a>`:'';
+async function nwGet(f){
+ if(typeof S=='undefined'||!S.opt||typeof api!='function')return setTimeout(nwGet,1500);
+ if(f!==1&&Date.now()-NW.t<6e5)return;
+ try{const r=await api('news');NW={l:r.l||[],own:r.own,t:Date.now()}}catch(x){return}
+ // 처음 온 사람에게 오래된 공지를 새것처럼 보이지 않는다
+ if(S.opt.nwR==null){S.opt.nwR=Date.now()-14*864e5;save()}
+ nwDot();
+ nwBig()
+}
+// 큰 공지: 다른 창이 떠 있으면 기다렸다가, 한 번만 보여 준다
+function nwBig(){
+ const q=NW.l.find(q=>q.big&&q.t>(S.opt.nwR||0)&&q.t>(S.opt.nwB||0));
+ if(!q)return;
+ if($('#sheet').open||$('#onb')||$('#splash')||$('#tp')||document.querySelector('dialog[open]')||T.camp!=null||document.hidden)return setTimeout(nwBig,4000);
+ S.opt.nwB=q.t;
+ save();
+ sheet(`<div class="nwb"><span class="nwc">${coS()}</span><small>공지</small><h2>${esc(q.h)}</h2><p>${esc(q.x)}</p>${nwLink(q)}<button class="btn main wd" data-a="nwOk">알겠어요</button></div>`);
+ fillImgs($('#sheet'))
+}
+Object.assign(A,{
+ async news(){
+  await nwGet(1);
+  const was=S.opt.nwR||0;
+  smk('news',A.news),sheet(`<h2>공지사항</h2>${NW.l.length?`<div class="nwl">${NW.l.map(q=>`<article class="nwr${q.t>was?' new':''}"><small>${nwDay(q.t)}${q.t>was?'<span class="sr"> 새 공지</span>':''}</small><b>${esc(q.h)}</b><p>${esc(q.x)}</p>${nwLink(q)}${NW.own?`<button type="button" class="btn nwd" data-a="nwDel" data-id="${q.i}">지우기</button>`:''}</article>`).join('')}</div>`:'<p class="nwe">아직 공지가 없어요</p>'}${NW.own?`<div class="nwf"><label class="f">제목<input id="nwh" maxlength="40"></label><label class="f">내용<textarea id="nwx" maxlength="800" rows="4"></textarea></label><label class="f">주소 (없어도 돼요)<input id="nwu" maxlength="200" inputmode="url" placeholder="https://"></label><label class="eye"><input type="checkbox" id="nwg"> 앱을 열 때 크게 보여 주기</label><button type="button" class="btn main wd" data-a="nwAdd">공지 올리기</button></div>`:''}<div class="grp nwv">${gon('voc','의견 보내기','불편한 점이나 바라는 것을 알려 주세요')}</div>`);
+  if(NW.l[0]&&NW.l[0].t>was){S.opt.nwR=NW.l[0].t;save();nwDot()}
+ },
+ async nwAdd(i,e,el){
+  const h=$('#nwh').value.trim(),x=$('#nwx').value.trim(),u=$('#nwu').value.trim();
+  if(!h)return $('#nwh').focus();
+  if(!x)return $('#nwx').focus();
+  if(u&&!/^https:\/\/\S+$/.test(u))return toast('주소는 https://로 시작해야 해요');
+  if(!twice(el,'한 번 더 누르면 모두에게 보여요'))return;
+  el.disabled=true;
+  try{await api('news',{h,x,u,big:$('#nwg').checked?1:0});toast('공지를 올렸어요');A.news()}catch(x){el.disabled=false;oops(x)}
+ },
+ async nwDel(i,e,el){if(!twice(el,'한 번 더'))return;try{await api('news',{del:i});A.news()}catch(x){oops(x)}},
+ nwOk(){close()}
+});
+setTimeout(nwGet,2500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)nwGet()});

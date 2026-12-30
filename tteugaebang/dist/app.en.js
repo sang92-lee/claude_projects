@@ -1557,7 +1557,7 @@ function render(){
  const v=$('#view');
  lastLen=null;
  if(tab=='home'){
-  v.innerHTML=`<div class="home"><div class="room"><canvas data-a="poke" role="img" aria-label="Wigglies knitting together under one big blanket"></canvas><button class="talk" data-a="chat"></button><button class="gear" data-a="set" aria-label="Account and settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.3"/><circle cx="9" cy="17" r="2.3"/></svg></button><button class="note" data-a="snd" aria-label="Sounds while you knit"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button><button class="pen" data-a="deco" data-id="me" aria-label="Decorate"><svg viewBox="0 0 24 24"><path d="M4.500 19.500l1-4.500L16 4.500l3.500 3.500L9 18.500zM13.500 7l3.500 3.500"/></svg></button><button class="alone" data-a="solo">Together</button><div class="inst" hidden></div><section class="now"></section></div></div>`;
+  v.innerHTML=`<div class="home"><div class="room"><canvas data-a="poke" role="img" aria-label="Wigglies knitting together under one big blanket"></canvas><button class="talk" data-a="chat"></button><button class="gear" data-a="set" aria-label="Account and settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.3"/><circle cx="9" cy="17" r="2.3"/></svg><i class="nwn" role="img" aria-label="New notice" hidden>N</i></button><button class="note" data-a="snd" aria-label="Sounds while you knit"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button><button class="pen" data-a="deco" data-id="me" aria-label="Decorate"><svg viewBox="0 0 24 24"><path d="M4.500 19.500l1-4.500L16 4.500l3.500 3.500L9 18.500zM13.500 7l3.500 3.500"/></svg></button><button class="alone" data-a="solo">Together</button><div class="inst" hidden></div><section class="now"></section></div></div>`;
   fit();
   room();
   panel();
@@ -1573,6 +1573,7 @@ function render(){
  if(tab=='cal')cal();
  fillImgs(v);
  nav();
+ nwDot();
  tpGo()
 }
 // 목록 화면 아래에 모여 앉은 친구들
@@ -1770,12 +1771,13 @@ function dcKeep(f){
  $('#sheet').scrollTop=t
 }
 // 오른쪽 위 단추: 계정과 설정만 둔다. 꾸미기는 내 집에서 한다
+const NWR=()=>gon('news','Notices'+(nwNew()?' <i class="nwn" role="img" aria-label="New notice">N</i>':''),NW.l[0]?esc(NW.l[0].h):'News and changes');
 function settings(){
  const o=S.opt;
- smk('set',settings),sheet(`<h2>Account and settings</h2><div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'Guest')}</b><small>${S.acct?`Logged in as ${esc(S.acct)}`:'Not logged in yet'}</small></span></div>${S.town?gon('nameS','Change name','Your name in Knitwood, one change only'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','See home key')+gon('twLeave','Move out of Knitwood','Leave your house and move out'):''}</div>
+ smk('set',settings),sheet(`<h2>Account and settings</h2>${nwNew()?`<div class="grp">${NWR()}</div>`:''}<div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'Guest')}</b><small>${S.acct?`Logged in as ${esc(S.acct)}`:'Not logged in yet'}</small></span></div>${S.town?gon('nameS','Change name','Your name in Knitwood, one change only'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','See home key')+gon('twLeave','Move out of Knitwood','Leave your house and move out'):''}</div>
  <h3>While knitting</h3><div class="grp">${grw('Ask if I logged my rows','When no rows are added for a while',pick('opt.ask',o.ask,[[0,'Off'],[20,'20 min'],[30,'30 min'],[60,'1 hour']]))}${grw('Wrist break reminder','While the screen is on',pick('opt.brk',o.brk,[[0,'Off'],[20,'20 min'],[40,'40 min'],[60,'1 hour']]))}${swr('opt.hap',o.hap!==false,'Buzz on tap')}${gon('alSheet','Alarm','You can also tap the wall clock')}${gon('snd','Sound','Music, background, needles')}</div>
  <h3>Knitwood village</h3><div class="grp">${swr('opt.mm',o.mm!==false,'Show mini map')}${swr('opt.ch',o.ch!==false,'Show what others say')}${S.blk?.length?gon('tkList','People you muted',`${S.blk.length} here`):''}</div>
- <h3>App</h3><div class="grp">${gon('voc','Send feedback','Tell us what\'s awkward or what you\'d like')}${gon('tpRe','Show the tips again','Shows each tab\'s tips one by one again')}${gon('prv','Privacy','What we save and who can see it')}${grw('Language','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','Put a widget on the home screen','Count a row without opening the app'):'':(AND?'':gon('install','Install on home screen','Opens right away, like an app'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','Install the app','Widgets and a knitting timer notification'):''}<details class="gr fz"><summary>Save separately as a file</summary><p class="muted">${S.backup?`Last saved: ${dk(S.backup)}`:'Apart from your account, you can also save all your records as a single file.'}</p><div class="row"><button class="btn" data-a="backup">Save as file</button><button class="btn" data-a="restore">Load</button></div><button class="btn wd" data-a="snaps">Go back a few days</button></details></div><p class="muted ver">${'Knitwood'} 194</p>`)
+ <h3>App</h3><div class="grp">${nwNew()?'':NWR()}${gon('voc','Send feedback','Tell us what\'s awkward or what you\'d like')}${gon('tpRe','Show the tips again','Shows each tab\'s tips one by one again')}${gon('prv','Privacy','What we save and who can see it')}${grw('Language','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','Put a widget on the home screen','Count a row without opening the app'):'':(AND?'':gon('install','Install on home screen','Opens right away, like an app'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','Install the app','Widgets and a knitting timer notification'):''}<details class="gr fz"><summary>Save separately as a file</summary><p class="muted">${S.backup?`Last saved: ${dk(S.backup)}`:'Apart from your account, you can also save all your records as a single file.'}</p><div class="row"><button class="btn" data-a="backup">Save as file</button><button class="btn" data-a="restore">Load</button></div><button class="btn wd" data-a="snaps">Go back a few days</button></details></div><p class="muted ver">${'Knitwood'} 195</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -2606,3 +2608,49 @@ function tpDraw(e,L,i){
 addEventListener('resize',tpEnd);
 addEventListener('popstate',tpEnd);
 Object.assign(A,{tpRe(){S.opt.t1={};save();close();tpEnd();tab='home';render();toast(cur()?'Tap a tab to see its tips again':'Pick a project to see tips for the knitting screen too')}});
+/* ---------- 공지사항: 만든 사람이 올린 소식. 새 공지는 설정 단추에 N, 큰 공지는 앱을 열 때 한 번만 ---------- */
+let NW={l:[],own:0,t:0};
+const nwNew=()=>NW.l.some(q=>q.t>(S.opt.nwR||0)),
+nwDot=()=>{const n=typeof S!='undefined'&&S.opt&&nwNew();for(const e of document.querySelectorAll('.gear .nwn'))e.hidden=!n},
+nwDay=t=>new Date(t).toLocaleDateString(LANG=='ko'?'ko-KR':LANG),
+nwLink=q=>q.u?`<a class="btn nwu" href="${esc(q.u)}" target="_blank" rel="noopener">Open</a>`:'';
+async function nwGet(f){
+ if(typeof S=='undefined'||!S.opt||typeof api!='function')return setTimeout(nwGet,1500);
+ if(f!==1&&Date.now()-NW.t<6e5)return;
+ try{const r=await api('news');NW={l:r.l||[],own:r.own,t:Date.now()}}catch(x){return}
+ // 처음 온 사람에게 오래된 공지를 새것처럼 보이지 않는다
+ if(S.opt.nwR==null){S.opt.nwR=Date.now()-14*864e5;save()}
+ nwDot();
+ nwBig()
+}
+// 큰 공지: 다른 창이 떠 있으면 기다렸다가, 한 번만 보여 준다
+function nwBig(){
+ const q=NW.l.find(q=>q.big&&q.t>(S.opt.nwR||0)&&q.t>(S.opt.nwB||0));
+ if(!q)return;
+ if($('#sheet').open||$('#onb')||$('#splash')||$('#tp')||document.querySelector('dialog[open]')||T.camp!=null||document.hidden)return setTimeout(nwBig,4000);
+ S.opt.nwB=q.t;
+ save();
+ sheet(`<div class="nwb"><span class="nwc">${coS()}</span><small>Notice</small><h2>${esc(q.h)}</h2><p>${esc(q.x)}</p>${nwLink(q)}<button class="btn main wd" data-a="nwOk">Got it</button></div>`);
+ fillImgs($('#sheet'))
+}
+Object.assign(A,{
+ async news(){
+  await nwGet(1);
+  const was=S.opt.nwR||0;
+  smk('news',A.news),sheet(`<h2>Notices</h2>${NW.l.length?`<div class="nwl">${NW.l.map(q=>`<article class="nwr${q.t>was?' new':''}"><small>${nwDay(q.t)}${q.t>was?'<span class="sr"> New notice</span>':''}</small><b>${esc(q.h)}</b><p>${esc(q.x)}</p>${nwLink(q)}${NW.own?`<button type="button" class="btn nwd" data-a="nwDel" data-id="${q.i}">Delete</button>`:''}</article>`).join('')}</div>`:'<p class="nwe">No notices yet</p>'}${NW.own?`<div class="nwf"><label class="f">Title<input id="nwh" maxlength="40"></label><label class="f">Text<textarea id="nwx" maxlength="800" rows="4"></textarea></label><label class="f">Link (optional)<input id="nwu" maxlength="200" inputmode="url" placeholder="https://"></label><label class="eye"><input type="checkbox" id="nwg"> Show it big when the app opens</label><button type="button" class="btn main wd" data-a="nwAdd">Post notice</button></div>`:''}<div class="grp nwv">${gon('voc','Send feedback','Tell us what\'s awkward or what you\'d like')}</div>`);
+  if(NW.l[0]&&NW.l[0].t>was){S.opt.nwR=NW.l[0].t;save();nwDot()}
+ },
+ async nwAdd(i,e,el){
+  const h=$('#nwh').value.trim(),x=$('#nwx').value.trim(),u=$('#nwu').value.trim();
+  if(!h)return $('#nwh').focus();
+  if(!x)return $('#nwx').focus();
+  if(u&&!/^https:\/\/\S+$/.test(u))return toast('The link must start with https://');
+  if(!twice(el,'Tap again to show it to everyone'))return;
+  el.disabled=true;
+  try{await api('news',{h,x,u,big:$('#nwg').checked?1:0});toast('Notice posted');A.news()}catch(x){el.disabled=false;oops(x)}
+ },
+ async nwDel(i,e,el){if(!twice(el,'Tap again'))return;try{await api('news',{del:i});A.news()}catch(x){oops(x)}},
+ nwOk(){close()}
+});
+setTimeout(nwGet,2500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)nwGet()});

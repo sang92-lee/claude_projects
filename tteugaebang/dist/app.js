@@ -379,6 +379,11 @@ function okTap(d,l){
  }
  else if(okQ==8&&!S.opt.qt&&!BC&&!view&&tab=='home'){S.opt.qt=1;toast('한꺼번에 적을 때는 가운데 숫자를 눌러요')}
 }
+const mkQ=(p,m)=>m.pt&&(p.parts||[]).find(q=>q.id==m.pt),
+mkR=(p,m)=>{if(!m.pt)return m.row;const q=mkQ(p,m);return q&&q.id==p.part?r1(m.row-q.v+p.rows):1e9},
+mkN=(p,m)=>{const q=mkQ(p,m);return(q?q.n+' ':'')+m.row+U(p)},
+// 어느 단수로 셀지 고르는 칸. 부위가 없으면 안 보인다
+mkSel=p=>p.parts?.length?`<label class="f mkp">어느 단수로 셀까요<select name="pt">${[...p.parts].sort((a,b)=>(b.id==p.part)-(a.id==p.part)).map(q=>`<option value="${q.id}">${esc(q.n)} (지금 ${q.v}${U(p)})</option>`).join('')}<option value=""${p.part&&p.parts.some(q=>q.id==p.part)?'':' selected'}>전체 (지금 ${p.rows}${U(p)})</option></select></label>`:'';
 function bump(p,d){
  if(!p||p.rows+d<0)return;
  p.lt=Date.now();
@@ -400,15 +405,15 @@ function bump(p,d){
  const g=p.guide;
  if(g?.on&&p.pages?.length)g.y=Math.min(1-g.h,Math.max(0,g.y+(g.up?-1:1)*d*g.h));
  if(d>0&&p.goal&&was<p.goal&&p.rows>=p.goal)hap('win');
- else if(d>0&&(p.marks||[]).some(m=>m.row>was&&m.row<=p.rows))hap('mark');
+ else if(d>0&&(p.marks||[]).some(m=>mkR(p,m)>was&&mkR(p,m)<=p.rows))hap('mark');
  else if(d==1&&p.rows%10==0)hap('ten');
  else if(Math.abs(d)==1)hap(d>0?'row':'back');
  if(Math.abs(d)==1)tick(d>0);
  useYarn(p,d);
  save();
  if(d>0)dxKnit();
- const m=d>0?(p.marks||[]).filter(m=>m.row>was&&m.row<=p.rows):[];
- if(m.length)setTimeout(()=>toast(m.map(m=>`${m.row}${U(p)}: ${m.text}`).join(', ')),d>1?2700:0);
+ const m=d>0?(p.marks||[]).filter(m=>mkR(p,m)>was&&mkR(p,m)<=p.rows):[];
+ if(m.length)setTimeout(()=>toast(m.map(m=>`${mkN(p,m)}: ${m.text}`).join(', ')),d>1?2700:0);
  if(d>0&&p.goal&&was<p.goal&&p.rows>=p.goal){say('me','뜨숲 강림!');hearts();setTimeout(()=>gsay(near(),'우와! 다 떴어요? 축하해요!'),1800)}
  else if(d>0&&!m.length&&Math.floor(p.rows/10)>Math.floor(was/10)){
   const n=Math.floor(p.rows/10)*10,w=[`벌써 ${n}${U(p)}!`,'우와, 많이 길어졌다',`${n}${U(p)} 축하해!`];
@@ -1496,8 +1501,9 @@ function panel(){
   el.innerHTML=`<div class="card nw0">${S.projects.length&&S.projects.every(q=>q.status=='done')?'<h2>다음엔 무엇을 떠볼까요?</h2><p>다 뜬 작품은 작품 탭에 그대로 있어요.<br>새로 뜰 것을 골라주세요.</p><button class="btn main" data-a="editP">새 작품 고르기</button>':edNow()>=0&&!S.projects.length?`<h2>배우던 곳부터<br>이어 갈까요?</h2><p>${edNowT(edNow())}</p><button class="btn main" data-a="edGo" data-id="${edNow()}">이어서 배우기</button>`:`<h2>무엇부터 떠볼까요?</h2><p>지금 뜨고 있는 걸 골라주세요.<br>한 단 뜰 때마다 여기서도 같이 길어져요.</p><button class="btn main" data-a="${S.projects.length?'pickP">작품 고르기':'editP">첫 작품 고르기'}</button>`}${S.projects.length?'':edNow()>=0?'<button class="btn newb" data-a="editP">뜨고 있는 작품 적기</button>':'<button class="btn newb" data-a="edu">뜨개가 처음이에요, 배울래요</button>'}</div>`;
   return
  }
- const nx=(p.marks||[]).filter(m=>m.row>p.rows).sort((a,b)=>a.row-b.row)[0],
- now=(q=>q.length&&{text:q.map(m=>m.text).join(', ')})((p.marks||[]).filter(m=>m.row==p.rows)),
+ const MK=(p.marks||[]).map(m=>({text:m.text,row:mkR(p,m)})).filter(m=>m.row<1e9),
+ nx=MK.filter(m=>m.row>p.rows).sort((a,b)=>a.row-b.row)[0],
+ now=(q=>q.length&&{text:q.map(m=>m.text).join(', ')})(MK.filter(m=>m.row==p.rows)),
  run=S.timer,
  y=pcol(p),
  sub=[
@@ -1588,7 +1594,7 @@ const realOf=p=>p.status=='done'?p.photos?.at(-1)||p.pic||'':'',
 artOf=(p,c='')=>`<svg class="${c}" viewBox="-60 -60 120 120">${workArt(kindOf(p),pcol(p),0,mixOf(p),fzOf(p))}${workFace(kindOf(p),true)}</svg>`;
 const thumb=p=>realOf(p)?`<span class="duo">${artOf(p,'thumb')}<img class="thumb" data-b="${realOf(p)}" alt="실제 사진"></span>`:p.status=='done'?`<span class="duo">${wkCv(p,'thumb',0)}<span class="thumb nop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.500-2.500h7L17 8h3v11H4Z"/><circle cx="12" cy="13" r="3.500"/></svg>사진</span></span>`:wkCv(p,'thumb',0);
 const pairOf=p=>`<div class="pair"><figure><div>${artOf(p)}</div><figcaption>그림</figcaption></figure><figure>${realOf(p)?`<button data-a="photo" data-id="${realOf(p)}" data-p="${p.id}" aria-label="실제 사진 크게 보기"><img data-b="${realOf(p)}" alt="${esc(p.name)} 실제 사진"></button>`:`<button class="no" data-a="addPhoto" data-id="${p.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.500-2.500h7L17 8h3v11H4Z"/><circle cx="12" cy="13" r="3.500"/></svg>사진 넣기</button>`}<figcaption>실제 사진</figcaption></figure></div>`;
-const item=p=>`<button class="item" data-a="openP" data-id="${p.id}">${thumb(p)}<div><b>${esc(p.name)}</b><span class="muted">${[esc(p.needle||''),p.sec>=60?hm(p.sec):''].filter(Boolean).join(', ')||(p.status=='plan'?'':'시간은 안 쟀어요')}${p.due&&p.status!='done'?`<i class="idu${dueN(p)>3?' far':''}">${dueTxt(p)}</i>`:''}</span></div>${p.status=='plan'?'':`<span class="big">${p.rows}<small>${un1(p.rows,U(p))}</small></span>`}</button>`;
+const item=p=>`<button class="item" data-a="openP" data-id="${p.id}">${thumb(p)}<div><b>${esc(p.name)}</b><span class="muted">${[esc(p.needle||''),p.sec>=60?hm(p.sec):'',p.goal>0&&p.status=='ing'?`목표 ${p.goal}${U(p)}의 ${Math.min(100,Math.floor(p.rows/p.goal*100))}%`:'',p.status=='ing'&&p.lt&&Date.now()-p.lt>=7*864e5?`${Math.floor((Date.now()-p.lt)/864e5)}일 전에 떴어요`:''].filter(Boolean).join(', ')||(p.status=='plan'?'':'시간은 안 쟀어요')}${p.due&&p.status!='done'?`<i class="idu${dueN(p)>3?' far':''}">${dueTxt(p)}</i>`:''}</span></div>${p.status=='plan'?'':`<span class="big">${p.rows}<small>${un1(p.rows,U(p))}</small></span>`}</button>`;
 // 달력: 날을 고르면 그날 뜬 작품이 하나씩 아래에 나온다
 let calD=null;
 const dayN=k=>{
@@ -1709,12 +1715,12 @@ const pv=n=>$(`#sheet [data-n="${n}"] [aria-pressed=true]`)?.dataset.v??'';
 function openP(id){
  const p=P(id);
  if(!p)return;
- const u=U(p),dn=p.status=='done',mk=(p.marks||[]).sort((a,b)=>a.row-b.row),lk=p.links||[],pt=!dn&&p.parts?.length;
+ const u=U(p),dn=p.status=='done',mk=(p.marks||[]).sort((a,b)=>(a.pt||'').localeCompare(b.pt||'')||a.row-b.row),lk=p.links||[],pt=!dn&&p.parts?.length;
  smk('p',()=>P(id)?openP(id):close()),sheet(`<h2>${esc(p.name)}</h2><div class="prv">${dn?pairOf(p):wkCv(p,'big')}<b>${dn?'다 떴어요':p.goal?`${p.goal}${u} 중 ${p.rows}${u}`:`${p.rows}${u}`}</b></div><div class="st3"><button type="button" data-a="secS" data-id="${id}">${(p.sec||0)>=60||S.timer?.pid==id?`<b>${hm((p.sec||0)+(S.timer?.pid==id?running():0))}</b><small>뜬 시간 고치기</small>`:'<b>안 쟀어요</b><small>뜬 시간 적기</small>'}</button>${dn?`<div><b>${Math.round(p.rows*10)/10}${u}</b><small>모두 뜬 ${u=='cm'?'길이':'단'}</small></div>`:`<div><b>${p.goal?Math.max(0,Math.round((p.goal-p.rows)*10)/10)+u:'자유롭게'}</b><small>${p.goal?'남았어요':'목표'}</small></div><button type="button" data-a="left" data-id="${id}"><b>${qn(leftOf(p))}</b><small>남은 실 고치기</small></button>`}</div>${pchT(p)}${p.needle?`<p class="muted ndp">${ndDot(p)}${esc(p.needle)}</p>`:''}${pInfo(p)}${duRow(p)}${p.lt&&!dn?`<p class="muted ndp">마지막으로 센 때: ${agoT(p.lt)}</p>`:''}${p.note?`<p style="white-space:pre-wrap">${esc(p.note)}</p>`:''}
  <div class="row">${dn?`<button class="btn main" data-a="fcS" data-id="${id}">완성 기록 카드</button>`:`<button class="btn main" data-a="use" data-id="${id}">이거 뜨기</button>`}<button class="btn" data-a="pattern" data-id="${id}">${p.pages?.length?'도안 보기':'도안 넣기'}</button></div>${trBtn(p)}<div class="pick seg opst" role="group" aria-label="상태">${[['ing','뜨는 중'],...(p.status=='plan'||!p.rows?[['plan','뜰 예정']]:[]),['wait','쉬는 중'],['done','완성']].map(([k,n])=>`<button data-a="st" data-id="${id}" data-v="${k}" aria-pressed="${p.status==k}">${n}</button>`).join('')}</div>
  ${p.status=='done'&&p.done?fnLine(p):''}${dn&&!p.photos?.length?'':`<div class="sec">사진</div><div class="photos">${(p.photos||[]).map(b=>`<button data-a="photo" data-id="${b}" data-p="${id}" aria-label="사진 크게 보기"><img data-b="${b}" alt=""></button>`).join('')}<button data-a="addPhoto" data-id="${id}">사진 넣기</button></div>`}${p.shot?`<p class="muted">실 색을 사진 속 색으로 맞췄어요. <button class="lk" data-a="noShot" data-id="${id}">고른 색으로 되돌리기</button></p>`:''}
- ${pt?ptRow(p):''}${mk.length?`<div class="sec">잊지 말 것</div>${mk.map((m,i)=>`<div class="ml"><b>${m.row}${u}</b><span>${esc(m.text)}</span><button data-a="delM" data-id="${id}" data-i="${i}" aria-label="${m.row}단 메모 지우기">×</button></div>`).join('')}${[...new Set(mk.map(m=>m.g).filter(Boolean))].map(g=>[g,mk.filter(m=>m.g==g)]).filter(q=>q[1].length>1).map(([g,l])=>`<button class="btn wd rmg" data-a="delG" data-id="${id}" data-g="${g}">${l[0].row}${u}부터 되풀이 메모 ${l.length}개 한 번에 지우기</button>`).join('')}`:''}${lk.length?`<div class="sec">도안, 영상 링크</div>${lkRows(p)}`:''}
- <div class="grp opg">${dn?'':`<details class="gr fz"><summary>몇 단에서 할 일 메모하기</summary><form data-f="m" data-id="${id}"><div class="mrow"><label class="f">몇 ${u}<input name="row" type="number" inputmode="numeric" min="1" max="99999" required placeholder="${Math.round(p.rows)+10}"></label><label class="f">할 일<input name="text" maxlength="60" required placeholder="양쪽 코줄임"></label><button class="btn">추가</button></div></form><button class="btn wd" data-a="rmS" data-id="${id}">몇 ${u}마다 되풀이하는 메모</button></details>`}<details class="gr fz"><summary>도안, 영상 링크 붙이기</summary>${lkForm(p)}</details>${p.pages?.length||lk.length?`<button class="gr gon" data-a="shS" data-id="${id}"><span><b>뜨친에게 도안 보내기</b></span></button>`:''}${dn?'':`<details class="gr fz"><summary>더 꼼꼼하게 세기</summary>${moreTop(p)}</details><details class="gr fz"><summary>작품 그림 바꾸기</summary><button class="btn wd" data-a="goalPic" data-id="${id}">${p.pic?'다른 사진으로':'완성 사진으로 바꾸기'}</button>${p.pic?`<button class="btn wd" data-a="noPic" data-id="${id}">그림으로</button>`:''}</details>`}</div>
+ ${pt?ptRow(p):''}${mk.length?`<div class="sec">잊지 말 것</div>${mk.map((m,i)=>`<div class="ml"><b>${esc(mkN(p,m))}</b><span>${esc(m.text)}</span><button data-a="delM" data-id="${id}" data-i="${i}" aria-label="${m.row}단 메모 지우기">×</button></div>`).join('')}${[...new Set(mk.map(m=>m.g).filter(Boolean))].map(g=>[g,mk.filter(m=>m.g==g)]).filter(q=>q[1].length>1).map(([g,l])=>`<button class="btn wd rmg" data-a="delG" data-id="${id}" data-g="${g}">${l[0].row}${u}부터 되풀이 메모 ${l.length}개 한 번에 지우기</button>`).join('')}`:''}${lk.length?`<div class="sec">도안, 영상 링크</div>${lkRows(p)}`:''}
+ <div class="grp opg">${dn?'':`<details class="gr fz"><summary>몇 단에서 할 일 메모하기</summary><form data-f="m" data-id="${id}">${mkSel(p)}<div class="mrow"><label class="f">몇 ${u}<input name="row" type="number" inputmode="numeric" min="1" max="99999" required placeholder="${Math.round(p.rows)+10}"></label><label class="f">할 일<input name="text" maxlength="60" required placeholder="양쪽 코줄임"></label><button class="btn">추가</button></div></form><button class="btn wd" data-a="rmS" data-id="${id}">몇 ${u}마다 되풀이하는 메모</button></details>`}<details class="gr fz"><summary>도안, 영상 링크 붙이기</summary>${lkForm(p)}</details>${p.pages?.length||lk.length?`<button class="gr gon" data-a="shS" data-id="${id}"><span><b>뜨친에게 도안 보내기</b></span></button>`:''}${dn?'':`<details class="gr fz"><summary>더 꼼꼼하게 세기</summary>${moreTop(p)}</details><details class="gr fz"><summary>작품 그림 바꾸기</summary><button class="btn wd" data-a="goalPic" data-id="${id}">${p.pic?'다른 사진으로':'완성 사진으로 바꾸기'}</button>${p.pic?`<button class="btn wd" data-a="noPic" data-id="${id}">그림으로</button>`:''}</details>`}</div>
  <div class="row"><button class="btn" data-a="editP" data-id="${id}">이름, 목표 고치기</button><button class="btn bad" data-a="delP" data-id="${id}">지우기</button></div>`)
 }
 function editY(id,copy){
@@ -1778,7 +1784,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>계정과 설정</h2>${nwNew()?`<div class="grp">${NWR()}</div>`:''}<div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'손님')}</b><small>${S.acct?`${esc(S.acct)} 계정으로 로그인했어요`:'아직 로그인하지 않았어요'}</small></span></div>${S.town?gon('nameS','이름 바꾸기','뜨숲에서 부르는 이름, 한 번만'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','집 열쇠 보기')+gon('twLeave','뜨숲에서 이사 가기','집을 비우고 나가요'):''}</div>
  <h3>뜨는 동안</h3><div class="grp">${grw('단 적었는지 물어보기','뜨는 중에 한동안 단을 안 적으면',pick('opt.ask',o.ask,[[0,'끄기'],[20,'20분'],[30,'30분'],[60,'1시간']]))}${grw('손목 쉬기 알림','화면을 켜둔 동안',pick('opt.brk',o.brk,[[0,'끄기'],[20,'20분'],[40,'40분'],[60,'1시간']]))}${swr('opt.hap',o.hap!==false,'누를 때 톡 진동')}${S.town?swr('opt.fm',o.fm!==false,'코코 주민 쪽지 받기'):''}${gon('alSheet','알람','벽시계를 눌러도 열려요')}${gon('snd','소리','음악, 배경 소리, 바늘 소리')}</div>
  <h3>뜨숲 마을</h3><div class="grp">${swr('opt.mm',o.mm!==false,'작은 지도 보이기')}${swr('opt.ch',o.ch!==false,'다른 사람 말 보이기')}${S.blk?.length?gon('tkList','말을 안 보는 사람',`${S.blk.length}명`):''}</div>
- <h3>앱</h3><div class="grp">${nwNew()?'':NWR()}${gon('voc','의견 보내기','불편한 점이나 바라는 것을 알려 주세요')}${gon('tpRe','사용법 다시 보기','탭을 처음 누를 때처럼 하나씩 알려 드려요')}${gon('prv','개인정보 안내','무엇을 저장하고 누구에게 보이는지')}${grw('언어 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','홈 화면에 위젯 놓기','앱을 안 열고도 한 단을 적어요'):'':(AND?'':gon('install','홈 화면에 설치하기','앱처럼 바로 열려요'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','앱 설치하기','위젯과 뜨는 중 알림이 돼요'):''}<details class="gr fz"><summary>파일로 따로 저장하기</summary><p class="muted">${S.backup?`마지막 저장: ${dk(S.backup)}`:'계정과 별도로, 모든 기록을 파일 하나로 받아둘 수 있어요.'}</p><div class="row"><button class="btn" data-a="backup">파일로 저장</button><button class="btn" data-a="restore">불러오기</button></div><button class="btn wd" data-a="snaps">며칠 전으로 되돌리기</button></details></div><p class="muted ver">${'뜨숲'} 202</p>`)
+ <h3>앱</h3><div class="grp">${nwNew()?'':NWR()}${gon('voc','의견 보내기','불편한 점이나 바라는 것을 알려 주세요')}${gon('tpRe','사용법 다시 보기','탭을 처음 누를 때처럼 하나씩 알려 드려요')}${gon('prv','개인정보 안내','무엇을 저장하고 누구에게 보이는지')}${grw('언어 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','홈 화면에 위젯 놓기','앱을 안 열고도 한 단을 적어요'):'':(AND?'':gon('install','홈 화면에 설치하기','앱처럼 바로 열려요'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','앱 설치하기','위젯과 뜨는 중 알림이 돼요'):''}<details class="gr fz"><summary>파일로 따로 저장하기</summary><p class="muted">${S.backup?`마지막 저장: ${dk(S.backup)}`:'계정과 별도로, 모든 기록을 파일 하나로 받아둘 수 있어요.'}</p><div class="row"><button class="btn" data-a="backup">파일로 저장</button><button class="btn" data-a="restore">불러오기</button></div><button class="btn wd" data-a="snaps">며칠 전으로 되돌리기</button></details></div><p class="muted ver">${'뜨숲'} 203</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -2434,7 +2440,7 @@ document.addEventListener('submit',e=>{
   if(g)setTimeout(()=>gsay(g,reply(t).replace('@',g.what)),1100+Math.random()*1400);
   return
  }
- if(k=='m'){const p=P(id);(p.marks||=[]).push({row:n(d.row),text:d.text.trim()});save();panel();openP(id)}
+ if(k=='m'){const p=P(id);(p.marks||=[]).push({row:n(d.row),text:d.text.trim(),...(d.pt&&p.parts?.some(q=>q.id==d.pt)?{pt:d.pt}:{})});save();panel();openP(id)}
 });
 setInterval(()=>{if(!S.timer)return;const v=clock(running());for(const e of document.querySelectorAll('.tm'))if(e.textContent!=v)e.textContent=v},100);
 setInterval(()=>{

@@ -379,6 +379,11 @@ function okTap(d,l){
  }
  else if(okQ==8&&!S.opt.qt&&!BC&&!view&&tab=='home'){S.opt.qt=1;toast('To add many at once, tap the number in the middle')}
 }
+const mkQ=(p,m)=>m.pt&&(p.parts||[]).find(q=>q.id==m.pt),
+mkR=(p,m)=>{if(!m.pt)return m.row;const q=mkQ(p,m);return q&&q.id==p.part?r1(m.row-q.v+p.rows):1e9},
+mkN=(p,m)=>{const q=mkQ(p,m);return(q?q.n+' ':'')+m.row+U(p)},
+// 어느 단수로 셀지 고르는 칸. 부위가 없으면 안 보인다
+mkSel=p=>p.parts?.length?`<label class="f mkp">Which count should this follow?<select name="pt">${[...p.parts].sort((a,b)=>(b.id==p.part)-(a.id==p.part)).map(q=>`<option value="${q.id}">${esc(q.n)} (now ${q.v} ${U(p)})</option>`).join('')}<option value=""${p.part&&p.parts.some(q=>q.id==p.part)?'':' selected'}>Whole project (now ${p.rows} ${U(p)})</option></select></label>`:'';
 function bump(p,d){
  if(!p||p.rows+d<0)return;
  p.lt=Date.now();
@@ -400,15 +405,15 @@ function bump(p,d){
  const g=p.guide;
  if(g?.on&&p.pages?.length)g.y=Math.min(1-g.h,Math.max(0,g.y+(g.up?-1:1)*d*g.h));
  if(d>0&&p.goal&&was<p.goal&&p.rows>=p.goal)hap('win');
- else if(d>0&&(p.marks||[]).some(m=>m.row>was&&m.row<=p.rows))hap('mark');
+ else if(d>0&&(p.marks||[]).some(m=>mkR(p,m)>was&&mkR(p,m)<=p.rows))hap('mark');
  else if(d==1&&p.rows%10==0)hap('ten');
  else if(Math.abs(d)==1)hap(d>0?'row':'back');
  if(Math.abs(d)==1)tick(d>0);
  useYarn(p,d);
  save();
  if(d>0)dxKnit();
- const m=d>0?(p.marks||[]).filter(m=>m.row>was&&m.row<=p.rows):[];
- if(m.length)setTimeout(()=>toast(m.map(m=>`${m.row}${(m.row)==1&&U(p)!='cm'?' row':U(p)}: ${m.text}`).join(', ')),d>1?2700:0);
+ const m=d>0?(p.marks||[]).filter(m=>mkR(p,m)>was&&mkR(p,m)<=p.rows):[];
+ if(m.length)setTimeout(()=>toast(m.map(m=>`${mkN(p,m)}: ${m.text}`).join(', ')),d>1?2700:0);
  if(d>0&&p.goal&&was<p.goal&&p.rows>=p.goal){say('me','Knitwood has arrived!');hearts();setTimeout(()=>gsay(near(),'Wow! All done? Congrats!'),1800)}
  else if(d>0&&!m.length&&Math.floor(p.rows/10)>Math.floor(was/10)){
   const n=Math.floor(p.rows/10)*10,w=[`${n}${(n)==1&&U(p)!='cm'?' row':U(p)} already!`,'Wow, it\'s gotten so long',`${n}${(n)==1&&U(p)!='cm'?' row':U(p)}, congrats!`];
@@ -1496,8 +1501,9 @@ function panel(){
   el.innerHTML=`<div class="card nw0">${S.projects.length&&S.projects.every(q=>q.status=='done')?'<h2>What shall we make next?</h2><p>Your finished projects are safe in the Projects tab.<br>Pick something new to make.</p><button class="btn main" data-a="editP">Pick a new project</button>':edNow()>=0&&!S.projects.length?`<h2>Pick up<br>where you stopped?</h2><p>${edNowT(edNow())}</p><button class="btn main" data-a="edGo" data-id="${edNow()}">Keep learning</button>`:`<h2>What shall we start with?</h2><p>Pick what you're knitting right now.<br>Every row you knit makes it grow here too.</p><button class="btn main" data-a="${S.projects.length?'pickP">Choose a project':'editP">Choose your first project'}</button>`}${S.projects.length?'':edNow()>=0?'<button class="btn newb" data-a="editP">Add what I\'m making</button>':'<button class="btn newb" data-a="edu">I\'m new to this, teach me</button>'}</div>`;
   return
  }
- const nx=(p.marks||[]).filter(m=>m.row>p.rows).sort((a,b)=>a.row-b.row)[0],
- now=(q=>q.length&&{text:q.map(m=>m.text).join(', ')})((p.marks||[]).filter(m=>m.row==p.rows)),
+ const MK=(p.marks||[]).map(m=>({text:m.text,row:mkR(p,m)})).filter(m=>m.row<1e9),
+ nx=MK.filter(m=>m.row>p.rows).sort((a,b)=>a.row-b.row)[0],
+ now=(q=>q.length&&{text:q.map(m=>m.text).join(', ')})(MK.filter(m=>m.row==p.rows)),
  run=S.timer,
  y=pcol(p),
  sub=[
@@ -1588,7 +1594,7 @@ const realOf=p=>p.status=='done'?p.photos?.at(-1)||p.pic||'':'',
 artOf=(p,c='')=>`<svg class="${c}" viewBox="-60 -60 120 120">${workArt(kindOf(p),pcol(p),0,mixOf(p),fzOf(p))}${workFace(kindOf(p),true)}</svg>`;
 const thumb=p=>realOf(p)?`<span class="duo">${artOf(p,'thumb')}<img class="thumb" data-b="${realOf(p)}" alt="Real photo"></span>`:p.status=='done'?`<span class="duo">${wkCv(p,'thumb',0)}<span class="thumb nop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.500-2.500h7L17 8h3v11H4Z"/><circle cx="12" cy="13" r="3.500"/></svg>Photo</span></span>`:wkCv(p,'thumb',0);
 const pairOf=p=>`<div class="pair"><figure><div>${artOf(p)}</div><figcaption>Picture</figcaption></figure><figure>${realOf(p)?`<button data-a="photo" data-id="${realOf(p)}" data-p="${p.id}" aria-label="View real photo"><img data-b="${realOf(p)}" alt="Real photo of ${esc(p.name)}"></button>`:`<button class="no" data-a="addPhoto" data-id="${p.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.500-2.500h7L17 8h3v11H4Z"/><circle cx="12" cy="13" r="3.500"/></svg>Add photo</button>`}<figcaption>Real photo</figcaption></figure></div>`;
-const item=p=>`<button class="item" data-a="openP" data-id="${p.id}">${thumb(p)}<div><b>${esc(p.name)}</b><span class="muted">${[esc(p.needle||''),p.sec>=60?hm(p.sec):''].filter(Boolean).join(', ')||(p.status=='plan'?'':'Not timed')}${p.due&&p.status!='done'?`<i class="idu${dueN(p)>3?' far':''}">${dueTxt(p)}</i>`:''}</span></div>${p.status=='plan'?'':`<span class="big">${p.rows}<small>${un1(p.rows,U(p))}</small></span>`}</button>`;
+const item=p=>`<button class="item" data-a="openP" data-id="${p.id}">${thumb(p)}<div><b>${esc(p.name)}</b><span class="muted">${[esc(p.needle||''),p.sec>=60?hm(p.sec):'',p.goal>0&&p.status=='ing'?`${Math.min(100,Math.floor(p.rows/p.goal*100))}% of ${p.goal} ${U(p)} goal`:'',p.status=='ing'&&p.lt&&Date.now()-p.lt>=7*864e5?`Knitted ${Math.floor((Date.now()-p.lt)/864e5)} days ago`:''].filter(Boolean).join(', ')||(p.status=='plan'?'':'Not timed')}${p.due&&p.status!='done'?`<i class="idu${dueN(p)>3?' far':''}">${dueTxt(p)}</i>`:''}</span></div>${p.status=='plan'?'':`<span class="big">${p.rows}<small>${un1(p.rows,U(p))}</small></span>`}</button>`;
 // 달력: 날을 고르면 그날 뜬 작품이 하나씩 아래에 나온다
 let calD=null;
 const dayN=k=>{
@@ -1709,12 +1715,12 @@ const pv=n=>$(`#sheet [data-n="${n}"] [aria-pressed=true]`)?.dataset.v??'';
 function openP(id){
  const p=P(id);
  if(!p)return;
- const u=U(p),dn=p.status=='done',mk=(p.marks||[]).sort((a,b)=>a.row-b.row),lk=p.links||[],pt=!dn&&p.parts?.length;
+ const u=U(p),dn=p.status=='done',mk=(p.marks||[]).sort((a,b)=>(a.pt||'').localeCompare(b.pt||'')||a.row-b.row),lk=p.links||[],pt=!dn&&p.parts?.length;
  smk('p',()=>P(id)?openP(id):close()),sheet(`<h2>${esc(p.name)}</h2><div class="prv">${dn?pairOf(p):wkCv(p,'big')}<b>${dn?'All done':p.goal?`${p.rows}${u} of ${p.goal}${u}`:`${p.rows}${u}`}</b></div><div class="st3"><button type="button" data-a="secS" data-id="${id}">${(p.sec||0)>=60||S.timer?.pid==id?`<b>${hm((p.sec||0)+(S.timer?.pid==id?running():0))}</b><small>Edit knitting time</small>`:'<b>Not timed</b><small>Add knitting time</small>'}</button>${dn?`<div><b>${Math.round(p.rows*10)/10}${u}</b><small>Total ${u=='cm'?'Length':' rows'}</small></div>`:`<div><b>${p.goal?Math.max(0,Math.round((p.goal-p.rows)*10)/10)+u:'No limit'}</b><small>${p.goal?'To go':'Goal'}</small></div><button type="button" data-a="left" data-id="${id}"><b>${qn(leftOf(p))}</b><small>Edit yarn left</small></button>`}</div>${pchT(p)}${p.needle?`<p class="muted ndp">${ndDot(p)}${esc(p.needle)}</p>`:''}${pInfo(p)}${duRow(p)}${p.lt&&!dn?`<p class="muted ndp">Last counted: ${agoT(p.lt)}</p>`:''}${p.note?`<p style="white-space:pre-wrap">${esc(p.note)}</p>`:''}
  <div class="row">${dn?`<button class="btn main" data-a="fcS" data-id="${id}">Finished card</button>`:`<button class="btn main" data-a="use" data-id="${id}">Knit this</button>`}<button class="btn" data-a="pattern" data-id="${id}">${p.pages?.length?'View pattern':'Add pattern'}</button></div>${trBtn(p)}<div class="pick seg opst" role="group" aria-label="Status">${[['ing','Knitting'],...(p.status=='plan'||!p.rows?[['plan','To knit']]:[]),['wait','On a break'],['done','Done']].map(([k,n])=>`<button data-a="st" data-id="${id}" data-v="${k}" aria-pressed="${p.status==k}">${n}</button>`).join('')}</div>
  ${p.status=='done'&&p.done?fnLine(p):''}${dn&&!p.photos?.length?'':`<div class="sec">Photo</div><div class="photos">${(p.photos||[]).map(b=>`<button data-a="photo" data-id="${b}" data-p="${id}" aria-label="View photo"><img data-b="${b}" alt=""></button>`).join('')}<button data-a="addPhoto" data-id="${id}">Add photo</button></div>`}${p.shot?`<p class="muted">Matched the yarn color to your photo. <button class="lk" data-a="noShot" data-id="${id}">Back to chosen color</button></p>`:''}
- ${pt?ptRow(p):''}${mk.length?`<div class="sec">Don't forget</div>${mk.map((m,i)=>`<div class="ml"><b>${m.row}${u}</b><span>${esc(m.text)}</span><button data-a="delM" data-id="${id}" data-i="${i}" aria-label="Delete row ${m.row} note">×</button></div>`).join('')}${[...new Set(mk.map(m=>m.g).filter(Boolean))].map(g=>[g,mk.filter(m=>m.g==g)]).filter(q=>q[1].length>1).map(([g,l])=>`<button class="btn wd rmg" data-a="delG" data-id="${id}" data-g="${g}">Delete all ${l.length} repeat notes from ${u} ${l[0].row}</button>`).join('')}`:''}${lk.length?`<div class="sec">Pattern and video links</div>${lkRows(p)}`:''}
- <div class="grp opg">${dn?'':`<details class="gr fz"><summary>Add a row reminder</summary><form data-f="m" data-id="${id}"><div class="mrow"><label class="f">At (in ${u})<input name="row" type="number" inputmode="numeric" min="1" max="99999" required placeholder="${Math.round(p.rows)+10}"></label><label class="f">To do<input name="text" maxlength="60" required placeholder="Decrease both sides"></label><button class="btn">Add</button></div></form><button class="btn wd" data-a="rmS" data-id="${id}">Add a note every few ${u}</button></details>`}<details class="gr fz"><summary>Add a pattern or video link</summary>${lkForm(p)}</details>${p.pages?.length||lk.length?`<button class="gr gon" data-a="shS" data-id="${id}"><span><b>Send pattern to a pal</b></span></button>`:''}${dn?'':`<details class="gr fz"><summary>Count in more detail</summary>${moreTop(p)}</details><details class="gr fz"><summary>Change project picture</summary><button class="btn wd" data-a="goalPic" data-id="${id}">${p.pic?'Use another photo':'Use a finished photo'}</button>${p.pic?`<button class="btn wd" data-a="noPic" data-id="${id}">Use the picture</button>`:''}</details>`}</div>
+ ${pt?ptRow(p):''}${mk.length?`<div class="sec">Don't forget</div>${mk.map((m,i)=>`<div class="ml"><b>${esc(mkN(p,m))}</b><span>${esc(m.text)}</span><button data-a="delM" data-id="${id}" data-i="${i}" aria-label="Delete row ${m.row} note">×</button></div>`).join('')}${[...new Set(mk.map(m=>m.g).filter(Boolean))].map(g=>[g,mk.filter(m=>m.g==g)]).filter(q=>q[1].length>1).map(([g,l])=>`<button class="btn wd rmg" data-a="delG" data-id="${id}" data-g="${g}">Delete all ${l.length} repeat notes from ${u} ${l[0].row}</button>`).join('')}`:''}${lk.length?`<div class="sec">Pattern and video links</div>${lkRows(p)}`:''}
+ <div class="grp opg">${dn?'':`<details class="gr fz"><summary>Add a row reminder</summary><form data-f="m" data-id="${id}">${mkSel(p)}<div class="mrow"><label class="f">At (in ${u})<input name="row" type="number" inputmode="numeric" min="1" max="99999" required placeholder="${Math.round(p.rows)+10}"></label><label class="f">To do<input name="text" maxlength="60" required placeholder="Decrease both sides"></label><button class="btn">Add</button></div></form><button class="btn wd" data-a="rmS" data-id="${id}">Add a note every few ${u}</button></details>`}<details class="gr fz"><summary>Add a pattern or video link</summary>${lkForm(p)}</details>${p.pages?.length||lk.length?`<button class="gr gon" data-a="shS" data-id="${id}"><span><b>Send pattern to a pal</b></span></button>`:''}${dn?'':`<details class="gr fz"><summary>Count in more detail</summary>${moreTop(p)}</details><details class="gr fz"><summary>Change project picture</summary><button class="btn wd" data-a="goalPic" data-id="${id}">${p.pic?'Use another photo':'Use a finished photo'}</button>${p.pic?`<button class="btn wd" data-a="noPic" data-id="${id}">Use the picture</button>`:''}</details>`}</div>
  <div class="row"><button class="btn" data-a="editP" data-id="${id}">Edit name and goal</button><button class="btn bad" data-a="delP" data-id="${id}">Delete</button></div>`)
 }
 function editY(id,copy){
@@ -1778,7 +1784,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>Account and settings</h2>${nwNew()?`<div class="grp">${NWR()}</div>`:''}<div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'Guest')}</b><small>${S.acct?`Logged in as ${esc(S.acct)}`:'Not logged in yet'}</small></span></div>${S.town?gon('nameS','Change name','Your name in Knitwood, one change only'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','See home key')+gon('twLeave','Move out of Knitwood','Leave your house and move out'):''}</div>
  <h3>While knitting</h3><div class="grp">${grw('Ask if I logged my rows','When no rows are added for a while',pick('opt.ask',o.ask,[[0,'Off'],[20,'20 min'],[30,'30 min'],[60,'1 hour']]))}${grw('Wrist break reminder','While the screen is on',pick('opt.brk',o.brk,[[0,'Off'],[20,'20 min'],[40,'40 min'],[60,'1 hour']]))}${swr('opt.hap',o.hap!==false,'Buzz on tap')}${S.town?swr('opt.fm',o.fm!==false,'Get notes from Coco residents'):''}${gon('alSheet','Alarm','You can also tap the wall clock')}${gon('snd','Sound','Music, background, needles')}</div>
  <h3>Knitwood village</h3><div class="grp">${swr('opt.mm',o.mm!==false,'Show mini map')}${swr('opt.ch',o.ch!==false,'Show what others say')}${S.blk?.length?gon('tkList','People you muted',`${S.blk.length} here`):''}</div>
- <h3>App</h3><div class="grp">${nwNew()?'':NWR()}${gon('voc','Send feedback','Tell us what\'s awkward or what you\'d like')}${gon('tpRe','Show the tips again','Shows each tab\'s tips one by one again')}${gon('prv','Privacy','What we save and who can see it')}${grw('Language','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','Put a widget on the home screen','Count a row without opening the app'):'':(AND?'':gon('install','Install on home screen','Opens right away, like an app'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','Install the app','Widgets and a knitting timer notification'):''}<details class="gr fz"><summary>Save separately as a file</summary><p class="muted">${S.backup?`Last saved: ${dk(S.backup)}`:'Apart from your account, you can also save all your records as a single file.'}</p><div class="row"><button class="btn" data-a="backup">Save as file</button><button class="btn" data-a="restore">Load</button></div><button class="btn wd" data-a="snaps">Go back a few days</button></details></div><p class="muted ver">${'Knitwood'} 202</p>`)
+ <h3>App</h3><div class="grp">${nwNew()?'':NWR()}${gon('voc','Send feedback','Tell us what\'s awkward or what you\'d like')}${gon('tpRe','Show the tips again','Shows each tab\'s tips one by one again')}${gon('prv','Privacy','What we save and who can see it')}${grw('Language','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','Put a widget on the home screen','Count a row without opening the app'):'':(AND?'':gon('install','Install on home screen','Opens right away, like an app'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','Install the app','Widgets and a knitting timer notification'):''}<details class="gr fz"><summary>Save separately as a file</summary><p class="muted">${S.backup?`Last saved: ${dk(S.backup)}`:'Apart from your account, you can also save all your records as a single file.'}</p><div class="row"><button class="btn" data-a="backup">Save as file</button><button class="btn" data-a="restore">Load</button></div><button class="btn wd" data-a="snaps">Go back a few days</button></details></div><p class="muted ver">${'Knitwood'} 203</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -2434,7 +2440,7 @@ document.addEventListener('submit',e=>{
   if(g)setTimeout(()=>gsay(g,reply(t).replace('@',g.what)),1100+Math.random()*1400);
   return
  }
- if(k=='m'){const p=P(id);(p.marks||=[]).push({row:n(d.row),text:d.text.trim()});save();panel();openP(id)}
+ if(k=='m'){const p=P(id);(p.marks||=[]).push({row:n(d.row),text:d.text.trim(),...(d.pt&&p.parts?.some(q=>q.id==d.pt)?{pt:d.pt}:{})});save();panel();openP(id)}
 });
 setInterval(()=>{if(!S.timer)return;const v=clock(running());for(const e of document.querySelectorAll('.tm'))if(e.textContent!=v)e.textContent=v},100);
 setInterval(()=>{

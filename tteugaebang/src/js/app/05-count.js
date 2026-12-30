@@ -95,6 +95,11 @@ function okTap(d,l){
  }
  else if(okQ==8&&!S.opt.qt&&!BC&&!view&&tab=='home'){S.opt.qt=1;toast('한꺼번에 적을 때는 가운데 숫자를 눌러요')}
 }
+const mkQ=(p,m)=>m.pt&&(p.parts||[]).find(q=>q.id==m.pt),
+mkR=(p,m)=>{if(!m.pt)return m.row;const q=mkQ(p,m);return q&&q.id==p.part?r1(m.row-q.v+p.rows):1e9},
+mkN=(p,m)=>{const q=mkQ(p,m);return(q?q.n+' ':'')+m.row+U(p)},
+// 어느 단수로 셀지 고르는 칸. 부위가 없으면 안 보인다
+mkSel=p=>p.parts?.length?`<label class="f mkp">어느 단수로 셀까요<select name="pt">${[...p.parts].sort((a,b)=>(b.id==p.part)-(a.id==p.part)).map(q=>`<option value="${q.id}">${esc(q.n)} (지금 ${q.v}${U(p)})</option>`).join('')}<option value=""${p.part&&p.parts.some(q=>q.id==p.part)?'':' selected'}>전체 (지금 ${p.rows}${U(p)})</option></select></label>`:'';
 function bump(p,d){
  if(!p||p.rows+d<0)return;
  p.lt=Date.now();
@@ -116,15 +121,15 @@ function bump(p,d){
  const g=p.guide;
  if(g?.on&&p.pages?.length)g.y=Math.min(1-g.h,Math.max(0,g.y+(g.up?-1:1)*d*g.h));
  if(d>0&&p.goal&&was<p.goal&&p.rows>=p.goal)hap('win');
- else if(d>0&&(p.marks||[]).some(m=>m.row>was&&m.row<=p.rows))hap('mark');
+ else if(d>0&&(p.marks||[]).some(m=>mkR(p,m)>was&&mkR(p,m)<=p.rows))hap('mark');
  else if(d==1&&p.rows%10==0)hap('ten');
  else if(Math.abs(d)==1)hap(d>0?'row':'back');
  if(Math.abs(d)==1)tick(d>0);
  useYarn(p,d);
  save();
  if(d>0)dxKnit();
- const m=d>0?(p.marks||[]).filter(m=>m.row>was&&m.row<=p.rows):[];
- if(m.length)setTimeout(()=>toast(m.map(m=>`${m.row}${U(p)}: ${m.text}`).join(', ')),d>1?2700:0);
+ const m=d>0?(p.marks||[]).filter(m=>mkR(p,m)>was&&mkR(p,m)<=p.rows):[];
+ if(m.length)setTimeout(()=>toast(m.map(m=>`${mkN(p,m)}: ${m.text}`).join(', ')),d>1?2700:0);
  if(d>0&&p.goal&&was<p.goal&&p.rows>=p.goal){say('me','뜨숲 강림!');hearts();setTimeout(()=>gsay(near(),'우와! 다 떴어요? 축하해요!'),1800)}
  else if(d>0&&!m.length&&Math.floor(p.rows/10)>Math.floor(was/10)){
   const n=Math.floor(p.rows/10)*10,w=[`벌써 ${n}${U(p)}!`,'우와, 많이 길어졌다',`${n}${U(p)} 축하해!`];

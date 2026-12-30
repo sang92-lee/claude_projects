@@ -53,8 +53,8 @@ function rmSheet(id){
  if(!p)return;
  const u=U(p),
  f=(n,t,v,ph)=>`<label class="f">${t}<input name="${n}" type="number" inputmode="numeric" min="0" max="99999" value="${v}" placeholder="${ph}"></label>`;
- sheet(`<h2>くり返しメモ</h2><p>そでや帽子のように何${u}かごとに目数が変わるとき、一度書くだけで、そのつどひとつずつお知らせします。</p><form data-mf="rm" data-id="${id}"><p class="pl">やること</p><div class="pick seg" data-rm="d">${[['-','目を減らす'],['+','目を増やす'],['','ほかのこと']].map(([v,t],i)=>`<button type="button" data-a="rmD" data-v="${v}" aria-pressed="${!i}">${t}</button>`).join('')}</div><input type="hidden" name="d" value="-"><label class="f" id="rmT" hidden>書くこと<input name="t" maxlength="40" placeholder="なわ編みを交差"></label>
- <div class="two">${f('s',`1回目は何${u}目に`,Math.round(p.rows)+6,'6')}${f('e',`何${u}ごと`,6,'6')}</div><div class="two">${f('n','何回',5,'5')}<span id="rmK">${f('k','一度に何目',2,'2')}</span></div><div id="rmC">${f('c','いま何目ですか？書くと残りの目数もお知らせします','','96')}</div><p id="rmO" class="rmo" role="status"></p><button class="btn main wd">このまま入れる</button></form>`);
+ sheet(`<h2>くり返しメモ</h2><p>そでや帽子のように何${u}かごとに目数が変わるとき、一度書くだけで、そのつどひとつずつお知らせします。</p><form data-mf="rm" data-id="${id}">${mkSel(p)}<p class="pl">やること</p><div class="pick seg" data-rm="d">${[['-','目を減らす'],['+','目を増やす'],['','ほかのこと']].map(([v,t],i)=>`<button type="button" data-a="rmD" data-v="${v}" aria-pressed="${!i}">${t}</button>`).join('')}</div><input type="hidden" name="d" value="-"><label class="f" id="rmT" hidden>書くこと<input name="t" maxlength="40" placeholder="なわ編みを交差"></label>
+ <div class="two">${f('s',`1回目は何${u}目に`,Math.round(ptNow(p)?ptNow(p).v:p.rows)+6,'6')}${f('e',`何${u}ごと`,6,'6')}</div><div class="two">${f('n','何回',5,'5')}<span id="rmK">${f('k','一度に何目',2,'2')}</span></div><div id="rmC">${f('c','いま何目ですか？書くと残りの目数もお知らせします','','96')}</div><p id="rmO" class="rmo" role="status"></p><button class="btn main wd">このまま入れる</button></form>`);
  rmOut()
 }
 function rmList(f){
@@ -63,7 +63,8 @@ function rmList(f){
  t=d=='-'?'目を減らす':d=='+'?'目を増やす':f.t.value.trim(),
  n=Math.min(60,g('n')),
  e=g('e'),
- s=g('s');
+ s=g('s'),
+ pt=f.pt?.value||'';
  let c=g('c');
  const o=[];
  if(s<1||n<1||(n>1&&e<1)||!t||d&&g('k')<1)return o;
@@ -71,17 +72,17 @@ function rmList(f){
   let x=t;
   if(d){x=`${g('k')}${t.replace('目 ','目 ')}`;if(c){c+=(d=='-'?-1:1)*g('k');if(c<1)break;x+=`、これで${c}目`}}
   if(n>1)x+=` (${i+1}/${n})`;
-  o.push({row:s+i*e,text:x.slice(0,60)})
+  o.push({row:s+i*e,text:x.slice(0,60),...(pt?{pt}:{})})
  }
  return o
 }
 function rmOut(){
  const f=$('#sheet form[data-mf=rm]');
  if(!f)return;
- const l=rmList(f),u=U(P(f.dataset.id));
- $('#rmO').innerHTML=l.length?`<b>${l[0].row}${u}</b> ${esc(l[0].text)}${l.length>1?`<br>${l.length>2?'… ':''}<b>${l.at(-1).row}${u}</b> ${esc(l.at(-1).text)}`:''}`:'空欄をうめると、どうお知らせするかがここに出ます。'
+ const p=P(f.dataset.id),l=rmList(f);
+ $('#rmO').innerHTML=l.length?`<b>${esc(mkN(p,l[0]))}</b> ${esc(l[0].text)}${l.length>1?`<br>${l.length>2?'… ':''}<b>${esc(mkN(p,l.at(-1)))}</b> ${esc(l.at(-1).text)}`:''}`:'空欄をうめると、どうお知らせするかがここに出ます。'
 }
-document.addEventListener('input',e=>{if(e.target.closest?.('form[data-mf=rm]'))rmOut()});
+document.addEventListener('input',e=>{const f=e.target.closest?.('form[data-mf=rm]');if(!f)return;if(e.target.name=='pt'){const p=P(f.dataset.id),q=p.parts.find(q=>q.id==e.target.value);f.s.value=Math.round(q?q.v:p.rows)+6}rmOut()});
 /* ---------- 지운 작품은 30일 동안 남겨둔다 ---------- */
 const BIN=30*864e5,binLeft=p=>Math.max(1,Math.ceil((p.del+BIN-Date.now())/864e5));
 async function binDrop(p){
@@ -156,6 +157,7 @@ Object.assign(A,{
   if(!el.dataset.y)return void(el.dataset.y=1,el.textContent='もう一度押すと消えます');
   const p=P(el.dataset.p);
   p.parts=p.parts.filter(q=>q.id!=i);
+  if(p.marks)p.marks=p.marks.filter(m=>m.pt!=i);
   if(p.part==i)p.part='';
   save();
   panel();

@@ -3617,5 +3617,9 @@
 "뜨친과 코코 주민이 넣고 간 쪽지예요. 나만 볼 수 있어요.": "Notes from your knit pals and Coco residents. Only you can see them.",
 "다섯 칸마다 특별한 도장이 찍혀요. 쉬어도 도장은 그대로예요": "Every fifth spot gets a special stamp. Stamps stay even if you take a break",
 "{0}{1}로 줄일까요?": "Reduce to {0} {1}?",
-"지금 {0}{1}예요. {2}{3} 줄어들어요.": "You're at {0} {1} now. That removes {2} {3}."
+"지금 {0}{1}예요. {2}{3} 줄어들어요.": "You're at {0} {1} now. That removes {2} {3}.",
+"목표 {0}{1}의 {2}%": "{2}% of {0} {1} goal",
+"어느 단수로 셀까요": "Which count should this follow?",
+"{0} (지금 {1}{2})": "{0} (now {1} {2})",
+"전체 (지금 {0}{1})": "Whole project (now {0} {1})"
 }

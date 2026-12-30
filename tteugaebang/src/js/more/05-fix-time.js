@@ -54,6 +54,7 @@ Object.assign(A,{
   if(!el.dataset.y)return void(el.dataset.y=1,el.textContent='한 번 더 누르면 지워요');
   const p=P(el.dataset.p);
   p.parts=p.parts.filter(q=>q.id!=i);
+  if(p.marks)p.marks=p.marks.filter(m=>m.pt!=i);
   if(p.part==i)p.part='';
   save();
   panel();

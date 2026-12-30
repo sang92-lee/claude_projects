@@ -19,7 +19,7 @@ function nvPush(){
    g:p.goal||0,
    st:t&&t.pid==p.id?t.start:0,
    c:pcol(p),
-   mk:(p.marks||[]).filter(m=>m.row>=p.rows-3).sort((a,b)=>a.row-b.row).slice(0,20).map(m=>[m.row,m.text]),
+   mk:(p.marks||[]).map(m=>[mkR(p,m),m.text]).filter(m=>m[0]<1e9&&m[0]>=p.rows-3).sort((a,b)=>a[0]-b[0]).slice(0,20),
    dn:'編めました！'
   }:{p:''});
   if(o!=nvS){nvS=o;NV.setState(o)}

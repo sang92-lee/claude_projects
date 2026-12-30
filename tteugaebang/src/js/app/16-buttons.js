@@ -339,7 +339,7 @@ document.addEventListener('submit',e=>{
   if(g)setTimeout(()=>gsay(g,reply(t).replace('@',g.what)),1100+Math.random()*1400);
   return
  }
- if(k=='m'){const p=P(id);(p.marks||=[]).push({row:n(d.row),text:d.text.trim()});save();panel();openP(id)}
+ if(k=='m'){const p=P(id);(p.marks||=[]).push({row:n(d.row),text:d.text.trim(),...(d.pt&&p.parts?.some(q=>q.id==d.pt)?{pt:d.pt}:{})});save();panel();openP(id)}
 });
 setInterval(()=>{if(!S.timer)return;const v=clock(running());for(const e of document.querySelectorAll('.tm'))if(e.textContent!=v)e.textContent=v},100);
 setInterval(()=>{

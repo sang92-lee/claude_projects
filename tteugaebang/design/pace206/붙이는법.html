@@ -1,0 +1,25 @@
+<!--
+1) pace.js 를 04-timer.js 의 pcNow 아래에 넣고, 옛 pcTag 와 pcRow 는 지운다. (.pc .pcl .pcu 는 앱이 이미 쓰는 이름이라 새 모양에는 안 썼다)
+
+2) 뜨기 화면: 09-room-screen.js
+   - 맨 끝 $('.mk',el) 줄에서 pcTag(p), 만 뺀다. 메모와 "다음 단은 안면" 자리는 그대로 남는다.
+   - 그 다음에
+       const c=$('.card.hm',el),o=$('.pcv',el),h=pcBar(p);
+       if(!o!=!h||o&&o.dataset.id!=p.id){o?.remove();if(h)c.insertAdjacentHTML('beforeend',h);fit();draw()}else pcTick();
+       (재기를 멈출 때는 panel 이 카드를 새로 그리므로 줄도 새로 붙는다)
+   - setInterval(pcTick,5000)   재는 동안 숫자를 바꾼다
+3) 방 높이: 07-room-draw.js 의 fit()
+     need=70*G.k+346+(document.querySelector('.now .pcv')?(innerHeight<=700?18:42):0)
+
+4) 쉴 때: stop() 에서 pc 가 있으면 toast 대신
+     document.querySelector('.pcz')?.remove();document.body.insertAdjacentHTML('beforeend',pcEnd(p,s,뜬단,pc))
+   닫기 data-a="pcX", 아무 데나 눌러도 닫히게 하고, 8초쯤 뒤 .bye 를 붙였다가 0.2초 뒤 지운다.
+   몰아서 적은 뒤 페이스가 나오는 work/04-photo-count.js 의 toast 도 같은 카드로 바꿀 수 있다.
+
+5) 작품 자세히: pcRow(p) 자리가 그대로라 바꿀 것이 없다.
+아래는 만들어지는 모양.
+-->
+<div class="card hm"> … <button type="button" class="pcv on" data-a="openP" data-id="b111"><!-- pcIc() --><span class="pcn">페이스</span><b>1'40"</b><small>/단</small><em>재는 중</em></button></div>
+<!-- 안 재는 중: class="pcv", <em>지난 기록</em> -->
+
+<div class="pcz" role="status"><!-- pcNd(실 색) --><button type="button" class="pcx" data-a="pcX" aria-label="닫기"><!-- × --></button><p class="pch1">잘 떴어요, 푹 쉬어요</p><dl><div class="m"><dt>페이스</dt><dd>1'40"<small>/단</small></dd></div><div><dt>뜬 시간</dt><dd>1시간 24분</dd></div><div><dt>뜬 만큼</dt><dd>14단</dd></div></dl><p class="pcup">2주 전보다 한 단에 50초 빨라졌어요</p></div>

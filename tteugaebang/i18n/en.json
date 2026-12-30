@@ -3594,7 +3594,6 @@
 "{0}일 만이에요! 그동안 저는 목도리를 {1}단 더 떴어요. 우편함 앞을 지날 때마다 생각났어요. 오늘은 한 단만 떠도 충분해요.": "It's been {0} days! I added {1} rows to my scarf in the meantime. I thought of you whenever I passed your mailbox. One row is plenty for today.",
 "오늘 {0}단을 같이 떠 줘서 고마워요. 덕분에 저도 끝까지 떴어요. 같이 뜬 날이 {1}일이 됐어요.": "Thank you for knitting {0} rows with me today. I finished mine thanks to you. That makes {1} days we've knitted together.",
 "오늘 저랑 {0}단만 같이 뜰래요? 저도 지금 뜨고 있어요. 못 떠도 괜찮아요.": "Want to knit just {0} rows with me today? I'm knitting right now too. It's fine if you can't.",
-"코코 주민과 같이 뜬 날 {0}일": "Days knitted with Coco residents: {0}",
 "코코 주민이 넣고 간 쪽지": "Notes from Coco residents",
 "보풀이": "보풀이",
 "또롱이": "또롱이",
@@ -3607,5 +3606,9 @@
 "인터넷 연결을 확인하고 다시 눌러 주세요. 저장이 끝나기 전에는 전에 받은 번호가 통하지 않을 수 있어요.": "Check your internet connection and tap again. Until it's saved, your old code may not work.",
 "다시 하기": "Try again",
 "방금 바뀌었을 수 있어요. 로그인 화면에서 새 비밀번호를 넣어 보세요": "It may have just been changed. Try logging in with your new password",
-"겉뜨기 수업처럼 뜬 판이에요. 잘 보이게 줄 수를 줄인 작은 판으로 보여 줄게요. 처음 실 끝 자리가 달라도 하는 일은 똑같아요. 마지막 줄을 다 떴으면 한 번 더 돌려서 바늘 끝이 오른쪽을 보게 해요. 지금은 실뭉치 쪽 실이 앞에 있어요": "This is a piece like the one from the knit stitch lesson. To make it easy to see, I'll show a smaller piece with fewer rows. The starting tail may sit in a different spot, but what you do is the same. After the last row, turn it once more so the needle tip points right. The ball yarn is in front now"
+"겉뜨기 수업처럼 뜬 판이에요. 잘 보이게 줄 수를 줄인 작은 판으로 보여 줄게요. 처음 실 끝 자리가 달라도 하는 일은 똑같아요. 마지막 줄을 다 떴으면 한 번 더 돌려서 바늘 끝이 오른쪽을 보게 해요. 지금은 실뭉치 쪽 실이 앞에 있어요": "This is a piece like the one from the knit stitch lesson. To make it easy to see, I'll show a smaller piece with fewer rows. The starting tail may sit in a different spot, but what you do is the same. After the last row, turn it once more so the needle tip points right. The ball yarn is in front now",
+"코코 주민과 같이 뜬 날<b>{0}일</b>": "Days knitted with Coco residents<b>{0}</b>",
+"앞에 찍은 도장 {0}개 보기": "Show {0} earlier stamps",
+"도장 {0}개": "{0} stamps",
+"같이 뜬 날마다 실뭉치가 하나씩 찍혀요": "Each day you knit together adds one yarn-ball stamp"
 }

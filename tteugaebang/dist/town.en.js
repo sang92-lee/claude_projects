@@ -937,7 +937,7 @@ function twPad(c){
   hap(6);
   if(h?.s=='b')bnSit(h.h.id);
   else if(h){
-   const d=h.s=='c'?{x:cell(h.f).x+645,y:cell(h.f).y+470}:h.s=='t'?{x:TX,y:TY+44}:h.s=='e'||h.s=='n'?{x:pkbAt(h.s).x,y:pkbAt(h.s).y+28}:front(h.f,h.s);
+   const d=h.mb?{x:lot(h.f,h.s).x-60,y:lot(h.f,h.s).y+68}:h.s=='c'?{x:cell(h.f).x+645,y:cell(h.f).y+470}:h.s=='t'?{x:TX,y:TY+44}:h.s=='e'||h.s=='n'?{x:pkbAt(h.s).x,y:pkbAt(h.s).y+28}:front(h.f,h.s);
    go(d.x,d.y,()=>h.mb?mailAt(h.h):enter(h.f,h.s,h.h))
   }else go(X,Y)
  };
@@ -1965,15 +1965,17 @@ function ttlMark(d){
  else if(d>0){const l=h>=23||h<4?o.owl:h<7?o.dawn:null;if(l&&!l.includes(k)&&l.length<10)l.push(k)}
  clearTimeout(ttlMark.t);ttlMark.t=setTimeout(ttlCheck,1500)
 }
-function ttlCheck(){
+function ttlCheck(q){
  const o=ttlS(),nw=[];
+ if(o.on&&!TTL[o.on]){o.on='';o.set=0}
  for(const k in TTL)if(!o.got[k]&&TTLOK[k]&&(()=>{try{return TTLOK[k]()}catch(e){return 0}})()){o.got[k]=Date.now();nw.push(k)}
+ if(!o.set&&!o.on&&!nw.length){const g=Object.keys(o.got).filter(k=>TTL[k]);if(g.length){o.on=o.got.new?'new':g[0];save();if(typeof twSoon=='function')twSoon()}}
  if(!nw.length)return;
  const top=nw.at(-1);
  // 아직 아무것도 골라 본 적이 없으면 처음 얻은 칭호를 걸어 둔다
  if(!o.set&&!o.on){o.on=nw[0];if(typeof twSoon=='function')twSoon()}
  save();
- if(!S.town||document.querySelector('#sheet[open]'))return;
+ if(q||!S.town||document.querySelector('#sheet[open]'))return;
  ttlBye();document.querySelector('.ttln')?.remove();
  document.body.insertAdjacentHTML('beforeend',ttlNew(top));
  const e=document.querySelector('.ttln');
@@ -1984,3 +1986,5 @@ Object.assign(WA,{
  ttlOpen(){ttlCheck();smk('ttl',WA.ttlOpen);sheet(ttlPick(esc(S.town?.n||S.me.name||'Me'),ttlS().on,ttlGot()))},
  ttlSet(id){const o=ttlS();if(id&&!o.got[id])return;o.on=id||'';o.set=1;save();ttlBye();if(typeof twSoon=='function')twSoon();WA.ttlOpen();toast(id?'Title on':'Title off')}
 });
+// 마을 정보는 조금 늦게 올 수 있어 몇 번 본다
+for(const t of[2500,9000,30000])setTimeout(()=>{try{if(typeof S=='object'&&S)ttlCheck(1)}catch(e){}},t);

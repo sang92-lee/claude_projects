@@ -185,7 +185,7 @@ function panel(){
  }
  works(el);
  $('.mk',el).innerHTML=!now&&ttOn(p)?fvTtb(p):now?`<span class="mark go">지금 ${esc(now.text)}</span>`:nx?`<span class="mark">${r1(nx.row-p.rows)}${U(p)} 뒤에 ${esc(nx.text)}</span>`:`<span class="mark soft">${[sideOf(p)&&`다음 단은 ${sideOf(p)}`,sub].filter(Boolean).join(', ')||'자유롭게 뜨는 중이에요'}</span>`
- {const c=$('.card.hm',el),o=$('.pcv',el),h=pcBar(p);if(c&&(!o!=!h||o&&(o.dataset.id!=p.id||o.classList.contains('wt')!=h.includes(' wt"')))){o?.remove();if(h)c.insertAdjacentHTML('beforeend',h);fit();draw()}else pcTick()}
+ {const c=$('.card.hm',el),o=$('.pcv',el),h=pcBar(p);if(c&&(!o!=!h||o&&(o.dataset.id!=p.id||(o.className.match(/ (wt|nw)$/)?.[1]||'')!=(h.match(/ (wt|nw)" data-a/)?.[1]||'')))){o?.remove();if(h)c.insertAdjacentHTML('beforeend',h);fit();draw()}else pcTick()}
 }
 
 setInterval(()=>{if(tab=='home'&&!view&&!document.hidden)pcTick()},5000);

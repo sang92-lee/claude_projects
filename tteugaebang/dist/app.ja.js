@@ -239,14 +239,10 @@ const pcOn=p=>{const t=S.timer;return!!(t&&t.pid==p.id&&t.r0!=null&&p.rows-t.r0>
 // 실뭉치 시계: 꼭지 달린 실뭉치에 바늘이 돈다
 pcIc=()=>`<svg class="pci" viewBox="0 0 32 32" aria-hidden="true"><path d="M13 3.500h6M16 4v4M25 8l2-2" fill="none" stroke="#6B3346" stroke-width="2.600" stroke-linecap="round"/><circle cx="16" cy="18.500" r="11" fill="#EE93A6" stroke="#6B3346" stroke-width="2.200"/><path d="M7 14.500Q14 8.500 24.500 13M5.800 20Q9 16.500 13 15.500M9 26Q9.500 22.500 12 21M15 28.500Q17 24.500 26 21" fill="none" stroke="#C4607A" stroke-width="1.700" stroke-linecap="round"/><circle cx="16" cy="18.500" r="6.800" fill="#FFF9EF"/><g class="pch"><path d="M16 18.500V13.800" stroke="#6B3346" stroke-width="2.400" stroke-linecap="round"/></g><circle cx="16" cy="18.500" r="1.500" fill="#6B3346"/></svg>`,
 /* 뜨기 화면: 카드 맨 아래 단(밑단)처럼 붙는 줄. 없으면 빈 글. 누르면 작품 자세히로 간다 */
-pcBar=p=>{
- const v=pcNow(p),on=pcOn(p);
- return v?`<button type="button" class="pcv${on?' on':''}" data-a="openP" data-id="${p.id}">${pcIc()}<span class="pcn">ペース</span><b>${pcM(v)}</b><small>${pcU()}</small><em>${on?'計測中':'前回'}</em></button>`:S.timer?.pid==p.id&&U(p)!='cm'?`<button type="button" class="pcv on wt" data-a="openP" data-id="${p.id}">${pcIc()}<span class="pcn">ペース</span><em>1段編むと出ます</em></button>`:''
-},
 // 재는 동안 숫자만 바꾼다. 버튼을 통째로 다시 만들지 않아 바늘이 안 튄다
 pcTick=()=>{
  const p=cur(),e=document.querySelector('.now .pcv');
- if(!p||!e||!S.timer||e.classList.contains('wt'))return;
+ if(!p||!e||!S.timer||e.classList.contains('wt')||e.classList.contains('nw'))return;
  const b=e.querySelector('b'),v=pcM(pcNow(p)),on=pcOn(p);
  if(b.textContent!=v)b.textContent=v;
  if(e.classList.contains('on')!=on){e.classList.toggle('on',on);e.querySelector('em').textContent=on?'計測中':'前回'}
@@ -258,24 +254,9 @@ pcNd=y=>{
  pt=(i,h,q)=>`<pattern id="${i}" width="14" height="${h}" patternUnits="userSpaceOnUse">${q}</pattern>`,
  dk=mix(y,'#4B1F33',.42);
  return`<svg class="pcw" aria-hidden="true"><defs>${pt('pcwp',50,l(g,5.6,O)+l(g,3.2,y)+`<rect y="22" width="14" height="28" fill="${dk}"/><path d="${v(24)}${v(36)}" fill="${y}"/>`)}${pt('pcwq',50,l(f,5.6,O)+l(f,3.2,y))}</defs><rect width="100%" height="50" fill="url(#pcwp)"/><rect class="pcw1" x="-12" y="11" height="7" rx="3.500" fill="#E6BE8E" stroke="#6B4636" stroke-width="2"/><rect width="100%" height="21" fill="url(#pcwq)"/><circle cx="-13" cy="14.500" r="5.500" fill="#F2C25B" stroke="#6B4636" stroke-width="2"/></svg>`
-},
-/* 쉴 때 카드. s 뜬 초, d 뜬 단, v 페이스(pcAdd 가 돌려준 값) */
-pcEnd=(p,s,d,v)=>{
- const c=pcCmp(p);
- return`<div class="pcz" role="status">${pcNd(pcol(p))}<button type="button" class="pcx" data-a="pcX" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button><p class="pch1">よく編めました、ゆっくり休んでね</p><dl><div class="m"><dt>ペース</dt><dd>${pcM(v)}<small>${pcU()}</small></dd></div><div><dt>編んだ時間</dt><dd>${hm(s)}</dd></div><div><dt>編んだ分</dt><dd>${r1(d)}${U(p)}</dd></div></dl>${c?`<p class="pcup">${c}</p>`:''}</div>`
-},
-/* 작품 자세히: 지난 열 번을 실 한 가닥으로 잇는다. 위로 갈수록 빠르다 */
-pcRow=p=>{
- const l=(p.pc||[]).slice(-10),n=l.length;
- if(!n||U(p)=='cm')return'';
- const v=l.at(-1)[1],a=pcAvg(p),c=pcCmp(p),W=300,H=92,q=l.map(x=>x[1]),mn=Math.min(...q,a),mx=Math.max(...q,a),r=Math.max(mx-mn,a*.25,4),m0=(mn+mx)/2,
- Y=s=>+(H/2+(s-m0)/r*56).toFixed(1),X=i=>+(n>1?16+i*(W-36)/(n-1):W/2).toFixed(1),
- day=t=>{const d=new Date(t);return dk(t)==dk()?'今日':`${d.getMonth()+1}.${d.getDate()}`},
- L=l.map((x,i)=>[X(i),Y(x[1])]),
- path=L.map(([x,y],i)=>{if(!i)return`M${x} ${y}`;const[a0,b0]=L[i-1],h=(x-a0)*.42;return`C${(a0+h).toFixed(1)} ${b0} ${(x-h).toFixed(1)} ${y} ${x} ${y}`}).join(''),
- [ex,ey]=L[n-1];
- return`<div class="sec">ペース</div><div class="pcg"><div class="pcgt"><span class="pcgv">${pcM(v)}<small>${pcU()}</small></span>${n>1?`<span class="pcga"><small>直近${Math.min(5,n)}回の平均</small>${pcM(a)}</span>`:''}</div>${n>1?`<svg class="pcgs" viewBox="0 0 ${W} ${H}" role="img" aria-label="直近${n}回のペース: ${q.map(pcM).join(', ')}"><path class="av" d="M4 ${Y(a)}H${W-4}"/><path class="y1" d="${path}"/><path class="y2" d="${path}"/>${L.slice(0,-1).map(([x,y])=>`<circle class="dt" cx="${x}" cy="${y}" r="4.200"/>`).join('')}<g transform="translate(${ex} ${ey})"><circle r="10" fill="#EE93A6" stroke="#6B3346" stroke-width="2.200"/><path d="M-7-3Q0-9 7.500-4M-8.500 2Q0-4 9 1M-4 8Q-2 3 6 4" fill="none" stroke="#B4506B" stroke-width="1.700" stroke-linecap="round"/></g></svg><div class="pcgx"><span>${day(l[0][0])}</span><span>上ほど速い</span><span>${day(l.at(-1)[0])}</span></div>`:'<p class="pcg1">タイマーをつけて編むたびに糸が一つ伸びます</p>'}${c?`<p class="pcup">${c}</p>`:''}</div>`
 };
+/* 쉴 때 카드. s 뜬 초, d 뜬 단, v 페이스(pcAdd 가 돌려준 값) */
+/* 작품 자세히: 지난 열 번을 실 한 가닥으로 잇는다. 위로 갈수록 빠르다 */
 // 쉴 때 카드: 8초 뒤나 아무 데나 누르면 사라진다
 let pcZt=0;
 function pcHide(){clearTimeout(pcZt);const e=document.querySelector('.pcz');if(!e)return;e.classList.add('bye');setTimeout(()=>e.remove(),200)}
@@ -365,6 +346,117 @@ function comeback(){
  wake(1);
  if(Date.now()-t.last>12*3600e3)sheet(`<h2>まだ編んでいますか？</h2><p>タイマーが${hm(running())}動いています。最後に段を数えたのは${hm((Date.now()-t.last)/1000)}前です。</p><div class="row"><button class="btn" data-a="keep">ずっと編んでました</button><button class="btn main" data-a="trim">最後の段までにする</button></div><button class="tcl" data-a="secS" data-id="${t.pid}">自分で時間を直します</button>`)
 }
+// 바늘 글에서 찾는 말(코바늘·crochet·かぎ針 / 대바늘·줄바늘·장갑바늘·knitting·circular·棒針·輪針). 번역기가 건드리지 않게 부호로 적는다
+const PCKC=new RegExp('\\ucf54\\ubc14\\ub298|crochet|\\u304b\\u304e\\u91dd','i'),PCKK=new RegExp('\\ub300\\ubc14\\ub298|\\uc904\\ubc14\\ub298|\\uc7a5\\uac11\\ubc14\\ub298|knitting|circular|\\u68d2\\u91dd|\\u8f2a\\u91dd','i');
+// 이 작품이 코바늘('c')인지 대바늘('k')인지. 바늘통에서 고른 바늘을 먼저 보고, 없으면 적어 둔 바늘 글에서 읽는다. 모르면 ''
+const pcK=p=>{
+ const n=p?.nd&&(S.ndl||[]).find(q=>q.id==p.nd),t=p?.needle||'';
+ return n?(n.t=='c'?'c':'k'):PCKC.test(t)?'c':PCKK.test(t)?'k':''
+},
+// 종류마다 내 평균(초). 작품마다 지난 다섯 번을 단수로 무게를 줘서 모은다. 섞은 평균은 만들지 않는다
+pcKA=()=>{
+ const o={c:[0,0],k:[0,0]};
+ for(const p of S.projects){const k=pcK(p);if(!k||U(p)=='cm')continue;for(const q of(p.pc||[]).slice(-5)){o[k][0]+=q[1]*q[2];o[k][1]+=q[2]}}
+ return{c:o.c[1]?Math.round(o.c[0]/o.c[1]):0,k:o.k[1]?Math.round(o.k[0]/o.k[1]):0}
+};
+/* 페이스에 바늘 종류 보이기. 04-timer.js 의 pcBar, pcEnd, pcRow 를 아래 것으로 바꾼다. 나머지 pc… 는 그대로 쓴다
+   밖에서 받는 것: pcK(p) → 'c' 코바늘, 'k' 대바늘, '' 모름 / pcKA() → {c:초 또는 0, k:초 또는 0} */
+const pcKn=k=>k=='c'?'かぎ針':'棒針',
+// 바늘 그림과 이름. 모르면 빈 글. 그림은 바늘 창 ndIc 와 같은 선
+pcKi=k=>k?`<i class="pck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${k=='c'?'M7 21L12 8C13.400 3.400 19 4.600 17.600 9.200':'M5 20.500L16 7.500M17.200 4.600a1.500 1.500 0 1 0 .01 0'}"/></svg>${pcKn(k)}</i>`:'',
+// 내 평균: 종류마다 한 칸. 지금 작품의 종류(k)를 돋보이게. 기록이 없는 종류는 빼고, 둘 다 없으면 빈 글
+pcKr=k=>{
+ const a=pcKA(),l=['c','k'].filter(q=>a[q]);
+ return l.length?`<div class="pcka"><p>わたしの平均</p><div>${l.map(q=>`<span${q==k?' class="on"':''}>${pcKi(q)}<b>${pcM(a[q])}<small>${pcU()}</small></b></span>`).join('')}</div></div>`:''
+},
+/* 쉴 때 카드. s 뜬 초, d 뜬 단, v 페이스 */
+pcEnd=(p,s,d,v)=>{
+ const c=pcCmp(p);
+ return`<div class="pcz" role="status">${pcNd(pcol(p))}<button type="button" class="pcx" data-a="pcX" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button><p class="pch1">よく編めました、ゆっくり休んでね</p><dl><div class="m"><dt>ペース${pcKi(pcK(p))}</dt><dd>${pcM(v)}<small>${pcU()}</small></dd></div><div><dt>編んだ時間</dt><dd>${hm(s)}</dd></div><div><dt>編んだ分</dt><dd>${r1(d)}${U(p)}</dd></div></dl>${c?`<p class="pcup">${c}</p>`:''}</div>`
+};
+// 모든 작품의 페이스 기록을 시간순으로. cm 로 세는 작품은 뺀다
+const pcAll=()=>S.projects.filter(p=>U(p)!='cm').flatMap(p=>(p.pc||[]).map(q=>({t:q[0],v:q[1],n:q[2],k:pcK(p),id:p.id,name:p.name}))).sort((a,b)=>a.t-b.t);
+/* 페이스를 볼 수 있는 곳. 04-timer.js 의 pcBar, pcRow 를 아래 것으로 바꾸고 pcFl, pcSheet 를 더한다
+   누르면 A.pcS(id) → sheet(pcSheet(P(id))) */
+/* 뜨기 화면: 카드 맨 아래 띠. cm 작품만 없다. 아직 기록이 없으면 연하게(nw) 재는 법을 알려 준다 */
+const pcBar=p=>{
+ if(U(p)=='cm')return'';
+ const v=pcNow(p),on=pcOn(p),w=!v&&S.timer?.pid==p.id;
+ return`<button type="button" class="pcv${on||w?' on':''}${v?'':w?' wt':' nw'}" data-a="pcS" data-id="${p.id}">${pcIc()}<span class="pcn">ペース${pcKi(pcK(p))}</span>${v?`<b>${pcM(v)}</b><small>${pcU()}</small>`:''}<em>${v?on?'計測中':'前回':w?'1段編むと出ます':'再生を押すとはかります'}</em></button>`
+},
+// 흐름 한 줄: 최근 세 번을 그 앞 다섯 번까지와 견준다. 느려져도 나쁘게 말하지 않는다
+pcFl=p=>{
+ const l=p.pc||[],m=q=>q.reduce((a,x)=>a+x[1]*x[2],0)/q.reduce((a,x)=>a+x[2],0),c=pcCmp(p);
+ if(c)return c;
+ if(l.length<4)return'あと何回かはかると流れが見えます';
+ const r=m(l.slice(-3))/m(l.slice(-8,-3));
+ return r<=.95?'最近すこしずつ速くなっています':r>=1.05?'最近はゆったり編んでいます':'いつも同じくらいのペースです'
+},
+/* 페이스 창. sheet() 에 넣을 글 */
+pcSheet=p=>{
+ const l=(p.pc||[]).slice(-10),n=l.length,k=pcK(p),on=pcOn(p),w=S.timer?.pid==p.id,v=pcNow(p),a=pcAvg(p),W=320,H=168,
+ q=l.map(x=>x[1]),mn=Math.min(...q,a),mx=Math.max(...q,a),r=Math.max(mx-mn,a*.25,4),m0=(mn+mx)/2,
+ Y=s=>+(90+(s-m0)/r*84).toFixed(1),X=i=>+(n>1?20+i*(W-44)/(n-1):40).toFixed(1),
+ day=t=>{const d=new Date(t);return dk(t)==dk()?'今日':`${d.getMonth()+1}.${d.getDate()}`},
+ clk=t=>{const d=new Date(t);return`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`},
+ L=l.map((x,i)=>[X(i),Y(x[1])]),
+ path=L.map(([x,y],i)=>{if(!i)return`M${x} ${y}`;const[a0,b0]=L[i-1],h=(x-a0)*.42;return`C${(a0+h).toFixed(1)} ${b0} ${(x-h).toFixed(1)} ${y} ${x} ${y}`}).join(''),
+ ball=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="12" fill="#EE93A6" stroke="#6B3346" stroke-width="2.400"/><path d="M-8.500-3.500Q0-10.500 9-5M-10 2.500Q0-4.500 10.500 1M-5 9.500Q-2.500 3.500 7 5" fill="none" stroke="#B4506B" stroke-width="1.900" stroke-linecap="round"/></g>`,
+ // 숫자는 점 위. 천장에 닿거나 실이 위에서 내려오면 아래
+ tx=(x,y,s,an,dn)=>`<text x="${x}" y="${dn||y<34?y+29:y-17}" text-anchor="${an}">${pcM(s)}</text>`,
+ g=n>1?`<svg class="pcgs" viewBox="0 0 ${W} ${H}" role="img" aria-label="直近${n}回のペース: ${q.map(pcM).join(', ')}"><path class="av" d="M4 ${Y(a)}H${W-4}"/><path class="y1" d="${path}"/><path class="y2" d="${path}"/>${L.slice(0,-1).map(([x,y])=>`<circle class="dt" cx="${x}" cy="${y}" r="4.600"/>`).join('')}${ball(...L[n-1])}${tx(4,L[0][1],q[0],'start')}${tx(W-4,L[n-1][1],q[n-1],'end',L[n-2][1]<L[n-1][1])}</svg><div class="pcgx"><span>${day(l[0][0])}</span><span>上ほど速い</span><span>${day(l[n-1][0])}</span></div>`
+  :`<svg class="pcgs" viewBox="0 0 ${W} 112" aria-hidden="true"><path class="av" d="M${n?60:40} 62C110 62 120 36 170 40S250 26 292 22"/>${n?ball(40,62)+tx(40,62,q[0],'middle'):'<circle class="em" cx="24" cy="62" r="12"/>'}<circle class="em" cx="112" cy="55" r="4.600"/><circle class="em" cx="170" cy="40" r="4.600"/><circle class="em" cx="232" cy="33" r="4.600"/><circle class="em" cx="292" cy="22" r="4.600"/></svg>`;
+ return`<h2>ペース</h2><p class="pcs1"><b>${esc(p.name)}</b>${pcKi(k)}</p><div class="pcg pcsg"><div class="pcgt"><span class="pcgv${v?'':' no'}">${v?pcM(v):`-'--"`}<small>${pcU()}</small></span>${v?`<span class="pcsd${on?' on':''}">${on?'計測中':day(l[n-1][0])}</span>`:''}</div>${n?`<p class="pcfl">${pcFl(p)}</p>`:''}${g}${n>1?`<p class="pcav"><svg viewBox="0 0 22 6" aria-hidden="true"><path d="M2 3H20"/></svg>直近${Math.min(5,n)}回の平均 <b>${pcM(a)}</b></p>`:`<p class="pcg1">${n?'次にはかると、ここから糸がつながります':w?'1段以上編んで休むと最初の点がつきます':'スタートを押して1段以上編んで休むと、最初の点がつきます'}</p>`}${pcKr(k)}${k?'':'<p class="pcnk">作品に針を書いておくと、かぎ針と棒針の平均を分けて見られます</p>'}</div>${n?`<h3>はかった記録</h3><ul class="grp pcl">${l.slice().reverse().map(x=>`<li><span>${day(x[0])}<small>${clk(x[0])}</small></span><b>${pcM(x[1])}<small>${pcU()}</small></b><em>${r1(x[2])}${U(p)}</em></li>`).join('')}</ul>`:''}<button type="button" class="btn pcsa" data-a="pcCal">カレンダーで全部見る</button>`
+},
+/* 작품 자세히: 전과 같고 '크게 보기'만 붙었다 */
+pcRow=p=>{
+ const l=(p.pc||[]).slice(-10),n=l.length;
+ if(!n||U(p)=='cm')return'';
+ const v=l.at(-1)[1],a=pcAvg(p),c=pcCmp(p),W=300,H=92,q=l.map(x=>x[1]),mn=Math.min(...q,a),mx=Math.max(...q,a),r=Math.max(mx-mn,a*.25,4),m0=(mn+mx)/2,
+ Y=s=>+(H/2+(s-m0)/r*56).toFixed(1),X=i=>+(n>1?16+i*(W-36)/(n-1):W/2).toFixed(1),
+ day=t=>{const d=new Date(t);return dk(t)==dk()?'今日':`${d.getMonth()+1}.${d.getDate()}`},
+ L=l.map((x,i)=>[X(i),Y(x[1])]),
+ path=L.map(([x,y],i)=>{if(!i)return`M${x} ${y}`;const[a0,b0]=L[i-1],h=(x-a0)*.42;return`C${(a0+h).toFixed(1)} ${b0} ${(x-h).toFixed(1)} ${y} ${x} ${y}`}).join(''),
+ [ex,ey]=L[n-1];
+ return`<div class="sec pcsc"><span>ペース</span><button type="button" data-a="pcS" data-id="${p.id}">大きく見る</button></div><div class="pcg"><div class="pcgt"><span class="pcgv">${pcM(v)}<small>${pcU()}</small></span>${n>1?`<span class="pcga"><small>直近${Math.min(5,n)}回の平均</small>${pcM(a)}</span>`:''}</div>${n>1?`<svg class="pcgs" viewBox="0 0 ${W} ${H}" role="img" aria-label="直近${n}回のペース: ${q.map(pcM).join(', ')}"><path class="av" d="M4 ${Y(a)}H${W-4}"/><path class="y1" d="${path}"/><path class="y2" d="${path}"/>${L.slice(0,-1).map(([x,y])=>`<circle class="dt" cx="${x}" cy="${y}" r="4.200"/>`).join('')}<g transform="translate(${ex} ${ey})"><circle r="10" fill="#EE93A6" stroke="#6B3346" stroke-width="2.200"/><path d="M-7-3Q0-9 7.500-4M-8.500 2Q0-4 9 1M-4 8Q-2 3 6 4" fill="none" stroke="#B4506B" stroke-width="1.700" stroke-linecap="round"/></g></svg><div class="pcgx"><span>${day(l[0][0])}</span><span>上ほど速い</span><span>${day(l.at(-1)[0])}</span></div>`:'<p class="pcg1">タイマーをつけて編むたびに糸が一つ伸びます</p>'}${pcKr(pcK(p))}${c?`<p class="pcup">${c}</p>`:''}</div>`
+};
+/* 달력 탭의 "내 페이스". cal() 에서 #dyl 다음, peek 앞에 ${calPace(y,m)} 로 넣는다 (m 은 0~11)
+   밖에서 받는 것: pcAll() → [{t 시각, v 초/단, n 단수, k 'c'|'k'|'', id, name}] 시간순 */
+const CLPK=['c','k',''],
+// 종류마다 실 색(바깥, 안)과 점 모양. 색을 못 가려도 점 모양으로 갈린다
+CLPC={c:['#B4506B','#F2A5B5'],k:['#3F7396','#A3CBE3'],'':['#7D6A76','#CDBFC8']},
+clpDt=(k,x,y,r=4.6)=>k=='k'?`<rect class="dt" x="${(x-r*.9).toFixed(1)}" y="${(y-r*.9).toFixed(1)}" width="${(r*1.8).toFixed(1)}" height="${(r*1.8).toFixed(1)}" rx="1" transform="rotate(45 ${x} ${y})" style="stroke:${CLPC[k][0]}"/>`:`<circle class="dt" cx="${x}" cy="${y}" r="${r}" style="stroke:${CLPC[k][0]}${k?'':';fill:'+CLPC[k][1]}"/>`,
+clpNm=k=>k?pcKi(k):'<i class="pck">針の記入なし</i>',
+clpAv=l=>{const n=l.reduce((a,q)=>a+q.n,0);return n?Math.round(l.reduce((a,q)=>a+q.v*q.n,0)/n):0},
+clpIn=(L,y,m)=>{const a=+new Date(y,m,1),b=+new Date(y,m+1,1);return L.filter(q=>q.t>=a&&q.t<b)},
+// 부드럽게 잇되 점 밖으로 넘치지 않는 실
+clpLn=(k,P)=>{
+ const d=P.map(([x,y],i)=>{if(!i)return`M${x} ${y}`;const[a,b]=P[i-1],h=(x-a)*.42;return`C${(a+h).toFixed(1)} ${b} ${(x-h).toFixed(1)} ${y} ${x} ${y}`}).join('');
+ return P.length>1?`<path d="${d}" stroke="${CLPC[k][0]}" stroke-width="5.400"/><path d="${d}" stroke="${CLPC[k][1]}" stroke-width="2.800"/>`:''
+},
+// 눈금 두 줄에 쓸 보기 좋은 초
+clpTk=(a,b)=>{const s=[5,10,15,30,60,120,300,600].find(s=>(b-a)/s<=3)||900,o=[];for(let v=Math.ceil(a/s)*s;v<=b;v+=s)if(v>0)o.push(v);return o.length>2?[o[0],o.at(-1)]:o},
+// 그래프 한 장. G 는 [[종류,[[가로,초]…]]…], xs 는 [[가로,글자,굵게]…]
+clpG=(G,xs,H,al)=>{
+ const W=320,q=G.flatMap(g=>g[1].map(p=>p[1])),mn=Math.min(...q),mx=Math.max(...q),pd=Math.max(mx-mn,mn*.2,8)*.18,a=mn-pd,b=mx+pd,T=12,B=H-26,Y=s=>+(T+(s-a)/(b-a)*(B-T)).toFixed(1);
+ return`<svg class="clpg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${al}">${clpTk(a,b).map(s=>`<path class="gl" d="M44 ${Y(s)}H${W}"/><text x="0" y="${Y(s)+4.5}">${pcM(s)}</text>`).join('')}${G.map(([k,l])=>{const P=l.map(([x,s])=>[+x.toFixed(1),Y(s)]);return clpLn(k,P)+P.map(p=>clpDt(k,...p)).join('')}).join('')}${xs.map(([x,t,on])=>`<text class="x${on?' on':''}" x="${x}" y="${H-4}" text-anchor="middle">${t}</text>`).join('')}</svg>`
+},
+calPace=(y,m)=>{
+ const A=pcAll(),L=clpIn(A,y,m),pm=new Date(y,m-1,1),B=clpIn(A,pm.getFullYear(),pm.getMonth()),mo=i=>LANG=='en'?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][i]:`${i+1}月`,hd='<h2>わたしのペース</h2>',
+ box=h=>`<section id="calp">${hd}<div class="grp clpb">${h}</div></section>`;
+ if(!A.length)return box(`<svg class="pcgs" viewBox="0 0 320 88" aria-hidden="true"><path class="av" d="M40 62C110 62 120 38 170 42S250 28 292 24"/><circle class="em" cx="24" cy="62" r="11"/><circle class="em" cx="112" cy="54" r="4.600"/><circle class="em" cx="170" cy="42" r="4.600"/><circle class="em" cx="232" cy="33" r="4.600"/><circle class="em" cx="292" cy="24" r="4.600"/></svg><p class="clp0">スタートを押して1段以上編んで休むと、ここにペースがたまります</p>`);
+ const t0=+new Date(y,m,1),t1=+new Date(y,m+1,1),dn=new Date(y,m+1,0).getDate(),X=t=>56+(t-t0)/(t1-t0)*254,dx=d=>56+(d-.5)/dn*254,
+ by=l=>CLPK.map(k=>[k,l.filter(q=>q.k==k)]).filter(g=>g[1].length),K=by(L),
+ // 지난달과 견주는 말. 조금(3초나 3%) 다른 것은 비슷하다고 한다
+ cmp=(k,v)=>{const o=clpAv(B.filter(q=>q.k==k)),d=o-v,w=mo(pm.getMonth());return!o?'':Math.abs(d)<Math.max(3,o*.03)?`${w}と同じくらいでした`:d>0?`${w}より1段あたり${pcT(d)}速くなりました`:`${w}より1段あたり${pcT(-d)}ゆったり`},
+ // 여섯 달 평균
+ M=[...Array(6)].map((_,i)=>{const d=new Date(y,m-5+i,1);return[d.getMonth(),clpIn(A,d.getFullYear(),d.getMonth())]}),mx=i=>66+i*47,
+ mg=CLPK.map(k=>[k,M.map((q,i)=>[mx(i),clpAv(q[1].filter(z=>z.k==k))]).filter(q=>q[1])]).filter(g=>g[1].length),
+ mh=M.filter(q=>q[1].length).length>1?`<h3>月ごとの平均</h3>${clpG(mg,M.map((q,i)=>[mx(i),mo(q[0]),i==5]),104,'6か月の平均ペース')}`:'',
+ J=[...new Set(L.map(q=>q.id).reverse())].map(i=>L.filter(q=>q.id==i));
+ return box((L.length?`${clpG(K.map(([k,l])=>[k,l.map(q=>[X(q.t),q.v])]),[1,10,20,dn].map(d=>[dx(d),d]),176,`${mo(m)}のペース`)}<p class="clph">上ほど速い</p><ul class="clpk">${K.map(([k,l])=>{const v=clpAv(l),c=cmp(k,v);return`<li><svg viewBox="0 0 26 14" aria-hidden="true"><path d="M2 7H24" stroke="${CLPC[k][0]}" stroke-width="5.400"/><path d="M2 7H24" stroke="${CLPC[k][1]}" stroke-width="2.800"/>${clpDt(k,13,7,4.2)}</svg>${clpNm(k)}<b><i>平均</i>${pcM(v)}<small>${pcU()}</small></b>${c?`<p>${c}</p>`:''}</li>`}).join('')}</ul>`:`<p class="clp0 clp1">この月ははかった記録がありません</p>`)+mh)
+  .replace('</div></section>',J.length?`</div><div class="grp clpj">${J.map(l=>`<button type="button" class="gr" data-a="pcS" data-id="${l[0].id}"><span><b>${esc(l[0].name)}</b><small>${l.length}回はかりました</small></span><strong>${pcM(clpAv(l))}<small>${pcU()}</small></strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('')}</div></section>`:'</div></section>')
+};
 /* ---------- 단 세기 ---------- */
 let AC;
 const ac=()=>{AC||=new(window.AudioContext||webkitAudioContext)();if(AC.state!='running')AC.resume();return AC};
@@ -1634,7 +1726,7 @@ function panel(){
  }
  works(el);
  $('.mk',el).innerHTML=!now&&ttOn(p)?fvTtb(p):now?`<span class="mark go">いま ${esc(now.text)}</span>`:nx?`<span class="mark">${r1(nx.row-p.rows)}${U(p)}後に ${esc(nx.text)}</span>`:`<span class="mark soft">${[sideOf(p)&&`次の段は${sideOf(p)}`,sub].filter(Boolean).join(', ')||'自由に編んでいます'}</span>`
- {const c=$('.card.hm',el),o=$('.pcv',el),h=pcBar(p);if(c&&(!o!=!h||o&&(o.dataset.id!=p.id||o.classList.contains('wt')!=h.includes(' wt"')))){o?.remove();if(h)c.insertAdjacentHTML('beforeend',h);fit();draw()}else pcTick()}
+ {const c=$('.card.hm',el),o=$('.pcv',el),h=pcBar(p);if(c&&(!o!=!h||o&&(o.dataset.id!=p.id||(o.className.match(/ (wt|nw)$/)?.[1]||'')!=(h.match(/ (wt|nw)" data-a/)?.[1]||'')))){o?.remove();if(h)c.insertAdjacentHTML('beforeend',h);fit();draw()}else pcTick()}
 }
 
 setInterval(()=>{if(tab=='home'&&!view&&!document.hidden)pcTick()},5000);
@@ -1748,7 +1840,7 @@ function dayL(){
  lr=d.rows-R,
  ls=d.sec-T,
  tot=[d.rows&&d.rows+'段',d.cm&&r1(d.cm)+'cm',d.sec>=60&&hm(d.sec)].filter(Boolean).join(', ');
- return`<div class="dyh"><h2>${now?'今日':dayTxt(k)}</h2><span class="muted">${now?dayTxt(k):''}</span></div>${calFin(k)}${calDue(k)}${dayOn(d)||d.L.length?`<div class="grp dyl">${d.L.map(([id,v])=>{const p=P(id),q=p||{id,kind:v.k,color:v.c,rows:0,status:'ing'};return`<${p?`button data-a="openP" data-id="${id}"`:'div'} class="dyi">${artOf(q,'thumb')}<span><b>${esc(p?.name||v.n)}</b><small>${v.on?'編みかけ、 ':''}${v.s>=60?hm(v.s):v.on?'はじめたばかり':'時間は計っていません'}${p?'':'、消した作品'}</small></span><strong>${v.r>0?`${r1(v.r)}<small>${v.u?'cm':'段'}</small>`:'<small>段はまだ</small>'}</strong></${p?'button':'div'}>`}).join('')}${lr>0||ls>=60?`<p class="dyo">${d.L.length?'そのほか':'合計'} ${[lr>0&&lr+'段',ls>=60&&hm(ls)].filter(Boolean).join(', ')}<small>作品ごとに分けて書く前の記録です</small></p>`:''}</div>${d.L.length>1?`<p class="muted dyt">合計 ${tot}</p>`:''}${(q=>q?`<button class="tcl" data-a="secS" data-id="${q[0]}" data-k="${k}">つけっぱなしの時間を引く</button>`:'')(d.L.find(([i,v])=>P(i)&&v.s>=60))}`:`<p class="muted dyt">${now?'今日はまだ編んでいません。':k>dk()?'まだ来ていない日です。':calFin(k)||calDue(k)?'':'この日はお休みでした。'}</p>`}`
+ return`<div class="dyh"><h2>${now?'今日':dayTxt(k)}</h2><span class="muted">${now?dayTxt(k):''}</span></div>${calFin(k)}${calDue(k)}${dayOn(d)||d.L.length?`<div class="grp dyl">${d.L.map(([id,v])=>{const p=P(id),q=p||{id,kind:v.k,color:v.c,rows:0,status:'ing'};return`<${p?`button data-a="openP" data-id="${id}"`:'div'} class="dyi">${artOf(q,'thumb')}<span><b>${esc(p?.name||v.n)}</b><small>${v.on?'編みかけ、 ':''}${v.s>=60?hm(v.s):v.on?'はじめたばかり':'時間は計っていません'}${p?'':'、消した作品'}</small></span><strong>${v.r>0?`${r1(v.r)}<small>${v.u?'cm':'段'}</small>`:'<small>段はまだ</small>'}</strong></${p?'button':'div'}>`}).join('')}${lr>0||ls>=60?`<p class="dyo">${d.L.length?'そのほか':'合計'} ${[lr>0&&lr+'段',ls>=60&&hm(ls)].filter(Boolean).join(', ')}<small>作品ごとに分けて書く前の記録です</small></p>`:''}</div>${d.L.length>1?`<p class="muted dyt">合計 ${tot}</p>`:''}${(q=>q?`<button class="tcl sf" data-a="secS" data-id="${q[0]}" data-k="${k}">つけっぱなしの時間を引く</button>`:'')(d.sec>=21600?d.L.filter(([i,v])=>P(i)&&v.s>=60).sort((a,b)=>b[1].s-a[1].s)[0]:d.L.find(([i,v])=>P(i)&&v.s>=10800))}`:`<p class="muted dyt">${now?'今日はまだ編んでいません。':k>dk()?'まだ来ていない日です。':calFin(k)||calDue(k)?'':'この日はお休みでした。'}</p>`}`
 }
 function cal(){
  const y=calM.getFullYear(),m=calM.getMonth(),f=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),ym=dk(new Date(y,m,1,12)).slice(0,7);
@@ -1763,7 +1855,7 @@ function cal(){
   if(has){ts+=x.sec;tr+=x.rows;tc+=x.cm||0;td++}
   c+=`<button class="day ${has?'has':''} ${k==dk()?'today':''}${fn?' fin':''}" data-a="day" data-id="${k}" aria-pressed="${k==calD}" aria-label="${m+1}月${d}日${(has?`、${x.rows}段`:'')+(fn?FNL(fn.length):'')}">${has?`<svg viewBox="-18 -18 36 36" width="100%">${((c,r)=>ball(c,r)+`<circle r="${r}" fill="none" stroke="${mix(c,'#22161a',.42)}" stroke-width="1.6"/>`)(top?wool(hex(q?pcol(q):top[1].c)):'#B65F78',Math.min(17,14+x.sec/1500))}</svg>`:''}<em>${d}</em>${fn?FNS:''}${DU[k]?DUS:''}</button>`
  }
- $('#view').innerHTML=`<div class="page calp"><div class="head"><h1>${y}年${m+1}月</h1><div class="mv"><button data-a="mon" data-id="-1" aria-label="先月">‹</button><button data-a="mon" data-id="1" aria-label="来月">›</button></div></div><div class="sum"><div><span class="muted">編んだ日</span><b>${td}日</b></div><div><span class="muted">編んだ時間</span><b>${hm(ts)}</b></div><div><span class="muted">${tc&&!tr?'編んだ長さ':'編んだ段'}</span><b>${tc&&!tr?Math.round(tc*10)/10+'cm':tr+'段'}</b></div></div><div class="cal">${[...'日月火水木金土'].map(x=>`<span>${x}</span>`).join('')}${c}</div><section id="dyl" aria-live="polite">${dayL()}</section>${peek(td?`今月は${td}日も編みました`:'今月最初の一段を編みませんか？')}</div>`
+ $('#view').innerHTML=`<div class="page calp"><div class="head"><h1>${y}年${m+1}月</h1><div class="mv"><button data-a="mon" data-id="-1" aria-label="先月">‹</button><button data-a="mon" data-id="1" aria-label="来月">›</button></div></div><div class="sum"><div><span class="muted">編んだ日</span><b>${td}日</b></div><div><span class="muted">編んだ時間</span><b>${hm(ts)}</b></div><div><span class="muted">${tc&&!tr?'編んだ長さ':'編んだ段'}</span><b>${tc&&!tr?Math.round(tc*10)/10+'cm':tr+'段'}</b></div></div><div class="cal">${[...'日月火水木金土'].map(x=>`<span>${x}</span>`).join('')}${c}</div><section id="dyl" aria-live="polite">${dayL()}</section>${calPace(y,m)}${peek(td?`今月は${td}日も編みました`:'今月最初の一段を編みませんか？')}</div>`
 }
 /* ---------- 앱 설치 ---------- */
 const UA=navigator.userAgent,
@@ -1871,7 +1963,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>アカウントと設定</h2>${nwNew()?`<div class="grp">${NWR()}</div>`:''}<div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'お客さん')}</b><small>${S.acct?`${esc(S.acct)}のアカウントでログインしています`:'まだログインしていません'}</small></span></div>${S.town?gon('nameS','名前を変える','あみもりでの呼び名、1回だけ'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','家のかぎを見る')+gon('twLeave','あみもりから引っ越す','家を空けて出ていきます'):''}</div>
  <h3>編んでいるあいだ</h3><div class="grp">${grw('段を書いたか聞く','編んでいる途中、しばらく段を書いていないとき',pick('opt.ask',o.ask,[[0,'オフ'],[20,'20分'],[30,'30分'],[60,'1時間']]))}${grw('手首を休めるお知らせ','画面をつけているあいだ',pick('opt.brk',o.brk,[[0,'オフ'],[20,'20分'],[40,'40分'],[60,'1時間']]))}${swr('opt.hap',o.hap!==false,'押したらトンと振動')}${S.town?swr('opt.fm',o.fm!==false,'ココの住民のメモを受け取る'):''}${gon('alSheet','アラーム','壁の時計を押しても開きます')}${gon('snd','音','音楽、環境音、針の音')}</div>
  <h3>あみもりの村</h3><div class="grp">${swr('opt.mm',o.mm!==false,'小さな地図を表示')}${swr('opt.ch',o.ch!==false,'ほかの人の言葉を表示')}${S.blk?.length?gon('tkList','言葉を見ない人',`${S.blk.length}人`):''}</div>
- <h3>アプリ</h3><div class="grp">${nwNew()?'':NWR()}${gon('voc','意見を送る','困ったことやほしいものを教えてください')}${gon('tpRe','使い方をもう一度見る','最初のときのように、タブごとに1つずつ案内します')}${gon('prv','プライバシーについて','何を保存して、だれに見えるのか')}${grw('言語 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','ホーム画面にウィジェットを置く','アプリを開かなくても一段書けます'):'':(AND?'':gon('install','ホーム画面に追加','アプリのようにすぐ開けます'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','アプリをインストール','ウィジェットと「編み中」通知が使えます'):''}<details class="gr fz"><summary>ファイルにも保存しておく</summary><p class="muted">${S.backup?`最後の保存: ${dk(S.backup)}`:'アカウントとは別に、すべての記録を1つのファイルで保存しておけます。'}</p><div class="row"><button class="btn" data-a="backup">ファイルに保存</button><button class="btn" data-a="restore">読み込む</button></div><button class="btn wd" data-a="snaps">数日前に戻す</button></details></div><p class="muted ver">${'あみもり'} 210</p>`)
+ <h3>アプリ</h3><div class="grp">${nwNew()?'':NWR()}${gon('voc','意見を送る','困ったことやほしいものを教えてください')}${gon('tpRe','使い方をもう一度見る','最初のときのように、タブごとに1つずつ案内します')}${gon('prv','プライバシーについて','何を保存して、だれに見えるのか')}${grw('言語 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','ホーム画面にウィジェットを置く','アプリを開かなくても一段書けます'):'':(AND?'':gon('install','ホーム画面に追加','アプリのようにすぐ開けます'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','アプリをインストール','ウィジェットと「編み中」通知が使えます'):''}<details class="gr fz"><summary>ファイルにも保存しておく</summary><p class="muted">${S.backup?`最後の保存: ${dk(S.backup)}`:'アカウントとは別に、すべての記録を1つのファイルで保存しておけます。'}</p><div class="row"><button class="btn" data-a="backup">ファイルに保存</button><button class="btn" data-a="restore">読み込む</button></div><button class="btn wd" data-a="snaps">数日前に戻す</button></details></div><p class="muted ver">${'あみもり'} 213</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다

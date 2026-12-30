@@ -353,7 +353,7 @@ const ndWire=L=>{
 // 바늘통 아래 목록. ndBox 안의 <div class="ndls">…</div> 자리
 const ndRow=n=>{
  const u=ndUse(n),s=[n.len,n.note].filter(Boolean).map(esc).join(', '),z=`${NDK[n.t]||NDK.k} ${esc(n.mm)}mm`;
- return`<button data-a="ndEd" data-id="${n.id}"><span class="ndp">${n.ph?`<img src="${esc(n.ph)}" alt=""><i class="ndd" style="background:${ndCo(n)}"></i>`:ndIc(n.t,ndCo(n))}</span><span class="ndt"><b>${n.md?`${esc(n.md)} · <em>${z}</em>`:z}</b>${s?`<small>${s}</small>`:''}${u?`<small class="ndu">${esc(u.name)} 뜨는 중</small>`:''}</span></button>`
+ return`<button data-a="ndEd" data-id="${n.id}"><span class="ndpc">${n.ph?`<img src="${esc(n.ph)}" alt=""><i class="ndd" style="background:${ndCo(n)}"></i>`:ndIc(n.t,ndCo(n))}</span><span class="ndt"><b>${n.md?`${esc(n.md)} · <em>${z}</em>`:z}</b>${s?`<small>${s}</small>`:''}${u?`<small class="ndu">${esc(u.name)} 뜨는 중</small>`:''}</span></button>`
 },
 ndRows=L=>`<div class="ndls nd1">${L.map(ndRow).join('')}</div>`;
 function ndSheet(id){
@@ -459,6 +459,11 @@ function brkP(p){
 const brkAll=r=>{if(r.nodeType!=1)return;if(r.matches(BRK))brkP(r);r.querySelectorAll(BRK).forEach(brkP)};
 new MutationObserver(M=>{for(const m of M){for(const n of m.addedNodes)brkAll(n);if(m.target.nodeType==1&&m.target.matches(BRK))brkP(m.target)}}).observe(document.documentElement,{childList:true,subtree:true});
 brkAll(document.body);
+// 페이스 창. 띠, 작품 창의 크게 보기, 달력의 작품 줄에서 연다
+Object.assign(A,{
+ pcS(id){const p=P(id);if(p&&U(p)!='cm')sheet(pcSheet(p))},
+ pcCal(){close();A.tab('cal');setTimeout(()=>$('#calp')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}),120)}
+});
 /* ---------- 작품 찾기, 뜰 예정 ---------- */
 let wkQ='';
 const wkNm=t=>String(t||'').normalize('NFC').toLowerCase().replace(/\s/g,''),

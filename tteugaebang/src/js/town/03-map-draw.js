@@ -568,7 +568,7 @@ function twPad(c){
   hap(6);
   if(h?.s=='b')bnSit(h.h.id);
   else if(h){
-   const d=h.s=='c'?{x:cell(h.f).x+645,y:cell(h.f).y+470}:h.s=='t'?{x:TX,y:TY+44}:h.s=='e'||h.s=='n'?{x:pkbAt(h.s).x,y:pkbAt(h.s).y+28}:front(h.f,h.s);
+   const d=h.mb?{x:lot(h.f,h.s).x-60,y:lot(h.f,h.s).y+68}:h.s=='c'?{x:cell(h.f).x+645,y:cell(h.f).y+470}:h.s=='t'?{x:TX,y:TY+44}:h.s=='e'||h.s=='n'?{x:pkbAt(h.s).x,y:pkbAt(h.s).y+28}:front(h.f,h.s);
    go(d.x,d.y,()=>h.mb?mailAt(h.h):enter(h.f,h.s,h.h))
   }else go(X,Y)
  };

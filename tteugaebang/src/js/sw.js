@@ -14,7 +14,7 @@ F=[
  'roomart.js?v=@판@',
  ...['art','doodle','work','stash','draw','nap','town','room','tree','dex','mini','camp','live','app','more','ham','nat','coco','alarm','learn','share','help'].map(n=>n+X+'.js?v=@판@'),
  'manifest'+X+'.webmanifest',
- X?'hello'+X+'.jpg?v=@판@':'hello.jpg?v=66',
+ 'hello-bg.jpg?v=1','hello-h1.png?v=1','hello-h2.png?v=1','hello-h3.png?v=1','hello-h4.png?v=1','hello-h5.png?v=1','hello-h6.png?v=1','hello-k1.png?v=1','hello-k2.png?v=1','hello-k3.png?v=1','hello-k4.png?v=1','hello-k5.png?v=1','hello-k6.png?v=1','hello-s'+(X||'.ko')+'.png?v=1','hello-t'+(X||'.ko')+'.png?v=1',
  'icon-192.png?v=@판@',
  'icon-192.png',
  'icon-512.png',

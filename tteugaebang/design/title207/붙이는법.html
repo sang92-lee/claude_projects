@@ -1,0 +1,20 @@
+<!--
+1) 지도: js/town/03-map-draw.js 에서  for(const l of lab)pill(x,k,...l);  바로 다음 줄에
+     ttlAll(x,k,[{k:내칭호,X:m.x,y:m.y+17,me:1},...[...LV.m.values()].filter(o=>o.h).map(o=>({k:o.h.tt,X:o.x,y:o.y+17}))],lab);
+   X, y 는 이름표 pill 에 준 값과 똑같아야 한다. h.tt 는 서버가 보내 줄 칭호 이름(아직 없는 값, 이름은 마음대로).
+2) 고르는 창:  sheet(ttlPick(esc(S.town?.n||'나'),내칭호||'',얻은칭호들))
+3) 새 칭호:  document.body.insertAdjacentHTML('beforeend',ttlNew('done'))  →  5초쯤 뒤 .bye 를 붙이고 0.2초 뒤 지우기
+4) 방이나 집 창에 이름과 같이 보일 때:  ttlTag('done')
+누르면 data-a="ttlSet", data-id="칭호"(안 걸기는 빈 값). 아래는 ttlPick 이 만드는 모양이다.
+-->
+<h2>칭호</h2>
+<div class="ttlv"><span class="ttlm">미나얼</span><span class="ttl t0">코코 단짝</span></div>
+<h3>걸 수 있는 칭호</h3>
+<div class="grp ttlg">
+ <button type="button" class="ttlr" data-a="ttlSet" data-id="" aria-pressed="false"><i class="ttl0"></i><span><b>안 걸기</b></span><svg class="ttlk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+ <button type="button" class="ttlr" data-a="ttlSet" data-id="coco" aria-pressed="true"><i><!-- ttlIc('coco') --></i><span><b>코코 단짝</b></span><svg class="ttlk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+</div>
+<h3>뜨다 보면 생겨요</h3>
+<div class="grp ttlg">
+ <div class="ttlr no"><i><!-- ttlIc('yarn') --></i><span><b>실 부자</b><small>실을 스무 개 적어 두면 받아요</small></span></div>
+</div>

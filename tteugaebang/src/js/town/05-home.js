@@ -66,13 +66,22 @@ function floorS(i,W){
  return s
 }
 // bk: 방에서 연 창에서 돌아올 때. 조금 전에 본 방이면 기다리지 않고 바로 보여 준다
-async function house(id,bk){
+// 집 하나를 받아 온다
+async function hsGet(id){
+ if(HS?.id==id&&HS.mine&&HS.at&&Date.now()-HS.at<6e4)return HS;
+ if(id==S.town?.id&&HS?.at===0){while(sending)await new Promise(r=>setTimeout(r,100));await twSync(1)}
+ const h=await api('house?id='+id);
+ h.at=Date.now();
+ return HS=h
+}
+// walk: 문으로 걸어 들어온 때. {hand: 누르고 있던 손가락}
+async function house(id,bk,walk){
  let h=bk&&HS?.id==id&&Date.now()-HS.at<3e5?HS:null;
  if(!h){
   smk('hs',()=>house(id,1));
-  sheet('<h2>똑똑</h2><p class="muted">문을 열고 있어요</p>');
+  sheet('<div class="rf rfl" style="--fd:'+(rfNt()?'#4A3550':'#FFF1DC')+'"><h2>똑똑</h2><p class="muted">문을 열고 있어요</p></div>');
   const k=shK;
-  try{if(id==S.town?.id&&HS?.at===0){while(sending)await new Promise(r=>setTimeout(r,100));await twSync(1)}h=await api('house?id='+id);h.at=Date.now()}catch(e){if(shK!=k||!$('#sheet').open)return;if(!bk||HS?.id!=id){close();return oops(e)}h=HS}
+  try{h=await hsGet(id)}catch(e){if(shK!=k||!$('#sheet').open)return;if(!bk||HS?.id!=id){close();return oops(e)}h=HS}
   if(!$('#sheet').open||shK!=k)return;
  }
  HS=h;
@@ -80,9 +89,11 @@ async function house(id,bk){
  const mine=h.mine;
  if(mine){S.town.n=h.n;S.town.gs=h.cnt.reduce((a,b)=>a+b,0);save();twDot(T.gift=S.town.gs)}
  const fr=palTx[h.pal||0],tot=h.cnt.reduce((a,b)=>a+b,0),RM=sqHtml(h,!mine);
- smk('hs',()=>house(HS.id,1)),sheet(`<h2>${esc(h.n)}네 방</h2><p class="muted" id="sqh" style="margin-top:-8px">${mine||h.pal==1?rmHow():h.bot?'벽의 액자를 누르면 작품을 볼 수 있어요.':'뜨친이 되면 들어가서 같이 놀 수 있어요.'}</p>${RM}${h.hid?'<p class="muted">신고가 여러 번 들어와서 지금은 나에게만 보여요.</p>':''}${h.bot?'<p class="muted"><b class="fkt">'+FKN+'</b> '+(FOLKT[h.bot-1]||'')+' '+FKC+'</p>':''}${mine?`<button class="btn" style="width:100%" data-a="hsMore">집 관리</button>`
- :(S.town?`${h.bot||h.pal==1?'':`<button class="btn ${fr[1]}" style="width:100%;margin-bottom:16px" data-a="twFr">${fr[0]}</button>`}${h.sent?'<p class="muted">오늘 선물은 잘 전했어요.</p>':`<p class="pl">문 앞에 선물 두고 가기</p><div class="gifts">${GIFT.map((g,i)=>`<button data-a="twGift" data-id="${i}">${giftSvg(i)}<small>${g}</small></button>`).join('')}</div>`}${h.bot?'':`<button class="btn" style="width:100%;margin-top:14px" data-a="hsMore">더 보기</button>`}`:`<button class="btn main" style="width:100%" data-a="twJoin" data-id="${h.id}">이 옆집으로 이사 오기</button>`)}`);
- sqGo();
+ const gf=!mine&&!!S.town,say=q=>q.replace(/([.!?。])\s*(?=\S)/g,'$1\n').split('\n').map(q=>`<span>${q}</span>`).join('');
+ smk('hs',()=>house(HS.id,1)),sheet(`<div class="rf${mine?' my':''}${gf?' gf':''}${mine||S.town&&h.pal==1?'':' vw'}" tabindex="-1" autofocus style="${rfVar(h)}">${RM}<div class="tw1"><h2>${esc(h.n)}네 방</h2>${h.bot?'<small>코코 주민</small>':''}</div>${h.hid?'<p class="rfw">신고가 여러 번 들어와서 지금은 나에게만 보여요.</p>':''}<button class="cob" data-a="rfHow" aria-label="방에서 하는 법" aria-expanded="false" aria-controls="sqh">?</button>${mine||h.bot||!S.town?'':`<button class="cob" data-a="hsMore" aria-label="더 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h.1M12 12h.1M18.5 12h.1" stroke-width="3.6"/></svg></button>`}<div class="rfh" id="sqh" role="note" hidden><p>${say(mine||h.pal==1?rmHow():h.bot?'벽의 액자를 누르면 작품을 볼 수 있어요.':'뜨친이 되면 들어가서 같이 놀 수 있어요.')}</p>${h.bot?'<p><b class="fkt">'+FKN+'</b> '+(FOLKT[h.bot-1]||'')+' '+FKC+'</p>':''}</div>${gf?h.sent?'<div class="rfg ok"><p>오늘 선물은 잘 전했어요.</p></div>':`<div class="rfg"><p class="pl">문 앞에 선물 두고 가기</p><div class="gifts">${GIFT.map((g,i)=>`<button data-a="twGift" data-id="${i}">${giftSvg(i)}<small>${g}</small></button>`).join('')}</div></div>`:''}<div class="twb">${mine?`<button class="fb" data-a="hsMore">${ic('hut')}집 관리</button>${tkOn()&&S.town?`<button class="fb fbt" data-a="rfTalk" aria-label="말하기">${ic('talk')}</button>`:''}`:`<button class="fb rfx" data-a="close">${ic('up')}밖으로</button>${S.town?h.bot||h.pal==1?'':`<button class="fb ${fr[1]=='main'?'pri':'sub'}" data-a="twFr">${fr[0]}</button>`:`<button class="fb pri" data-a="twJoin" data-id="${h.id}">이 옆집으로 이사 오기</button>`}`}</div></div>`);
+ if((!bk||walk)&&(!mine||(S.opt.rmh||0)<2)){if(mine){S.opt.rmh=(S.opt.rmh||0)+1;save()}rfTip(2)}
+ sqGo(walk);
+ if(!bk||walk)rfMove('rfin')
 }
 function moreSheet(){
  const h=HS;

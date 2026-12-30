@@ -6,6 +6,56 @@
 const RM_VER=document.currentScript.src.split('?')[1]||'';
 const clampN=(v,a,b)=>Math.max(a,Math.min(b,v));
 
+/* ===== 방 둘레: 지붕, 바깥벽, 집 아래쪽, 디딤돌, 앞마당 =====
+   방 그림과 같은 좌표(방은 0,0~320,412)를 쓴다. 방 뒤에 깔리고 방과 같이 커지고 작아진다. 집 색, 숲의 땅 색, 낮밤을 따른다 */
+const rfNt=()=>dayTone().l>.5?1:0;
+function rfPal(h){const nt=rfNt(),c=/^#[0-9a-f]{6}$/i.test(h.o)?h.o:'#F09A9F',T=thm(h.f||1),n=x=>nt?mix(x,'#352A5C',.56):x,ln=mix(c,'#4B2E42',.42);
+ return{nt,n,c:n(c),l:n(mix(c,'#FFFFFF',.34)),d:n(mix(c,'#4B2E42',.16)),ln:n(ln),g:nt?mix(mix(T.g,'#4E9A78',.35),'#2C2A58',.6):T.g,v:nt?mix(mix(T.v,'#4E9A78',.35),'#2C2A58',.48):T.v,t:T.t.map(n),f:T.f.map(n),w:nt?mix(mix(c,'#FFF3E6',.72),'#5E4672',.44):mix(c,'#FFF3E6',.72)}}
+const rfVar=h=>{const p=rfPal(h);return`--st1:${p.n('#FFF7EC')};--st2:${p.n('#E6D2BF')};--gr:${p.g};--rc:${p.c};--wl:${p.w};--fl:${p.nt?'#B98D8E':'#EBC8AE'};--fd:${p.nt?'#4A3550':'#FFF1DC'}`};
+function rfOut(h){
+ const p=rfPal(h),{n,ln}=p,P=(d,f,s,w,x='')=>`<path d="${d}" fill="${f||'none'}"${s?` stroke="${s}" stroke-width="${w}"`:''}${x}/>`,
+  sh=(x,y,a,b)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${p.nt?'#1E1838':'#6B7F5A'}" opacity=".24"/>`,
+  rr=(x,y,w,H,r)=>`M${x+r} ${y}h${w-2*r}q${r} 0 ${r} ${r}v${H-2*r}q0 ${r} ${-r} ${r}h${2*r-w}q${-r} 0 ${-r} ${-r}v${2*r-H}q0 ${-r} ${r} ${-r}z`,
+  tree=(x,y,i,k=1)=>{const c=p.t[i%3],o=mix(c,'#4B2E42',.3);return`<g transform="translate(${x} ${y}) scale(${k})">${sh(4,0,34,8)+P('M0 0V-34',0,n('#A8714B'),11)}<circle cy="-62" r="36" fill="${c}" stroke="${o}" stroke-width="3"/>${P('M-31-74Q-4-92 27-82M-35-58Q-2-80 35-64M-29-42Q0-60 33-48M-14-31Q4-40 21-34',0,o,3,' opacity=".6"')}</g>`},
+  fl=(x,y,i,k=1)=>{let s='';for(let a=0;a<5;a++)s+=`<circle cx="${(Math.sin(a*1.257)*5).toFixed(1)}" cy="${(-Math.cos(a*1.257)*5).toFixed(1)}" r="4.1" fill="${p.f[i%2]}"/>`;return`<g transform="translate(${x} ${y}) scale(${k})">${s}<circle r="3" fill="${n('#F2C25B')}"/></g>`},
+  bush=(x,y,i,k=1)=>{const c=p.t[i%3],o=mix(c,'#4B2E42',.3);return`<g transform="translate(${x} ${y}) scale(${k})">${sh(2,1,30,6)+P('M-28 0Q-38-16-22-21Q-18-36 0-32Q14-40 22-24Q38-20 29 0Z',c,o,2.6)+P('M-18-13q8-8 18-5M2-20q9-5 16 2M-4-6q10-6 20-2',0,o,2.2,' opacity=".6"')}</g>`},
+  mush=(x,y,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${sh(1,0,13,4)+P('M-5 0V-11H5V0Z',n('#FFF6E6'),n('#C9A08A'),2.2)+P('M-15-9Q-14-27 0-27T15-9Z',n('#E2604F'),n('#A9433C'),2.4)}<circle cx="-6" cy="-16" r="2.6" fill="${n('#FFFFFF')}"/><circle cx="5" cy="-20" r="2.2" fill="${n('#FFFFFF')}"/><circle cx="8" cy="-13" r="1.8" fill="${n('#FFFFFF')}"/></g>`;
+ let s='',a='',b='',x,y,i;
+ // 풀
+ for(y=-270,i=0;y<850;y+=46,i++)for(x=-470+(i%2)*32;x<800;x+=64)if(y>440&&Math.abs(x-160)>62||x<-40||x>350)a+=`M${x} ${y}l4 5l4-5`;
+ s+=P(a,0,p.v,3.2);
+ // 옆으로 넓은 화면에서만 보이는 나무와 덤불
+ for(const q of[[-330,40,0,1.1],[-120,60,1,1],[-225,150,2,1.15],[-400,210,1,1.2],[-85,235,0,.9],[-290,310,0,1],[-150,390,1,1.1],[430,55,2,1.05],[560,25,0,1.1],[660,130,1,1.2],[480,190,0,1.1],[400,300,1,.95],[590,310,2,1.15],[720,370,0,1.1],[490,420,1,1.1]])s+=tree(...q);
+ s+=bush(-60,395,2)+bush(382,405,0)+mush(-195,250,1.2)+mush(445,345,1.2)+fl(-60,290,0,1.3)+fl(-250,370,1,1.3)+fl(385,205,1,1.3)+fl(540,370,0,1.3);
+ // 앞마당 길: 마을 길과 같은 천 길
+ const rd='M160 430V880';s+=P(rd,0,n('#E8B8A6'),88)+P(rd,0,n('#F9DCCB'),78);a='';for(y=478;y<860;y+=44)a+=`M121 ${y}h78`;s+=P(a,0,n('#F3C5B6'),12,' stroke-linecap="butt"')+P(rd,0,n('#FFFFFF'),3,' stroke-dasharray="8 12"');
+ // 지붕: 마을의 털모자 집처럼 떠 올린 지붕과 골 진 단
+ s+=P('M-24-30C-34-190 40-292 160-292S354-190 344-30Z',p.c,ln,5);a=b='';
+ for(y=-62,i=0;y>-270;y-=15,i++){const w=184*Math.sqrt(1-((y+20)/276)**2)-14;for(x=160-Math.floor(w/15)*15+(i%2?7.5:0);x<160+w;x+=15)a+=`M${x-4.5} ${y}l4.5 6l4.5-6`}
+ for(const u of[-150,-100,-50,0,50,100,150])b+=`M${160+u} -46Q${160+u*1.02} -170 ${160+u*.36} -286`;
+ s+=P(b,0,p.l,8,' opacity=".55"')+P(a,0,p.d,3,' opacity=".75"')+P('M-20-52Q160-64 340-52',0,ln,7,' opacity=".2"');
+ const rib=(x0,x1,y,H)=>{let d='',e='';for(let v=x0+15;v<x1-8;v+=17){d+=`M${v} ${y+7}V${y+H-7}`;e+=`M${v+6} ${y+8}V${y+H-9}`}return P(rr(x0,y,x1-x0,H,13),p.l)+P(d,0,p.c,5)+P(e,0,n('#FFFFFF'),2,' opacity=".35"')+P(rr(x0,y,x1-x0,H,13),0,ln,4.5)};
+ // 바깥벽
+ s+=P('M-18-8H338V420H-18Z',p.w,ln,4.5)+P('M-9 0V412M329 0V412',0,n('#FFFFFF'),3,' opacity=".5"');
+ s+=rib(-34,354,-46,45);
+ // 집 아래쪽과 디딤돌
+ s+=sh(160,446,204,10)+bush(4,446,1,.8)+bush(322,447,2,.8);
+ if(p.nt)s+=`<radialGradient id="rfg0"><stop stop-color="#FFD9A8" stop-opacity=".6"/><stop offset="1" stop-color="#FFCB8E" stop-opacity="0"/></radialGradient><g transform="translate(160 464) scale(1 .42)"><circle cx="0" cy="0" r="150" fill="url(#rfg0)"/></g>`;
+ s+=rib(-30,111,408,33)+rib(209,350,408,33);
+ s+=P(rr(92,426,136,21,9),n('#DCC3AE'),n('#A98673'),3)+P(rr(92,424,136,16,8),n('#F6E8DA'),n('#A98673'),3)+P(rr(102,404,116,24,7),n('#E6D2BF'),n('#A98673'),3)+P(rr(102,403,116,18,7),n('#FFF7EC'),n('#A98673'),3)+P('M112 409h60M104 430h44',0,n('#FFFFFF'),2.4);
+ s+=fl(42,462,0,1.15)+fl(66,454,1)+fl(258,456,1)+fl(284,464,0,1.15)+mush(24,484,1.05)+fl(300,520,1)+fl(103,566,1);
+ return`<svg viewBox="${rfBox()}" stroke-linecap="round" stroke-linejoin="round">${s}</svg>`}
+// 서 있는 폰은 좁고 길게, 누운 폰·넓은 화면은 양옆까지. 앱의 다른 그림처럼 캔버스에 구워 넣는다(삼성 다크 모드에서 색이 안 바뀌게)
+const rfBox=()=>innerWidth>innerHeight*.72&&!$('.rf.kb')?'-480 -130 1280 740':'-110 -200 540 900';
+let rfC=['',null];
+async function rfPaint(h){
+ const e=$('.rfo'),w=$('.rfs')?.clientWidth;if(!e||!w)return;
+ const B=rfBox(),[X,Y,Q,H]=B.split(' ').map(Number),u=w/320,d=Math.min(dpr()*u,Math.sqrt(8e6/(Q*H))),K=[B,h.o,h.f,rfNt(),Math.round(d*20)].join();
+ e.style.cssText=`left:${X/3.2}%;top:${Y/4.12}%;width:${Q/3.2}%;height:${H/4.12}%`;
+ if(e.dataset.b==K)return;e.dataset.b=K;
+ if(rfC[0]!=K)rfC=[K,await bake(rfOut(h),Q*d,H*d)];
+ e.replaceChildren(rfC[1])}
+
 /* ===== 1. 물건 목록과 얻는 조건 =====
    [번호, 이름, 갈래, 무엇으로, 몇, 몇 개까지(1), 처음 하나는 그냥(0)]
    갈래: 0 앉을 것 1 탁자와 수납 2 뜨개 도구 3 인형 4 화분과 꽃 5 먹을 것 6 불빛 7 깔개 8 벽
@@ -164,7 +214,7 @@ async function sqPaint(h,o,w,mem={}){await rmArt();const D=dcOf(h),nt=dayTone().
 let SQ=null;
 async function sqDraw(){const v=$('.sqv'),me=SQ;if(!v||!me)return;const no=me.dn=(me.dn||0)+1;let C;
  try{C=await sqPaint(me.h,me.o,me.cw||=v.clientWidth*2,me.mem||={})}catch(e){if(SQ==me)toast('Couldn\'t load the room pictures. Check your internet');return}rmX();
- const i=$('.sqv>i');if(!i||SQ!=me||me.dn!=no)return;i.replaceChildren(...C);sqKs();sqSl();if(!me.up){me.up=1;for(const p of me.pp.values())sqRest(p)}}
+ const i=$('.sqv>i');if(!i||SQ!=me||me.dn!=no)return;i.replaceChildren(...C);sqKs();sqSl();if(!me.up){me.up=1;for(const[i,p]of me.pp)if(!(i==(S.town?.id||'me')&&(SJ||p.e.classList.contains('go'))))sqRest(p)}}
 
 /* ===== 4. 꾸미기 ===== */
 function sqBx(q){const g=rmGeo(SQ.h,q);if(!g)return[0,0,0,0];const k=rmK(SQ.o.n,q);return[q.x+g.h[0]*k,q.y+g.h[1]*k,g.h[2]*k,g.h[3]*k]}
@@ -214,13 +264,14 @@ function sqKs(){const k=$('.sqk');if(k&&SQ)k.innerHTML=SQ.o.it.filter(q=>q.t=='k
 const sqSn={},sqNew=k=>{const t=Date.now(),b=t-(sqSn[k]||0)>6e5;sqSn[k]=t;return b};
 const rmHow=()=>'Tap or drag on the floor to walk. Tap a chair to sit, or the top of big furniture to hide behind it. Go out by the door or the mat below.';
 function sqHtml(h,ro){const live=!!S.town&&(!ro||h.pal==1);sqBye();if(!ro)h={...h,...faceOut(),n:S.town?.n||h.n};if(h.bot)h={...h,dc:RM_FOLK[h.bot-1]?.[0]||h.dc};SQ={h,o:h.bot&&rmFolk(h)||sqHg(ro?sqDec(h.rm):sqMine(),h),ro,sel:null,pp:new Map(),live};
- return`<div class="sqv"><i></i><div class="sqpp" aria-hidden="true"></div><div class="sqt"></div><div class="sqk"></div><div class="sqj" hidden><i></i></div>${ro?'':'<div class="sqe"><div class="sqsl" hidden><button type="button" data-a="sqDel" aria-label="Remove the selected item">×</button></div><div class="sqcl" hidden></div></div>'}</div><form class="sqc"${SQ.live&&tkOn()?'':' hidden'}><textarea rows="1" maxlength="40" autocomplete="off" enterkeyhint="enter" aria-label="Say something in the room" placeholder="Say something in the room"></textarea><button class="btn">Send</button></form>${ro?'':`<div id="sqp" hidden></div><div class="sqb"><button class="btn wd" data-a="sqEd" aria-pressed="false">Decorate</button></div>`}`}
-function sqGo(){if(!SQ||!$('.sqv'))return;const{h,ro,live}=SQ,F=sqFree();sqDraw();
+ return`<div class="rfs"><div class="rfo" aria-hidden="true"></div><div class="sqv"><i></i><div class="sqpp" aria-hidden="true"></div><div class="sqt"></div><div class="sqk"></div>${ro?'':'<div class="sqe"><div class="sqsl" hidden><button type="button" data-a="sqDel" aria-label="Remove the selected item">×</button></div><div class="sqcl" hidden></div></div>'}</div></div><div class="rfv"></div><div class="sqj" hidden><i></i></div><form class="sqc"${SQ.live&&tkOn()?'':' hidden'}><textarea rows="1" maxlength="40" autocomplete="off" enterkeyhint="enter" aria-label="Say something in the room" placeholder="Say something in the room"></textarea><button class="btn">Send</button><button type="button" class="rfc" data-a="rfTalk" aria-label="Close talk">×</button></form>${ro?'':`<div id="sqp" hidden></div><div class="sqb"><button class="btn main" data-a="sqEd" aria-pressed="false">Decorate</button></div>`}`}
+function sqGo(walk){
+ if(SQ)rfPaint(SQ.h);if(!SQ||!$('.sqv'))return;const{h,ro,live}=SQ,in0=walk&&(live||!ro),F=in0?[160,390]:sqFree();sqDraw();
  const yarn=w=>w?[w.c,/코바늘/.test(w.nd||'')?1:0]:[];
  if(live||!ro)sqMan([S.town?.id||'me',S.town?.n||h.n,S.me.kind,S.me.color,S.me.cloth,S.me.acc||'',F[0],rmYo(F[1]),...yarn(hangs().map(workOut)[0])]);
  else sqMan([h.id,h.n,h.k,h.c,h.cl,h.ac||'',F[0],rmYo(F[1]),...yarn(h.on&&h.w[0])]);
- rmX();
- if(!ro){const N=rmNews();if(N===null)setTimeout(()=>$('.sqv')&&toast('This is your room. Tap Decorate to make it yours'),900);else if(N.length)setTimeout(()=>$('.sqv')&&toast(N.length>2?`You got ${N.length} new things. Tap Decorate`:`New for your room: ${N.join(', ')}`),900)}
+ rmX();if(in0)sqIn(walk.hand);
+ if(!ro){const N=rmNews();if(N?.length)setTimeout(()=>$('.sqv')&&toast(N.length>2?`You got ${N.length} new things. Tap Decorate`:`New for your room: ${N.join(', ')}`),900)}
  if(live){const me=SQ,go=()=>{if(SQ!=me)return clearInterval(me.tm);if(!$('.sqv')||!$('#sheet').open)return sqBye();
   if(SQ.q?.length&&performance.now()-SQ.qt>9000){const t=$('.sqc textarea'),q=SQ.q.join(' ');SQ.q=[];if(t&&!t.value)t.value=q.slice(0,40);toast('Your connection is slow, so your message hasn\'t been sent yet. Please send it again.')}
   if(SQ.on&&SQ.ws!=LV.ws){SQ.on=SQ.in=0;for(const[i,p]of SQ.pp)if(i!=S.town?.id)sqGone(i,p)}
@@ -228,7 +279,7 @@ function sqGo(){if(!SQ||!$('.sqv'))return;const{h,ro,live}=SQ,F=sqFree();sqDraw(
 // 내가 방 안에 서 있나. 밖에서 구경만 하는 방은 아니다
 const rmIn=q=>!!SQ&&!SQ.ex&&!!$('.sqv')&&(q||$('#sheet').open)&&(!SQ.ro||!!SQ.live)&&SQ.pp.has(S.town?.id||'me');
 // 방에서는 창을 닫는 단추 대신 문으로 나간다. 안 보이는 단추는 화면을 읽어 주는 기능과 글자판을 쓰는 사람을 위한 것이다
-function rmX(){const x=$('#sheet .x'),on=rmIn()&&!!window.RMB;if(!x||!$('.sqv'))return;x.classList.toggle('xr',on);x.dataset.a=on?'sqExit':'close';x.setAttribute('aria-label',on?'Leave through the door':'Close')}
+function rmX(){const x=$('#sheet .x'),on=rmIn()&&!!window.RMB;if(!x||!$('.sqv'))return;x.classList.toggle('xr',on);x.dataset.a=on?'sqExit':'close';$('.rf')?.classList.toggle('vw',!on);x.setAttribute('aria-label',on?'Leave through the door':'Close')}
 let rmSt=0;
 function rmStay(){const v=$('.sqv');v.classList.remove('mt');void v.offsetWidth;v.classList.add('mt');clearTimeout(rmSt);rmSt=setTimeout(()=>v.classList.remove('mt'),1700);hap(8);toast('Walk down to the mat by the door to go outside')}
 function sqBye(){if(!SQ)return;clearInterval(SQ.tm);for(const p of SQ.pp.values())clearTimeout(p.pk);if(SQ.dt)sqSv();if(SQ.on){lvSend({r:0});LV.px=null}SQ.on=0;SQ.in=0}
@@ -264,18 +315,26 @@ function rmTap(x,y){if(window.RMB){const n=SQ.o.n,q=SQ.o.it.filter(q=>{if(q.t!='
  return y<172?null:rmWalk(x,y)}
 const sqDoor=(x,y)=>x>244&&x<306&&y>80&&y<192,sqMat=(x,y)=>x>112&&x<208&&y>366;
 const sqTell=p=>{if(SQ?.in)lvSend({rp:[Math.round(p.x),rmYo(p.y)]})};
-function sqOut(p,door){if(!SQ||SQ.ex)return;SQ.ex=1;SJ=null;const J=$('.sqj'),me=SQ,h=SQ.h;if(J)J.hidden=true;sqUpright(p);sqPos(p,door?276:160,door?188:446,p.y+10,.5);for(const e of[p.e,p.b]){e.style.transition='left .5s linear,top .5s linear,opacity .3s linear .2s';e.style.opacity=0}p.e.classList.add('go');hap(10);fx('out');
- setTimeout(()=>{if(SQ!=me||!$('.sqv'))return;close();if(tab!='town'||T.camp!=null||!T.me||h.f==null)return;jump(h.f,h.s);const a=front(h.f,h.s),d=stand(h.f,h.s);T.me={x:a.x,y:a.y,walk:0};trek(d.x-26,d.y+34)},560)}
+// 깔개에서 걸어 들어온다. h: 마을에서 누르고 있던 손가락. 있으면 그대로 이어서 걷는다
+function sqIn(h){const me=S.town?.id||'me',p=SQ.pp.get(me);if(!p)return;p.y=408;sqPos(p,160,408,418,0);void p.e.offsetWidth;
+ if(!h)return sqMove(me,...sqFree(),q=>{sqRest(q);sqTell(q)});
+ const t=$('.sqt'),n=performance.now();try{t.setPointerCapture(h.id)}catch(_){return sqMove(me,...sqFree())}
+ SJ={id:h.id,x:h.x-h.vx*44,y:h.y-h.vy*44,cx:h.x,cy:h.y,vx:h.vx,vy:h.vy,on:1,in:n,t:n,s:0,el:t};sqRing();requestAnimationFrame(sqJoy)}
+function sqRing(){const J=$('.sqj');if(!J||!SJ)return;const b=$('.rf').getBoundingClientRect();J.style.left=SJ.x-b.left+'px';J.style.top=SJ.y-b.top+'px';J.firstChild.style.transform=`translate(${SJ.vx*26}px,${SJ.vy*26}px)`;J.hidden=false}
+// 나가는 동안에도 누르고 있는 손가락. 마을로 돌려준다
+let SH=null;
+function sqOut(p,door){if(!SQ||SQ.ex)return;SQ.ex=1;SH=SJ?.on?SJ:null;SJ=null;const J=$('.sqj'),me=SQ,h=SQ.h;if(J)J.hidden=true;sqUpright(p);sqPos(p,door?276:p.x,door?188:446,p.y+10,.32);for(const e of[p.e,p.b]){e.style.transition='left .32s linear,top .32s linear,opacity .2s linear .12s';e.style.opacity=0}p.e.classList.add('go');hap(10);fx('out');
+ setTimeout(()=>{const j=SH;SH=null;if(SQ!=me||!$('.sqv'))return;if(tab!='town'||T.camp!=null||!T.me||h.f==null)return close();jump(h.f,h.s);const a=front(h.f,h.s),d=stand(h.f,h.s);T.me={x:a.x,y:a.y,walk:0};doorOut(h.f,h.s);if(j&&T.take)T.take(j);else trek(d.x-26,d.y+34);if(T.dout)T.follow=0;twT=0;twDraw(performance.now());close()},320);setTimeout(()=>{if(SQ==me&&$('.sqv')&&tab=='town'&&T.camp==null)rfMove('rfout')},120)}
 // 끌어서 걷기: 손가락이 닿은 곳이 조이스틱이 된다
 let SJ=null;
 function sqJoy(now){if(!SJ||!SQ)return;const p=SQ.pp.get(S.town?.id||'me');if(!p)return;const dt=Math.min(.05,(now-SJ.t)/1000);SJ.t=now;
- if(SJ.on){const low=p.y>391,x=clampN(p.x+SJ.vx*150*dt,low?130:18,low?190:302),y0=p.y+SJ.vy*150*dt,y=clampN(y0,202,x>126&&x<194?424:390);if(y>412)return sqOut(p);
+ if(SJ.on){const low=p.y>391,x=clampN(p.x+SJ.vx*150*dt,low?130:18,low?190:302),y0=p.y+SJ.vy*150*dt,y=clampN(y0,202,x>126&&x<194?424:390);if(y>412&&now-(SJ.in||0)>450)return sqOut(p);
   if(Math.abs(SJ.vx)>.15)p.e.classList.toggle('flip',SJ.vx<0);p.x=x;p.y=y;sqPos(p,x,y,y+10,0);p.e.classList.add('go');if(now-(SJ.f||0)>320){SJ.f=now;fx('floor')}if(y<=390&&now-SJ.s>250){SJ.s=now;sqTell(p)}}
  requestAnimationFrame(sqJoy)}
 document.addEventListener('pointerdown',e=>{const t=e.target.closest?.('.sqt');if(!t||!SQ||SJ||SQ.ex||!SQ.pp.has(S.town?.id||'me')||SQ.ro&&!SQ.live)return;try{t.setPointerCapture(e.pointerId)}catch(_){}SJ={id:e.pointerId,x:e.clientX,y:e.clientY,vx:0,vy:0,on:0,t:performance.now(),s:0,el:t};requestAnimationFrame(sqJoy)});
-document.addEventListener('pointermove',e=>{if(!SJ||e.pointerId!=SJ.id)return;const dx=e.clientX-SJ.x,dy=e.clientY-SJ.y,d=Math.hypot(dx,dy),z=Math.min(1,d/44),J=$('.sqj');if(!SJ.on&&d<10)return;
- if(!SJ.on){SJ.on=1;hap(6);const p=SQ?.pp.get(S.town?.id||'me');if(p)sqUpright(p);if(J){const b=$('.sqv').getBoundingClientRect();J.style.left=SJ.x-b.left+'px';J.style.top=SJ.y-b.top+'px';J.hidden=false}}SJ.vx=dx/(d||1)*z;SJ.vy=dy/(d||1)*z;if(J)J.firstChild.style.transform=`translate(${SJ.vx*26}px,${SJ.vy*26}px)`});
-function sqUp(e){if(!SJ||e.pointerId!=SJ.id)return;const j=SJ,me=S.town?.id||'me',p=SQ?.pp.get(me);SJ=null;const J=$('.sqj');if(J)J.hidden=true;if(!p||SQ.ex)return;
+document.addEventListener('pointermove',e=>{const H=SJ||SH;if(!H||e.pointerId!=H.id)return;H.cx=e.clientX;H.cy=e.clientY;if(H==SH){const a=H.cx-H.x,b=H.cy-H.y,n=Math.hypot(a,b)||1,z=Math.min(1,n/44);H.vx=a/n*z;H.vy=b/n*z;return}const dx=e.clientX-SJ.x,dy=e.clientY-SJ.y,d=Math.hypot(dx,dy),z=Math.min(1,d/44),J=$('.sqj');if(!SJ.on&&d<10)return;
+ if(!SJ.on){SJ.on=1;hap(6);const p=SQ?.pp.get(S.town?.id||'me');if(p)sqUpright(p);sqRing()}SJ.vx=dx/(d||1)*z;SJ.vy=dy/(d||1)*z;if(J)J.firstChild.style.transform=`translate(${SJ.vx*26}px,${SJ.vy*26}px)`});
+function sqUp(e){if(SH?.id==e.pointerId)SH=null;if(!SJ||e.pointerId!=SJ.id)return;const j=SJ,me=S.town?.id||'me',p=SQ?.pp.get(me);SJ=null;const J=$('.sqj');if(J)J.hidden=true;if(!p||SQ.ex)return;
  if(j.on){p.e.classList.remove('go');if(p.y>390)sqMove(me,Math.round(p.x),390);else sqRest(p);sqTell(p);return}
  if(e.type!='pointerup')return;const[x,y]=sqPt(e);
  if(sqDoor(x,y)){sqMove(me,276,204,p=>sqOut(p,1));return}
@@ -297,7 +356,29 @@ for(const t of['pointerdown','mousedown'])document.addEventListener(t,e=>{if(e.t
 document.addEventListener('beforeinput',e=>{const f=e.target.closest?.('.sqc');if(f&&(e.inputType=='insertLineBreak'||e.inputType=='insertParagraph')&&e.cancelable){e.preventDefault();f.requestSubmit()}});
 document.addEventListener('input',e=>{const f=e.target.closest?.('.sqc');if(f&&e.target.value.includes('\n'))f.requestSubmit()});
 
+/* ===== 화면 가득한 방 ===== */
+// 도움말: on=1 켜기, 0 끄기, 2 잠깐 보이고 사라지기
+let rfT=0;
+function rfTip(on){const e=$('#sqh'),b=$('[data-a=rfHow]');if(!e)return;clearTimeout(rfT);e.hidden=!on;b?.setAttribute('aria-expanded',!!on);if(on==2)rfT=setTimeout(()=>rfTip(0),6500)}
+// 글자판이 올라오면 남은 높이에 방을 맞춘다
+let rfH=innerHeight;
+function rfFit(){if(typeof $!='function')return;const r=$('.rf'),v=window.visualViewport;if(!r||!v)return;const f=document.activeElement?.matches?.('.sqc textarea'),k=innerHeight-v.height>120;if(!f)rfH=Math.max(innerHeight,v.height);r.style.setProperty('--vvh',k?Math.round(v.height)+'px':'');if(!k)r.style.removeProperty('--vvh');r.style.top=k?Math.round(v.offsetTop)+'px':'';const z=!!f&&rfH-v.height>120;if(!z||!r.classList.contains('kb'))r.classList.toggle('kb',z);if(SQ&&!z)rfPaint(SQ.h)}
+if(window.visualViewport)for(const q of['resize','scroll'])visualViewport.addEventListener(q,rfFit);
+for(const q of['focusin','focusout'])document.addEventListener(q,e=>{if(e.target.matches?.('.sqc textarea'))setTimeout(rfFit,60)});
+// 들어옴(rfin), 나감(rfout). 끝나면 이름을 떼서, 다시 그려도 또 움직이지 않게
+let rfM=0;
+function rfMove(k){const d=$('#sheet');clearTimeout(rfM);d.classList.remove('rfin','rfout');d.classList.add(k);d.addEventListener('close',()=>d.classList.remove('rfin','rfout'),{once:true});if(k=='rfin')rfM=setTimeout(()=>d.classList.remove(k),500)}
+// 방에서 다른 창(집 관리, 작품)을 열면 뒤에 마을 대신 방금 그 방이 남는다. sheet()가 내용을 바꾸기 바로 전에 부른다
+function rfKeep(){
+ const s=$('#sheet .rf .rfs');if(!s)return;$('#rfbg')?.remove();
+ const b=document.createElement('div'),v=s.querySelector('.sqv');b.id='rfbg';b.inert=true;b.style.background=getComputedStyle(s.parentNode).backgroundColor;
+ s.style.cssText=`left:${s.offsetLeft}px;top:${s.offsetTop}px;width:${s.offsetWidth}px;height:${s.offsetHeight}px`;
+ v.querySelectorAll('.sqt,.sqe').forEach(e=>e.remove());v.className='rfq';s.className='rfs';b.append(s);document.body.append(b);$('#sheet').addEventListener('close',()=>b.remove(),{once:true})
+}
+
 Object.assign(WA,{
+ rfHow(){rfTip($('#sqh')?.hidden?1:0)},
+ rfTalk(){const r=$('.rf');if(!r)return;const on=r.classList.toggle('ct');if(on)$('.sqc textarea')?.focus();else $('[data-a=rfTalk].fbt')?.focus()},
  hsMore(){moreSheet()},
  rmBig(){rmBig()},
  rmDye(id){dyeSheet(P(id))},
@@ -305,7 +386,7 @@ Object.assign(WA,{
  sqExit(){const i=S.town?.id||'me';if(rmIn())sqMove(i,160,390,p=>sqOut(p))},
  cutA(){const h=HS;smk('cut',WA.cutA);sheet(`<h2>Stop being knit pals with ${esc(h.n)}?</h2><p class="muted">You won't be able to enter each other's rooms or send notes. To be knit pals again, you'll need to send a request.</p><div class="twg"><button class="btn" data-a="twBack">Leave as is</button><button class="btn main" data-a="cutY">Remove</button></div>`)},
  async cutY(q,e,el){el.disabled=true;try{await palDo('cut',HS.id,HS.n);house(HS.id)}catch(x){el.disabled=false;oops(x)}},
- async sqEd(){const el=$('[data-a=sqEd]'),v=$('.sqv');if(!SQ||SQ.ro||!v)return;const on=!v.classList.contains('ed');v.classList.toggle('ed',on);el.setAttribute('aria-pressed',on);el.textContent=on?'Done decorating':'Decorate';$('#sqp').hidden=!on;$('#sqh').hidden=on;SQ.sel=null;sqSl();$('#sheet').scrollTop=0;
+ async sqEd(){const el=$('[data-a=sqEd]'),v=$('.sqv');if(!SQ||SQ.ro||!v)return;const on=!v.classList.contains('ed');v.classList.toggle('ed',on);el.setAttribute('aria-pressed',on);el.textContent=on?'Done decorating':'Decorate';$('#sqp').hidden=!on;rfTip(0);SQ.sel=null;sqSl();$('#sheet').scrollTop=0;
   if(on){try{await rmArt()}catch(x){return}sqPick()}else if(SQ.dt)sqSv()},
  sqTab(t){if(!SQ||SQ.tb==t)return;SQ.tb=t;SQ.sel=null;sqSl();sqPick();hap(6)},
  sqDel(){if(!SQ?.sel)return;SQ.o.it=SQ.o.it.filter(q=>q!=SQ.sel);SQ.sel=null;sqSl();sqKeep();sqDraw();rmTallies();rmNote();hap(8);fx('away')},

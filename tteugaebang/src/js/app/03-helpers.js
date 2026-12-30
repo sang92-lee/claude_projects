@@ -52,6 +52,7 @@ const smk=(k,f)=>{bkNx=[k,f]},bkGo=()=>{const q=bkUp.pop();bkMe=null;q[1]()};
 let shK='';
 const shY=new Map();
 function sheet(h){
+ typeof rfKeep=='function'&&rfKeep();
  const d=$('#sheet'),was=d.open,k=(/<h2[^>]*>([\s\S]*?)<\/h2>/.exec(h)||[])[1]||'',fo=()=>[...d.querySelectorAll('details')];
  const me=bkNx;
  bkNx=null;

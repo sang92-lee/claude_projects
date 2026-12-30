@@ -3,6 +3,7 @@ function twDraw(now){
  if(!c)return;
  const x=c.getContext('2d'),k=T.u*T.d,t=calm.matches?0:now/1000,dt=Math.min(.05,(now-(twT||now))/1000);
  twT=now;
+ const din=doorTick(now,dt);
  // 걷기: 조이스틱이 먼저, 없으면 누른 곳까지 길 따라
  const m=T.me;
  if(T.camp!=null&&T.joy)campOut();
@@ -17,7 +18,8 @@ function twDraw(now){
  jv.x+=((T.joy?.x||0)-jv.x)*je;
  jv.y+=((T.joy?.y||0)-jv.y)*je;
  const sl=Math.hypot(jv.x,jv.y);
- if(T.joy||sl>.06&&!T.path.length&&T.camp==null){
+ if(din){T.path=[];T.then=null;m.x+=(din.x-m.x)*Math.min(1,dt*12);m.walk=1}
+ else if(T.joy||sl>.06&&!T.path.length&&T.camp==null){
   T.path=[];
   T.then=null;
   const v=225*dt,nx=m.x+jv.x*v,ny=m.y+jv.y*v,in0=blocked(m.x,m.y);
@@ -288,7 +290,9 @@ function twDraw(now){
    if(!a)return;
    const b=a.width/3;
    x.save();
-   x.translate(m.x,m.y-j-(m.walk?0:seatUp(m.x,m.y)));
+   if(din)x.globalAlpha=1-c01((din.q*200-90)/100);
+   else if(T.dout)x.globalAlpha=c01((now-T.dout.t)/100);
+   x.translate(m.x,m.y-j-(din?din.q*26:m.walk?0:seatUp(m.x,m.y)));
    x.rotate(m.walk?Math.sin(now/95)*.09:0);
    if(m.walk)NAP.at=Math.max(NAP.at,performance.now());
    const nz=m.walk?'':napMe();
@@ -347,7 +351,18 @@ function twDraw(now){
   e.hidden=!near||!!(near[3]&&near[2]!='c'&&near[2]!='t'&&near[3].id==S.town?.id);
   if(near)e.textContent=near[3]?near[2]=='c'?'같이 앉기':near[2]=='t'?'나무 보기':near[2]=='b'?'벤치에 앉기':near[2]=='e'?'교실 들어가기':near[2]=='n'?'정보원 보기':near[2]=='q'?'퀴즈 풀기':(near[3].id==S.town?.id?'내 집':near[3].n+'네')+' 들어가기':S.town?'여기로 이사하기':'여기 살기'
  }
- if(T.fade>0){x.setTransform(1,0,0,1,0,0);x.globalAlpha=T.fade;x.fillStyle='#FFFAF5';x.fillRect(0,0,c.width,c.height);x.globalAlpha=1;T.fade-=dt*2.6}
+ T.nr=near;
+ const fd=din?c01(((now-din.t)-110)/90):T.fade;
+ if(fd>0){
+  x.setTransform(1,0,0,1,0,0);
+  x.globalAlpha=Math.min(1,fd);
+  x.fillStyle=din||T.dfd?dayTone().l>.5?'#4A3550':'#FFF1DC':'#FFFAF5';
+  x.fillRect(0,0,c.width,c.height);
+  x.globalAlpha=1;
+  // 방을 받는 데 오래 걸리면 알려 준다
+  if(din&&now-din.t>450){x.fillStyle=dayTone().l>.5?'#FFF1DC':'#6b3a4a';x.font=`600 ${17*T.d}px system-ui,sans-serif`;x.textAlign='center';x.fillText('문을 열고 있어요',c.width/2,c.height/2)}
+  if(!din&&(T.fade-=dt*(T.dfd?5:2.6))<=0)T.dfd=0
+ }
 }
 function twLoop(now){twRaf=0;if(tab!='town')return;if(!document.hidden&&!$('#sheet').open&&!view)twDraw(now);else twT=0;twRaf=requestAnimationFrame(twLoop)}
 /* 움직이기: 조이스틱으로 걷거나, 톡 눌러서 보내거나, 밀어서 둘러본다 */
@@ -417,6 +432,60 @@ function jump(f,s=-1){
  T.fade=1;
  T.follow=0
 }
+/* ---------- 문으로 걸어 들어가기 ----------
+   문 앞에서 위로 계속 밀면 들어간다. 방을 받는 동안 꼬물이는 문 안으로 사라지고, 손가락은 방으로 넘어간다(T.give → room.js) */
+function doorIn(f,s,h){
+ if(T.din||T.camp!=null)return;
+ const l=lot(f,s),d=T.din={x:l.x,y:l.y-2,q:0,t:performance.now(),z:T.z,cx:T.cx,cy:T.cy};
+ T.pre=T.pre?.id==h.id?T.pre:null;
+ T.zt=null;
+ T.dout=null;
+ hap(8);
+ fx('door');
+  T.follow=0;
+ (T.pre?.id==h.id&&performance.now()-T.pre.t<2e4?T.pre.p:hsGet(h.id)).then(async r=>{
+  const w=(calm.matches?0:DOOR_MS+10)-(performance.now()-d.t);
+  if(w>0)await new Promise(r=>setTimeout(r,w));
+  if(T.din!=d||tab!='town'||view||$('#sheet').open)return;
+  const j=T.give?.()||null;
+  T.dno=1;
+  house(h.id,1,{hand:r.mine||r.pal==1?j:null});
+  doorEnd()
+ }).catch(e=>{if(T.din==d){doorEnd();T.dno=1;oops(e)}})
+}
+const DOOR_MS=200,c01=v=>Math.max(0,Math.min(1,v));
+// 문을 가운데로 z배
+function doorZoom(d,z){
+ T.cx=d.cx;T.cy=d.cy;T.z=d.z;T.u=(T.u0||1)*d.z;
+ zoomAt(d.z*z,(d.x-d.cx)*T.u,(d.y-d.cy)*T.u);
+ const c=$('.town canvas');
+ T.vw=c.width/T.d/T.u;
+ T.vh=c.height/T.d/T.u
+}
+function doorEnd(){const d=T.din||T.dout;if(!d)return;doorZoom(d,1);T.din=T.dout=null;T.follow=1;T.fade=1;T.dfd=1}
+// 방에서 나온 때: 문에서 물러나며 마을이 나타난다
+function doorOut(f,s){
+ const l=lot(f,s);
+ T.fade=1;T.dfd=1;T.dno=1;
+ T.dout={x:l.x,y:l.y-2,t:performance.now(),z:T.z,cx:T.cx,cy:T.cy}
+}
+function doorTick(now,dt){
+ const d=T.din,n=T.nr,j=T.joy,o=T.dout;
+ if(o){const q=c01((now-o.t)/260);if(!calm.matches)doorZoom(o,1+.25*(1-q)**3);if(q>=1){T.dout=null;T.follow=1}}
+ if(d){
+  // 기다리는 동안 아래로 당기면 그만둔다
+  if(j&&j.y>.5){doorEnd();T.dno=1;return null}
+  d.q=c01((now-d.t)/DOOR_MS);
+  if(!calm.matches)doorZoom(d,1+.35*d.q*d.q);
+  return d
+ }
+ if(!j||j.y>-.2)T.dno=0;
+ const m=T.me,l=n&&n[3]&&typeof n[2]=='number'&&T.camp==null&&!T.dno&&lot(n[1],n[2]);
+ // 문으로 다가가면 방을 미리 받아 둔다
+ if(l&&j&&j.y<-.3&&Math.abs(m.x-l.x)<40&&m.y<l.y+60&&(T.pre?.id!=n[3].id||now-T.pre.t>2e4)){T.pre={id:n[3].id,t:now,p:hsGet(n[3].id)};T.pre.p.catch(()=>T.pre=null)}
+ if(l&&j&&j.y<-.45&&Math.abs(j.x)<-j.y*1.1&&Math.abs(m.x-l.x)<30&&m.y>=l.y&&m.y<l.y+12){T.dp=(T.dp||0)+dt;if(T.dp>.14){T.dp=0;doorIn(n[1],n[2],n[3])}}else T.dp=0;
+ return T.din||null
+}
 const hitHouse=(X,Y)=>{
  if(Y<0)return benchHit(X,Y)||pkbHit(X,Y)||(pkHit(X,Y)?{f:-1,s:'t'}:undefined);
  for(const[f,w]of T.woods){
@@ -430,7 +499,7 @@ const hitHouse=(X,Y)=>{
   }
  }
 };
-const enter=(f,s,h)=>s=='b'?bnSit(h.i):s=='e'?eduSheet():s=='n'?bdSheet():s=='q'?A.qzHub():s=='t'?treeSheet():s=='c'?(S.town?campIn((f-1)%6,landAt(f)):joinSheet()):h?house(h.id):S.town?mvSheet(f,s):joinSheet([f,s]);
+const enter=(f,s,h)=>s=='b'?bnSit(h.i):s=='e'?eduSheet():s=='n'?bdSheet():s=='q'?A.qzHub():s=='t'?treeSheet():s=='c'?(S.town?campIn((f-1)%6,landAt(f)):joinSheet()):h?doorIn(f,s,h):S.town?mvSheet(f,s):joinSheet([f,s]);
 const ZMIN=.7,ZMAX=1.6;
 // 손가락 사이의 땅이 그대로 붙어 있게 확대한다. 끝에 닿으면 살짝 늘어났다가 돌아온다
 function zoomAt(z,px,py){const u=T.u0||1,wx=T.cx+px/T.u,wy=T.cy+py/T.u;T.z=z;T.u=u*z;T.cx=wx-px/T.u;T.cy=wy-py/T.u}
@@ -455,6 +524,7 @@ function twPad(c){
  jEl=()=>$('.twj'),
  jOff=()=>{const e=jEl();if(e){e.classList.remove('fl');e.style.left=e.style.top='';$('i',e).style.transform=''}T.joy=null;T.hold=0},
  jAt=e=>{
+  p.cx=e.clientX;p.cy=e.clientY;
   const[a,b]=loc(e);
   let dx=a-p.ox,dy=b-p.oy,n=Math.hypot(dx,dy);
   if(n>JR*1.35){const q=1-JR*1.35/n;p.ox+=dx*q;p.oy+=dy*q;dx=a-p.ox;dy=b-p.oy;n=JR*1.35}
@@ -519,8 +589,9 @@ function twPad(c){
  c.addEventListener('blur',()=>{K.clear();T.joy=null});
  // 조이스틱: 살짝 밀면 천천히, 끝까지 밀면 뛴다
  const J=$('.twj'),N=$('.twj i');
- let j=null;
+ let j=null,jl=[0,0];
  const mv=e=>{
+  jl=[e.clientX,e.clientY];
   if(T.camp!=null&&T.hold)return;
   const b=J.getBoundingClientRect(),R=b.width/2;
   let a=e.clientX-b.left-R,d=e.clientY-b.top-R;
@@ -531,7 +602,28 @@ function twPad(c){
  off=e=>{if(e.pointerId!=j)return;j=null;T.joy=null;T.hold=0;N.style.transform=''};
  J.addEventListener('pointerdown',e=>{if(j!=null)return;e.preventDefault();j=e.pointerId;T.hold=0;try{J.setPointerCapture(j)}catch(_){}hap(6);mv(e)});
  J.addEventListener('pointermove',e=>{if(e.pointerId==j)mv(e)});
- for(const q of['pointerup','pointercancel','lostpointercapture'])J.addEventListener(q,off)
+ for(const q of['pointerup','pointercancel','lostpointercapture'])J.addEventListener(q,off);
+ // 누르고 있던 손가락을 방으로 넘긴다: {id, 지금 자리, 기운 정도}
+ T.give=()=>{
+  const v=T.joy||{x:0,y:0},o=j!=null?{id:j,x:jl[0],y:jl[1]}:p?.mv?{id:p.id,x:p.cx,y:p.cy}:null;
+  P.clear();
+  p=g=null;
+  j=null;
+  T.drag=0;
+  N.style.transform='';
+  K.clear();
+  jOff();
+  return o&&{...o,vx:v.x/1.15,vy:v.y/1.15}
+ };
+ // 방에서 나올 때 손가락을 돌려받는다
+ T.take=h=>{
+  const b=c.getBoundingClientRect();
+  P.clear();
+  P.set(h.id,[h.x-b.left,h.y-b.top]);
+  try{c.setPointerCapture(h.id)}catch(_){return void P.clear()}
+  p={id:h.id,x:h.x,y:h.y,mv:1,ox:h.x-b.left-h.vx*JR,oy:h.y-b.top-h.vy*JR};
+  jAt({clientX:h.x,clientY:h.y})
+ }
 }
 const TIC={
  talk:'<path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.500 3.500V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 11h.1M12 11h.1M16 11h.1"/>',

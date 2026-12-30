@@ -1,0 +1,100 @@
+/* ---------- 방을 화면 가득 (room-full.css) ----------
+   15-room.css 다음에 읽는다. 방 화면은 <dialog id="sheet"> 안의 .rf 하나다.
+   --t 위 단추 자리, --b 아래 단추 자리, --rw 방 너비, --ry 방 위 자리, --es 꾸밀 때 방 크기 */
+#sheet:has(.rf.rf){width:100vw;max-width:none;height:100%;height:100dvh;max-height:none;min-height:0!important;margin:0;border-radius:0;overflow:hidden;background:var(--dbg);animation:none}
+#sheet:has(.rf.rf)::backdrop{background:none}
+/* 원래의 닫기 단추: 화면에는 없고, 자판으로 갈 때만 보인다 */
+#sheet:has(.rf.rf)>.x{position:absolute;left:50%;right:auto;top:calc(10px + var(--st));z-index:70;margin:0 0 0 -22px;width:44px;height:44px;border-radius:22px;background:var(--hc);color:var(--hi);opacity:0;pointer-events:none}#sheet:has(.rf.rf)>.x:focus-visible{opacity:1;pointer-events:auto}
+.rf:focus{outline:0}
+#sheet:has(.rf.rf) .sh{height:100%;padding:0;display:block}
+.rf{--vh:var(--vvh,100dvh);--t:calc(60px + var(--st));--b:calc(72px + var(--sb));--es:.86;--ty:calc(58px + var(--st));
+ --rw:min(100vw,(var(--vh) - var(--t) - var(--b))*.7767);--rh:calc(var(--rw)*1.2875);--ry:calc(var(--t) + max(0px,var(--vh) - var(--t) - var(--b) - var(--rh))*.4);
+ position:absolute;left:0;right:0;top:0;height:var(--vh);overflow:hidden;background:var(--gr);color:var(--ink);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.rf.gf{--b:calc(180px + var(--sb))}
+.rfs{position:absolute;isolation:isolate;left:calc(50% - var(--rw)/2);top:var(--ry);width:var(--rw);height:var(--rh);transform-origin:50% 0;transition:transform .32s cubic-bezier(.25,.8,.3,1)}
+.rfo{position:absolute;pointer-events:none}.rfo canvas{display:block;width:100%;height:100%}
+.rf .sqv,.rf .sqv.ed{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;border-radius:0;overflow:visible;aspect-ratio:auto;background:linear-gradient(var(--wl) 45.15%,var(--fl) 0)}
+/* 문간의 디딤판: 방 그림의 문 아래 풀 조각을 덮어 계단과 잇는다 */
+.rf .sqv::before{content:"";position:absolute;z-index:2;left:33.75%;width:32.5%;top:97.3%;height:2.9%;border-radius:2px;background:linear-gradient(var(--st1) 62%,var(--st2) 0)}
+/* 방 둘레를 눌러도 걷는다: 마당의 길을 누르면 문으로 나간다 */
+.rf .sqt{inset:-60vh -100vw}
+.rf .sqj{left:0;top:0;z-index:60}
+/* 위: 이름표와 둥근 단추. 마을의 .tw1, .cob 을 그대로 쓴다 */
+.rf .tw1{z-index:20;max-width:calc(100% - 84px);cursor:default}.rf .tw1 h2{margin:0;padding:0;font:700 14.5px/20px var(--f);letter-spacing:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rf .tw1 small{flex:none}
+.rf .cob{z-index:20;display:grid;top:calc(10px + var(--st));border:0;color:var(--hi);font:700 18px/1 var(--f)}.rf .cob+.cob{top:calc(62px + var(--st))}
+.rf .cob svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.rf .cob[aria-expanded=true]{background:var(--main);color:#fff}
+/* 문 여는 중: 창이 아니라 전환 색 그대로. 글은 늦어질 때만 보인다 */
+.rf.rfl{background:var(--fd);display:grid;place-content:center;text-align:center;color:#5A3650}.rfl h2,.rfl p{margin:0;padding:0;color:inherit!important;animation:rfU .2s .35s backwards}:root.night .rfl{color:#F6E6EE}.rfl p{margin-top:4px}
+/* 방에서 연 창 뒤에 남는 방 */
+#rfbg{position:fixed;inset:0;z-index:40;overflow:hidden;pointer-events:none}body:not(:has(#sheet[open])) #rfbg,body:has(#sheet[open] .rf) #rfbg{display:none}
+.rfq,.rfq>i{position:absolute;inset:0;display:block}.rfq>i>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.rfq>i>canvas.sqit{inset:auto}
+/* 도움말: 처음에 잠깐, 그다음에는 ?를 누를 때 */
+.rfh{position:absolute;z-index:19;right:12px;top:calc(62px + var(--st));width:max-content;max-width:min(320px,calc(100% - 24px));box-sizing:border-box;padding:12px 16px;border-radius:20px;background:var(--hc);color:var(--hi);box-shadow:0 6px 22px #3b2a3633;animation:rfh .28s ease-out}
+.rfh:before{content:"";position:absolute;right:15px;top:-6px;width:14px;height:14px;border-radius:3px;background:inherit;transform:rotate(45deg)}
+.rfh[hidden]{display:none}.rf .rfh p{position:relative;margin:0;font:500 14px/21px var(--f);color:var(--hi);text-wrap:pretty;word-break:keep-all}.rf .rfh p+p{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.rf .rfh p>span{display:block}.rf .rfh p>span+span{margin-top:4px}
+:root[lang=ja] .rf .rfh p{word-break:normal}
+.rf:has(.rfh:not([hidden])) .cob+.cob{visibility:hidden}
+@keyframes rfh{from{opacity:0;transform:translateY(-6px)}}
+/* 아래: 마을의 .twb 줄 */
+.rf .twb{z-index:20;bottom:calc(12px + var(--sb));pointer-events:none}.rf .twb>*{pointer-events:auto}.rf .fb{border:0}.rf .fb.pri{background:var(--main)!important;color:#fff}.rf .fb.sub{padding-left:16px}
+.rf .fb .btx{white-space:nowrap}.rfx{display:none}.rf.vw .rfx{display:flex}
+/* 꾸미기 단추: 평소에는 아래 오른쪽, 꾸밀 때는 위 오른쪽 */
+.rf .sqb{position:absolute;z-index:21;margin:0;display:block;right:12px;bottom:calc(12px + var(--sb))}
+#sheet .rf .sqb .btn,#sheet .rf .sqb .btn[aria-pressed=true]{display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:44px;height:44px;margin:0;padding:0 22px;border-radius:22px;border:0;background:var(--main)!important;color:#fff;font:600 14.5px var(--f);box-shadow:var(--sd)}
+/* 말하기: 마을의 말하기 줄과 같은 모양. 내 방에서는 말풍선 단추로 열고, 뜨친 방에서는 늘 보인다 */
+.rf .sqc{position:absolute;z-index:22;left:12px;right:12px;bottom:calc(10px + var(--sb));max-width:520px;margin:0 auto;gap:4px;align-items:center;padding:4px 4px 4px 6px;border-radius:28px;background:var(--hc);box-shadow:var(--sd)}
+.rf .sqc[hidden],.rf.my:not(.ct) .sqc,.rf.vw .sqc{display:none}
+#sheet .rf .sqc textarea{height:44px;padding:11px 8px 10px 12px;border:0;border-radius:22px;background:none;color:var(--hi);font:600 16px/23px var(--f);outline:0;white-space:nowrap;scrollbar-width:none}#sheet .rf .sqc textarea::placeholder{color:var(--hs)}
+.rf .sqc:focus-within{box-shadow:var(--sd),0 0 0 2px var(--main)}
+.rf .sqc .btn{min-height:44px;height:44px;margin:0;padding:0 16px;border-radius:22px;background:var(--main)!important;color:#fff;font:700 14px var(--f)}
+.rfc{flex:none;width:44px;height:44px;border:0;background:none;color:var(--hs);font-size:22px}.rf:not(.my) .rfc{display:none}
+.rf.ct .twb,.rf.ct .sqb{display:none}
+/* 선물: 문 앞에 놓인 낮은 상 */
+.rfg{position:absolute;z-index:18;left:12px;right:12px;bottom:calc(68px + var(--sb));max-width:520px;margin:0 auto;box-sizing:border-box;padding:8px 8px 6px;border-radius:22px;background:var(--hc);color:var(--hi);box-shadow:var(--sd)}
+.rf .rfg .pl{margin:0 0 4px;padding:0 6px;font:600 13px/18px var(--f);color:var(--hs)}.rf .gifts{gap:4px}.rf .gifts button{min-width:0;min-height:68px;padding:4px 2px;border:0;border-radius:14px;background:var(--chip);color:var(--hi)}.rf .gifts small{font:600 12px/14px var(--f);overflow-wrap:anywhere}.rf .gifts svg,.rf .gifts canvas{height:34px;width:auto}
+.rfg.ok{padding:12px 16px;text-align:center;width:max-content;max-width:calc(100% - 24px)}.rfg.ok p{margin:0;font:600 14px/20px var(--f)}.rf.gf:has(.rfg.ok){--b:calc(124px + var(--sb))}
+.rfw{position:absolute;z-index:19;left:12px;top:calc(56px + var(--st));max-width:calc(100% - 84px);margin:0;padding:6px 14px;border-radius:16px;background:var(--hc);color:var(--hi);font:500 13px/18px var(--f);box-shadow:var(--sd)}
+/* 꾸미기: 방은 살짝 작아지며 위로 가고, 물건 상이 아래에서 올라온다 */
+.rf:has(.sqv.ed) .rfs{transform:translateY(calc(var(--ty) - var(--ry))) scale(var(--es))}
+.rf:has(.sqv.ed) :is(.twb,.sqc,.cob,.rfh){display:none}
+.rf:has(.sqv.ed) .sqb{bottom:auto;top:calc(8px + var(--st))}
+.rf #sqp{position:absolute;z-index:30;left:0;right:0;bottom:0;height:calc(var(--vh) - var(--ty) - var(--rh)*var(--es) - 6px);max-width:640px;margin:0 auto;padding:0 16px calc(20px + var(--sb));box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;border-radius:24px 24px 0 0;background:var(--dbg);box-shadow:0 -4px 20px #3b2a3626;transition:transform .32s cubic-bezier(.25,.8,.3,1),visibility 0s}
+.rf #sqp[hidden]{display:block;visibility:hidden;transform:translateY(106%);transition:transform .24s ease-in,visibility 0s .24s}
+.rf #sqp .sqsg{position:sticky;top:0;z-index:4;margin:0 -16px 10px;padding:12px 16px 8px;border-radius:0;background:var(--dbg);box-shadow:none}
+.rf .sqsg button{min-height:44px}.rf .sqcl{transform:translateX(-50%) scale(calc(1/var(--es)));transform-origin:50% 100%}.rf .sqcl.up{transform-origin:50% 0}
+/* 글자판이 올라왔을 때: 방 전체가 글자판 위에 남는다 */
+.rf.kb{--t:calc(6px + var(--st));--b:68px}.rf.kb :is(.tw1,.cob,.rfg,.rfh,.rfw){display:none}.rf.kb .sqc{bottom:8px}
+/* 낮은 폰 */
+/* 옆으로 넓적한 폰(아이폰 사파리)에서는 물건 칸이 두 줄은 보이게 방을 더 줄인다 */
+@media(min-aspect-ratio:54/100) and (orientation:portrait){.rf{--es:.72}}
+@media(max-height:640px) and (orientation:portrait){.rf{--es:.7}.rf.gf:not(.kb){--b:calc(150px + var(--sb))}.rf .rfg:not(.ok) .pl{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.rf .rfg:not(.ok){padding:6px}.rf .gifts button{min-height:62px}.rf .gifts svg,.rf .gifts canvas{height:30px}}
+/* 옆으로 눕힌 폰: 방은 가운데, 단추는 양옆 마당에 */
+@media(max-height:520px) and (orientation:landscape){
+ .rf,.rf.gf,.rf.kb,.rf.gf:has(.rfg.ok){--t:calc(6px + var(--st));--b:calc(6px + var(--sb));--es:1;--ty:var(--ry);--sd1:calc(50vw - var(--rw)/2 - 34px)}
+ .rf .tw1,.rfw,.rfh{max-width:var(--sd1)}.rf .tw1{left:calc(12px + env(safe-area-inset-left))}.rf .cob{right:calc(12px + env(safe-area-inset-right))}
+ .rf .twb{left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right))}
+ .rf .sqc{right:auto;margin:0;width:var(--sd1);box-sizing:border-box}
+ .rfg{left:auto;right:12px;margin:0;width:var(--sd1);max-width:none;bottom:12px}.rf .gifts{grid-template-columns:repeat(3,minmax(0,1fr))}.rf .gifts button{min-height:58px}.rf .gifts svg,.rf .gifts canvas{height:26px}.rfg.ok{width:auto}
+ .rf:not(.vw) .rfg{bottom:12px}.rf.vw .rfg{bottom:calc(64px + var(--sb))}
+ .rf:has(.sqv.ed) .rfs{transform:translateX(calc(-50vw + var(--rw)/2 + 12px + env(safe-area-inset-left)))}
+ .rf #sqp{left:calc(var(--rw) + 24px + env(safe-area-inset-left));max-width:none;height:calc(var(--vh) - 60px)}
+ .rf:has(.sqv.ed) .tw1{left:calc(var(--rw) + 24px + env(safe-area-inset-left))}
+}
+/* 알림: 이름표를 가리지 않게 아래 단추 바로 위에 */
+body:has(#sheet[open] .rfs) #toast.up{top:auto!important;bottom:calc(74px + var(--sb))!important}body:has(#sheet[open] .rf.gf:not(.kb) .rfs) #toast.up{bottom:calc(178px + var(--sb))!important}
+/* 글자를 크게 키운 폰 */
+@media(max-width:310px){.rf .twb{gap:5px}.rf .fb{padding:0 10px;font-size:13px}.rf .gifts small{font-size:11px}.rf .sqb .btn{padding:0 16px}}
+/* ───── 자리 옮기기. 창에 rfin(들어옴) 또는 rfout(나감)을 붙인다. 덮개는 손가락을 막지 않고, 조이스틱(z 60)보다 아래에 있다 */
+.rfv{position:absolute;inset:0;z-index:50;background:var(--fd);opacity:0;pointer-events:none}
+#sheet.rfin .rfs{animation:rfI .26s cubic-bezier(.16,.7,.3,1) backwards}
+#sheet.rfin .rfv{animation:rfV .2s ease-out backwards}
+#sheet.rfin .rf :is(.tw1,.cob,.twb,.sqb,.sqc,.rfg,.rfh){animation:rfU .2s ease-out .2s backwards}
+#sheet.rfout .rfs{animation:rfO .2s cubic-bezier(.5,0,.85,.45) forwards}
+#sheet.rfout .rfv{animation:rfV .13s ease-in .07s reverse both}
+#sheet.rfout .rf :is(.tw1,.cob,.twb,.sqb,.sqc,.rfg,.rfh){opacity:0;transition:opacity .1s}
+@keyframes rfI{from{transform:translateY(-34px) scale(1.05)}}
+@keyframes rfO{to{transform:translateY(-34px) scale(1.05)}}
+@keyframes rfV{from{opacity:1}to{opacity:0}}
+@keyframes rfU{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.rfs,.rf #sqp,.rf #sqp[hidden]{transition:none}.rfh,#sheet.rfin .rfs,#sheet.rfout .rfs,#sheet.rfin .rf :is(.tw1,.cob,.twb,.sqb,.sqc,.rfg,.rfh){animation:none}#sheet.rfin .rfv{animation:rfV .15s linear backwards}#sheet.rfout .rfv{animation:rfV .15s linear reverse both}}

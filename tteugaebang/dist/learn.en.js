@@ -527,6 +527,18 @@ const PIC={
  td5c:{t:[[92,154,'2 loops slipped off'],[284,58,'Only the yellow yarn stays']],d:'M154 150L197 145'},
  td6:{t:[[150,49,'Last loop'],[306,172,'Stitch just made']],d:'M190 54L206 70M266 136Q274 136 274 144V200Q274 208 266 208'},
  td6n:{t:[[92,146,'Next chain']],a:['M100 160L124 188']},
+ td7:{t:[[84,148,'Next chain'],[205,264,'2 done']],d:'M205 252L205 214',a:['M94 162L116 188']},
+ td8:{t:[[104,116,'Next chain'],[104,222,'5 chains to go'],[250,206,'5 done']],d:'M104 210L104 182M250 194L250 152',a:['M124 128L154 150']},
+ td9:{t:[[80,252,'Last chain'],[46,98,'Not in the knot']],d:'M82 240L86 198M46 110L50 138'},
+ td10:{t:[[130,70,'Last loop'],[200,216,'1st row, 10 stitches']],d:'M98 82L84 96M200 204L200 146'},
+ tf6:{t:[[118,98,'Next stitch'],[310,122,'2 done']],d:'M290 114L270 104',a:['M138 110L162 138']},
+ tf7:{t:[[130,108,'Next stitch'],[58,136,'5 places to go'],[250,272,'5 done']],d:'M66 148L78 166M250 260L250 150',a:['M142 122L158 148']},
+ tf8:{t:[[46,174,'Last stitch']],d:'M64 163L99 147'},
+ tf9:{t:[[136,70,'Last loop'],[180,280,'Half double crochet, 10 stitches']],d:'M100 82L84 94M196 268L196 140',p:'tg0f'},
+ tg7:{t:[[126,124,'Next stitch'],[310,132,'2 done']],d:'M290 124L272 112',a:['M146 136L170 160']},
+ tg8:{t:[[124,102,'Next stitch'],[56,120,'5 places to go'],[312,118,'5 done']],d:'M66 132L78 152M294 110L280 102',a:['M136 116L150 140']},
+ tg9:{t:[[46,198,'Last stitch']],d:'M64 187L95 170'},
+ tg10:{t:[[132,38,'Last loop'],[180,279,'Double crochet, 10 stitches']],d:'M100 50L84 66M180 268L180 112'},
  tj2:{t:[[160,14,'15 in a row'],[34,164,'16 rows']],d:'M98 38L276 19M66 54L66 268'},
  tj2a:{t:[[298,285,'15 in a row'],[32,172,'16 rows']],d:'M98 284L268 264M62 70L62 262'},
  tj1a:{t:[[196,26,'Cut, leaving a hand\'s length'],[56,13,'To the ball']]},
@@ -669,7 +681,7 @@ const PIC={
 // 그림 위의 동그라미 번호
 const NB=(x,y,n,on)=>`<circle cx="${x}" cy="${y}" r="11" fill="${on?'#F4C98A':'#fff'}" stroke="#5A3E1E" stroke-width="1.5"/>`+flT(x,y+5,n).replace('class=','style="stroke:none" class=');
 // 그림과 움직임의 내용 번호. 앱을 만들 때 tools/build.py가 채운다
-const HV={q1:'bd0f4',q2:'c5fb1',q3:'c7621',q4:'b9dc2',q5:'ac3cf',q6:'bddb0',ta1:'f9d9b',ta2:'3b40e',ta3:'cf474',ta3a:'4a5f1',ta4:'899c8',ta4a:'28729',ta4w:'597a6',ta4x:'705ff',ta4y:'a2e03',ta5:'6f224',ta5b:'18050',ta6:'e5b37',tb1:'6458f',tb10:'ec676',tb11:'71b08',tb12:'ff036',tb13:'3c2bc',tb2:'0eb8b',tb2a:'f16c5',tb2b:'1c926',tb3:'c110f',tb4:'989b5',tb5:'90b7d',tb6:'c3c52',tb7:'c3c52',tb8:'9e8cf',tb9:'5cee5',tc2:'62c40',tc4:'a03ae',tc4b:'805a6',tc5:'783f1',tc5b:'69c36',tc6:'b1fe1',tc6b:'6da86',tc7:'3568c',td1:'772c7',td1x:'4e501',td1y:'5dbb7',td2:'59b72',td3:'9672b',td3b:'2aaea',td3c:'7772c',td4:'6093b',td5:'818d7',td5a:'4d0c2',td5b:'97144',td5c:'7ee10',td6:'2636e',td6n:'2636e',te0:'fd1f7',te0a:'105c1',te0b:'6c76e',te0x:'81699',te1:'a3aa6',te1g:'5049d',te1m:'03ba8',te2:'f7958',te2a:'be5bc',te2b:'4056a',te2h:'d1558',te2i:'7296f',te2x:'81ce7',te2y:'d98c4',te3:'6aaf8',te3a:'b2c29',te3b:'802bf',te3x:'34e1b',te4:'217ee',te4b:'3bdfc',te4c:'a00b2',te5:'b620e',tf0a:'c6980',tf0b:'2974e',tf0c:'51014',tf0x:'64e2c',tf1:'c868b',tf1c:'cccbe',tf1g:'a2aa0',tf1m:'8f462',tf1u:'272ca',tf1v:'15ef0',tf1y:'8160c',tf2:'3ea1e',tf2a:'20d0f',tf2b:'b4048',tf2h:'0a69c',tf2i:'86032',tf2p:'94328',tf2x:'aaae5',tf2y:'621d9',tf3:'c8b2c',tf3a:'d5fe3',tf3b:'bf989',tf3w:'05a4a',tf4:'6142b',tf4b:'b1977',tf4c:'e5fda',tf5:'76693',tg0a:'40589',tg0b:'8af0a',tg0c:'0559f',tg0d:'24510',tg0e:'31c70',tg0f:'cb6f3',tg0x:'d5ba0',tg0y:'edb0d',tg1:'ed7f7',tg1c:'2e513',tg1g:'8bb5d',tg1m:'8c252',tg2h:'40c51',tg2p:'2d434',tg2y:'a2879',tg4:'60c8b',tg4b:'7b1bb',tg4c:'d1528',tg4x:'5d7b8',tg5:'a7feb',tg5b:'bd4d8',tg5c:'2a1fd',tg6:'8c308',th0a:'e625f',th0b:'f15b1',th0c:'8af55',th1:'b5358',th1b:'c4067',th1c:'94e63',th2:'cbdd2',th3:'f175a',th3b:'76e9b',th3c:'d4048',th4:'b7feb',th4c:'6b73d',th5:'ec400',ti1:'8c322',ti1a:'d0eea',ti1b:'d517b',ti2:'e3484',ti2b:'21f9d',ti2c:'930f8',ti3:'45919',ti4:'b462b',ti5:'e47be',ti5a:'104a8',ti5b:'a9286',ti6:'3a1f3',ti6a:'0b55e',ti6b:'52b5e',ti7:'da513',ti7b:'4dd7d',ti8:'dcab7',ti9a:'3461a',ti9b:'68975',ti9c:'0387f',ti9d:'827c0',ti9e:'bef39',ti9g:'10ba0',tj1:'635d1',tj1a:'a5ff7',tj1b:'d2a99',tj1c:'3aaa8',tj1d:'32c63',tj1e:'cd58a',tj1f:'66424',tj1g:'ef059',tj1h:'6b438',tj1i:'e4d31',tj1j:'ad13c',tj1k:'f5473',tj1l:'85eb1',tj1m:'c6db3',tj1n:'4a3c8',tj1o:'3ea1f',tj1p:'22c79',tj1q:'95171',tj1r:'8eeb2',tj1r2:'909da',tj1s:'84380',tj1t:'7cfbe',tj1u:'d370f',tj2:'3915a',tj2a:'f0f8f',tk1:'f0bec',tk10:'9c3d4',tk2:'f0bec',tk2b:'d85eb',tk3:'e9aa6',tk3b:'2a195',tk3c:'1daa4',tk4:'4286b',tk5:'a9d5b',tk6:'d2c99',tk7:'84d47',tk7b:'db8b2',tk8:'be8af',tk8a:'b6a87',tk9:'8c56f',tk9b:'c8f80',tl1:'7513f',tl10:'f25c4',tl2:'f2c5c',tl3:'f4ffa',tl4:'4f5a9',tl5:'4cb02',tl6:'21c30',tl7:'d905a',tl8:'43d5f',tl8b:'3f444',tl8c:'da736',tl9:'7e2b9',tl9b:'830fb',tm1:'60ca3',tm10:'ee3b0',tm10a:'623f8',tm11:'070b4',tm11b:'1a669',tm12:'13e84',tm12a:'2e66d',tm13:'9d718',tm13a:'06ff4',tm13b:'ad3f0',tm14:'31332',tm15:'77cdd',tm15a:'4e689',tm15b:'c0080',tm15c:'9d17a',tm15d:'3c516',tm15e:'6f1b4',tm15f:'f4e34',tm15g:'a4751',tm15h:'f1ceb',tm16:'2b35e',tm17:'7f73a',tm17a:'aabde',tm17b:'57121',tm17c:'3877e',tm17d:'f5c98',tm17e:'b9036',tm17n:'c5b54',tm17x:'e40c2',tm18:'d9251',tm2:'7b7ae',tm2b:'ef9a2',tm3:'4d978',tm4:'deed9',tm5:'1e971',tm6:'1eee0',tm7:'e646f',tm7b:'763e2',tm8:'dd9d6',tm8a:'caa04',tm8b:'4d238',tm8h:'0b8b4',tm9:'9ade2',tm9h:'727dc',tn0a:'3a35b',tn0b:'20adf',tn1:'13664',tn10:'542dd',tn10b:'9ccc9',tn11:'1bb13',tn11a:'f4198',tn12:'1ec6c',tn12a:'2503b',tn12b:'76ff7',tn13:'8674e',tn14:'10b0b',tn15:'346c5',tn16:'6bc28',tn17:'59820',tn18:'93eb8',tn19:'05914',tn2:'bf80a',tn20:'46dc3',tn20b:'6d25e',tn21:'71f02',tn22a:'a85e7',tn22b:'cab89',tn22c:'30fbc',tn22d:'92511',tn3:'82117',tn4:'99cb5',tn5:'e9117',tn6:'0e978',tn6a:'35137',tn6p:'7f046',tn7:'0b282',tn7a:'89368',tn8:'b4081',tn8a:'151c3',tn8b:'ebf31',tn9:'12e77',tq1u:'06902',tq1v:'3fb11',tq1y:'89ada',tq2:'5e922',tq2a:'4e6be',tq2b:'e58d3',tq2i:'d88dd',tq2x:'e8072',tq3:'cc62a',tq3a:'68b7d',tq3b:'6ae10',tq3w:'fe35f',ts1:'58ab8',ts2:'8119e',ts2a:'40ca9',ts2b:'e99d6',ts2f:'8119e',ts2x:'6c4a1'},
+const HV={q1:'bd0f4',q2:'c5fb1',q3:'c7621',q4:'b9dc2',q5:'ac3cf',q6:'bddb0',ta1:'f9d9b',ta2:'3b40e',ta3:'cf474',ta3a:'4a5f1',ta4:'899c8',ta4a:'28729',ta4w:'597a6',ta4x:'705ff',ta4y:'a2e03',ta5:'6f224',ta5b:'18050',ta6:'e5b37',tb1:'6458f',tb10:'ec676',tb11:'71b08',tb12:'ff036',tb13:'3c2bc',tb2:'0eb8b',tb2a:'f16c5',tb2b:'1c926',tb3:'c110f',tb4:'989b5',tb5:'90b7d',tb6:'c3c52',tb7:'c3c52',tb8:'9e8cf',tb9:'5cee5',tc2:'62c40',tc4:'a03ae',tc4b:'805a6',tc5:'783f1',tc5b:'69c36',tc6:'b1fe1',tc6b:'6da86',tc7:'3568c',td1:'772c7',td10:'38eed',td1x:'4e501',td1y:'5dbb7',td2:'59b72',td3:'9672b',td3b:'2aaea',td3c:'7772c',td4:'6093b',td5:'818d7',td5a:'4d0c2',td5b:'97144',td5c:'7ee10',td6:'2636e',td6n:'2636e',td7:'01ca9',td8:'cb993',td9:'6e351',te0:'fd1f7',te0a:'105c1',te0b:'6c76e',te0x:'81699',te1:'a3aa6',te1g:'5049d',te1m:'03ba8',te2:'f7958',te2a:'be5bc',te2b:'4056a',te2h:'d1558',te2i:'7296f',te2x:'81ce7',te2y:'d98c4',te3:'6aaf8',te3a:'b2c29',te3b:'802bf',te3x:'34e1b',te4:'217ee',te4b:'3bdfc',te4c:'a00b2',te5:'b620e',tf0a:'c6980',tf0b:'2974e',tf0c:'51014',tf0x:'64e2c',tf1:'c868b',tf1c:'cccbe',tf1g:'a2aa0',tf1m:'8f462',tf1u:'272ca',tf1v:'15ef0',tf1y:'8160c',tf2:'3ea1e',tf2a:'20d0f',tf2b:'b4048',tf2h:'0a69c',tf2i:'86032',tf2p:'94328',tf2x:'aaae5',tf2y:'621d9',tf3:'c8b2c',tf3a:'d5fe3',tf3b:'bf989',tf3w:'05a4a',tf4:'6142b',tf4b:'b1977',tf4c:'e5fda',tf5:'76693',tf6:'0387a',tf7:'5dfb3',tf8:'962a6',tg0a:'40589',tg0b:'8af0a',tg0c:'0559f',tg0d:'24510',tg0e:'31c70',tg0f:'cb6f3',tg0x:'d5ba0',tg0y:'edb0d',tg1:'ed7f7',tg10:'3b8d8',tg1c:'2e513',tg1g:'8bb5d',tg1m:'8c252',tg2h:'40c51',tg2p:'2d434',tg2y:'a2879',tg4:'60c8b',tg4b:'7b1bb',tg4c:'d1528',tg4x:'5d7b8',tg5:'a7feb',tg5b:'bd4d8',tg5c:'2a1fd',tg6:'8c308',tg7:'6b480',tg8:'176a3',tg9:'29f7c',th0a:'e625f',th0b:'f15b1',th0c:'8af55',th1:'b5358',th1b:'c4067',th1c:'94e63',th2:'cbdd2',th3:'f175a',th3b:'76e9b',th3c:'d4048',th4:'b7feb',th4c:'6b73d',th5:'ec400',ti1:'8c322',ti1a:'d0eea',ti1b:'d517b',ti2:'e3484',ti2b:'21f9d',ti2c:'930f8',ti3:'45919',ti4:'b462b',ti5:'e47be',ti5a:'104a8',ti5b:'a9286',ti6:'3a1f3',ti6a:'0b55e',ti6b:'52b5e',ti7:'da513',ti7b:'4dd7d',ti8:'dcab7',ti9a:'3461a',ti9b:'68975',ti9c:'0387f',ti9d:'827c0',ti9e:'bef39',ti9g:'10ba0',tj1:'635d1',tj1a:'a5ff7',tj1b:'d2a99',tj1c:'3aaa8',tj1d:'32c63',tj1e:'cd58a',tj1f:'66424',tj1g:'ef059',tj1h:'6b438',tj1i:'e4d31',tj1j:'ad13c',tj1k:'f5473',tj1l:'85eb1',tj1m:'c6db3',tj1n:'4a3c8',tj1o:'3ea1f',tj1p:'22c79',tj1q:'95171',tj1r:'8eeb2',tj1r2:'909da',tj1s:'84380',tj1t:'7cfbe',tj1u:'d370f',tj2:'3915a',tj2a:'f0f8f',tk1:'f0bec',tk10:'9c3d4',tk2:'f0bec',tk2b:'d85eb',tk3:'e9aa6',tk3b:'2a195',tk3c:'1daa4',tk4:'4286b',tk5:'a9d5b',tk6:'d2c99',tk7:'84d47',tk7b:'db8b2',tk8:'be8af',tk8a:'b6a87',tk9:'8c56f',tk9b:'c8f80',tl1:'7513f',tl10:'f25c4',tl2:'f2c5c',tl3:'f4ffa',tl4:'4f5a9',tl5:'4cb02',tl6:'21c30',tl7:'d905a',tl8:'43d5f',tl8b:'3f444',tl8c:'da736',tl9:'7e2b9',tl9b:'830fb',tm1:'60ca3',tm10:'ee3b0',tm10a:'623f8',tm11:'070b4',tm11b:'1a669',tm12:'13e84',tm12a:'2e66d',tm13:'9d718',tm13a:'06ff4',tm13b:'ad3f0',tm14:'31332',tm15:'77cdd',tm15a:'4e689',tm15b:'c0080',tm15c:'9d17a',tm15d:'3c516',tm15e:'6f1b4',tm15f:'f4e34',tm15g:'a4751',tm15h:'f1ceb',tm16:'2b35e',tm17:'7f73a',tm17a:'aabde',tm17b:'57121',tm17c:'3877e',tm17d:'f5c98',tm17e:'b9036',tm17n:'c5b54',tm17x:'e40c2',tm18:'d9251',tm2:'7b7ae',tm2b:'ef9a2',tm3:'4d978',tm4:'deed9',tm5:'1e971',tm6:'1eee0',tm7:'e646f',tm7b:'763e2',tm8:'dd9d6',tm8a:'caa04',tm8b:'4d238',tm8h:'0b8b4',tm9:'9ade2',tm9h:'727dc',tn0a:'3a35b',tn0b:'20adf',tn1:'13664',tn10:'542dd',tn10b:'9ccc9',tn11:'1bb13',tn11a:'f4198',tn12:'1ec6c',tn12a:'2503b',tn12b:'76ff7',tn13:'8674e',tn14:'10b0b',tn15:'346c5',tn16:'6bc28',tn17:'59820',tn18:'93eb8',tn19:'05914',tn2:'bf80a',tn20:'46dc3',tn20b:'6d25e',tn21:'71f02',tn22a:'a85e7',tn22b:'cab89',tn22c:'30fbc',tn22d:'92511',tn3:'82117',tn4:'99cb5',tn5:'e9117',tn6:'0e978',tn6a:'35137',tn6p:'7f046',tn7:'0b282',tn7a:'89368',tn8:'b4081',tn8a:'151c3',tn8b:'ebf31',tn9:'12e77',tq1u:'06902',tq1v:'3fb11',tq1y:'89ada',tq2:'5e922',tq2a:'4e6be',tq2b:'e58d3',tq2i:'d88dd',tq2x:'e8072',tq3:'cc62a',tq3a:'68b7d',tq3b:'6ae10',tq3w:'fe35f',ts1:'58ab8',ts2:'8119e',ts2a:'40ca9',ts2b:'e99d6',ts2f:'8119e',ts2x:'6c4a1'},
 HVM={ta3:'17107',ta4:'17b53',ta5:'fe6d2',td2:'815fa',tb5:'bef29',td5b:'7f767',td3:'07ed3',th4:'4226b',tf4:'c6aef',tg4:'96fcf',tg5:'e3140',ti2:'41948',tj1d:'25db1',tc4:'87cca',te1:'94639',tb2:'6b87b',te2a:'8df9e',te3:'d0010',te4:'36dbd',tf2a:'530dd',tf2s:'f05bb',tf3:'ec8ef',tq2s:'e57de',tq2a:'d35a1',tq3:'a5e74',tk7:'1d26e',tl6:'e3530',tm9:'0aa85',tm12:'47015',tm14:'0012f',tn7:'e4df4'};
 const MVF={
  "ta3":[1000,700,800,800,1700],
@@ -782,7 +794,7 @@ Object.assign(A,{
 });
 const NEWT={
  "e":[
-  ["You've reached the end of the row. There's 1 loop on the hook. The row you've already made is colored beige","te0",0],
+  ["This is the first row you finished in the last lesson, with its left end up close. There's 1 loop on the hook. The finished row is colored beige","te0",0],
   ["Catch the yarn with the hook tip. Do not turn the work yet","te0a",0],
   ["Pull the caught yarn through the loop. It's just like making a chain","te0b",0],
   ["The yellow yarn is all the way through the loop. The orange loop that slipped off the hook becomes 1 chain. Only the yellow loop is on the hook now","te0x",0],
@@ -811,7 +823,7 @@ const NEWT={
   ["The second row is done too! The yellow row is the one you just made. Count it: 10 stitches","ts2",7]
  ],
  "f":[
-  ["The second row is done too. There's 1 loop on the hook. The row you just made is colored yellow","ts2f",0],
+  ["This is the second row you finished in the last lesson. There's 1 loop on the hook. The row you just made is colored yellow","ts2f",0],
   ["Catch the yarn with the hook tip. Do not turn the work yet","ts2a",0],
   ["Pull the caught yarn through the loop. It's just like making a chain","ts2b",0],
   ["The yellow yarn is all the way through the loop. The orange loop that slipped off the hook becomes 1 chain. Only the yellow loop is on the hook now","ts2x",0],
@@ -843,10 +855,14 @@ const NEWT={
   ["Pull with the yarn in the hook. The yarn is going through all 3 loops at once","tf4b",4],
   ["3 loops have slipped off the hook. Only the yellow yarn you just pulled through is on the hook","tf4c",4],
   ["One half double crochet done! This is seen from a bit farther away. Above is half double crochet, below is single crochet. The new one is a little taller","tf5",9],
-  ["Do the same in the next stitch to the left. Repeat from step #tf1v, but at step #tf2 use this next stitch, not the first one. The row ends at 10 stitches. Don't work into the 2 chains","tf5n",8]
+  ["Now move to the next stitch to the left. Do the same from step #tf1v, but at step #tf2 use this next stitch, not the first one","tf5n",8],
+  ["2 half double crochet stitches done! The finished stitches are yellow. Now work into the next stitch to the left again. Do the same from step #tf1v","tf6",8],
+  ["5 stitches done. This is seen from a little farther away. 5 places are still to go on the left side. Keep going, one by one","tf7",8],
+  ["You have reached the left end. The very last stitch is the final one. Yarn over once first, then insert the hook under the two dark strands. Then do steps #tf2b to #tf5 just the same","tf8",8],
+  ["The half double crochet row is done, all the way to the left end! Count the yellow stitches: there should be 10. Leave the 1 loop on the hook. The next lesson picks up from here","tf9",7]
  ],
  "g":[
-  ["The half double crochet row is done too. There's 1 loop on the hook. The row you just made is colored yellow","tg0f",0],
+  ["This is the half double crochet row you finished in the last lesson. There's 1 loop on the hook. The row you just made is colored yellow","tg0f",0],
   ["Catch the yarn with the hook tip. Do not turn the work yet","tg0a",0],
   ["Pull the caught yarn through the loop. It's just like making a chain","tg0b",0],
   ["The yellow yarn is all the way through the loop. The orange loop that slipped off the hook becomes 1 chain. Only the yellow loop is on the hook now","tg0x",0],
@@ -882,10 +898,14 @@ const NEWT={
   ["Pull with the yarn in the hook. The yarn is going through the last 2 loops at once","tg5b",5],
   ["2 loops have slipped off the hook. Only the yellow yarn you just pulled through is on the hook","tg5c",5],
   ["One double crochet done! This is seen from a bit farther away. Above is double crochet, below is half double. The new one is taller","tg6",9],
-  ["Do the same in the next stitch to the left. Repeat from step #tq1v, but at step #tq2 use this next stitch, not the first one. The row ends at 10 stitches. Don't work into the 2 chains","tg6n",8]
+  ["Now move to the next stitch to the left. Do the same from step #tq1v, but at step #tq2 use this next stitch, not the first one","tg6n",8],
+  ["2 double crochet stitches done! The finished stitches are yellow. Now work into the next stitch to the left again. Do the same from step #tq1v","tg7",8],
+  ["5 stitches done. This is seen from a little farther away. 5 places are still to go on the left side. Keep going, one by one","tg8",8],
+  ["You have reached the left end. The very last stitch is the final one. Yarn over once first, then insert the hook under the two dark strands. Then do steps #tq2b to #tg6 just the same","tg9",8],
+  ["The double crochet row is done, all the way to the left end! Count the yellow stitches: there should be 10. Leave the 1 loop on the hook. The next lesson picks up from here","tg10",7]
  ],
  "i":[
-  ["At the end of the row, cut the yarn with scissors, keeping a tail about one hand span long. The picture is narrow, so the tail looks shorter here","ti1a",0],
+  ["This is the left end of the row you finished in the last lesson. Cut the yarn here with scissors, leaving about a hand's length. The picture is short to fit","ti1a",0],
   ["Snip! Set the ball of yarn aside. You only need the tail attached to your work","ti1b",0],
   ["Catch the cut yarn in the hook","ti1",0],
   ["The hook goes through the hole of the loop, holding the yarn","ti2",0],
@@ -941,7 +961,9 @@ const NEWT={
   ["Don't stop, go through the second loop too. One strand of yarn goes through 2 loops at once","td5b",3],
   ["2 loops have slipped off the hook. Only the yellow yarn you just pulled through is on the hook","td5c",3],
   ["One single crochet done! Only 1 loop is on the hook. Leave this loop there","td6",9],
-  ["Do the same in the next chain to the left. Repeat from step #td1p. Make 15 in all, one in each chain. Don't work into the knot","td6n",8],
+  ["Now move to the next chain to the left. Do the same from step #td1p. Make 15 in all, one in each chain","td6n",8],
+  ["The second stitch is done too! The finished stitches are yellow. Now work into the next chain to the left again. Do the same from step #td1p","td7",8],
+  ["You have reached the left end. The last chain is the one right beside the knot. Insert the hook here, then do steps #td3 to #td6 just the same. Don't work into the knot","td9",8],
   ["You've reached the end of the row. There's 1 loop on the hook. The row you've already made is colored beige","te0",0],
   ["Catch the yarn with the hook tip. Do not turn the work yet","te0a",0],
   ["Pull the caught yarn through the loop. It's just like making a chain","te0b",0],
@@ -1008,7 +1030,11 @@ const NEWT={
   ["Don't stop, go through the second loop too. One strand of yarn goes through 2 loops at once","td5b",3],
   ["2 loops have slipped off the hook. Only the yellow yarn you just pulled through is on the hook","td5c",3],
   ["One single crochet done! Only 1 loop is on the hook. Leave this loop there","td6",9],
-  ["Do the same in the next chain to the left, toward the knot. Repeat from step #td1p. Make 10 in all, one in each chain. Don't work into the knot","td6n",8]
+  ["Now move one over toward the knot, to the next chain to the left. Do the same from step #td1p. Make one in each chain","td6n",8],
+  ["The second stitch is done too! The finished stitches are yellow. Now work into the next chain to the left again. Do the same from step #td1p","td7",8],
+  ["5 stitches done. This is seen from a little farther away. 5 chains are still to go on the left side. Keep going, one by one","td8",8],
+  ["You have reached the left end. The last chain is the one right beside the knot. Insert the hook here, then do steps #td3 to #td6 just the same. Don't work into the knot","td9",8],
+  ["The first row is done, all the way to the left end! Count the yellow stitches: there should be 10. Leave the 1 loop on the hook. The next lesson picks up from here","td10",7]
  ],
  "a":[
   ["This is the first loop from the last lesson. Keep holding the hook like this","ta1",0],

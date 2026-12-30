@@ -3424,7 +3424,6 @@
 "한 아이디는 한 곳에서만 쓸 수 있어서 여기는 종료됐어요. 기록은 지워지지 않아요.": "An ID can be used in one place at a time, so it is closed here. Your records are not deleted.",
 "한 아이디는 한 곳에서만 쓸 수 있어요. 여기서 쓰면 다른 곳은 종료됩니다. 기록은 그대로 이어져요.": "An ID can be used in one place at a time. If you use it here, the other place will close. Your records carry over.",
 "바늘 끝을 앞에 있는 실 밑으로 살짝 내렸다가 실 앞으로 빼요. 앞에 있던 실이 바늘 밑을 지나 뒤로 갔어요. 이제 실이 바늘을 한 바퀴 감았어요": "Dip the hook tip under the yarn in front, then bring it out in front of that yarn. The yarn has passed under the hook to the back. It now goes once all the way around the hook",
-"겉뜨기 수업에서 뜬 판이에요. 가까이서 볼게요. 마지막 줄을 다 떴으면 한 번 더 돌려서 바늘 끝이 오른쪽을 보게 해요. 지금은 실뭉치 쪽 실이 앞에 있어요": "This is the piece from the knit stitch lesson, seen up close. After the last row, turn it once more so the needle tip points right. The ball yarn is in front now",
 "실을 바늘 밑으로 보내 판 뒤에 둬요. 바늘 위로 넘기지 않아요. 첫 코는 고리 1개 그대로예요. 코가 걸린 바늘은 왼손에, 빈 바늘은 오른손에 쥐어요": "Pass the yarn under the needle to the back of the piece, not over the needle. The first stitch is still 1 loop. Hold the needle with the stitches in your left hand and the empty needle in your right",
 "여기로 들어가요": "It goes in here",
 "짧은뜨기랑 뭐가 달라요?": "How is it different from single crochet?",
@@ -3607,5 +3606,6 @@
 "복구 번호를 저장하지 못했어요": "Couldn't save your recovery code",
 "인터넷 연결을 확인하고 다시 눌러 주세요. 저장이 끝나기 전에는 전에 받은 번호가 통하지 않을 수 있어요.": "Check your internet connection and tap again. Until it's saved, your old code may not work.",
 "다시 하기": "Try again",
-"방금 바뀌었을 수 있어요. 로그인 화면에서 새 비밀번호를 넣어 보세요": "It may have just been changed. Try logging in with your new password"
+"방금 바뀌었을 수 있어요. 로그인 화면에서 새 비밀번호를 넣어 보세요": "It may have just been changed. Try logging in with your new password",
+"겉뜨기 수업처럼 뜬 판이에요. 잘 보이게 줄 수를 줄인 작은 판으로 보여 줄게요. 처음 실 끝 자리가 달라도 하는 일은 똑같아요. 마지막 줄을 다 떴으면 한 번 더 돌려서 바늘 끝이 오른쪽을 보게 해요. 지금은 실뭉치 쪽 실이 앞에 있어요": "This is a piece like the one from the knit stitch lesson. To make it easy to see, I'll show a smaller piece with fewer rows. The starting tail may sit in a different spot, but what you do is the same. After the last row, turn it once more so the needle tip points right. The ball yarn is in front now"
 }

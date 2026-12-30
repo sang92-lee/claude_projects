@@ -526,8 +526,8 @@ a.btn{display:grid;place-items:center;text-decoration:none;box-sizing:border-box
 .mlr.nw{border-color:var(--main);background:#FFF3E3}
 .mln{float:right;font-style:normal;font-weight:800;font-size:12px;line-height:20px;min-width:20px;text-align:center;border-radius:10px;background:var(--main);color:#FFFDF8}
 
-.sqm.sit>canvas{animation:sqsit 1.6s ease-in-out infinite;transform-origin:50% 90%}
-@keyframes sqsit{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+.sqst{position:absolute;left:0;top:0;visibility:hidden}.sqm>canvas.sqst{aspect-ratio:14/19}.sqm.sit>canvas:not(.sqst){visibility:hidden}.sqm.sit>.sqst{visibility:visible;animation:sqsit 1.8s ease-in-out infinite;transform-origin:50% 79%}.sqfr{position:absolute;pointer-events:none}.sqtg b{top:var(--nm,96%)}
+@keyframes sqsit{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
 @media(prefers-reduced-motion:reduce){.sqm.sit>canvas{animation:none}}
 
 .crl li>p>span>.crx{display:block;font-weight:500;line-height:1.5;margin-top:7px;text-wrap:pretty;word-break:keep-all}
@@ -728,7 +728,7 @@ a.btn{display:grid;place-items:center;text-decoration:none;box-sizing:border-box
 /* 낮은 폰 */
 /* 옆으로 넓적한 폰(아이폰 사파리)에서는 물건 칸이 두 줄은 보이게 방을 더 줄인다 */
 @media(min-aspect-ratio:54/100) and (orientation:portrait){.rf{--es:.72}}
-@media(max-height:640px) and (orientation:portrait){.rf{--es:.7}.rf.gf:not(.kb){--b:calc(150px + var(--sb))}.rf .rfg:not(.ok) .pl{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.rf .rfg:not(.ok){padding:6px}.rf .gifts button{min-height:62px}.rf .gifts svg,.rf .gifts canvas{height:30px}}
+@media(max-height:640px) and (orientation:portrait){.rf{--es:.7}.rf.gf:not(.kb){--b:calc(166px + var(--sb))}.rf .rfg:not(.ok) .pl{margin:0 0 2px;font-size:12px;line-height:14px}.rf .rfg:not(.ok){padding:6px}.rf .gifts button{min-height:62px}.rf .gifts svg,.rf .gifts canvas{height:30px}}
 /* 옆으로 눕힌 폰: 방은 가운데, 단추는 양옆 마당에 */
 @media(max-height:520px) and (orientation:landscape){
  .rf,.rf.gf,.rf.kb,.rf.gf:has(.rfg.ok){--t:calc(6px + var(--st));--b:calc(6px + var(--sb));--es:1;--ty:var(--ry);--sd1:calc(50vw - var(--rw)/2 - 34px)}
@@ -740,6 +740,13 @@ a.btn{display:grid;place-items:center;text-decoration:none;box-sizing:border-box
  .rf:has(.sqv.ed) .rfs{transform:translateX(calc(-50vw + var(--rw)/2 + 12px + env(safe-area-inset-left)))}
  .rf #sqp{left:calc(var(--rw) + 24px + env(safe-area-inset-left));max-width:none;height:calc(var(--vh) - 60px)}
  .rf:has(.sqv.ed) .tw1{left:calc(var(--rw) + 24px + env(safe-area-inset-left))}
+}
+/* 태블릿: 단추와 글자를 키운다 */
+@media(min-width:700px) and (min-height:700px){
+ .rf .cob{width:56px;height:56px}.rf .cob svg{width:28px;height:28px}
+ .rf .fb,#sheet .rf .sqb .btn,#sheet .rf .sqb .btn[aria-pressed=true]{height:56px;min-height:56px;min-width:56px;border-radius:28px;font-size:17px;padding:0 26px}.rf .fb.fbt{padding:0}.rf .fb svg{width:26px;height:26px}
+ .rf .tw1 h2{font-size:19px}.rf .sqm b{font-size:15px;padding:2px 10px}.rf .sqm q{font-size:16px;max-width:220px}.rfg{bottom:calc(84px + var(--sb));max-width:640px;padding:12px}.rf .rfg .pl{font-size:15px;line-height:20px;margin-bottom:6px}.rf .gifts button{min-height:88px}.rf .gifts svg,.rf .gifts canvas{height:46px}.rf .gifts small{font-size:14px;line-height:17px}
+ .rf.gf:not(.kb):not(:has(.rfg.ok)){--b:calc(222px + var(--sb))}.rf .sqc{max-width:640px}.rf .sqc .btn,#sheet .rf .sqc textarea,.rfc{height:52px}.rf .sqc .btn{font-size:16px}
 }
 /* 알림: 이름표를 가리지 않게 아래 단추 바로 위에 */
 body:has(#sheet[open] .rfs) #toast.up{top:auto!important;bottom:calc(74px + var(--sb))!important}body:has(#sheet[open] .rf.gf:not(.kb) .rfs) #toast.up{bottom:calc(178px + var(--sb))!important}

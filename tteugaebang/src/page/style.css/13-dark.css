@@ -100,8 +100,8 @@
 .mlr.nw{border-color:var(--main);background:#FFF3E3}
 .mln{float:right;font-style:normal;font-weight:800;font-size:12px;line-height:20px;min-width:20px;text-align:center;border-radius:10px;background:var(--main);color:#FFFDF8}
 
-.sqm.sit>canvas{animation:sqsit 1.6s ease-in-out infinite;transform-origin:50% 90%}
-@keyframes sqsit{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+.sqst{position:absolute;left:0;top:0;visibility:hidden}.sqm>canvas.sqst{aspect-ratio:14/19}.sqm.sit>canvas:not(.sqst){visibility:hidden}.sqm.sit>.sqst{visibility:visible;animation:sqsit 1.8s ease-in-out infinite;transform-origin:50% 79%}.sqfr{position:absolute;pointer-events:none}.sqtg b{top:var(--nm,96%)}
+@keyframes sqsit{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
 @media(prefers-reduced-motion:reduce){.sqm.sit>canvas{animation:none}}
 
 .crl li>p>span>.crx{display:block;font-weight:500;line-height:1.5;margin-top:7px;text-wrap:pretty;word-break:keep-all}

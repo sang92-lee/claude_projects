@@ -65,7 +65,7 @@ def strip_notes(js):
 
 def room_art():
     """방 그림: 디자인팀 파일들을 하나로. 이름은 room.js에 있으니 여기서는 뺀다"""
-    s = strip_notes(''.join(read(f'{DESIGN}/{f}.js') + '\n' for f in ('room_b', 'items_floor', 'items_wall', 'steps')))
+    s = strip_notes(''.join(read(f'{DESIGN}/{f}.js') + '\n' for f in ('room_b', 'items_floor', 'items_wall', 'steps', 'seat')))
     s = re.sub(r"'[^'\n]*[가-힣][^'\n]*'", "''", s.replace('const RMB=', 'var RMB=', 1))
     if KO.search(s): sys.exit('방 그림에 한글이 남음')
     return '// 내 방 그림(디자인팀). 원본은 design/room\n' + s

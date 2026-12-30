@@ -3326,7 +3326,6 @@
 "아래 줄": "Below",
 "위 줄": "Above",
 "긴뜨기 하나 완성! 조금 멀리서 본 모습이에요. 위 줄이 긴뜨기, 아래 줄이 짧은뜨기예요. 긴뜨기 키가 조금 더 커요": "One half double crochet done! This is seen from a bit farther away. Above is half double crochet, below is single crochet. The new one is a little taller",
-"한길긴뜨기 하나 완성! 조금 멀리서 본 모습이에요. 위 줄이 한길긴뜨기, 아래 줄이 긴뜨기예요. 한길긴뜨기 키가 더 커요": "One double crochet done! This is seen from a bit farther away. Above is double crochet, below is half double. The new one is taller",
 "다 뒤집었어요. 왼손은 판 끝을 놓고, 실을 다시 검지에 걸어요. 엄지와 가운뎃손가락으로 바늘 옆을 집어요. 고리는 다시 주황색이에요": "Turned. Let go of the edge and put the yarn back over your left index finger. Pinch near the hook with that hand. The loop is orange again",
 "바늘 끝에 실을 걸어요. 코에는 넣지 않아요. 고리 3개 중에서 왼쪽 2개만 지나갈 거예요. 새로 꺼낸 노란 고리는 주황색으로 칠했어요": "Catch the yarn with the hook tip. Do not insert it into a stitch. You will go through only the left 2 of the 3 loops. The new yellow loop is now orange",
 "동그라미가 생겼어요. 겹친 곳을 봐요. 실뭉치 쪽 실이 밑에 깔려 있어요": "You've made a circle. Look at where it crosses. The ball side lies underneath",
@@ -3501,5 +3500,7 @@
 "이제 바늘에 고리가 2개 남았어요. 방금 끌고 온 노란 고리와 원래 고리예요": "Now there are 2 loops on the hook: the yellow loop you just pulled through and the old loop",
 "바늘 끝에 실을 한 번 더 걸어요. 바늘에 있던 고리는 모두 주황색으로 칠했어요": "Catch the yarn with the hook tip once more. All the loops on the hook are now orange",
 "마지막 코 완성": "Last stitch done",
-"남은 고리 2개": "Last 2 loops"
+"남은 고리 2개": "Last 2 loops",
+"조금 멀리서 본 모습이에요. 고리 2개가 바늘에서 벗겨졌어요. 바늘에는 방금 끌고 온 노란 실만 걸려 있어요": "This is seen from a bit farther away. 2 loops have slipped off the hook. Only the yellow yarn you just pulled through is on the hook",
+"한길긴뜨기 하나 완성! 위 줄이 한길긴뜨기, 아래 줄이 긴뜨기예요. 한길긴뜨기 키가 더 커요": "One double crochet done! Above is double crochet, below is half double. The new one is taller"
 }

@@ -303,14 +303,16 @@ async function bxPull(){
  bxGet();
  return 1
 }
+// 창을 열어 둔 채로 사진이 오면 빈 자리에 바로 넣는다
+async function bxImgs(){for(const e of document.querySelectorAll('#sheet[open] img[data-b]:not([src])')){const u=await url(e.dataset.b);if(u)e.src=u}}
 // 사진은 없는 것만 한 장씩 받고 보낸다
 async function bxGet(){
  const h=new Set(await keys('blob'));
  let n=0;
  for(const i of bxIds(S))if(!h.has(i))try{
   const r=await fetch(API+'blob?i='+i,{headers:{'x-yarn':S.fk}});
-  if(r.ok){await put('blob',i,await r.blob());(BX.up||=[]).push(i);bxKeep();n++}
- }catch(e){break}if(n&&view)fillImgs($('#viewer'));if(n&&!$('#sheet').open)render()
+  if(r.ok){await put('blob',i,await r.blob());(BX.up||=[]).push(i);bxKeep();n++;if(document.querySelector(`#sheet[open] img[data-b="${i}"]:not([src])`))bxImgs()}
+ }catch(e){break}if(n&&view)fillImgs($('#viewer'));if(n&&$('#sheet').open)bxImgs();if(n&&!$('#sheet').open)render()
 }
 // 도안을 열 때 아직 못 받은 쪽이 있으면 다시 받아 본다
 async function bxMiss(){
@@ -412,7 +414,7 @@ async function dvPull(){
  for(let i=0;i<50&&bxB;i++)await new Promise(r=>setTimeout(r,200));
  if(dvOff)return;
  bxB=1;
- try{await bxPull()}catch(e){}finally{bxB=0}
+ try{await bxPull();dvFill()}catch(e){}finally{bxB=0}
  bxSync()
 }
 // 다른 곳에서 이 아이디를 열었다: 재던 시간을 적고, 남은 기록을 계정에 마저 올리고, 멈춘다
@@ -441,10 +443,18 @@ function dvShow(tm,k){
  if(!d.open)d.showModal()
 }
 function dvHide(){dvOff=0;const d=$('#dvw');if(d?.open)d.close()}
+// 쓰던 글이 있는 창은 닫지 않는다. 다시 여기서 쓰면 그 자리에서 이어 쓴다
+const dvTyped=e=>/^(TEXTAREA|INPUT)$/.test(e.tagName)&&!e.readOnly&&!/^(hidden|password|file|checkbox|radio|range)$/.test(e.type)&&!e.matches('[data-wq],[data-tq],[data-gg]')&&e.value!==e.defaultValue&&!!e.value.trim(),
+dvDraft=()=>[...document.querySelectorAll('#sheet[open] :is(textarea,input)')].some(dvTyped);
+// 그동안 다른 폰에서 바뀐 것: 손대지 않은 칸은 새 기록으로 맞춰 둔다. 안 그러면 저장할 때 옛 값으로 덮는다
+function dvFill(){
+ const f=$('#sheet[open] form:is([data-f=p],[data-f=y])'),o=f?.dataset.id&&(f.dataset.f=='p'?S.projects:S.yarns).find(q=>q.id==f.dataset.id);
+ if(o)for(const e of f.elements)if(/^(name|note|size|gs|gr|due|who|brand|lot|memo|qty)$/.test(e.name)&&e.value===e.defaultValue){const v=o[e.name];e.value=e.defaultValue=v==null||v===0?'':v}
+}
 WA.dvUse=async(q,e,el)=>{
  if(!navigator.onLine){dvHide();return toast('We will check again when you are back online')}
  el.disabled=true;
- close();
+ dvDraft()||close();
  for(let i=0;i<90&&dvB;i++)await new Promise(r=>setTimeout(r,150));
  await dvAsk(1);
  if(el.isConnected)el.disabled=false

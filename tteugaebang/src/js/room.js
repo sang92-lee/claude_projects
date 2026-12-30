@@ -186,12 +186,12 @@ const rmA=q=>q.t=='f'?RMB.item.f[q.v]:q.t=='w'?RMB.item.w[q.v]:null;
 const rmRug=q=>q.t=='f'&&rmA(q)?.z=='rug';
 const rmK=(n,q)=>q.t=='w'?RMB.K.WALL_K*(rmA(q).w>74?.86:.95):q.t=='k'?[.5,.58,.42][q.c]||.5:(RMB.K.ITEM_K[n]||1)*(q.t=='f'&&RM_SMALL.has(q.v)?.72:1);
 // 바닥에 세운 작품: 작은 받침 위에
-function sqWf(h,j){const w=h.w?.[j];if(!w)return'';return`<ellipse cx="0" cy="-3" rx="34" ry="8" fill="#4D2F45" opacity=".22"/><path d="M-30-10H30L26 0H-26Z" fill="#C99A6B" stroke="#5A3650" stroke-width="3" stroke-linejoin="round"/><path d="M-30-10H30V-14H-30Z" fill="#E6BE8E" stroke="#5A3650" stroke-width="3" stroke-linejoin="round"/><g transform="translate(0 -50) scale(.58)">${workArt(w.k,w.c,0,w.m,w.fz)}</g>`}
+function sqWf(h,j){const w=h.w?.[j];return w?RMB.stand(workArt(w.k,w.c,0,w.m,w.fz),RMB.sbot[w.k],w.c):''}
 const sqWk=(h,j)=>{const w=h.w?.[j];return w?RMB.frame(w.d?w.ph>0?'done':'lace':'wip',workPart(w,j),[w.c]):''};
 // 물건 하나: s 그림, b 그림이 들어가는 네모, h 손으로 누르는 네모(둘 다 물건 자리가 0,0), z 겹치는 순서
 function rmGeo(h,q){
  if(q.t=='k'){const s=sqWk(h,q.v);return s&&{s,b:[-90,-94,184,196],h:[-70,-74,140,148],z:1}}
- if(q.t=='b'){const s=sqWf(h,q.v);return s&&{s,b:[-44,-106,88,116],h:[-36,-92,72,96],z:10+Math.round(q.y)}}
+ if(q.t=='b'){const s=sqWf(h,q.v);return s&&{s,b:[-52,-114,104,126],h:[-36,-108,72,110],z:10+Math.round(q.y)}}
  const a=rmA(q);if(!a)return null;
  const s=typeof a.s=='string'?a.s:a.s(q.c&&a.col&&RM_COL[q.c]?RMB.tint(RM_COL[q.c]):undefined),w=a.w/2,t=a.top;
  if(q.t=='w')return{s,b:[-w-16,t-16,a.w+34,-t*2+42],h:[-w,t,a.w,-t*2+6],z:1};
@@ -214,7 +214,9 @@ async function sqPaint(h,o,w,mem={}){await rmArt();const D=dcOf(h),nt=dayTone().
 let SQ=null;
 async function sqDraw(){const v=$('.sqv'),me=SQ;if(!v||!me)return;const no=me.dn=(me.dn||0)+1;let C;
  try{C=await sqPaint(me.h,me.o,me.cw||=v.clientWidth*2,me.mem||={})}catch(e){if(SQ==me)toast('방 그림을 못 받았어요. 인터넷을 확인해 주세요');return}rmX();
- const i=$('.sqv>i');if(!i||SQ!=me||me.dn!=no)return;i.replaceChildren(...C);sqKs();sqSl();if(!me.up){me.up=1;for(const[i,p]of me.pp)if(!(i==(S.town?.id||'me')&&(SJ||p.e.classList.contains('go'))))sqRest(p)}}
+ const i=$('.sqv>i');if(!i||SQ!=me||me.dn!=no)return;i.replaceChildren(...C);sqKs();sqSl();if(!me.up){me.up=1;for(const[i,p]of me.pp)if(!(i==(S.town?.id||'me')&&(SJ||p.e.classList.contains('go'))))sqRest(p)}else sqRe()}
+// 가구가 바뀐 뒤: 앉거나 숨은 사람만 제자리에서 다시 고른다
+function sqRe(){if(!SQ||$('.sqv.ed'))return;for(const p of SQ.pp.values())if((p.at||p.hid)&&!p.e.classList.contains('go')){sqUpright(p);sqPos(p,p.x,p.y,p.y+10,0);sqRest(p)}}
 
 /* ===== 4. 꾸미기 ===== */
 function sqBx(q){const g=rmGeo(SQ.h,q);if(!g)return[0,0,0,0];const k=rmK(SQ.o.n,q);return[q.x+g.h[0]*k,q.y+g.h[1]*k,g.h[2]*k,g.h[3]*k]}
@@ -288,6 +290,29 @@ function sqBye(){if(!SQ)return;clearInterval(SQ.tm);for(const p of SQ.pp.values(
 const rmYo=y=>clampN(Math.round((y-186)/.93),0,224),rmYi=y=>186+y*.93;
 const rmWalk=(x,y)=>[Math.round(clampN(x,18,302)),Math.round(clampN(y,202,390))];
 function sqPos(p,x,y,z,s){for(const e of[p.e,p.b]){e.style.transitionDuration=s+'s';e.style.left=x/3.2+'%';e.style.top=y/4.12+'%'}p.e.style.zIndex=Math.round(z)}
+// 가구가 바닥에서 차지하는 자리 [왼, 오른, 위, 아래]. 깔개와 방석은 밟고 지나간다. 뒤에 숨는 가구는 숨는 자리를 비워 둔다
+function sqWalls(){if(!SQ||!window.RMB)return[];const n=SQ.o.n,L=[];for(const q of SQ.o.it){if(q.t!='f'&&q.t!='b')continue;const a=q.t=='f'?rmA(q):{w:60};if(!a||q.t=='f'&&(rmRug(q)||q.v==1))continue;
+  const k=rmK(n,q),w=Math.min(a.w*k*.4,46)+5,d=a.hide?clampN(-a.hide.y-3,7,15):15;L.push([q.x-w,q.x+w,q.y-d*k,q.y-1])}return L}
+const sqIns=(r,x,y)=>x>r[0]&&x<r[1]&&y>r[2]&&y<r[3];
+// 두 점 사이를 곧장 걸어도 되나
+function sqClear(L,a,b,c,d){const n=Math.max(1,Math.ceil(Math.hypot(c-a,d-b)/3));for(let i=1;i<=n;i++){const x=a+(c-a)*i/n,y=b+(d-b)*i/n;if(L.some(r=>sqIns(r,x,y)))return 0}return 1}
+// 걸어갈 길. 가구에 막히면 돌아가는 모퉁이들을 준다. 갈 수 없으면 null
+function sqWay(x0,y0,x1,y1){const L=sqWalls().filter(r=>!sqIns(r,x0,y0)&&!sqIns(r,x1,y1));if(sqClear(L,x0,y0,x1,y1))return[[x1,y1]];
+ const G=6,X=18,Y=187,W=48,H=40,cx=i=>X+(i%W)*G,cy=i=>Y+(i/W|0)*G,at=(x,y)=>clampN(Math.round((y-Y)/G),0,H-1)*W+clampN(Math.round((x-X)/G),0,W-1),ok=i=>cx(i)<=302&&(cy(i)<=391||cx(i)>126&&cx(i)<194)&&!L.some(r=>sqIns(r,cx(i),cy(i))),
+ near=(x,y)=>{let b=-1,m=1e9;const c=at(x,y);for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++){const v=(c/W|0)+j,u=c%W+i,k=v*W+u;if(u<0||v<0||u>=W||v>=H||!ok(k))continue;const d=Math.hypot(cx(k)-x,cy(k)-y);if(d<m&&sqClear(L,x,y,cx(k),cy(k)))m=d,b=k}return b},
+ s=near(x0,y0),e=near(x1,y1);if(s<0||e<0)return null;
+ const D=new Map([[s,0]]),P=new Map(),Q=[[0,s]];
+ while(Q.length){let m=0;for(let i=1;i<Q.length;i++)if(Q[i][0]<Q[m][0])m=i;const[,c]=Q.splice(m,1)[0];if(c==e)break;const u=c%W,v=c/W|0;
+  for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){if(!i&&!j||u+i<0||v+j<0||u+i>=W||v+j>=H)continue;const k=(v+j)*W+u+i;if(!ok(k)||i&&j&&(!ok(c+i)||!ok(c+j*W)))continue;const d=D.get(c)+(i&&j?1.414:1);if(d<(D.get(k)??1e9)){D.set(k,d);P.set(k,c);Q.push([d+Math.hypot(cx(k)-cx(e),cy(k)-cy(e))/G,k])}}}
+ if(!D.has(e))return null;
+ const R=[[x1,y1]];for(let k=e;k!=null;k=P.get(k))R.unshift([cx(k),cy(k)]);
+ const O=[];let a=[x0,y0];for(let i=0;i<R.length;){let j=R.length-1;while(j>i&&!sqClear(L,...a,...R[j]))j--;O.push(a=R[j]);i=j+1}return O}
+// 한 걸음. 막히면 옆으로 미끄러지고, 모퉁이 가까이면 비켜 간다
+function sqStep(L,x,y,dx,dy){const n=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/2)),A=L.filter(r=>!sqIns(r,x,y)),hit=(a,b)=>A.find(r=>sqIns(r,a,b));dx/=n;dy/=n;
+ for(let i=0;i<n;i++){const u=hit(x+dx,y);if(!u)x+=dx;const v=hit(x,y+dy);if(!v)y+=dy;
+  else if(Math.abs(dx)<Math.abs(dy)*.5){const l=x-v[0],r=v[1]-x,s=l<r?-1:1;if(Math.min(l,r)<16&&!hit(x+s*Math.abs(dy)*.7,y))x+=s*Math.abs(dy)*.7}
+  if(u&&Math.abs(dy)<Math.abs(dx)*.5){const t=y-u[2],b=u[3]-y,s=t<b?-1:1;if(Math.min(t,b)<9&&!hit(x,y+s*Math.abs(dx)*.7))y+=s*Math.abs(dx)*.7}}
+ return[x,y]}
 // 들어왔을 때 설 자리: 깔개 가까이에서 가구와 안 겹치는 곳
 function sqFree(){let B=null;for(const y of[356,326,296,266,236])for(const x of[160,112,208,64,256]){let c=Math.hypot(x-160,(y-356)*.8);for(const q of SQ.o.it)if(q.t=='f'&&RMI.get('f'+q.v)?.g!=7||q.t=='b'){const dx=Math.abs(q.x-x),dy=q.y-y;if(dx<58&&dy>-12&&dy<88)c+=500;else if(dx<46&&dy<=-12&&dy>-36)c+=60}if(!B||c<B[2])B=[x,y,c]}return B.slice(0,2)}
 // 눈 높이: 가구 뒤에서 눈만 내밀 때 쓴다
@@ -295,30 +320,39 @@ function sqEye(k){const S=fitS(dDec(kk(k))||dDec(DOOS[0][0])),Y=S[0].p.map(p=>p[
 // 사람 하나: q=[아이디, 이름, 종류, 색, 옷, 꾸밈, x, y, 실 색, 코바늘]
 function sqMan(q){const w=$('.sqpp');if(!w||!SQ||SQ.pp.has(q[0]))return;const x=q[6],y=clampN(rmYi(q[7]),186,390),e=document.createElement('div'),b=document.createElement('div');
  e.className='sqm';e.innerHTML='<i></i>';b.className='sqm sqtg';b.innerHTML=`<q></q><i></i><b>${esc(q[1])}</b>`;if(q[0]==(S.town?.id||'me'))b.classList.add('me');w.append(e,b);
- const p={e,b,x,y,eye:sqEye(q[2])};SQ.pp.set(q[0],p);sqPos(p,x,y,y+10,0);
+ const p={e,b,x,y,q,eye:sqEye(q[2])};SQ.pp.set(q[0],p);sqPos(p,x,y,y+10,0);
  Promise.resolve(bake(`<svg viewBox="-70 -150 140 160">${critter(q[2],q[3],{cloth:q[4],acc:ACCS[q[5]]?q[5]:'',knit:!!q[8],yarn:q[8]||'#C24D6B',len:16,hook:!!q[9]})}</svg>`,196,224)).then(c=>e.isConnected&&e.querySelector('i')?.replaceWith(c));if(SQ.up)sqRest(p)}
-function sqGone(i,p){clearTimeout(p.pk);p.e.remove();p.b.remove();SQ.pp.delete(i)}
-function sqUpright(p){clearTimeout(p.pk);clearTimeout(p.g);p.hid=null;p.e.classList.remove('sit');p.b.classList.remove('hid')}
-function sqMove(i,x,y,then){const p=SQ?.pp.get(i);if(!p)return;const d=Math.hypot(x-p.x,y-p.y),s=Math.max(.15,d/110);sqUpright(p);p.e.classList.toggle('flip',x<p.x);p.e.classList.add('go');if(i==(S.town?.id||'me'))for(let t=0;t<s*1000-80;t+=320)setTimeout(()=>p.e.isConnected&&p.e.classList.contains('go')&&fx('floor'),t);sqPos(p,x,y,Math.max(y,p.y)+10,s);p.x=x;p.y=y;p.g=setTimeout(()=>{p.e.classList.remove('go');p.e.style.zIndex=Math.round(y)+10;then?then(p):sqRest(p)},s*1000)}
+function sqGone(i,p){clearTimeout(p.pk);p.e.remove();p.b.remove();p.fr?.remove();SQ.pp.delete(i)}
+function sqUpright(p){if(p.mid){[p.x,p.y]=p.mid;p.mid=null}p.lg=null;clearTimeout(p.pk);clearTimeout(p.g);p.hid=null;p.at=null;p.e.classList.remove('sit');p.b.classList.remove('hid');p.b.style.removeProperty('--nm');p.fr?.remove();p.fr=null}
+// 앉은 그림: 사람 그림을 몸과 손(뜨는 것까지)으로 갈라 그 사이에 무릎 담요를 끼운다. 손과 작품은 늘 맨 앞이다
+function sqSeat(q,v){const o={cloth:q[4],yarn:q[8]||'#C24D6B',len:16,hook:!!q[9]},A=critter(q[2],q[3],{...o,knit:!!q[8]}),n=A.indexOf('</g>\n ')+4,S=fitS(dDec(kk(q[2]))||dDec(DOOS[0][0])),w=Math.max(...S[0].p.filter(p=>p[1]>-34).map(p=>Math.abs(p[0])),20),L=RMB.lap(v,w,dFill(kk(q[2])),o.yarn);
+ return`<svg viewBox="-70 -150 140 190"><g transform="scale(${RMB.seat[v].k||1})">${L.b}${A.slice(0,n).replace(/<ellipse[^>]*opacity="\.17"\/>/,'')}</g>${L.f}<g>${A.slice(n)}</g></svg>`}
+// 의자의 앞 조각(팔걸이, 바구니 테두리)을 사람 앞에 한 겹 더 놓는다. 이미 구운 물건 그림에서 오려 쓴다
+function sqFront(p,q){const f=RMB.seat[q.v].fr,s=f&&[...document.querySelectorAll('.sqv>i>canvas.sqit')].find(c=>c.sq==q),w=$('.sqpp');if(!s||!w)return;const g=rmGeo(SQ.h,q),c=document.createElement('canvas'),x=c.getContext('2d'),k=(c.width=s.width)/g.b[2];c.height=s.height;x.scale(k,k);x.translate(-g.b[0],-g.b[1]);x.clip(new Path2D(f));x.setTransform(1,0,0,1,0,0);x.drawImage(s,0,0);c.className='sqfr';sqAt(c,q,g,rmK(SQ.o.n,q));c.style.zIndex=13+Math.round(q.y);p.fr=c;w.append(c)}
+function sqMove(i,x,y,then){const p=SQ?.pp.get(i);if(!p)return;const W=sqWay(p.x,p.y,x,y)||[[x,y]],go=j=>j<W.length-1?sqLeg(i,p,...W[j],()=>go(j+1)):sqLeg(i,p,x,y,q=>{p.to=null;then?then(q):sqRest(q)});p.to=[x,y];go(0)}
+function sqLeg(i,p,x,y,then){const y0=p.y,d=Math.hypot(x-p.x,y-p.y),s=Math.max(.15,d/110);sqUpright(p);p.e.classList.toggle('flip',x<p.x);p.e.classList.add('go');if(i==(S.town?.id||'me'))for(let t=0;t<s*1000-80;t+=320)setTimeout(()=>p.e.isConnected&&p.e.classList.contains('go')&&fx('floor'),t);sqPos(p,x,y,y0+10,s);const t0=performance.now(),me=p.lg={},zz=()=>{if(p.lg!=me||!p.e.isConnected)return;const f=Math.min(1,(performance.now()-t0)/s/1000);p.mid=[p.fx+(x-p.fx)*f,y0+(y-y0)*f];p.e.style.zIndex=Math.round(p.mid[1])+10;if(f<1)requestAnimationFrame(zz)};p.fx=p.x;requestAnimationFrame(zz);p.x=x;p.y=y;p.g=setTimeout(()=>{p.lg=p.mid=null;p.e.classList.remove('go');p.e.style.zIndex=Math.round(y)+10;then?then(p):sqRest(p)},s*1000)}
 // 멈춘 자리에서: 의자 앞이면 앉고, 큰 가구 뒤면 숨는다. 자리만 보고 정해서 친구 화면에서도 똑같이 보인다
 function sqRest(p){if(!SQ||!window.RMB||!p.e.isConnected)return;const n=SQ.o.n,F=SQ.o.it.filter(q=>q.t=='f'&&rmA(q)&&!rmRug(q)),near=L=>L.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
  const hide=near(F.filter(q=>{const a=rmA(q),k=rmK(n,q);return a.hide&&Math.abs(q.x+a.hide.x*k-p.x)<a.w*k*.36&&p.y<q.y-6*k&&p.y>q.y+(a.hide.y-16)*k}));
  if(hide)return sqHide(p,hide);
  const sit=near(F.filter(q=>{const a=rmA(q),k=rmK(n,q);return a.sit&&Math.abs(q.x-p.x)<a.w*k*.46&&p.y>q.y-(a.hide?6:44)*k&&p.y<q.y+12}));
- if(sit){const a=rmA(sit),k=rmK(n,sit);sqPos(p,sit.x+a.sit[0]*k,sit.y+a.sit[1]*k,12+sit.y,.25);p.e.classList.add('sit')}}
+ if(sit){const a=rmA(sit),k=rmK(n,sit);sqPos(p,sit.x+a.sit[0]*k,sit.y+a.sit[1]*k,12+sit.y,.25);p.b.style.setProperty('--nm',Math.round((4-a.sit[1]*k)/.878+92.5)+'%');
+  const on=()=>{if(p.e.isConnected&&p.at==sit){p.e.classList.add('sit');sqFront(p,sit)}},K=sit.v+'';p.at=sit;if(p.sk==K)return on();
+  Promise.resolve(bake(sqSeat(p.q,sit.v),196,266)).then(c=>{if(p.at!=sit)return;p.e.querySelector('.sqst')?.remove();c.className='sqst';p.e.append(c);p.sk=K;on()})}}
 function sqHide(p,q){const h=rmA(q).hide,k=rmK(SQ.o.n,q),z=9+q.y,down=()=>sqPos(p,q.x+h.x*k,q.y+h.y*k,z,.3),up=()=>sqPos(p,q.x+h.px*k,q.y+h.py*k+p.eye*RMB.HK-4,z,.4),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
  p.hid=q;p.b.classList.add('hid');down();const loop=()=>{if(p.hid!=q||!p.e.isConnected)return;up();if(!still)p.pk=setTimeout(()=>{if(p.hid!=q)return;down();p.pk=setTimeout(loop,1700+Math.random()*2200)},1500)};p.pk=setTimeout(loop,900)}
 // 바닥을 누른 자리: 의자면 그 앞, 큰 가구의 위쪽이면 그 뒤
 function rmTap(x,y){if(window.RMB){const n=SQ.o.n,q=SQ.o.it.filter(q=>{if(q.t!='f'||!rmA(q)||rmRug(q))return 0;const[l,t,w,h]=sqBx(q);return x>=l&&x<=l+w&&y>=t&&y<=t+h}).sort((a,b)=>b.y-a.y)[0];
   if(q){const a=rmA(q),k=rmK(n,q);if(a.hide&&(!a.sit||y<q.y+a.top*k*.55))return[Math.round(q.x+a.hide.x*k),Math.round(Math.max(187,q.y+a.hide.y*k))];if(a.sit)return[q.x,Math.min(394,q.y+3)]}}
- return y<172?null:rmWalk(x,y)}
+ if(y<172)return null;let[a,b]=rmWalk(x,y);const L=sqWalls();for(let i=0;i<4;i++){const r=L.find(r=>sqIns(r,a,b));if(!r)break;b=r[3]+3<=390?r[3]+3:r[2]-3}return[a,Math.round(b)]}
 const sqDoor=(x,y)=>x>244&&x<306&&y>80&&y<192,sqMat=(x,y)=>x>112&&x<208&&y>366;
-const sqTell=p=>{if(SQ?.in)lvSend({rp:[Math.round(p.x),rmYo(p.y)]})};
+// 돌아가는 중이면 모퉁이가 아니라 가려는 곳을 알린다. 친구 화면도 같은 길을 찾는다
+const sqTell=p=>{const[x,y]=p.to||[p.x,p.y];if(SQ?.in)lvSend({rp:[Math.round(x),rmYo(y)]})};
 // 깔개에서 걸어 들어온다. h: 마을에서 누르고 있던 손가락. 있으면 그대로 이어서 걷는다
 function sqIn(h){const me=S.town?.id||'me',p=SQ.pp.get(me);if(!p)return;p.y=408;sqPos(p,160,408,418,0);void p.e.offsetWidth;
  if(!h)return sqMove(me,...sqFree(),q=>{sqRest(q);sqTell(q)});
  const t=$('.sqt'),n=performance.now();try{t.setPointerCapture(h.id)}catch(_){return sqMove(me,...sqFree())}
- SJ={id:h.id,x:h.x-h.vx*44,y:h.y-h.vy*44,cx:h.x,cy:h.y,vx:h.vx,vy:h.vy,on:1,in:n,t:n,s:0,el:t};sqRing();requestAnimationFrame(sqJoy)}
+ SJ={nb:!sqWay(160,400,...sqFree()),id:h.id,x:h.x-h.vx*44,y:h.y-h.vy*44,cx:h.x,cy:h.y,vx:h.vx,vy:h.vy,on:1,in:n,t:n,s:0,el:t};sqRing();requestAnimationFrame(sqJoy)}
 function sqRing(){const J=$('.sqj');if(!J||!SJ)return;const b=$('.rf').getBoundingClientRect();J.style.left=SJ.x-b.left+'px';J.style.top=SJ.y-b.top+'px';J.firstChild.style.transform=`translate(${SJ.vx*26}px,${SJ.vy*26}px)`;J.hidden=false}
 // 나가는 동안에도 누르고 있는 손가락. 마을로 돌려준다
 let SH=null;
@@ -327,12 +361,12 @@ function sqOut(p,door){if(!SQ||SQ.ex)return;SQ.ex=1;SH=SJ?.on?SJ:null;SJ=null;co
 // 끌어서 걷기: 손가락이 닿은 곳이 조이스틱이 된다
 let SJ=null;
 function sqJoy(now){if(!SJ||!SQ)return;const p=SQ.pp.get(S.town?.id||'me');if(!p)return;const dt=Math.min(.05,(now-SJ.t)/1000);SJ.t=now;
- if(SJ.on){const low=p.y>391,x=clampN(p.x+SJ.vx*150*dt,low?130:18,low?190:302),y0=p.y+SJ.vy*150*dt,y=clampN(y0,202,x>126&&x<194?424:390);if(y>412&&now-(SJ.in||0)>450)return sqOut(p);
+ if(SJ.on){const low=p.y>391,[x9,y0]=sqStep(SJ.nb?[]:sqWalls(),p.x,p.y,SJ.vx*150*dt,SJ.vy*150*dt),x=clampN(x9,low?130:18,low?190:302),y=clampN(y0,202,x>126&&x<194?424:390);if(y>412&&now-(SJ.in||0)>450)return sqOut(p);
   if(Math.abs(SJ.vx)>.15)p.e.classList.toggle('flip',SJ.vx<0);p.x=x;p.y=y;sqPos(p,x,y,y+10,0);p.e.classList.add('go');if(now-(SJ.f||0)>320){SJ.f=now;fx('floor')}if(y<=390&&now-SJ.s>250){SJ.s=now;sqTell(p)}}
  requestAnimationFrame(sqJoy)}
 document.addEventListener('pointerdown',e=>{const t=e.target.closest?.('.sqt');if(!t||!SQ||SJ||SQ.ex||!SQ.pp.has(S.town?.id||'me')||SQ.ro&&!SQ.live)return;try{t.setPointerCapture(e.pointerId)}catch(_){}SJ={id:e.pointerId,x:e.clientX,y:e.clientY,vx:0,vy:0,on:0,t:performance.now(),s:0,el:t};requestAnimationFrame(sqJoy)});
 document.addEventListener('pointermove',e=>{const H=SJ||SH;if(!H||e.pointerId!=H.id)return;H.cx=e.clientX;H.cy=e.clientY;if(H==SH){const a=H.cx-H.x,b=H.cy-H.y,n=Math.hypot(a,b)||1,z=Math.min(1,n/44);H.vx=a/n*z;H.vy=b/n*z;return}const dx=e.clientX-SJ.x,dy=e.clientY-SJ.y,d=Math.hypot(dx,dy),z=Math.min(1,d/44),J=$('.sqj');if(!SJ.on&&d<10)return;
- if(!SJ.on){SJ.on=1;hap(6);const p=SQ?.pp.get(S.town?.id||'me');if(p)sqUpright(p);sqRing()}SJ.vx=dx/(d||1)*z;SJ.vy=dy/(d||1)*z;if(J)J.firstChild.style.transform=`translate(${SJ.vx*26}px,${SJ.vy*26}px)`});
+ if(!SJ.on){SJ.on=1;hap(6);const p=SQ?.pp.get(S.town?.id||'me');if(p){p.to=null;sqUpright(p);SJ.nb=!sqWay(p.x,p.y,160,388)}sqRing()}SJ.vx=dx/(d||1)*z;SJ.vy=dy/(d||1)*z;if(J)J.firstChild.style.transform=`translate(${SJ.vx*26}px,${SJ.vy*26}px)`});
 function sqUp(e){if(SH?.id==e.pointerId)SH=null;if(!SJ||e.pointerId!=SJ.id)return;const j=SJ,me=S.town?.id||'me',p=SQ?.pp.get(me);SJ=null;const J=$('.sqj');if(J)J.hidden=true;if(!p||SQ.ex)return;
  if(j.on){p.e.classList.remove('go');if(p.y>390)sqMove(me,Math.round(p.x),390);else sqRest(p);sqTell(p);return}
  if(e.type!='pointerup')return;const[x,y]=sqPt(e);
@@ -385,7 +419,7 @@ Object.assign(WA,{
  cutA(){const h=HS;smk('cut',WA.cutA);sheet(`<h2>${esc(h.n)} 님과 뜨친을 끊을까요?</h2><p class="muted">서로의 방에 들어가거나 쪽지를 보낼 수 없게 돼요. 다시 뜨친이 되려면 요청을 보내야 해요.</p><div class="twg"><button class="btn" data-a="twBack">그대로 두기</button><button class="btn main" data-a="cutY">끊기</button></div>`)},
  async cutY(q,e,el){el.disabled=true;try{await palDo('cut',HS.id,HS.n);house(HS.id)}catch(x){el.disabled=false;oops(x)}},
  async sqEd(){const el=$('[data-a=sqEd]'),v=$('.sqv');if(!SQ||SQ.ro||!v)return;const on=!v.classList.contains('ed');v.classList.toggle('ed',on);el.setAttribute('aria-pressed',on);el.textContent=on?'꾸미기 끝':'꾸미기';$('#sqp').hidden=!on;rfTip(0);SQ.sel=null;sqSl();$('#sheet').scrollTop=0;
-  if(on){try{await rmArt()}catch(x){return}sqPick()}else if(SQ.dt)sqSv()},
+  if(on){try{await rmArt()}catch(x){return}sqPick()}else{sqRe();if(SQ.dt)sqSv()}},
  sqTab(t){if(!SQ||SQ.tb==t)return;SQ.tb=t;SQ.sel=null;sqSl();sqPick();hap(6)},
  sqDel(){if(!SQ?.sel)return;SQ.o.it=SQ.o.it.filter(q=>q!=SQ.sel);SQ.sel=null;sqSl();sqKeep();sqDraw();rmTallies();rmNote();hap(8);fx('away')},
  sqCol(c){if(!SQ?.sel)return;SQ.sel.c=+c;sqKeep();sqDraw();hap(6)},

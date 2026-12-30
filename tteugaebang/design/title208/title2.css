@@ -1,0 +1,16 @@
+/* 칭호 고르는 창: 접었다 펴는 묶음 */
+#sheet .ttld{margin:0 0 8px;padding:0;border:0}
+.ttld summary{display:flex;align-items:center;gap:10px;box-sizing:border-box;min-height:60px;margin:0;padding:8px 14px 8px 12px;list-style:none;color:var(--ink);cursor:pointer;text-decoration:none}
+.ttld summary::-webkit-details-marker{display:none}
+.ttls{display:flex;flex:none;width:72px}
+.ttls i{display:grid;place-items:center;flex:none;box-sizing:border-box;width:32px;height:32px;border:2px solid var(--grp);border-radius:50%;background:#FFF1DC}
+.ttls i+i{margin-left:-12px}
+.ttls svg{display:block;width:21px;height:21px;filter:grayscale(1);opacity:.5}
+.ttld summary b{flex:1;min-width:0;font:600 15.5px/22px var(--f);overflow-wrap:anywhere}
+.ttld summary small{flex:none;font:500 13.5px/19px var(--f);color:var(--sub)}
+.ttld .ttlc{flex:none;width:20px;height:20px;fill:none;stroke:var(--sub);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s}
+.ttld[open] .ttlc{transform:rotate(180deg)}
+.ttld[open] summary{border-bottom:1px solid var(--ln2,var(--line))}
+.ttld summary:active{background:var(--soft)}
+.ttld summary:focus-visible{outline:3px solid var(--main);outline-offset:-3px;border-radius:20px}
+@media(prefers-reduced-motion:reduce){.ttld .ttlc{transition:none}}

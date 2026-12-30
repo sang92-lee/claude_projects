@@ -262,7 +262,6 @@ function sqKs(){const k=$('.sqk');if(k&&SQ)k.innerHTML=SQ.o.it.filter(q=>q.t=='k
 
 /* ===== 방 창 ===== */
 const sqSn={},sqNew=k=>{const t=Date.now(),b=t-(sqSn[k]||0)>6e5;sqSn[k]=t;return b};
-const rmHow=()=>'床をタップするか、ドラッグして歩きます。いすを押すと座り、大きな家具の上のほうを押すと後ろに隠れます。ドアか下のマットから外へ出られます。';
 function sqHtml(h,ro){const live=!!S.town&&(!ro||h.pal==1);sqBye();if(!ro)h={...h,...faceOut(),n:S.town?.n||h.n};if(h.bot)h={...h,dc:RM_FOLK[h.bot-1]?.[0]||h.dc};SQ={h,o:h.bot&&rmFolk(h)||sqHg(ro?sqDec(h.rm):sqMine(),h),ro,sel:null,pp:new Map(),live};
  return`<div class="rfs"><div class="rfo" aria-hidden="true"></div><div class="sqv"><i></i><div class="sqpp" aria-hidden="true"></div><div class="sqt"></div><div class="sqk"></div>${ro?'':'<div class="sqe"><div class="sqsl" hidden><button type="button" data-a="sqDel" aria-label="選んだものを外す">×</button></div><div class="sqcl" hidden></div></div>'}</div></div><div class="rfv"></div><div class="sqj" hidden><i></i></div><form class="sqc"${SQ.live&&tkOn()?'':' hidden'}><textarea rows="1" maxlength="40" autocomplete="off" enterkeyhint="enter" aria-label="部屋の中で話す" placeholder="部屋の中で話す"></textarea><button class="btn">送る</button><button type="button" class="rfc" data-a="rfTalk" aria-label="話すを閉じる">×</button></form>${ro?'':`<div id="sqp" hidden></div><div class="sqb"><button class="btn main" data-a="sqEd" aria-pressed="false">かざる</button></div>`}`}
 function sqGo(walk){
@@ -357,9 +356,9 @@ document.addEventListener('beforeinput',e=>{const f=e.target.closest?.('.sqc');i
 document.addEventListener('input',e=>{const f=e.target.closest?.('.sqc');if(f&&e.target.value.includes('\n'))f.requestSubmit()});
 
 /* ===== 화면 가득한 방 ===== */
-// 도움말: on=1 켜기, 0 끄기, 2 잠깐 보이고 사라지기
+// 코코 주민 소개: 0 끄기, 2 잠깐 보이고 사라지기
 let rfT=0;
-function rfTip(on){const e=$('#sqh'),b=$('[data-a=rfHow]');if(!e)return;clearTimeout(rfT);e.hidden=!on;b?.setAttribute('aria-expanded',!!on);if(on==2)rfT=setTimeout(()=>rfTip(0),6500)}
+function rfTip(on){const e=$('#sqh');if(!e)return;clearTimeout(rfT);e.hidden=!on;if(on==2)rfT=setTimeout(()=>rfTip(0),6500)}
 // 글자판이 올라오면 남은 높이에 방을 맞춘다
 let rfH=innerHeight;
 function rfFit(){if(typeof $!='function')return;const r=$('.rf'),v=window.visualViewport;if(!r||!v)return;const f=document.activeElement?.matches?.('.sqc textarea'),k=innerHeight-v.height>120;if(!f)rfH=Math.max(innerHeight,v.height);r.style.setProperty('--vvh',k?Math.round(v.height)+'px':'');if(!k)r.style.removeProperty('--vvh');r.style.top=k?Math.round(v.offsetTop)+'px':'';const z=!!f&&rfH-v.height>120;if(!z||!r.classList.contains('kb'))r.classList.toggle('kb',z);if(SQ&&!z)rfPaint(SQ.h)}
@@ -377,7 +376,6 @@ function rfKeep(){
 }
 
 Object.assign(WA,{
- rfHow(){rfTip($('#sqh')?.hidden?1:0)},
  rfTalk(){const r=$('.rf');if(!r)return;const on=r.classList.toggle('ct');if(on)$('.sqc textarea')?.focus();else $('[data-a=rfTalk].fbt')?.focus()},
  hsMore(){moreSheet()},
  rmBig(){rmBig()},

@@ -52,14 +52,15 @@ function drawSolo(x,k,t,art,on,nap='',tk=t){
  if(!nap&&tk){const q=kUp(tk,on);if(q.e>.6)napTx(x,'짠',(cx+52*z)*k,(E-6-(66+q.u*10)*z)*k,13*z*k,Math.min(1,(q.e-.6)*4))}
  if(!on)return;
  // 글자는 조금씩 떨린다
- const j=t?Math.floor(t*3)%3-1:0;
+ const j=t?Math.floor(t*3)%3-1:0,
+ low=E-6-146*z-26<50,LX=low?52:cx,LY=low?E-39:Math.max(70,E-6-146*z-26),LD=low?20:27;
  x.save();
- x.translate(cx*k,Math.max(70,E-6-146*z-26)*k);
+ x.translate(LX*k,LY*k);
  x.rotate(j*.018);
- x.font=`${31*k}px Jua,sans-serif`;
+ x.font=`${(low?23:31)*k}px Jua,sans-serif`;
  x.textAlign='center';
  x.textBaseline='middle';
- x.lineWidth=9*k;
+ x.lineWidth=(low?7:9)*k;
  x.strokeStyle='#FFFDF8';
  x.strokeText('집 중',0,0);
  x.fillStyle='#5A3650';
@@ -67,13 +68,13 @@ function drawSolo(x,k,t,art,on,nap='',tk=t){
  x.restore();
  // 30분마다 실뭉치가 하나씩 모인다. 앉은 시간을 숫자 없이도 알 수 있게
  const nb0=Math.floor(fm/30),nb=Math.min(8,nb0);
- const gy=nb?17:0;
+ const gy=nb?low?14:17:0;
  if(nb){
   const s=fb>1?1.12+.1*Math.sin(t*7):1;
   x.save();
-  x.translate(cx*k,(Math.max(70,E-6-146*z-26)+27)*k);
+  x.translate(LX*k,(LY+LD)*k);
   x.scale(s,s);
-  x.font=`${15*k}px Jua,sans-serif`;
+  x.font=`${(low?13:15)*k}px Jua,sans-serif`;
   x.textAlign='center';
   x.textBaseline='middle';
   x.lineWidth=5*k;
@@ -84,9 +85,9 @@ function drawSolo(x,k,t,art,on,nap='',tk=t){
   x.restore()
  }
  for(let i=0;i<nb;i++){
-  const X=cx+(i-(nb-1)/2)*15,Y=Math.max(70,E-6-146*z-26)+27+gy+(i==nb-1&&fb>1?-Math.abs(Math.sin(t*6))*7:0);
+  const X=LX+(i-(nb-1)/2)*(low?11:15),Y=LY+LD+gy+(i==nb-1&&fb>1?-Math.abs(Math.sin(t*6))*7:0);
   x.beginPath();
-  x.arc(X*k,Y*k,5.6*k,0,7);
+  x.arc(X*k,Y*k,(low?4.6:5.6)*k,0,7);
   x.fillStyle=y;
   x.fill();
   x.lineWidth=1.6*k;

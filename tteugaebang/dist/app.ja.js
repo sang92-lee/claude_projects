@@ -1603,7 +1603,7 @@ function draw(){
   napFx(x,nz,(s.x+12*s.z)*k,(E+s.y-108*s.z)*k,t,ph,Math.max(.85,s.z)*k)
  };
  LBS=[];
- const time=s=>s.min>=60?`${s.min/60|0}:${String(s.min%60).padStart(2,'0')}`:s.min+'分',
+ const time=s=>s.min>=60?s.min%60?`${s.min/60|0}時間${s.min%60}分`:`${s.min/60|0}時間`:s.min+'分',
  edge=(y,am,h,col)=>{
   x.beginPath();
   x.moveTo(-10*k,(y+h)*k);
@@ -2024,7 +2024,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>アカウントと設定</h2>${nwNew()?`<div class="grp">${NWR()}</div>`:''}<div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'お客さん')}</b><small>${S.acct?`${esc(S.acct)}のアカウントでログインしています`:'まだログインしていません'}</small></span></div>${S.town?gon('nameS','名前を変える','あみもりでの呼び名、1回だけ'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','家のかぎを見る')+gon('twLeave','あみもりから引っ越す','家を空けて出ていきます'):''}</div>
  <h3>編んでいるあいだ</h3><div class="grp">${grw('段を書いたか聞く','編んでいる途中、しばらく段を書いていないとき',pick('opt.ask',o.ask,[[0,'オフ'],[20,'20分'],[30,'30分'],[60,'1時間']]))}${grw('手首を休めるお知らせ','画面をつけているあいだ',pick('opt.brk',o.brk,[[0,'オフ'],[20,'20分'],[40,'40分'],[60,'1時間']]))}${swr('opt.hap',o.hap!==false,'押したらトンと振動')}${S.town?swr('opt.fm',o.fm!==false,'ココの住民のメモを受け取る'):''}${gon('alSheet','アラーム','壁の時計を押しても開きます')}${gon('snd','音','音楽、環境音、針の音')}</div>
  <h3>あみもりの村</h3><div class="grp">${swr('opt.mm',o.mm!==false,'小さな地図を表示')}${swr('opt.ch',o.ch!==false,'ほかの人の言葉を表示')}${S.blk?.length?gon('tkList','言葉を見ない人',`${S.blk.length}人`):''}</div>
- <h3>アプリ</h3><div class="grp">${nwNew()?'':NWR()}${gon('voc','意見を送る','困ったことやほしいものを教えてください')}${gon('tpRe','使い方をもう一度見る','最初のときのように、タブごとに1つずつ案内します')}${gon('prv','プライバシーについて','何を保存して、だれに見えるのか')}${grw('言語 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','ホーム画面にウィジェットを置く','アプリを開かなくても一段書けます'):'':(AND?'':gon('install','ホーム画面に追加','アプリのようにすぐ開けます'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','アプリをインストール','ウィジェットと「編み中」通知が使えます'):''}<details class="gr fz"><summary>ファイルにも保存しておく</summary><p class="muted">${S.backup?`最後の保存: ${dk(S.backup)}`:'アカウントとは別に、すべての記録を1つのファイルで保存しておけます。'}</p><div class="row"><button class="btn" data-a="backup">ファイルに保存</button><button class="btn" data-a="restore">読み込む</button></div><button class="btn wd" data-a="snaps">数日前に戻す</button></details></div><p class="muted ver">${'あみもり'} 224</p>`)
+ <h3>アプリ</h3><div class="grp">${nwNew()?'':NWR()}${gon('voc','意見を送る','困ったことやほしいものを教えてください')}${gon('tpRe','使い方をもう一度見る','最初のときのように、タブごとに1つずつ案内します')}${gon('prv','プライバシーについて','何を保存して、だれに見えるのか')}${grw('言語 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','ホーム画面にウィジェットを置く','アプリを開かなくても一段書けます'):'':(AND?'':gon('install','ホーム画面に追加','アプリのようにすぐ開けます'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','アプリをインストール','ウィジェットと「編み中」通知が使えます'):''}<details class="gr fz"><summary>ファイルにも保存しておく</summary><p class="muted">${S.backup?`最後の保存: ${dk(S.backup)}`:'アカウントとは別に、すべての記録を1つのファイルで保存しておけます。'}</p><div class="row"><button class="btn" data-a="backup">ファイルに保存</button><button class="btn" data-a="restore">読み込む</button></div><button class="btn wd" data-a="snaps">数日前に戻す</button></details></div><p class="muted ver">${'あみもり'} 225</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -2810,7 +2810,7 @@ function dueS(p){
 /* ---------- 탭마다 처음 눌렀을 때: 큰 단추를 하나씩 짚어 준다. 톡 누르면 다음, 한 번 보면 다시 안 뜬다 ---------- */
 const TPS={
  home:[['.yb','1段編めましたか？','毛糸玉を押すと段数が増えます'],['[data-a=timer]','時間もはかります','押すと編んだ時間がたまります'],['.talk[data-a=twOut]','みんなで編もう','ここから村に行けます']],
- work:[['.head .main','新しい作品はここから','何を編むか選んで記録します'],['#wkl .item','編んでいる作品','押すと写真や編み図、メモが見られます'],['[data-a=edu],.page [data-a=edGo]','編み方を習う','絵を見ながら1動作ずつまねします']],
+ work:[['.head .main','新しい作品はここから','何を編むか選んで記録します'],['#wkl .item','編んでいる作品','押すと写真や編み図、メモが見られます'],['[data-a=edu],.page [data-a=edGo]','編み方を習う','絵を見ながら、ひとつずつまねします']],
  town:[['.twj','歩いてみよう','丸を動かすと、その方向に歩きます'],['.mm','森の地図','押すとほかの森に行けます'],['.fb.pri','わが家','ここで部屋を飾って作品をかけます'],['[data-a=coS]','ココ','困ったら私に聞いてね']],
  yarn:[['.head .main','糸を撮って入れます','写真の毛糸玉がかごに入ります'],['[data-a=ysTab]:nth-of-type(2)','針もあります','持っている針を書いておくと、同じ物を買わずにすみます']],
  cal:[['.cal','編んだ日が集まります','1段でも編むと毛糸玉がつきます'],['.sum','今月の記録','編んだ日数、時間、段数が見えます']]

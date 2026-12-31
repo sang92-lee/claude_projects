@@ -316,7 +316,7 @@ function onbDraw(){
    const w=Math.min(W,460,H*i.width/i.height)*d;
    x.drawImage(i,(c.width-w)/2,(c.height-w*i.height/i.width)/2,w,w*i.height/i.width)
   };
-  i.src=LANG=='ko'?'hello.jpg?v=214':'hello.'+LANG+'.jpg?v=214'
+  i.src=LANG=='ko'?'hello.jpg?v=225':'hello.'+LANG+'.jpg?v=225'
  }else fillImgs(e)
 }
 document.addEventListener('input',e=>{

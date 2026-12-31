@@ -13,13 +13,18 @@ function editP(id){
  nameAuto=!id;
  mixSel=[col,...(id?mixOf(p):[])].map(c=>c.toUpperCase());
  const cl=[...new Set([...mixSel,...YCOL])];
- sheet(`<h2>${id?'작품 고치기':'뭐 뜰까요?'}</h2><form data-f="p" data-id="${id||''}" data-ym="${p.ymix?1:''}">${id?`<label class="f">이름<input name="name" maxlength="40" value="${esc(p.name)}"></label>`:''}${pick('kind',k,Object.keys(WORKS).map((q,i)=>[q,workSvg(q,YP[i%6])+WORKS[q][0],'wkb']))}
- ${id?'':`<p class="pl">도안</p><button type="button" class="btn pat" data-a="pickPat">사진이나 PDF 넣기</button><p class="muted" id="rd" style="margin:6px 0 18px">PDF를 넣으면 종류, 길이, 바늘을 읽어서 채워볼게요. 나중에 넣어도 돼요.</p>`}
+ // 새 작품: 이름과 종류만 위에 두고 나머지는 접어 둔다(고칠 때는 예전처럼 다 펼쳐 둔다). 맨 아래 단추는 늘 보이게 붙어 다닌다
+ const nw=!id,
+ sec=(t,h)=>nw?`<details class="pmo"><summary>${t}</summary>${h}</details>`:h,
+ hCol=`<p class="pl">실 색 <small>세 가지까지 섞을 수 있어요</small></p>${S.yarns.length?pick('yarn',p.yarn||'',[['','아래 색으로'],...S.yarns.filter(y=>here(y)||y.id==p.yarn).map(y=>[y.id,`<svg class="yb0" viewBox="-15 -15 30 30">${ball(hex(y.color),13,[],{s:1})}</svg>${esc(y.name)}`])]):''}<div class="cols">${pick('col','',cl.map(c=>[c,'실 색 '+c,'sw']))}${colBtn(col,1)}</div><p class="pl">어울리는 색 <small>누르면 섞여요</small></p><div id="rc"></div><p class="pl">실 느낌</p>${pick('fz',p.fz?1:0,[[0,'매끈해요'],[1,'복슬복슬해요']])}`,
+ hGoal=`${id?'':`<p class="pl">도안</p><button type="button" class="btn pat" data-a="pickPat">사진이나 PDF 넣기</button><p class="muted" id="rd" style="margin:6px 0 18px">PDF를 넣으면 종류, 길이, 바늘을 읽어서 채워볼게요. 나중에 넣어도 돼요.</p>`}
  <p class="pl">어디까지 떠요?</p>${pick('unit',p.unit||'row',[['row','단수로'],['cm','길이로']])}${id&&p.rows?`<div class="unw" id="unw" hidden data-u="${p.unit||'row'}" data-r="${p.rows}" data-g="${+p.gr||0}"><label class="f"><span></span><input name="nrow" type="number" inputmode="decimal" step="any" min="0" max="99999"></label></div>`:''}<div id="gp">${goalPick(k,p.goal,p.unit)}</div>${step('goal',p.goal,10)}
- <p class="pl">바늘</p>${ndPickP(p)}${pick('ntype',nt,[['대바늘','대바늘'],['코바늘','코바늘']])}<div id="np">${needPick(nt,p.needle||'')}</div>
- <p class="pl">실 색 <small>세 가지까지 섞을 수 있어요</small></p>${S.yarns.length?pick('yarn',p.yarn||'',[['','아래 색으로'],...S.yarns.filter(y=>here(y)||y.id==p.yarn).map(y=>[y.id,`<svg class="yb0" viewBox="-15 -15 30 30">${ball(hex(y.color),13,[],{s:1})}</svg>${esc(y.name)}`])]):''}<div class="cols">${pick('col','',cl.map(c=>[c,'실 색 '+c,'sw']))}${colBtn(col,1)}</div><p class="pl">어울리는 색 <small>누르면 섞여요</small></p><div id="rc"></div><p class="pl">실 느낌</p>${pick('fz',p.fz?1:0,[[0,'매끈해요'],[1,'복슬복슬해요']])}
- <details ${id?'open':''}><summary>${id?'사이즈, 마감일 더 적기':'이름, 사이즈, 마감일 더 적기'}</summary>${id?'':`<label class="f">이름<input name="name" maxlength="40" value="${esc(autoName(k))}"></label>`}<p class="pl">무늬가 몇 단마다 반복돼요?</p>${pick('rep',p.rep||0,[...new Set([0,2,4,6,8,10,12,p.rep||0])].sort((a,b)=>a-b).map(n=>[n,n?n+'단':'없음']))}<label class="f">사이즈<input name="size" maxlength="30" value="${esc(p.size||'')}" placeholder="M, 가슴둘레 96cm"></label><div class="fl2"><span>게이지 <small>가로세로 10cm 안에</small></span><label><input name="gs" type="number" inputmode="decimal" step="any" min="0" max="99" value="${p.gs||''}" placeholder="22" aria-label="게이지 코 수"><b>코</b></label><label><input name="gr" type="number" inputmode="decimal" step="any" min="0" max="99" value="${p.gr||''}" placeholder="30" aria-label="게이지 단 수"><b>단</b></label></div><div class="fl3"><label class="f">마감일<input name="due" type="date" min="2020-01-01" max="2099-12-31" value="${esc(p.due||'')}"></label><label class="f">누구에게<input name="who" maxlength="20" value="${esc(p.who||'')}" placeholder="동생"></label></div><label class="f">메모<textarea name="note" maxlength="3000" placeholder="M 사이즈, 괄호 안 두 번째 숫자">${esc(p.note)}</textarea></label></details>
- <button class="btn main" style="width:100%">${id?'저장':'뜨러 가기'}</button></form>`);
+ <p class="pl">바늘</p>${ndPickP(p)}${pick('ntype',nt,[['대바늘','대바늘'],['코바늘','코바늘']])}<div id="np">${needPick(nt,p.needle||'')}</div>`;
+ sheet(`<h2>${id?'작품 고치기':'뭐 뜰까요?'}</h2><form data-f="p" data-id="${id||''}" data-ym="${p.ymix?1:''}"${nw?' class="pnw"':''}><label class="f">이름<input name="name" maxlength="40" value="${esc(id?p.name:'')}"${nw?` placeholder="${esc(autoName(k))}" enterkeyhint="done" autocomplete="off"`:''}></label>${pick('kind',k,Object.keys(WORKS).map((q,i)=>[q,workSvg(q,YP[i%6])+WORKS[q][0],'wkb']))}
+ ${nw?sec('실 색 고르기',hCol)+sec('도안, 목표, 바늘 정하기',hGoal):hGoal+hCol}
+ <details ${id?'open':'class="pmo"'}><summary>사이즈, 마감일 더 적기</summary><p class="pl">무늬가 몇 단마다 반복돼요?</p>${pick('rep',p.rep||0,[...new Set([0,2,4,6,8,10,12,p.rep||0])].sort((a,b)=>a-b).map(n=>[n,n?n+'단':'없음']))}<label class="f">사이즈<input name="size" maxlength="30" value="${esc(p.size||'')}" placeholder="M, 가슴둘레 96cm"></label><div class="fl2"><span>게이지 <small>가로세로 10cm 안에</small></span><label><input name="gs" type="number" inputmode="decimal" step="any" min="0" max="99" value="${p.gs||''}" placeholder="22" aria-label="게이지 코 수"><b>코</b></label><label><input name="gr" type="number" inputmode="decimal" step="any" min="0" max="99" value="${p.gr||''}" placeholder="30" aria-label="게이지 단 수"><b>단</b></label></div><div class="fl3"><label class="f">마감일<input name="due" type="date" min="2020-01-01" max="2099-12-31" value="${esc(p.due||'')}"></label><label class="f">누구에게<input name="who" maxlength="20" value="${esc(p.who||'')}" placeholder="동생"></label></div><label class="f">메모<textarea name="note" maxlength="3000" placeholder="M 사이즈, 괄호 안 두 번째 숫자">${esc(p.note)}</textarea></label></details>
+ <div class="pgo"><button class="btn main" style="width:100%">${id?'저장':'뜨러 가기'}</button></div></form>`);
+ pgoFit();
  mixShow()
 }
 const mixShow=()=>{
@@ -41,7 +46,7 @@ function onPick(n,v,el){
  }
  if(n=='plb'){plB=v;return palUI()}const f=el.closest('form');
  if(!f)return;
- if(n=='kind'){if(nameAuto)f.elements.namedItem('name').value=autoName(v);}
+ if(n=='kind'){if(!f.dataset.id)f.elements.namedItem('name').placeholder=autoName(v)}
  if(n=='unit')unAsk(f);
  if(n=='kind'||n=='unit')$('#gp').innerHTML=goalPick(pv('kind'),+f.goal.value||0,pv('unit'));
  if(n=='yarn'){f.dataset.ym='';palShow()}if(n=='goal')f.goal.value=+v||'';
@@ -62,6 +67,17 @@ document.addEventListener('input',e=>{
  if(e.target.name=='goal')syncGoal(f);
  if(e.target.name=='color'){mixSel=[e.target.value.toUpperCase()];mixShow();$('[data-n="yarn"] [data-v=""]',f)?.click()}
 });
+// 접힌 곳은 열 때 손그림 결을 입힌다(닫혀 있는 동안에는 크기가 0 이라 못 입힌다)
+document.addEventListener('toggle',e=>{const d=e.target;if(d.open&&d.matches?.('form[data-f=p]>details'))paint(d)},true);
+// 자판이 올라오면 맨 아래 단추를 자판 바로 위로 올린다(자판은 보이는 화면만 줄이고 창 크기는 그대로 두기 때문)
+const pgoFit=()=>{
+ if(typeof $=='undefined')return;
+ const e=$('#sheet .pgo'),v=window.visualViewport;
+ if(!e)return;
+ const k=v?Math.max(0,innerHeight-v.height-v.offsetTop):0;
+ e.style.bottom=k>80?Math.round(k)+'px':''
+};
+if(window.visualViewport)for(const q of['resize','scroll'])visualViewport.addEventListener(q,pgoFit);
 // 단위를 바꾸면 지금까지 뜬 만큼을 새 단위로 어림해 두고, 재서 고치게 한다. 게이지를 적어 두었으면 그걸로, 없으면 1cm에 3단으로 어림한다
 const unAsk=f=>{
  const e=$('#unw');

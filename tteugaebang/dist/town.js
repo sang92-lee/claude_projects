@@ -21,9 +21,9 @@ woodN=f=>f<0?'중앙나무공원':((f-1)%6==2?(f-1)%30==2?'해변':TWN[(f-1)%30]
 ROOF=['#F09A9F','#8FBAD6','#F0C878','#B99BD0','#93B08C','#E5956A','#F3E3C8','#7E8CB8'];
 const LOTS=[[0,0],[1,0],[0,1],[2,0],[3,0],[2,2],[0,2],[0,3],[1,3],[3,2],[2,3],[3,3]].map(([c,r])=>[[82,262,547,727][c],[165,410,768,1013][r]]),
 // 집 자리 어긋내기: 줄 맞춘 격자로 보이지 않게, 옆집과 길 건너 짝이 서로 다른 높이에 선다. LOTJ 가 세기(0 이면 옛 자리, 1 이면 확실히 엇갈림, 1 보다 크게는 쓰지 않는다).
-// 자리마다 [좌우 폭 둘, 위아래 폭 둘, 뒤집힌 안의 위아래 폭 둘, 모퉁이]. 길·모임터·푯말·숲 가장자리·위아래 집과 겹치지 않는 폭만 적었다. 오른쪽 위 두 집만 숲마다 두 안(위·아래 또는 아래·위) 가운데 하나를 고른다
+// 자리마다 [좌우 폭 둘, 위아래 폭 둘, 뒤집힌 안의 위아래 폭 둘, 모퉁이]. 길·모임터·푯말·숲 가장자리·위아래 집과 겹치지 않는 폭만 적었다. 오른쪽 위 두 집만 숲마다 두 안(많이 엇갈림 또는 조금 엇갈림) 가운데 하나를 고른다. 두 안 모두 오른쪽 집이 더 아래다(왼쪽 집 주인이 오른쪽 집 우편함과 겹쳐 서지 않게)
 LOTJ=1,
-LOTQ=[[0,4,-12,4],[12,18,58,88],[10,28,0,20],[0,10,-18,-8,12,22],[-4,0,12,22,-18,-8],[0,10,-25,-14],[2,14,-10,15],[0,2,-5,10],[12,18,-105,-80],[-6,0,8,18],[0,12,-32,-20],[-6,0,2,12]],
+LOTQ=[[0,4,-12,4],[12,18,58,88],[10,28,0,20],[0,10,-18,-8,-6,2],[-4,0,12,22,16,26],[0,10,-25,-14],[2,14,-10,15],[0,2,-5,10],[12,18,-105,-80],[-6,0,8,18],[0,12,-32,-20],[-6,0,2,12]],
 lotM=new Map(),
 // 숲 f 의 열두 자리(숲 칸 안의 자리). 씨앗이 숲 번호라 언제 누가 봐도 같다
 lotsOf=f=>{
@@ -266,6 +266,8 @@ const LAND=[
 ];
 const folkS=(h,kn)=>sheetOf(h.k,h.c,{hook:h.w?.[0]?.[2],cloth:h.cl,acc:ACCS[h.ac]?h.ac:'',yarn:h.w?.[0]?.[1]||'#C24D6B',len:14,knit:kn});
 // 숲마다 늘 같은 자리에 나무와 꽃
+// 퀴즈 팻말 자리: 왼쪽 아래 작은 숲 앞(집·우편함·빨랫줄·길과 떨어진 곳)
+const QZP=[346,748];
 const deco=new Map();
 function decoOf(f){
  if(deco.has(f))return deco.get(f);
@@ -277,17 +279,18 @@ function decoOf(f){
   for(let j=0;j<2;j++)add('fl',x-50+R()*120,y+78+R()*8,{c:th.f[R()*2|0]})
  });
  add('sign',262,478);
- add('quiz',480,852);
+ add('quiz',QZP[0],QZP[1]);
  add('land',645,400);
- add('tree',230,712,tr());
- add('tree',290,742,tr());
- add('tree',342,700,tr());
- add('fl',250,770,{c:th.f[0]});
- add('fl',318,775,{c:th.f[1]});
- add('fl',210,756,{c:th.f[0]});
- add('mush',356,745,{c:'#E8694F'});
- add('tree',500,700,tr());
- add('tree',612,718,tr());
+ // 왼쪽 아래 작은 숲: 왼쪽에 나무 셋, 가운데 벤치(tree.js WBP), 오른쪽에 퀴즈 팻말. 아랫집(자리 8)의 나무·지붕과 겹치지 않는 자리다
+ add('tree',196,752,tr());
+ add('tree',234,776,tr());
+ add('tree',212,808,tr());
+ add('fl',296,716,{c:th.f[0]});
+ add('fl',316,746,{c:th.f[1]});
+ add('fl',214,702,{c:th.f[0]});
+ add('mush',292,752,{c:'#E8694F'});
+ tr();/* 여기 있던 나무는 바로 옆집 나무와 겹쳐서 뺐다(빛깔 차례는 그대로) */
+ add('tree',656,714,tr());/* 두 집 사이 나무: 왼쪽 집 주인이 서는 자리를 비켜 오른쪽으로 */
  for(let i=0;i<7;i++)add('fl',520+R()*110,690+R()*80,{c:th.f[i%2]});
  for(const x of[12,828])for(const y of x<99?[642]:[492,642])add('tree',x,y,tr());
  for(const y of[14,1112])for(const x of[356,484])add('tree',x,y,tr());
@@ -789,6 +792,90 @@ function hwBd(w,h,v){
  HW.bd.set(K,b);
  return b
 }
+/* ---------- 지도 바깥: 들어갈 수 없는 빽빽한 숲 ---------- */
+// 숲 칸과 공원 밖은 평평한 초록 대신 나무 머리가 겹겹이 선 숲으로 그린다. 걸을 수 있는 곳은 그대로다(그림만).
+// 그림은 처음 한 번만 구워 둔다: 바닥에 까는 무늬 한 장(OW.t), 가로 띠(OW.h), 세로 띠(OW.v). 그 뒤로는 프레임마다 붙이기만 한다
+const OW={S:2,W:420,H:360,t:null,h:null,v:null};
+// 나무 머리 하나: 삐뚤한 동그라미에 짙은 초록 테두리, 옅은 결 두 줄. k 는 초록 세 가지
+function owCrown(g,X,Y,r,R,k){
+ const C=[['#9DBB7B','#7C9E5E','#B4CD92'],['#8FB16E','#6F9253','#A6C283'],['#AFC98C','#86A768','#C6DAA6']][k],n=9,p=[];
+ for(let i=0;i<n;i++){const a=i/n*6.283+(R()-.5)*.3,q=r*(.88+R()*.22);p.push([X+Math.cos(a)*q,Y+Math.sin(a)*q*.93])}
+ g.beginPath();
+ g.moveTo((p[n-1][0]+p[0][0])/2,(p[n-1][1]+p[0][1])/2);
+ for(let i=0;i<n;i++){const a=p[i],b=p[(i+1)%n];g.quadraticCurveTo(a[0],a[1],(a[0]+b[0])/2,(a[1]+b[1])/2)}
+ g.closePath();
+ g.fillStyle=C[0];
+ g.fill();
+ g.strokeStyle=C[1];
+ g.lineWidth=2.6;
+ g.stroke();
+ g.strokeStyle=C[2];
+ g.lineWidth=2.3;
+ for(let j=0;j<2;j++){
+  const u=(R()-.5)*r*.12,d=j*r*.3;
+  g.beginPath();
+  g.moveTo(X-r*.5+d+u,Y-r*.05-d*.7);
+  g.quadraticCurveTo(X-r*.2+d,Y-r*.5-d*.5+u,X+r*.28+d*.4,Y-r*.56-d*.3);
+  g.stroke()
+ }
+}
+function owBake(){
+ const S=OW.S,
+ mk=(w,h)=>{const c=document.createElement('canvas');c.width=w*S;c.height=h*S;const g=c.getContext('2d');g.scale(S,S);g.lineCap=g.lineJoin='round';return[c,g]},
+ put=(g,L)=>{L.sort((a,b)=>a[1]-b[1]);for(const[x,y,r,k,s]of L)owCrown(g,x,y,r,rnd(s),k)};
+ // 바닥 무늬: 줄마다 반 칸씩 어긋난 나무 머리. 네 변이 이어지게 넘치는 것은 맞은편에도 그린다
+ {
+  const[c,g]=mk(OW.W,OW.H),R=rnd(2251),L=[];
+  g.fillStyle='#A9C487';
+  g.fillRect(0,0,OW.W,OW.H);
+  for(let y=0,j=0;y<OW.H;y+=30,j++)for(let x=0;x<OW.W;x+=42){
+   const X=x+(j%2)*21+(R()-.5)*14,Y=y+(R()-.5)*10,r=25+R()*7,k=R()*3|0,s=2300+L.length;
+   for(const a of[-OW.W,0,OW.W])for(const b of[-OW.H,0,OW.H])if(X+a>-40&&X+a<OW.W+40&&Y+b>-40&&Y+b<OW.H+40)L.push([X+a,Y+b,r,k,s])
+  }
+  put(g,L);
+  OW.t=c
+ }
+ // 가로 띠(920x88)와 세로 띠(88x1200): 지도 끝의 곧은 선을 덮는 나무 두 줄
+ {
+  const[c,g]=mk(920,88),R=rnd(2252),L=[];
+  for(let j=0;j<2;j++)for(let x=30;x<892;x+=40)L.push([x+j*20+(R()-.5)*12,35+j*22+(R()-.5)*8,25+R()*5,R()*3|0,2400+L.length]);
+  put(g,L);
+  OW.h=c
+ }
+ {
+  const[c,g]=mk(88,1200),R=rnd(2253),L=[];
+  for(let j=0;j<2;j++)for(let y=30;y<1174;y+=31)L.push([33+j*24+(R()-.5)*8,y+j*15+(R()-.5)*10,25+R()*5,R()*3|0,2500+L.length]);
+  put(g,L);
+  OW.v=c
+ }
+}
+// 화면에 지도 바깥이 걸려 있는가(안쪽만 보일 때는 아무것도 안 그린다)
+const owSeen=(x0,y0,x1,y1)=>x0<0||y0<0||x1>colsN()*CW||y1>rowsN()*CH||T.last%COLS>0;
+// 맨 먼저: 바닥 무늬를 화면에 걸린 만큼만 깐다. 그 위에 숲 칸과 공원 땅이 덮인다
+function owBack(x,x0,y0,x1,y1){
+ if(!OW.t)owBake();
+ const W=OW.W,H=OW.H;
+ for(let Y=Math.floor(y0/H)*H;Y<y1;Y+=H)for(let X=Math.floor(x0/W)*W;X<x1;X+=W)x.drawImage(OW.t,X,Y,W+.5,H+.5)
+}
+// 땅과 길, 바다를 그린 다음: 지도 끝의 곧게 잘린 선(오른쪽 끝, 아래 끝, 바다의 위아래 끝)을 나무 띠로 덮는다
+function owEdge(x,vis,x0,y0,x1,y1){
+ if(!OW.t)owBake();
+ const h=(X,Y)=>{if(X<x1&&X+920>x0&&Y<y1&&Y+88>y0)x.drawImage(OW.h,X,Y,920,88)},
+ v=(X,Y)=>{if(X<x1&&X+88>x0&&Y<y1&&Y+1200>y0)x.drawImage(OW.v,X,Y,88,1200)};
+ for(const f of vis){
+  const o=cell(f),C=(f-1)%COLS,sea=thm(f).sea,up=isWood(f-COLS),dn=isWood(f+COLS);
+  if(sea){
+   // 바다는 칸 오른쪽 밖으로 400 까지 나간다. 위 끝(-26)과 아래 끝(CH-6)이 곧은 선이라 숲이 물가를 덮게 한다
+   h(o.x+(up?CW-16:SEAX-70),o.y-26-74);
+   if(!up)h(o.x+SEAX-70+900,o.y-26-74);
+   h(o.x+CW-16,o.y+CH-6-22);
+   if(!dn)h(o.x-40,o.y+CH-22)
+  }else{
+   if(C==COLS-1||!isWood(f+1))v(o.x+CW-18,o.y-40);
+   if(!dn)h(o.x-40,o.y+CH-22)
+  }
+ }
+}
 function twDraw(now){
  const c=twSize();
  if(!c)return;
@@ -846,6 +933,8 @@ function twDraw(now){
  x.fillRect(0,0,c.width,c.height);
  const org=()=>x.setTransform(k,0,0,k,-x0*k,-y0*k);
  org();
+ const ow=owSeen(x0,y0,x1,y1);
+ if(ow)owBack(x,x0,y0,x1,y1);
  x.lineCap='round';
  x.lineJoin='round';
  const M=hwMap();
@@ -892,6 +981,7 @@ function twDraw(now){
  for(const f of vis)wood(f);
  x.lineCap='round';
  for(const f of vis)if(thm(f).sea)seaDraw(x,cell(f),t);
+ if(ow)owEdge(x,vis,x0,y0,x1,y1);
  // 밤이나 모임터의 어둠은 땅에 먼저 깔고, 위에 서 있는 것들은 살짝만 물들인다
  const DT=dayTone(),
  nt=DT.l>.6,
@@ -1270,6 +1360,7 @@ const hitHouse=(X,Y)=>{
   const c=cell(f);
   if(X<c.x-20||X>c.x+CW+20||Y<c.y-20||Y>c.y+CH+20)continue;
   for(const b of wbAt(f))if(Math.abs(X-b.x)<46&&Y>b.y-50&&Y<b.y+14)return{f,s:'b',h:{id:b.i}};
+  if(Math.abs(X-c.x-QZP[0])<30&&Y>c.y+QZP[1]-98&&Y<c.y+QZP[1]+8)return{f,s:'q'};
   if(Math.hypot((X-c.x-645)/165,(Y-c.y-395)/100)<1)return{f,s:'c'};
   for(let s=0;s<12;s++){
    const l=lot(f,s),h=w.m.get(s),d=stand(f,s);
@@ -1347,7 +1438,7 @@ function twPad(c){
   hap(6);
   if(h?.s=='b')bnSit(h.h.id);
   else if(h){
-   const d=h.mb?{x:lot(h.f,h.s).x-60,y:lot(h.f,h.s).y+68}:h.s=='c'?{x:cell(h.f).x+645,y:cell(h.f).y+470}:h.s=='t'?{x:TX,y:TY+44}:h.s=='e'||h.s=='n'?{x:pkbAt(h.s).x,y:pkbAt(h.s).y+28}:front(h.f,h.s);
+   const d=h.mb?{x:lot(h.f,h.s).x-60,y:lot(h.f,h.s).y+68}:h.s=='c'?{x:cell(h.f).x+645,y:cell(h.f).y+470}:h.s=='q'?{x:cell(h.f).x+QZP[0],y:cell(h.f).y+QZP[1]+24}:h.s=='t'?{x:TX,y:TY+44}:h.s=='e'||h.s=='n'?{x:pkbAt(h.s).x,y:pkbAt(h.s).y+28}:front(h.f,h.s);
    go(d.x,d.y,()=>h.mb?mailAt(h.h):enter(h.f,h.s,h.h))
   }else go(X,Y)
  };

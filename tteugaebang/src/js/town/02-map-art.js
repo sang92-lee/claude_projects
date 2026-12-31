@@ -85,6 +85,8 @@ const LAND=[
 ];
 const folkS=(h,kn)=>sheetOf(h.k,h.c,{hook:h.w?.[0]?.[2],cloth:h.cl,acc:ACCS[h.ac]?h.ac:'',yarn:h.w?.[0]?.[1]||'#C24D6B',len:14,knit:kn});
 // 숲마다 늘 같은 자리에 나무와 꽃
+// 퀴즈 팻말 자리: 왼쪽 아래 작은 숲 앞(집·우편함·빨랫줄·길과 떨어진 곳)
+const QZP=[346,748];
 const deco=new Map();
 function decoOf(f){
  if(deco.has(f))return deco.get(f);
@@ -96,17 +98,18 @@ function decoOf(f){
   for(let j=0;j<2;j++)add('fl',x-50+R()*120,y+78+R()*8,{c:th.f[R()*2|0]})
  });
  add('sign',262,478);
- add('quiz',480,852);
+ add('quiz',QZP[0],QZP[1]);
  add('land',645,400);
- add('tree',230,712,tr());
- add('tree',290,742,tr());
- add('tree',342,700,tr());
- add('fl',250,770,{c:th.f[0]});
- add('fl',318,775,{c:th.f[1]});
- add('fl',210,756,{c:th.f[0]});
- add('mush',356,745,{c:'#E8694F'});
- add('tree',500,700,tr());
- add('tree',612,718,tr());
+ // 왼쪽 아래 작은 숲: 왼쪽에 나무 셋, 가운데 벤치(tree.js WBP), 오른쪽에 퀴즈 팻말. 아랫집(자리 8)의 나무·지붕과 겹치지 않는 자리다
+ add('tree',196,752,tr());
+ add('tree',234,776,tr());
+ add('tree',212,808,tr());
+ add('fl',296,716,{c:th.f[0]});
+ add('fl',316,746,{c:th.f[1]});
+ add('fl',214,702,{c:th.f[0]});
+ add('mush',292,752,{c:'#E8694F'});
+ tr();/* 여기 있던 나무는 바로 옆집 나무와 겹쳐서 뺐다(빛깔 차례는 그대로) */
+ add('tree',656,714,tr());/* 두 집 사이 나무: 왼쪽 집 주인이 서는 자리를 비켜 오른쪽으로 */
  for(let i=0;i<7;i++)add('fl',520+R()*110,690+R()*80,{c:th.f[i%2]});
  for(const x of[12,828])for(const y of x<99?[642]:[492,642])add('tree',x,y,tr());
  for(const y of[14,1112])for(const x of[356,484])add('tree',x,y,tr());

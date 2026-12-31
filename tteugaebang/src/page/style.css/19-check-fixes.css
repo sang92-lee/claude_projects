@@ -1,0 +1,29 @@
+/* ---------- 225판: 점검에서 나온 보이는 문제 ---------- */
+/* 새 작품 창: 이름·종류만 위에, 나머지는 접어 두고, 맨 아래 단추는 붙어 다닌다 */
+form.pnw>label.f{margin-bottom:14px}
+form[data-f=p]>details.pmo{margin:0}
+form[data-f=p]>details.pmo:last-of-type{border-bottom:1px solid var(--line);margin-bottom:4px}
+.pgo{position:sticky;bottom:0;z-index:2;padding:10px 0 12px;background:var(--dbg);box-shadow:0 24px 0 14px var(--dbg)}
+.pgo:before{content:"";position:absolute;left:-14px;right:-14px;bottom:100%;height:14px;background:linear-gradient(transparent,var(--dbg));pointer-events:none}
+/* 작은 누름 범위를 넓힌다(보이는 크기는 그대로) */
+/* 작품 이름: 넘침 숨김이 넓힌 범위(:after)까지 잘라 내고 있었다. 글자 줄임은 안쪽 span 이 맡는다. 높이는 건드리지 않는다(높이로 숫자 크기를 정한다) */
+.hm .nm{overflow:visible}
+.hm .nm:after{inset:-11px -8px}
+.edy button:after{inset:-12px -5px}
+#oroof button{position:relative}
+#oroof button:after{content:"";position:absolute;inset:-6px -1px}
+/* 온보딩 집 색: 보이는 동그라미는 그대로, 누르는 범위는 칸 전체(44px 가까이) */
+#oroof{gap:0}
+#oroof button{max-width:none;aspect-ratio:auto;border:0;border-radius:0;padding:8px 6px}
+#oroof canvas{aspect-ratio:1;height:auto;max-width:34px;margin:auto}
+#oroof [aria-pressed=true]{border-color:transparent}
+#oroof [aria-pressed=true] canvas{outline:3px solid var(--main);outline-offset:3px}
+/* 온보딩 첫 장 윗줄: 좁은 폭에서 언어 단추와 설치 단추가 겹치지 않게 */
+@media(max-width:385px){.olg button{padding:0 8px}}
+:root[lang=ja] .oin{font-size:14px;padding:0 13px}
+@media(max-width:340px){.olg{padding-left:6px}.olg button{font-size:12.5px;padding:0 6px}.oin,:root[lang=ja] .oin{right:10px;font-size:13px;padding:0 11px}}
+/* 일본어: 카드 설명이 낱말 가운데서 이상하게 끊기지 않게 */
+@media(max-width:345px){:root[lang=ja] #onb .ogo[data-id=learn]{grid-template-columns:100px minmax(0,1fr)}:root[lang=ja] #onb .ogo[data-id=learn] small{font-size:13px;letter-spacing:-.01em}}
+/* 일본어 숲 지도 창: 긴 숲 이름(大きな木の公園, ラベンダーの森)이 잘리지 않게 */
+@media(max-width:430px){:root[lang=ja] :is(.mpg,.mpt) button>span{padding-left:4px;padding-right:4px}:root[lang=ja] :is(.mpg,.mpt) span b{font-size:13.5px;letter-spacing:-.03em}:root[lang=ja] :is(.mpg,.mpt) span small{font-size:12.5px;letter-spacing:-.02em}}
+@media(max-width:345px){:root[lang=ja] :is(.mpg,.mpt) span b{font-size:12.5px;letter-spacing:-.04em}:root[lang=ja] :is(.mpg,.mpt) span small{font-size:12px}}

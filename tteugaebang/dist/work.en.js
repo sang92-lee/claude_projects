@@ -202,13 +202,18 @@ function editP(id){
  nameAuto=!id;
  mixSel=[col,...(id?mixOf(p):[])].map(c=>c.toUpperCase());
  const cl=[...new Set([...mixSel,...YCOL])];
- sheet(`<h2>${id?'Edit project':'What shall we knit?'}</h2><form data-f="p" data-id="${id||''}" data-ym="${p.ymix?1:''}">${id?`<label class="f">Name<input name="name" maxlength="40" value="${esc(p.name)}"></label>`:''}${pick('kind',k,Object.keys(WORKS).map((q,i)=>[q,workSvg(q,YP[i%6])+WORKS[q][0],'wkb']))}
- ${id?'':`<p class="pl">Pattern</p><button type="button" class="btn pat" data-a="pickPat">Add photo or PDF</button><p class="muted" id="rd" style="margin:6px 0 18px">Add a PDF and we'll try to fill in the type, length, and needles from it. You can also add it later.</p>`}
+ // 새 작품: 이름과 종류만 위에 두고 나머지는 접어 둔다(고칠 때는 예전처럼 다 펼쳐 둔다). 맨 아래 단추는 늘 보이게 붙어 다닌다
+ const nw=!id,
+ sec=(t,h)=>nw?`<details class="pmo"><summary>${t}</summary>${h}</details>`:h,
+ hCol=`<p class="pl">Yarn color <small>Mix up to three</small></p>${S.yarns.length?pick('yarn',p.yarn||'',[['','Use colors below'],...S.yarns.filter(y=>here(y)||y.id==p.yarn).map(y=>[y.id,`<svg class="yb0" viewBox="-15 -15 30 30">${ball(hex(y.color),13,[],{s:1})}</svg>${esc(y.name)}`])]):''}<div class="cols">${pick('col','',cl.map(c=>[c,'Yarn color '+c,'sw']))}${colBtn(col,1)}</div><p class="pl">Matching colors <small>Tap to mix</small></p><div id="rc"></div><p class="pl">Yarn feel</p>${pick('fz',p.fz?1:0,[[0,'Smooth'],[1,'Fluffy']])}`,
+ hGoal=`${id?'':`<p class="pl">Pattern</p><button type="button" class="btn pat" data-a="pickPat">Add photo or PDF</button><p class="muted" id="rd" style="margin:6px 0 18px">Add a PDF and we'll try to fill in the type, length, and needles from it. You can also add it later.</p>`}
  <p class="pl">How far will you knit?</p>${pick('unit',p.unit||'row',[['row','By rows'],['cm','By length']])}${id&&p.rows?`<div class="unw" id="unw" hidden data-u="${p.unit||'row'}" data-r="${p.rows}" data-g="${+p.gr||0}"><label class="f"><span></span><input name="nrow" type="number" inputmode="decimal" step="any" min="0" max="99999"></label></div>`:''}<div id="gp">${goalPick(k,p.goal,p.unit)}</div>${step('goal',p.goal,10)}
- <p class="pl">Needles</p>${ndPickP(p)}${pick('ntype',nt,[['Needles','Needles'],['Crochet hook','Crochet hook']])}<div id="np">${needPick(nt,p.needle||'')}</div>
- <p class="pl">Yarn color <small>Mix up to three</small></p>${S.yarns.length?pick('yarn',p.yarn||'',[['','Use colors below'],...S.yarns.filter(y=>here(y)||y.id==p.yarn).map(y=>[y.id,`<svg class="yb0" viewBox="-15 -15 30 30">${ball(hex(y.color),13,[],{s:1})}</svg>${esc(y.name)}`])]):''}<div class="cols">${pick('col','',cl.map(c=>[c,'Yarn color '+c,'sw']))}${colBtn(col,1)}</div><p class="pl">Matching colors <small>Tap to mix</small></p><div id="rc"></div><p class="pl">Yarn feel</p>${pick('fz',p.fz?1:0,[[0,'Smooth'],[1,'Fluffy']])}
- <details ${id?'open':''}><summary>${id?'Add size, due date and more':'Name, size, due date and more'}</summary>${id?'':`<label class="f">Name<input name="name" maxlength="40" value="${esc(autoName(k))}"></label>`}<p class="pl">How many rows per pattern repeat?</p>${pick('rep',p.rep||0,[...new Set([0,2,4,6,8,10,12,p.rep||0])].sort((a,b)=>a-b).map(n=>[n,n?n+' rows':'None']))}<label class="f">Size<input name="size" maxlength="30" value="${esc(p.size||'')}" placeholder="M, chest 96 cm"></label><div class="fl2"><span>Gauge <small>In a 10 cm square</small></span><label><input name="gs" type="number" inputmode="decimal" step="any" min="0" max="99" value="${p.gs||''}" placeholder="22" aria-label="Gauge stitches"><b>sts</b></label><label><input name="gr" type="number" inputmode="decimal" step="any" min="0" max="99" value="${p.gr||''}" placeholder="30" aria-label="Gauge rows"><b>rows</b></label></div><div class="fl3"><label class="f">Due date<input name="due" type="date" min="2020-01-01" max="2099-12-31" value="${esc(p.due||'')}"></label><label class="f">For whom<input name="who" maxlength="20" value="${esc(p.who||'')}" placeholder="My sister"></label></div><label class="f">Notes<textarea name="note" maxlength="3000" placeholder="Size M, second number in parentheses">${esc(p.note)}</textarea></label></details>
- <button class="btn main" style="width:100%">${id?'Save':'Start knitting'}</button></form>`);
+ <p class="pl">Needles</p>${ndPickP(p)}${pick('ntype',nt,[['Needles','Needles'],['Crochet hook','Crochet hook']])}<div id="np">${needPick(nt,p.needle||'')}</div>`;
+ sheet(`<h2>${id?'Edit project':'What shall we knit?'}</h2><form data-f="p" data-id="${id||''}" data-ym="${p.ymix?1:''}"${nw?' class="pnw"':''}><label class="f">Name<input name="name" maxlength="40" value="${esc(id?p.name:'')}"${nw?` placeholder="${esc(autoName(k))}" enterkeyhint="done" autocomplete="off"`:''}></label>${pick('kind',k,Object.keys(WORKS).map((q,i)=>[q,workSvg(q,YP[i%6])+WORKS[q][0],'wkb']))}
+ ${nw?sec('Pick a yarn color',hCol)+sec('Pattern, goal and needles',hGoal):hGoal+hCol}
+ <details ${id?'open':'class="pmo"'}><summary>Add size, due date and more</summary><p class="pl">How many rows per pattern repeat?</p>${pick('rep',p.rep||0,[...new Set([0,2,4,6,8,10,12,p.rep||0])].sort((a,b)=>a-b).map(n=>[n,n?n+' rows':'None']))}<label class="f">Size<input name="size" maxlength="30" value="${esc(p.size||'')}" placeholder="M, chest 96 cm"></label><div class="fl2"><span>Gauge <small>In a 10 cm square</small></span><label><input name="gs" type="number" inputmode="decimal" step="any" min="0" max="99" value="${p.gs||''}" placeholder="22" aria-label="Gauge stitches"><b>sts</b></label><label><input name="gr" type="number" inputmode="decimal" step="any" min="0" max="99" value="${p.gr||''}" placeholder="30" aria-label="Gauge rows"><b>rows</b></label></div><div class="fl3"><label class="f">Due date<input name="due" type="date" min="2020-01-01" max="2099-12-31" value="${esc(p.due||'')}"></label><label class="f">For whom<input name="who" maxlength="20" value="${esc(p.who||'')}" placeholder="My sister"></label></div><label class="f">Notes<textarea name="note" maxlength="3000" placeholder="Size M, second number in parentheses">${esc(p.note)}</textarea></label></details>
+ <div class="pgo"><button class="btn main" style="width:100%">${id?'Save':'Start knitting'}</button></div></form>`);
+ pgoFit();
  mixShow()
 }
 const mixShow=()=>{
@@ -230,7 +235,7 @@ function onPick(n,v,el){
  }
  if(n=='plb'){plB=v;return palUI()}const f=el.closest('form');
  if(!f)return;
- if(n=='kind'){if(nameAuto)f.elements.namedItem('name').value=autoName(v);}
+ if(n=='kind'){if(!f.dataset.id)f.elements.namedItem('name').placeholder=autoName(v)}
  if(n=='unit')unAsk(f);
  if(n=='kind'||n=='unit')$('#gp').innerHTML=goalPick(pv('kind'),+f.goal.value||0,pv('unit'));
  if(n=='yarn'){f.dataset.ym='';palShow()}if(n=='goal')f.goal.value=+v||'';
@@ -251,6 +256,17 @@ document.addEventListener('input',e=>{
  if(e.target.name=='goal')syncGoal(f);
  if(e.target.name=='color'){mixSel=[e.target.value.toUpperCase()];mixShow();$('[data-n="yarn"] [data-v=""]',f)?.click()}
 });
+// 접힌 곳은 열 때 손그림 결을 입힌다(닫혀 있는 동안에는 크기가 0 이라 못 입힌다)
+document.addEventListener('toggle',e=>{const d=e.target;if(d.open&&d.matches?.('form[data-f=p]>details'))paint(d)},true);
+// 자판이 올라오면 맨 아래 단추를 자판 바로 위로 올린다(자판은 보이는 화면만 줄이고 창 크기는 그대로 두기 때문)
+const pgoFit=()=>{
+ if(typeof $=='undefined')return;
+ const e=$('#sheet .pgo'),v=window.visualViewport;
+ if(!e)return;
+ const k=v?Math.max(0,innerHeight-v.height-v.offsetTop):0;
+ e.style.bottom=k>80?Math.round(k)+'px':''
+};
+if(window.visualViewport)for(const q of['resize','scroll'])visualViewport.addEventListener(q,pgoFit);
 // 단위를 바꾸면 지금까지 뜬 만큼을 새 단위로 어림해 두고, 재서 고치게 한다. 게이지를 적어 두었으면 그걸로, 없으면 1cm에 3단으로 어림한다
 const unAsk=f=>{
  const e=$('#unw');
@@ -651,14 +667,15 @@ function drawSolo(x,k,t,art,on,nap='',tk=t){
  if(!nap&&tk){const q=kUp(tk,on);if(q.e>.6)napTx(x,'Ta-da',(cx+52*z)*k,(E-6-(66+q.u*10)*z)*k,13*z*k,Math.min(1,(q.e-.6)*4))}
  if(!on)return;
  // 글자는 조금씩 떨린다
- const j=t?Math.floor(t*3)%3-1:0;
+ const j=t?Math.floor(t*3)%3-1:0,
+ low=E-6-146*z-26<50,LX=low?52:cx,LY=low?E-39:Math.max(70,E-6-146*z-26),LD=low?20:27;
  x.save();
- x.translate(cx*k,Math.max(70,E-6-146*z-26)*k);
+ x.translate(LX*k,LY*k);
  x.rotate(j*.018);
- x.font=`${31*k}px Jua,sans-serif`;
+ x.font=`${(low?23:31)*k}px Jua,sans-serif`;
  x.textAlign='center';
  x.textBaseline='middle';
- x.lineWidth=9*k;
+ x.lineWidth=(low?7:9)*k;
  x.strokeStyle='#FFFDF8';
  x.strokeText('Focus',0,0);
  x.fillStyle='#5A3650';
@@ -666,13 +683,13 @@ function drawSolo(x,k,t,art,on,nap='',tk=t){
  x.restore();
  // 30분마다 실뭉치가 하나씩 모인다. 앉은 시간을 숫자 없이도 알 수 있게
  const nb0=Math.floor(fm/30),nb=Math.min(8,nb0);
- const gy=nb?17:0;
+ const gy=nb?low?14:17:0;
  if(nb){
   const s=fb>1?1.12+.1*Math.sin(t*7):1;
   x.save();
-  x.translate(cx*k,(Math.max(70,E-6-146*z-26)+27)*k);
+  x.translate(LX*k,(LY+LD)*k);
   x.scale(s,s);
-  x.font=`${15*k}px Jua,sans-serif`;
+  x.font=`${(low?13:15)*k}px Jua,sans-serif`;
   x.textAlign='center';
   x.textBaseline='middle';
   x.lineWidth=5*k;
@@ -683,9 +700,9 @@ function drawSolo(x,k,t,art,on,nap='',tk=t){
   x.restore()
  }
  for(let i=0;i<nb;i++){
-  const X=cx+(i-(nb-1)/2)*15,Y=Math.max(70,E-6-146*z-26)+27+gy+(i==nb-1&&fb>1?-Math.abs(Math.sin(t*6))*7:0);
+  const X=LX+(i-(nb-1)/2)*(low?11:15),Y=LY+LD+gy+(i==nb-1&&fb>1?-Math.abs(Math.sin(t*6))*7:0);
   x.beginPath();
-  x.arc(X*k,Y*k,5.6*k,0,7);
+  x.arc(X*k,Y*k,(low?4.6:5.6)*k,0,7);
   x.fillStyle=y;
   x.fill();
   x.lineWidth=1.6*k;

@@ -417,7 +417,7 @@ let rfM=0;
 function rfMove(k){const d=$('#sheet');clearTimeout(rfM);d.classList.remove('rfin','rfout');d.classList.add(k);d.addEventListener('close',()=>d.classList.remove('rfin','rfout'),{once:true});if(k=='rfin')rfM=setTimeout(()=>d.classList.remove(k),500)}
 // 방에서 다른 창(집 관리, 작품)을 열면 뒤에 마을 대신 방금 그 방이 남는다. sheet()가 내용을 바꾸기 바로 전에 부른다
 function rfKeep(){
- const s=$('#sheet .rf .rfs');if(!s)return;$('#rfbg')?.remove();
+ const s=$('#sheet .rf .rfs');if(!s)return;$('#rfbg')?.remove();if(!$('#sheet').open)return;/* 닫힌 창에 남은 옛 방은 깔지 않는다 */
  const b=document.createElement('div'),v=s.querySelector('.sqv');b.id='rfbg';b.inert=true;b.style.background=getComputedStyle(s.parentNode).backgroundColor;
  s.style.cssText=`left:${s.offsetLeft}px;top:${s.offsetTop}px;width:${s.offsetWidth}px;height:${s.offsetHeight}px`;
  v.querySelectorAll('.sqt,.sqe').forEach(e=>e.remove());v.className='rfq';s.className='rfs';b.append(s);document.body.append(b);$('#sheet').addEventListener('close',()=>b.remove(),{once:true})

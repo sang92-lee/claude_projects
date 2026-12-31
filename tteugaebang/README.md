@@ -225,3 +225,4 @@
 - v222: 뜨숲 지도 손맛(길·팻말·나무·숲 경계·바다·작은 지도를 크레용으로 그은 듯 삐뚤하게, town/02c-map-hand.js), 모임터 흐림 걷기(MOODV), 쉴 때 초 반올림, 실 안 적은 작품은 남은 실 딱지 숨김(leftKnown), 갓 만든 작품에 몰아 넣은 단은 전에 뜬 것으로 넣기(rowOld), 이사 안 온 사람 막혔어요는 안내
 - v223: 집·빈 터 자리 엇갈림(town/01-map.js lotsOf, 세기 LOTJ=1, 서버는 칸 번호만 써서 그대로), 시작 화면 제목은 이름만 로즈+크림 테두리(hello.js)
 - v224: 우편함 쪽지 모양(18-notes.css, town/06-mailbox.js), 빈 터 일부 감추기(town/01-map.js lotHide·lotShut, 보이는 빈 터가 다 차면 열림, 서버 그대로)·숲 벤치·코코 비켜서기, 마을 구경 알아서 따라가기(coco.js), 방석은 뒤끝 기준으로 앞뒤(room.js rmGeo)
+- v225: 지도 바깥 숲(town/02d-map-wild.js, 미리 구움), 새 작품 창 접는 칸·붙어 다니는 뜨러 가기(work/02-new-project.js, 19-check-fixes.css), 온보딩 그림 hello*.jpg 다시 구움, 퀴즈 팻말·아래 벤치를 작은 숲으로 옮김, 실 어림값 표시 p.bla(stash/05-use-up.js), rfKeep 은 열린 창에서만

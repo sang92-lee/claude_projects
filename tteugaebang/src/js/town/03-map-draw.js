@@ -55,6 +55,8 @@ function twDraw(now){
  x.fillRect(0,0,c.width,c.height);
  const org=()=>x.setTransform(k,0,0,k,-x0*k,-y0*k);
  org();
+ const ow=owSeen(x0,y0,x1,y1);
+ if(ow)owBack(x,x0,y0,x1,y1);
  x.lineCap='round';
  x.lineJoin='round';
  const M=hwMap();
@@ -101,6 +103,7 @@ function twDraw(now){
  for(const f of vis)wood(f);
  x.lineCap='round';
  for(const f of vis)if(thm(f).sea)seaDraw(x,cell(f),t);
+ if(ow)owEdge(x,vis,x0,y0,x1,y1);
  // 밤이나 모임터의 어둠은 땅에 먼저 깔고, 위에 서 있는 것들은 살짝만 물들인다
  const DT=dayTone(),
  nt=DT.l>.6,
@@ -479,6 +482,7 @@ const hitHouse=(X,Y)=>{
   const c=cell(f);
   if(X<c.x-20||X>c.x+CW+20||Y<c.y-20||Y>c.y+CH+20)continue;
   for(const b of wbAt(f))if(Math.abs(X-b.x)<46&&Y>b.y-50&&Y<b.y+14)return{f,s:'b',h:{id:b.i}};
+  if(Math.abs(X-c.x-QZP[0])<30&&Y>c.y+QZP[1]-98&&Y<c.y+QZP[1]+8)return{f,s:'q'};
   if(Math.hypot((X-c.x-645)/165,(Y-c.y-395)/100)<1)return{f,s:'c'};
   for(let s=0;s<12;s++){
    const l=lot(f,s),h=w.m.get(s),d=stand(f,s);
@@ -556,7 +560,7 @@ function twPad(c){
   hap(6);
   if(h?.s=='b')bnSit(h.h.id);
   else if(h){
-   const d=h.mb?{x:lot(h.f,h.s).x-60,y:lot(h.f,h.s).y+68}:h.s=='c'?{x:cell(h.f).x+645,y:cell(h.f).y+470}:h.s=='t'?{x:TX,y:TY+44}:h.s=='e'||h.s=='n'?{x:pkbAt(h.s).x,y:pkbAt(h.s).y+28}:front(h.f,h.s);
+   const d=h.mb?{x:lot(h.f,h.s).x-60,y:lot(h.f,h.s).y+68}:h.s=='c'?{x:cell(h.f).x+645,y:cell(h.f).y+470}:h.s=='q'?{x:cell(h.f).x+QZP[0],y:cell(h.f).y+QZP[1]+24}:h.s=='t'?{x:TX,y:TY+44}:h.s=='e'||h.s=='n'?{x:pkbAt(h.s).x,y:pkbAt(h.s).y+28}:front(h.f,h.s);
    go(d.x,d.y,()=>h.mb?mailAt(h.h):enter(h.f,h.s,h.h))
   }else go(X,Y)
  };

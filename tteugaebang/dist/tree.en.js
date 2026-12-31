@@ -22,7 +22,7 @@ const trOut=()=>{
  return n>0||S.trk==k?(S.trk=k,{kr:[k,Math.min(500,n),p?pcol(p):S.me.color],...(S.tru>0?{ku:S.tru}:{})}):S.tru>0?{ku:S.tru}:{}
 };
 let trN=-1;
-function trGave(n){const k=dk();TR.ask=0;TR.at=0;if(S.trd==k)return;S.trd=k;save();if(!$('#sheet').open)toast(`Your ${n} row${(n)==1?'':'s'} are now part of the Coco Tree's outfit`)}
+function trGave(n){const k=dk();TR.ask=0;TR.at=0;if(S.trd==k)return;S.trd=k;save();if(!$('#sheet').open)toast(`The Coco Tree is now wearing ${n} of your rows`)}
 const TRUNK='M-25 0Q-19-34-20-112H20Q19-34 25 0Q0 6-25 0Z',TRH=112;
 // 작품은 사람들 실이 이어진 줄에 매달린다: 아래 줄 다섯, 위 줄 넷
 const QL=[[-92,-130],[0,-86],[92,-130]],
@@ -113,8 +113,8 @@ const PKD=(()=>{
 const PKB=[{k:'e',x:TX-300,y:-74,n:'Coco\'s Class'},{k:'n',x:TX+300,y:-74,n:'Coco\'s Info Desk'}],pkbAt=k=>PKB.find(b=>b.k==k);
 // 벤치마다 두 자리. 자리에 딱 서 있으면 앉은 것으로 그린다(다른 사람 화면에서도 자리만 보고 똑같이 그려진다)
 const BSEAT=PKD.filter(q=>q[0]=='bench').flatMap(([,x,y],i)=>[-17,17].map(a=>({x:x+a,y:y+2,i}))),
-// 숲마다 벤치 둘: 숲 푯말 위쪽 풀밭과 모임터 아래 길가. 자리는 숲 번호로 정해져서 누가 봐도 같다. 번호는 'w'+숲 번호+'.'+0|1
-WBP=[[312,398],[502,518]],
+// 숲마다 벤치 둘: 숲 푯말 위쪽 풀밭과 왼쪽 아래 작은 숲(모임터 깔개에 걸치지 않게 아랫동네로 옮겼다). 자리는 숲 번호로 정해져서 누가 봐도 같다. 번호는 'w'+숲 번호+'.'+0|1
+WBP=[[312,398],[266,683]],
 wbM=new Map(),
 wbAt=f=>{let b=wbM.get(f);if(!b){const c=cell(f),R=rnd(f*53+9);R();b=WBP.map(([x,y],j)=>({x:c.x+x+Math.round((R()-.5)*8),y:c.y+y+Math.round((R()-.5)*8),i:'w'+f+'.'+j}));if(wbM.size>60)wbM.clear();wbM.set(f,b)}return b},
 wbSeats=f=>wbAt(f).flatMap(b=>[-17,17].map(a=>({x:b.x+a,y:b.y+2,i:b.i}))),

@@ -5,7 +5,7 @@ const rateOf=p=>p.bq||(U(p)=='cm'?45:60),linkY=p=>{const y=Y(p?.yarn);return y&&
 const leftOf=p=>{const y=linkY(p);return y?+y.qty:p.bl??r4(1-p.rows%rateOf(p)/rateOf(p))};
 const fOf=v=>{if(v<=.004)return 0;const f=v-Math.floor(v);return f<.004?1:f},ballS=f=>.36+.64*Math.pow(Math.max(0,f),.7);
 // 실을 고르지도, 남은 양을 적지도 않은 작품은 어림값(한 볼에 60단)뿐이라 딱지로 내보이지 않는다
-const leftKnown=p=>!!p&&(!!linkY(p)||p.bl!=null||!!p.bq);
+const leftKnown=p=>!!p&&(!!linkY(p)||p.bl!=null&&!p.bla||!!p.bq);
 function qn(v){
  if(v<=.004)return'없음';
  const n=Math.floor(v+.004),f=Math.max(0,v-n);
@@ -25,6 +25,7 @@ function useYarn(p,d){
   else if(d>0&&Math.ceil(b-.004)<Math.ceil(a-.004))ms=`한 볼 다 썼을 거예요. ${qn(b)} 남았어요`
  }
  else{
+  if(p.bl==null)p.bla=1;/* 내가 적은 적 없는 어림값 */
   let b=(p.bl??r4(1-(p.rows-d)%rateOf(p)/rateOf(p)))-u;
   let k=0;
   while(b<=.004){b+=1;k++}while(b>1.004){b-=1;k--}p.bl=r4(b);
@@ -39,7 +40,7 @@ function setLeft(p,v,nw){
  const y=linkY(p),c=p.cal,used=c?c.v-(nw&&!y?0:v)+(y?0:(p.wr||0)-c.wr):0,n=c?p.rows-c.rows:0;
  let m='';
  if(used>.12&&n>=4){p.bq=Math.max(1,Math.round(n/used));m=`이제 한 볼에 ${p.bq}${U(p)}쯤으로 셀게요`}
- if(y){y.qty=String(r4(v));y.ov=0;S.projects.forEach(q=>{if(q!=p&&q.yarn==y.id)delete q.cal})}else p.bl=r4(v);
+ if(y){y.qty=String(r4(v));y.ov=0;S.projects.forEach(q=>{if(q!=p&&q.yarn==y.id)delete q.cal})}else{p.bl=r4(v);delete p.bla}
  p.cal={rows:p.rows,v,wr:p.wr||0};
  return m
 }

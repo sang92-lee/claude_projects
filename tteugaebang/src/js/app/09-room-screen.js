@@ -25,7 +25,7 @@ function draw(){
   napFx(x,nz,(s.x+12*s.z)*k,(E+s.y-108*s.z)*k,t,ph,Math.max(.85,s.z)*k)
  };
  LBS=[];
- const time=s=>s.min>=60?`${s.min/60|0}:${String(s.min%60).padStart(2,'0')}`:s.min+'분',
+ const time=s=>s.min>=60?s.min%60?`${s.min/60|0}시간 ${s.min%60}분`:`${s.min/60|0}시간`:s.min+'분',
  edge=(y,am,h,col)=>{
   x.beginPath();
   x.moveTo(-10*k,(y+h)*k);

@@ -778,14 +778,14 @@ function onbDraw(){
    const w=Math.min(W,460,H*i.width/i.height)*d;
    x.drawImage(i,(c.width-w)/2,(c.height-w*i.height/i.width)/2,w,w*i.height/i.width)
   };
-  i.src=LANG=='ko'?'hello.jpg?v=214':'hello.'+LANG+'.jpg?v=214'
+  i.src=LANG=='ko'?'hello.jpg?v=225':'hello.'+LANG+'.jpg?v=225'
  }else fillImgs(e)
 }
 document.addEventListener('input',e=>{
  if(e.target.id=='on'&&obx){obx.n=e.target.value;$('#nmm').textContent='';$('#onc').textContent=obx.n.length+'/8';$('#onb [data-a=oNext]').disabled=!obx.n.trim()}
 });
 document.addEventListener('keydown',e=>{if(e.target.id=='on'&&e.key=='Enter'&&!e.isComposing&&obx?.n.trim())WA.oNext()});
-const OGL=[['learn','編みものは初めてです','絵を見ながら1動作ずつまねします'],['knit','いま編んでいるものがあります','段を数えて、時間と糸を記録します'],['town','村でいっしょに編みたいです','もぞっこと家を作って遊びに行きます']];
+const OGL=[['learn','編みものは初めてです','絵を見ながら、ひとつずつまねします'],['knit','いま編んでいるものがあります','段を数えて、時間と糸を記録します'],['town','村でいっしょに編みたいです','もぞっこと家を作って遊びに行きます']];
 Object.assign(WA,{
  oBack(){obx.s=obx.s==1?9:obx.s==9?0:obx.s-1;onbDraw()},
  // 배우러 온 사람은 이름과 집을 묻지 않고 바로 첫 수업으로 간다. 마을은 나중에 뜨숲 탭에서

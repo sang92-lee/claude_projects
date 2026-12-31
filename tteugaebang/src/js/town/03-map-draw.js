@@ -1,7 +1,7 @@
 function twDraw(now){
  const c=twSize();
  if(!c)return;
- const x=c.getContext('2d'),k=T.u*T.d,t=calm.matches?0:now/1000,dt=Math.min(.05,(now-(twT||now))/1000);
+ T.c0=c;const x=c.getContext('2d'),k=T.u*T.d,t=calm.matches?0:now/1000,dt=Math.min(.05,(now-(twT||now))/1000);
  twT=now;
  const din=doorTick(now,dt);
  // 문 안으로 다 들어가 덮개가 덮였으면 뒤의 마을은 그리지 않는다. 그 시간에 방을 그린다

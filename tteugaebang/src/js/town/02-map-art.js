@@ -34,6 +34,21 @@ function art(K,mk,w,h){
  bake(DOK.test(K)?dood(mk(),K,{x:1}):mk(),w*T.q,h*T.q).then(c=>a.c=c,()=>{}).finally(()=>baking--);
  return null
 }
+// 그려 둔 작은 그림: 꽃·팻말처럼 안 바뀌는 것은 화면 배율에 맞춰 한 번만 그리고, 다음부터는 그 그림을 붙인다. 걸을 때 장면마다 긋던 선 수백 개가 줄어 폰이 덜 일한다.
+// 확대·축소하는 동안에는 배율이 계속 바뀌므로 예전처럼 바로 그린다
+const SPC=new Map();let spK=0;
+function twSp(x,key,X,Y,l,t,w,h,fn){
+ const k=T.u*T.d;
+ if(T.zt!=null||x.canvas!==T.c0)return fn(x);
+ if(spK!=k){SPC.clear();spK=k}
+ let c=SPC.get(key);
+ if(!c){
+  if(SPC.size>500)SPC.clear();
+  c=document.createElement('canvas');c.width=Math.ceil(w*k);c.height=Math.ceil(h*k);
+  const g=c.getContext('2d');g.scale(k,k);g.translate(-X-l,-Y-t);fn(g);SPC.set(key,c)
+ }
+ x.drawImage(c,X+l,Y+t,c.width/k,c.height/k)
+}
 const so=(p,f,s,w=3)=>`<path d="${p}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`,
 dk2=(c,t=.24)=>mix(c,'#5a3040',t),
 sha=(w,h=9)=>`<ellipse cx="0" cy="2" rx="${w}" ry="${h}" fill="#4d5a3a" opacity=".2"/>`;
@@ -168,7 +183,8 @@ async function wood(f,force){
  }catch(e){T.err=1;if(!T.told){T.told=1;oops(e)}}
 }
 const twDot=n=>{T.gift=n;$('.twb .pri .dot')?.toggleAttribute('hidden',!(n>(S.town?.gs||0)))};
-const boardD=(x,t,X,Y,z=13,bg='#F4DDB4',ed='#A8714B')=>{
+const boardD=(x,t,X,Y,z=13,bg='#F4DDB4',ed='#A8714B')=>{const W=Math.max(54,t.length*z*1.1+22)+28,H=z+15+26+20;twSp(x,'b'+t+'|'+z+bg+ed+'|'+X+'|'+Y,X,Y,-W/2,-H+8,W,H,g=>boardD0(g,t,X,Y,z,bg,ed))},
+boardD0=(x,t,X,Y,z,bg,ed)=>{
  x.font=`700 ${z}px "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Hiragino Sans",sans-serif`;
  const w=Math.max(54,x.measureText(t).width+22),h=z+15,T0=Y-26-h;
  x.fillStyle='#4d3a4a33';

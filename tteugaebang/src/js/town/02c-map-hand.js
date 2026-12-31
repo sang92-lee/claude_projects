@@ -206,7 +206,8 @@ function hwMr(){
  return HW.mr=new Path2D(d)
 }
 // 꽃 한 송이
-function hwFl(x,X,Y,c){
+function hwFl(x,X,Y,c){const i=(Math.abs(X*3+Y*5)|0)%6;twSp(x,'f'+i+c+HW.fi,X,Y,-20,-20,40,40,g=>hwFl0(g,X,Y,c))}
+function hwFl0(x,X,Y,c){
  const F=hwMap().fl[(Math.abs(X*3+Y*5)|0)%6];
  x.save();
  x.translate(X,Y);

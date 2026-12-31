@@ -162,9 +162,54 @@ function critter(k,c,{yarn='#AE3A5B',cloth='#4F86A6',acc='',len=12,knit=true,see
  EZ=1;
  return out
 }
-function ball(c,r=14,m=[]){
- const d=mix(c,'#22161a',.28),l=mix(c,'#ffffff',.28);
- return`<circle r="${r}" fill="${c}"/><g fill="none" stroke-width="${r*.1}" stroke-linecap="round">${[`M${-r*.85} ${-r*.2}Q${-r*.1} ${-r*.9} ${r*.7} ${-r*.55}`,`M${-r*.92} ${r*.15}Q0 ${-r*.55} ${r*.92} ${-r*.1}`,`M${-r*.75} ${r*.5}Q${r*.1} ${-r*.1} ${r*.9} ${r*.3}`].map((q,i)=>`<path d="${q}" stroke="${m.length?m[i%m.length]:d}"${m.length?` stroke-width="${r*.15}"`:''}/>`).join('')}<path d="M${-r*.3} ${r*.88}Q${-r*.25} ${r*.1} ${r*.55} ${-r*.05}M${r*.15} ${r*.92}Q${r*.2} ${r*.4} ${r*.78} ${r*.2}" stroke="${l}"/></g>`
+/* ---------- 크레용 실뭉치 ----------
+   앱의 실뭉치는 전부 여기서 나온다: 떨리는 먹선, 납작한 칠, 옅은 빗금, 감긴 줄. 광택·그라데이션 없음.
+   반지름 20 짜리를 색마다 한 번 만들어 두고(난수는 색에서만 나온다) 크기만 바꿔 쓴다.
+   한 켜 = [길, 색, 선 굵기(0이면 칠)]. path 뿐이라 bake() 도 캔버스도 그대로 그린다 */
+const ybM=new Map,
+ybLum=c=>(parseInt(c.slice(1,3),16)*3+parseInt(c.slice(3,5),16)*6+parseInt(c.slice(5,7),16))/2550,
+ybQ=(a,c,b,n=7)=>Array.from({length:n+1},(_,i)=>{const t=i/n,u=1-t;return[u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1]]});
+// c 실 색, m 섞인 색들, fz 털실, o.s 작게 나오는 자리(빗금과 잔줄을 뺀다), o.w 먹선 굵기, o.i 먹선 색, o.d 감긴 줄 색, o.face 얼굴 자리를 비운다
+function yarnL(c,m=[],fz=0,o={}){
+ const K=[c,m,fz,o.s,o.w,o.d,o.face,o.i].join();
+ let L=ybM.get(K);
+ if(L)return L;
+ let h=fz?977:31;for(const q of c+m)h=Math.imul(h^q.charCodeAt(0),16777619);
+ const r=rnd(h),lum=ybLum(c),w=o.w||(o.s?2.8:2),
+ dk=o.d||(lum<.3?mix(c,'#ffffff',.3):mix(c,'#22161a',.28)),lt=lum>.9?mix(c,'#C9A58A',.3):mix(c,'#ffffff',lum<.3?.2:.42),
+ // 둘레: 완전한 동그라미가 아니라 조금 찌그러진 손그림. 털실은 올록볼록
+ C=fz?Array.from({length:26},(_,i)=>{const t=i/26*6.2832,q=20.1+(i%2?1.05:-.85)*(.5+r()*.9);return[Math.cos(t)*q,Math.sin(t)*q]}):Array.from({length:16},(_,i)=>{const t=i/16*6.2832+.2,q=20*(1+(r()-.5)*.05);return[Math.cos(t)*q,Math.sin(t)*q*.985]}),
+ A=crA(C,r,.12,3),F=crA(C,r,.3,2.4).map(([x,y])=>[x+1,y+.7]),
+ // 감긴 줄: 끝이 둘레 먹선 밑으로 들어가서 떠 보이지 않는다
+ rim=(x,y,k=m.length?o.s?.9:.93:.955)=>{const l=Math.hypot(x,y);return[x/l*20*k,y/l*20*k]},
+ S3=o.face?[[rim(-.8,-.52),[-2,-21.5],rim(.66,-.7)],[rim(-.97,-.2),[0,-14.5],rim(.94,-.36)],[rim(-.62,.78),[-.5,11.5],rim(.66,.75)]]:[[rim(-.85,-.2),[-2,-18],rim(.7,-.55)],[rim(-.92,.15),[0,-11],rim(.92,-.1)],[rim(-.75,.5),[2,-2],rim(.9,.3)]],
+ Q=S3.map(q=>ybQ(...q)),
+ // 반대로 감긴 잔줄 둘: 아래 둘레에서 올라와 위 줄 밑으로 들어간다
+ B=o.s?[]:o.face?[ybQ(rim(-.2,.98),[-3,17],Q[2][3],4),ybQ(rim(.3,.95),[5.5,17.5],Q[2][5],4)]:[ybQ(rim(-.3,.95),[-6,3],Q[1][4]),ybQ(rim(.16,.98),[3.5,9],Q[2][5])],
+ mw=o.s?4.2:3.4,sw=o.s?2.9:2.1;
+ L=[[crD(A,1),mix(c,'#FFFAF0',lum>.9?.3:.55),0],[crD(F,1),c,0]];
+ if(!o.s){const H=crHatD(F,r,.8,9);L.push([H[0],lt,.5],[H[1],lt,.8])}
+ if(fz&&!o.s){
+  // 털: 안쪽에 짧은 선을 흩고, 둘레 밖으로도 몇 가닥 삐져나온다
+  let d='',e='',f='';
+  for(let i=0;i<34;i++){const t=r()*6.2832,q=Math.sqrt(r())*16.5,a=t+(r()-.5)*2,l=2.2+r()*2.4,v=`M${cr1(Math.cos(t)*q)} ${cr1(Math.sin(t)*q)}l${cr1(Math.cos(a)*l)} ${cr1(Math.sin(a)*l)}`;i%3?d+=v:e+=v}
+  for(let i=0;i<11;i++){const t=(i+r()*.7)/11*6.2832,a=t+(r()-.5)*1.2,l=1.2+r()*1.1;f+=`M${cr1(Math.cos(t)*20.3)} ${cr1(Math.sin(t)*20.3)}l${cr1(Math.cos(a)*l)} ${cr1(Math.sin(a)*l)}`}
+  L.push([d,lt,1.1],[e,dk,1],[f,mix(c,o.i||CRI,.5),1])
+ }
+ const ink=(p,z,g,k,a)=>{const[d,e]=crInkD(p,z,g,r,a,z?1.8:2.3);L.push([d,k,g*.8],[e,k,0])};
+ B.forEach((p,i)=>ink(p,false,sw,m.length?m[(i+1)%m.length]:lt,.18));
+ Q.forEach((p,i)=>ink(p,false,m.length?mw:sw,m.length?m[i%m.length]:dk,.22));
+ ink(C,true,w,o.i||CRI,fz?.25:.35);
+ ybM.set(K,L);
+ if(ybM.size>160)ybM.delete(ybM.keys().next().value);
+ return L
+}
+const yarnSvg=L=>L.map(([d,c,w])=>d&&(w?`<path d="${d}" fill="none" stroke="${c}" stroke-width="${f1(w)}"/>`:`<path d="${d}" fill="${c}" stroke="none"/>`)).join(''),
+// 캔버스에: (x,y) 가운데, 반지름 R
+ybP=new WeakMap,
+yarnCv=(x,L,X,Y,R)=>{let P=ybP.get(L);if(!P)ybP.set(L,P=L.map(([d,c,w])=>[new Path2D(d),c,w]));x.save();x.translate(X,Y);x.scale(R/20,R/20);crPut(x,P);x.restore()};
+function ball(c,r=14,m=[],o){
+ return`<g data-cr="1" transform="scale(${(r/20).toFixed(3)})" fill="none" stroke-linecap="round" stroke-linejoin="round">${yarnSvg(yarnL(c,m,0,o))}</g>`
 }
 const WALLS={'살구':'#F3D3B8','크림':'#F3E6CB','세이지':'#C3D2B8','저녁 파랑':'#A9BACB'};
 function sky(h,w){
@@ -182,7 +227,7 @@ function sky(h,w){
  if(w=='snow'){for(let i=0;i<30;i++)f+=`<circle cx="${34+r()*95}" cy="${10+r()*140}" r="${1+r()*1.4}"/>`;x=`<g class="snow" fill="#fff">${f}</g>`}
  return{s,x,n}
 }
-// 같이 있기: 나는 가운데 앞, 친구는 다섯까지. 0·1 양옆 앞, 2·3 그 뒤, 4 내 머리 위 뒤쪽. y는 담요 끝선(E)에서 잰 거리
+// 같이 있기: 나는 가운데 앞, 친구는 여섯까지. 0·1 양옆 앞, 2·3 그 뒤, 4·5 내 머리 위 뒤쪽(여섯 자리일 때는 둘로 나뉜다). y는 담요 끝선(E)에서 잰 거리
 // 단추 아래(G.T)부터 담요까지 남은 높이에 맞춰 크기가 정해진다. 아주 낮은 화면은 한 줄로 앉고 뒤쪽 자리는 없다
 const tgV=()=>G.E-G.T,tgLow=()=>tgV()<135,tgF=()=>Math.max(.6,Math.min(1.34,tgV()/176));
 function tgAt(i){
@@ -192,7 +237,7 @@ function tgAt(i){
   return{x:196+g*(i<2?b:Math.min(a,b-92*z)),y:i<2?-1:-5,z,r:0}
  }
  const f=tgF();
- return i==4?{x:196,y:-107*f-4,z:.5*f,r:0}:i<2?{x:196+g*(192-61*Math.min(.8,.7*f)),y:-1,z:Math.min(.8,.7*f),r:g*-1.5}:{x:196+g*(56+27*f),y:-75*f,z:.54*f,r:0}
+ return i>3?{x:196+(tgN()>5?(i-4.5)*76*f:0),y:-107*f-4,z:(tgN()>5?.46:.5)*f,r:0}:i<2?{x:196+g*(192-61*Math.min(.8,.7*f)),y:-1,z:Math.min(.8,.7*f),r:g*-1.5}:{x:196+g*(56+27*f),y:-75*f,z:.54*f,r:0}
 }
 // 내 키(그림 속 높이)가 작은 아이일수록 조금 크게 앉는다
 const tgH=()=>{const P=dPic(S.me.kind);return P?{deol:128,doto:163,somae:112,namu:163,dochi:152,jatu:118}[P.f.slice(2)]:150},
@@ -222,7 +267,7 @@ function nest({room,hour,stash,frames,E,h}){
  <path d="M105 ${t+158}V${t+80}Q105 ${t} 195 ${t}T285 ${t+80}V${t+158}Z" fill="${wn}"/><path data-bb="115 ${t+10} 160 148" d="M115 ${t+158}V${t+82}Q115 ${t+10} 195 ${t+10}T275 ${t+82}V${t+158}Z" fill="url(#sk)"/>
  ${!dry?'':nt?`<circle cx="228" cy="${t+54}" r="15" fill="#FFF0C2"/>${[[140,60],[158,92],[180,48],[206,104],[248,96],[134,112]].map(q=>`<circle cx="${q[0]}" cy="${t+q[1]}" r="1.5" fill="#FFF4D0"/>`).join('')}`:`<circle cx="230" cy="${t+(eve?96:52)}" r="15" fill="#FFF0B8"/><path d="M132 ${t+82}q5-11 15-7q8-10 17 0q11-1 11 7Z" fill="#fff" opacity=".9"/>`}${dry&&wt!='few'?'':(wt=='few'?[[206,74,1.2],[150,60,1.1]]:[[140,62,1.4],[190,46,1.7],[232,74,1.4],[168,86,1.5],[136,94,1.25]]).map(([x,y,z],i)=>`<path transform="translate(${x} ${t+y}) scale(${z})" d="M-14 8q4-11 13-7q8-10 17 0q11-1 11 7Z" fill="${nt?['#5E6B8C','#6C7A9C'][i%2]:wt=='few'?'#fff':['#D9E1E3','#EDF1F1'][i%2]}" opacity=".95"/>`).join('')}<path d="M115 ${t+158}V${t+136}Q150 ${t+112} 195 ${t+132}T275 ${t+126}V${t+158}Z" fill="${nt?'#3A4668':eve?'#B98A76':'#A9C28E'}"/>${wt=='snow'?`<path d="M115 ${t+158}V${t+140}Q150 ${t+116} 195 ${t+136}T275 ${t+130}V${t+158}Z" fill="${nt?'#C9D2EA':'#fff'}"/>`:''}${[[146,136,.3,'#F09A9F'],[244,138,.24,'#8FBAD6']].map(([x,y,z,c])=>`<g transform="translate(${x} ${t+y}) scale(${z})">${hutS(c,nt||eve).replace(/<\/?svg[^>]*>/g,'')}</g>`).join('')/*hutIn*/}${wt=='fog'?`<path d="M115 ${t+158}V${t+60}H275V${t+158}Z" fill="${nt?'#8C97B5':'#fff'}" opacity=".55"/>`:''}${fall}
  <path d="M195 ${t+8}V${t+158}M112 ${t+88}H278" stroke="${wn}" stroke-width="6"/><rect x="92" y="${t+154}" width="206" height="12" rx="6" fill="${nt?'#9A7AA0':'#FFF8EC'}"/>
- <rect x="10" y="${sy}" width="78" height="6" rx="3" fill="${W}"/>${sh.slice(0,8).map((c,i)=>`<g transform="translate(${i<5?18+i*15.5:26+(i-5)*15.5} ${i<5?sy-8:sy-20})">${ball(c,8)}</g>`).join('')}
+ <rect x="10" y="${sy}" width="78" height="6" rx="3" fill="${W}"/>${sh.slice(0,8).map((c,i)=>`<g transform="translate(${i<5?18+i*15.5:26+(i-5)*15.5} ${i<5?sy-8:sy-20})">${ball(c,8,[],{s:1})}</g>`).join('')}
  ${bulbs}<circle cx="195" cy="${E-60}" r="230" fill="url(#gl)" opacity="${nt?.38:.35}"/></svg>`
 }
 const pawOf=(k,c,s)=>{

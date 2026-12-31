@@ -321,15 +321,7 @@ function campLay(x,ci,d,f,{I,lab,img,t,now}){
     x.save();
     x.translate(bx,by);
     x.rotate((go||gk=='tug'?Math.floor(bt/2)*.5+pull*.5:ph)*sd);
-    x.fillStyle=h.y;
-    x.beginPath();
-    x.arc(0,0,8.500,0,7);
-    x.fill();
-    x.strokeStyle=mix(h.y,'#3a1a28',.4);
-    x.lineWidth=1.500;
-    x.stroke();
-    x.lineWidth=1;
-    for(const q of[-4,0,4]){x.beginPath();x.moveTo(-6.500,q-2);x.quadraticCurveTo(0,q-5,6.500,q);x.stroke()}
+    yarnCv(x,yarnL(h.y,[],0,{s:1}),0,0,8.8);
     x.restore()
    }
   ]);

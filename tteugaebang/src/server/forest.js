@@ -1307,7 +1307,7 @@ export class Forest {
    if (!q.s.includes(me.id)) {
      if (this.slow('bg' + q.i + me.id, 3, DAY)) return out({error: 'tries'}, 429);
     q.g = (q.g || 0) + 1;
-    if (num(d.v, 999) !== q.a) { await put(q); return out({ok: 0}); }
+    if (num(d.v, 999) !== q.a) { await put(q); return out({ok: 0, h: q.a > num(d.v, 999) ? 1 : -1}); }
     if (q.s.length < 1000) q.s.push(me.id);
     await put(q);
    }

@@ -38,7 +38,7 @@ const GUESTS=NAMES.map((n,i)=>{
 });
 // 뜨친이 먼저 앉고, 남는 자리에는 나와도 뜨친과도 다른 아이가 온다. 한 사람은 84분쯤 앉아 있고, 자리마다 바뀌는 때가 다르다
 const SLOT=84*6e4;
-const tgN=()=>{const v=S.room.crowd;return Math.min(!v?0:v<9?2:v<13?3:5,tgLow()?4:5)};
+const tgN=()=>{const v=S.room.crowd;return Math.min(!v?0:v<9?2:v<13?3:6,tgLow()?4:6)};
 function guests(t=Date.now()){
  const N=tgN(),
  me=dMap(kk(S.me.kind)),
@@ -47,7 +47,7 @@ function guests(t=Date.now()){
  for(const p of S.pals){const k=dMap(p.k);if(!has.has(k)){has.add(k);pal.push({k:p.k,name:p.n,me:k==me})}}
  pal.sort((a,b)=>a.me-b.me);
  const rest=DOOS.filter(d=>d[0]!=me&&!has.has(d[0])).map(d=>({k:d[0],name:d[1]})),
- seats=N==3&&!tgLow()?[0,1,4]:[0,1,2,3,4].slice(0,N),
+ seats=N==3&&!tgLow()?[0,1,4]:[0,1,2,3,4,5].slice(0,N),
  o=[];
  // L을 R자리에 차례로 앉힌다. 한 명이 일어나면 그 자리에 다음 사람이 온다. 올 사람이 더 없으면 잠깐 비었다가 다시 온다
  const sit=(L,at,gap)=>{
@@ -56,7 +56,7 @@ function guests(t=Date.now()){
   const st=SLOT/R,g0=Math.floor(t/st);
   for(let a=g0;a<g0+R;a++){
    const u=L[a%L.length],m=(t-(a-R+1)*st)/6e4;
-   if(a>=g0+L.length||gap&&m<5)continue;
+   if(a>=g0+L.length||gap&&m<1)continue;
    const s=at[a%R],i=DOOS.findIndex(d=>d[0]==dMap(u.k)),g=GUESTS[(i<0?6+a%7:i)*7%45],n=Math.floor(a/R),
    row=Math.min(g.goal,8+Math.floor(rnd(n*7+s*31+5)()*g.goal*.55)+Math.floor(m*.45));
    o.push({...g,k:u.k,name:u.name,y:YP[(s*3+(i<0?2:i))%8],seat:s,row,l:10+Math.round(row/g.goal*13)*2,min:Math.floor(m)+1})
@@ -282,11 +282,13 @@ async function probe(){
   setNight()
  }catch(e){}
 }
-/* 뒤로가기: 창, 도안, 다른 탭을 한 겹씩 닫고 첫 화면에서만 앱을 나간다 */
+/* 뒤로가기: 창과 도안을 한 겹씩 닫고, 지금 있는 탭의 첫 화면에서 멈춘다. 다른 탭으로 넘어가지 않는다.
+   설치한 앱은 바닥에 한 겹(hG)을 늘 깔아 두어 뒤로 가기로 꺼지지 않는다. 브라우저에서는 첫 화면에서 평소처럼 나간다 */
+const hG=()=>+isApp();
 let hd=0,hWait=null,hBusy=false;
 // 교실에서 다른 칸을 보고 있으면 뒤로 가기가 먼저 '준비' 칸으로 돌아온다
 const edT=()=>bkMe?.[0]=='edu'?+([...document.querySelectorAll('.edk button')].findIndex(e=>e.getAttribute('aria-selected')=='true')>0):bkUp.some(q=>q[0]=='edu')?+((ED.v?ED.i:Math.max(0,EDU.findIndex(e=>!S.edu?.[e.i])))>=EDC[1][3]):0;
-const layers=()=>($('#cp').open?1:0)+(tab!='home')+(tab=='town'&&T.camp!=null)+!!view+($('#sheet').open?1+bkUp.length+edT():0)+(typeof BC!='undefined'&&!!BC);
+const layers=()=>hG()+($('#cp').open?1:0)+(tab=='town'&&T.camp!=null)+!!view+($('#sheet').open?1+bkUp.length+edT():0)+(typeof BC!='undefined'&&!!BC);
 function nav(){
  $('#app').inert=!!view||typeof BC!='undefined'&&!!BC;
  clearTimeout(hWait);
@@ -304,8 +306,9 @@ addEventListener('popstate',e=>{
   else if(BC)bcOff();
   else if(view)A.closeV();
   else if(T.camp!=null)campOut();
-  else{tab='home';render();scrollTo(0,0)}
+  else break
  }
+ nav()
 });
 $('#sheet').addEventListener('close',nav);
 addEventListener('keydown',e=>{if(e.key!='Escape'||e.isComposing||e.defaultPrevented||document.querySelector('dialog[open]'))return;if(typeof BC!='undefined'&&BC)bcOff();else if(view)A.closeV()});

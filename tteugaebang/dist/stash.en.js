@@ -271,13 +271,6 @@ function roundCut(img,sx,sy,sr,fz,seed=1){
  x.clip();
  const s=sr*N/2/r;
  x.drawImage(img,sx-s,sy-s,s*2,s*2,0,0,N,N);
- const g=x.createRadialGradient(88,78,20,120,120,112);
- g.addColorStop(0,'#ffffff30');
- g.addColorStop(.5,'#ffffff00');
- g.addColorStop(.8,'#30182400');
- g.addColorStop(1,'#30182470');
- x.fillStyle=g;
- x.fillRect(0,0,N,N);
  x.restore();
  return c
 }
@@ -369,10 +362,10 @@ const vivid=D=>{
 function realYarn(img,y){
  const N=240,p=document.createElement('canvas');
  p.width=p.height=N;
- const z=p.getContext('2d',{willReadFrequently:true}),b=hex(y.color),ln=mix(b,'#3a1a28',.66);
+ const z=p.getContext('2d',{willReadFrequently:true}),b=hex(y.color),ln=CRI,W=crW(24,4,rnd(parseInt(b.slice(1),16)%9973+11),1);
  z.imageSmoothingQuality='high';
  if(y.cut)z.drawImage(img,0,0,N,N);
- else{z.beginPath();z.arc(120,120,98,0,7);z.clip();const s=img.width/2*.9*120/98;z.drawImage(img,img.width/2-s,img.height/2-s,s*2,s*2,0,0,N,N)}
+ else{z.clip(new Path2D(crD(crA(crRing(120,120,98,98,18),rnd(parseInt(b.slice(1),16)%9973+5),1.1,6),1)));const s=img.width/2*.9*120/98;z.drawImage(img,img.width/2-s,img.height/2-s,s*2,s*2,0,0,N,N)}
  const I=z.getImageData(0,0,N,N),D=I.data;
  vivid(D);
  z.putImageData(I,0,0);
@@ -386,17 +379,8 @@ function realYarn(img,y){
  const c=document.createElement('canvas');
  c.width=c.height=N;
  const x=c.getContext('2d');
- for(let i=0;i<24;i++){const a=i/24*6.283;x.drawImage(sil,Math.cos(a)*5.5,Math.sin(a)*5.5)}
+ for(let i=0;i<24;i++){const a=i/24*6.283,d=4.6+W(i)*1.1;x.drawImage(sil,Math.cos(a)*d,Math.sin(a)*d)}
  x.drawImage(p,0,0);
- x.globalCompositeOperation='source-atop';
- const g=x.createRadialGradient(86,74,14,120,120,124);
- g.addColorStop(0,'#ffffff30');
- g.addColorStop(.45,'#ffffff00');
- g.addColorStop(.75,'#30182400');
- g.addColorStop(1,'#30182455');
- x.fillStyle=g;
- x.fillRect(0,0,N,N);
- x.globalCompositeOperation='source-over';
  if(y.fz){
   const F=rnd(11),ed=a=>{for(let r=119;r>30;r--){const X=120+Math.cos(a)*r|0,Y=120+Math.sin(a)*r|0;if(D[(Y*N+X)*4+3]>150)return r}return 0};
   x.lineCap='round';
@@ -450,60 +434,9 @@ const cyC=new Map();
 function cuteYarn(y){
  const b=hex(y.color),mx=(y.mix||[]).map(hex).filter(m=>m!=b),k=[b,mx,!!y.fz].join();
  if(cyC.has(k))return cyC.get(k);
- const N=240,r=96,c=document.createElement('canvas');
+ const N=240,c=document.createElement('canvas');
  c.width=c.height=N;
- const x=c.getContext('2d'),R=rnd(parseInt(b.slice(1),16)%9973+7),ln=mix(b,'#3a1a28',.62),sh=mix(b,'#3a1a28',.17),li=mix(b,'#ffffff',.34);
- x.lineCap=x.lineJoin='round';
- x.translate(120,120);
- const out=new Path2D();
- if(y.fz){
-  const n=30;
-  for(let i=0;i<=n*2;i++){
-   const a=i/n*3.1416,q=i%2?r+9+(i*7%5):r-3;
-   const X=Math.cos(a+(i%2?.05:0))*q,Y=Math.sin(a+(i%2?.05:0))*q;
-   i?out.quadraticCurveTo(Math.cos(a-.04)*(r+1),Math.sin(a-.04)*(r+1),X,Y):out.moveTo(X,Y)
-  }
-  out.closePath()
- }else out.arc(0,0,r,0,7);
- x.fillStyle=b;
- x.fill(out);
- x.save();
- x.clip(out);
- // 세 방향으로 감긴 굵은 가닥
- const S1=[b,...mx];
- [[-.5,0],[.62,1],[-1.35,2]].forEach(([an,l])=>{
-  x.save();
-  x.rotate(an);
-  if(l){x.beginPath();x.ellipse(0,l==1?46:52,r*1.25,r*(l==1?.62:.5),0,0,7);x.clip()}
-  const n=7,w=r*2/n;
-  for(let i=-1;i<=n;i++){
-   const Y=-r+(i+.5)*w,cl=mx.length&&(i+l)%2?mx[(i+l>>1&3)%mx.length]:b;
-   for(const[co,lw,d]of[[mix(cl,'#3a1a28',.26),w*1.06,2.5],[cl,w*.84,0],[mix(cl,'#ffffff',.38),w*.16,-w*.2]]){x.strokeStyle=co;x.lineWidth=lw;x.beginPath();x.moveTo(-r*1.3,Y+16+d);x.quadraticCurveTo(0,Y-20+d,r*1.3,Y+16+d);x.stroke()}
-  }
-  x.restore()
- });
- if(y.fz){
-  const P=[li,mix(b,'#ffffff',.6),sh,...mx.map(m=>mix(m,'#ffffff',.15))];
-  x.lineWidth=3;
-  for(let i=0;i<150;i++){
-   const a=R()*6.283,q=Math.sqrt(R())*r,h=a+(R()-.5)*2,L=8+R()*12;
-   x.strokeStyle=P[i%P.length]+'C0';
-   x.beginPath();
-   x.moveTo(Math.cos(a)*q,Math.sin(a)*q);
-   x.quadraticCurveTo(Math.cos(a)*q+Math.cos(h)*L*.6,Math.sin(a)*q+Math.sin(h)*L*.6,Math.cos(a)*q+Math.cos(h+.7)*L,Math.sin(a)*q+Math.sin(h+.7)*L);
-   x.stroke()
-  }
- }
- const g=x.createRadialGradient(-34,-42,12,0,0,r*1.12);
- g.addColorStop(0,'#ffffff4a');
- g.addColorStop(.5,'#ffffff00');
- g.addColorStop(1,'#3a1a2840');
- x.fillStyle=g;
- x.fillRect(-120,-120,240,240);
- x.restore();
- x.strokeStyle=ln;
- x.lineWidth=7;
- x.stroke(out);
+ yarnCv(c.getContext('2d'),yarnL(b,mx,y.fz?1:0,{w:1.7}),120,120,96);
  cyC.set(k,c);
  if(cyC.size>90)cyC.delete(cyC.keys().next().value);
  return c
@@ -1187,7 +1120,7 @@ let plB='';
 function palUI(){
  const s=$('#sheet').open?$('#sheet').scrollTop:0,y=Y(plB)||S.yarns.find(here)||S.yarns[0];
  plB=y.id;
- sheet(`<h2>Matching colors</h2><p class="pl">Which yarn will you use?</p>${pick('plb',plB,S.yarns.filter(here).map(y=>[y.id,`<svg class="yb0" viewBox="-15 -15 30 30">${ball(hex(y.color),13)}</svg>${esc(y.name)}`]))}<p class="pl">Tap one you like to start a new project in these colors</p>${palHtml(hex(y.color),'palGo')}<p class="muted">These are colors that go well together on the color wheel. If you have similar yarn on your shelf, we show it in that color.</p>`);
+ sheet(`<h2>Matching colors</h2><p class="pl">Which yarn will you use?</p>${pick('plb',plB,S.yarns.filter(here).map(y=>[y.id,`<svg class="yb0" viewBox="-15 -15 30 30">${ball(hex(y.color),13,[],{s:1})}</svg>${esc(y.name)}`]))}<p class="pl">Tap one you like to start a new project in these colors</p>${palHtml(hex(y.color),'palGo')}<p class="muted">These are colors that go well together on the color wheel. If you have similar yarn on your shelf, we show it in that color.</p>`);
  $('#sheet').scrollTop=s;
  dcSee()
 }

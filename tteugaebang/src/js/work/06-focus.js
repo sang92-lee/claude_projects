@@ -8,12 +8,6 @@ const cupA=(()=>{let v;return()=>v||(v=(()=>{
   cup:[...I(H,false,4.9),...I(H,false,1.7,'#FFF6E6',.05),F(B,'#FFF6E6',.9,.5),...I(B,true,2),F(crRing(0,-7,9,2.6),'#7A4A30'),...I(crRing(0,-7,9,2.6),true,1.8),F(crRing(-1,-7,4.4,1),'#C99A72'),F([[0,4.5],[0,4.5],[-4.6,.6],[-3.4,-2.6],[0,-1.3],[0,-1.3],[3.4,-2.6],[4.6,.6]],'#F28FA3')],
   tab:[...[-1,1].flatMap(u=>[...I([[u*14,3],[u*16,15],[u*18,27]],false,7.2),...I([[u*14,3],[u*16.2,15],[u*18,26.6]],false,3.4,'#C98F5E',.15)]),F(U,'#A9713A'),...I(U,true,2.5),F(T,'#E3AE78',.9,.5),[new Path2D(h[0]),'#F6D3A8',.5],[new Path2D(h[1]),'#F6D3A8',.9],...I(T,true,2.5),F(D,'#FFF6E6'),...I(D,true,1.8)]
  }})())})(),
-// 실뭉치. y 실, a b c 감긴 줄
-ballA=(()=>{let v;return()=>v||(v=(()=>{
- const r=rnd(31),C=crRing(0,0,18.6,18.6,16),A=crA(C,r,.3,1.8),h=crHatD(A,r,.8,9),L=o=>[[-14.5,o+6.5],[-6,o-2.5],[4,o-5],[15,o-3]];
- return{f:[[new Path2D(crD(A.map(q=>[q[0]+1.3,q[1]+.9]),1)),'y',0],[new Path2D(h[0]),'h',.6],[new Path2D(h[1]),'h',1]],
-  l:w=>[-9,-2,5].flatMap((o,i)=>crCv(L(o),false,w,'abc'[i],rnd(40+i),.3)),e:crCv(C,true,2.7,CRI,r,.35,1.6)}
-})())})(),
 // 바늘처럼 움직이는 것: 떨림을 표에서 꺼내 쓰므로 움직여도 깜빡이지 않는다
 crT=(r=>Array.from({length:128},()=>r()*2-1))(rnd(77)),
 crMv=(x,A,B,c,w,a,s)=>{const n=7,dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy)||1;x.strokeStyle=c;for(const[g,o]of[[w*.86,0],[w*.62,9]]){x.lineWidth=g;x.beginPath();for(let i=0;i<=n;i++){const v=i&&i<n?crT[(s+o+i)&127]*a:0,q=i/n,X=A[0]+dx*q-dy/l*v,Y=A[1]+dy*q+dx/l*v;i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke()}},
@@ -269,11 +263,7 @@ function drawKnit(x,k,t,paw,on){
  const yy=Y(pj?.yarn),yp=yy&&!pj.shot&&yim(yy);
  if(yp)x.drawImage(yp,-22*k,-22*k,44*k,44*k);
  else{
-  const B=ballA(),M=i=>mx.length?mx[i%mx.length]:mix(y,CRI,.3),C={y,h:crLt(y),a:M(0),b:M(1),c:M(2)};
-  x.scale(k,k);
-  crPut(x,B.f,C);
-  crPut(x,B[mx.length?'m':'n']||=B.l(mx.length?3.8:2),C);
-  crPut(x,B.e)
+  yarnCv(x,yarnL(y,mx,0,{w:2.8}),0,0,18.6*k)
  }
  x.restore();
  if(HAND&&pj)handDraw(x,k,t,z,cx,hy,E,prog(pj),flow,sw,y,hk);

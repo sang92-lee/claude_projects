@@ -408,7 +408,7 @@ a.btn{display:grid;place-items:center;text-decoration:none;box-sizing:border-box
 
 .dxg{background:var(--grp);border-radius:20px;padding:12px 14px 14px;margin-bottom:12px}.dxh{display:flex;align-items:center;gap:12px;margin-bottom:10px}.dxh>svg,.dxh>canvas{width:58px;height:74px;flex:none;opacity:.38;filter:grayscale(.7)}.dxg.ok .dxh>svg,.dxg.ok .dxh>canvas{opacity:1;filter:none}.dxh span{flex:1;min-width:0}.dxh b{display:block;font:700 16px var(--f)}.dxh small{font-size:13.5px;color:var(--sub)}.dxh em{font:700 15px var(--f);color:var(--sub)}
 .dxl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.dxl div{position:relative;text-align:center;background:var(--card);border-radius:14px;padding:6px 0 7px}.dxl svg,.dxl canvas{width:44px;height:44px;display:block;margin:0 auto 2px}.dxl .no svg,.dxl .no canvas{filter:brightness(0);opacity:.16}.dxl small{display:block;font-size:13px;white-space:nowrap;letter-spacing:-.05em}.dxl .no small{color:var(--sub)}.dxl i{position:absolute;right:4px;top:3px;font:700 11px/18px var(--f);min-width:18px;border-radius:9px;background:#F7CE72;color:#4B2E42}.dxg .btn{margin-top:12px}
-.dxb{top:calc(114px + var(--st));color:var(--ink)}.dxb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.dxb .dot{position:absolute;right:2px;top:2px}
+.dxb{top:calc(114px + var(--st));color:var(--ink)}.dxb svg,.dxb canvas{width:32px;height:32px}.dxb .dot{position:absolute;right:2px;top:2px}
 :root.night .dxl .no svg,:root.night .dxl .no canvas{filter:brightness(0) invert(1);opacity:.2}
 .mm{position:absolute;left:12px;top:calc(58px + var(--st));width:96px;height:112px;padding:4px;border-radius:18px;background:#FFFAF5c4;box-shadow:0 1px 6px #4d3a4a26;opacity:.92;transition:opacity .35s}.mm canvas{width:88px;height:104px;display:block}.mm.go{opacity:.5}.mm:active,.mm:focus-visible{opacity:1}.town.nomm .mm,.town.sit .mm,.town:not(.nomm) .mpb{display:none}
 .nmm{min-height:22px;margin:0 0 12px!important;font-size:14px;line-height:22px;color:var(--main)!important}.oc .nmm{margin:8px 0 0!important}
@@ -598,7 +598,7 @@ a.btn{display:grid;place-items:center;text-decoration:none;box-sizing:border-box
 .sqc{display:flex;gap:8px;margin-bottom:12px}.sqc[hidden]{display:none}
 #sheet .sqc textarea{min-height:0;margin:0}.sqc textarea{resize:none;overflow:hidden;height:46px;line-height:1.4;font-family:inherit;flex:1;min-width:0;font-size:16px;border:2px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--card);color:var(--ink)}
 .sqv button[aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--main);background:rgba(255,255,255,.28)}
-.dcs button.sqno{opacity:.55}.dcs button.sqno small{font-size:11px;line-height:1.25}
+.dcs.hos svg{aspect-ratio:132/168}.dcs button.sqno{opacity:.55}.dcs button.sqno small{font-size:11px;line-height:1.25}
 
 .mlr.nw{border-color:var(--main);background:#FFF3E3}
 .mln{float:right;font-style:normal;font-weight:800;font-size:12px;line-height:20px;min-width:20px;text-align:center;border-radius:10px;background:var(--main);color:#FFFDF8}
@@ -711,19 +711,26 @@ a.btn{display:grid;place-items:center;text-decoration:none;box-sizing:border-box
 :root[lang=ko] :is(.pcz,.pcg,.pcup){word-break:keep-all}
 /* 칭호 (디자인팀 art205t) */
 /* 칭호: 옷 안쪽 천 라벨 모양의 딱지, 고르는 창, 새 칭호 알림 */
-.ttl{position:relative;display:inline-block;box-sizing:border-box;max-width:100%;padding:3px 12px;border:1px solid #B98F6B;border-radius:4px;background:#FFF4E0;color:#4B3345;font:600 13px/18px var(--f);overflow-wrap:anywhere}
-.ttl:before,.ttl:after{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:0;border-left:2px dashed #D9788C}
-.ttl:after{left:auto;right:4px}
-.ttl.t1{background:#FBD9DF;border-color:#B4667A}.ttl.t2{background:#FBE09A;border-color:#A87B2C}
-.ttl.t1:before,.ttl.t1:after,.ttl.t2:before,.ttl.t2:after{border-color:#FFFAF0}
+/* 증표: 실에 매단 꼬리표. 몸(b)은 왼쪽 두 귀를 접은 모양이고, 그 위에 구운 머리 그림(ttl-i: 보강 고리·실 고리·수놓은 그림)을 얹는다. --td 는 꼬리표 높이, 머리 그림은 높이 28 기준으로 그렸다 */
+.ttl{--td:30px;--tb:#FFF4E0;--te:#B98F6B;position:relative;isolation:isolate;display:inline-block;box-sizing:border-box;max-width:100%;min-width:0;height:var(--td);vertical-align:middle;color:#4B3345;font:700 13.5px/18px var(--f)}
+.ttl.t1{--tb:#FBD9DF;--te:#B4667A}.ttl.t2{--tb:#FBE09A;--te:#A87B2C}
+.ttl>ttl-i{position:absolute;z-index:1;left:calc(var(--td)*-3/28);top:calc(var(--td)*-11/28);display:block;width:calc(var(--td)*44/28);height:calc(var(--td)*40/28);pointer-events:none}
+.ttl>ttl-i canvas{display:block;width:100%;height:100%}
+span.ttl>b{position:relative;display:block;box-sizing:border-box;max-width:100%;height:var(--td);padding:0 13px 0 calc(var(--td)*45/28);font:inherit;line-height:var(--td);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--te);border-radius:0 4px 4px 0;clip-path:polygon(calc(var(--td)*.3) 0,100% 0,100% 100%,calc(var(--td)*.3) 100%,0 70%,0 30%)}
+span.ttl>b:before{content:"";position:absolute;z-index:-1;inset:1.4px;border-radius:0 3px 3px 0;background:var(--tb);clip-path:polygon(calc(var(--td)*.3 - .6px) 0,100% 0,100% 100%,calc(var(--td)*.3 - .6px) 100%,0 calc(70% - .25px),0 calc(30% + .25px))}
+.ttl>b:after{content:"";position:absolute;inset:3.6px 3.6px 3.6px calc(var(--td)*.3 + 1px);border:1px solid var(--te);border-radius:2px;opacity:.38;pointer-events:none}
+.ttlv .ttlm{position:relative;z-index:1}.ttlv .ttl{margin-top:5px;transform:rotate(-2deg);transform-origin:calc(var(--td)*9/28) 50%}
+.ttln .ttl{--td:28px;font-size:13px;margin-top:11px;transform:rotate(-2deg);transform-origin:calc(var(--td)*9/28) 50%}
+/* 칭호가 길어 걸기 단추와 한 줄에 못 서면 단추가 아랫줄로 내려간다 (글을 자르지 않으려고) */
+.ttln{flex-wrap:wrap;justify-content:flex-end;row-gap:6px}
 
 /* 고르는 창 */
 .ttlv{position:sticky;top:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px;margin:0 -20px;padding:6px 20px 8px;background:var(--dbg)}
 .ttlm{max-width:100%;padding:4px 14px;border-radius:16px;background:#C24D6B;color:#fff;font:700 15px/22px var(--f);overflow-wrap:anywhere}
 .ttlr{position:relative;display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;min-height:60px;padding:8px 16px 8px 12px;text-align:left;color:var(--ink);background:none}
 .ttlr+.ttlr:before{content:"";position:absolute;left:64px;right:16px;top:0;height:1px;background:var(--ln2,var(--line))}
-.ttlr>i,.ttln>i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#FFF1DC}
-.ttlr>i svg,.ttln>i svg{display:block;width:28px;height:28px}
+.ttlr>i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#FFF1DC}
+.ttlr>i svg{display:block;width:28px;height:28px}
 .ttlr>.ttl0{box-sizing:border-box;border:2px dashed var(--sub);background:none;opacity:.6}
 .ttlr>span{flex:1;min-width:0}
 .ttlr b{display:block;font:600 15.5px/22px var(--f);overflow-wrap:anywhere}
@@ -739,9 +746,8 @@ button.ttlr:focus-visible{outline:3px solid var(--main);outline-offset:-3px;bord
 
 /* 새 칭호 알림: 위에서 살짝 내려왔다 사라진다 */
 .ttln{position:fixed;z-index:60;left:50%;top:calc(64px + var(--st));display:flex;align-items:center;gap:10px;box-sizing:border-box;width:max-content;max-width:min(360px,calc(100vw - 24px));padding:8px 8px 8px 10px;border-radius:18px;background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line),0 6px 20px #3b2a3633;transform:translateX(-50%);animation:ttln .28s cubic-bezier(.2,.8,.3,1);transition:opacity .2s}
-.ttln>span{flex:1;min-width:0}
+.ttln>span{flex:1 1 auto;min-width:0}
 .ttln small{display:block;font:500 12.5px/17px var(--f);color:var(--sub)}
-.ttln b{display:block;font:700 15.5px/21px var(--f);overflow-wrap:anywhere}
 .ttln .btn{flex:none;min-height:44px;margin-left:6px;padding:0 16px;border-radius:14px;font-size:14.5px}
 .ttln.bye{opacity:0}
 @keyframes ttln{from{opacity:0;transform:translate(-50%,-10px)}}
@@ -1316,7 +1322,7 @@ form[data-f]>details>summary::-webkit-details-marker{display:none}
 
 /* B7 방 제목: 이름은 다 보이고 칭호가 줄어든다 */
 .rf .tw1 h2{flex:none;max-width:100%}
-.rf .tw1 .ttl{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rf .tw1 .ttl{flex:0 1 auto;--td:22px;margin-top:5px;font-size:12px}.rf .tw1 .ttl>b{padding-right:9px}
 
 /* B8 켜고 끄는 줄 */
 .btn.dfx[aria-pressed=true]{box-shadow:none;color:var(--ink)}

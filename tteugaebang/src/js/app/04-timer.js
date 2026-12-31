@@ -202,7 +202,7 @@ pcSheet=p=>{
  clk=t=>{const d=new Date(t);return`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`},
  L=l.map((x,i)=>[X(i),Y(x[1])]),
  path=L.map(([x,y],i)=>{if(!i)return`M${x} ${y}`;const[a0,b0]=L[i-1],h=(x-a0)*.42;return`C${(a0+h).toFixed(1)} ${b0} ${(x-h).toFixed(1)} ${y} ${x} ${y}`}).join(''),
- ball=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="12" fill="#EE93A6" stroke="#6B3346" stroke-width="2.400"/><path d="M-8.500-3.500Q0-10.500 9-5M-10 2.500Q0-4.500 10.500 1M-5 9.500Q-2.500 3.500 7 5" fill="none" stroke="#B4506B" stroke-width="1.900" stroke-linecap="round"/></g>`,
+ ball=(x,y)=>`<g transform="translate(${x} ${y}) scale(.62)" fill="none" stroke-linecap="round" stroke-linejoin="round">${yarnSvg(yarnL('#EE93A6',[],0,{s:1,i:'#6B3346',d:'#B4506B'}))}</g>`,
  // 숫자는 점 위. 천장에 닿거나 실이 위에서 내려오면 아래
  tx=(x,y,s,an,dn)=>`<text x="${x}" y="${dn||y<34?y+29:y-17}" text-anchor="${an}">${pcM(s)}</text>`,
  g=n>1?`<svg class="pcgs" viewBox="0 0 ${W} ${H}" role="img" aria-label="지난 ${n}번 페이스: ${q.map(pcM).join(', ')}"><path class="av" d="M4 ${Y(a)}H${W-4}"/><path class="y1" d="${path}"/><path class="y2" d="${path}"/>${L.slice(0,-1).map(([x,y])=>`<circle class="dt" cx="${x}" cy="${y}" r="4.600"/>`).join('')}${ball(...L[n-1])}${tx(4,L[0][1],q[0],'start')}${tx(W-4,L[n-1][1],q[n-1],'end',L[n-2][1]<L[n-1][1])}</svg><div class="pcgx"><span>${day(l[0][0])}</span><span>위로 갈수록 빨라요</span><span>${day(l[n-1][0])}</span></div>`

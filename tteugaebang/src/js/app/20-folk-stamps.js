@@ -4,7 +4,7 @@
 const FMSC=[['#F09AAB','#8E4458','#FBD0D8'],['#F2C25B','#8A5F1E','#FBE3A6'],['#9CC4DE','#40677F','#D3E7F2'],['#A9CB8E','#557240','#D9EBC9'],['#C4A8DA','#6E5388','#E6D8F0']],
 fmsW=(s,g=0,x=0,z=1)=>`<svg class="fmsi" viewBox="-32 -32 64 64" aria-hidden="true"><g transform="translate(${x} ${x/3}) rotate(${g}) scale(${z})">${s}</g></svg>`,
 // 실뭉치 몸: 감긴 실 두 방향과 굴러 나온 실 끝
-fmsB=(c,d,l)=>`<path d="M13 15Q19 25 26 20T22 12" fill="none" stroke="${d}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 15Q19 25 26 20T22 12" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle r="21" fill="${c}" stroke="${d}" stroke-width="3"/><path d="M-15-9Q-6-20 8-16" fill="none" stroke="${l}" stroke-width="3.6" stroke-linecap="round"/><path d="M-18-3Q-3-14 16-11M-19 5Q-3-6 19-3" fill="none" stroke="${d}" stroke-width="2.6" stroke-linecap="round"/><path d="M-13 15Q-11 5 -1 1M-4 19Q-2 8 9 3M6 19Q8 11 17 7" fill="none" stroke="${d}" stroke-width="2.6" stroke-linecap="round"/>`,
+fmsB=(c,d,l)=>`<path d="M13 15Q19 25 26 20T22 12" fill="none" stroke="${d}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 15Q19 25 26 20T22 12" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g data-cr="1" transform="scale(1.06)" fill="none" stroke-linecap="round" stroke-linejoin="round">${yarnSvg(yarnL(c,[],0,{i:d,d,w:2.7}))}</g>`,
 // 보통 도장
 fmsBall=(c,d,l,a=0)=>fmsW(fmsB(c,d,l),a,-3,.96),
 // 특별 도장 1: 리본 묶은 실뭉치 (r 리본 색)

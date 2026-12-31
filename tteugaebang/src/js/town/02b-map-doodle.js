@@ -29,7 +29,7 @@ function dood(svg,K='',o={}){
  },
  box=(x,y,w,h,r)=>{r=Math.min(r,w/2,h/2);return r?`M${x+r} ${y}H${x+w-r}Q${x+w} ${y} ${x+w} ${y+r}V${y+h-r}Q${x+w} ${y+h} ${x+w-r} ${y+h}H${x+r}Q${x} ${y+h} ${x} ${y+h-r}V${y+r}Q${x} ${y} ${x+r} ${y}Z`:`M${x} ${y}H${x+w}V${y+h}H${x}Z`};
  for(const e of[...root.querySelectorAll('path,circle,ellipse,rect')]){
-  if(e.closest('defs,clipPath'))continue;
+  if(e.closest('defs,clipPath,[data-cr]'))continue;
   const f=e.getAttribute('fill'),N=k=>+e.getAttribute(k)||0,t=e.localName,big=t=='circle'&&N('r')>=12&&!e.hasAttribute('opacity')&&/^#[0-9a-f]{6}$/i.test(f||'');
   // 선 없이 칠만 한 큰 동그라미(실뭉치 나무)는 테두리를 만들어 준다
   let s=e.getAttribute('stroke'),w=+up(e,'stroke-width')||0;

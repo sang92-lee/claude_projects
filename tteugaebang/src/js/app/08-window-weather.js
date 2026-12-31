@@ -108,9 +108,10 @@ const wxTxt=()=>{
  const n={clear:'맑아요',few:'구름이 조금 있어요',cloud:'흐려요',fog:'안개가 꼈어요',rain:'비가 와요',snow:'눈이 와요',storm:'천둥번개가 쳐요'}[skyNow()];
  return S.room.sky!='auto'?'창밖은 꾸미기에서 고른 날씨예요':wxOk()?`${loc().n} ${wx.d}도, ${n}`:'날씨를 아직 못 받아왔어요'
 };
+// 뜨기 화면이 아니어도 꾸미기 창이 열려 있으면 미리 보는 그림에 쓸 방을 만든다
 async function room(){
  const el=$('.room');
- if(!el)return;
+ if(!el&&!$('#sheet #pv'))return;
  const my=++roomN,p=cur(),hour=skyHour(),done=S.projects.filter(p=>p.status=='done'&&p.photos?.length).slice(-2).reverse(),fr=[];
  fit();
  const ww=await wallSet().catch(()=>[]);

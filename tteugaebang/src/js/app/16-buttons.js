@@ -193,6 +193,7 @@ const A={
   if(a=='opt'){if(b=='mus'||b=='amb'||b=='clk')sound();if(b=='solo')render();return}
   const s=$('#sheet').scrollTop;
   render();
+  if(tab!='home'||view)room();
   if(n=='me.kind'||n=='me.color'||n=='me.cloth'||n=='me.acc')dcKeep(decoS)
  },
  mon(id){calM=new Date(calM.getFullYear(),calM.getMonth()+ +id,1);render()},

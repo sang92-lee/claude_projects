@@ -54,6 +54,7 @@ function decoS(t){
  <p class="pl">꾸밈</p>${pick('me.acc',S.me.acc,Object.entries(ACCS))}`}`:`<p class="pl">벽 색 (낮에 보여요)</p>${pick('room.wall',r.wall,Object.keys(WALLS).map((k,i)=>[k,WALLN[i]||k]))}<p class="pl">창밖</p>${pick('room.sky',r.sky,[['auto','지금 날씨'],['clear','맑음'],['rain','비'],['snow',LANG=='en'?'Snow':LANG=='ja'?'雪':'눈']])}${r.sky=='auto'?`<p class="pl">어디 날씨로 할까요? (날씨 자료: Open-Meteo)</p><div class="pick">${[...CITY.map(c=>c[0]),'내 위치'].map(n=>`<button data-a="city" data-v="${n}" aria-pressed="${loc().n==n}">${n}</button>`).join('')}</div>`:''}<p class="pl">담요 친구들 (지금은 앱 속 친구들이에요)</p>${pick('room.crowd',r.crowd,[[0,'나 혼자'],[4,'조금'],[9,'적당히'],[13,'북적북적']])}
  ${[['garland','꼬마전구']].map(([k,n])=>`<p class="pl">${n}</p>${pick('room.'+k,r[k],[[true,'두기'],[false,'치우기']])}`).join('')}`}<div class="dcend"><button class="btn main" data-a="close">다 꾸몄어요</button></div>`);
  drawPv();
+ if(tab!='home'||view||!bg||!meArt)room();
  dcSee()
 }
 // 옆으로 미는 줄: 고른 것이 처음부터 보이게 하고, 다시 그려도 보던 자리를 지킨다

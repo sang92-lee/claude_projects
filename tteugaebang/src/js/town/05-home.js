@@ -28,7 +28,7 @@ const PROP=[
  '',
  '<ellipse cy="2" rx="24" ry="6" fill="#4d3a4a" opacity=".2"/><path d="M0-30Q-34-40-30-74Q-6-66 0-34Q0-84 16-92Q30-62 2-32Q30-60 38-50Q32-28 0-28" fill="#7FA66A" stroke="#4F7446" stroke-width="3" stroke-linejoin="round"/><path d="M-20-32H20L15 2H-15Z" fill="#D98A62" stroke="#96543A" stroke-width="3" stroke-linejoin="round"/>',
  '<path d="M-80 0L-30-104H30L80 0Z" fill="#FFF1B8" opacity=".25"/><path d="M0 0V-100M-18 0H18" fill="none" stroke="#5A3650" stroke-width="5" stroke-linecap="round"/><path d="M-18-134H18L32-98H-32Z" fill="#F0C878" stroke="#A9762A" stroke-width="3" stroke-linejoin="round"/>',
- `<ellipse cy="2" rx="36" ry="7" fill="#4d3a4a" opacity=".2"/><g transform="translate(-14 -30)">${ball('#8FBAD6',15)}</g><g transform="translate(14 -31)">${ball('#F0C878',14)}</g><g transform="translate(0 -40)">${ball('#E58A9A',15)}</g><path d="M-34-28H34L26 2H-26Z" fill="#C99368" stroke="#8A5A34" stroke-width="3" stroke-linejoin="round"/><path d="M-31-18H31M-29-8H29" fill="none" stroke="#8A5A34" stroke-width="2.5"/>`,
+ `<ellipse cy="2" rx="36" ry="7" fill="#4d3a4a" opacity=".2"/><g transform="translate(-14 -30)">${ball('#8FBAD6',15,[],{s:1})}</g><g transform="translate(14 -31)">${ball('#F0C878',14,[],{s:1})}</g><g transform="translate(0 -40)">${ball('#E58A9A',15,[],{s:1})}</g><path d="M-34-28H34L26 2H-26Z" fill="#C99368" stroke="#8A5A34" stroke-width="3" stroke-linejoin="round"/><path d="M-31-18H31M-29-8H29" fill="none" stroke="#8A5A34" stroke-width="2.5"/>`,
  '<ellipse cy="2" rx="34" ry="7" fill="#4d3a4a" opacity=".2"/><path d="M26-8Q54-12 44-34" fill="none" stroke="#5A3650" stroke-width="9" stroke-linecap="round"/><path d="M-28 0Q-36-36-4-38Q32-38 30 0Z" fill="#F6E3C5" stroke="#5A3650" stroke-width="3"/><path d="M-36-34L-34-58L-20-48H-6L6-58L8-34Q6-18-14-18T-36-34Z" fill="#F6E3C5" stroke="#5A3650" stroke-width="3" stroke-linejoin="round"/><path d="M-27-36q4 4 8 0M-9-36q4 4 8 0M-17-29l3 3l3-3" fill="none" stroke="#5A3650" stroke-width="2.4" stroke-linecap="round"/><path d="M6-36Q20-34 22-20" fill="none" stroke="#E29A55" stroke-width="7" stroke-linecap="round"/>',
  '<ellipse cy="2" rx="34" ry="7" fill="#4d3a4a" opacity=".2"/><path d="M8-70V-150" fill="none" stroke="#5A3650" stroke-width="11"/><path d="M-32-68H32V-4H-32Z" fill="#7E8CB8" stroke="#4A5684" stroke-width="3"/><path d="M-20-54H20V-20H-20Z" fill="#3A2430"/><path d="M0-22Q-16-28-8-44Q0-36 4-50Q18-32 0-22Z" fill="#F2914A"/><path d="M-26-4V4M26-4V4" fill="none" stroke="#4A5684" stroke-width="6"/>'
 ];
@@ -201,9 +201,12 @@ async function dcPrev(at){
  b.replaceChildren(...C)
 }
 const dcSw=(i,j)=>i==0?`<svg viewBox="0 0 104 104"><path d="M0 0H104V104H0Z" fill="${j==4?mix(S.roof||ROOF[0],'#23244E',.78):mix(S.roof||ROOF[0],'#FFF3E6',.72)}"/>${wallS(j,104,'',mix(j==4?'#5A5B86':mix(S.roof||ROOF[0],'#FFF3E6',.72),'#ffffff',.5),S.roof||ROOF[0])}</svg>`:i==1?`<svg viewBox="0 312 88 88">${floorS(j,88)}</svg>`:j?`<svg viewBox="${i==4?'-36 -74 72 80':'-80 -154 160 164'}">${(i==4?YARD:PROP)[j]}</svg>`:'<svg viewBox="-20 -20 40 40"><path d="M-9-9L9 9M9-9L-9 9" stroke="#C9A08A" stroke-width="4" stroke-linecap="round" fill="none"/></svg>';
+// 집 모양 줄: 모자 집은 늘, 나머지는 도감에서 다 모은 집만
+const hoOk=i=>!i||(i<5?dxN(i-1)>4:uqN()>=CAS),
+hoRow=()=>`<p class="pl">집 모양</p><div class="dcs hos">${HOUSE.map((n,i)=>{const ok=hoOk(i);return`<button type="button" data-a="hoSet" data-id="${i}" class="${ok?'':'sqno'}" aria-pressed="${(S.ho||0)==i}"><svg viewBox="-66 -152 132 168" aria-hidden="true">${hutS(S.roof||ROOF[0],1,i).replace(/<\/?svg[^>]*>/g,'')}</svg><small>${n}${ok?'':`<br>${i<5?`${dxN(i-1)}/5`:`${uqN()}/${CAS}`} 모음`}</small></button>`}).join('')}</div>`;
 function decoSheet(){
  const D=dcOf({dc:S.deco});
- sheet(`<div class="dhd"><h2>꾸미기</h2><div class="hall dch" aria-hidden="true"><div></div></div><button class="x" data-a="close" aria-label="닫기">×</button>${dcTabs('house')}</div><p class="pl">집 색</p><div id="roofs">${roofs(S.roof||ROOF[0])}</div>${DECO.map(([n,l],i)=>i==2||i==3?'':`<p class="pl">${n}${i==4?' (밖에서 보여요)':''}</p><div class="dcs">${l.map((t,j)=>`<button data-a="dcSet" data-id="${i}${j}" aria-pressed="${D[i]==j}">${dcSw(i,j)}<small>${t}</small></button>`).join('')}</div>`).join('')}<div class="dcend"><button class="btn main" data-a="dcDone">다 꾸몄어요</button></div>`);
+ sheet(`<div class="dhd"><h2>꾸미기</h2><div class="hall dch" aria-hidden="true"><div></div></div><button class="x" data-a="close" aria-label="닫기">×</button>${dcTabs('house')}</div><p class="pl">집 색</p><div id="roofs">${roofs(S.roof||ROOF[0])}</div>${hoRow()}${DECO.map(([n,l],i)=>i==2||i==3?'':`<p class="pl">${n}${i==4?' (밖에서 보여요)':''}</p><div class="dcs">${l.map((t,j)=>`<button data-a="dcSet" data-id="${i}${j}" aria-pressed="${D[i]==j}">${dcSw(i,j)}<small>${t}</small></button>`).join('')}</div>`).join('')}<div class="dcend"><button class="btn main" data-a="dcDone">다 꾸몄어요</button></div>`);
  dcPrev();
  dcSee()
 }
@@ -280,6 +283,16 @@ Object.assign(WA,{
   save();
   for(const b of document.querySelectorAll(`[data-a=dcSet][data-id^="${i}"]`))b.setAttribute('aria-pressed',b.dataset.id==v);
   dcPrev(i==3?1:i==2?0:null)
+ },
+ hoSet(i){
+  if(!hoOk(+i))return toast(+i<5?`주운 것 도감에서 ${jo(HOUSE[+i],'을','를')} 다섯 가지 다 모으면 바꿀 수 있어요`:'드문 보물을 네 가지 모으면 털실 성을 지을 수 있어요');
+  S.ho=+i;
+  save();
+  hap('tap');
+  const y=$('#sheet').scrollTop,x=$('#sheet .hos')?.scrollLeft||0;
+  decoSheet();
+  $('#sheet').scrollTop=y;
+  const r=$('#sheet .hos');if(r)r.scrollLeft=x
  },
  async dcDone(){while(sending)await new Promise(r=>setTimeout(r,100));await twSync(1);house(S.town.id)},
  twEnter(){const n=T.near2;n&&enter(n[1],n[2],n[3])},

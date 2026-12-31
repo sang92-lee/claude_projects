@@ -1,5 +1,5 @@
-/* ---------- 칭호 딱지 ----------
-   옷 안쪽에 다는 천 라벨 모양. 지도에서는 이름표 바로 아래에 매달린다. t는 천 색: 0 크림, 1 분홍(천 단), 2 노랑(만 단). 순위가 아니라 실 색이 다른 것뿐이다
+/* ---------- 칭호 증표 ----------
+   실에 매단 꼬리표 모양. 왼쪽 구멍에 실 고리를 꿰었고, 그 옆에 칭호 그림을 수놓은 동그란 천을 붙였다. 지도에서는 이름표 바로 아래에 매달린다. t는 천 색: 0 크림, 1 분홍(천 단), 2 노랑(만 단). 순위가 아니라 실 색이 다른 것뿐이다
    n 이름과 h 얻는 법은 예시 글이니 정한 글로 바꿔 쓰면 된다 */
 const TTL={
  new:{n:'뜨내기',h:'뜨숲에 이사 오면 받아요'},
@@ -148,35 +148,77 @@ ttlIc=k=>{
   // 실뭉치 진 거북이
   turtle:()=>f('M5 22H10.5V27.5H5ZM16 22H21.5V27.5H16Z','#A9CF8B')+f('M19 22Q23 21 22 16Q21.5 10.5 26 10.5T30 15Q30 24 20 24Z','#A9CF8B')+b(12.5,15,9.5,'#EE93A6')+s('M3 23.5H21',2.2)+'<circle cx="27" cy="14.5" r="1.4" fill="#6B4636"/>'+s('M26 18Q27.3 18.7 28.3 17.7',1.3)
  })[k]()}</svg>`},
-// 창과 방에서 쓰는 딱지
-ttlTag=k=>TTL[k]?`<span class="ttl t${TTL[k].t||0}">${TTL[k].n}</span>`:'';
+/* 꼬리표 머리 그림: 구멍 보강 고리, 구멍에 꿴 실 고리, 수놓은 그림. 꼬리표 몸(바탕과 테두리)은 따로 그리고 이 그림을 그 위에 얹는다
+   큰 것(창·방·알림): 꼬리표 높이 28 기준, viewBox 0 0 44 40 안에서 꼬리표 왼쪽 위 모서리가 (3,11)
+   작은 것(지도): 꼬리표 높이 15.5 기준, viewBox 0 0 26 20 안에서 꼬리표 왼쪽 위 모서리가 (1.5,3.5). 실 고리는 짧게, 천 조각 없이 그림만 */
+ttlHd=(k,mini)=>{
+ const[bg,ed,st]=TTLC[TTL[k].t||0],O='#6B4636',
+ ln=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,
+ // 실 고리: 뒷가닥(f에서 꼬리표 뒤로 들어감)을 먼저 그리고, 그 끝을 꼬리표 윗변(c)으로 덮은 다음, 구멍에서 나온 앞가닥(a)을 얹는다
+ yarn=(a,f,c,w,v)=>ln(f,O,w)+ln(f,st,v)+c+ln(a,O,w)+ln(a,st,v)+ln(f.split('C')[0]+'l0 .01',st,v),
+ pic=(x,y,w)=>ttlIc(k).replace('<svg ',`<svg x="${x}" y="${y}" width="${w}" height="${w}" `);
+ return mini?`<svg viewBox="0 0 26 20"><circle cx="6.9" cy="11.25" r="2.75" fill="#FFFDF6" stroke="${ed}" stroke-width="1"/><circle cx="6.9" cy="11.25" r="1.25" fill="${O}"/>${yarn('M6.9 11.2C5.9 8 5.6 4 7.7 2.2C9.3 1 11.5 1.8 11 3.3','M11 3.3C10.8 3.9 10.6 4.2 10.3 4.8',`<path d="M8.7 4.5H11.7V6H8.7Z" fill="${bg}"/><path d="M8.7 4H11.7" stroke="${ed}" stroke-width="1"/>`,2.2,1)}${pic(12.2,5,12.5)}</svg>`
+ :`<svg viewBox="0 0 44 40"><circle cx="12" cy="25" r="5" fill="#FFFDF6" stroke="${ed}" stroke-width="1.5"/><circle cx="12" cy="25" r="2.7" fill="${O}"/><circle cx="31.5" cy="25" r="11.6" fill="#FFFDF6"/><circle cx="31.5" cy="25" r="10.3" fill="none" stroke="${ed}" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="2.1 2.5"/>${yarn('M12 25C10.2 19 9.4 9 13.5 4.2C16 1.3 20.6 2.6 20.1 6.6','M20.1 6.6C19.8 8.7 18.8 10.2 17.6 12.4',`<path d="M14.4 12H21.4V14.3H14.4Z" fill="${bg}"/><path d="M14.4 11.7H21.4" stroke="${ed}" stroke-width="1.5"/>`,3.3,1.6)}${pic(23.2,16.7,16.6)}</svg>`},
+// 한 번 구운 머리 그림을 두고 쓴다 (삼성 인터넷이 SVG 색을 바꾸므로 캔버스로). w는 구울 너비 픽셀
+TTLH=new Map(),
+ttlHead=(k,w,mini)=>{const id=k+'|'+w+'|'+(mini?1:0);let p=TTLH.get(id);if(!p){p=Promise.resolve().then(()=>bake(ttlHd(k,mini),w,Math.round(w*(mini?20/26:40/44))));TTLH.set(id,p);p.catch(()=>TTLH.delete(id));if(TTLH.size>80)TTLH.delete(TTLH.keys().next().value)}return p},
+// 창·방·알림에서 쓰는 증표
+ttlTag=k=>TTL[k]?`<span class="ttl t${TTL[k].t||0}"><ttl-i k="${k}"></ttl-i><b>${TTL[k].n}</b></span>`:'';
+// <ttl-i k="칭호">: 붙는 자리에서 스스로 구운 머리 그림을 채운다
+if(typeof customElements=='object'&&!customElements.get('ttl-i'))customElements.define('ttl-i',class extends HTMLElement{
+ connectedCallback(){
+  const k=this.getAttribute('k');
+  if(!TTL[k])return;
+  this.setAttribute('aria-hidden','true');
+  ttlHead(k,Math.round(50*dpr())).then(c=>{
+   if(!this.isConnected)return;
+   const v=document.createElement('canvas');
+   v.width=c.width;v.height=c.height;
+   v.getContext('2d').drawImage(c,0,0);
+   this.replaceChildren(v)
+  },()=>{})
+ }
+});
 
 /* 지도: X와 y는 이름표(pill)에 준 값 그대로, z는 이름표 크기. 배율 k는 pill과 같다 */
 const TTLF='"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif',TTLW=new Map(),
-ttlW=(x,k,t)=>{const q=t+k;if(!TTLW.has(q)){x.font=`600 ${10.6*k}px ${TTLF}`;TTLW.set(q,x.measureText(t).width/k+16);if(TTLW.size>99)TTLW.delete(TTLW.keys().next().value)}return TTLW.get(q)};
+ttlW=(x,k,t)=>{const q=t+k;if(!TTLW.has(q)){x.font=`600 ${10.6*k}px ${TTLF}`;TTLW.set(q,x.measureText(t).width/k+31.5);if(TTLW.size>99)TTLW.delete(TTLW.keys().next().value)}return TTLW.get(q)};
+/* 지도 증표: 꼬리표 몸과 머리 그림을 칭호마다 한 장으로 구워 두고, 프레임마다 그 한 장과 글자만 그린다. 머리 그림은 다 구워지면 그 장에 얹힌다
+   꼬리표 높이 15.5. 실 고리는 위로 2.3만 나와서 이름표에 닿지 않는다 */
+const TTLP=new Map(),
+ttlPlate=(key,k,w)=>{
+ const id=key+'|'+k+'|'+w;
+ let c=TTLP.get(id);
+ if(c)return c;
+ const[bg,ed]=TTLC[TTL[key].t||0],h=15.5;
+ c=document.createElement('canvas');
+ c.width=Math.ceil((w+3)*k);
+ c.height=Math.ceil(20*k);
+ const x=c.getContext('2d');
+ x.scale(k,k);
+ x.translate(1.5,3.5);
+ // 몸: 왼쪽 두 귀를 접은 꼬리표
+ x.beginPath();
+ x.moveTo(5,.5);x.lineTo(w-2,.5);x.quadraticCurveTo(w-.5,.5,w-.5,2);x.lineTo(w-.5,h-2);x.quadraticCurveTo(w-.5,h-.5,w-2,h-.5);x.lineTo(5,h-.5);x.lineTo(.5,h-5);x.lineTo(.5,5);
+ x.closePath();
+ x.fillStyle=bg;x.fill();
+ x.strokeStyle=ed;x.lineWidth=1;x.lineJoin='round';x.stroke();
+ x.setTransform(1,0,0,1,0,0);
+ ttlHead(key,Math.round(26*k),1).then(v=>x.drawImage(v,0,0),()=>{});
+ TTLP.set(id,c);
+ if(TTLP.size>60)TTLP.delete(TTLP.keys().next().value);
+ return c
+};
 function ttlDraw(x,k,key,X,y,z=12.5){
  const q=TTL[key];
  if(!q)return;
- const[bg,ed,st]=TTLC[q.t||0],w=ttlW(x,k,q.n),h=15.5,L=X-w/2,U=y+z*.8+1.5;
- x.fillStyle=bg;
- x.strokeStyle=ed;
- x.lineWidth=k;
- x.beginPath();
- x.roundRect(L*k,U*k,w*k,h*k,3*k);
- x.fill();
- x.stroke();
- // 양 끝을 꿰맨 실
- x.strokeStyle=st;
- x.lineWidth=1.5*k;
- x.lineCap='round';
- x.beginPath();
- for(const a of[L+3.6,L+w-3.6])for(const b of[4,8.6]){x.moveTo(a*k,(U+b)*k);x.lineTo(a*k,(U+b+2.6)*k)}
- x.stroke();
+ const w=ttlW(x,k,q.n),L=X-w/2,U=y+z*.8+3,c=ttlPlate(key,k,w),m=x.getTransform();
+ x.drawImage(c,Math.round((L-1.5)*k+m.e)-m.e,Math.round((U-3.5)*k+m.f)-m.f);
  x.font=`600 ${10.6*k}px ${TTLF}`;
  x.fillStyle='#4B3345';
  x.textAlign='center';
  x.textBaseline='middle';
- x.fillText(q.n,X*k,(U+h/2+.6)*k)
+ x.fillText(q.n,(X+9.5)*k,(U+15.5/2+.6)*k)
 }
 /* 여럿 모였을 때: 내 것은 늘, 다른 사람은 가까운 넷까지만. 이름표, 다른 사람 몸, 먼저 놓인 딱지와 겹치면 그 사람 것은 쉬어 간다
    P=[{k:칭호,X,y,me:1}] (칭호가 없는 사람도 k 없이 넣으면 얼굴을 안 가린다), lab은 이름표 목록 그대로 */
@@ -187,7 +229,7 @@ function ttlAll(x,k,P,lab){
  let n=0;
  for(const p of P.filter(p=>TTL[p.k]).sort((a,b)=>(b.me||0)-(a.me||0)||d(a)-d(b))){
   if(!p.me&&(n>3||d(p)>190))break;
-  const w=ttlW(x,k,TTL[p.k].n),U=p.y+(p.z||12.5)*.8+1.5,b=[p.X-w/2,U,p.X+w/2,U+15.5];
+  const w=ttlW(x,k,TTL[p.k].n),U=p.y+(p.z||12.5)*.8+3,b=[p.X-w/2,U-2,p.X+w/2,U+15.5];
   if(!p.me){if(B.some(q=>!(q[4]==p.X&&q[5]==p.y)&&b[0]<q[2]+2&&b[2]>q[0]-2&&b[1]<q[3]&&b[3]>q[1]))continue;n++}
   B.push([...b]);
   ttlDraw(x,k,p.k,p.X,p.y,p.z)
@@ -216,7 +258,7 @@ ttlPick=(me,on,got,G=TTLG)=>{
  }).join('')}`:''}`
 };
 // 새 칭호 알림. body 끝에 넣고 5초쯤 뒤 .bye 를 붙였다가 지운다
-const ttlNew=k=>`<div class="ttln" role="status"><i>${ttlIc(k)}</i><span><small>새 칭호를 받았어요</small><b>${TTL[k].n}</b></span><button type="button" class="btn" data-a="ttlSet" data-id="${k}">걸기</button></div>`;
+const ttlNew=k=>`<div class="ttln" role="status"><span><small>새 칭호를 받았어요</small>${ttlTag(k)}</span><button type="button" class="btn" data-a="ttlSet" data-id="${k}">걸기</button></div>`;
 
 /* ---------- 칭호 얻기: 뜨다 보면 저절로 생기고, 한 번 얻으면 안 사라진다. 벌도 순위도 없다 ---------- */
 const ttlS=()=>S.tt||={got:{},on:'',owl:[],dawn:[]},

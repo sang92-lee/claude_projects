@@ -294,7 +294,18 @@ function dxKnit(){
  setTimeout(()=>toast(q.full?`毛糸かごから${q.n}を発見！${jo(DEX[q.i].n,'を','を')}建てられます`:`${Math.round(r)}段編んだら、毛糸かごから${jo(q.n,'が','が')}出てきました`),700)
 }
 const dxDot=()=>$('.dxb .dot')?.toggleAttribute('hidden',!S.dxn);
-const HB='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16l-1.700 9.200H5.700zM7.500 10Q8 4.500 12 4.500T16.500 10M9 13.500v3M12 13.500v3M15 13.500v3"/></svg>';
+/* 도감 단추 그림: 숲에서 주운 것을 붙여 두는 채집 수첩(도토리 붙은 초록 공책). 코코 단추와 같은 크레용 */
+const dxIM=[];
+function dxIc(){
+ return dxIM[0]||=(()=>{
+  const r=rnd(78),F=(p,c,e=.15)=>`<path d="${crD(crA(p,r,e,1.3),1)}" fill="${c}" stroke="none"/>`,I=(p,z,w,c=CRI,a=.12)=>crInk(p,z,w*.74,c,r,a,1.1),
+  // 도토리: 알, 깍지, 꼭지
+  ac=(x,y,s)=>{const N=[[x-4*s,y-1*s],[x-3.6*s,y+3.5*s],[x,y+6.6*s],[x+3.6*s,y+3.5*s],[x+4*s,y-1*s],[x,y-2*s]],C=[[x-5*s,y-1*s],[x-4.2*s,y-4.4*s],[x,y-5.8*s],[x+4.2*s,y-4.4*s],[x+5*s,y-1*s],[x,y-.2*s]];return F(N,'#EDBE62')+I(N,true,1.5)+I([[x,y-5.4*s],[x+.6*s,y-7.6*s],[x+2*s,y-8.6*s]],false,1.7)+F(C,'#A9744F')+I(C,true,1.5)};
+  const C=[[-9.5,-11.5],[-9.5,-11.5],[8.5,-12.5],[10,-11],[10.5,11],[9,12.5],[-9,12.5],[-9,12.5]],S=[[-9.5,-11.5],[-9.5,-11.5],[-5.2,-11.8],[-5.2,-11.8],[-4.8,12.5],[-4.8,12.5],[-9,12.5],[-9,12.5]],L=[[-2,-7.5],[-2,-7.5],[7,-8],[7,-8],[7.4,-2.6],[7.4,-2.6],[-1.8,-2.2],[-1.8,-2.2]];
+  const o=`<g transform="rotate(-7)">`+F([[-7.5,-9.5],[11.5,-10.5],[12.5,13.5],[-7,14]],'#FFF6E2')+I([[10.5,13.6],[-7,14]],false,1.3)+I([[12.3,-9],[12.5,13.4],[10.5,13.6]],false,1.3)+F(C,'#8FC273')+crHat(crA(C,r,.1,1.3),'#B9DDA0',r,.6,7)+F(S,'#5E9A58')+I(C,true,1.7)+I([[-5.2,-11.6],[-4.8,12.3]],false,1.2)+F(L,'#FFF6E2')+I(L,true,1.1)+I([[.5,-5],[5,-5.3]],false,1,'#B9A58E',.03)+ac(2.8,4.6,.86)+I([[6,-12.6],[6.3,-15.4]],false,3)+I([[6,-12.4],[6.3,-15.2]],false,1.5,'#D9536F',.03)+`</g>`
+  return`<svg viewBox="-17 -17 34 34" aria-hidden="true"><g data-cr="1" fill="none" stroke-linecap="round" stroke-linejoin="round">${o}</g></svg>`
+ })()
+}
 function dexSheet(){
  S.dxn=0;
  save();

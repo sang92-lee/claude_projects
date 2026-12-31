@@ -1,7 +1,18 @@
 /* ---------- 코코: 마을을 굴러다니는 안내 실뭉치 (사람 아님, 준비해 둔 답만 한다) ---------- */
 // 폰마다 한 명씩 따로 나온다. 서버로 보내는 것은 없다
 const CO={x:0,y:0,on:0,path:[],sp:80,next:0,dir:1,tr:[],say:'',st:0,q:[],gap:0,key:'',was:[],tour:null,log:[]};
-const coS=(z=0)=>dood(`<svg viewBox="-32 -62 64 70"><path d="M2-42Q-8-56 4-58Q14-57 8-49Q3-44 0-49" fill="none" stroke="#C98F2E" stroke-width="3.4" stroke-linecap="round"/><g transform="translate(0 -21)">${ball('#F5CB6B',22)}<circle r="22" fill="none" stroke="#C98F2E" stroke-width="2.4"/><ellipse cy="2" rx="16" ry="11.500" fill="#F9DB92"/>${z?'<path d="M-10 0q3 3 6 0M4 0q3 3 6 0" fill="none" stroke="#5A3650" stroke-width="2.4" stroke-linecap="round"/>':'<circle cx="-7" r="3.200" fill="#5A3650"/><circle cx="7" r="3.200" fill="#5A3650"/><circle cx="-6" cy="-1.200" r="1.100" fill="#fff"/><circle cx="8" cy="-1.200" r="1.100" fill="#fff"/>'}<ellipse cx="-12" cy="5" rx="3.200" ry="2.200" fill="#F09A9F"/><ellipse cx="12" cy="5" rx="3.200" ry="2.200" fill="#F09A9F"/><path d="M-3 5q3 3.500 6 0" fill="none" stroke="#5A3650" stroke-width="2.200" stroke-linecap="round"/></g></svg>`,'co'+z,{m:1,c:.18});
+/* 코코: 노란 실뭉치 몸, 머리 고리, 웃는 눈과 볼. z 는 눈 감은 얼굴 */
+const coM=[];
+function coS(z=0){
+ return coM[z]||=(()=>{
+  const r=rnd(220+z),Y='#F5CB6B',I=(p,w,c,a=.2)=>crInk(p,false,w,c,r,a,1.3),
+  // 고리: 몸 안쪽에서 시작해서 한 바퀴 감기고 제 줄 위에서 끝난다
+  lp=[[.5,-39],[-.5,-45],[-3,-50],[-3.6,-55],[0,-58.9],[5,-58.6],[7.7,-54.5],[5.6,-50],[1,-48.5],[-2.6,-50.6]],
+  ck=u=>crInk([-3.6,-2.1,-.8,.6,1.8,3,3.9].map((v,i)=>[u*13.6+v,-15.2+(i%2?-1.8:1.6)+(r()-.5)*.6]).flatMap((v,i)=>i&&i<6?[v,v]:[v]),false,1.5,'#FF93A4',r,.1,1),
+  eye=z?[-1,1].map(u=>I([[u*8-3.2,-19.8],[u*8,-17.6],[u*8+3.2,-19.8]],2,CRI,.1)).join(''):[-1,1].map(u=>`<path d="${crEl(u*8,-20,2.9,3.4,r)}" fill="${CRI}" stroke="none"/>`).join('');
+  return`<svg viewBox="-32 -62 64 70"><g data-cr="1" fill="none" stroke-linecap="round" stroke-linejoin="round">${I(lp,4.3,CRI)}${I(lp,2.1,Y,.1)}<g transform="translate(0 -21) scale(1.1)">${yarnSvg(yarnL(Y,[],0,{d:'#D79A2E',face:1,w:1.75}))}</g>${ck(-1)}${ck(1)}${eye}${I([[-3,-16.4],[-1.2,-14.2],[1.2,-14.2],[3,-16.4]],1.8,CRI,.08)}</g></svg>`
+ })()
+}
 const coOn=()=>S.opt.co!==false;
 function coSay(...l){CO.q=l.filter(Boolean);CO.say=CO.q.shift()||'';CO.st=performance.now();CO.gap=CO.st}
 const coLen=s=>2200+s.length*95;
@@ -147,12 +158,12 @@ function coDraw(x,I,lab,see,t,dt,now){
    // 뒤로 풀리는 실 한 가닥
    const P=CO.tr;
    if(P.length>1){
-    x.strokeStyle='#C98F2E';
-    x.lineWidth=5;
+    x.strokeStyle=CRI;
+    x.lineWidth=5.2;
     for(let z=0;z<2;z++){
      x.beginPath();
      P.forEach(([a,b],i)=>{const o=Math.sin(i*1.3)*3.5;i?x.lineTo(a,b+o):x.moveTo(a,b+o)});
-     x.lineTo(CO.x-CO.dir*8,CO.y-2);
+     x.lineTo(CO.x-CO.dir*8,CO.y-4-j);
      x.stroke();
      x.strokeStyle='#F5CB6B';
      x.lineWidth=2.6

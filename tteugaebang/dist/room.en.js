@@ -286,6 +286,9 @@ const rmIn=q=>!!SQ&&!SQ.ex&&!!$('.sqv')&&(q||$('#sheet').open)&&(!SQ.ro||!!SQ.li
 // 방에서는 창을 닫는 단추 대신 문으로 나간다. 안 보이는 단추는 화면을 읽어 주는 기능과 글자판을 쓰는 사람을 위한 것이다
 function rmX(){const x=$('#sheet .x'),on=rmIn()&&!!window.RMB;if(!x||!$('.sqv'))return;x.classList.toggle('xr',on);x.dataset.a=on?'sqExit':'close';$('.rf')?.classList.toggle('vw',!on);x.setAttribute('aria-label',on?'Leave through the door':'Close')}
 let rmSt=0;
+// 뒤로 가기(또는 ×)를 한 번 누르면 알려 주고, 이어서 한 번 더 누르면 깔개로 걸어 나간다. 한 번의 누름이 두 번으로 세어지지 않게 사이를 둔다
+let rmBk=0,rmBq=null;
+function rmBack(){const t=Date.now(),d=rmBq==SQ?t-rmBk:1e9,me=S.town?.id||'me',p=SQ?.pp.get(me);if(d<400)return;if(d<4000&&p){rmBk=0;return sqMove(me,160,390,p=>sqOut(p))}rmBk=t;rmBq=SQ;hap(8);toast('Press once more to leave the room')}
 function rmStay(){const v=$('.sqv');v.classList.remove('mt');void v.offsetWidth;v.classList.add('mt');clearTimeout(rmSt);rmSt=setTimeout(()=>v.classList.remove('mt'),1700);hap(8);toast('Walk down to the mat by the door to go outside')}
 function sqBye(){if(!SQ)return;clearInterval(SQ.tm);for(const p of SQ.pp.values())clearTimeout(p.pk);if(SQ.dt)sqSv();if(SQ.on){lvSend({r:0});LV.px=null}SQ.on=0;SQ.in=0}
 
@@ -342,16 +345,16 @@ function sqLeg(i,p,x,y,then){const y0=p.y,d=Math.hypot(x-p.x,y-p.y),s=Math.max(.
 // 멈춘 자리에서: 의자 앞이면 앉고, 큰 가구 뒤면 숨는다. 자리만 보고 정해서 친구 화면에서도 똑같이 보인다
 function sqRest(p,z){if(!SQ||!window.RMB||!p.e.isConnected)return;const n=SQ.o.n,F=SQ.o.it.filter(q=>q.t=='f'&&rmA(q)&&!rmRug(q)),near=L=>L.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
  const hide=near(F.filter(q=>{const a=rmA(q),k=rmK(n,q);return a.hide&&Math.abs(q.x+a.hide.x*k-p.x)<a.w*k*.36&&p.y<q.y-6*k&&p.y>q.y+(a.hide.y-16)*k}));
- if(hide)return sqHide(p,hide);
  const sit=near(F.filter(q=>{const a=rmA(q),k=rmK(n,q);return a.sit&&Math.abs(q.x-p.x)<a.w*k*.46&&p.y>q.y-(a.hide?6:44)*k&&p.y<q.y+12}));
+ if(hide&&sit&&hide!=sit){const h=rmA(hide).hide,k=rmK(n,hide);if(Math.hypot(sit.x-p.x,sit.y-p.y)>Math.hypot(hide.x+h.x*k-p.x,hide.y+h.y*k-p.y))return sqHide(p,hide)}else if(hide)return sqHide(p,hide);
  if(sit){const a=rmA(sit),k=rmK(n,sit);sqPos(p,sit.x+a.sit[0]*k,sit.y+a.sit[1]*k,12+sit.y,z?0:.25);p.b.style.setProperty('--nm',Math.round((4-a.sit[1]*k)/.878+92.5)+'%');
   const on=()=>{if(p.e.isConnected&&p.at==sit){p.e.classList.add('sit');sqFront(p,sit)}},K=sit.v+'';p.at=sit;if(p.sk==K)return on();
   Promise.resolve(bake(sqSeat(p.q,sit.v),196,266)).then(c=>{if(p.at!=sit)return;p.e.querySelector('.sqst')?.remove();c.className='sqst';p.e.append(c);p.sk=K;on()})}}
 function sqHide(p,q){const h=rmA(q).hide,k=rmK(SQ.o.n,q),z=9+q.y,down=()=>sqPos(p,q.x+h.x*k,q.y+h.y*k,z,.3),up=()=>sqPos(p,q.x+h.px*k,q.y+h.py*k+p.eye*RMB.HK-4,z,.4),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
  p.hid=q;p.b.classList.add('hid');down();const loop=()=>{if(p.hid!=q||!p.e.isConnected)return;up();if(!still)p.pk=setTimeout(()=>{if(p.hid!=q)return;down();p.pk=setTimeout(loop,1700+Math.random()*2200)},1500)};p.pk=setTimeout(loop,900)}
 // 바닥을 누른 자리: 의자면 그 앞, 큰 가구의 위쪽이면 그 뒤
-function rmTap(x,y){if(window.RMB){const n=SQ.o.n,q=SQ.o.it.filter(q=>{if(q.t!='f'||!rmA(q)||rmRug(q))return 0;const[l,t,w,h]=sqBx(q);return x>=l&&x<=l+w&&y>=t&&y<=t+h}).sort((a,b)=>b.y-a.y)[0];
-  if(q){const a=rmA(q),k=rmK(n,q);if(a.hide&&(!a.sit||y<q.y+a.top*k*.55))return[Math.round(q.x+a.hide.x*k),Math.round(Math.max(187,q.y+a.hide.y*k))];if(a.sit)return[q.x,Math.min(394,q.y+3)]}}
+function rmTap(x,y){if(window.RMB){const n=SQ.o.n,q=SQ.o.it.filter(q=>{if(q.t!='f'||!rmA(q)||rmRug(q))return 0;const[l,t,w,h]=sqBx(q);return x>=l&&x<=l+w&&y>=t&&y<=t+h}).sort((a,b)=>!!rmA(b).sit-!!rmA(a).sit||b.y-a.y)[0];
+  if(q){const a=rmA(q),k=rmK(n,q);if(a.hide&&!a.sit)return[Math.round(q.x+a.hide.x*k),Math.round(Math.max(187,q.y+a.hide.y*k))];if(a.sit)return[q.x,Math.min(394,q.y+3)]}}
  if(y<172)return null;let[a,b]=rmWalk(x,y);const L=sqWalls();for(let i=0;i<4;i++){const r=L.find(r=>sqIns(r,a,b));if(!r)break;b=r[3]+3<=390?r[3]+3:r[2]-3}return[a,Math.round(b)]}
 const sqDoor=(x,y)=>x>244&&x<306&&y>80&&y<192,sqMat=(x,y)=>x>112&&x<208&&y>366;
 // 돌아가는 중이면 모퉁이가 아니라 가려는 곳을 알린다. 친구 화면도 같은 길을 찾는다
@@ -372,11 +375,14 @@ function sqJoy(now){if(!SJ||!SQ)return;const p=SQ.pp.get(S.town?.id||'me');if(!p
  if(SJ.on){const low=p.y>391,[x9,y0]=sqStep(SJ.nb?[]:sqWalls(),p.x,p.y,SJ.vx*150*dt,SJ.vy*150*dt),x=clampN(x9,low?130:18,low?190:302),y=clampN(y0,202,x>126&&x<194?424:390);if(y>412&&now-(SJ.in||0)>450)return sqOut(p);
   if(Math.abs(SJ.vx)>.15)p.e.classList.toggle('flip',SJ.vx<0);p.x=x;p.y=y;sqPos(p,x,y,y+10,0);p.e.classList.add('go');if(now-(SJ.f||0)>320){SJ.f=now;fx('floor')}if(y<=390&&now-SJ.s>250){SJ.s=now;sqTell(p)}}
  requestAnimationFrame(sqJoy)}
-document.addEventListener('pointerdown',e=>{const t=e.target.closest?.('.sqt');if(!t||!SQ||SJ||SQ.ex||!SQ.pp.has(S.town?.id||'me')||SQ.ro&&!SQ.live)return;try{t.setPointerCapture(e.pointerId)}catch(_){}SJ={id:e.pointerId,x:e.clientX,y:e.clientY,vx:0,vy:0,on:0,t:performance.now(),s:0,el:t};requestAnimationFrame(sqJoy)});
+document.addEventListener('pointerdown',e=>{const t=e.target.closest?.('.sqt');if(!t||!SQ||SJ||SQ.ex||!SQ.pp.has(S.town?.id||'me')||SQ.ro&&!SQ.live)return;try{t.setPointerCapture(e.pointerId)}catch(_){}SJ={id:e.pointerId,x:e.clientX,y:e.clientY,vx:0,vy:0,on:0,t:performance.now(),t0:performance.now(),s:0,el:t};requestAnimationFrame(sqJoy)});
 document.addEventListener('pointermove',e=>{const H=SJ||SH;if(!H||e.pointerId!=H.id)return;H.cx=e.clientX;H.cy=e.clientY;if(H==SH){const a=H.cx-H.x,b=H.cy-H.y,n=Math.hypot(a,b)||1,z=Math.min(1,n/44);H.vx=a/n*z;H.vy=b/n*z;return}const dx=e.clientX-SJ.x,dy=e.clientY-SJ.y,d=Math.hypot(dx,dy),z=Math.min(1,d/44),J=$('.sqj');if(!SJ.on&&d<10)return;
  if(!SJ.on){SJ.on=1;hap(6);const p=SQ?.pp.get(S.town?.id||'me');if(p){p.to=null;sqUpright(p);SJ.nb=!sqWay(p.x,p.y,160,388)}sqRing()}SJ.vx=dx/(d||1)*z;SJ.vy=dy/(d||1)*z;if(J)J.firstChild.style.transform=`translate(${SJ.vx*26}px,${SJ.vy*26}px)`});
 function sqUp(e){if(SH?.id==e.pointerId)SH=null;if(!SJ||e.pointerId!=SJ.id)return;const j=SJ,me=S.town?.id||'me',p=SQ?.pp.get(me);SJ=null;const J=$('.sqj');if(J)J.hidden=true;if(!p||SQ.ex)return;
- if(j.on){p.e.classList.remove('go');if(p.y>390)sqMove(me,Math.round(p.x),390);else sqRest(p);sqTell(p);return}
+ // 짧게 눌렀다 뗐는데 손가락이 조금 밀린 것은 누름이다
+ const tapish=j.on&&e.type=='pointerup'&&performance.now()-j.t0<400&&Math.hypot(e.clientX-j.x,e.clientY-j.y)<28;
+ if(j.on&&!tapish){p.e.classList.remove('go');if(p.y>390)sqMove(me,Math.round(p.x),390);else sqRest(p);sqTell(p);return}
+ if(tapish)p.e.classList.remove('go');
  if(e.type!='pointerup')return;const[x,y]=sqPt(e);
  if(sqDoor(x,y)){sqMove(me,276,204,p=>sqOut(p,1));return}
  if(sqMat(x,y)){sqMove(me,160,390,p=>sqOut(p));return}

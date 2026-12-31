@@ -1744,7 +1744,7 @@ const stmNo=e=>{const w=STM[e.i],n=(NEWT[e.x||'bchdfg'[e.k]]||[]).findIndex(s=>s
 // 배우던 수업: 하다 만 수업, 없으면 마친 수업 다음. 시작한 적이 없으면 -1
 const edNow=()=>{let r=-1;EDU.forEach((e,i)=>{if(STM[e.i]&&!S.edu?.[e.i])r=i});return r>=0?r:edN()?EDU.findIndex(e=>!S.edu?.[e.i]):-1},
 edNowT=i=>`${EDU[i].t}${STM[EDU[i].i]?`, ${stmNo(EDU[i])}번째 장면`:''}`,
-edCard=()=>{const i=edNow();return`<button class="hmc" style="margin-top:16px" data-a="${i<0?'edu':'edGo'}"${i<0?'':` data-id="${i}"`}><span class="hmi"><svg class="hf" viewBox="-24 -24 48 48" aria-hidden="true">${ball('#E0A83C',18)}</svg></span><span class="hmt"><b>${i<0?'뜨개 배우기':'이어서 배우기'}</b><small>${i<0?'그림을 보며 한 칸씩 따라 해요':edNowT(i)}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`};
+edCard=()=>{const i=edNow();return`<button class="hmc" style="margin-top:16px" data-a="${i<0?'edu':'edGo'}"${i<0?'':` data-id="${i}"`}><span class="hmi"><svg class="hf" viewBox="-24 -24 48 48" aria-hidden="true">${ball('#E0A83C',18,[],{s:1})}</svg></span><span class="hmt"><b>${i<0?'뜨개 배우기':'이어서 배우기'}</b><small>${i<0?'그림을 보며 한 칸씩 따라 해요':edNowT(i)}</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`};
 function edPage(){
  ED.t||=Date.now();
  spkOff();
@@ -1951,7 +1951,7 @@ async function qpLoad(more){
 }
 function qzSheet(){
  const[q,a,tp]=QZ[QQ.i],tip=LR(tp),sh=QQ.ok||S.qz?.[QQ.i],no=QQ.i+1;
- smk('qz',qzSheet),sheet(`<h2>코코가 낸 문제 ${no}</h2><p class="muted" style="margin-top:-8px">틀려도 괜찮아요. 몇 번이든 다시 세면 돼요.</p>${flH('q'+no+(sh?'a':''),q)}<p class="qzq"><b>${q}</b></p>${sh?`<p class="qzr ok"><b>정답은 ${a}!</b> ${tip}</p>`:`<div class="qzs"><button class="btn" data-a="qzV" data-id="-1" aria-label="하나 줄이기">−</button><output aria-live="polite">${QQ.v}</output><button class="btn" data-a="qzV" data-id="1" aria-label="하나 늘리기">+</button></div>${QQ.w?`<p class="qzr">${QQ.w>1?QQ.v<a?QZM:QZL:''}${tip}</p>`:''}<button class="btn main wd" data-a="qzOk">이 숫자로 답하기</button>`}<div class="qzn" role="group" aria-label="문제 고르기">${QZ.map((_,i)=>`<button data-a="qzGo" data-id="${i}" aria-pressed="${i==QQ.i}"${S.qz?.[i]?' class="ok"':''}>${i+1}</button>`).join('')}</div><button class="btn wd" data-a="qzHub">퀴즈 목록</button>`)
+ smk('qz',qzSheet),sheet(`<h2>코코가 낸 문제 ${no}</h2><p class="muted" style="margin-top:-8px">틀려도 괜찮아요. 몇 번이든 다시 세면 돼요.</p>${flH('q'+no+(sh?'a':''),q)}<p class="qzq"><b>${q}</b></p>${sh?`<p class="qzr ok"><b>정답은 ${a}!</b> ${tip}</p>`:`<div class="qzs"><button class="btn" data-a="qzV" data-id="-1" aria-label="하나 줄이기">−</button><output aria-live="polite">${QQ.v}</output><button class="btn" data-a="qzV" data-id="1" aria-label="하나 늘리기">+</button></div>${QQ.w?`<p class="qzr"><b>${QQ.g<a?`${QQ.g}보다 높아요.`:`${QQ.g}보다 낮아요.`}</b> ${tip}</p>`:''}<button class="btn main wd" data-a="qzOk">이 숫자로 답하기</button>`}<div class="qzn" role="group" aria-label="문제 고르기">${QZ.map((_,i)=>`<button data-a="qzGo" data-id="${i}" aria-pressed="${i==QQ.i}"${S.qz?.[i]?' class="ok"':''}>${i+1}</button>`).join('')}</div><button class="btn wd" data-a="qzHub">퀴즈 목록</button>`)
 }
 function qpPage(){
  const q=QP.q,t=QPU[q.u]||QPU[0];
@@ -1964,7 +1964,7 @@ Object.assign(A,{
  qzV(d,e,el){QQ.v=Math.max(1,Math.min(40,QQ.v+ +d));el.parentNode.querySelector('output').textContent=QQ.v;hap('tick')},
  qzOk(){
   const a=QZ[QQ.i][1];
-  if(QQ.v!=a){QQ.w++;hap(12);return qzSheet()}
+  if(QQ.v!=a){QQ.w++;QQ.g=QQ.v;hap(12);return qzSheet()}
   const nw=!S.qz?.[QQ.i];
   (S.qz||={})[QQ.i]=1;
   QQ.ok=1;
@@ -2007,7 +2007,7 @@ Object.assign(A,{
   el.disabled=true;
   try{
    const r=await api('board',{op:'guess',i:QP.q.i,v});
-   if(!r.ok){QP.w='아니에요. 천천히 다시 세어 보세요. 한 문제에 하루 세 번까지 답할 수 있어요.';hap(12);return qpPage()}
+   if(!r.ok){QP.w=(r.h?`<b>${r.h>0?`${v}보다 높아요.`:`${v}보다 낮아요.`}</b> `:'')+'천천히 다시 세어 보세요. 한 문제에 하루 세 번까지 답할 수 있어요.';hap(12);return qpPage()}
    Object.assign(QP.q,{sv:true,a:r.a,sn:r.sn});
    const nw=!S.qp?.[QP.q.i];
    (S.qp||={})[QP.q.i]=1;

@@ -196,7 +196,7 @@ form[data-f]>details>summary::-webkit-details-marker{display:none}
 
 /* B7 방 제목: 이름은 다 보이고 칭호가 줄어든다 */
 .rf .tw1 h2{flex:none;max-width:100%}
-.rf .tw1 .ttl{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rf .tw1 .ttl{flex:0 1 auto;--td:22px;margin-top:5px;font-size:12px}.rf .tw1 .ttl>b{padding-right:9px}
 
 /* B8 켜고 끄는 줄 */
 .btn.dfx[aria-pressed=true]{box-shadow:none;color:var(--ink)}

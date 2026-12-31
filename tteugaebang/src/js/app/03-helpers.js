@@ -76,14 +76,14 @@ const close=()=>{if($('#sheet').open){shOk=1;$('#sheet').close()}};
 // ×나 창 바깥을 눌렀을 때: 집 안에서 연 창이면 방으로 돌아간다. 방에서는 문으로 걸어 나간다
 function shX(){
  const i=bkUp.findIndex(q=>q[0]=='hs');
- if(inRm())return shBk();
+ if(inRm())return $('.sqv.ed')?WA.sqEd():rmStay();
  if(i>=0&&bkMe?.[0]!='hs'){bkUp.length=i+1;return bkGo()}
  close()
 }
 // 한 걸음 뒤로. 폰의 뒤로 가기와 Esc가 같이 쓴다
 function shBk(){
  if(bkMe?.[0]=='edu'&&edT())A.edTab(0);
- else if(inRm())$('.sqv.ed')?WA.sqEd():rmStay();
+ else if(inRm())$('.sqv.ed')?WA.sqEd():rmBack();
  else if(bkUp.length)bkGo();
  else close()
 }

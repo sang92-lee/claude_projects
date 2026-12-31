@@ -175,14 +175,14 @@ const close=()=>{if($('#sheet').open){shOk=1;$('#sheet').close()}};
 // ×나 창 바깥을 눌렀을 때: 집 안에서 연 창이면 방으로 돌아간다. 방에서는 문으로 걸어 나간다
 function shX(){
  const i=bkUp.findIndex(q=>q[0]=='hs');
- if(inRm())return shBk();
+ if(inRm())return $('.sqv.ed')?WA.sqEd():rmStay();
  if(i>=0&&bkMe?.[0]!='hs'){bkUp.length=i+1;return bkGo()}
  close()
 }
 // 한 걸음 뒤로. 폰의 뒤로 가기와 Esc가 같이 쓴다
 function shBk(){
  if(bkMe?.[0]=='edu'&&edT())A.edTab(0);
- else if(inRm())$('.sqv.ed')?WA.sqEd():rmStay();
+ else if(inRm())$('.sqv.ed')?WA.sqEd():rmBack();
  else if(bkUp.length)bkGo();
  else close()
 }
@@ -401,7 +401,7 @@ pcSheet=p=>{
  clk=t=>{const d=new Date(t);return`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`},
  L=l.map((x,i)=>[X(i),Y(x[1])]),
  path=L.map(([x,y],i)=>{if(!i)return`M${x} ${y}`;const[a0,b0]=L[i-1],h=(x-a0)*.42;return`C${(a0+h).toFixed(1)} ${b0} ${(x-h).toFixed(1)} ${y} ${x} ${y}`}).join(''),
- ball=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="12" fill="#EE93A6" stroke="#6B3346" stroke-width="2.400"/><path d="M-8.500-3.500Q0-10.500 9-5M-10 2.500Q0-4.500 10.500 1M-5 9.500Q-2.500 3.500 7 5" fill="none" stroke="#B4506B" stroke-width="1.900" stroke-linecap="round"/></g>`,
+ ball=(x,y)=>`<g transform="translate(${x} ${y}) scale(.62)" fill="none" stroke-linecap="round" stroke-linejoin="round">${yarnSvg(yarnL('#EE93A6',[],0,{s:1,i:'#6B3346',d:'#B4506B'}))}</g>`,
  // 숫자는 점 위. 천장에 닿거나 실이 위에서 내려오면 아래
  tx=(x,y,s,an,dn)=>`<text x="${x}" y="${dn||y<34?y+29:y-17}" text-anchor="${an}">${pcM(s)}</text>`,
  g=n>1?`<svg class="pcgs" viewBox="0 0 ${W} ${H}" role="img" aria-label="지난 ${n}번 페이스: ${q.map(pcM).join(', ')}"><path class="av" d="M4 ${Y(a)}H${W-4}"/><path class="y1" d="${path}"/><path class="y2" d="${path}"/>${L.slice(0,-1).map(([x,y])=>`<circle class="dt" cx="${x}" cy="${y}" r="4.600"/>`).join('')}${ball(...L[n-1])}${tx(4,L[0][1],q[0],'start')}${tx(W-4,L[n-1][1],q[n-1],'end',L[n-2][1]<L[n-1][1])}</svg><div class="pcgx"><span>${day(l[0][0])}</span><span>위로 갈수록 빨라요</span><span>${day(l[n-1][0])}</span></div>`
@@ -1037,7 +1037,7 @@ const GUESTS=NAMES.map((n,i)=>{
 });
 // 뜨친이 먼저 앉고, 남는 자리에는 나와도 뜨친과도 다른 아이가 온다. 한 사람은 84분쯤 앉아 있고, 자리마다 바뀌는 때가 다르다
 const SLOT=84*6e4;
-const tgN=()=>{const v=S.room.crowd;return Math.min(!v?0:v<9?2:v<13?3:5,tgLow()?4:5)};
+const tgN=()=>{const v=S.room.crowd;return Math.min(!v?0:v<9?2:v<13?3:6,tgLow()?4:6)};
 function guests(t=Date.now()){
  const N=tgN(),
  me=dMap(kk(S.me.kind)),
@@ -1046,7 +1046,7 @@ function guests(t=Date.now()){
  for(const p of S.pals){const k=dMap(p.k);if(!has.has(k)){has.add(k);pal.push({k:p.k,name:p.n,me:k==me})}}
  pal.sort((a,b)=>a.me-b.me);
  const rest=DOOS.filter(d=>d[0]!=me&&!has.has(d[0])).map(d=>({k:d[0],name:d[1]})),
- seats=N==3&&!tgLow()?[0,1,4]:[0,1,2,3,4].slice(0,N),
+ seats=N==3&&!tgLow()?[0,1,4]:[0,1,2,3,4,5].slice(0,N),
  o=[];
  // L을 R자리에 차례로 앉힌다. 한 명이 일어나면 그 자리에 다음 사람이 온다. 올 사람이 더 없으면 잠깐 비었다가 다시 온다
  const sit=(L,at,gap)=>{
@@ -1055,7 +1055,7 @@ function guests(t=Date.now()){
   const st=SLOT/R,g0=Math.floor(t/st);
   for(let a=g0;a<g0+R;a++){
    const u=L[a%L.length],m=(t-(a-R+1)*st)/6e4;
-   if(a>=g0+L.length||gap&&m<5)continue;
+   if(a>=g0+L.length||gap&&m<1)continue;
    const s=at[a%R],i=DOOS.findIndex(d=>d[0]==dMap(u.k)),g=GUESTS[(i<0?6+a%7:i)*7%45],n=Math.floor(a/R),
    row=Math.min(g.goal,8+Math.floor(rnd(n*7+s*31+5)()*g.goal*.55)+Math.floor(m*.45));
    o.push({...g,k:u.k,name:u.name,y:YP[(s*3+(i<0?2:i))%8],seat:s,row,l:10+Math.round(row/g.goal*13)*2,min:Math.floor(m)+1})
@@ -1281,11 +1281,13 @@ async function probe(){
   setNight()
  }catch(e){}
 }
-/* 뒤로가기: 창, 도안, 다른 탭을 한 겹씩 닫고 첫 화면에서만 앱을 나간다 */
+/* 뒤로가기: 창과 도안을 한 겹씩 닫고, 지금 있는 탭의 첫 화면에서 멈춘다. 다른 탭으로 넘어가지 않는다.
+   설치한 앱은 바닥에 한 겹(hG)을 늘 깔아 두어 뒤로 가기로 꺼지지 않는다. 브라우저에서는 첫 화면에서 평소처럼 나간다 */
+const hG=()=>+isApp();
 let hd=0,hWait=null,hBusy=false;
 // 교실에서 다른 칸을 보고 있으면 뒤로 가기가 먼저 '준비' 칸으로 돌아온다
 const edT=()=>bkMe?.[0]=='edu'?+([...document.querySelectorAll('.edk button')].findIndex(e=>e.getAttribute('aria-selected')=='true')>0):bkUp.some(q=>q[0]=='edu')?+((ED.v?ED.i:Math.max(0,EDU.findIndex(e=>!S.edu?.[e.i])))>=EDC[1][3]):0;
-const layers=()=>($('#cp').open?1:0)+(tab!='home')+(tab=='town'&&T.camp!=null)+!!view+($('#sheet').open?1+bkUp.length+edT():0)+(typeof BC!='undefined'&&!!BC);
+const layers=()=>hG()+($('#cp').open?1:0)+(tab=='town'&&T.camp!=null)+!!view+($('#sheet').open?1+bkUp.length+edT():0)+(typeof BC!='undefined'&&!!BC);
 function nav(){
  $('#app').inert=!!view||typeof BC!='undefined'&&!!BC;
  clearTimeout(hWait);
@@ -1303,8 +1305,9 @@ addEventListener('popstate',e=>{
   else if(BC)bcOff();
   else if(view)A.closeV();
   else if(T.camp!=null)campOut();
-  else{tab='home';render();scrollTo(0,0)}
+  else break
  }
+ nav()
 });
 $('#sheet').addEventListener('close',nav);
 addEventListener('keydown',e=>{if(e.key!='Escape'||e.isComposing||e.defaultPrevented||document.querySelector('dialog[open]'))return;if(typeof BC!='undefined'&&BC)bcOff();else if(view)A.closeV()});
@@ -1478,9 +1481,10 @@ const wxTxt=()=>{
  const n={clear:'맑아요',few:'구름이 조금 있어요',cloud:'흐려요',fog:'안개가 꼈어요',rain:'비가 와요',snow:'눈이 와요',storm:'천둥번개가 쳐요'}[skyNow()];
  return S.room.sky!='auto'?'창밖은 꾸미기에서 고른 날씨예요':wxOk()?`${loc().n} ${wx.d}도, ${n}`:'날씨를 아직 못 받아왔어요'
 };
+// 뜨기 화면이 아니어도 꾸미기 창이 열려 있으면 미리 보는 그림에 쓸 방을 만든다
 async function room(){
  const el=$('.room');
- if(!el)return;
+ if(!el&&!$('#sheet #pv'))return;
  const my=++roomN,p=cur(),hour=skyHour(),done=S.projects.filter(p=>p.status=='done'&&p.photos?.length).slice(-2).reverse(),fr=[];
  fit();
  const ww=await wallSet().catch(()=>[]);
@@ -1727,10 +1731,10 @@ function panel(){
  ].filter(Boolean).join(', ');
  if(!el.querySelector('.count')||el.dataset.k!=[p.id,p.name,p.kind,p.unit,p.pic,y+mixOf(p),!!run,p.pages?.length,p.hs,p.due&&p.status!='done'?p.due+dk():''].join()){
   el.dataset.k=[p.id,p.name,p.kind,p.unit,p.pic,y+mixOf(p),!!run,p.pages?.length,p.hs,p.due&&p.status!='done'?p.due+dk():''].join();
-  el.innerHTML=`<div class="card hm">${p.due&&p.status!='done'?`<button class="dpl${dueN(p)<=3?' hot':''}" data-a="openP" data-id="${p.id}">${DUS}${dueS(p)}</button>`:''}<div class="ha"><button class="pc" data-a="openP" data-id="${p.id}" aria-label="완성 그림 크게 보기">${wkCv(p)}</button><div class="hb"><button class="nm" data-a="pickP" aria-label="${esc(p.name)}, 작품 바꾸기"><span>${esc(p.name)}</span><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3"/></svg></button><div class="mk"></div></div><button class="yc" data-a="yc" aria-label="실 색 바꾸기"><svg viewBox="-20 -20 40 40">${ball(y,17,mixOf(p).map(hex))}</svg><small>실 색</small></button><button class="cn r" data-a="openP" data-id="${p.id}">자세히</button></div>
+  el.innerHTML=`<div class="card hm">${p.due&&p.status!='done'?`<button class="dpl${dueN(p)<=3?' hot':''}" data-a="openP" data-id="${p.id}">${DUS}${dueS(p)}</button>`:''}<div class="ha"><button class="pc" data-a="openP" data-id="${p.id}" aria-label="완성 그림 크게 보기">${wkCv(p)}</button><div class="hb"><button class="nm" data-a="pickP" aria-label="${esc(p.name)}, 작품 바꾸기"><span>${esc(p.name)}</span><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3"/></svg></button><div class="mk"></div></div><button class="yc" data-a="yc" aria-label="실 색 바꾸기"><svg viewBox="-20 -20 40 40">${ball(y,16,mixOf(p).map(hex),{s:1})}</svg><small>실 색</small></button><button class="cn r" data-a="openP" data-id="${p.id}">자세히</button></div>
  <div class="hc"><button class="rd2" data-a="dec" aria-label="한 단 빼기">−1</button><button class="num" data-a="rows" aria-live="polite" aria-label="지금까지 뜬 만큼, 눌러서 몰아 적기"><b></b><small>${un1(p.rows,U(p))}</small></button><button class="rd2" data-a="shoot" aria-label="사진으로 세기"><svg viewBox="0 0 24 24"><path d="M4 8h3.500l1.500-2.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.300"/></svg></button></div>
  <div class="hd"><span class="pg"><i></i></span><button class="ptc" data-a="ptS" data-id="${p.id}" hidden></button><button class="gls" data-a="goalS" hidden>목표 정하기</button><button data-a="bcOpen">편하게 세기</button>${typeof hpCo=='function'&&hpCo(p)?`<button data-a="hpRow">${p.hs?'넘겼어요!':'막혔어요?'}</button>`:`<button data-a="rows">${U(p)=='cm'?'길이 적기':'몰아서 적기'}</button>`}</div></div>
- <div class="acts"><button data-a="pattern" data-id="${p.id}"><i><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9.5 8h5M9.5 12h5"/></svg></i><span>${p.pages?.length?'도안':'도안 넣기'}</span></button><button class="yb" data-a="inc" aria-label="하나 더하기">${Y(p.yarn)?.img&&!p.shot?`<canvas class="ybig" data-y="${p.yarn}"></canvas>`:`<svg viewBox="-20 -20 40 40">${ball(y,18.5,mixOf(p).map(hex))}</svg>`}<span>${U(p)=='cm'?'1cm':'한 단'}</span><em class="fst" hidden>${U(p)=='cm'?'1cm 떴으면':'한 단 떴으면'} 톡!</em></button><button data-a="timer"><i>${run?'<svg viewBox="0 0 24 24"><path d="M8.5 5v14M15.5 5v14"/></svg>':'<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>'}</i><span>${run?`쉬기 <span class="tm">${clock(running())}</span>`:'뜨기 시작'}</span></button></div>`;
+ <div class="acts"><button data-a="pattern" data-id="${p.id}"><i><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9.5 8h5M9.5 12h5"/></svg></i><span>${p.pages?.length?'도안':'도안 넣기'}</span></button><button class="yb" data-a="inc" aria-label="하나 더하기">${Y(p.yarn)?.img&&!p.shot?`<canvas class="ybig" data-y="${p.yarn}"></canvas>`:`<svg viewBox="-20 -20 40 40">${ball(y,17.4,mixOf(p).map(hex),{w:1.6})}</svg>`}<span>${U(p)=='cm'?'1cm':'한 단'}</span><em class="fst" hidden>${U(p)=='cm'?'1cm 떴으면':'한 단 떴으면'} 톡!</em></button><button data-a="timer"><i>${run?'<svg viewBox="0 0 24 24"><path d="M8.5 5v14M15.5 5v14"/></svg>':'<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>'}</i><span>${run?`쉬기 <span class="tm">${clock(running())}</span>`:'뜨기 시작'}</span></button></div>`;
   paint(el);
   ybigs()
  }
@@ -1893,7 +1897,7 @@ function cal(){
  for(let d=1;d<=n;d++){
   const k=dk(new Date(y,m,d,12)),x=dayN(k),has=dayOn(x),fn=FN[k],top=x.L[0],q=top&&P(top[0]);
   if(has){ts+=x.sec;tr+=x.rows;tc+=x.cm||0;td++}
-  c+=`<button class="day ${has?'has':''} ${k==dk()?'today':''}${fn?' fin':''}" data-a="day" data-id="${k}" aria-pressed="${k==calD}" aria-label="${m+1}월 ${d}일${(has?`, ${x.rows}단`:'')+(fn?FNL(fn.length):'')}">${has?`<svg viewBox="-18 -18 36 36" width="100%">${((c,r)=>ball(c,r)+`<circle r="${r}" fill="none" stroke="${mix(c,'#22161a',.42)}" stroke-width="1.6"/>`)(top?wool(hex(q?pcol(q):top[1].c)):'#B65F78',Math.min(17,14+x.sec/1500))}</svg>`:''}<em>${d}</em>${fn?FNS:''}${DU[k]?DUS:''}</button>`
+  c+=`<button class="day ${has?'has':''} ${k==dk()?'today':''}${fn?' fin':''}" data-a="day" data-id="${k}" aria-pressed="${k==calD}" aria-label="${m+1}월 ${d}일${(has?`, ${x.rows}단`:'')+(fn?FNL(fn.length):'')}">${has?`<svg viewBox="-18 -18 36 36" width="100%">${((c,r)=>ball(c,r,[],{s:1,w:2.2}))(top?wool(hex(q?pcol(q):top[1].c)):'#B65F78',Math.min(17,14+x.sec/1500))}</svg>`:''}<em>${d}</em>${fn?FNS:''}${DU[k]?DUS:''}</button>`
  }
  $('#view').innerHTML=`<div class="page calp"><div class="head"><h1>${y}년 ${m+1}월</h1><div class="mv"><button data-a="mon" data-id="-1" aria-label="지난달">‹</button><button data-a="mon" data-id="1" aria-label="다음 달">›</button></div></div><div class="sum"><div><span class="muted">뜬 날</span><b>${td}일</b></div><div><span class="muted">뜬 시간</span><b>${hm(ts<36e3?ts:ts-ts%3600)}</b></div><div><span class="muted">${tc&&!tr?'뜬 길이':'뜬 단'}</span><b>${tc&&!tr?Math.round(tc*10)/10+'cm':tr+'단'}</b></div></div><div class="cal">${[...'일월화수목금토'].map(x=>`<span>${x}</span>`).join('')}${c}</div><section id="dyl" aria-live="polite">${dayL()}</section>${calPace(y,m)}${peek(td?`이번 달에 ${td}일이나 떴어요`:'이번 달 첫 단을 떠볼까요?')}</div>`
 }
@@ -1979,6 +1983,7 @@ function decoS(t){
  <p class="pl">꾸밈</p>${pick('me.acc',S.me.acc,Object.entries(ACCS))}`}`:`<p class="pl">벽 색 (낮에 보여요)</p>${pick('room.wall',r.wall,Object.keys(WALLS).map((k,i)=>[k,WALLN[i]||k]))}<p class="pl">창밖</p>${pick('room.sky',r.sky,[['auto','지금 날씨'],['clear','맑음'],['rain','비'],['snow',LANG=='en'?'Snow':LANG=='ja'?'雪':'눈']])}${r.sky=='auto'?`<p class="pl">어디 날씨로 할까요? (날씨 자료: Open-Meteo)</p><div class="pick">${[...CITY.map(c=>c[0]),'내 위치'].map(n=>`<button data-a="city" data-v="${n}" aria-pressed="${loc().n==n}">${n}</button>`).join('')}</div>`:''}<p class="pl">담요 친구들 (지금은 앱 속 친구들이에요)</p>${pick('room.crowd',r.crowd,[[0,'나 혼자'],[4,'조금'],[9,'적당히'],[13,'북적북적']])}
  ${[['garland','꼬마전구']].map(([k,n])=>`<p class="pl">${n}</p>${pick('room.'+k,r[k],[[true,'두기'],[false,'치우기']])}`).join('')}`}<div class="dcend"><button class="btn main" data-a="close">다 꾸몄어요</button></div>`);
  drawPv();
+ if(tab!='home'||view||!bg||!meArt)room();
  dcSee()
 }
 // 옆으로 미는 줄: 고른 것이 처음부터 보이게 하고, 다시 그려도 보던 자리를 지킨다
@@ -2003,7 +2008,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>계정과 설정</h2>${nwNew()?`<div class="grp">${NWR()}</div>`:''}<div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'손님')}</b><small>${S.acct?`${esc(S.acct)} 계정으로 로그인했어요`:'아직 로그인하지 않았어요'}</small></span></div>${S.town?gon('nameS','이름 바꾸기','뜨숲에서 부르는 이름, 한 번만'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','집 열쇠 보기')+gon('twLeave','뜨숲에서 이사 가기','집을 비우고 나가요'):''}</div>
  <h3>뜨는 동안</h3><div class="grp">${grw('단 적었는지 물어보기','뜨는 중에 한동안 단을 안 적으면',pick('opt.ask',o.ask,[[0,'끄기'],[20,'20분'],[30,'30분'],[60,'1시간']]))}${grw('손목 쉬기 알림','화면을 켜둔 동안',pick('opt.brk',o.brk,[[0,'끄기'],[20,'20분'],[40,'40분'],[60,'1시간']]))}${swr('opt.hap',o.hap!==false,'누를 때 톡 진동')}${S.town?swr('opt.fm',o.fm!==false,'코코 주민 쪽지 받기'):''}${gon('alSheet','알람','벽시계를 눌러도 열려요')}${gon('snd','소리','음악, 배경 소리, 바늘 소리')}</div>
  <h3>뜨숲 마을</h3><div class="grp">${swr('opt.mm',o.mm!==false,'작은 지도 보이기')}${swr('opt.ch',o.ch!==false,'다른 사람 말 보이기')}${S.blk?.length?gon('tkList','말을 안 보는 사람',`${S.blk.length}명`):''}</div>
- <h3>앱</h3><div class="grp">${nwNew()?'':NWR()}${gon('voc','의견 보내기','불편한 점이나 바라는 것을 알려 주세요')}${gon('tpRe','사용법 다시 보기','탭을 처음 누를 때처럼 하나씩 알려 드려요')}${gon('prv','개인정보 안내','무엇을 저장하고 누구에게 보이는지')}${grw('언어 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','홈 화면에 위젯 놓기','앱을 안 열고도 한 단을 적어요'):'':(AND?'':gon('install','홈 화면에 설치하기','앱처럼 바로 열려요'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','앱 설치하기','위젯과 뜨는 중 알림이 돼요'):''}<details class="gr fz"><summary>파일로 따로 저장하기</summary><p class="muted">${S.backup?`마지막 저장: ${dk(S.backup)}`:'계정과 별도로, 모든 기록을 파일 하나로 받아둘 수 있어요.'}</p><div class="row"><button class="btn" data-a="backup">파일로 저장</button><button class="btn" data-a="restore">불러오기</button></div><button class="btn wd" data-a="snaps">며칠 전으로 되돌리기</button></details></div><p class="muted ver">${'뜨숲'} 219</p>`)
+ <h3>앱</h3><div class="grp">${nwNew()?'':NWR()}${gon('voc','의견 보내기','불편한 점이나 바라는 것을 알려 주세요')}${gon('tpRe','사용법 다시 보기','탭을 처음 누를 때처럼 하나씩 알려 드려요')}${gon('prv','개인정보 안내','무엇을 저장하고 누구에게 보이는지')}${grw('언어 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','홈 화면에 위젯 놓기','앱을 안 열고도 한 단을 적어요'):'':(AND?'':gon('install','홈 화면에 설치하기','앱처럼 바로 열려요'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','앱 설치하기','위젯과 뜨는 중 알림이 돼요'):''}<details class="gr fz"><summary>파일로 따로 저장하기</summary><p class="muted">${S.backup?`마지막 저장: ${dk(S.backup)}`:'계정과 별도로, 모든 기록을 파일 하나로 받아둘 수 있어요.'}</p><div class="row"><button class="btn" data-a="backup">파일로 저장</button><button class="btn" data-a="restore">불러오기</button></div><button class="btn wd" data-a="snaps">며칠 전으로 되돌리기</button></details></div><p class="muted ver">${'뜨숲'} 220</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -2513,6 +2518,7 @@ const A={
   if(a=='opt'){if(b=='mus'||b=='amb'||b=='clk')sound();if(b=='solo')render();return}
   const s=$('#sheet').scrollTop;
   render();
+  if(tab!='home'||view)room();
   if(n=='me.kind'||n=='me.color'||n=='me.cloth'||n=='me.acc')dcKeep(decoS)
  },
  mon(id){calM=new Date(calM.getFullYear(),calM.getMonth()+ +id,1);render()},
@@ -2985,7 +2991,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)fmTick()})
 const FMSC=[['#F09AAB','#8E4458','#FBD0D8'],['#F2C25B','#8A5F1E','#FBE3A6'],['#9CC4DE','#40677F','#D3E7F2'],['#A9CB8E','#557240','#D9EBC9'],['#C4A8DA','#6E5388','#E6D8F0']],
 fmsW=(s,g=0,x=0,z=1)=>`<svg class="fmsi" viewBox="-32 -32 64 64" aria-hidden="true"><g transform="translate(${x} ${x/3}) rotate(${g}) scale(${z})">${s}</g></svg>`,
 // 실뭉치 몸: 감긴 실 두 방향과 굴러 나온 실 끝
-fmsB=(c,d,l)=>`<path d="M13 15Q19 25 26 20T22 12" fill="none" stroke="${d}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 15Q19 25 26 20T22 12" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle r="21" fill="${c}" stroke="${d}" stroke-width="3"/><path d="M-15-9Q-6-20 8-16" fill="none" stroke="${l}" stroke-width="3.6" stroke-linecap="round"/><path d="M-18-3Q-3-14 16-11M-19 5Q-3-6 19-3" fill="none" stroke="${d}" stroke-width="2.6" stroke-linecap="round"/><path d="M-13 15Q-11 5 -1 1M-4 19Q-2 8 9 3M6 19Q8 11 17 7" fill="none" stroke="${d}" stroke-width="2.6" stroke-linecap="round"/>`,
+fmsB=(c,d,l)=>`<path d="M13 15Q19 25 26 20T22 12" fill="none" stroke="${d}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 15Q19 25 26 20T22 12" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g data-cr="1" transform="scale(1.06)" fill="none" stroke-linecap="round" stroke-linejoin="round">${yarnSvg(yarnL(c,[],0,{i:d,d,w:2.7}))}</g>`,
 // 보통 도장
 fmsBall=(c,d,l,a=0)=>fmsW(fmsB(c,d,l),a,-3,.96),
 // 특별 도장 1: 리본 묶은 실뭉치 (r 리본 색)

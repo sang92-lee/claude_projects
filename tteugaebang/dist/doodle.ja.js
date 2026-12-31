@@ -56,12 +56,12 @@ function crW(n,g,r,z){
  return i=>{const t=Math.min(i/n,.9999)*k,j=Math.floor(t),f=t-j,s=f*f*(3-2*f);return V[j]+(V[j+1]-V[j])*s}
 }
 // 크레용 선 하나. w 굵기, a 흔들림. 가운데를 잇는 선(이음새가 안 벌어진다) 위에 거친 가장자리를 얹는다
-function crInkD(p,z,w,r,a=.4,st=1.7){
+function crInkD(p,z,w,r,a=.4,st=1.7,hq=0){
  const Q=crL(p,z,st),n=Q.length;
  if(n<2)return['',''];
- const W=crW(n,11/st,r,z),B=crW(n,8/st,r,z),e=Math.min(.42,w*.12),L=[],R=[],C=[],N=i=>{const u=Q[z?(i+n-1)%n:Math.max(0,i-1)],v=Q[z?(i+1)%n:Math.min(n-1,i+1)],x=v[0]-u[0],y=v[1]-u[1],l=Math.hypot(x,y)||1;return[-y/l,x/l]};
+ const W=crW(n,11/st,r,z),B=crW(n,8/st,r,z),V=hq?crW(n,27/st,r,z):null,U=hq?crW(n,4.2/st,r,z):null,bv=hq?.3:.17,e=Math.min(.42,w*.12),L=[],R=[],C=[],N=i=>{const u=Q[z?(i+n-1)%n:Math.max(0,i-1)],v=Q[z?(i+1)%n:Math.min(n-1,i+1)],x=v[0]-u[0],y=v[1]-u[1],l=Math.hypot(x,y)||1;return[-y/l,x/l]};
  for(let i=0;i<n;i++){
-  const[x,y]=N(i),o=W(i)*a,h=w*.5*(1+B(i)*.17),q=[Q[i][0]+x*o,Q[i][1]+y*o],g=h+(r()*2-1)*e,k=h+(r()*2-1)*e;
+  const[x,y]=N(i),o=W(i)*a+(V?V(i)*hq+U(i)*hq*.4:0),h=w*.5*(1+B(i)*bv),q=[Q[i][0]+x*o,Q[i][1]+y*o],g=h+(r()*2-1)*e,k=h+(r()*2-1)*e;
   C.push(q);L.push([q[0]+x*g,q[1]+y*g]);R.push([q[0]-x*k,q[1]-y*k])
  }
  let d;
@@ -73,7 +73,7 @@ function crInkD(p,z,w,r,a=.4,st=1.7){
  }
  return[crD(C,z),d]
 }
-const crInk=(p,z,w,c,r,a,st)=>{const[C,d]=crInkD(p,z,w,r,a,st);return C&&`<path d="${C}" fill="none" stroke="${c}" stroke-width="${f1(w*.8)}"/><path d="${d}" fill="${c}" stroke="none"/>`};
+const crInk=(p,z,w,c,r,a,st,g)=>{const[C,d]=crInkD(p,z,w,r,a,st,g);return C&&`<path d="${C}" fill="none" stroke="${c}" stroke-width="${f1(w*.8)}"/><path d="${d}" fill="${c}" stroke="none"/>`};
 // 칠한 면의 거친 테두리 점
 const crA=(p,r,e=.3,st=2.4)=>{const Q=crL(p,true,st),n=Q.length,W=crW(n,9/st,r,1);return Q.map(([x,y],i)=>{const u=Q[(i+n-1)%n],v=Q[(i+1)%n],a=v[0]-u[0],b=v[1]-u[1],l=Math.hypot(a,b)||1,o=W(i)*e*1.3+(r()*2-1)*e;return[x-b/l*o,y+a/l*o]})};
 // 빗금: 모양 P 안에만, 드문드문 끊기며 가늘게
@@ -134,17 +134,18 @@ function dPaint(s,S,r){
 }
 const crEl=(x,y,a,b,r,e=.16,n=22)=>crD(Array.from({length:n},(_,i)=>{const t=i/n*6.2832,k=(r()*2-1)*Math.min(e,a*.07);return[x+Math.cos(t)*(a+k),y+Math.sin(t)*(b+k)]}),1);
 const crBw=w=>dW(w)*.85;   // 몸 테두리는 여섯 아이 먹선과 굵기를 맞춘다
-const crRim=s=>crInk(s.p,true,crBw(s.w),CRI,rnd(crS(s.p)^91),.42,1.8);
+const crSz=p=>{let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const[x,y]of p){a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,y);d=Math.max(d,y)}return[b-a,d-c]},
+crRim=s=>{const k=Math.min(1,Math.min(...crSz(s.p))/70);return crInk(s.p,true,crBw(s.w),CRI,rnd(crS(s.p)^91),.42+.25*k,1.8,1.6*k)};
 function dStroke(s,blink,S){
  const c=DPAL[s.c],r=rnd(crS(s.p)+s.c*77+s.w);
  if(s.p.length==1){
   const[x,y]=s.p[0],q=dW(s.w)*.95;
-  return blink&&s.c==0?crInk([[x-q*1.5,y],[x,y+q*.12],[x+q*1.5,y]],false,q*.95,c,r,.1,1.2):`<path d="${crEl(x,y,q,q*1.12,r)}" fill="${c}" stroke="none"/>`
+  return blink&&s.c==0?crInk([[x-q*1.5,y],[x,y+q*.12],[x+q*1.5,y]],false,q*.95,c,r,.1,1.2):`<path d="${crEl(x,y,q,q*1.12,r,.34,14)}" fill="${c}" stroke="none"/>`
  }
  if(s.t=='b')return dPaint(s,S,r)+crRim(s);
  const X=s.p.map(p=>p[0]),Y=s.p.map(p=>p[1]),m=Math.min(Math.max(...X)-Math.min(...X),Math.max(...Y)-Math.min(...Y));
  if(s.t=='f'){const A=crA(s.p,r,Math.min(.3,m*.025),Math.max(.9,Math.min(2,m*.12)));return`<path d="${crD(A,1)}" fill="${c}" stroke="none"/>${m>13?crHat(A,crLt(c),r,.7,9):''}`}
- return crInk(s.p,false,dW(s.w)*.97,c,r,Math.min(.32,(Math.max(...X)-Math.min(...X)+Math.max(...Y)-Math.min(...Y))*.02),s.p.length>90?2.4:1.8)
+ const ex=Math.max(...X)-Math.min(...X)+Math.max(...Y)-Math.min(...Y);return crInk(s.p,false,dW(s.w)*.97,c,r,Math.min(.32,ex*.02),s.p.length>90?2.4:1.8,Math.min(.8,ex*.012))
 }
 // 다 그린 몸(뜨는 것과 손은 빼고)은 자세마다 같다. 한 번 만든 글을 다시 쓴다
 const crM=new Map,crK=(k,f)=>{let v=crM.get(k);if(v==null){v=f();crM.set(k,v);if(crM.size>80)crM.delete(crM.keys().next().value)}return v};

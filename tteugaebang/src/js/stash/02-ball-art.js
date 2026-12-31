@@ -12,13 +12,6 @@ function roundCut(img,sx,sy,sr,fz,seed=1){
  x.clip();
  const s=sr*N/2/r;
  x.drawImage(img,sx-s,sy-s,s*2,s*2,0,0,N,N);
- const g=x.createRadialGradient(88,78,20,120,120,112);
- g.addColorStop(0,'#ffffff30');
- g.addColorStop(.5,'#ffffff00');
- g.addColorStop(.8,'#30182400');
- g.addColorStop(1,'#30182470');
- x.fillStyle=g;
- x.fillRect(0,0,N,N);
  x.restore();
  return c
 }
@@ -110,10 +103,10 @@ const vivid=D=>{
 function realYarn(img,y){
  const N=240,p=document.createElement('canvas');
  p.width=p.height=N;
- const z=p.getContext('2d',{willReadFrequently:true}),b=hex(y.color),ln=mix(b,'#3a1a28',.66);
+ const z=p.getContext('2d',{willReadFrequently:true}),b=hex(y.color),ln=CRI,W=crW(24,4,rnd(parseInt(b.slice(1),16)%9973+11),1);
  z.imageSmoothingQuality='high';
  if(y.cut)z.drawImage(img,0,0,N,N);
- else{z.beginPath();z.arc(120,120,98,0,7);z.clip();const s=img.width/2*.9*120/98;z.drawImage(img,img.width/2-s,img.height/2-s,s*2,s*2,0,0,N,N)}
+ else{z.clip(new Path2D(crD(crA(crRing(120,120,98,98,18),rnd(parseInt(b.slice(1),16)%9973+5),1.1,6),1)));const s=img.width/2*.9*120/98;z.drawImage(img,img.width/2-s,img.height/2-s,s*2,s*2,0,0,N,N)}
  const I=z.getImageData(0,0,N,N),D=I.data;
  vivid(D);
  z.putImageData(I,0,0);
@@ -127,17 +120,8 @@ function realYarn(img,y){
  const c=document.createElement('canvas');
  c.width=c.height=N;
  const x=c.getContext('2d');
- for(let i=0;i<24;i++){const a=i/24*6.283;x.drawImage(sil,Math.cos(a)*5.5,Math.sin(a)*5.5)}
+ for(let i=0;i<24;i++){const a=i/24*6.283,d=4.6+W(i)*1.1;x.drawImage(sil,Math.cos(a)*d,Math.sin(a)*d)}
  x.drawImage(p,0,0);
- x.globalCompositeOperation='source-atop';
- const g=x.createRadialGradient(86,74,14,120,120,124);
- g.addColorStop(0,'#ffffff30');
- g.addColorStop(.45,'#ffffff00');
- g.addColorStop(.75,'#30182400');
- g.addColorStop(1,'#30182455');
- x.fillStyle=g;
- x.fillRect(0,0,N,N);
- x.globalCompositeOperation='source-over';
  if(y.fz){
   const F=rnd(11),ed=a=>{for(let r=119;r>30;r--){const X=120+Math.cos(a)*r|0,Y=120+Math.sin(a)*r|0;if(D[(Y*N+X)*4+3]>150)return r}return 0};
   x.lineCap='round';

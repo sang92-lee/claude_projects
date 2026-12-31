@@ -9,7 +9,7 @@ const mpRd=(()=>{
 function mpWood([f,n,o]){
  const e=thm(f),
  c=(f-1)%6,
- tr=dood(e.sea?palmS(e.t[0]):treeS(e.t[0],c==3),'mp'+f,{k:.8,h:0}).replace(/<\/?svg[^>]*>/g,''),
+ tr=dood(e.sea?palmS(e.t[0]):treeS(e.t[0],c==3,1),'mp'+f,{k:.8,h:0}).replace(/<\/?svg[^>]*>/g,''),
  at=(x,y,s,g)=>`<g transform="translate(${x} ${y}) scale(${s})">${g}</g>`,
  cn=T.camps.n[c];
  return`<button data-a="twGo" data-id="${f}" ${f==T.f?'aria-current="true"':''}><svg viewBox="0 0 105 140" aria-hidden="true"><path d="M0 0H105V140H0Z" fill="${e.g}"/>${e.sea?`<path d="M${SEAX/8} 0H105V140H${SEAX/8}Z" fill="#7FC6DC"/><path d="M${SEAX/8} 0q-4 12 0 23t0 24t0 23t0 23t0 24t0 23" fill="none" stroke="#fff" stroke-width="2.500"/>`:''}<path d="${mpRd}" fill="none" stroke="#D9BFA6" stroke-width="13"/><path d="${mpRd}" fill="none" stroke="#FFF6EC" stroke-width="10"/>${at(18,57,.36,tr)}${at(35,34,.26,tr)}${at(e.sea?80:79,53,e.sea?.27:.33,doodIn(LAND[c](),'-86 -114 172 126','ml'+c,{k:.8,h:0}))}${at(17,97,.28,tr)}${e.sea?'':at(90,99,.28,tr)}</svg><span><b>${woodN(f)}</b><small>${n?n+'집':'빈 숲'}${cn?`, ${CAMPS[c].n.replace(' 모임터','')} ${cn}명`:''}</small></span>${o?`<i aria-label="${o}명 뜨는 중">${o}</i>`:''}</button>`

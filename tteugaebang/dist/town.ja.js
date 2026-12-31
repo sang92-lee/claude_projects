@@ -175,7 +175,7 @@ const so=(p,f,s,w=3)=>`<path d="${p}" fill="${f}" stroke="${s}" stroke-width="${
 dk2=(c,t=.24)=>mix(c,'#5a3040',t),
 sha=(w,h=9)=>`<ellipse cx="0" cy="2" rx="${w}" ry="${h}" fill="#4d5a3a" opacity=".2"/>`;
 const hutS=(c,lit,ho=0)=>hutDS(c,lit,ho);
-const treeS=(c,k)=>k?`<svg viewBox="-34 -96 68 106">${sha(24,7)}<path d="M0 0V-20" fill="none" stroke="#A8714B" stroke-width="9"/>${[0,1,2].map(i=>so(`M${-28+i*6}-${14+i*24}Q0-${4+i*24} ${28-i*6}-${14+i*24}L0-${58+i*17}Z`,mix(c,'#ffffff',i*.14),dk2(c))).join('')}</svg>`:`<svg viewBox="-34 -96 68 106">${sha(22,7)}<path d="M0 0V-26" fill="none" stroke="#A8714B" stroke-width="9"/><g transform="translate(0 -52)">${ball(c,27)}<circle r="27" fill="none" stroke="${dk2(c)}" stroke-width="3"/></g></svg>`;
+const treeS=(c,k,s)=>k?`<svg viewBox="-34 -96 68 106">${sha(24,7)}<path d="M0 0V-20" fill="none" stroke="#A8714B" stroke-width="9"/>${[0,1,2].map(i=>so(`M${-28+i*6}-${14+i*24}Q0-${4+i*24} ${28-i*6}-${14+i*24}L0-${58+i*17}Z`,mix(c,'#ffffff',i*.14),dk2(c))).join('')}</svg>`:`<svg viewBox="-34 -96 68 106">${sha(22,7)}<path d="M0 0V-26" fill="none" stroke="#A8714B" stroke-width="9"/><g transform="translate(0 -52)">${ball(c,27,[],{i:mix(dk2(c),DINK,.72),w:2.2,s})}</g></svg>`;
 // 해변: 야자나무, 조개와 불가사리. 바다는 숲 오른쪽 끝에 있다
 const SEAX=800,seaX=y=>SEAX+8*Math.sin(y/CH*Math.PI*10)+5*Math.sin(y/CH*Math.PI*22);
 const palmS=c=>`<svg viewBox="-34 -96 68 106">${sha(20,6)}<path d="M-2 0Q6-30-2-62" fill="none" stroke="#A97B4F" stroke-width="8"/><path d="M-1-14h7M1-28h7M0-42h7" fill="none" stroke="#7F5836" stroke-width="2.4"/>${['M-2-62Q-26-70-32-46Q-18-58-2-58Z','M-2-62Q24-72 31-46Q16-58-2-58Z','M-2-63Q-28-88-33-68Q-20-70-2-60Z','M-2-63Q22-92 32-70Q18-72-2-60Z','M-3-62Q-14-94 4-92Q10-78 1-60Z'].map((p,i)=>so(p,i%2?mix(c,'#ffffff',.18):c,dk2(c,.34),2.6)).join('')}<circle cx="-6" cy="-58" r="4.6" fill="#8A5A34"/><circle cx="3" cy="-56" r="4.6" fill="#A9713F"/></svg>`,
@@ -402,7 +402,7 @@ function dood(svg,K='',o={}){
  },
  box=(x,y,w,h,r)=>{r=Math.min(r,w/2,h/2);return r?`M${x+r} ${y}H${x+w-r}Q${x+w} ${y} ${x+w} ${y+r}V${y+h-r}Q${x+w} ${y+h} ${x+w-r} ${y+h}H${x+r}Q${x} ${y+h} ${x} ${y+h-r}V${y+r}Q${x} ${y} ${x+r} ${y}Z`:`M${x} ${y}H${x+w}V${y+h}H${x}Z`};
  for(const e of[...root.querySelectorAll('path,circle,ellipse,rect')]){
-  if(e.closest('defs,clipPath'))continue;
+  if(e.closest('defs,clipPath,[data-cr]'))continue;
   const f=e.getAttribute('fill'),N=k=>+e.getAttribute(k)||0,t=e.localName,big=t=='circle'&&N('r')>=12&&!e.hasAttribute('opacity')&&/^#[0-9a-f]{6}$/i.test(f||'');
   // 선 없이 칠만 한 큰 동그라미(실뭉치 나무)는 테두리를 만들어 준다
   let s=e.getAttribute('stroke'),w=+up(e,'stroke-width')||0;
@@ -1136,9 +1136,10 @@ ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${TIC[n]}</svg>`;
 const landAt=f=>decoOf(f).find(d=>d.t=='land');
 function townTab(){
  const j=S.town;
- $('#view').innerHTML=`<div class="town"><canvas tabindex="0" role="application" aria-label="あみもりの村。矢印キーで歩き、エンターキーで近くの家に入ります"></canvas><div class="twj" aria-hidden="true"><i></i></div><button class="btn main twe" data-a="twEnter" hidden></button><div class="tw1"><b>${woodN(T.f||j?.f||1)}</b><small class="lvn" ${LV.n?'':'hidden'}>${lvSay()}</small></div><button class="mm" data-a="twMap" aria-label="森の地図を開く"><canvas aria-hidden="true"></canvas></button><button class="gear twh" data-a="twHere" aria-hidden="true" tabindex="-1"></button><button class="cob" data-a="coS" aria-label="ココに聞く">${coS()}</button><button class="cob dxb" data-a="dxS" aria-label="拾いもの図鑑">${HB}<i class="dot" ${S.dxn?'':'hidden'}></i></button><button class="cob snb" data-a="snd" aria-label="編みながら聞く音"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button><div class="twb"><button class="fb mpb" data-a="twMap">${ic("map")}地図</button><button class="fb tgo" data-a="trGo" aria-label="ココの木を見に行く">${ic("tree")}木</button><button class="fb" data-a="twPals">${ic("pal")}編みとも<i class="dot rqn" hidden></i></button><button class="fb fbt" data-a="tkOpen" aria-label="話す">${ic("talk")}<i class="dot tkn" ${TK.nw?'':'hidden'}></i></button><button class="fb pri" data-a="twHome">${ic("hut")}${j?'わが家<i class="dot" hidden></i>':'引っ越し'}</button></div></div>`;
+ $('#view').innerHTML=`<div class="town"><canvas tabindex="0" role="application" aria-label="あみもりの村。矢印キーで歩き、エンターキーで近くの家に入ります"></canvas><div class="twj" aria-hidden="true"><i></i></div><button class="btn main twe" data-a="twEnter" hidden></button><div class="tw1"><b>${woodN(T.f||j?.f||1)}</b><small class="lvn" ${LV.n?'':'hidden'}>${lvSay()}</small></div><button class="mm" data-a="twMap" aria-label="森の地図を開く"><canvas aria-hidden="true"></canvas></button><button class="gear twh" data-a="twHere" aria-hidden="true" tabindex="-1"></button><button class="cob" data-a="coS" aria-label="ココに聞く">${coS()}</button><button class="cob dxb" data-a="dxS" aria-label="拾いもの図鑑">${dxIc()}<i class="dot" ${S.dxn?'':'hidden'}></i></button><button class="cob snb" data-a="snd" aria-label="編みながら聞く音"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button><div class="twb"><button class="fb mpb" data-a="twMap">${ic("map")}地図</button><button class="fb tgo" data-a="trGo" aria-label="ココの木を見に行く">${ic("tree")}木</button><button class="fb" data-a="twPals">${ic("pal")}編みとも<i class="dot rqn" hidden></i></button><button class="fb fbt" data-a="tkOpen" aria-label="話す">${ic("talk")}<i class="dot tkn" ${TK.nw?'':'hidden'}></i></button><button class="fb pri" data-a="twHome">${ic("hut")}${j?'わが家<i class="dot" hidden></i>':'引っ越し'}</button></div></div>`;
  twPad($('.town canvas'));
  paint($('.cob'));
+ paint($('.dxb'));
  T.told=0;
  twT=0;
  twSize();
@@ -1161,7 +1162,7 @@ const mpRd=(()=>{
 function mpWood([f,n,o]){
  const e=thm(f),
  c=(f-1)%6,
- tr=dood(e.sea?palmS(e.t[0]):treeS(e.t[0],c==3),'mp'+f,{k:.8,h:0}).replace(/<\/?svg[^>]*>/g,''),
+ tr=dood(e.sea?palmS(e.t[0]):treeS(e.t[0],c==3,1),'mp'+f,{k:.8,h:0}).replace(/<\/?svg[^>]*>/g,''),
  at=(x,y,s,g)=>`<g transform="translate(${x} ${y}) scale(${s})">${g}</g>`,
  cn=T.camps.n[c];
  return`<button data-a="twGo" data-id="${f}" ${f==T.f?'aria-current="true"':''}><svg viewBox="0 0 105 140" aria-hidden="true"><path d="M0 0H105V140H0Z" fill="${e.g}"/>${e.sea?`<path d="M${SEAX/8} 0H105V140H${SEAX/8}Z" fill="#7FC6DC"/><path d="M${SEAX/8} 0q-4 12 0 23t0 24t0 23t0 23t0 24t0 23" fill="none" stroke="#fff" stroke-width="2.500"/>`:''}<path d="${mpRd}" fill="none" stroke="#D9BFA6" stroke-width="13"/><path d="${mpRd}" fill="none" stroke="#FFF6EC" stroke-width="10"/>${at(18,57,.36,tr)}${at(35,34,.26,tr)}${at(e.sea?80:79,53,e.sea?.27:.33,doodIn(LAND[c](),'-86 -114 172 126','ml'+c,{k:.8,h:0}))}${at(17,97,.28,tr)}${e.sea?'':at(90,99,.28,tr)}</svg><span><b>${woodN(f)}</b><small>${n?n+'軒':'空いている森'}${cn?`、${CAMPS[c].n.replace(' 広場','')} ${cn}人`:''}</small></span>${o?`<i aria-label="${o}人が編んでいます">${o}</i>`:''}</button>`
@@ -1392,7 +1393,7 @@ const PROP=[
  '',
  '<ellipse cy="2" rx="24" ry="6" fill="#4d3a4a" opacity=".2"/><path d="M0-30Q-34-40-30-74Q-6-66 0-34Q0-84 16-92Q30-62 2-32Q30-60 38-50Q32-28 0-28" fill="#7FA66A" stroke="#4F7446" stroke-width="3" stroke-linejoin="round"/><path d="M-20-32H20L15 2H-15Z" fill="#D98A62" stroke="#96543A" stroke-width="3" stroke-linejoin="round"/>',
  '<path d="M-80 0L-30-104H30L80 0Z" fill="#FFF1B8" opacity=".25"/><path d="M0 0V-100M-18 0H18" fill="none" stroke="#5A3650" stroke-width="5" stroke-linecap="round"/><path d="M-18-134H18L32-98H-32Z" fill="#F0C878" stroke="#A9762A" stroke-width="3" stroke-linejoin="round"/>',
- `<ellipse cy="2" rx="36" ry="7" fill="#4d3a4a" opacity=".2"/><g transform="translate(-14 -30)">${ball('#8FBAD6',15)}</g><g transform="translate(14 -31)">${ball('#F0C878',14)}</g><g transform="translate(0 -40)">${ball('#E58A9A',15)}</g><path d="M-34-28H34L26 2H-26Z" fill="#C99368" stroke="#8A5A34" stroke-width="3" stroke-linejoin="round"/><path d="M-31-18H31M-29-8H29" fill="none" stroke="#8A5A34" stroke-width="2.5"/>`,
+ `<ellipse cy="2" rx="36" ry="7" fill="#4d3a4a" opacity=".2"/><g transform="translate(-14 -30)">${ball('#8FBAD6',15,[],{s:1})}</g><g transform="translate(14 -31)">${ball('#F0C878',14,[],{s:1})}</g><g transform="translate(0 -40)">${ball('#E58A9A',15,[],{s:1})}</g><path d="M-34-28H34L26 2H-26Z" fill="#C99368" stroke="#8A5A34" stroke-width="3" stroke-linejoin="round"/><path d="M-31-18H31M-29-8H29" fill="none" stroke="#8A5A34" stroke-width="2.5"/>`,
  '<ellipse cy="2" rx="34" ry="7" fill="#4d3a4a" opacity=".2"/><path d="M26-8Q54-12 44-34" fill="none" stroke="#5A3650" stroke-width="9" stroke-linecap="round"/><path d="M-28 0Q-36-36-4-38Q32-38 30 0Z" fill="#F6E3C5" stroke="#5A3650" stroke-width="3"/><path d="M-36-34L-34-58L-20-48H-6L6-58L8-34Q6-18-14-18T-36-34Z" fill="#F6E3C5" stroke="#5A3650" stroke-width="3" stroke-linejoin="round"/><path d="M-27-36q4 4 8 0M-9-36q4 4 8 0M-17-29l3 3l3-3" fill="none" stroke="#5A3650" stroke-width="2.4" stroke-linecap="round"/><path d="M6-36Q20-34 22-20" fill="none" stroke="#E29A55" stroke-width="7" stroke-linecap="round"/>',
  '<ellipse cy="2" rx="34" ry="7" fill="#4d3a4a" opacity=".2"/><path d="M8-70V-150" fill="none" stroke="#5A3650" stroke-width="11"/><path d="M-32-68H32V-4H-32Z" fill="#7E8CB8" stroke="#4A5684" stroke-width="3"/><path d="M-20-54H20V-20H-20Z" fill="#3A2430"/><path d="M0-22Q-16-28-8-44Q0-36 4-50Q18-32 0-22Z" fill="#F2914A"/><path d="M-26-4V4M26-4V4" fill="none" stroke="#4A5684" stroke-width="6"/>'
 ];
@@ -1565,9 +1566,12 @@ async function dcPrev(at){
  b.replaceChildren(...C)
 }
 const dcSw=(i,j)=>i==0?`<svg viewBox="0 0 104 104"><path d="M0 0H104V104H0Z" fill="${j==4?mix(S.roof||ROOF[0],'#23244E',.78):mix(S.roof||ROOF[0],'#FFF3E6',.72)}"/>${wallS(j,104,'',mix(j==4?'#5A5B86':mix(S.roof||ROOF[0],'#FFF3E6',.72),'#ffffff',.5),S.roof||ROOF[0])}</svg>`:i==1?`<svg viewBox="0 312 88 88">${floorS(j,88)}</svg>`:j?`<svg viewBox="${i==4?'-36 -74 72 80':'-80 -154 160 164'}">${(i==4?YARD:PROP)[j]}</svg>`:'<svg viewBox="-20 -20 40 40"><path d="M-9-9L9 9M9-9L-9 9" stroke="#C9A08A" stroke-width="4" stroke-linecap="round" fill="none"/></svg>';
+// 집 모양 줄: 모자 집은 늘, 나머지는 도감에서 다 모은 집만
+const hoOk=i=>!i||(i<5?dxN(i-1)>4:uqN()>=CAS),
+hoRow=()=>`<p class="pl">おうちの形</p><div class="dcs hos">${HOUSE.map((n,i)=>{const ok=hoOk(i);return`<button type="button" data-a="hoSet" data-id="${i}" class="${ok?'':'sqno'}" aria-pressed="${(S.ho||0)==i}"><svg viewBox="-66 -152 132 168" aria-hidden="true">${hutS(S.roof||ROOF[0],1,i).replace(/<\/?svg[^>]*>/g,'')}</svg><small>${n}${ok?'':`<br>${i<5?`${dxN(i-1)}/5`:`${uqN()}/${CAS}`} 集めた`}</small></button>`}).join('')}</div>`;
 function decoSheet(){
  const D=dcOf({dc:S.deco});
- sheet(`<div class="dhd"><h2>かざる</h2><div class="hall dch" aria-hidden="true"><div></div></div><button class="x" data-a="close" aria-label="閉じる">×</button>${dcTabs('house')}</div><p class="pl">家の色</p><div id="roofs">${roofs(S.roof||ROOF[0])}</div>${DECO.map(([n,l],i)=>i==2||i==3?'':`<p class="pl">${n}${i==4?' （外から見えます）':''}</p><div class="dcs">${l.map((t,j)=>`<button data-a="dcSet" data-id="${i}${j}" aria-pressed="${D[i]==j}">${dcSw(i,j)}<small>${t}</small></button>`).join('')}</div>`).join('')}<div class="dcend"><button class="btn main" data-a="dcDone">かざり終わり</button></div>`);
+ sheet(`<div class="dhd"><h2>かざる</h2><div class="hall dch" aria-hidden="true"><div></div></div><button class="x" data-a="close" aria-label="閉じる">×</button>${dcTabs('house')}</div><p class="pl">家の色</p><div id="roofs">${roofs(S.roof||ROOF[0])}</div>${hoRow()}${DECO.map(([n,l],i)=>i==2||i==3?'':`<p class="pl">${n}${i==4?' （外から見えます）':''}</p><div class="dcs">${l.map((t,j)=>`<button data-a="dcSet" data-id="${i}${j}" aria-pressed="${D[i]==j}">${dcSw(i,j)}<small>${t}</small></button>`).join('')}</div>`).join('')}<div class="dcend"><button class="btn main" data-a="dcDone">かざり終わり</button></div>`);
  dcPrev();
  dcSee()
 }
@@ -1644,6 +1648,16 @@ Object.assign(WA,{
   save();
   for(const b of document.querySelectorAll(`[data-a=dcSet][data-id^="${i}"]`))b.setAttribute('aria-pressed',b.dataset.id==v);
   dcPrev(i==3?1:i==2?0:null)
+ },
+ hoSet(i){
+  if(!hoOk(+i))return toast(+i<5?`ひろったもの図鑑で${jo(HOUSE[+i],'を','を')}の5つをぜんぶ集めると、変えられます`:'めずらしい宝物を4つ集めると、毛糸のお城を建てられます');
+  S.ho=+i;
+  save();
+  hap('tap');
+  const y=$('#sheet').scrollTop,x=$('#sheet .hos')?.scrollLeft||0;
+  decoSheet();
+  $('#sheet').scrollTop=y;
+  const r=$('#sheet .hos');if(r)r.scrollLeft=x
  },
  async dcDone(){while(sending)await new Promise(r=>setTimeout(r,100));await twSync(1);house(S.town.id)},
  twEnter(){const n=T.near2;n&&enter(n[1],n[2],n[3])},
@@ -1813,8 +1827,8 @@ function qzBoard(x,d,t){
  x.textBaseline='middle';
  x.fillText('?',d.x,y+1)
 }
-/* ---------- 칭호 딱지 ----------
-   옷 안쪽에 다는 천 라벨 모양. 지도에서는 이름표 바로 아래에 매달린다. t는 천 색: 0 크림, 1 분홍(천 단), 2 노랑(만 단). 순위가 아니라 실 색이 다른 것뿐이다
+/* ---------- 칭호 증표 ----------
+   실에 매단 꼬리표 모양. 왼쪽 구멍에 실 고리를 꿰었고, 그 옆에 칭호 그림을 수놓은 동그란 천을 붙였다. 지도에서는 이름표 바로 아래에 매달린다. t는 천 색: 0 크림, 1 분홍(천 단), 2 노랑(만 단). 순위가 아니라 실 색이 다른 것뿐이다
    n 이름과 h 얻는 법은 예시 글이니 정한 글로 바꿔 쓰면 된다 */
 const TTL={
  new:{n:'編み物ビギナー',h:'あみもりに引っ越すともらえます'},
@@ -1963,35 +1977,77 @@ ttlIc=k=>{
   // 실뭉치 진 거북이
   turtle:()=>f('M5 22H10.5V27.5H5ZM16 22H21.5V27.5H16Z','#A9CF8B')+f('M19 22Q23 21 22 16Q21.5 10.5 26 10.5T30 15Q30 24 20 24Z','#A9CF8B')+b(12.5,15,9.5,'#EE93A6')+s('M3 23.5H21',2.2)+'<circle cx="27" cy="14.5" r="1.4" fill="#6B4636"/>'+s('M26 18Q27.3 18.7 28.3 17.7',1.3)
  })[k]()}</svg>`},
-// 창과 방에서 쓰는 딱지
-ttlTag=k=>TTL[k]?`<span class="ttl t${TTL[k].t||0}">${TTL[k].n}</span>`:'';
+/* 꼬리표 머리 그림: 구멍 보강 고리, 구멍에 꿴 실 고리, 수놓은 그림. 꼬리표 몸(바탕과 테두리)은 따로 그리고 이 그림을 그 위에 얹는다
+   큰 것(창·방·알림): 꼬리표 높이 28 기준, viewBox 0 0 44 40 안에서 꼬리표 왼쪽 위 모서리가 (3,11)
+   작은 것(지도): 꼬리표 높이 15.5 기준, viewBox 0 0 26 20 안에서 꼬리표 왼쪽 위 모서리가 (1.5,3.5). 실 고리는 짧게, 천 조각 없이 그림만 */
+ttlHd=(k,mini)=>{
+ const[bg,ed,st]=TTLC[TTL[k].t||0],O='#6B4636',
+ ln=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,
+ // 실 고리: 뒷가닥(f에서 꼬리표 뒤로 들어감)을 먼저 그리고, 그 끝을 꼬리표 윗변(c)으로 덮은 다음, 구멍에서 나온 앞가닥(a)을 얹는다
+ yarn=(a,f,c,w,v)=>ln(f,O,w)+ln(f,st,v)+c+ln(a,O,w)+ln(a,st,v)+ln(f.split('C')[0]+'l0 .01',st,v),
+ pic=(x,y,w)=>ttlIc(k).replace('<svg ',`<svg x="${x}" y="${y}" width="${w}" height="${w}" `);
+ return mini?`<svg viewBox="0 0 26 20"><circle cx="6.9" cy="11.25" r="2.75" fill="#FFFDF6" stroke="${ed}" stroke-width="1"/><circle cx="6.9" cy="11.25" r="1.25" fill="${O}"/>${yarn('M6.9 11.2C5.9 8 5.6 4 7.7 2.2C9.3 1 11.5 1.8 11 3.3','M11 3.3C10.8 3.9 10.6 4.2 10.3 4.8',`<path d="M8.7 4.5H11.7V6H8.7Z" fill="${bg}"/><path d="M8.7 4H11.7" stroke="${ed}" stroke-width="1"/>`,2.2,1)}${pic(12.2,5,12.5)}</svg>`
+ :`<svg viewBox="0 0 44 40"><circle cx="12" cy="25" r="5" fill="#FFFDF6" stroke="${ed}" stroke-width="1.5"/><circle cx="12" cy="25" r="2.7" fill="${O}"/><circle cx="31.5" cy="25" r="11.6" fill="#FFFDF6"/><circle cx="31.5" cy="25" r="10.3" fill="none" stroke="${ed}" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="2.1 2.5"/>${yarn('M12 25C10.2 19 9.4 9 13.5 4.2C16 1.3 20.6 2.6 20.1 6.6','M20.1 6.6C19.8 8.7 18.8 10.2 17.6 12.4',`<path d="M14.4 12H21.4V14.3H14.4Z" fill="${bg}"/><path d="M14.4 11.7H21.4" stroke="${ed}" stroke-width="1.5"/>`,3.3,1.6)}${pic(23.2,16.7,16.6)}</svg>`},
+// 한 번 구운 머리 그림을 두고 쓴다 (삼성 인터넷이 SVG 색을 바꾸므로 캔버스로). w는 구울 너비 픽셀
+TTLH=new Map(),
+ttlHead=(k,w,mini)=>{const id=k+'|'+w+'|'+(mini?1:0);let p=TTLH.get(id);if(!p){p=Promise.resolve().then(()=>bake(ttlHd(k,mini),w,Math.round(w*(mini?20/26:40/44))));TTLH.set(id,p);p.catch(()=>TTLH.delete(id));if(TTLH.size>80)TTLH.delete(TTLH.keys().next().value)}return p},
+// 창·방·알림에서 쓰는 증표
+ttlTag=k=>TTL[k]?`<span class="ttl t${TTL[k].t||0}"><ttl-i k="${k}"></ttl-i><b>${TTL[k].n}</b></span>`:'';
+// <ttl-i k="칭호">: 붙는 자리에서 스스로 구운 머리 그림을 채운다
+if(typeof customElements=='object'&&!customElements.get('ttl-i'))customElements.define('ttl-i',class extends HTMLElement{
+ connectedCallback(){
+  const k=this.getAttribute('k');
+  if(!TTL[k])return;
+  this.setAttribute('aria-hidden','true');
+  ttlHead(k,Math.round(50*dpr())).then(c=>{
+   if(!this.isConnected)return;
+   const v=document.createElement('canvas');
+   v.width=c.width;v.height=c.height;
+   v.getContext('2d').drawImage(c,0,0);
+   this.replaceChildren(v)
+  },()=>{})
+ }
+});
 
 /* 지도: X와 y는 이름표(pill)에 준 값 그대로, z는 이름표 크기. 배율 k는 pill과 같다 */
 const TTLF='"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif',TTLW=new Map(),
-ttlW=(x,k,t)=>{const q=t+k;if(!TTLW.has(q)){x.font=`600 ${10.6*k}px ${TTLF}`;TTLW.set(q,x.measureText(t).width/k+16);if(TTLW.size>99)TTLW.delete(TTLW.keys().next().value)}return TTLW.get(q)};
+ttlW=(x,k,t)=>{const q=t+k;if(!TTLW.has(q)){x.font=`600 ${10.6*k}px ${TTLF}`;TTLW.set(q,x.measureText(t).width/k+31.5);if(TTLW.size>99)TTLW.delete(TTLW.keys().next().value)}return TTLW.get(q)};
+/* 지도 증표: 꼬리표 몸과 머리 그림을 칭호마다 한 장으로 구워 두고, 프레임마다 그 한 장과 글자만 그린다. 머리 그림은 다 구워지면 그 장에 얹힌다
+   꼬리표 높이 15.5. 실 고리는 위로 2.3만 나와서 이름표에 닿지 않는다 */
+const TTLP=new Map(),
+ttlPlate=(key,k,w)=>{
+ const id=key+'|'+k+'|'+w;
+ let c=TTLP.get(id);
+ if(c)return c;
+ const[bg,ed]=TTLC[TTL[key].t||0],h=15.5;
+ c=document.createElement('canvas');
+ c.width=Math.ceil((w+3)*k);
+ c.height=Math.ceil(20*k);
+ const x=c.getContext('2d');
+ x.scale(k,k);
+ x.translate(1.5,3.5);
+ // 몸: 왼쪽 두 귀를 접은 꼬리표
+ x.beginPath();
+ x.moveTo(5,.5);x.lineTo(w-2,.5);x.quadraticCurveTo(w-.5,.5,w-.5,2);x.lineTo(w-.5,h-2);x.quadraticCurveTo(w-.5,h-.5,w-2,h-.5);x.lineTo(5,h-.5);x.lineTo(.5,h-5);x.lineTo(.5,5);
+ x.closePath();
+ x.fillStyle=bg;x.fill();
+ x.strokeStyle=ed;x.lineWidth=1;x.lineJoin='round';x.stroke();
+ x.setTransform(1,0,0,1,0,0);
+ ttlHead(key,Math.round(26*k),1).then(v=>x.drawImage(v,0,0),()=>{});
+ TTLP.set(id,c);
+ if(TTLP.size>60)TTLP.delete(TTLP.keys().next().value);
+ return c
+};
 function ttlDraw(x,k,key,X,y,z=12.5){
  const q=TTL[key];
  if(!q)return;
- const[bg,ed,st]=TTLC[q.t||0],w=ttlW(x,k,q.n),h=15.5,L=X-w/2,U=y+z*.8+1.5;
- x.fillStyle=bg;
- x.strokeStyle=ed;
- x.lineWidth=k;
- x.beginPath();
- x.roundRect(L*k,U*k,w*k,h*k,3*k);
- x.fill();
- x.stroke();
- // 양 끝을 꿰맨 실
- x.strokeStyle=st;
- x.lineWidth=1.5*k;
- x.lineCap='round';
- x.beginPath();
- for(const a of[L+3.6,L+w-3.6])for(const b of[4,8.6]){x.moveTo(a*k,(U+b)*k);x.lineTo(a*k,(U+b+2.6)*k)}
- x.stroke();
+ const w=ttlW(x,k,q.n),L=X-w/2,U=y+z*.8+3,c=ttlPlate(key,k,w),m=x.getTransform();
+ x.drawImage(c,Math.round((L-1.5)*k+m.e)-m.e,Math.round((U-3.5)*k+m.f)-m.f);
  x.font=`600 ${10.6*k}px ${TTLF}`;
  x.fillStyle='#4B3345';
  x.textAlign='center';
  x.textBaseline='middle';
- x.fillText(q.n,X*k,(U+h/2+.6)*k)
+ x.fillText(q.n,(X+9.5)*k,(U+15.5/2+.6)*k)
 }
 /* 여럿 모였을 때: 내 것은 늘, 다른 사람은 가까운 넷까지만. 이름표, 다른 사람 몸, 먼저 놓인 딱지와 겹치면 그 사람 것은 쉬어 간다
    P=[{k:칭호,X,y,me:1}] (칭호가 없는 사람도 k 없이 넣으면 얼굴을 안 가린다), lab은 이름표 목록 그대로 */
@@ -2002,7 +2058,7 @@ function ttlAll(x,k,P,lab){
  let n=0;
  for(const p of P.filter(p=>TTL[p.k]).sort((a,b)=>(b.me||0)-(a.me||0)||d(a)-d(b))){
   if(!p.me&&(n>3||d(p)>190))break;
-  const w=ttlW(x,k,TTL[p.k].n),U=p.y+(p.z||12.5)*.8+1.5,b=[p.X-w/2,U,p.X+w/2,U+15.5];
+  const w=ttlW(x,k,TTL[p.k].n),U=p.y+(p.z||12.5)*.8+3,b=[p.X-w/2,U-2,p.X+w/2,U+15.5];
   if(!p.me){if(B.some(q=>!(q[4]==p.X&&q[5]==p.y)&&b[0]<q[2]+2&&b[2]>q[0]-2&&b[1]<q[3]&&b[3]>q[1]))continue;n++}
   B.push([...b]);
   ttlDraw(x,k,p.k,p.X,p.y,p.z)
@@ -2031,7 +2087,7 @@ ttlPick=(me,on,got,G=TTLG)=>{
  }).join('')}`:''}`
 };
 // 새 칭호 알림. body 끝에 넣고 5초쯤 뒤 .bye 를 붙였다가 지운다
-const ttlNew=k=>`<div class="ttln" role="status"><i>${ttlIc(k)}</i><span><small>新しい称号をもらいました</small><b>${TTL[k].n}</b></span><button type="button" class="btn" data-a="ttlSet" data-id="${k}">かざる</button></div>`;
+const ttlNew=k=>`<div class="ttln" role="status"><span><small>新しい称号をもらいました</small>${ttlTag(k)}</span><button type="button" class="btn" data-a="ttlSet" data-id="${k}">かざる</button></div>`;
 
 /* ---------- 칭호 얻기: 뜨다 보면 저절로 생기고, 한 번 얻으면 안 사라진다. 벌도 순위도 없다 ---------- */
 const ttlS=()=>S.tt||={got:{},on:'',owl:[],dawn:[]},

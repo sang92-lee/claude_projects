@@ -226,7 +226,7 @@ function nest({room,hour,stash,frames,E,h}){
  ${bulbs}<circle cx="195" cy="${E-60}" r="230" fill="url(#gl)" opacity="${nt?.38:.35}"/></svg>`
 }
 const pawOf=(k,c,s)=>{
- if(isD(k)){const m=picM(k);return`<svg viewBox="-15 -13 30 26"><g transform="${m?`scale(${m[2]}) `:''}translate(-21 31)">${dHand(1,m?m[1]:dFill(k),s)}</g></svg>`}
+ if(isD(k)){const m=picM(k);return`<svg viewBox="-15 -13 30 26"><g transform="${m?`scale(${m[2]}) `:''}translate(-21 31)">${dHand(1,m?m[1]:dFill(k))}</g></svg>`}
  const f=furOf(k,c);
  return`<svg viewBox="-15 -13 30 26"><path d="${fuzz(0,0,11.5,9.5,12,1.6,s)}" fill="${f}" stroke="${mix(f,'#4a2416',.4)}" stroke-width="1.3"/></svg>`
 };

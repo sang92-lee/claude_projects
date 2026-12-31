@@ -1,4 +1,23 @@
 /* ---------- 집중: 뜨는 동안은 나 한 명만 크게 ---------- */
+// 커피잔과 탁자도 꼬물이와 같은 크레용으로: 모양은 한 번만 만들고, 그릴 때는 옮기고 돌리기만 한다
+const cupA=(()=>{let v;return()=>v||(v=(()=>{
+ const r=rnd(23),F=(p,c,dx=0,dy=0)=>[new Path2D(crD(crA(p,r,.13,1.3).map(q=>[q[0]+dx,q[1]+dy]),1)),c,0],I=(p,z,w,c=CRI,a=.16)=>crCv(p,z,w,c,r,a,1.2),
+ B=[[-9,-7],[-9,-7],[9,-7],[9,-7],[8.5,-1],[8,4.5],[6,8.6],[2,9],[-2,9],[-6,8.600],[-8,4.5],[-8.5,-1]],H=[[8.5,-4],[13.4,-5.6],[14.2,.6],[11,3.4],[7.5,2.8]],
+ T=crRing(0,0,25,6.4,20),U=crRing(0,3.2,25,6.4,20),D=crRing(0,-.5,15,3.6,16),h=crHatD(T,r,.8,7);
+ return{
+  cup:[...I(H,false,4.9),...I(H,false,1.7,'#FFF6E6',.05),F(B,'#FFF6E6',.9,.5),...I(B,true,2),F(crRing(0,-7,9,2.6),'#7A4A30'),...I(crRing(0,-7,9,2.6),true,1.8),F(crRing(-1,-7,4.4,1),'#C99A72'),F([[0,4.5],[0,4.5],[-4.6,.6],[-3.4,-2.6],[0,-1.3],[0,-1.3],[3.4,-2.6],[4.6,.6]],'#F28FA3')],
+  tab:[...[-1,1].flatMap(u=>[...I([[u*14,3],[u*16,15],[u*18,27]],false,7.2),...I([[u*14,3],[u*16.2,15],[u*18,26.6]],false,3.4,'#C98F5E',.15)]),F(U,'#A9713A'),...I(U,true,2.5),F(T,'#E3AE78',.9,.5),[new Path2D(h[0]),'#F6D3A8',.5],[new Path2D(h[1]),'#F6D3A8',.9],...I(T,true,2.5),F(D,'#FFF6E6'),...I(D,true,1.8)]
+ }})())})(),
+// 실뭉치. y 실, a b c 감긴 줄
+ballA=(()=>{let v;return()=>v||(v=(()=>{
+ const r=rnd(31),C=crRing(0,0,18.6,18.6,16),A=crA(C,r,.3,1.8),h=crHatD(A,r,.8,9),L=o=>[[-14.5,o+6.5],[-6,o-2.5],[4,o-5],[15,o-3]];
+ return{f:[[new Path2D(crD(A.map(q=>[q[0]+1.3,q[1]+.9]),1)),'y',0],[new Path2D(h[0]),'h',.6],[new Path2D(h[1]),'h',1]],
+  l:w=>[-9,-2,5].flatMap((o,i)=>crCv(L(o),false,w,'abc'[i],rnd(40+i),.3)),e:crCv(C,true,2.7,CRI,r,.35,1.6)}
+})())})(),
+// 바늘처럼 움직이는 것: 떨림을 표에서 꺼내 쓰므로 움직여도 깜빡이지 않는다
+crT=(r=>Array.from({length:128},()=>r()*2-1))(rnd(77)),
+crMv=(x,A,B,c,w,a,s)=>{const n=7,dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy)||1;x.strokeStyle=c;for(const[g,o]of[[w*.86,0],[w*.62,9]]){x.lineWidth=g;x.beginPath();for(let i=0;i<=n;i++){const v=i&&i<n?crT[(s+o+i)&127]*a:0,q=i/n,X=A[0]+dx*q-dy/l*v,Y=A[1]+dy*q+dx/l*v;i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke()}},
+crKd=c=>mix(c,CRI,.88);
 const solo=()=>S.opt.solo!==false;
 const soloZ=()=>Math.max(.8,Math.min(1.72,(G.E-96)/170));
 // 방 안에서 실은 벽 빛을 조금 머금은 색으로
@@ -144,6 +163,15 @@ function handDraw(x,k,t,z,cx,hy,E,f,flow,sw,y,hk){
  x.translate(cx*k,(hy-1*z)*k);
  x.rotate(sw*.016);
  x.scale(1,1+Math.sin(t*2.1)*.006);
+ if(!r.ik){
+  const i=r.ik=document.createElement('canvas'),w=i.getContext('2d');
+  i.width=i.height=WQ;
+  for(let j=0;j<20;j++){const a=j/20*6.283,o=5.2+crT[j]*1.1;w.drawImage(r.full,Math.cos(a)*o,Math.sin(a)*o)}
+  w.globalCompositeOperation='source-in';
+  w.fillStyle=CRI;
+  w.fillRect(0,0,WQ,WQ)
+ }
+ x.drawImage(r.ik,0,lv,WQ,sh,-mid*q*k,0,S*k,sh*q*k);
  x.drawImage(h,-mid*q*k,0,S*k,(sh+6)*q*k);
  x.restore();
  // 바늘 폭까지 코가 걸린 윗단
@@ -152,8 +180,8 @@ function handDraw(x,k,t,z,cx,hy,E,f,flow,sw,y,hk){
  x.beginPath();
  x.moveTo((cx-w)*k,hy*k);
  x.lineTo((cx+w)*k,hy*k);
- x.lineWidth=5.5*z*k;
- x.strokeStyle=mix(y,'#3a2a38',.34);
+ x.lineWidth=6.6*z*k;
+ x.strokeStyle=crKd(y);
  x.stroke();
  x.lineWidth=3.6*z*k;
  x.strokeStyle=y;
@@ -172,7 +200,10 @@ function clothFace(x,k,t,[X,Y,nx,ny],w,on){
  x.lineCap='round';
  x.fillStyle='#F2A0AE';
  x.globalAlpha=.8;
- for(const u of[-1,1]){x.beginPath();x.ellipse(u*13.5,3.6,3.7,2.5,0,0,7);x.fill()}
+ x.strokeStyle='#FF93A4';
+ x.lineWidth=1.5;
+ x.lineJoin='round';
+ for(const u of[-1,1]){x.beginPath();[-3.6,-2,-.8,.7,2,3.5].forEach((v,i)=>x.lineTo(u*13.5+v,3.6+(i%2?-1.9:1.7)));x.stroke()}
  x.globalAlpha=1;
  for(const[c,g]of[['#FFFBF4',2.6],['#3B2A36',0]]){
   x.fillStyle=x.strokeStyle=c;
@@ -220,13 +251,15 @@ function drawKnit(x,k,t,paw,on){
  // 실
  const bx=cx+118*Math.min(1,z*.6+.25),bs=pj?ballS(fOf(leftOf(pj))):1,by=E+10+17*(1-bs),roll=(t?Math.sin(t*1.1)*.25:0)-UP.e*.9;
  x.beginPath();
- x.moveTo((cx+12*z)*k,hy*k);
- x.bezierCurveTo((cx+40*z)*k,(E+6-UP.e*13)*k,(bx-46)*k,(E+34)*k,bx*k,(by+15)*k);
- x.strokeStyle=dkc;
- x.lineWidth=5*k;
+ {
+  const p=[[cx+12*z,hy],[cx+40*z,E+6-UP.e*13],[bx-46,E+34],[bx,by+15]];
+  for(let i=0;i<=26;i++){const q=i/26,u=1-q,f=j=>u*u*u*p[0][j]+3*u*u*q*p[1][j]+3*u*q*q*p[2][j]+q*q*q*p[3][j],a=i&&i<26?.32:0;x.lineTo((f(0)+crT[i]*a)*k,(f(1)+crT[i+40]*a)*k)}
+ }
+ x.strokeStyle=CRI;
+ x.lineWidth=5.9*k;
  x.stroke();
  x.strokeStyle=y;
- x.lineWidth=2.8*k;
+ x.lineWidth=2.7*k;
  x.stroke();
  BALL={x:bx};
  x.save();
@@ -236,47 +269,25 @@ function drawKnit(x,k,t,paw,on){
  const yy=Y(pj?.yarn),yp=yy&&!pj.shot&&yim(yy);
  if(yp)x.drawImage(yp,-22*k,-22*k,44*k,44*k);
  else{
-  x.beginPath();
-  x.arc(0,0,19*k,0,7);
-  x.fillStyle=y;
-  x.fill();
-  x.lineWidth=2.4*k;
-  x.strokeStyle=dkc;
-  x.stroke();
-  x.lineWidth=(mx.length?4:2.4)*k;
-  for(const o of[-9,-2,5]){
-   x.strokeStyle=mx.length?mx[(o+9)/7%mx.length]:li;
-   x.beginPath();
-   x.moveTo(-13*k,(o+6)*k);
-   x.quadraticCurveTo(0,(o-9)*k,14*k,(o-3)*k);
-   x.stroke()
-  }
- }
- {
-  const g=x.createRadialGradient(-7*k,-8*k,3*k,0,0,20*k);
-  g.addColorStop(0,'#ffffff55');
-  g.addColorStop(.45,'#ffffff00');
-  g.addColorStop(1,'#3a1a2855');
-  x.fillStyle=g;
-  x.beginPath();
-  x.arc(0,0,18*k,0,7);
-  x.fill()
+  const B=ballA(),M=i=>mx.length?mx[i%mx.length]:mix(y,CRI,.3),C={y,h:crLt(y),a:M(0),b:M(1),c:M(2)};
+  x.scale(k,k);
+  crPut(x,B.f,C);
+  crPut(x,B[mx.length?'m':'n']||=B.l(mx.length?3.8:2),C);
+  crPut(x,B.e)
  }
  x.restore();
  if(HAND&&pj)handDraw(x,k,t,z,cx,hy,E,prog(pj),flow,sw,y,hk);
  else{
   // 편물
   const a=[],b=[];
-  for(let i=0;i<=46;i++){const q=i/46,[X,Y,nx,ny]=bz(q),w=(W+q*7)*(1+.045*Math.sin((q*NR-flow)*Math.PI*(hk?1:.5)));a.push([X+nx*w,Y+ny*w]);b.push([X-nx*w,Y-ny*w])}
+  for(let i=0;i<=46;i++){const q=i/46,[X,Y,nx,ny]=bz(q),w=(W+q*7)*(1+.045*Math.sin((q*NR-flow)*Math.PI*(hk?1:.5)));const e=w+crT[i]*.55*z,f=w+crT[i+60]*.55*z;a.push([X+nx*e,Y+ny*e]);b.push([X-nx*f,Y-ny*f])}
   x.beginPath();
   const FP=new Path2D();
   a.concat(b.reverse()).forEach((p,i)=>i?FP.lineTo(p[0]*k,p[1]*k):FP.moveTo(p[0]*k,p[1]*k));
   FP.closePath();
   x.fillStyle=fz?y:mix(y,'#3a2a38',.13);
   x.fill(FP);
-  x.lineWidth=2.2*k;
-  x.strokeStyle=fz?mix(y,'#3a1a28',.25):dkc;
-  x.stroke(FP);
+  if(fz){x.lineWidth=2.2*k;x.strokeStyle=mix(y,'#3a1a28',.25);x.stroke(FP)}
   if(mx.length&&fz){
    const R=rnd(5);
    for(let i=0;i<230;i++){
@@ -357,15 +368,18 @@ function drawKnit(x,k,t,paw,on){
      x.stroke()
     }
    }
-   x.lineWidth=13*k;
-   x.strokeStyle='#3a1a28';
-   x.globalAlpha=.13;
+   x.restore();
+   // 테두리: 천을 따라 움직이는 크레용 선. 굵은 데와 가는 데가 있다
+   x.strokeStyle=CRI;
+   x.lineWidth=2.1*z*k;
    x.stroke(FP);
-   x.lineWidth=6*k;
-   x.globalAlpha=.12;
-   x.stroke(FP);
-   x.globalAlpha=1;
-   x.restore()
+   const n=a.length;
+   for(const[s,g]of[[0,3],[1,2.6]]){
+    x.lineWidth=g*z*k;
+    x.beginPath();
+    for(let i=0;i<n;i++)if(crT[(i*3+s*50)&127]>-.1){const p=a[i],u=a[(i+1)%n],o=crT[(i+s*31)&127]*.3*z;x.moveTo((p[0]+o)*k,(p[1]+o)*k);x.lineTo((u[0]+o)*k,(u[1]-o)*k)}
+    x.stroke()
+   }
   }
  }
  const N=fz&&!(HAND&&pj)?13:0,ph=t?t*(on?.35:.18)%1:0;
@@ -402,17 +416,20 @@ function drawKnit(x,k,t,paw,on){
  // 바늘과 손
  // 겉뜨기 한 코: 오른 바늘을 코에 넣고 → 실을 감고 → 빼내고 → 왼 바늘에서 넘긴다
  const{u,n:sn,k:sk,R:rt,L:lf}=stitch(t,on),yw=[cx,hy-3*z],pt=(o,q)=>[(yw[0]+o[0]*z+q[0]*z)*k,(yw[1]+o[1]*z+q[1]*z)*k];
- const ln=(A,B,c,lw)=>{x.strokeStyle=c;x.lineWidth=lw*z*k;x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.stroke()},
+ const ln=(A,B,c,lw,a,s)=>crMv(x,A,B,c,lw*z*k,a*z*k,s),
  at=(A,B,f)=>[A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f];
  const Lk=pt([-43,8],[lf[0]*.6,-lf[1]]),Lt=pt([15,-13],lf),Rk=pt([43,8],[rt[0]*.25,-rt[1]*.55]),Rt=pt([-13,-13],rt);
  const NC=ndColP(pj),
  needle=(A,B)=>{
-  ln(A,B,NC?mix(NC,'#3a1a28',.38):'#A9713A',4.4);
-  ln(A,B,NC?mix(NC,'#ffffff',.16):'#EBC384',3);
-  x.fillStyle=NC?mix(NC,'#3a1a28',.26):'#B7793C';
-  x.beginPath();
-  x.arc(A[0],A[1],3.6*z*k,0,7);
-  x.fill()
+  const s=A[0]<B[0]?20:64;
+  ln(A,B,CRI,5.4,.35,s);
+  ln(A,B,NC?mix(NC,'#ffffff',.16):'#EDB45C',2.9,.2,s);
+  for(const[c,o]of[[CRI,4.5],[NC?mix(NC,'#3a1a28',.16):s<50?'#E4575F':'#FFD35C',2.6]]){
+   x.fillStyle=c;
+   x.beginPath();
+   for(let i=0;i<14;i++){const h=i/14*6.283,q=(o+crT[s+i]*.2)*z*k;x.lineTo(A[0]+Math.cos(h)*q,A[1]+Math.sin(h)*q)}
+   x.fill()
+  }
  };
  // 고리 하나는 바늘을 감는다: 뒤쪽 반은 바늘보다 먼저, 앞쪽 반은 나중에 그린다. ph 0은 아래, 1은 위(뒤로 돌아서), 2는 다시 아래(앞으로 넘어와서)
  const cy=i=>mx.length&&i%2?mx[0]:y,dir=(A,B)=>{const dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy),sg=dx>0?1:-1;return[dx/l*sg,dy/l*sg]};
@@ -426,7 +443,7 @@ function drawKnit(x,k,t,paw,on){
   for(let i=0;i<=10;i++)P.push(rp(A,B,f,p0+(p1-p0)*i/10));
   if(leg){const q=P[P.length-1];P.push([q[0],Math.max(q[1],q[1]+((hy+1.5*z)*k-q[1])*leg)])}
   x.lineCap='round';
-  for(const[c,lw]of[[mix(col,'#3a1a28',.5),3.3],[col,2]]){x.strokeStyle=c;x.lineWidth=lw*z*k;x.beginPath();P.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke()}
+  for(const[c,lw]of[[crKd(col),3.7],[col,2]]){x.strokeStyle=c;x.lineWidth=lw*z*k;x.beginPath();P.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke()}
  };
  const ease=q=>q<=0?0:q>=1?1:q*q*(3-2*q),slide=u>.72?ease((u-.72)/.28):0,dkb=c=>mix(c,'#3a1a28',.3);
  // 왼쪽 코는 하나씩 끝으로 밀려가다 마지막 것이 빠지고, 오른쪽에는 새 고리가 쌓인다
@@ -440,7 +457,7 @@ function drawKnit(x,k,t,paw,on){
   b=rp(Rk,Rt,wf,0),
   q=ease((u-.16)/.12),
   to=wOn?b:[a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q-Math.sin(q*Math.PI)*3*z*k];
-  for(const[c,lw]of[[dkc,3.1],[y,1.9]]){
+  for(const[c,lw]of[[crKd(y),3.6],[y,1.9]]){
    x.strokeStyle=c;
    x.lineWidth=lw*z*k;
    x.beginPath();
@@ -538,44 +555,7 @@ function cupDraw(x,k,X,Y,z,a,rot,st,q0){
  x.translate(X*k,Y*k);
  x.scale(z*k*1.25,z*k*1.25);
  x.rotate(rot);
- x.lineJoin=x.lineCap='round';
- x.lineWidth=1.8;
- x.strokeStyle='#5A3650';
- x.fillStyle='#FFF6E6';
- x.beginPath();
- x.moveTo(8.500,-4);
- x.bezierCurveTo(15,-6,15,4,7.500,3);
- x.lineWidth=4.600;
- x.stroke();
- x.lineWidth=1.800;
- x.strokeStyle='#FFF6E6';
- x.stroke();
- x.strokeStyle='#5A3650';
- x.beginPath();
- x.moveTo(-9,-7);
- x.lineTo(9,-7);
- x.lineTo(8,4);
- x.quadraticCurveTo(7,9,2,9);
- x.lineTo(-2,9);
- x.quadraticCurveTo(-7,9,-8,4);
- x.closePath();
- x.fill();
- x.stroke();
- x.beginPath();
- x.ellipse(0,-7,9,2.6,0,0,7);
- x.fillStyle='#7A4A30';
- x.fill();
- x.stroke();
- x.beginPath();
- x.ellipse(-1,-7,4.600,1.100,0,0,7);
- x.fillStyle='#C99A72';
- x.fill();
- x.beginPath();
- x.moveTo(0,4.500);
- x.bezierCurveTo(-6,0,-3,-4,0,-1.500);
- x.bezierCurveTo(3,-4,6,0,0,4.500);
- x.fillStyle='#F2A3B0';
- x.fill();
+ crPut(x,cupA().cup);
  for(let i=0;st>.02&&i<3;i++){
   const q=(q0+i/3)%1,X=(i-1)*5,Y=-11-q*10;
   x.globalAlpha=a*st*Math.min(1,Math.sin(q*3.14)*1.6);
@@ -599,38 +579,7 @@ function cupSide(x,k,t,tk,on,nap){
  x.save();
  x.translate(X*k,(Y+15*z)*k);
  x.scale(z*k,z*k);
- x.lineCap=x.lineJoin='round';
- x.strokeStyle='#5A3650';
- // 작은 나무 탁자: 다리 둘, 둥근 판
- for(const u of[-1,1]){
-  x.beginPath();
-  x.moveTo(u*14,3);
-  x.lineTo(u*18,27);
-  x.lineWidth=7;
-  x.strokeStyle='#5A3650';
-  x.stroke();
-  x.lineWidth=3.600;
-  x.strokeStyle='#C98F5E';
-  x.stroke()
- }
- x.strokeStyle='#5A3650';
- x.lineWidth=1.900;
- x.beginPath();
- x.ellipse(0,3,25,6.400,0,0,7);
- x.fillStyle='#A9713A';
- x.fill();
- x.stroke();
- x.beginPath();
- x.ellipse(0,0,25,6.400,0,0,7);
- x.fillStyle='#E3AE78';
- x.fill();
- x.stroke();
- x.beginPath();
- x.ellipse(0,-.5,15,3.600,0,0,7);
- x.fillStyle='#FFF6E6';
- x.fill();
- x.lineWidth=1.500;
- x.stroke();
+ crPut(x,cupA().tab);
  x.restore();
  if(!a)return;
  const h=c?c.set:0,B=Y+14.6*z;
@@ -645,7 +594,7 @@ function cupSide(x,k,t,tk,on,nap){
   x.save();
   x.globalAlpha=h;
   x.lineCap='round';
-  for(const[C,w]of[['#5A3650',4],['#FFFDF8',2.2]]){
+  for(const[C,w]of[[CRI,4],['#FFFDF8',2.2]]){
    x.strokeStyle=C;
    x.lineWidth=w*z*k;
    for(const g of[-1,1])for(const d of[0,6]){x.beginPath();x.moveTo((X+g*(27+h*3)*z)*k,(B-(3+d)*z)*k);x.lineTo((X+g*(33+h*3)*z)*k,(B-(4+d*1.7)*z)*k);x.stroke()}
@@ -793,7 +742,7 @@ function drawHook(x,k,t,paw,on,cx,hy,z,y,dkc,mx,LY,hy0){
  co=Math.cos(an),
  si=Math.sin(an),
  on1=(d,s=0)=>[tip[0]+(d*co-s*si)*z,tip[1]+(d*si+s*co)*z],
- dk=c=>mix(c,'#3a1a28',.5),
+ dk=crKd,
  col=j=>mx.length&&j%2?mx[0]:y;
  x.lineCap=x.lineJoin='round';
  const path=(pts,c,w)=>{
@@ -811,8 +760,8 @@ function drawHook(x,k,t,paw,on,cx,hy,z,y,dkc,mx,LY,hy0){
    x.ellipse((cx+j*5.4*z)*k,(hy-.5*z)*k,3.4*z*k,2.3*z*k,-.25,0,7);
    x.fillStyle=col(j+9);
    x.fill();
-   x.strokeStyle=dkc;
-   x.lineWidth=1.3*z*k;
+   x.strokeStyle=crKd(y);
+   x.lineWidth=1.5*z*k;
    x.stroke()
   }
  };
@@ -825,8 +774,8 @@ function drawHook(x,k,t,paw,on,cx,hy,z,y,dkc,mx,LY,hy0){
  // 바늘
  const A=on1(0),B=on1(47),G=on1(24);
  const HC=ndColP(cur());
- x.strokeStyle=HC?mix(HC,'#3a1a28',.38):'#5B7F9C';
- x.lineWidth=5*z*k;
+ x.strokeStyle=CRI;
+ x.lineWidth=5.6*z*k;
  x.beginPath();
  x.moveTo(...P(...on1(1.5,3.2)));
  x.quadraticCurveTo(...P(...on1(-3.4,2.4)),...P(...on1(-1.4,-.6)));
@@ -835,8 +784,8 @@ function drawHook(x,k,t,paw,on,cx,hy,z,y,dkc,mx,LY,hy0){
  x.strokeStyle=HC?mix(HC,'#ffffff',.2):'#BFD8E8';
  x.lineWidth=2.8*z*k;
  x.stroke();
- x.strokeStyle='#A8506A';
- x.lineWidth=8*z*k;
+ x.strokeStyle=CRI;
+ x.lineWidth=8.8*z*k;
  x.beginPath();
  x.moveTo(...P(...G));
  x.lineTo(...P(...B));

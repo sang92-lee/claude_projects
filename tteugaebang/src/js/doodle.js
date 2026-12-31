@@ -27,50 +27,127 @@ function dPath(p,z,r,am){
  return d
 }
 const dW=w=>1.1+w*.62+Math.max(0,w-5)**2*.5;  // 끝으로 갈수록 확 굵어진다
-let shN=0;
-// 몸 색칠: 같은 몸을 조금씩 옮겨 겹쳐서 부드러운 그늘을 만들고, 그늘에 색연필 결을 긋는다
-function dPaint(d,s,S){
- const c=DPAL[s.c],
- id='sh'+(++shN),
- wh=/^#f[f-]/i.test(c)||c=='#ffffff',
- X=s.p.map(p=>p[0]),
+/* ---------- 크레용 손맛 ----------
+   저장된 획은 그대로 두고 그릴 때만 입힌다. 난수는 획 데이터에서만 나오므로 같은 그림은 어디서든, 어느 자세든 똑같다.
+   만드는 것은 path 뿐이고 오려 내기(clip)도 안 쓴다: 빗금은 칠한 모양과 만나는 데를 계산해 그 안에만 긋는다 */
+const CRI=DPAL[0],
+crS=p=>{let h=p.length*7919;for(const q of p)h=Math.imul(h^Math.round(q[0]*4)*31+Math.round(q[1]*4),16777619);return h|0},
+cr1=v=>Math.round(v*10)/10,
+crD=(L,z)=>{let d='';for(let i=0;i<L.length;i++)d+=(i?' ':'M')+cr1(L[i][0])+' '+cr1(L[i][1]);return d+(z?'Z':'')};
+// 점들을 부드럽게 이어 st 간격으로 고르게 편다
+function crL(p,z,st){
+ const n=p.length,O=[],m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
+ let l=null;
+ const put=(q,e)=>{if(!l||e||Math.hypot(q[0]-l[0],q[1]-l[1])>=st)O.push(l=q)},
+ quad=(a,c,b)=>{const k=Math.max(1,Math.ceil((Math.hypot(c[0]-a[0],c[1]-a[1])+Math.hypot(b[0]-c[0],b[1]-c[1]))/st*1.6));for(let j=1;j<=k;j++){const t=j/k,u=1-t;put([u*u*a[0]+2*u*t*c[0]+t*t*b[0],u*u*a[1]+2*u*t*c[1]+t*t*b[1]])}};
+ if(z){let a=m(p[n-1],p[0]);put(a);for(let i=0;i<n;i++){const b=m(p[i],p[(i+1)%n]);quad(a,p[i],b);a=b}
+  if(O.length>3&&Math.hypot(l[0]-O[0][0],l[1]-O[0][1])<st*.7)O.pop();return O}
+ put(p[0]);
+ if(n<3)quad(p[0],m(p[0],p[n-1]),p[n-1]);
+ else{let a=p[0];for(let i=1;i<n-1;i++){const b=i==n-2?p[n-1]:m(p[i],p[i+1]);quad(a,p[i],b);a=b}}
+ const e=p[n-1];
+ if(Math.hypot(l[0]-e[0],l[1]-e[1])>.05){if(O.length>1&&Math.hypot(l[0]-e[0],l[1]-e[1])<st*.5)O.pop();put(e,1)}
+ return O
+}
+// 천천히 흔들리는 값: g 칸마다 새 값을 뽑고 사이는 부드럽게. z면 처음과 끝이 이어진다
+function crW(n,g,r,z){
+ const k=Math.max(2,Math.round(n/g)),V=Array.from({length:k+1},()=>r()*2-1);
+ if(z)V[k]=V[0];
+ return i=>{const t=Math.min(i/n,.9999)*k,j=Math.floor(t),f=t-j,s=f*f*(3-2*f);return V[j]+(V[j+1]-V[j])*s}
+}
+// 크레용 선 하나. w 굵기, a 흔들림. 가운데를 잇는 선(이음새가 안 벌어진다) 위에 거친 가장자리를 얹는다
+function crInkD(p,z,w,r,a=.4,st=1.7){
+ const Q=crL(p,z,st),n=Q.length;
+ if(n<2)return['',''];
+ const W=crW(n,11/st,r,z),B=crW(n,8/st,r,z),e=Math.min(.42,w*.12),L=[],R=[],C=[],N=i=>{const u=Q[z?(i+n-1)%n:Math.max(0,i-1)],v=Q[z?(i+1)%n:Math.min(n-1,i+1)],x=v[0]-u[0],y=v[1]-u[1],l=Math.hypot(x,y)||1;return[-y/l,x/l]};
+ for(let i=0;i<n;i++){
+  const[x,y]=N(i),o=W(i)*a,h=w*.5*(1+B(i)*.17),q=[Q[i][0]+x*o,Q[i][1]+y*o],g=h+(r()*2-1)*e,k=h+(r()*2-1)*e;
+  C.push(q);L.push([q[0]+x*g,q[1]+y*g]);R.push([q[0]-x*k,q[1]-y*k])
+ }
+ let d;
+ if(z)d=crD(L,1)+crD(R.reverse(),1);
+ else{
+  // 양 끝은 뭉툭하고 조금 비뚤게
+  const cap=(q,m,s)=>{const x=m[1]*s,y=-m[0]*s,h=w*.5;return[[q[0]+x*h*(.62+r()*.2)+m[0]*h*.62*s,q[1]+y*h*(.62+r()*.2)+m[1]*h*.62*s],[q[0]+x*h*(.86+r()*.2),q[1]+y*h*(.86+r()*.2)],[q[0]+x*h*(.62+r()*.2)-m[0]*h*.62*s,q[1]+y*h*(.62+r()*.2)-m[1]*h*.62*s]]};
+  d=crD([...L,...cap(C[n-1],N(n-1),1),...R.reverse(),...cap(C[0],N(0),-1)],1)
+ }
+ return[crD(C,z),d]
+}
+const crInk=(p,z,w,c,r,a,st)=>{const[C,d]=crInkD(p,z,w,r,a,st);return C&&`<path d="${C}" fill="none" stroke="${c}" stroke-width="${f1(w*.8)}"/><path d="${d}" fill="${c}" stroke="none"/>`};
+// 칠한 면의 거친 테두리 점
+const crA=(p,r,e=.3,st=2.4)=>{const Q=crL(p,true,st),n=Q.length,W=crW(n,9/st,r,1);return Q.map(([x,y],i)=>{const u=Q[(i+n-1)%n],v=Q[(i+1)%n],a=v[0]-u[0],b=v[1]-u[1],l=Math.hypot(a,b)||1,o=W(i)*e*1.3+(r()*2-1)*e;return[x-b/l*o,y+a/l*o]})};
+// 빗금: 모양 P 안에만, 드문드문 끊기며 가늘게
+function crHatD(P,r,u,gap=10){
+ const A=-.72,co=Math.cos(A),si=Math.sin(A),T=P.map(([x,y])=>[x*co+y*si,y*co-x*si]),n=T.length;
+ let lo=1e9,hi=-1e9,d='',D='';
+ for(const t of T){lo=Math.min(lo,t[1]);hi=Math.max(hi,t[1])}
+ for(let b=lo+(2+r()*gap*.6)*u;b<hi-1.5*u;b+=(gap*.45+r()*gap*1.2)*u){
+  const X=[];
+  for(let i=0,j=n-1;i<n;j=i++){const p=T[i],q=T[j];if(p[1]>b!=q[1]>b)X.push(p[0]+(b-p[1])/(q[1]-p[1])*(q[0]-p[0]))}
+  X.sort((a,b)=>a-b);
+  const thin=r()<.68,sl=(r()-.5)*.09;
+  for(let i=0;i+1<X.length;i+=2){
+   let a=X[i]+(.6+r()*(r()<.3?22:4))*u;const e=X[i+1]-(.6+r()*(r()<.5?34:6))*u;
+   while(a<e-3*u){
+    const z=Math.min(e,a+(7+r()*24)*u);let s='',f=0;
+    for(let q=a;;q=Math.min(z,q+3.6*u)){const y=b+sl*(q-a)+(r()-.5)*.8*u;s+=(f++?' ':'M')+cr1(q*co-y*si)+' '+cr1(q*si+y*co);if(q>=z)break}
+    if(thin)d+=s;else D+=s;
+    a=z+(1+r()*4)*u
+   }
+  }
+ }
+ return[d,D]
+}
+const crHat=(P,c,r,u,g)=>crHatD(P,r,u,g).map((d,i)=>d&&`<path d="${d}" fill="none" stroke="${c}" stroke-width="${f1((i?.8:.5)*u)}"/>`).join('');
+// 화면에 바로 그리는 것(찻잔·탁자·실뭉치)용: 한 번 만들어 두고 계속 쓴다. 한 켜 = [길, 색, 선 굵기(0이면 칠)]
+const crCv=(p,z,w,c,r,a=.2,st=1.4)=>{const[C,d]=crInkD(p,z,w,r,a,st);return[[new Path2D(C),c,w*.8],[new Path2D(d),c,0]]},
+crPut=(x,L,C)=>{x.lineCap=x.lineJoin='round';for(const[p,c,w]of L){const q=C?.[c]||c;if(w){x.lineWidth=w;x.strokeStyle=q;x.stroke(p)}else{x.fillStyle=q;x.fill(p)}}},
+crRing=(X,Y,a,b,n=14)=>Array.from({length:n},(_,i)=>{const t=i/n*6.2832;return[X+Math.cos(t)*a,Y+Math.sin(t)*b]});
+const crWh=c=>/^#f[f-]/i.test(c),
+crBase=c=>crWh(c)?mix(c,'#FFF4E2',.5):mix(c,'#FFF1DC',.06),
+crLt=c=>{const l=(parseInt(c.slice(1,3),16)*3+parseInt(c.slice(3,5),16)*6+parseInt(c.slice(5,7),16))/2550;return crWh(c)||l>.93?mix(c,'#C9A58A',.17):mix(c,'#FFF9EE',l<.3?.16:.42)};
+// 몸 색칠: 납작한 칠을 선에서 오른쪽 아래로 조금 어긋나게, 그 위에 옅은 빗금
+function dPaint(s,S,r){
+ const X=s.p.map(p=>p[0]),
  Y=s.p.map(p=>p[1]),
  x0=Math.min(...X),
  x1=Math.max(...X),
  y0=Math.min(...Y),
  y1=Math.max(...Y),
- w=x1-x0,
- h=y1-y0,
- base=wh?mix(c,'#FFF4E2',.5):mix(c,'#FFF1DC',.1),
- sh=wh?'#C9A9C4':mix(c,'#7A3A62',.5),
- u=Math.min(w,h)/80,
- lay=(q,a)=>`<path d="${d}" transform="translate(${f1(-q*u)} ${f1(-q*1.15*u)})" fill="${mix(base,sh,a)}" stroke="none"/>`,
- R=rnd(7);
- let hat='';
- for(let i=0;i<16;i++){
-  const t=i/16,a=.05+t*1.35,X=(x0+x1)/2+Math.cos(a)*w*.42,Y=(y0+y1)/2+Math.sin(a)*h*.43,L=(5+R()*6)*u;
-  hat+=`M${f1(X-L*.5)} ${f1(Y+L*.7)}L${f1(X+L*.5)} ${f1(Y-L*.7)}`
- }
- const eyes=S.filter(q=>q.t=='p'&&q.p.length==1&&q.p[0][1]<(y0+y1)/2+6),
+ u=Math.max(.35,Math.min(x1-x0,y1-y0)/80),
+ base=crBase(DPAL[s.c]),
+ o=Math.min(2.9,dW(s.w)*.38+1.25)*Math.min(1,u*1.25),
+ A=crA(s.p,r,.12),
+ F=crA(s.p,r).map(([x,y])=>[x+o,y+o*.62]),
+ eyes=S.filter(q=>q.t=='p'&&q.p.length==1&&q.p[0][1]<(y0+y1)/2+6),
  pink=S.some(q=>q.t!='b'&&(q.c==2)),
  mid=eyes.reduce((a,q)=>a+q.p[0][0],0)/(eyes.length||1),
  bl=!pink&&eyes.length==2&&s.c!=2&&s.c!=0?eyes.map(q=>{
-  const[X,Y]=q.p[0],g=Math.sign(X-mid)||1;
-  return`<ellipse cx="${f1(X+g*8*u)}" cy="${f1(Y+10*u)}" rx="${f1(7.500*u)}" ry="${f1(4.600*u)}" fill="#F58FA0" opacity=".28"/><ellipse cx="${f1(X+g*8*u)}" cy="${f1(Y+10*u)}" rx="${f1(5*u)}" ry="${f1(3*u)}" fill="#F27A90" opacity=".42"/>`
+  // 볼: 여섯 아이처럼 지그재그로 쓱쓱. 몸 밖으로 나가지 않게 당긴다
+  const g=Math.sign(q.p[0][0]-mid)||1,y=q.p[0][1]+10*u,C=[];
+  A.forEach((a,i)=>{const b=A[(i+1)%A.length];if(a[1]>y!=b[1]>y)C.push(a[0]+(y-a[1])/(b[1]-a[1])*(b[0]-a[0]))});
+  let x=q.p[0][0]+g*8*u;
+  if(C.length>1)x=g>0?Math.min(x,Math.max(...C)-6.5*u):Math.max(x,Math.min(...C)+6.5*u);
+  return crInk([-5.5,-3.4,-1.6,.6,2.2,4.2,5.6].map((v,i)=>[x+v*u,y+(i%2?-2.5:2.3)*u+(r()-.5)*u*.8]).flatMap((v,i,a)=>i&&i<6?[v,v]:[v]),false,1.7*u,'#FF93A4',r,.1,1)
  }).join(''):'';
- return`<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${mix(base,sh,.62)}" stroke="none"/><g clip-path="url(#${id})">${lay(2.200,.42)}${lay(4.600,.24)}${lay(7.400,.1)}${lay(10.500,0)}<path d="${hat}" fill="none" stroke="${sh}" stroke-width="${f1(1.500*u)}" opacity=".32"/><ellipse cx="${f1(x0+w*.3)}" cy="${f1(y0+h*.2)}" rx="${f1(w*.15)}" ry="${f1(h*.09)}" fill="#ffffff" opacity="${wh?.55:.24}" transform="rotate(-28 ${f1(x0+w*.3)} ${f1(y0+h*.2)})"/>${bl}</g>`
+ return`<path d="${crD(A,1)}" fill="${mix(base,'#FFFAF0',s.c?.72:.3)}" stroke="none"/><path d="${crD(F,1)}" fill="${base}" stroke="none"/>${crHat(F,crLt(base),r,Math.max(.55,u))}${bl}`
 }
-function dStroke(s,r,am,blink,S){
- const c=DPAL[s.c],one=s.p.length==1;
- if(one){
+const crEl=(x,y,a,b,r,e=.16,n=22)=>crD(Array.from({length:n},(_,i)=>{const t=i/n*6.2832,k=(r()*2-1)*Math.min(e,a*.07);return[x+Math.cos(t)*(a+k),y+Math.sin(t)*(b+k)]}),1);
+const crBw=w=>dW(w)*.85;   // 몸 테두리는 여섯 아이 먹선과 굵기를 맞춘다
+const crRim=s=>crInk(s.p,true,crBw(s.w),CRI,rnd(crS(s.p)^91),.42,1.8);
+function dStroke(s,blink,S){
+ const c=DPAL[s.c],r=rnd(crS(s.p)+s.c*77+s.w);
+ if(s.p.length==1){
   const[x,y]=s.p[0],q=dW(s.w)*.95;
-  return blink&&s.c==0?`<path d="M${f1(x-q*1.5)} ${f1(y)}h${f1(q*3)}" stroke="${c}" stroke-width="${f1(q*.9)}"/>`:`<ellipse cx="${f1(x+(r()-.5)*am*.4)}" cy="${f1(y)}" rx="${f1(q)}" ry="${f1(q*1.12)}" fill="${c}" stroke="none"/>`
+  return blink&&s.c==0?crInk([[x-q*1.5,y],[x,y+q*.12],[x+q*1.5,y]],false,q*.95,c,r,.1,1.2):`<path d="${crEl(x,y,q,q*1.12,r)}" fill="${c}" stroke="none"/>`
  }
- if(s.t=='f')return`<path d="${dPath(s.p,true,r,am)}" fill="${c}" stroke="none"/>`;
- const d=dPath(s.p,s.t=='b',r,am);
- // 두 번 겹쳐 그어 붓펜 같은 굵기 차이를 낸다
- return s.t=='b'?`${dPaint(d,s,S||[])}<path d="${d}" fill="none" stroke="${DPAL[0]}" stroke-width="${f1(dW(s.w))}"/><path d="${dPath(s.p,true,r,am*1.6)}" stroke="${DPAL[0]}" stroke-width="${f1(dW(s.w)*.55)}"/>`:`<path d="${d}" stroke="${c}" stroke-width="${f1(dW(s.w))}"/><path d="${dPath(s.p,false,r,am*1.5)}" stroke="${c}" stroke-width="${f1(dW(s.w)*.55)}"/>`
+ if(s.t=='b')return dPaint(s,S,r)+crRim(s);
+ const X=s.p.map(p=>p[0]),Y=s.p.map(p=>p[1]),m=Math.min(Math.max(...X)-Math.min(...X),Math.max(...Y)-Math.min(...Y));
+ if(s.t=='f'){const A=crA(s.p,r,Math.min(.3,m*.025),Math.max(.9,Math.min(2,m*.12)));return`<path d="${crD(A,1)}" fill="${c}" stroke="none"/>${m>13?crHat(A,crLt(c),r,.7,9):''}`}
+ return crInk(s.p,false,dW(s.w)*.97,c,r,Math.min(.32,(Math.max(...X)-Math.min(...X)+Math.max(...Y)-Math.min(...Y))*.02),s.p.length>90?2.4:1.8)
 }
+// 다 그린 몸(뜨는 것과 손은 빼고)은 자세마다 같다. 한 번 만든 글을 다시 쓴다
+const crM=new Map,crK=(k,f)=>{let v=crM.get(k);if(v==null){v=f();crM.set(k,v);if(crM.size>80)crM.delete(crM.keys().next().value)}return v};
 // 몸이 공중에 뜨거나 너무 작거나 옆으로 치우친 그림은 손이 놓일 자리에 맞춰 준다
 function fitS(S){
  const p=S[0].p,
@@ -101,25 +178,43 @@ function fitS(S){
 }
 const dFill=k=>DPAL[dDec(k)?.[0].c??1];
 function dHand(s,c,seed){
- if(c=='#ffffff'||/^#f[f-]/i.test(c))c=mix(c,'#FFF4E2',.5);
- const r=rnd(seed),p=[];
- for(let i=0;i<9;i++){const a=i/9*6.283;p.push([s*21+Math.cos(a)*8.2,-31+Math.sin(a)*7])}
- const d=dPath(p,true,r,1.4);
- return`<path d="${d}" fill="${c}" stroke="${DPAL[0]}" stroke-width="3"/>`
+ const r=rnd(61+s*7),p=[];
+ for(let i=0;i<9;i++){const a=i/9*6.283;p.push([s*21+Math.cos(a)*8.2+(r()-.5)*1.2,-31+Math.sin(a)*7+(r()-.5)*1.2])}
+ return`<path d="${crD(crA(p,r,.2,1.6),1)}" fill="${crBase(c)}" stroke="none"/>${crInk(p,true,2.7,CRI,r,.2,1.5)}`
+}
+// 뜨는 것: 조각·코 무늬·바늘. 고리 셋이 앞 바늘을 감고 내려와 조각 윗단에 이어진다
+function crKnit(yarn,len,hook,pose){
+ const h=Math.max(5,len),r=rnd(17),
+ // 바늘과 고리는 자잘해서 떨리는 줄 하나로 긋는다(빠르게)
+ I=(a,w,c)=>`<path d="${crD(crL(a,false,2.1).map(([x,y])=>[x+(r()-.5)*.5,y+(r()-.5)*.5]))}" fill="none" stroke="${c}" stroke-width="${w}"/>`,lum=(c=>(parseInt(c.slice(1,3),16)*3+parseInt(c.slice(3,5),16)*6+parseInt(c.slice(5,7),16))/2550)(yarn),dk=lum>.3?mix(yarn,CRI,.3):mix(yarn,'#ffffff',.38),
+ // 모서리는 점을 겹쳐 각을 살린다
+ B=[[-16,-31],[-16,-31],[16,-31],[16,-31],[16.3,-31+h*.5],[15.8,-31+h],[15.8,-31+h],[0,-30.4+h],[-16.1,-31+h],[-16.1,-31+h],[-15.7,-31+h*.5]];
+ let v='',o=`<path d="${crD(crA(B,r,.15,1.6),1)}" fill="${yarn}" stroke="none"/>`,n=0;
+ for(let y=-27.4;y<-32.6+h;y+=5,n++)for(let x=-13+(n%2)*1.2;x<11;x+=6)v+=`M${f1(x+(r()-.5)*.5)} ${f1(y+(r()-.5)*.5)}l2.6 3l2.6-3`;
+ if(v)o+=`<path d="${v}" fill="none" stroke="${dk}" stroke-width="1.4" opacity=".8"/>`;
+ o+=crInk(B,true,2.4,CRI,r,.22,1.9);
+ if(hook){
+  // 코바늘: 윗단 고리에 바늘 끝이 걸리고, 왼손에서 온 실이 바늘 끝을 감는다
+  const X=pose=='R'?6:pose=='L'?-5:0,Y=pose=='R'?-3:0,q=(...p)=>p.map(([x,y])=>[x+X,y+Y]),s=q([32,-24.6],[14,-31.2],[-5,-38]),e=q([-5,-38],[-9,-39.5],[-8.4,-36]),H=q([33,-24],[21,-29]),lp=q([1.4,-30],[1,-37],[4,-41],[7,-37],[6.6,-30]);
+  return o+I(s,4.8,CRI)+I(e,3.8,CRI)+`<path d="${crD(s)}" fill="none" stroke="#C6DCEA" stroke-width="2.2"/>`+I(H,7.4,CRI)+`<path d="${crD(H)}" fill="none" stroke="#E58A9A" stroke-width="4.4"/>`+I(lp,4.6,CRI)+I(lp,2.3,yarn)+(y=>I(y,3.8,CRI)+I(y,1.9,yarn))([[-21,-34],[-16,-42],[-10+X,-42+Y],[-6+X,-38.6+Y]])
+ }
+ const st=(a,b,k)=>I([a,b],5.4,CRI)+`<path d="${crD([a,[(a[0]+b[0])/2+(r()-.5)*.6,(a[1]+b[1])/2+(r()-.5)*.6],b])}" fill="none" stroke="#EDB45C" stroke-width="2.7"/><path d="${crEl(a[0],a[1],4.1,4.1,r,.2,12)}" fill="${CRI}" stroke="none"/><path d="${crEl(a[0],a[1],2.4,2.4,r,.16,10)}" fill="${k}" stroke="none"/>`;
+ o+=st([-28,-21.5],[14,-43],'#E4575F')+st([28,-21.5],[-14,-43],'#FFD35C');
+ for(const[x,y]of[[-7.4,-32],[7.4,-32],[0,-35.8]]){const l=[[x-2.7,-29.8],[x-3.2,y-1.4],[x-.1,y-7.6],[x+3.1,y-1.4],[x+2.6,-29.8]];o+=I(l,4.7,CRI)+I(l,2.4,yarn)}
+ return o
 }
 function doodle(k,{yarn='#AE3A5B',len=12,knit=true,pose='',paws=true,hook=false,home=false}={}){
  const P=dPic(k);if(P)return knit?picS(P,'kb')+picKnit(P,{yarn,len,pose,hook}):home?picH(P,pose=='b'||pose=='U'?'hb':'h'):picS(P,picN[pose]||'s');
  const S=fitS(dDec(k)||dDec(DOOS[0][0])),
  c=DPAL[S[0].c],
- j={L:2,R:5,b:8,U:8,TL:2,TR:5}[pose]||2,
- r=rnd(j*37+1),
+ bk=pose=='b'||pose=='U',
  up=s=>pose=='U'?-8:pose==(s<0?'TL':'TR')?-7:pose==(s<0?'L':'R')?-4:0,
  ox=s=>pose==(s<0?'TL':'TR')?s*9:0,
  lf=pose=='U'?-8:0;
  const x0=Math.max(...S[0].p.map(p=>Math.abs(p[0]))),hw=s=>Math.max(0,...S[0].p.filter(p=>p[1]>-62&&p[1]<0).map(p=>p[0]*s));
- return`<g class="breathe"><ellipse cx="4" cy="6" rx="${f1(Math.min(58,x0*.95))}" ry="6" fill="#2b2018" opacity=".17"/><g fill="none" stroke-linecap="round" stroke-linejoin="round">${S.map((s,i)=>dStroke(s,r,1.1,pose=='b'||pose=='U',S)+(i&&i==dLastU(S)?dRim(S[0],r):'')).join('')}</g>
- ${knit?`<g transform="translate(0 ${lf})"><g transform="translate(0 -31)">${piece(yarn,len,32)}<path d="M-16 0V${Math.max(5,len)}M16 0V${Math.max(5,len)}M-16 ${Math.max(5,len)}H16" fill="none" stroke="${DPAL[0]}" stroke-width="2.6" stroke-linecap="round"/></g>${hook?hookS(pose,yarn,DPAL[0]):`<path d="M-27-22L14-43M27-22L-14-43" stroke="${DPAL[0]}" stroke-width="5.4" stroke-linecap="round"/><path d="M-27-22L14-43M27-22L-14-43" stroke="#E9C98E" stroke-width="2.4" stroke-linecap="round"/>`}</g>`:''}
- <g fill="none" stroke="${DPAL[0]}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${[-1,1].map(s=>`<g transform="translate(${ox(s)} ${up(s)})">${hw(s)<37?'':`<path d="M${s*33}-37Q${s*30}-39 ${s*26}-37M${s*34}-26Q${s*30}-24 ${s*26}-26"/>`}${paws?dHand(s,c,j+s+3):''}</g>`).join('')}</g></g>`
+ return`<g class="breathe"><ellipse cx="4" cy="6" rx="${f1(Math.min(58,x0*.95))}" ry="6" fill="#2b2018" opacity=".17"/><g fill="none" stroke-linecap="round" stroke-linejoin="round">${crK(k+bk,()=>S.map((s,i)=>dStroke(s,bk,S)+(i&&i==dLastU(S)?crRim(S[0]):'')).join(''))}</g>
+ ${knit?`<g fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 ${lf})">${crK([yarn,len,hook,hook&&/^[LR]$/.test(pose)?pose:''].join(),()=>crKnit(yarn,len,hook,pose))}</g>`:''}
+ <g fill="none" stroke-linecap="round" stroke-linejoin="round">${[-1,1].map(s=>`<g transform="translate(${ox(s)} ${up(s)})">${hw(s)<37?'':crK('arm'+s,()=>{const r=rnd(5+s);return crInk([[s*33,-37],[s*30,-39],[s*26,-37]],false,2.6,CRI,r,.2)+crInk([[s*34,-26],[s*30,-24],[s*26,-26]],false,2.6,CRI,r,.2)})}${paws?crK(c+s,()=>dHand(s,c)):''}</g>`).join('')}</g></g>`
 }
 /* 옛 기본 13종. 고르는 목록에는 안 나오고, 대응표와 쉬운 만들기의 몸 틀로만 쓴다 */
 const DOO0=(()=>{
@@ -320,5 +415,4 @@ picN={b:'b',U:'b',F:'l'};
 for(const P of PICF.values()){let n=0;for(const q of PICQ){const i=new Image;i.onload=()=>{if(++n==PICQ.length){P.ok=1;typeof tArt!='undefined'&&tArt.clear()}};i.src=P.u(q)}}
 
 const dUnd=s=>s.t=='f'||s.t=='p'&&s.w==9&&s.p.length>1,
-dLastU=S=>{let k=0;S.forEach((s,i)=>{if(i&&dUnd(s))k=i});return k},
-dRim=(s,r)=>`<path d="${dPath(s.p,true,r,1.1)}" fill="none" stroke="${DPAL[0]}" stroke-width="${f1(dW(s.w))}"/>`;
+dLastU=S=>{let k=0;S.forEach((s,i)=>{if(i&&dUnd(s))k=i});return k};

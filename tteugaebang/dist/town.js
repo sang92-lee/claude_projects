@@ -364,9 +364,17 @@ const boardD=(x,t,X,Y,z=13,bg='#F4DDB4',ed='#A8714B')=>{
  x.fillText(t,0,z*.06);
  x.restore()
 };
+// 지도 글자의 너비: 글자마다 한 번만 재고 크기만 곱한다. 손가락으로 확대하는 동안은 장면마다 글자 크기가 달라서, 그때마다 다시 재면 끊긴다
+const TXF='"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif',TXW=new Map(),
+txW=(x,t,z,g=700)=>{
+ let w=TXW.get(g+t);
+ if(w==null){x.font=`${g} 64px ${TXF}`;w=x.measureText(t).width/64;if(TXW.size>500)TXW.clear();TXW.set(g+t,w)}
+ return w*z
+};
+document.fonts?.addEventListener?.('loadingdone',()=>TXW.clear());
 const pill=(x,k,t,X,y,z=15,bg='#FFFAF5',fg='#5A3650')=>{
- x.font=`700 ${z*.86*k}px "Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif`;
- const w=x.measureText(t).width/k+18;
+ const w=txW(x,t,z*.86)+18;
+ x.font=`700 ${z*.86*k}px ${TXF}`;
  x.fillStyle=bg;
  x.beginPath();
  x.roundRect((X-w/2)*k,(y-z*.8)*k,w*k,z*1.6*k,z*.8*k);
@@ -540,7 +548,7 @@ function dood(svg,K='',o={}){
 }
 // 화면에 바로 넣는 그림(<svg> 껍데기 없이 쓰는 곳)용
 const doodIn=(inner,vb,K,o)=>dood(`<svg viewBox="${vb}">${inner}</svg>`,K,o).replace(/<\/?svg[^>]*>/g,'');
-// 집 여섯: 여는 화면의 털모자 집과 한 마을로 보이게 처음부터 그렸다. 납작 통통한 큰 덩어리 두세 개, 크림 뜨개 단, 작은 창 하나, 둥근 갈색 문, V 코 무늬
+// 집 여섯과 느린이 집: 여는 화면의 털모자 집과 한 마을로 보이게 처음부터 그렸다. 납작 통통한 큰 덩어리 두세 개, 크림 뜨개 단, 작은 창 하나, 둥근 갈색 문, V 코 무늬
 // 키·viewBox(-66 -152 132 168)·문 자리(가운데 아래)는 옛 그림과 같다. c 는 고른 집 색
 const HDP={
  cr:c=>mix(c,'#FFF6E6',.84),
@@ -564,8 +572,19 @@ HD=[
  // 4 별밤 집: 밤색 둥근 지붕에 별 셋, 꼭대기에 초승달
  (c,lit)=>{const n=mix(c,'#2E2A5C',.55),d='#2B2547',P=HDP,st=(x,y,r)=>`<path d="M${x} ${y-r}Q${x+r*.2} ${y-r*.2} ${x+r} ${y}Q${x+r*.2} ${y+r*.2} ${x} ${y+r}Q${x-r*.2} ${y+r*.2} ${x-r} ${y}Q${x-r*.2} ${y-r*.2} ${x} ${y-r}Z" fill="#FFE9A0"/>`;return so('M-50-22C-60-72-40-108 0-110S60-72 50-22Z',n,d)+st(-4,-88,8)+st(30,-66,6.5)+st(-36,-44,5)+st(10,-50,4)+P.band(60,0,34,c,dk2(c),[-45,-32,-20,20,32,45])+P.door()+P.win(-27,-64,10.5,lit,d)+so('M-6-146C-22-142-24-118-6-112C2-110 12-114 16-121C4-118-6-126-6-146Z','#FFE08A','#B98426')},
  // 5 털실 성: 몸통 하나에 털실공 지붕 셋. 공 테두리는 무늬 위에 한 선으로
- (c,lit)=>{const d=dk2(c),P=HDP,B=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/><path d="M${x-r*.62} ${y-r*.25}Q${x} ${y-r*.75} ${x+r*.6} ${y-r*.3}M${x-r*.66} ${y+r*.25}Q${x} ${y-r*.3} ${x+r*.66} ${y+r*.2}" fill="none" stroke="${mix(f,'#ffffff',.55)}" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${mix(dk2(f,.4),DINK,.6)}" stroke-width="3.6"/>`;return B(-36,-86,18,'#A9CFE8')+B(36,-86,18,'#C9B6EA')+so('M-52-8V-56Q-52-66-42-66H42Q52-66 52-56V-8Q52 0 44 0H-44Q-52 0-52-8Z',mix(c,'#ffffff',.3),d)+P.vs([[-43,-36]],dk2(c,.25))+`<path d="M0-124V-146" fill="none" stroke="#B9832B" stroke-width="3.4"/>`+so('M1-146L17-140L1-134Z','#F6D480','#B9832B')+B(0,-102,23,'#F6D480')+P.band(58,-50,24,c,d,[-42,-28,-14,14,28,42])+P.door(0,37)+P.win(29,-24,9.5,lit,d)}
+ (c,lit)=>{const d=dk2(c),P=HDP,B=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/><path d="M${x-r*.62} ${y-r*.25}Q${x} ${y-r*.75} ${x+r*.6} ${y-r*.3}M${x-r*.66} ${y+r*.25}Q${x} ${y-r*.3} ${x+r*.66} ${y+r*.2}" fill="none" stroke="${mix(f,'#ffffff',.55)}" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${mix(dk2(f,.4),DINK,.6)}" stroke-width="3.6"/>`;return B(-36,-86,18,'#A9CFE8')+B(36,-86,18,'#C9B6EA')+so('M-52-8V-56Q-52-66-42-66H42Q52-66 52-56V-8Q52 0 44 0H-44Q-52 0-52-8Z',mix(c,'#ffffff',.3),d)+P.vs([[-43,-36]],dk2(c,.25))+`<path d="M0-124V-146" fill="none" stroke="#B9832B" stroke-width="3.4"/>`+so('M1-146L17-140L1-134Z','#F6D480','#B9832B')+B(0,-102,23,'#F6D480')+P.band(58,-50,24,c,d,[-42,-28,-14,14,28,42])+P.door(0,37)+P.win(29,-24,9.5,lit,d)},
+  // 6 달팽이집: 느린이 등의 실뭉치 껍데기 그대로. 느린이만 산다(꾸미기의 집 모양에는 없다)
+  (c,lit)=>{const d=dk2(c),P=HDP,L=(p,s,w)=>`<path d="${p}" fill="none" stroke="${s}" stroke-width="${w}"/>`,
+  y='M-12-108C-21-127-15-146 2.5-146C20-146 23-127 10.5-125.6A7.6 7.6 0 0 1 2.6-132.8';
+  return so('M50-20C51-26 55-32 55-62S30-117-1-117S-57-97-57-66S-32-15-1-15H50Z',c,d)
+  +L('M-46-83C-41-96-29-106-12-108M-34-83C-31-90-26-95-19-98M36-95C46-81 49-59 44-39',dk2(c,.28),2.8)
+  +L('M28-26C28-41 35-50 35-70C35-88 23-100 7-100C-9-100-21-90-21-76C-21-61-10-49.5 4-49.5C17-49.5 26-59 26-73C26-83 18-89.5 8-89.5C-2-89.5-9-84-9-75.5C-9-67-3-61.5 5-61.5A8.5 8.5 0 0 0 7.5-78.5',mix(dk2(c,.45),DINK,.5),3.7)
+  +so('M-38-30C-46-24-48-13-56-10C-65-7-64 0-55 0H47Q61 0 61-15T47-30Z',P.cr(c),d)
+  +L('M-45-14v7M-33-22v15M-20-23v16M20-23v16M33-23v16M46-22v14',mix(c,d,.35),3.2)
+  +P.door(0,37)+P.win(-39,-66,9.8,lit,d)+L(y,mix(d,DINK,.72),9.4)+L(y,c,3.5)}
 ],
+// 창 자리: 밤 불빛이 나는 곳
+HDW=[[-27,-61],[-28,-21],[-3,-63],[-12,-90],[-27,-64],[29,-24],[-39,-66]],
 hutD=(c,lit,ho=0)=>`<svg viewBox="-66 -152 132 168">${sha(62,11)}${(HD[ho]||HD[0])(c,lit)}</svg>`,
 hutDS=(c,lit,ho)=>dood(hutD(c,lit,ho),'h'+c+lit+ho);
 /* ---------- 지도 손맛 ----------
@@ -898,6 +917,8 @@ function twDraw(now){
  const x=c.getContext('2d'),k=T.u*T.d,t=calm.matches?0:now/1000,dt=Math.min(.05,(now-(twT||now))/1000);
  twT=now;
  const din=doorTick(now,dt);
+ // 문 안으로 다 들어가 덮개가 덮였으면 뒤의 마을은 그리지 않는다. 그 시간에 방을 그린다
+ if(din?.q>=1)return;
  // 걷기: 조이스틱이 먼저, 없으면 누른 곳까지 길 따라
  const m=T.me;
  if(T.camp!=null&&T.joy)campOut();
@@ -1116,7 +1137,7 @@ function twDraw(now){
    lab.push([fkN(h)+'네',l.x,l.y+18,15,me?'#C24D6B':'#FFFAF5',me?'#fff':'#5A3650']);
    if(h.bot)lab.push(['코코 주민',l.x,l.y-4,10.5,'#F9DB92','#5A3650']);
    else if(nbIs(h))lab.push(['새 이웃',l.x,l.y-4,10.5,'#F9DB92','#5A3650']);
-   if(lit)glow.push([l.x,l.y-69]);
+   if(lit){const q=HDW[ho]||HDW[0];glow.push([l.x+q[0]*.94,l.y+q[1]*.94,50])}
    if(!me&&!h.rest&&!LV.m.has(h.id)&&!T.camps.l.some(q=>q.some(v=>v.i==h.id))&&!(T.camp!=null&&T.pp?.some(v=>v.id==h.id))){
     const d=stand(f,s),
     ph=s*1.9+f,
@@ -1195,13 +1216,13 @@ function twDraw(now){
  if(DT.o!='#ffffff')tint(DT.o,1);
  if(DT.l>.05){
   x.globalAlpha=Math.min(1,DT.l);
-  for(const[X,Y]of glow){
-   const g=x.createRadialGradient(X,Y,4,X,Y,62);
+  for(const[X,Y,R=62]of glow){
+   const g=x.createRadialGradient(X,Y,4,X,Y,R);
    g.addColorStop(0,'#FFE89Acc');
    g.addColorStop(.25,'#FFD97a66');
    g.addColorStop(1,'#FFD97a00');
    x.fillStyle=g;
-   x.fillRect(X-62,Y-62,124,124)
+   x.fillRect(X-R,Y-R,R*2,R*2)
   }
   x.globalAlpha=1
  }
@@ -1211,7 +1232,7 @@ function twDraw(now){
  x.setTransform(1,0,0,1,-x0*k,-y0*k);
  const ml=lab.find(l=>l[4]=='#C24D6B'&&l[3]==12.5);
  if(ml){
-  const W=l=>{x.font=`700 ${l[3]*.86*k}px "Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif`;return x.measureText(l[0]).width/k/2+9};
+  const W=l=>txW(x,l[0],l[3]*.86)/2+9;
   for(const l of lab)if(l!=ml&&l[3]>=15&&Math.abs(l[1]-ml[1])<W(l)+W(ml)+2&&Math.abs(l[2]-ml[2])<(l[3]+12.5)*.8+1)ml[2]=l[2]+(l[3]+12.5)*.8+2
  }
  for(const l of lab)pill(x,k,...l);
@@ -1230,16 +1251,18 @@ function twDraw(now){
   if(near)e.textContent=near[3]?near[2]=='c'?'같이 앉기':near[2]=='t'?'나무 보기':near[2]=='b'?'벤치에 앉기':near[2]=='e'?'교실 들어가기':near[2]=='n'?'정보원 보기':near[2]=='q'?'퀴즈 풀기':(near[3].id==S.town?.id?'내 집':fkN(near[3])+'네')+' 들어가기':S.town?'여기로 이사하기':'여기 살기'
  }
  T.nr=near;
- const fd=din?c01(((now-din.t)-110)/90):T.fade;
+ // 이웃집 문 앞에 멈춰 서면 그 방을 미리 받아 둔다. 한 번 멈출 때 한 번만
+ if(!near||typeof near[2]!='number'||!near[3]||near[3].id==S.town?.id||m.walk||T.path.length||T.camp!=null)T.ns='';
+ else if(T.ns!=nk){T.ns=nk;T.nt=now}
+ else if(T.nt&&now-T.nt>350){T.nt=0;doorPre(near[3])}
+ const fd=din?0:T.fade;
  if(fd>0){
   x.setTransform(1,0,0,1,0,0);
   x.globalAlpha=Math.min(1,fd);
-  x.fillStyle=din||T.dfd?dayTone().l>.5?'#4A3550':'#FFF1DC':'#FFFAF5';
+  x.fillStyle=T.dfd?dayTone().l>.5?'#4A3550':'#FFF1DC':'#FFFAF5';
   x.fillRect(0,0,c.width,c.height);
   x.globalAlpha=1;
-  // 방을 받는 데 오래 걸리면 알려 준다
-  if(din&&now-din.t>450){x.fillStyle=dayTone().l>.5?'#FFF1DC':'#6b3a4a';x.font=`600 ${17*T.d}px system-ui,sans-serif`;x.textAlign='center';x.fillText('문을 열고 있어요',c.width/2,c.height/2)}
-  if(!din&&(T.fade-=dt*(T.dfd?5:2.6))<=0)T.dfd=0
+  if((T.fade-=dt*(T.dfd?5:2.6))<=0)T.dfd=0
  }
 }
 function twLoop(now){twRaf=0;if(tab!='town')return;if(!document.hidden&&!$('#sheet').open&&!view)twDraw(now);else twT=0;twRaf=requestAnimationFrame(twLoop)}
@@ -1320,56 +1343,84 @@ function jump(f,s=-1){
  T.follow=0
 }
 /* ---------- 문으로 걸어 들어가기 ----------
-   문 앞에서 위로 계속 밀면 들어간다. 방을 받는 동안 꼬물이는 문 안으로 사라지고, 손가락은 방으로 넘어간다(T.give → room.js) */
+   문 앞에서 위로 계속 밀면 들어간다. 방을 받는 동안 꼬물이는 문 안으로 사라지고, 손가락은 방으로 넘어간다(T.give → room.js).
+   움직이는 동안 지도를 다시 그리지 않는다: 그려 둔 화면 한 장을 문을 가운데로 키우고(나올 때는 줄이고), 문 안의 불빛 같은 덮개(.twv)를 덮는다.
+   이 둘은 화면 장치가 혼자 움직여 줘서, 그동안 방을 그리느라 바빠도 끊기지 않는다 */
+// 들어갈 것 같은 집은 미리 받아 방까지 그려 둔다: 집을 눌러 걸어가는 동안, 들어가기 단추에 손이 닿을 때, 문 앞에 멈춰 섰을 때, 문 쪽으로 밀 때
+function doorPre(h){
+ const n=performance.now(),p=T.pre;
+ if(p?.id==h.id&&n-p.t<6e4&&!(h.id==S.town?.id&&HS?.at===0))return p;
+ const q=T.pre={id:h.id,t:n,p:hsGet(h.id,1)};
+ q.p.then(r=>{if(T.pre==q)rmPre(r,1)},()=>{if(T.pre==q)T.pre=null});
+ return q
+}
 function doorIn(f,s,h){
  if(T.din||T.camp!=null)return;
- const l=lot(f,s),d=T.din={x:l.x,y:l.y-2,q:0,t:performance.now(),z:T.z,cx:T.cx,cy:T.cy};
- T.pre=T.pre?.id==h.id?T.pre:null;
- T.zt=null;
- T.dout=null;
+ const l=lot(f,s),d=T.din={x:l.x,y:l.y-2,q:0,t:performance.now()};
+ T.zt=T.dout=null;
+ T.follow=T.vx=T.vy=0;
  hap(8);
  fx('door');
-  T.follow=0;
- (T.pre?.id==h.id&&performance.now()-T.pre.t<2e4?T.pre.p:hsGet(h.id)).then(async r=>{
-  const w=(calm.matches?0:DOOR_MS+10)-(performance.now()-d.t);
+ doorMv(d);
+ doorPre(h).p.then(async r=>{
+  const b=rmPre(r,1),w=(calm.matches?0:DOOR_MS+10)-(performance.now()-d.t);
   if(w>0)await new Promise(r=>setTimeout(r,w));
-  if(T.din!=d||tab!='town'||view||$('#sheet').open)return;
+  rmPre(r);
+  await Promise.race([b,new Promise(r=>setTimeout(r,900))]);
+  if(T.din!=d)return;
+  if(tab!='town'||view||$('#sheet').open)return doorEnd();
   const j=T.give?.()||null;
   T.dno=1;
+  HS=r;
+  if(T.pre)T.pre.used=1;
   house(h.id,1,{hand:r.mine||r.pal==1?j:null});
   doorEnd()
  }).catch(e=>{if(T.din==d){doorEnd();T.dno=1;oops(e)}})
 }
 const DOOR_MS=200,c01=v=>Math.max(0,Math.min(1,v));
-// 문을 가운데로 z배
-function doorZoom(d,z){
- T.cx=d.cx;T.cy=d.cy;T.z=d.z;T.u=(T.u0||1)*d.z;
- zoomAt(d.z*z,(d.x-d.cx)*T.u,(d.y-d.cy)*T.u);
+function doorMv(d,out){
  const c=$('.town canvas');
- T.vw=c.width/T.d/T.u;
- T.vh=c.height/T.d/T.u
+ doorOff();
+ if(!c)return;
+ const v=document.createElement('div'),nt=dayTone().l>.5;
+ v.className='twv';
+ v.style.cssText=nt?'--fd:#4A3550;color:#FFF1DC':'--fd:#FFF1DC;color:#6b3a4a';
+ // 방을 받는 데 오래 걸리면 알려 준다
+ if(!out)v.innerHTML='<p>문을 열고 있어요</p>';
+ c.parentNode.append(v);
+ c.style.transformOrigin=`${(d.x-T.cx)*T.u}px ${(d.y-T.cy)*T.u}px`;
+ T.dan=[v.animate(out?[{opacity:1},{opacity:0}]:[{opacity:0},{opacity:1}],{duration:out?200:90,delay:out?0:110,fill:'both'})];
+ if(!calm.matches)T.dan.push(c.animate(out?[{transform:'scale(1.25)'},{transform:'scale(1)'}]:[{transform:'scale(1)'},{transform:'scale(1.35)'}],{duration:out?260:DOOR_MS,easing:out?'cubic-bezier(.33,1,.68,1)':'cubic-bezier(.11,0,.5,0)',fill:out?'none':'forwards'}))
 }
-function doorEnd(){const d=T.din||T.dout;if(!d)return;doorZoom(d,1);T.din=T.dout=null;T.follow=1;T.fade=1;T.dfd=1}
-// 방에서 나온 때: 문에서 물러나며 마을이 나타난다
+function doorOff(){for(const a of T.dan||[])a.cancel();T.dan=null;$('.twv')?.remove()}
+function doorEnd(){
+ const d=T.din;
+ if(!d&&!T.dout)return;
+ T.fade=!d||$('#sheet').open?1:c01((performance.now()-d.t-110)/90);
+ T.dfd=1;
+ T.din=T.dout=null;
+ T.follow=1;
+ doorOff()
+}
+// 방에서 나온 때: 문에서 물러나며 마을이 나타난다. 마을을 한 번 그린 다음에 doorMv(T.dout,1)로 움직인다
 function doorOut(f,s){
  const l=lot(f,s);
- T.fade=1;T.dfd=1;T.dno=1;
- T.dout={x:l.x,y:l.y-2,t:performance.now(),z:T.z,cx:T.cx,cy:T.cy}
+ T.fade=T.dfd=0;T.dno=1;
+ T.dout={x:l.x,y:l.y-2,t:performance.now()}
 }
 function doorTick(now,dt){
  const d=T.din,n=T.nr,j=T.joy,o=T.dout;
- if(o){const q=c01((now-o.t)/260);if(!calm.matches)doorZoom(o,1+.25*(1-q)**3);if(q>=1){T.dout=null;T.follow=1}}
+ if(o&&now-o.t>=270){T.dout=null;T.follow=1;doorOff()}
  if(d){
   // 기다리는 동안 아래로 당기면 그만둔다
   if(j&&j.y>.5){doorEnd();T.dno=1;return null}
   d.q=c01((now-d.t)/DOOR_MS);
-  if(!calm.matches)doorZoom(d,1+.35*d.q*d.q);
   return d
  }
  if(!j||j.y>-.2)T.dno=0;
  const m=T.me,l=n&&n[3]&&typeof n[2]=='number'&&T.camp==null&&!T.dno&&lot(n[1],n[2]);
  // 문으로 다가가면 방을 미리 받아 둔다
- if(l&&j&&j.y<-.3&&Math.abs(m.x-l.x)<40&&m.y<l.y+60&&(T.pre?.id!=n[3].id||now-T.pre.t>2e4)){T.pre={id:n[3].id,t:now,p:hsGet(n[3].id)};T.pre.p.catch(()=>T.pre=null)}
+ if(l&&j&&j.y<-.3&&Math.abs(m.x-l.x)<40&&m.y<l.y+60)doorPre(n[3]);
  if(l&&j&&j.y<-.45&&Math.abs(j.x)<-j.y*1.1&&Math.abs(m.x-l.x)<30&&m.y>=l.y&&m.y<l.y+12){T.dp=(T.dp||0)+dt;if(T.dp>.14){T.dp=0;doorIn(n[1],n[2],n[3])}}else T.dp=0;
  return T.din||null
 }
@@ -1396,7 +1447,8 @@ function zoomAt(z,px,py){const u=T.u0||1,wx=T.cx+px/T.u,wy=T.cy+py/T.u;T.z=z;T.u
 function twPad(c){
  const P=new Map();
  let p=null,g=null;
- const loc=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]},
+ const box=()=>c.parentNode.getBoundingClientRect(),
+ loc=e=>{const b=box();return[e.clientX-b.left,e.clientY-b.top]},
  at=e=>{const[a,b]=loc(e);return[a/T.u+T.cx,b/T.u+T.cy]},
  soft=z=>z<ZMIN?ZMIN-(ZMIN-z)*.3:z>ZMAX?ZMAX+(z-ZMAX)*.3:z;
  const two=()=>{const[a,b]=[...P.values()];return{d:Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1])),x:(a[0]+b[0])/2,y:(a[1]+b[1])/2}};
@@ -1435,7 +1487,7 @@ function twPad(c){
   P.set(e.pointerId,loc(e));
   if(g){const q=two();T.cx-=(q.x-g.x)/T.u;T.cy-=(q.y-g.y)/T.u;g.x=q.x;g.y=q.y;zoomAt(soft(g.z*q.d/g.d),q.x,q.y);T.zp=[q.x,q.y];return}
   if(p?.id!=e.pointerId)return;
-  if(!p.mv){if(Math.hypot(e.clientX-p.x,e.clientY-p.y)<9)return;p.mv=1;const b=c.getBoundingClientRect();p.ox=p.x-b.left;p.oy=p.y-b.top;hap(6)}
+  if(!p.mv){if(Math.hypot(e.clientX-p.x,e.clientY-p.y)<9)return;p.mv=1;const b=box();p.ox=p.x-b.left;p.oy=p.y-b.top;hap(6)}
   jAt(e)
  });
  const up=e=>{
@@ -1458,6 +1510,7 @@ function twPad(c){
   if(h?.s=='b')bnSit(h.h.id);
   else if(h){
    const d=h.mb?{x:lot(h.f,h.s).x-60,y:lot(h.f,h.s).y+68}:h.s=='c'?{x:cell(h.f).x+645,y:cell(h.f).y+470}:h.s=='q'?{x:cell(h.f).x+QZP[0],y:cell(h.f).y+QZP[1]+24}:h.s=='t'?{x:TX,y:TY+44}:h.s=='e'||h.s=='n'?{x:pkbAt(h.s).x,y:pkbAt(h.s).y+28}:front(h.f,h.s);
+   if(!h.mb&&h.h&&typeof h.s=='number')doorPre(h.h);
    go(d.x,d.y,()=>h.mb?mailAt(h.h):enter(h.f,h.s,h.h))
   }else go(X,Y)
  };
@@ -1507,7 +1560,7 @@ function twPad(c){
  };
  // 방에서 나올 때 손가락을 돌려받는다
  T.take=h=>{
-  const b=c.getBoundingClientRect();
+  const b=box();
   P.clear();
   P.set(h.id,[h.x-b.left,h.y-b.top]);
   try{c.setPointerCapture(h.id)}catch(_){return void P.clear()}
@@ -1534,6 +1587,10 @@ function townTab(){
  const j=S.town;
  $('#view').innerHTML=`<div class="town"><canvas tabindex="0" role="application" aria-label="뜨숲 마을. 화살표로 걷고 엔터로 가까운 집에 들어가요"></canvas><div class="twj" aria-hidden="true"><i></i></div><button class="btn main twe" data-a="twEnter" hidden></button><div class="tw1"><b>${woodN(T.f||j?.f||1)}</b><small class="lvn" ${LV.n?'':'hidden'}>${lvSay()}</small></div><button class="mm" data-a="twMap" aria-label="숲 지도 열기"><canvas aria-hidden="true"></canvas></button><button class="gear twh" data-a="twHere" aria-hidden="true" tabindex="-1"></button><button class="cob" data-a="coS" aria-label="코코에게 물어보기">${coS()}</button><button class="cob dxb" data-a="dxS" aria-label="주운 것 도감">${dxIc()}<i class="dot" ${S.dxn?'':'hidden'}></i></button><button class="cob snb" data-a="snd" aria-label="뜨면서 듣는 소리"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button><div class="twb"><button class="fb mpb" data-a="twMap">${ic("map")}지도</button><button class="fb tgo" data-a="trGo" aria-label="중앙코코나무 보러 가기">${ic("tree")}나무</button><button class="fb" data-a="twPals">${ic("pal")}뜨친<i class="dot rqn" hidden></i></button><button class="fb fbt" data-a="tkOpen" aria-label="말하기">${ic("talk")}<i class="dot tkn" ${TK.nw?'':'hidden'}></i></button><button class="fb pri" data-a="twHome">${ic("hut")}${j?'내 집<i class="dot" hidden></i>':'이사 오기'}</button></div></div>`;
  twPad($('.town canvas'));
+ $('.twe').addEventListener('pointerdown',()=>{const n=T.near2;if(n&&n[3]&&typeof n[2]=='number')doorPre(n[3])});
+ $('.town [data-a=twHome]').addEventListener('pointerdown',()=>{if(S.town)doorPre(S.town)});
+ // 소리 장치를 처음 여는 데 잠깐 멈칫한다. 걷기 시작하는 순간이 아니라 가만히 있을 때 미리 열어 둔다
+ setTimeout(()=>{if(tab=='town'&&!AC&&fxOn()&&!S.opt.cq&&navigator.userActivation?.hasBeenActive)try{ac()}catch(e){}},700);
  paint($('.cob'));
  paint($('.dxb'));
  T.told=0;
@@ -1667,7 +1724,7 @@ async function palsSheet(){
  smk('pal',palsSheet),sheet(`<h2>뜨친</h2><form data-tw="find" class="cf"><input name="q" maxlength="8" placeholder="이름으로 찾기" aria-label="뜨친 이름" autocomplete="off"><button class="btn main">찾기</button></form><div id="twl" class="pals" aria-live="polite"><p class="muted" style="margin-top:16px">누가 있나 보고 있어요</p></div>${S.town?'<button class="btn" style="width:100%;margin-top:16px" data-a="twInv">친구를 옆집으로 부르기</button>':''}`);
  await palsDraw()
 }
-const FKNM=['소매','실나무','덜뜬이','모자집 도토리','바늘도치','자투리'],
+const FKNM=['소매','실나무','덜뜬이','모자집 도토리','바늘도치','자투리','느린이'],
 fkN=h=>h.bot&&LANG!='ko'&&FKNM[h.bot-1]||h.n;
 const FOLKT=[
  '소매는 하루에 몇 단씩만 떠요. 느려도 매일 떠요. 그래서 소매가 자꾸 길어져요.',
@@ -1675,7 +1732,8 @@ const FOLKT=[
  '덜뜬이는 아직 덜 떠졌어요. 색 욕심이 많아서 작품마다 색이 달라요.',
  '모자집 도토리는 낮에는 모자 속에서 졸고 밤에 떠요.',
  '바늘도치는 이제 막 배웠어요. 뾰로통한 얼굴로 컵받침만 계속 떠요.',
- '자투리는 둥지에서 하늘을 보다 자꾸 딴생각을 해요. 그래도 끝까지 떠요.'
+ '자투리는 둥지에서 하늘을 보다 자꾸 딴생각을 해요. 그래도 끝까지 떠요.',
+ '느린이는 집을 등에 지고 다녀요. 아주 긴 목도리를 하루에 두 단씩만 떠요. 서두른 적은 한 번도 없어요.'
 ],
 FKN='코코 주민',
 FKC='코코가 데려온 주민이에요. 사람이 아니고, 정해진 대로 움직여요.',
@@ -1839,13 +1897,15 @@ function floorS(i,W){
  return s
 }
 // bk: 방에서 연 창에서 돌아올 때. 조금 전에 본 방이면 기다리지 않고 바로 보여 준다
-// 집 하나를 받아 온다
-async function hsGet(id){
+// 집 하나를 받아 온다. pre: 미리 받아만 둔다(지금 보고 있는 집을 바꾸지 않는다)
+async function hsGet(id,pre){
  if(HS?.id==id&&HS.mine&&HS.at&&Date.now()-HS.at<6e4)return HS;
+ const q=T.pre;
  if(id==S.town?.id&&HS?.at===0){while(sending)await new Promise(r=>setTimeout(r,100));await twSync(1)}
+ else if(!pre&&q?.id==id&&!q.used&&performance.now()-q.t<6e4){q.used=1;return HS=await q.p}
  const h=await api('house?id='+id);
  h.at=Date.now();
- return HS=h
+ return pre?h:HS=h
 }
 const GDONE='<div class="rfg ok"><p>오늘 선물은 잘 전했어요.</p></div>';
 // walk: 문으로 걸어 들어온 때. {hand: 누르고 있던 손가락}
@@ -1866,12 +1926,12 @@ async function house(id,bk,walk){
  if(mine){S.town.n=h.n;S.town.gs=h.cnt.reduce((a,b)=>a+b,0);save();twDot(T.gift=S.town.gs)}
  const fr=palTx[h.pal||0],tot=h.cnt.reduce((a,b)=>a+b,0),RM=sqHtml(h,!mine,in0);
  const gf=!mine&&!!S.town;
- smk('hs',()=>house(HS.id,1)),sheet(`<div class="rf${mine?' my':''}${gf?' gf':''}${gf&&h.sent?' gd':''}${mine||S.town&&h.pal==1?'':' vw'}" tabindex="-1" autofocus style="${rfVar(h)}">${RM}<div class="tw1"><h2>${esc(fkN(h))}네 방</h2>${h.bot?'<small>코코 주민</small>':''}${ttlTag(mine?S.tt?.on:h.tt)}</div>${h.hid?'<p class="rfw">신고가 여러 번 들어와서 지금은 나에게만 보여요.</p>':''}${mine?`<button class="cob" data-a="hsMore" aria-label="집 관리">${ic('hut')}</button>`:h.bot||!S.town?'':`<button class="cob" data-a="hsMore" aria-label="더 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h.1M12 12h.1M18.5 12h.1" stroke-width="3.6"/></svg></button>`}${h.bot?'<div class="rfh" id="sqh" role="note" hidden><p><b class="fkt">'+FKN+'</b> '+(FOLKT[h.bot-1]||'')+' '+FKC+'</p></div>':''}${gf?h.sent?GDONE:`<div class="rfg"><p class="pl">문 앞에 선물 두고 가기</p><div class="gifts">${GIFT.map((g,i)=>`<button data-a="twGift" data-id="${i}">${giftSvg(i)}<small>${g}</small></button>`).join('')}</div></div>`:''}<div class="twb">${mine?`${tkOn()&&S.town?`<button class="fb fbt" data-a="rfTalk" aria-label="말하기">${ic('talk')}</button>`:''}`:`<button class="fb rfx" data-a="close">${ic('up')}밖으로</button>${S.town?h.bot||h.pal==1?'':`<button class="fb ${fr[1]=='main'?'pri':'sub'}" data-a="twFr">${fr[0]}</button>`:`<button class="fb pri" data-a="twJoin" data-id="${h.id}">이 옆집으로 이사 오기</button>`}`}</div></div>`);
+ smk('hs',()=>house(HS.id,1)),sheet(`<div class="${rfCl(h)}" tabindex="-1" autofocus style="${rfVar(h)}">${RM}<div class="tw1"><h2>${esc(fkN(h))}네 방</h2>${h.bot?'<small>코코 주민</small>':''}${ttlTag(mine?S.tt?.on:h.tt)}</div>${h.hid?'<p class="rfw">신고가 여러 번 들어와서 지금은 나에게만 보여요.</p>':''}${mine?`<button class="cob" data-a="hsMore" aria-label="집 관리">${ic('hut')}</button>`:h.bot||!S.town?'':`<button class="cob" data-a="hsMore" aria-label="더 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h.1M12 12h.1M18.5 12h.1" stroke-width="3.6"/></svg></button>`}${h.bot?'<div class="rfh" id="sqh" role="note" hidden><p><b class="fkt">'+FKN+'</b> '+(FOLKT[h.bot-1]||'')+' '+FKC+'</p></div>':''}${gf?h.sent?GDONE:`<div class="rfg"><p class="pl">문 앞에 선물 두고 가기</p><div class="gifts">${GIFT.map((g,i)=>`<button data-a="twGift" data-id="${i}">${giftSvg(i)}<small>${g}</small></button>`).join('')}</div></div>`:''}<div class="twb">${mine?`${tkOn()&&S.town?`<button class="fb fbt" data-a="rfTalk" aria-label="말하기">${ic('talk')}</button>`:''}`:`<button class="fb rfx" data-a="close">${ic('up')}밖으로</button>${S.town?h.bot||h.pal==1?'':`<button class="fb ${fr[1]=='main'?'pri':'sub'}" data-a="twFr">${fr[0]}</button>`:`<button class="fb pri" data-a="twJoin" data-id="${h.id}">이 옆집으로 이사 오기</button>`}`}</div></div>`);
  // 코코 주민 소개는 주민마다 처음 두 번만 뜬다
  const tk='rmb'+h.bot;
  if(h.bot&&(!bk||walk)&&(S.opt[tk]||0)<2){S.opt[tk]=(S.opt[tk]||0)+1;save();rfTip(2)}
  sqGo(walk);
- if(!bk||walk)rfMove('rfin')
+ if(!bk||walk)rfShow()
 }
 function moreSheet(){
  const h=HS;
@@ -2440,11 +2500,10 @@ if(typeof customElements=='object'&&!customElements.get('ttl-i'))customElements.
 });
 
 /* 지도: X와 y는 이름표(pill)에 준 값 그대로, z는 이름표 크기. 배율 k는 pill과 같다 */
-const TTLF='"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif',TTLW=new Map(),
-ttlW=(x,k,t)=>{const q=t+k;if(!TTLW.has(q)){x.font=`600 ${10.6*k}px ${TTLF}`;TTLW.set(q,x.measureText(t).width/k+31.5);if(TTLW.size>99)TTLW.delete(TTLW.keys().next().value)}return TTLW.get(q)};
+const ttlW=(x,t)=>txW(x,t,10.6,600)+31.5;
 /* 지도 증표: 꼬리표 몸과 머리 그림을 칭호마다 한 장으로 구워 두고, 프레임마다 그 한 장과 글자만 그린다. 머리 그림은 다 구워지면 그 장에 얹힌다
-   꼬리표 높이 15.5. 실 고리는 위로 2.3만 나와서 이름표에 닿지 않는다 */
-const TTLP=new Map(),
+   꼬리표 높이 15.5. 실 고리는 위로 2.3만 나와서 이름표에 닿지 않는다. 확대하는 동안에는 새로 굽지 않고, 멈춰 있을 때 크기(TTLK)로 구운 것을 늘여 쓴다 */
+const TTLK={k:0,s:0},TTLP=new Map(),
 ttlPlate=(key,k,w)=>{
  const id=key+'|'+k+'|'+w;
  let c=TTLP.get(id);
@@ -2471,9 +2530,10 @@ ttlPlate=(key,k,w)=>{
 function ttlDraw(x,k,key,X,y,z=12.5){
  const q=TTL[key];
  if(!q)return;
- const w=ttlW(x,k,q.n),L=X-w/2,U=y+z*.8+3,c=ttlPlate(key,k,w),m=x.getTransform();
- x.drawImage(c,Math.round((L-1.5)*k+m.e)-m.e,Math.round((U-3.5)*k+m.f)-m.f);
- x.font=`600 ${10.6*k}px ${TTLF}`;
+ const w=ttlW(x,q.n),L=X-w/2,U=y+z*.8+3,s=TTLK.s||k,c=ttlPlate(key,s,w),m=x.getTransform();
+ if(s==k)x.drawImage(c,Math.round((L-1.5)*k+m.e)-m.e,Math.round((U-3.5)*k+m.f)-m.f);
+ else x.drawImage(c,(L-1.5)*k,(U-3.5)*k,c.width*k/s,c.height*k/s);
+ x.font=`600 ${10.6*k}px ${TXF}`;
  x.fillStyle='#4B3345';
  x.textAlign='center';
  x.textBaseline='middle';
@@ -2482,13 +2542,15 @@ function ttlDraw(x,k,key,X,y,z=12.5){
 /* 여럿 모였을 때: 내 것은 늘, 다른 사람은 가까운 넷까지만. 이름표, 다른 사람 몸, 먼저 놓인 딱지와 겹치면 그 사람 것은 쉬어 간다
    P=[{k:칭호,X,y,me:1}] (칭호가 없는 사람도 k 없이 넣으면 얼굴을 안 가린다), lab은 이름표 목록 그대로 */
 function ttlAll(x,k,P,lab){
+ if(k==TTLK.k||!TTLK.s)TTLK.s=k;
+ TTLK.k=k;
  const me=P.find(p=>p.me),d=p=>me?Math.hypot(p.X-me.X,p.y-me.y):0,
- B=lab.map(([t,X,y,z=15])=>{x.font=`700 ${z*.86*k}px ${TTLF}`;const w=x.measureText(t).width/k+18;return[X-w/2,y-z*.8,X+w/2,y+z*.8,X,y]});
+ B=lab.map(([t,X,y,z=15])=>{const w=txW(x,t,z*.86)+18;return[X-w/2,y-z*.8,X+w/2,y+z*.8,X,y]});
  for(const p of P)B.push([p.X-18,p.y-68,p.X+18,p.y-20,p.X,p.y]);
  let n=0;
  for(const p of P.filter(p=>TTL[p.k]).sort((a,b)=>(b.me||0)-(a.me||0)||d(a)-d(b))){
   if(!p.me&&(n>3||d(p)>190))break;
-  const w=ttlW(x,k,TTL[p.k].n),U=p.y+(p.z||12.5)*.8+3,b=[p.X-w/2,U-2,p.X+w/2,U+15.5];
+  const w=ttlW(x,TTL[p.k].n),U=p.y+(p.z||12.5)*.8+3,b=[p.X-w/2,U-2,p.X+w/2,U+15.5];
   if(!p.me){if(B.some(q=>!(q[4]==p.X&&q[5]==p.y)&&b[0]<q[2]+2&&b[2]>q[0]-2&&b[1]<q[3]&&b[3]>q[1]))continue;n++}
   B.push([...b]);
   ttlDraw(x,k,p.k,p.X,p.y,p.z)
@@ -2631,14 +2693,14 @@ async function ttlPng(key){
  const q=TTL[key],k=6;
  if(!q)return'';
  try{await document.fonts.ready}catch(e){}
- const w=ttlW(document.createElement('canvas').getContext('2d'),k,q.n),p=ttlPlate(key,k,w);
+ const w=ttlW(document.createElement('canvas').getContext('2d'),q.n),p=ttlPlate(key,k,w);
  try{await ttlHead(key,Math.round(26*k),1)}catch(e){}
  await new Promise(r=>setTimeout(r));
  const c=document.createElement('canvas');
  c.width=p.width;c.height=p.height;
  const x=c.getContext('2d');
  x.drawImage(p,0,0);
- x.font=`600 ${10.6*k}px ${TTLF}`;x.fillStyle='#4B3345';x.textAlign='center';x.textBaseline='middle';
+ x.font=`600 ${10.6*k}px ${TXF}`;x.fillStyle='#4B3345';x.textAlign='center';x.textBaseline='middle';
  x.fillText(q.n,(1.5+w/2+9.5)*k,(3.5+15.5/2+.6)*k);
  return c.toDataURL('image/png').split(',')[1]
 }

@@ -66,13 +66,15 @@ function floorS(i,W){
  return s
 }
 // bk: 방에서 연 창에서 돌아올 때. 조금 전에 본 방이면 기다리지 않고 바로 보여 준다
-// 집 하나를 받아 온다
-async function hsGet(id){
+// 집 하나를 받아 온다. pre: 미리 받아만 둔다(지금 보고 있는 집을 바꾸지 않는다)
+async function hsGet(id,pre){
  if(HS?.id==id&&HS.mine&&HS.at&&Date.now()-HS.at<6e4)return HS;
+ const q=T.pre;
  if(id==S.town?.id&&HS?.at===0){while(sending)await new Promise(r=>setTimeout(r,100));await twSync(1)}
+ else if(!pre&&q?.id==id&&!q.used&&performance.now()-q.t<6e4){q.used=1;return HS=await q.p}
  const h=await api('house?id='+id);
  h.at=Date.now();
- return HS=h
+ return pre?h:HS=h
 }
 const GDONE='<div class="rfg ok"><p>오늘 선물은 잘 전했어요.</p></div>';
 // walk: 문으로 걸어 들어온 때. {hand: 누르고 있던 손가락}
@@ -93,12 +95,12 @@ async function house(id,bk,walk){
  if(mine){S.town.n=h.n;S.town.gs=h.cnt.reduce((a,b)=>a+b,0);save();twDot(T.gift=S.town.gs)}
  const fr=palTx[h.pal||0],tot=h.cnt.reduce((a,b)=>a+b,0),RM=sqHtml(h,!mine,in0);
  const gf=!mine&&!!S.town;
- smk('hs',()=>house(HS.id,1)),sheet(`<div class="rf${mine?' my':''}${gf?' gf':''}${gf&&h.sent?' gd':''}${mine||S.town&&h.pal==1?'':' vw'}" tabindex="-1" autofocus style="${rfVar(h)}">${RM}<div class="tw1"><h2>${esc(fkN(h))}네 방</h2>${h.bot?'<small>코코 주민</small>':''}${ttlTag(mine?S.tt?.on:h.tt)}</div>${h.hid?'<p class="rfw">신고가 여러 번 들어와서 지금은 나에게만 보여요.</p>':''}${mine?`<button class="cob" data-a="hsMore" aria-label="집 관리">${ic('hut')}</button>`:h.bot||!S.town?'':`<button class="cob" data-a="hsMore" aria-label="더 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h.1M12 12h.1M18.5 12h.1" stroke-width="3.6"/></svg></button>`}${h.bot?'<div class="rfh" id="sqh" role="note" hidden><p><b class="fkt">'+FKN+'</b> '+(FOLKT[h.bot-1]||'')+' '+FKC+'</p></div>':''}${gf?h.sent?GDONE:`<div class="rfg"><p class="pl">문 앞에 선물 두고 가기</p><div class="gifts">${GIFT.map((g,i)=>`<button data-a="twGift" data-id="${i}">${giftSvg(i)}<small>${g}</small></button>`).join('')}</div></div>`:''}<div class="twb">${mine?`${tkOn()&&S.town?`<button class="fb fbt" data-a="rfTalk" aria-label="말하기">${ic('talk')}</button>`:''}`:`<button class="fb rfx" data-a="close">${ic('up')}밖으로</button>${S.town?h.bot||h.pal==1?'':`<button class="fb ${fr[1]=='main'?'pri':'sub'}" data-a="twFr">${fr[0]}</button>`:`<button class="fb pri" data-a="twJoin" data-id="${h.id}">이 옆집으로 이사 오기</button>`}`}</div></div>`);
+ smk('hs',()=>house(HS.id,1)),sheet(`<div class="${rfCl(h)}" tabindex="-1" autofocus style="${rfVar(h)}">${RM}<div class="tw1"><h2>${esc(fkN(h))}네 방</h2>${h.bot?'<small>코코 주민</small>':''}${ttlTag(mine?S.tt?.on:h.tt)}</div>${h.hid?'<p class="rfw">신고가 여러 번 들어와서 지금은 나에게만 보여요.</p>':''}${mine?`<button class="cob" data-a="hsMore" aria-label="집 관리">${ic('hut')}</button>`:h.bot||!S.town?'':`<button class="cob" data-a="hsMore" aria-label="더 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h.1M12 12h.1M18.5 12h.1" stroke-width="3.6"/></svg></button>`}${h.bot?'<div class="rfh" id="sqh" role="note" hidden><p><b class="fkt">'+FKN+'</b> '+(FOLKT[h.bot-1]||'')+' '+FKC+'</p></div>':''}${gf?h.sent?GDONE:`<div class="rfg"><p class="pl">문 앞에 선물 두고 가기</p><div class="gifts">${GIFT.map((g,i)=>`<button data-a="twGift" data-id="${i}">${giftSvg(i)}<small>${g}</small></button>`).join('')}</div></div>`:''}<div class="twb">${mine?`${tkOn()&&S.town?`<button class="fb fbt" data-a="rfTalk" aria-label="말하기">${ic('talk')}</button>`:''}`:`<button class="fb rfx" data-a="close">${ic('up')}밖으로</button>${S.town?h.bot||h.pal==1?'':`<button class="fb ${fr[1]=='main'?'pri':'sub'}" data-a="twFr">${fr[0]}</button>`:`<button class="fb pri" data-a="twJoin" data-id="${h.id}">이 옆집으로 이사 오기</button>`}`}</div></div>`);
  // 코코 주민 소개는 주민마다 처음 두 번만 뜬다
  const tk='rmb'+h.bot;
  if(h.bot&&(!bk||walk)&&(S.opt[tk]||0)<2){S.opt[tk]=(S.opt[tk]||0)+1;save();rfTip(2)}
  sqGo(walk);
- if(!bk||walk)rfMove('rfin')
+ if(!bk||walk)rfShow()
 }
 function moreSheet(){
  const h=HS;

@@ -164,6 +164,25 @@ function air(c,v){
  for(let i=0;i<f;i++){const k=i/f*Math.PI/2;y[i]=a[i]*Math.sin(k)+a[L+i]*Math.cos(k)}
  return b
 }
+/* 몇십 초짜리 배경 소리를 만드는 동안 화면이 멈칫하지 않게, 따로 떨어진 일꾼(Worker)에게 시킨다. 일꾼을 못 쓰는 곳에서는 바로 만든다 */
+// 실제 주소의 보안 설정이 eval을 막으므로, 만드는 함수의 글을 일꾼 파일에 통째로 적어 보낸다
+let sndW=1;
+function sndMk(c,f,v){
+ if(f==orgel&&ob)return ob;
+ if(!sndW)return f(c,v);
+ let u,w;
+ return new Promise((ok,no)=>{
+  u=URL.createObjectURL(new Blob([`let ob;const rnd=${rnd},f=${f};onmessage=({data:[v,sampleRate]})=>{const b=f({sampleRate,createBuffer:(n,L)=>{const d=Array.from({length:n},()=>new Float32Array(L));return{d,getChannelData:k=>d[k]}}},v);postMessage(b.d,b.d.map(q=>q.buffer))}`],{type:'text/javascript'}));
+  w=new Worker(u);
+  w.onmessage=e=>ok(e.data);
+  w.onerror=no;
+  w.postMessage([v,c.sampleRate])
+ }).then(d=>{
+  const b=c.createBuffer(d.length,d[0].length,c.sampleRate);
+  d.forEach((q,i)=>b.copyToChannel(q,i));
+  return f==orgel?ob=b:b
+ }).catch(()=>{sndW=0;return f(c,v)}).finally(()=>{w?.terminate();URL.revokeObjectURL(u)})
+}
 let mst,play={},sndN=0,sndQ=0;
 const sndOn=()=>!!S.timer||!!$('#sheet').open&&!!$('#snds');
 const setVol=()=>{if(mst)mst.gain.setTargetAtTime((S.opt.vol??60)/60,ac().currentTime,.05)};
@@ -208,7 +227,7 @@ async function sound(){
    if(v=='none')continue;
    let real=v=='knit'||v=='fire',b=null;
    if(real)try{b=await rec(c,v);if(v=='knit')recBad=false}catch(e){real=false;if(v=='knit'){recBad=true;continue}}
-   b=b||(v=='piano'?await piano():v=='box'?orgel(c):/lake|night|birds/.test(v)?placeS(c,v):/breeze|wind|storm|snow/.test(v)?air(c,v):v=='rain'?rainS(c):noise(c,v=='fire'));
+   b=b||await(v=='piano'?piano():v=='box'?sndMk(c,orgel):/lake|night|birds/.test(v)?sndMk(c,placeS,v):/breeze|wind|storm|snow/.test(v)?sndMk(c,air,v):v=='rain'?sndMk(c,rainS):sndMk(c,noise,v=='fire'));
    if(my!=sndN)return;
    const s=c.createBufferSource(),g=c.createGain();
    s.buffer=b;

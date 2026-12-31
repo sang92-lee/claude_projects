@@ -1118,6 +1118,12 @@ body:has(#sheet[open] .rfs) #toast.up{top:auto!important;bottom:calc(74px + var(
 @media(max-width:310px){.rf .twb{gap:5px}.rf .fb{padding:0 10px;font-size:13px}.rf .gifts small{font-size:11px}.rf .sqb .btn{padding:0 16px}}
 /* ───── 자리 옮기기. 창에 rfin(들어옴) 또는 rfout(나감)을 붙인다. 덮개는 손가락을 막지 않고, 조이스틱(z 60)보다 아래에 있다 */
 .rfv{position:absolute;inset:0;z-index:50;background:var(--fd);opacity:0;pointer-events:none}
+/* 방 그림이 다 놓일 때까지는 덮어 둔다 */
+#sheet.rfhold .rfv{opacity:1}#sheet.rfhold .rf :is(.tw1,.cob,.twb,.sqb,.sqc,.rfg,.rfh){opacity:0}
+/* 마을 쪽의 같은 덮개. 글은 늦어질 때만 보인다 */
+.twv{position:absolute;inset:0;z-index:50;background:var(--fd);opacity:0;pointer-events:none;display:grid;place-content:center}.twv p{margin:0;font:600 17px/24px var(--f);animation:rfU .2s .5s backwards}
+/* 방 너비를 재 보는 빈 틀 */
+.rfpb{position:fixed;inset:0;visibility:hidden;pointer-events:none}
 #sheet.rfin .rfs{animation:rfI .26s cubic-bezier(.16,.7,.3,1) backwards}
 #sheet.rfin .rfv{animation:rfV .2s ease-out backwards}
 #sheet.rfin .rf :is(.tw1,.cob,.twb,.sqb,.sqc,.rfg,.rfh){animation:rfU .2s ease-out .2s backwards}

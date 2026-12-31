@@ -4,6 +4,8 @@ function twDraw(now){
  const x=c.getContext('2d'),k=T.u*T.d,t=calm.matches?0:now/1000,dt=Math.min(.05,(now-(twT||now))/1000);
  twT=now;
  const din=doorTick(now,dt);
+ // 문 안으로 다 들어가 덮개가 덮였으면 뒤의 마을은 그리지 않는다. 그 시간에 방을 그린다
+ if(din?.q>=1)return;
  // 걷기: 조이스틱이 먼저, 없으면 누른 곳까지 길 따라
  const m=T.me;
  if(T.camp!=null&&T.joy)campOut();
@@ -222,7 +224,7 @@ function twDraw(now){
    lab.push([fkN(h)+'네',l.x,l.y+18,15,me?'#C24D6B':'#FFFAF5',me?'#fff':'#5A3650']);
    if(h.bot)lab.push(['코코 주민',l.x,l.y-4,10.5,'#F9DB92','#5A3650']);
    else if(nbIs(h))lab.push(['새 이웃',l.x,l.y-4,10.5,'#F9DB92','#5A3650']);
-   if(lit)glow.push([l.x,l.y-69]);
+   if(lit){const q=HDW[ho]||HDW[0];glow.push([l.x+q[0]*.94,l.y+q[1]*.94,50])}
    if(!me&&!h.rest&&!LV.m.has(h.id)&&!T.camps.l.some(q=>q.some(v=>v.i==h.id))&&!(T.camp!=null&&T.pp?.some(v=>v.id==h.id))){
     const d=stand(f,s),
     ph=s*1.9+f,
@@ -301,13 +303,13 @@ function twDraw(now){
  if(DT.o!='#ffffff')tint(DT.o,1);
  if(DT.l>.05){
   x.globalAlpha=Math.min(1,DT.l);
-  for(const[X,Y]of glow){
-   const g=x.createRadialGradient(X,Y,4,X,Y,62);
+  for(const[X,Y,R=62]of glow){
+   const g=x.createRadialGradient(X,Y,4,X,Y,R);
    g.addColorStop(0,'#FFE89Acc');
    g.addColorStop(.25,'#FFD97a66');
    g.addColorStop(1,'#FFD97a00');
    x.fillStyle=g;
-   x.fillRect(X-62,Y-62,124,124)
+   x.fillRect(X-R,Y-R,R*2,R*2)
   }
   x.globalAlpha=1
  }
@@ -317,7 +319,7 @@ function twDraw(now){
  x.setTransform(1,0,0,1,-x0*k,-y0*k);
  const ml=lab.find(l=>l[4]=='#C24D6B'&&l[3]==12.5);
  if(ml){
-  const W=l=>{x.font=`700 ${l[3]*.86*k}px "Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif`;return x.measureText(l[0]).width/k/2+9};
+  const W=l=>txW(x,l[0],l[3]*.86)/2+9;
   for(const l of lab)if(l!=ml&&l[3]>=15&&Math.abs(l[1]-ml[1])<W(l)+W(ml)+2&&Math.abs(l[2]-ml[2])<(l[3]+12.5)*.8+1)ml[2]=l[2]+(l[3]+12.5)*.8+2
  }
  for(const l of lab)pill(x,k,...l);
@@ -336,16 +338,18 @@ function twDraw(now){
   if(near)e.textContent=near[3]?near[2]=='c'?'같이 앉기':near[2]=='t'?'나무 보기':near[2]=='b'?'벤치에 앉기':near[2]=='e'?'교실 들어가기':near[2]=='n'?'정보원 보기':near[2]=='q'?'퀴즈 풀기':(near[3].id==S.town?.id?'내 집':fkN(near[3])+'네')+' 들어가기':S.town?'여기로 이사하기':'여기 살기'
  }
  T.nr=near;
- const fd=din?c01(((now-din.t)-110)/90):T.fade;
+ // 이웃집 문 앞에 멈춰 서면 그 방을 미리 받아 둔다. 한 번 멈출 때 한 번만
+ if(!near||typeof near[2]!='number'||!near[3]||near[3].id==S.town?.id||m.walk||T.path.length||T.camp!=null)T.ns='';
+ else if(T.ns!=nk){T.ns=nk;T.nt=now}
+ else if(T.nt&&now-T.nt>350){T.nt=0;doorPre(near[3])}
+ const fd=din?0:T.fade;
  if(fd>0){
   x.setTransform(1,0,0,1,0,0);
   x.globalAlpha=Math.min(1,fd);
-  x.fillStyle=din||T.dfd?dayTone().l>.5?'#4A3550':'#FFF1DC':'#FFFAF5';
+  x.fillStyle=T.dfd?dayTone().l>.5?'#4A3550':'#FFF1DC':'#FFFAF5';
   x.fillRect(0,0,c.width,c.height);
   x.globalAlpha=1;
-  // 방을 받는 데 오래 걸리면 알려 준다
-  if(din&&now-din.t>450){x.fillStyle=dayTone().l>.5?'#FFF1DC':'#6b3a4a';x.font=`600 ${17*T.d}px system-ui,sans-serif`;x.textAlign='center';x.fillText('문을 열고 있어요',c.width/2,c.height/2)}
-  if(!din&&(T.fade-=dt*(T.dfd?5:2.6))<=0)T.dfd=0
+  if((T.fade-=dt*(T.dfd?5:2.6))<=0)T.dfd=0
  }
 }
 function twLoop(now){twRaf=0;if(tab!='town')return;if(!document.hidden&&!$('#sheet').open&&!view)twDraw(now);else twT=0;twRaf=requestAnimationFrame(twLoop)}
@@ -426,56 +430,84 @@ function jump(f,s=-1){
  T.follow=0
 }
 /* ---------- 문으로 걸어 들어가기 ----------
-   문 앞에서 위로 계속 밀면 들어간다. 방을 받는 동안 꼬물이는 문 안으로 사라지고, 손가락은 방으로 넘어간다(T.give → room.js) */
+   문 앞에서 위로 계속 밀면 들어간다. 방을 받는 동안 꼬물이는 문 안으로 사라지고, 손가락은 방으로 넘어간다(T.give → room.js).
+   움직이는 동안 지도를 다시 그리지 않는다: 그려 둔 화면 한 장을 문을 가운데로 키우고(나올 때는 줄이고), 문 안의 불빛 같은 덮개(.twv)를 덮는다.
+   이 둘은 화면 장치가 혼자 움직여 줘서, 그동안 방을 그리느라 바빠도 끊기지 않는다 */
+// 들어갈 것 같은 집은 미리 받아 방까지 그려 둔다: 집을 눌러 걸어가는 동안, 들어가기 단추에 손이 닿을 때, 문 앞에 멈춰 섰을 때, 문 쪽으로 밀 때
+function doorPre(h){
+ const n=performance.now(),p=T.pre;
+ if(p?.id==h.id&&n-p.t<6e4&&!(h.id==S.town?.id&&HS?.at===0))return p;
+ const q=T.pre={id:h.id,t:n,p:hsGet(h.id,1)};
+ q.p.then(r=>{if(T.pre==q)rmPre(r,1)},()=>{if(T.pre==q)T.pre=null});
+ return q
+}
 function doorIn(f,s,h){
  if(T.din||T.camp!=null)return;
- const l=lot(f,s),d=T.din={x:l.x,y:l.y-2,q:0,t:performance.now(),z:T.z,cx:T.cx,cy:T.cy};
- T.pre=T.pre?.id==h.id?T.pre:null;
- T.zt=null;
- T.dout=null;
+ const l=lot(f,s),d=T.din={x:l.x,y:l.y-2,q:0,t:performance.now()};
+ T.zt=T.dout=null;
+ T.follow=T.vx=T.vy=0;
  hap(8);
  fx('door');
-  T.follow=0;
- (T.pre?.id==h.id&&performance.now()-T.pre.t<2e4?T.pre.p:hsGet(h.id)).then(async r=>{
-  const w=(calm.matches?0:DOOR_MS+10)-(performance.now()-d.t);
+ doorMv(d);
+ doorPre(h).p.then(async r=>{
+  const b=rmPre(r,1),w=(calm.matches?0:DOOR_MS+10)-(performance.now()-d.t);
   if(w>0)await new Promise(r=>setTimeout(r,w));
-  if(T.din!=d||tab!='town'||view||$('#sheet').open)return;
+  rmPre(r);
+  await Promise.race([b,new Promise(r=>setTimeout(r,900))]);
+  if(T.din!=d)return;
+  if(tab!='town'||view||$('#sheet').open)return doorEnd();
   const j=T.give?.()||null;
   T.dno=1;
+  HS=r;
+  if(T.pre)T.pre.used=1;
   house(h.id,1,{hand:r.mine||r.pal==1?j:null});
   doorEnd()
  }).catch(e=>{if(T.din==d){doorEnd();T.dno=1;oops(e)}})
 }
 const DOOR_MS=200,c01=v=>Math.max(0,Math.min(1,v));
-// 문을 가운데로 z배
-function doorZoom(d,z){
- T.cx=d.cx;T.cy=d.cy;T.z=d.z;T.u=(T.u0||1)*d.z;
- zoomAt(d.z*z,(d.x-d.cx)*T.u,(d.y-d.cy)*T.u);
+function doorMv(d,out){
  const c=$('.town canvas');
- T.vw=c.width/T.d/T.u;
- T.vh=c.height/T.d/T.u
+ doorOff();
+ if(!c)return;
+ const v=document.createElement('div'),nt=dayTone().l>.5;
+ v.className='twv';
+ v.style.cssText=nt?'--fd:#4A3550;color:#FFF1DC':'--fd:#FFF1DC;color:#6b3a4a';
+ // 방을 받는 데 오래 걸리면 알려 준다
+ if(!out)v.innerHTML='<p>문을 열고 있어요</p>';
+ c.parentNode.append(v);
+ c.style.transformOrigin=`${(d.x-T.cx)*T.u}px ${(d.y-T.cy)*T.u}px`;
+ T.dan=[v.animate(out?[{opacity:1},{opacity:0}]:[{opacity:0},{opacity:1}],{duration:out?200:90,delay:out?0:110,fill:'both'})];
+ if(!calm.matches)T.dan.push(c.animate(out?[{transform:'scale(1.25)'},{transform:'scale(1)'}]:[{transform:'scale(1)'},{transform:'scale(1.35)'}],{duration:out?260:DOOR_MS,easing:out?'cubic-bezier(.33,1,.68,1)':'cubic-bezier(.11,0,.5,0)',fill:out?'none':'forwards'}))
 }
-function doorEnd(){const d=T.din||T.dout;if(!d)return;doorZoom(d,1);T.din=T.dout=null;T.follow=1;T.fade=1;T.dfd=1}
-// 방에서 나온 때: 문에서 물러나며 마을이 나타난다
+function doorOff(){for(const a of T.dan||[])a.cancel();T.dan=null;$('.twv')?.remove()}
+function doorEnd(){
+ const d=T.din;
+ if(!d&&!T.dout)return;
+ T.fade=!d||$('#sheet').open?1:c01((performance.now()-d.t-110)/90);
+ T.dfd=1;
+ T.din=T.dout=null;
+ T.follow=1;
+ doorOff()
+}
+// 방에서 나온 때: 문에서 물러나며 마을이 나타난다. 마을을 한 번 그린 다음에 doorMv(T.dout,1)로 움직인다
 function doorOut(f,s){
  const l=lot(f,s);
- T.fade=1;T.dfd=1;T.dno=1;
- T.dout={x:l.x,y:l.y-2,t:performance.now(),z:T.z,cx:T.cx,cy:T.cy}
+ T.fade=T.dfd=0;T.dno=1;
+ T.dout={x:l.x,y:l.y-2,t:performance.now()}
 }
 function doorTick(now,dt){
  const d=T.din,n=T.nr,j=T.joy,o=T.dout;
- if(o){const q=c01((now-o.t)/260);if(!calm.matches)doorZoom(o,1+.25*(1-q)**3);if(q>=1){T.dout=null;T.follow=1}}
+ if(o&&now-o.t>=270){T.dout=null;T.follow=1;doorOff()}
  if(d){
   // 기다리는 동안 아래로 당기면 그만둔다
   if(j&&j.y>.5){doorEnd();T.dno=1;return null}
   d.q=c01((now-d.t)/DOOR_MS);
-  if(!calm.matches)doorZoom(d,1+.35*d.q*d.q);
   return d
  }
  if(!j||j.y>-.2)T.dno=0;
  const m=T.me,l=n&&n[3]&&typeof n[2]=='number'&&T.camp==null&&!T.dno&&lot(n[1],n[2]);
  // 문으로 다가가면 방을 미리 받아 둔다
- if(l&&j&&j.y<-.3&&Math.abs(m.x-l.x)<40&&m.y<l.y+60&&(T.pre?.id!=n[3].id||now-T.pre.t>2e4)){T.pre={id:n[3].id,t:now,p:hsGet(n[3].id)};T.pre.p.catch(()=>T.pre=null)}
+ if(l&&j&&j.y<-.3&&Math.abs(m.x-l.x)<40&&m.y<l.y+60)doorPre(n[3]);
  if(l&&j&&j.y<-.45&&Math.abs(j.x)<-j.y*1.1&&Math.abs(m.x-l.x)<30&&m.y>=l.y&&m.y<l.y+12){T.dp=(T.dp||0)+dt;if(T.dp>.14){T.dp=0;doorIn(n[1],n[2],n[3])}}else T.dp=0;
  return T.din||null
 }
@@ -502,7 +534,8 @@ function zoomAt(z,px,py){const u=T.u0||1,wx=T.cx+px/T.u,wy=T.cy+py/T.u;T.z=z;T.u
 function twPad(c){
  const P=new Map();
  let p=null,g=null;
- const loc=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]},
+ const box=()=>c.parentNode.getBoundingClientRect(),
+ loc=e=>{const b=box();return[e.clientX-b.left,e.clientY-b.top]},
  at=e=>{const[a,b]=loc(e);return[a/T.u+T.cx,b/T.u+T.cy]},
  soft=z=>z<ZMIN?ZMIN-(ZMIN-z)*.3:z>ZMAX?ZMAX+(z-ZMAX)*.3:z;
  const two=()=>{const[a,b]=[...P.values()];return{d:Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1])),x:(a[0]+b[0])/2,y:(a[1]+b[1])/2}};
@@ -541,7 +574,7 @@ function twPad(c){
   P.set(e.pointerId,loc(e));
   if(g){const q=two();T.cx-=(q.x-g.x)/T.u;T.cy-=(q.y-g.y)/T.u;g.x=q.x;g.y=q.y;zoomAt(soft(g.z*q.d/g.d),q.x,q.y);T.zp=[q.x,q.y];return}
   if(p?.id!=e.pointerId)return;
-  if(!p.mv){if(Math.hypot(e.clientX-p.x,e.clientY-p.y)<9)return;p.mv=1;const b=c.getBoundingClientRect();p.ox=p.x-b.left;p.oy=p.y-b.top;hap(6)}
+  if(!p.mv){if(Math.hypot(e.clientX-p.x,e.clientY-p.y)<9)return;p.mv=1;const b=box();p.ox=p.x-b.left;p.oy=p.y-b.top;hap(6)}
   jAt(e)
  });
  const up=e=>{
@@ -564,6 +597,7 @@ function twPad(c){
   if(h?.s=='b')bnSit(h.h.id);
   else if(h){
    const d=h.mb?{x:lot(h.f,h.s).x-60,y:lot(h.f,h.s).y+68}:h.s=='c'?{x:cell(h.f).x+645,y:cell(h.f).y+470}:h.s=='q'?{x:cell(h.f).x+QZP[0],y:cell(h.f).y+QZP[1]+24}:h.s=='t'?{x:TX,y:TY+44}:h.s=='e'||h.s=='n'?{x:pkbAt(h.s).x,y:pkbAt(h.s).y+28}:front(h.f,h.s);
+   if(!h.mb&&h.h&&typeof h.s=='number')doorPre(h.h);
    go(d.x,d.y,()=>h.mb?mailAt(h.h):enter(h.f,h.s,h.h))
   }else go(X,Y)
  };
@@ -613,7 +647,7 @@ function twPad(c){
  };
  // 방에서 나올 때 손가락을 돌려받는다
  T.take=h=>{
-  const b=c.getBoundingClientRect();
+  const b=box();
   P.clear();
   P.set(h.id,[h.x-b.left,h.y-b.top]);
   try{c.setPointerCapture(h.id)}catch(_){return void P.clear()}
@@ -640,6 +674,10 @@ function townTab(){
  const j=S.town;
  $('#view').innerHTML=`<div class="town"><canvas tabindex="0" role="application" aria-label="뜨숲 마을. 화살표로 걷고 엔터로 가까운 집에 들어가요"></canvas><div class="twj" aria-hidden="true"><i></i></div><button class="btn main twe" data-a="twEnter" hidden></button><div class="tw1"><b>${woodN(T.f||j?.f||1)}</b><small class="lvn" ${LV.n?'':'hidden'}>${lvSay()}</small></div><button class="mm" data-a="twMap" aria-label="숲 지도 열기"><canvas aria-hidden="true"></canvas></button><button class="gear twh" data-a="twHere" aria-hidden="true" tabindex="-1"></button><button class="cob" data-a="coS" aria-label="코코에게 물어보기">${coS()}</button><button class="cob dxb" data-a="dxS" aria-label="주운 것 도감">${dxIc()}<i class="dot" ${S.dxn?'':'hidden'}></i></button><button class="cob snb" data-a="snd" aria-label="뜨면서 듣는 소리"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button><div class="twb"><button class="fb mpb" data-a="twMap">${ic("map")}지도</button><button class="fb tgo" data-a="trGo" aria-label="중앙코코나무 보러 가기">${ic("tree")}나무</button><button class="fb" data-a="twPals">${ic("pal")}뜨친<i class="dot rqn" hidden></i></button><button class="fb fbt" data-a="tkOpen" aria-label="말하기">${ic("talk")}<i class="dot tkn" ${TK.nw?'':'hidden'}></i></button><button class="fb pri" data-a="twHome">${ic("hut")}${j?'내 집<i class="dot" hidden></i>':'이사 오기'}</button></div></div>`;
  twPad($('.town canvas'));
+ $('.twe').addEventListener('pointerdown',()=>{const n=T.near2;if(n&&n[3]&&typeof n[2]=='number')doorPre(n[3])});
+ $('.town [data-a=twHome]').addEventListener('pointerdown',()=>{if(S.town)doorPre(S.town)});
+ // 소리 장치를 처음 여는 데 잠깐 멈칫한다. 걷기 시작하는 순간이 아니라 가만히 있을 때 미리 열어 둔다
+ setTimeout(()=>{if(tab=='town'&&!AC&&fxOn()&&!S.opt.cq&&navigator.userActivation?.hasBeenActive)try{ac()}catch(e){}},700);
  paint($('.cob'));
  paint($('.dxb'));
  T.told=0;

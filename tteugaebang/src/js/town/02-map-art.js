@@ -183,9 +183,17 @@ const boardD=(x,t,X,Y,z=13,bg='#F4DDB4',ed='#A8714B')=>{
  x.fillText(t,0,z*.06);
  x.restore()
 };
+// 지도 글자의 너비: 글자마다 한 번만 재고 크기만 곱한다. 손가락으로 확대하는 동안은 장면마다 글자 크기가 달라서, 그때마다 다시 재면 끊긴다
+const TXF='"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif',TXW=new Map(),
+txW=(x,t,z,g=700)=>{
+ let w=TXW.get(g+t);
+ if(w==null){x.font=`${g} 64px ${TXF}`;w=x.measureText(t).width/64;if(TXW.size>500)TXW.clear();TXW.set(g+t,w)}
+ return w*z
+};
+document.fonts?.addEventListener?.('loadingdone',()=>TXW.clear());
 const pill=(x,k,t,X,y,z=15,bg='#FFFAF5',fg='#5A3650')=>{
- x.font=`700 ${z*.86*k}px "Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif`;
- const w=x.measureText(t).width/k+18;
+ const w=txW(x,t,z*.86)+18;
+ x.font=`700 ${z*.86*k}px ${TXF}`;
  x.fillStyle=bg;
  x.beginPath();
  x.roundRect((X-w/2)*k,(y-z*.8)*k,w*k,z*1.6*k,z*.8*k);

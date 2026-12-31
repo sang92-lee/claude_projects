@@ -118,7 +118,7 @@ async function palsSheet(){
  smk('pal',palsSheet),sheet(`<h2>뜨친</h2><form data-tw="find" class="cf"><input name="q" maxlength="8" placeholder="이름으로 찾기" aria-label="뜨친 이름" autocomplete="off"><button class="btn main">찾기</button></form><div id="twl" class="pals" aria-live="polite"><p class="muted" style="margin-top:16px">누가 있나 보고 있어요</p></div>${S.town?'<button class="btn" style="width:100%;margin-top:16px" data-a="twInv">친구를 옆집으로 부르기</button>':''}`);
  await palsDraw()
 }
-const FKNM=['소매','실나무','덜뜬이','모자집 도토리','바늘도치','자투리'],
+const FKNM=['소매','실나무','덜뜬이','모자집 도토리','바늘도치','자투리','느린이'],
 fkN=h=>h.bot&&LANG!='ko'&&FKNM[h.bot-1]||h.n;
 const FOLKT=[
  '소매는 하루에 몇 단씩만 떠요. 느려도 매일 떠요. 그래서 소매가 자꾸 길어져요.',
@@ -126,7 +126,8 @@ const FOLKT=[
  '덜뜬이는 아직 덜 떠졌어요. 색 욕심이 많아서 작품마다 색이 달라요.',
  '모자집 도토리는 낮에는 모자 속에서 졸고 밤에 떠요.',
  '바늘도치는 이제 막 배웠어요. 뾰로통한 얼굴로 컵받침만 계속 떠요.',
- '자투리는 둥지에서 하늘을 보다 자꾸 딴생각을 해요. 그래도 끝까지 떠요.'
+ '자투리는 둥지에서 하늘을 보다 자꾸 딴생각을 해요. 그래도 끝까지 떠요.',
+ '느린이는 집을 등에 지고 다녀요. 아주 긴 목도리를 하루에 두 단씩만 떠요. 서두른 적은 한 번도 없어요.'
 ],
 FKN='코코 주민',
 FKC='코코가 데려온 주민이에요. 사람이 아니고, 정해진 대로 움직여요.',

@@ -792,6 +792,25 @@ function air(c,v){
  for(let i=0;i<f;i++){const k=i/f*Math.PI/2;y[i]=a[i]*Math.sin(k)+a[L+i]*Math.cos(k)}
  return b
 }
+/* 몇십 초짜리 배경 소리를 만드는 동안 화면이 멈칫하지 않게, 따로 떨어진 일꾼(Worker)에게 시킨다. 일꾼을 못 쓰는 곳에서는 바로 만든다 */
+// 실제 주소의 보안 설정이 eval을 막으므로, 만드는 함수의 글을 일꾼 파일에 통째로 적어 보낸다
+let sndW=1;
+function sndMk(c,f,v){
+ if(f==orgel&&ob)return ob;
+ if(!sndW)return f(c,v);
+ let u,w;
+ return new Promise((ok,no)=>{
+  u=URL.createObjectURL(new Blob([`let ob;const rnd=${rnd},f=${f};onmessage=({data:[v,sampleRate]})=>{const b=f({sampleRate,createBuffer:(n,L)=>{const d=Array.from({length:n},()=>new Float32Array(L));return{d,getChannelData:k=>d[k]}}},v);postMessage(b.d,b.d.map(q=>q.buffer))}`],{type:'text/javascript'}));
+  w=new Worker(u);
+  w.onmessage=e=>ok(e.data);
+  w.onerror=no;
+  w.postMessage([v,c.sampleRate])
+ }).then(d=>{
+  const b=c.createBuffer(d.length,d[0].length,c.sampleRate);
+  d.forEach((q,i)=>b.copyToChannel(q,i));
+  return f==orgel?ob=b:b
+ }).catch(()=>{sndW=0;return f(c,v)}).finally(()=>{w?.terminate();URL.revokeObjectURL(u)})
+}
 let mst,play={},sndN=0,sndQ=0;
 const sndOn=()=>!!S.timer||!!$('#sheet').open&&!!$('#snds');
 const setVol=()=>{if(mst)mst.gain.setTargetAtTime((S.opt.vol??60)/60,ac().currentTime,.05)};
@@ -836,7 +855,7 @@ async function sound(){
    if(v=='none')continue;
    let real=v=='knit'||v=='fire',b=null;
    if(real)try{b=await rec(c,v);if(v=='knit')recBad=false}catch(e){real=false;if(v=='knit'){recBad=true;continue}}
-   b=b||(v=='piano'?await piano():v=='box'?orgel(c):/lake|night|birds/.test(v)?placeS(c,v):/breeze|wind|storm|snow/.test(v)?air(c,v):v=='rain'?rainS(c):noise(c,v=='fire'));
+   b=b||await(v=='piano'?piano():v=='box'?sndMk(c,orgel):/lake|night|birds/.test(v)?sndMk(c,placeS,v):/breeze|wind|storm|snow/.test(v)?sndMk(c,air,v):v=='rain'?sndMk(c,rainS):sndMk(c,noise,v=='fire'));
    if(my!=sndN)return;
    const s=c.createBufferSource(),g=c.createGain();
    s.buffer=b;
@@ -2040,7 +2059,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>Account and settings</h2>${nwNew()||vcTx()?`<div class="grp">${nwNew()?NWR():''}${vcTx()?VCR():''}</div>`:''}<div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'Guest')}</b><small>${S.acct?`Logged in as ${esc(S.acct)}`:'Not logged in yet'}</small></span></div>${S.town?gon('nameS','Change name','Your name in Knitwood, one change only'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','See home key')+gon('twLeave','Move out of Knitwood','Leave your house and move out'):''}</div>
  <h3>While knitting</h3><div class="grp">${grw('Ask if I logged my rows','When no rows are added for a while',pick('opt.ask',o.ask,[[0,'Off'],[20,'20 min'],[30,'30 min'],[60,'1 hour']]))}${grw('Wrist break reminder','While the screen is on',pick('opt.brk',o.brk,[[0,'Off'],[20,'20 min'],[40,'40 min'],[60,'1 hour']]))}${swr('opt.hap',o.hap!==false,'Buzz on tap')}${S.town?swr('opt.fm',o.fm!==false,'Get notes from Coco residents'):''}${gon('alSheet','Alarm','You can also tap the wall clock')}${gon('snd','Sound','Music, background, needles')}</div>
  <h3>Knitwood village</h3><div class="grp">${swr('opt.mm',o.mm!==false,'Show mini map')}${swr('opt.ch',o.ch!==false,'Show what others say')}${S.blk?.length?gon('tkList','People you muted',`${S.blk.length} here`):''}</div>
- <h3>App</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${gon('tpRe','Show the tips again','Shows each tab\'s tips one by one again')}${gon('prv','Privacy','What we save and who can see it')}${grw('Language','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','Put a widget on the home screen','Count a row without opening the app'):'':(AND?'':gon('install','Install on home screen','Opens right away, like an app'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','Install the app','Widgets and a knitting timer notification'):''}<details class="gr fz"><summary>Save separately as a file</summary><p class="muted">${S.backup?`Last saved: ${dk(S.backup)}`:'Apart from your account, you can also save all your records as a single file.'}</p><div class="row"><button class="btn" data-a="backup">Save as file</button><button class="btn" data-a="restore">Load</button></div><button class="btn wd" data-a="snaps">Go back a few days</button></details></div><p class="muted ver">${'Knitwood'} 229</p>`)
+ <h3>App</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${gon('tpRe','Show the tips again','Shows each tab\'s tips one by one again')}${gon('prv','Privacy','What we save and who can see it')}${grw('Language','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','Put a widget on the home screen','Count a row without opening the app'):'':(AND?'':gon('install','Install on home screen','Opens right away, like an app'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','Install the app','Widgets and a knitting timer notification'):''}<details class="gr fz"><summary>Save separately as a file</summary><p class="muted">${S.backup?`Last saved: ${dk(S.backup)}`:'Apart from your account, you can also save all your records as a single file.'}</p><div class="row"><button class="btn" data-a="backup">Save as file</button><button class="btn" data-a="restore">Load</button></div><button class="btn wd" data-a="snaps">Go back a few days</button></details></div><p class="muted ver">${'Knitwood'} 230</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -2949,7 +2968,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)nwGet()});
 /* ---------- 코코 주민 쪽지: 봇 주민이 우편함에 넣고 가는 짧은 쪽지 ----------
    오랜만에 오면 반기고, 하루에 한 번 몇 단만 같이 뜨자고 한다. 다 뜨면 고맙다는 쪽지가 온다.
    안 해도 아무 일 없고, 다음 날 새 쪽지가 온다. 서버를 쓰지 않고 폰에만 적는다(S.fm) */
-const FMN=[['Sleevie',DOOS[2][0],'#9CC4E4','#9CC4E4',''],['Yarn Tree',DOOS[3][0],'#A9744F','#A9CF8B',''],['Half-Knit',DOOS[0][0],'#A9CF8B','#A9CF8B',''],['Hat-House Acorn',DOOS[1][0],'#F2C25B','#F7A6AE',''],['Needlehog',DOOS[4][0],'#FFF1CF','#C8A2DC','']],
+const FMN=[['Sleevie',DOOS[2][0],'#9CC4E4','#9CC4E4',''],['Yarn Tree',DOOS[3][0],'#A9744F','#A9CF8B',''],['Half-Knit',DOOS[0][0],'#A9CF8B','#A9CF8B',''],['Hat-House Acorn',DOOS[1][0],'#F2C25B','#F7A6AE',''],['Needlehog',DOOS[4][0],'#FFF1CF','#C8A2DC',''],['Scrap',DOOS[5][0],'#FFFFFF','#B79CCB',''],['Dawdle',DOOS[6][0],'#FDEAC6','#F5925C','']],
 FMA=[3,5,4,6,5,3,8],
 fmDn=d=>Math.round(new Date(d+'T00:00:00').getTime()/864e5),
 // cm로 세는 작품은 앱의 다른 곳처럼 1cm를 3단으로 친다
@@ -2977,26 +2996,32 @@ const FMO=['Happy New Year. Let\'s keep going row by row this year too. Knit jus
  'It\'s December. I piled up leftover yarn balls into a tree. Knit just one row this month and a yarn tree turns up.'];
 function fmT(q){
  if(q.k=='mo')return FMO[q.a[0]-1]||'';
- const[n,m]=q.a,b=q.b%5;
+ const[n,m]=q.a,b=q.b%FMN.length;
  if(q.k=='hi')return[
   `It's been ${n} day${(n)==1?'':'s'}. I knitted ${m} more rows of sleeve. Longer again. One row is plenty today.`,
   `It's been ${n} day${(n)==1?'':'s'}! I knitted ${m} row${(m)==1?'':'s'}, then ripped a few out. I waited, holding my own yarn end. One row is plenty today.`,
   `It's been ${n} day${(n)==1?'':'s'}! I got ${m} more rows knitted! Still not finished, though. One row is plenty today!`,
   `It's been ${n} day${(n)==1?'':'s'}… I knitted ${m} more rows between naps. I was watching the mailbox from my hat window. One row is plenty today.`,
-  `It's been ${n} day${(n)==1?'':'s'}. Not that I was waiting. I knitted ${m} more rows of coaster. One row is plenty today.`][b];
+  `It's been ${n} day${(n)==1?'':'s'}. Not that I was waiting. I knitted ${m} more rows of coaster. One row is plenty today.`,
+  `It's been ${n} day${(n)==1?'':'s'}. I counted clouds and knitted ${m} more rows. I forgot how many clouds. One row is plenty today.`,
+  `It's been ${n} day${(n)==1?'':'s'}. For me it went by in a blink. I knitted ${n*2} more rows of scarf. One row is plenty today.`][b];
  if(q.k=='ty')return[
   `Thanks for knitting ${n} row${(n)==1?'':'s'} with me. My sleeves got a little longer too. That makes ${m} day${(m)==1?'':'s'} together.`,
   `Thank you for knitting ${n} row${(n)==1?'':'s'} with me. Thanks to you, I didn't rip out a single row today. That's ${m} day${(m)==1?'':'s'} together.`,
   `Thanks for knitting ${n} row${(n)==1?'':'s'} with me! I got that much more knitted too! That's ${m} day${(m)==1?'':'s'} together!`,
   `Thank you for knitting ${n} row${(n)==1?'':'s'} with me… Thanks to you I stayed awake to the end. That's ${m} day${(m)==1?'':'s'} together.`,
-  `Thanks… for knitting ${n} row${(n)==1?'':'s'} with me. My coaster came out less wonky. That's ${m} day${(m)==1?'':'s'} together.`][b];
+  `Thanks… for knitting ${n} row${(n)==1?'':'s'} with me. My coaster came out less wonky. That's ${m} day${(m)==1?'':'s'} together.`,
+  `Thanks for knitting ${n} row${(n)==1?'':'s'} with me. I only daydreamed a little today. That's ${m} day${(m)==1?'':'s'} together.`,
+  `Thanks for knitting ${n} row${(n)==1?'':'s'} with me. My scarf wraps around my shell one more time now. That's ${m} day${(m)==1?'':'s'} together.`][b];
  const a=S.fm.ask,on=a&&a.i==q.i&&a.d==dk()&&!a.done;
  return[
   `Knit ${n} row${(n)==1?'':'s'} with me today. I go slow. It's fine if you can't.`,
   `Will you knit just ${n} row${(n)==1?'':'s'} with me today? A row you redo still counts. It's okay if you can't.`,
   `Knit ${n} row${(n)==1?'':'s'} with me today? I'm not finished being knitted either! It's okay if you can't!`,
   `Today… will you knit ${n} row${(n)==1?'':'s'} with me? I'll nap first and knit tonight. It's okay if you can't.`,
-  `…Knit ${n} row${(n)==1?'':'s'} with me today? It's not because I'm lonely or anything. It's fine if you can't.`][b]+(on?` (${Math.min(n,Math.max(0,fmRows()-a.r0))}/${n} row${(n)==1?'':'s'})`:'')
+  `…Knit ${n} row${(n)==1?'':'s'} with me today? It's not because I'm lonely or anything. It's fine if you can't.`,
+  `Knit ${n} row${(n)==1?'':'s'} with me today? Look at the sky, knit a stitch, repeat. It's okay if you can't.`,
+  `Knit ${n} row${(n)==1?'':'s'} with me today? That fills my whole day. It's okay if you can't.`][b]+(on?` (${Math.min(n,Math.max(0,fmRows()-a.r0))}/${n} row${(n)==1?'':'s'})`:'')
 }
 const fmList=()=>{
  const l=S.fm?.l||[];
@@ -3014,14 +3039,15 @@ function fmTick(){
  const ym=d.slice(0,7),mo=+d.slice(5,7);
  // 오늘 처음 온 사람과, 달 중간에 이 기능이 생긴 폰에는 보내지 않는다(1월은 새해 인사라 보낸다)
  const go=f.mo!=ym&&f.seen&&(f.mo||mo==1);
- if(!go&&f.seen&&f.seen!=d){const g=dn-fmDn(f.seen);if(g>=3){fmPut('hi',[g,4+g*3%17],(dn+2)%5);put=1}}
+ if(!go&&f.seen&&f.seen!=d){const g=dn-fmDn(f.seen);if(g>=3){fmPut('hi',[g,4+g*3%17],(dn+2)%FMN.length);put=1}}
  if(f.ask?.d!=d){
-  const b=dn%5,n=FMA[dn%7];
+  // 느린이는 늘 두 단만. 나머지는 주마다 부탁하는 수가 하나씩 밀린다
+  const b=dn%FMN.length,n=b==6?2:FMA[(dn+(dn/7|0))%7];
   fmPut('ask',[n],b);
   f.ask={d,b,n,r0:fmRows(),done:0,i:f.l[0].i};
   put=1
  }
- if(go){fmPut('mo',[mo],(dn+1)%5);put=1}
+ if(go){fmPut('mo',[mo],(dn+1)%FMN.length);put=1}
  if(f.seen!=d||put||f.mo!=ym){f.seen=d;f.mo=ym;save()}
  if(put&&typeof T!='undefined'){T.ml=(T.ml||0)+1}
  return put
@@ -3055,8 +3081,8 @@ fmsB=(c,d,l)=>`<path d="M13 15Q19 25 26 20T22 12" fill="none" stroke="${d}" stro
 fmsBall=(c,d,l,a=0)=>fmsW(fmsB(c,d,l),a,-3,.96),
 // 특별 도장 1: 리본 묶은 실뭉치 (r 리본 색)
 fmsBow=(c,d,l,r='#C8506E')=>fmsW(`<g transform="translate(0 4)">${fmsB(c,d,l)}</g><path d="M-2-16Q-10-30-19-26T-17-10Q-11-8-2-14ZM2-16Q10-30 19-26T17-10Q11-8 2-14Z" fill="${r}" stroke="#6B3346" stroke-width="2.6" stroke-linejoin="round"/><path d="M-15-21L-8-17M15-21L8-17" fill="none" stroke="#F9C3CE" stroke-width="2.2" stroke-linecap="round"/><circle cy="-15.500" r="4.800" fill="${r}" stroke="#6B3346" stroke-width="2.6"/>`,0,-2.4,.92),
-// 특별 도장 2: 우편함 쪽지에 나오는 코코 주민 얼굴. k 0 소매 1 실나무 2 덜뜬이 3 모자집 도토리 4 바늘도치
-fmsFace=k=>{const P=dPic(FMN[k%5][1]);return P?`<svg class="fmsi" viewBox="-32 -32 64 64" aria-hidden="true"><image href="${P.u('st')}" x="-24" y="-24" width="48" height="48"/></svg>`:fmsFaceNew(k)},
+// 특별 도장 2: 우편함 쪽지에 나오는 코코 주민 얼굴. k 0 소매 1 실나무 2 덜뜬이 3 모자집 도토리 4 바늘도치 5 자투리 6 느린이
+fmsFace=k=>{const P=dPic(FMN[k%FMN.length][1]);return P?`<svg class="fmsi" viewBox="-32 -32 64 64" aria-hidden="true"><image href="${P.u('st')}" x="-24" y="-24" width="48" height="48"/></svg>`:fmsFaceNew(k)},
 fmsW2=(s,g=0,x=0,z=1,y=x/3)=>`<svg class="fmsi" viewBox="-32 -32 64 64" aria-hidden="true"><g transform="translate(${x} ${y}) rotate(${g}) scale(${z})">${s}</g></svg>`,
 fmsFaceNew=k=>{
  const O='#2B2226',p=(f,q)=>`<path d="${q}" fill="${f}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`,
@@ -3082,7 +3108,7 @@ fmsHeart=(c,d,l,h='#FFF4E4')=>fmsW(`<path d="M-25-24L18 20M25-24L-18 20" fill="n
 // 빈 칸: 점선 동그라미. s=1이면 특별한 날 자리라 작은 리본이 비친다
 fmsNone=(s=0)=>`<svg class="fmsi" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-dasharray="5.500 6.020"/>${s?'<path d="M29 29Q22 20 17 23T19 35Q24 36 29 31M35 29Q42 20 47 23T45 35Q40 36 35 31M30 34L25 42M34 34L39 42" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="30" r="3.600" fill="currentColor"/>':''}</svg>`,
 // i번째 날(1부터)의 도장. 5·15·25일 리본, 10·30·50일 주민 얼굴, 20·40일 하트
-fmsAt=i=>{const q=FMSC[(i-1)*2%5],a=[-8,6,-3,10,0][i%5];return i%20==0?fmsHeart(...FMSC[0]):i%10==0?fmsFace(((i/10-1)/2|0)%5):i%5==0?fmsBow(...FMSC[1]):fmsBall(...q,a)},
+fmsAt=i=>{const q=FMSC[(i-1)*2%5],a=[-8,6,-3,10,0][i%5];return i%20==0?fmsHeart(...FMSC[0]):i%10==0?fmsFace(((i/10-1)/2|0)%FMN.length):i%5==0?fmsBow(...FMSC[1]):fmsBall(...q,a)},
 // 도장판 한 장. 최근 세 줄만 펼치고, 그 앞 도장은 접어 둔다
 fmsRow=(f,t,n)=>Array.from({length:t-f},(_,k)=>f+k+1).map(i=>`<i class="${i>n?'no':i%5?'on':'on sp'}">${i>n?fmsNone(i%5==0):fmsAt(i)}</i>`).join(''),
 fmsBoard=n=>{const R=(n/5|0)+1,h=Math.max(0,R-3)*5;return`<section class="fms"><h4 class="fmst">Days knitted with Coco residents<b>${n}</b></h4>${h?`<details class="fmsd"><summary>Show ${h} earlier stamps</summary><div class="fmsg" aria-hidden="true">${fmsRow(0,h,n)}</div></details>`:''}<div class="fmsg" role="img" aria-label="${n} stamps">${fmsRow(h,R*5,n)}</div><p class="fmsn">${n?'Every fifth spot gets a special stamp. Stamps stay even if you take a break':'Each day you knit together adds one yarn-ball stamp'}</p></section>`};

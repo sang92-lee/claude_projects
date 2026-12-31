@@ -48,13 +48,26 @@ function rfOut(h){
 // 서 있는 폰은 좁고 길게, 누운 폰·넓은 화면은 양옆까지. 앱의 다른 그림처럼 캔버스에 구워 넣는다(삼성 다크 모드에서 색이 안 바뀌게)
 const rfBox=()=>innerWidth>innerHeight*.72&&!$('.rf.kb')?'-480 -130 1280 740':'-110 -200 540 900';
 let rfC=['',null];
+function rfKey(h,w){const B=rfBox(),b=B.split(' ').map(Number),u=w/320,d=Math.min(dpr()*u,Math.sqrt(8e6/(b[2]*b[3])));return[[B,h.o,h.f,rfNt(),Math.round(d*20)].join(),b,d]}
+async function rfBake(h,w){const[K,b,d]=rfKey(h,w);let c=rfC[0]==K?rfC[1]:null;if(!c){c=await bake(rfOut(h),b[2]*d,b[3]*d);rfC=[K,c]}return c}
 async function rfPaint(h){
  const e=$('.rfo'),w=$('.rfs')?.clientWidth;if(!e||!w)return;
- const B=rfBox(),[X,Y,Q,H]=B.split(' ').map(Number),u=w/320,d=Math.min(dpr()*u,Math.sqrt(8e6/(Q*H))),K=[B,h.o,h.f,rfNt(),Math.round(d*20)].join();
+ const[K,[X,Y,Q,H]]=rfKey(h,w);
  e.style.cssText=`left:${X/3.2}%;top:${Y/4.12}%;width:${Q/3.2}%;height:${H/4.12}%`;
  if(e.dataset.b==K)return;e.dataset.b=K;
- if(rfC[0]!=K)rfC=[K,await bake(rfOut(h),Q*d,H*d)];
- e.replaceChildren(rfC[1])}
+ e.replaceChildren(await rfBake(h,w))}
+/* 들어갈 방을 미리 그려 둔다: 문 앞에 서 있는 동안과 문으로 걸어 들어가는 동안. 들어가면(sqHtml) 그대로 쓴다.
+   soft: 화면이 움직이는 동안이니 한 장면에 조금씩만, 걷는 동안에는 쉰다. 그 사이 다른 집을 그리기 시작하면 그만둔다. 한 번 더 soft 없이 부르면 남은 것을 한꺼번에 그린다 */
+let rmP=null,rfN=0;
+const rfCl=h=>{const mine=h.mine,gf=!mine&&!!S.town;return`rf${mine?' my':''}${gf?' gf':''}${gf&&h.sent?' gd':''}${mine||S.town&&h.pal==1?'':' vw'}`};
+function rfWd(h){const b=document.createElement('div');b.className='rfpb';b.innerHTML=`<div class="${rfCl(h)}"><div class="rfs"></div></div>`;document.body.append(b);const w=b.firstChild.firstChild.clientWidth;b.remove();return w}
+function rmPre(h,soft){
+ if(rmP?.h==h){if(!soft)rmP.soft=0;return rmP.p}
+ const q=rmP={h,soft,mem:{}},ro=!h.mine;
+ let t=performance.now();
+ const gap=async()=>{while(q.soft&&(performance.now()-t>6||T.me?.walk&&!T.din)){await new Promise(r=>{requestAnimationFrame(r);setTimeout(r,50)});if(rmP!=q)throw 0;t=performance.now();if(!(T.me?.walk&&!T.din))break}};
+ return q.p=(async()=>{await rmArt();const H=rmHo(h,ro),w=rfWd(h);if(!w)return;await gap();await rfBake(H,w);await gap();await sqPaint(H,rmOb(H,ro),w*2,q.mem,gap)})().catch(()=>{if(rmP==q)rmP=null})
+}
 
 /* ===== 1. 물건 목록과 얻는 조건 =====
    [번호, 이름, 갈래, 무엇으로, 몇, 몇 개까지(1), 처음 하나는 그냥(0)]
@@ -204,7 +217,7 @@ function rmOld(s){const g=c=>parseInt(c,36)||0,it=[],wall=[];
  else n=3;
  wall.sort((a,b)=>a[0]-b[0]).slice(0,10).forEach(([,a],i)=>{const[x,y]=RM_HANG[i];a>=10?rmPut(it,'k',a-10,i?0:1,x,y):rmPut(it,'w',a,0,x,y)});
  return{n:Math.max(3,n),fix:wall.length?1:0,it}}
-// 코코 주민 여섯 집: [벽지와 바닥, 놓인 것]. 서버는 방을 모르고, 앱이 성격에 맞게 꾸며 보여 준다
+// 코코 주민 일곱 집: [벽지와 바닥, 놓인 것]. 서버는 방을 모르고, 앱이 성격에 맞게 꾸며 보여 준다
 const RM_FOLK=[
  // 소매: 느려도 매일. 하늘색 털실이 가득한 방
  ['00000',[['f',86,164,346,3],['f',45,50,250,3],['f',14,252,268,3],['f',18,196,216,0],['f',41,120,214,0],['f',3,60,366,0],['f',80,282,344,0],['k',0,122,72,1],['w',45,204,74,0],['k',1,274,50,2]]],
@@ -217,7 +230,9 @@ const RM_FOLK=[
  // 바늘도치: 이제 막 배웠다. 작은 살림
  ['20000',[['f',87,160,342,0],['f',5,70,256,0],['f',46,196,214,0],['f',8,258,330,0],['f',2,120,214,0],['f',48,54,350,0],['f',65,254,250,0],['k',0,118,72,0],['k',1,194,64,2],['k',2,264,48,2],['w',63,224,124,0]]],
  // 자투리: 딴생각. 음악과 보라색
- ['30000',[['f',85,160,340,5],['f',62,112,220,0],['f',49,250,280,5],['f',61,196,214,0],['f',70,38,248,0],['f',52,58,350,5],['f',72,284,352,0],['w',56,206,72,0],['k',0,122,68,0],['w',55,276,46,0]]]];
+ ['30000',[['f',85,160,340,5],['f',62,112,220,0],['f',49,250,280,5],['f',61,196,214,0],['f',70,38,248,0],['f',52,58,350,5],['f',72,284,352,0],['w',56,206,72,0],['k',0,122,68,0],['w',55,276,46,0]]],
+ // 느린이: 서두르지 않는다. 아침 햇살이 드는 느긋한 방
+ ['03000',[['f',88,148,366,0],['f',53,74,222,2],['f',40,194,220,3],['f',57,58,305,2],['f',51,150,280,3],['f',64,30,389,0],['f',17,270,361,0],['k',0,121,72,1],['w',44,200,66,3],['w',40,270,48,2]]]];
 const rmFolk=h=>{const q=RM_FOLK[h.bot-1];if(!q)return null;const o={n:4,fix:1,it:[]};q[1].forEach(([t,v,x,y,c])=>rmPut(o.it,t,v,c,x,y));return o};
 // 액자를 한 번도 안 만졌으면 작품 두 개를 창문 옆에 걸어 둔다
 function sqHg(o,h){if(!o.fix&&!o.it.some(q=>q.t=='k'))(h.w||[]).slice(0,2).forEach((w,i)=>rmPut(o.it,'k',i,i?2:1,...RM_HANG[i]));return o}
@@ -248,13 +263,14 @@ function rmShell(h,o,D,nt){const w=mix(h.o,'#FFF3E6',.72),wall=/^#[0-9a-f]{6}$/i
   s+=q.t=='f'?RMB.light(q.x+l[0]*k,q.y+(l[1]+56)*k,k,nt):RMB.h.glow(q.x+l[0]*k,q.y+l[1]*k,nt?92:54,nt?84:48,nt?'#FFCB8E':'#FFE6BE',nt?.06:.05,nt?12:7)}
  return`<svg viewBox="0 0 320 412">${s}</svg>`}
 function sqAt(e,q,g,k){const u=e.style;u.left=(q.x+g.b[0]*k)/3.2+'%';u.top=(q.y+g.b[1]*k)/4.12+'%';u.width=g.b[2]*k/3.2+'%';u.height=g.b[3]*k/4.12+'%';u.zIndex=g.z}
-// 방 한 장: 벽과 바닥, 불빛, 그 위에 물건마다 한 장씩. mem을 주면 한 번 그린 물건은 다시 안 그린다
-async function sqPaint(h,o,w,mem={}){await rmArt();const D=dcOf(h),nt=dayTone().l>.5?1:0,H=w*412/320,C=[];if(h.w?.length)hallX(h.w);
+// 방 한 장: 벽과 바닥, 불빛, 그 위에 물건마다 한 장씩. mem을 주면 한 번 그린 물건은 다시 안 그린다. gap을 주면 mem에 그려 두기만 한다
+async function sqPaint(h,o,w,mem={},gap){await rmArt();const D=dcOf(h),nt=dayTone().l>.5?1:0,H=w*412/320,C=[];if(h.w?.length)hallX(h.w);
  const key=[D,nt,h.o,w,...o.it.filter(rmLit).map(q=>[q.t,q.v,q.x,q.y])].join();
  if(mem.k!=key){mem.sh=await bake(rmShell(h,o,D,nt),w,H);mem.k=key}
- mem.sh.style.zIndex=0;C.push(mem.sh);const M=mem.m||=new Map();
+ mem.sh.style.zIndex=0;C.push(mem.sh);const M=mem.m||=new Map();if(gap)await gap();
  for(const q of o.it){const g=rmGeo(h,q);if(!g)continue;const k=rmK(o.n,q),W=Math.ceil(g.b[2]*k/320*w),id=[q.t,q.v,q.c,W].join();
   let c=M.get(id);if(!c){c=await bake(`<svg viewBox="${g.b.join(' ')}">${g.s}</svg>`,W,W*g.b[3]/g.b[2]);M.set(id,c)}
+  if(gap){await gap();continue}
   const d=document.createElement('canvas');d.width=c.width;d.height=c.height;d.getContext('2d').drawImage(c,0,0);d.className='sqit';sqAt(d,q,g,k);d.sq=q;C.push(d)}
  return C}
 let SQ=null;
@@ -314,13 +330,15 @@ function sqKs(){const k=$('.sqk');if(k&&SQ)k.innerHTML=SQ.o.it.filter(q=>q.t=='k
 
 /* ===== 방 창 ===== */
 const sqSn={},sqNew=k=>{const t=Date.now(),b=t-(sqSn[k]||0)>6e5;sqSn[k]=t;return b};
-function sqHtml(h,ro,kp){const live=!!S.town&&(!ro||h.pal==1),pv=kp&&SQ?.h.id==h.id?SQ:null;sqBye();if(!ro)h={...h,...faceOut(),n:S.town?.n||h.n};if(h.bot)h={...h,dc:RM_FOLK[h.bot-1]?.[0]||h.dc};SQ={h,o:h.bot&&rmFolk(h)||sqHg(ro?sqDec(h.rm):sqMine(),h),ro,sel:null,pp:new Map(),live,pv};
+// 방에 쓸 집(내 집은 이 폰의 모습 그대로)과 놓인 물건
+const rmHo=(h,ro)=>{if(!ro)h={...h,...faceOut(),n:S.town?.n||h.n};return h.bot?{...h,dc:RM_FOLK[h.bot-1]?.[0]||h.dc}:h},rmOb=(h,ro)=>h.bot&&rmFolk(h)||sqHg(ro?sqDec(h.rm):sqMine(),h);
+function sqHtml(h,ro,kp){const live=!!S.town&&(!ro||h.pal==1),pv=kp&&SQ?.h.id==h.id?SQ:null,mem=rmP?.h==h?rmP.mem:null;sqBye();h=rmHo(h,ro);SQ={h,o:rmOb(h,ro),ro,sel:null,pp:new Map(),live,pv,mem};
  return`<div class="rfs"><div class="rfo" aria-hidden="true"></div><div class="sqv"><i></i><div class="sqpp" aria-hidden="true"></div><div class="sqt"></div><div class="sqk"></div>${ro?'':'<div class="sqe"><div class="sqsl" hidden><button type="button" data-a="sqDel" aria-label="Remove the selected item">×</button></div><div class="sqcl" hidden></div></div>'}</div></div><div class="rfv"></div><div class="sqj" hidden><i></i></div><form class="sqc"${SQ.live&&tkOn()?'':' hidden'}><textarea rows="1" maxlength="40" autocomplete="off" enterkeyhint="enter" aria-label="Say something in the room" placeholder="Say something in the room"></textarea><button class="btn">Send</button><button type="button" class="rfc" data-a="rfTalk" aria-label="Close talk">×</button></form>${ro?'':`<div id="sqp" hidden></div><div class="sqb"><button class="btn main" data-a="sqEd" aria-pressed="false">Decorate</button></div>`}`}
 // 방금까지 보던 방의 그림을 새 방에 옮겨 깐다. 새 그림이 다 되면 그 자리에서 한 번에 바뀐다
 function sqOld(){const b=$('#rfbg'),o=$('.rfo'),i=$('.sqv>i');if(!b||!i)return;const c=b.querySelector('.rfo'),d=b.querySelector('.rfq>i');if(c&&o){o.style.cssText=c.style.cssText;o.replaceChildren(...c.children);if(c.dataset.b)o.dataset.b=c.dataset.b}if(d)i.replaceChildren(...d.children)}
 function sqGo(walk){
  const pv=SQ?.pv;if(SQ)SQ.pv=null;if(pv)sqOld();
- if(SQ)rfPaint(SQ.h);if(!SQ||!$('.sqv'))return;const{h,ro,live}=SQ,in0=walk&&(live||!ro),my=live||!ro?S.town?.id||'me':h.id,was=pv?.pp.get(my),F=in0?[160,390]:was?[Math.round(was.x),clampN(was.y,186,390)]:sqFree();sqDraw();
+ if(SQ)SQ.p1=rfPaint(SQ.h);if(!SQ||!$('.sqv'))return;const{h,ro,live}=SQ,in0=walk&&(live||!ro),my=live||!ro?S.town?.id||'me':h.id,was=pv?.pp.get(my),F=in0?[160,390]:was?[Math.round(was.x),clampN(was.y,186,390)]:sqFree();SQ.p2=sqDraw();
  const yarn=w=>w?[w.c,/코바늘/.test(w.nd||'')?1:0]:[];
  if(live||!ro)sqMan([S.town?.id||'me',S.town?.n||h.n,S.me.kind,S.me.color,S.me.cloth,S.me.acc||'',F[0],rmYo(F[1]),...yarn(hangs().map(workOut)[0])]);
  else sqMan([h.id,fkN(h),h.k,h.c,h.cl,h.ac||'',F[0],rmYo(F[1]),...yarn(h.on&&h.w[0])]);
@@ -424,7 +442,7 @@ function sqRing(){const J=$('.sqj');if(!J||!SJ)return;const b=$('.rf').getBoundi
 // 나가는 동안에도 누르고 있는 손가락. 마을로 돌려준다
 let SH=null;
 function sqOut(p,door){if(!SQ||SQ.ex)return;SQ.ex=1;SH=SJ?.on?SJ:null;SJ=null;const J=$('.sqj'),me=SQ,h=SQ.h;if(J)J.hidden=true;sqUpright(p);sqPos(p,door?276:p.x,door?188:446,p.y+10,.32);for(const e of[p.e,p.b]){e.style.transition='left .32s linear,top .32s linear,opacity .2s linear .12s';e.style.opacity=0}p.e.classList.add('go');hap(10);fx('out');
- setTimeout(()=>{const j=SH;SH=null;if(SQ!=me||!$('.sqv'))return;if(tab!='town'||T.camp!=null||!T.me||h.f==null)return close();jump(h.f,h.s);const a=front(h.f,h.s),d=stand(h.f,h.s);T.me={x:a.x,y:a.y,walk:0};doorOut(h.f,h.s);if(j&&T.take)T.take(j);else trek(d.x-26,d.y+34);if(T.dout)T.follow=0;twT=0;twDraw(performance.now());close()},320);setTimeout(()=>{if(SQ==me&&$('.sqv')&&tab=='town'&&T.camp==null)rfMove('rfout')},120)}
+ setTimeout(()=>{const j=SH;SH=null;if(SQ!=me||!$('.sqv'))return;if(tab!='town'||T.camp!=null||!T.me||h.f==null)return close();jump(h.f,h.s);const a=front(h.f,h.s),d=stand(h.f,h.s);T.me={x:a.x,y:a.y,walk:0};doorOut(h.f,h.s);if(j&&T.take)T.take(j);else trek(d.x-26,d.y+34);if(T.dout)T.follow=0;twT=0;twDraw(performance.now());if(T.dout)doorMv(T.dout,1);close()},320);setTimeout(()=>{if(SQ==me&&$('.sqv')&&tab=='town'&&T.camp==null)rfMove('rfout')},120)}
 // 끌어서 걷기: 손가락이 닿은 곳이 조이스틱이 된다
 let SJ=null;
 function sqJoy(now){if(!SJ||!SQ)return;const p=SQ.pp.get(S.town?.id||'me');if(!p)return;const dt=Math.min(.05,(now-SJ.t)/1000);SJ.t=now;
@@ -471,6 +489,14 @@ for(const q of['focusin','focusout'])document.addEventListener(q,e=>{if(e.target
 // 들어옴(rfin), 나감(rfout). 끝나면 이름을 떼서, 다시 그려도 또 움직이지 않게
 let rfM=0;
 function rfMove(k){const d=$('#sheet');clearTimeout(rfM);d.classList.remove('rfin','rfout');d.classList.add(k);d.addEventListener('close',()=>d.classList.remove('rfin','rfout'),{once:true});if(k=='rfin')rfM=setTimeout(()=>d.classList.remove(k),500)}
+// 방 그림이 다 놓인 다음 장면부터 덮개를 걷는다. 그리는 일과 움직임이 겹치면 끊긴다. 그림이 늦어도 0.7초 뒤에는 연다
+function rfShow(){
+ const d=$('#sheet'),me=SQ,n=++rfN;if(!me)return;
+ clearTimeout(rfM);d.classList.remove('rfin','rfout');d.classList.add('rfhold');
+ const go=()=>{if(n!=rfN)return;d.classList.remove('rfhold');if(SQ==me&&$('.sqv'))rfMove('rfin')};
+ d.addEventListener('close',()=>d.classList.remove('rfhold'),{once:true});
+ Promise.race([Promise.all([me.p1,me.p2]),new Promise(r=>setTimeout(r,700))]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(go)))
+}
 // 방에서 다른 창(집 관리, 작품)을 열면 뒤에 마을 대신 방금 그 방이 남는다. sheet()가 내용을 바꾸기 바로 전에 부른다
 function rfKeep(){
  const s=$('#sheet .rf .rfs');if(!s)return;$('#rfbg')?.remove();if(!$('#sheet').open)return;/* 닫힌 창에 남은 옛 방은 깔지 않는다 */

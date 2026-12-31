@@ -9,8 +9,8 @@ fmsB=(c,d,l)=>`<path d="M13 15Q19 25 26 20T22 12" fill="none" stroke="${d}" stro
 fmsBall=(c,d,l,a=0)=>fmsW(fmsB(c,d,l),a,-3,.96),
 // 특별 도장 1: 리본 묶은 실뭉치 (r 리본 색)
 fmsBow=(c,d,l,r='#C8506E')=>fmsW(`<g transform="translate(0 4)">${fmsB(c,d,l)}</g><path d="M-2-16Q-10-30-19-26T-17-10Q-11-8-2-14ZM2-16Q10-30 19-26T17-10Q11-8 2-14Z" fill="${r}" stroke="#6B3346" stroke-width="2.6" stroke-linejoin="round"/><path d="M-15-21L-8-17M15-21L8-17" fill="none" stroke="#F9C3CE" stroke-width="2.2" stroke-linecap="round"/><circle cy="-15.500" r="4.800" fill="${r}" stroke="#6B3346" stroke-width="2.6"/>`,0,-2.4,.92),
-// 특별 도장 2: 우편함 쪽지에 나오는 코코 주민 얼굴. k 0 소매 1 실나무 2 덜뜬이 3 모자집 도토리 4 바늘도치
-fmsFace=k=>{const P=dPic(FMN[k%5][1]);return P?`<svg class="fmsi" viewBox="-32 -32 64 64" aria-hidden="true"><image href="${P.u('st')}" x="-24" y="-24" width="48" height="48"/></svg>`:fmsFaceNew(k)},
+// 특별 도장 2: 우편함 쪽지에 나오는 코코 주민 얼굴. k 0 소매 1 실나무 2 덜뜬이 3 모자집 도토리 4 바늘도치 5 자투리 6 느린이
+fmsFace=k=>{const P=dPic(FMN[k%FMN.length][1]);return P?`<svg class="fmsi" viewBox="-32 -32 64 64" aria-hidden="true"><image href="${P.u('st')}" x="-24" y="-24" width="48" height="48"/></svg>`:fmsFaceNew(k)},
 fmsW2=(s,g=0,x=0,z=1,y=x/3)=>`<svg class="fmsi" viewBox="-32 -32 64 64" aria-hidden="true"><g transform="translate(${x} ${y}) rotate(${g}) scale(${z})">${s}</g></svg>`,
 fmsFaceNew=k=>{
  const O='#2B2226',p=(f,q)=>`<path d="${q}" fill="${f}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`,
@@ -36,7 +36,7 @@ fmsHeart=(c,d,l,h='#FFF4E4')=>fmsW(`<path d="M-25-24L18 20M25-24L-18 20" fill="n
 // 빈 칸: 점선 동그라미. s=1이면 특별한 날 자리라 작은 리본이 비친다
 fmsNone=(s=0)=>`<svg class="fmsi" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-dasharray="5.500 6.020"/>${s?'<path d="M29 29Q22 20 17 23T19 35Q24 36 29 31M35 29Q42 20 47 23T45 35Q40 36 35 31M30 34L25 42M34 34L39 42" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="30" r="3.600" fill="currentColor"/>':''}</svg>`,
 // i번째 날(1부터)의 도장. 5·15·25일 리본, 10·30·50일 주민 얼굴, 20·40일 하트
-fmsAt=i=>{const q=FMSC[(i-1)*2%5],a=[-8,6,-3,10,0][i%5];return i%20==0?fmsHeart(...FMSC[0]):i%10==0?fmsFace(((i/10-1)/2|0)%5):i%5==0?fmsBow(...FMSC[1]):fmsBall(...q,a)},
+fmsAt=i=>{const q=FMSC[(i-1)*2%5],a=[-8,6,-3,10,0][i%5];return i%20==0?fmsHeart(...FMSC[0]):i%10==0?fmsFace(((i/10-1)/2|0)%FMN.length):i%5==0?fmsBow(...FMSC[1]):fmsBall(...q,a)},
 // 도장판 한 장. 최근 세 줄만 펼치고, 그 앞 도장은 접어 둔다
 fmsRow=(f,t,n)=>Array.from({length:t-f},(_,k)=>f+k+1).map(i=>`<i class="${i>n?'no':i%5?'on':'on sp'}">${i>n?fmsNone(i%5==0):fmsAt(i)}</i>`).join(''),
 fmsBoard=n=>{const R=(n/5|0)+1,h=Math.max(0,R-3)*5;return`<section class="fms"><h4 class="fmst">코코 주민과 같이 뜬 날<b>${n}일</b></h4>${h?`<details class="fmsd"><summary>앞에 찍은 도장 ${h}개 보기</summary><div class="fmsg" aria-hidden="true">${fmsRow(0,h,n)}</div></details>`:''}<div class="fmsg" role="img" aria-label="도장 ${n}개">${fmsRow(h,R*5,n)}</div><p class="fmsn">${n?'다섯 칸마다 특별한 도장이 찍혀요. 쉬어도 도장은 그대로예요':'같이 뜬 날마다 실뭉치가 하나씩 찍혀요'}</p></section>`};

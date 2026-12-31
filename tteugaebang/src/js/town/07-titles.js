@@ -181,11 +181,10 @@ if(typeof customElements=='object'&&!customElements.get('ttl-i'))customElements.
 });
 
 /* 지도: X와 y는 이름표(pill)에 준 값 그대로, z는 이름표 크기. 배율 k는 pill과 같다 */
-const TTLF='"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif',TTLW=new Map(),
-ttlW=(x,k,t)=>{const q=t+k;if(!TTLW.has(q)){x.font=`600 ${10.6*k}px ${TTLF}`;TTLW.set(q,x.measureText(t).width/k+31.5);if(TTLW.size>99)TTLW.delete(TTLW.keys().next().value)}return TTLW.get(q)};
+const ttlW=(x,t)=>txW(x,t,10.6,600)+31.5;
 /* 지도 증표: 꼬리표 몸과 머리 그림을 칭호마다 한 장으로 구워 두고, 프레임마다 그 한 장과 글자만 그린다. 머리 그림은 다 구워지면 그 장에 얹힌다
-   꼬리표 높이 15.5. 실 고리는 위로 2.3만 나와서 이름표에 닿지 않는다 */
-const TTLP=new Map(),
+   꼬리표 높이 15.5. 실 고리는 위로 2.3만 나와서 이름표에 닿지 않는다. 확대하는 동안에는 새로 굽지 않고, 멈춰 있을 때 크기(TTLK)로 구운 것을 늘여 쓴다 */
+const TTLK={k:0,s:0},TTLP=new Map(),
 ttlPlate=(key,k,w)=>{
  const id=key+'|'+k+'|'+w;
  let c=TTLP.get(id);
@@ -212,9 +211,10 @@ ttlPlate=(key,k,w)=>{
 function ttlDraw(x,k,key,X,y,z=12.5){
  const q=TTL[key];
  if(!q)return;
- const w=ttlW(x,k,q.n),L=X-w/2,U=y+z*.8+3,c=ttlPlate(key,k,w),m=x.getTransform();
- x.drawImage(c,Math.round((L-1.5)*k+m.e)-m.e,Math.round((U-3.5)*k+m.f)-m.f);
- x.font=`600 ${10.6*k}px ${TTLF}`;
+ const w=ttlW(x,q.n),L=X-w/2,U=y+z*.8+3,s=TTLK.s||k,c=ttlPlate(key,s,w),m=x.getTransform();
+ if(s==k)x.drawImage(c,Math.round((L-1.5)*k+m.e)-m.e,Math.round((U-3.5)*k+m.f)-m.f);
+ else x.drawImage(c,(L-1.5)*k,(U-3.5)*k,c.width*k/s,c.height*k/s);
+ x.font=`600 ${10.6*k}px ${TXF}`;
  x.fillStyle='#4B3345';
  x.textAlign='center';
  x.textBaseline='middle';
@@ -223,13 +223,15 @@ function ttlDraw(x,k,key,X,y,z=12.5){
 /* 여럿 모였을 때: 내 것은 늘, 다른 사람은 가까운 넷까지만. 이름표, 다른 사람 몸, 먼저 놓인 딱지와 겹치면 그 사람 것은 쉬어 간다
    P=[{k:칭호,X,y,me:1}] (칭호가 없는 사람도 k 없이 넣으면 얼굴을 안 가린다), lab은 이름표 목록 그대로 */
 function ttlAll(x,k,P,lab){
+ if(k==TTLK.k||!TTLK.s)TTLK.s=k;
+ TTLK.k=k;
  const me=P.find(p=>p.me),d=p=>me?Math.hypot(p.X-me.X,p.y-me.y):0,
- B=lab.map(([t,X,y,z=15])=>{x.font=`700 ${z*.86*k}px ${TTLF}`;const w=x.measureText(t).width/k+18;return[X-w/2,y-z*.8,X+w/2,y+z*.8,X,y]});
+ B=lab.map(([t,X,y,z=15])=>{const w=txW(x,t,z*.86)+18;return[X-w/2,y-z*.8,X+w/2,y+z*.8,X,y]});
  for(const p of P)B.push([p.X-18,p.y-68,p.X+18,p.y-20,p.X,p.y]);
  let n=0;
  for(const p of P.filter(p=>TTL[p.k]).sort((a,b)=>(b.me||0)-(a.me||0)||d(a)-d(b))){
   if(!p.me&&(n>3||d(p)>190))break;
-  const w=ttlW(x,k,TTL[p.k].n),U=p.y+(p.z||12.5)*.8+3,b=[p.X-w/2,U-2,p.X+w/2,U+15.5];
+  const w=ttlW(x,TTL[p.k].n),U=p.y+(p.z||12.5)*.8+3,b=[p.X-w/2,U-2,p.X+w/2,U+15.5];
   if(!p.me){if(B.some(q=>!(q[4]==p.X&&q[5]==p.y)&&b[0]<q[2]+2&&b[2]>q[0]-2&&b[1]<q[3]&&b[3]>q[1]))continue;n++}
   B.push([...b]);
   ttlDraw(x,k,p.k,p.X,p.y,p.z)
@@ -372,14 +374,14 @@ async function ttlPng(key){
  const q=TTL[key],k=6;
  if(!q)return'';
  try{await document.fonts.ready}catch(e){}
- const w=ttlW(document.createElement('canvas').getContext('2d'),k,q.n),p=ttlPlate(key,k,w);
+ const w=ttlW(document.createElement('canvas').getContext('2d'),q.n),p=ttlPlate(key,k,w);
  try{await ttlHead(key,Math.round(26*k),1)}catch(e){}
  await new Promise(r=>setTimeout(r));
  const c=document.createElement('canvas');
  c.width=p.width;c.height=p.height;
  const x=c.getContext('2d');
  x.drawImage(p,0,0);
- x.font=`600 ${10.6*k}px ${TTLF}`;x.fillStyle='#4B3345';x.textAlign='center';x.textBaseline='middle';
+ x.font=`600 ${10.6*k}px ${TXF}`;x.fillStyle='#4B3345';x.textAlign='center';x.textBaseline='middle';
  x.fillText(q.n,(1.5+w/2+9.5)*k,(3.5+15.5/2+.6)*k);
  return c.toDataURL('image/png').split(',')[1]
 }

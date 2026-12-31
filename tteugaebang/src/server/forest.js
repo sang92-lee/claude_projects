@@ -88,6 +88,23 @@ FOLK = [
   nd: '대바늘 4mm',
   p: [['라벤더 스웨터', 'sweater', '#B79CCB', 160], ['작은 곰 인형', 'toy', '#C9A98A', 36]]
  },
+ // 느린이는 여섯보다 늦게 왔다. f: 사는 숲, s: 좋아하는 자리(없으면 순서대로 정한다)
+ {
+  n: '느린이',
+  k: 'd:b95496e3u5j36542g4z1r55165j0r660n6u0r7j13851n8k258s1s9017940u9a189j209n389m4o9n649l6t9a748k777k726q6p65645t5f5p4r5y.f732g4z1r55165j0r660n6u0r7j13851n8k2c8r328m3q88457l4b6y47693u5j3654.p82135v1s632i6i38754080.p821m5e2b5l2z5z3n6k4b7d.p822i56325g3k5r3z654c6k.p821s6b1a6q107c17801v8c2o8d38803g7j.p822f6s1v6v1j7c1p7w2b832s7r2q782c72207b247n2f7l.p05496e4c6z457n3q88328m2c8s258t.p062f5c2a4p2f442u3t3d3s3n453i4k354m314c.p722f5c2a4p2f442u3t3d3s3n453i4k354m314c.p06505x4w5e4o4x.p92505x4w5e4o4x.f034w4o4u4v4o4y4g4x4c4r4c4k4g4f4o4d4u4h.f734t4o4r4t4m4v4h4t4f4o4h4j4m4h4r4j.p06655u6a5d6k4y.p92655u6a5d6k4y.f036y4p6w4w6p506i4y6e4t6e4m6i4g6p4f6w4i.f736v4p6t4u6o4w6j4u6h4p6j4k6o4i6t4k.p045c7d.p046c7b.p035l7n5p7t5u7p5z7t637n.f23567t537x4w7z4p7x4m7t4p7o4w7n537o.f23727q6z7u6s7w6l7u6i7q6l7m6s7k6z7m',
+  c: '#FDEAC6',
+  cl: '#F5925C',
+  ac: '',
+  ho: 6,
+  f: 1,
+  s: 2,
+  o: '#F5A06E',
+  h: [6, 9],
+  pd: 2,
+  pre: 117,
+  nd: '대바늘 5mm',
+  p: [['아주 긴 목도리', 'scarf', '#F5925C', 365, ['#F7B6C2']], ['더 긴 목도리', 'scarf', '#9CC4E4', 500, ['#FFF1CF']]]
+ },
 ];
 const KAL_MAX = 12, KAL_MINE = 5, KAL_ALL = 3000, KAL_KEEP = 30 * DAY;  // 함뜨: 한 방에 열둘, 한 사람이 다섯 방, 끝나고 30일 뒤 지운다
 const GONE = ['h0wv1f6hzz'], PALS = 100, ASKS = 50;
@@ -250,12 +267,13 @@ export class Forest {
      const h = this.H.get(i);
     if (h) { await this.st.put('gone:' + i, h); await this.st.delete('h:' + i); this.H.delete(i); this.key.delete(h.a); }
    }
-   // 코코 주민은 숲마다 한 집씩 산다 (i번째 주민은 i번째 숲). 그 숲이 꽉 찼으면 빈 터가 있는 앞 숲으로
+   // 코코 주민은 숲마다 한 집씩 산다 (i번째 주민은 i번째 숲, 따로 적어 둔 주민은 그 숲). 그 숲이 꽉 찼으면 빈 터가 있는 앞 숲으로
    if (this.env.FOLK) for (const [i, b] of FOLK.entries()) {
      const id = 'cocofolk0' + (i + 1),
-    f = i + 1,
+    f = b.f || i + 1,
     e = this.lots(f),
-    pk = e.includes([7, 4, 10, 2, 9, 5][i]) ? [7, 4, 10, 2, 9, 5][i] : e[(i * 5 + 3) % (e.length || 1)],
+    s = b.s ?? [7, 4, 10, 2, 9, 5][i],
+    pk = e.includes(s) ? s : e[(i * 5 + 3) % (e.length || 1)],
     at = e.length ? {f, s: pk} : this.place('');
     let h = this.H.get(id);
     if (!h) {

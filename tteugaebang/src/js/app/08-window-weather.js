@@ -65,8 +65,22 @@ function fallDraw(x,k,t,nt){
 }
 // 벽시계
 const CLK=()=>({x:48,y:G.E-268+50,r:29});
+// 벽시계: 초침이 1초에 한 번 움직이므로 1초에 한 번만 새로 그리고, 그 사이 장면에는 그려 둔 것을 붙인다
+let CKC=null;
 function clockDraw(x,k){
- const c=CLK(),n=skyHour()==22,d=new Date(),s=d.getSeconds(),m=d.getMinutes()+s/60,h=d.getHours()%12+m/60;
+ const c=CLK(),n=skyHour()==22,d=new Date(),al=typeof alOns=='function'&&alOns()[0],am=al&&al.at-d<432e5?al.m%720:-1,
+ R=Math.ceil((c.r+6)*k),ox=Math.round(c.x*k)-R,oy=Math.round(c.y*k)-R,key=k+'|'+c.x+'|'+c.y+'|'+c.r+'|'+n+'|'+am+'|'+Math.floor(d/1000);
+ if(!CKC||CKC.key!=key){
+  CKC||=document.createElement('canvas');
+  CKC.width=CKC.height=R*2+2;CKC.key=key;
+  const g=CKC.getContext('2d');
+  g.translate(-ox,-oy);
+  clock0(g,k,c,n,d)
+ }
+ x.drawImage(CKC,ox,oy)
+}
+function clock0(x,k,c,n,d){
+ const s=d.getSeconds(),m=d.getMinutes()+s/60,h=d.getHours()%12+m/60;
  x.save();
  x.translate(c.x*k,c.y*k);
  x.scale(k,k);

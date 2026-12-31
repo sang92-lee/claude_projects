@@ -35,20 +35,54 @@ const napFr=(n,t,ph,fr)=>n=='zz'?2:n=='sl'?napDip(t,ph)>.22?2:fr:n=='up'&&(t*.4+
 function napPose(x,n,t,ph){
  if(n=='zz'){x.rotate(.055*(Math.floor(ph)%2?1:-1));x.scale(1+Math.sin(t*1.1+ph)*.012,.965+Math.sin(t*1.1+ph)*.022)}else if(n=='sl'){const d=napDip(t,ph);x.rotate(d*.1*(Math.floor(ph)%2?1:-1));x.scale(1,1-d*.03)}else if(n=='up'){const q=Math.max(0,Math.sin(t*.7+ph))**4;x.scale(1-q*.05,1+q*.09)}
 }
+// 떠오르는 글자(z, 하암, 짠…)는 장면마다 크기가 달라서, 테두리 글자를 그때그때 그리면 무겁다(밤에 다들 잘 때 화면 일이 낮의 다섯 배였다).
+// 글자·크기마다 한 번 그려 두고 붙인다. 크기는 12%씩 계단을 두어(쓸 크기보다 같거나 조금 크게) 줄여 붙이니 모양이 예전과 같다.
+// 왼쪽 칸에 테두리, 오른쪽 칸에 속을 따로 그려 둔다. 흐려질 때 예전처럼 테두리와 속이 따로 옅어지게.
+// 글꼴(Jua)이 늦게 오면: 도착한 글꼴이 몇 벌인지 1초에 한 번 세어서(도착 알림 loadingdone 은 아이폰에서 안 온다), 수가 달라졌으면 새로 그려 둔다
+const NTX=new Map();
+let ntxG=0,ntxAt=-1e9;
 function napTx(x,s,X,Y,z,a){
  if(a<=0)return;
- x.save();
+ const m=x.getTransform(),q=Math.ceil(Math.log2(Math.min(300,Math.max(6,z*(Math.hypot(m.a,m.b)||1))))*6),key=q+'|'+s,now=performance.now();
+ if(now-ntxAt>1000){
+  ntxAt=now;
+  let n=0;
+  try{for(const f of document.fonts)if(f.status=='loaded')n++}catch(e){}
+  ntxG=n
+ }
+ let c=NTX.get(key);
+ if(c&&c.g!=ntxG)c=null;
+ if(!c){
+  const F=2**(q/6),ft=`${F}px Jua,sans-serif`;
+  // 이 글자에 쓸 글꼴 조각이 아직 안 왔으면 부른다(오면 위에서 알아채고 새로 그린다)
+  try{document.fonts.load(ft,s).catch(()=>{})}catch(e){}
+  c=document.createElement('canvas');
+  let g=c.getContext('2d');
+  g.font=ft;
+  const W=Math.ceil(g.measureText(s).width+F*.7);
+  c.width=W*2;
+  c.height=Math.ceil(F*1.8);
+  g=c.getContext('2d');
+  g.font=ft;
+  g.textAlign='center';
+  g.textBaseline='middle';
+  g.lineJoin='round';
+  g.lineWidth=F*.3;
+  g.strokeStyle='#FFFDF8';
+  g.strokeText(s,W/2,c.height/2);
+  g.fillStyle=s=='z'?'#7D6BA8':'#C24D6B';
+  g.fillText(s,W*1.5,c.height/2);
+  c.F=F;
+  c.W=W;
+  c.g=ntxG;
+  if(NTX.size>80)NTX.clear();
+  NTX.set(key,c)
+ }
+ const k=z/c.F,W=c.W,H=c.height,w=W*k,h=H*k,g0=x.globalAlpha;
  x.globalAlpha=Math.min(1,a);
- x.font=`${z}px Jua,sans-serif`;
- x.textAlign='center';
- x.textBaseline='middle';
- x.lineJoin='round';
- x.lineWidth=z*.3;
- x.strokeStyle='#FFFDF8';
- x.strokeText(s,X,Y);
- x.fillStyle=s=='z'?'#7D6BA8':'#C24D6B';
- x.fillText(s,X,Y);
- x.restore()
+ x.drawImage(c,0,0,W,H,X-w/2,Y-h/2,w,h);
+ x.drawImage(c,W,0,W,H,X-w/2,Y-h/2,w,h);
+ x.globalAlpha=g0
 }
 // 머리 위로 떠오르는 z, 아침 하품
 function napFx(x,n,X,Y,t,ph,z=1){

@@ -13,6 +13,9 @@ function render(){
  if(tab=='home'){
   v.innerHTML=`<div class="home"><div class="room"><canvas data-a="poke" role="img" aria-label="꼬물이들이 큰 담요 하나를 같이 덮고 뜨개질을 하고 있다"></canvas><button class="talk" data-a="chat"></button><button class="gear" data-a="set" aria-label="계정과 설정"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.3"/><circle cx="9" cy="17" r="2.3"/></svg><i class="nwn" role="img" aria-label="새 공지" hidden>N</i></button><button class="note" data-a="snd" aria-label="뜨면서 듣는 소리"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button><button class="pen" data-a="deco" data-id="me" aria-label="꾸미기"><svg viewBox="0 0 24 24"><path d="M4.500 19.500l1-4.500L16 4.500l3.500 3.500L9 18.500zM13.500 7l3.500 3.500"/></svg></button><button class="alone" data-a="solo">같이 있기</button><div class="inst" hidden></div><section class="now"></section></div></div>`;
   fit();
+  draw();
+  rmKick();
+  tmKick();
   room();
   panel();
   talk();

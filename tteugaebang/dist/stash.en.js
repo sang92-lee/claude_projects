@@ -459,9 +459,12 @@ function yFace(x,s,i=0){
  }
  x.restore()
 }
+let packK='',packP=null;
 function pack(B,W){
- const P=[];
  B.sort((a,b)=>b.r-a.r);
+ const key=W+'|'+B.map(o=>o.r).join();
+ if(key==packK)return B.map((o,i)=>({...o,x:packP[i][0],y:packP[i][1]}));
+ const P=[];
  for(const o of B){
   let best=null;
   for(let X=o.r+3;X<=W-o.r-3;X+=3){
@@ -476,14 +479,28 @@ function pack(B,W){
   }
   P.push({...o,x:best.X,y:best.y})
  }
+ packK=key;
+ packP=P.map(p=>[p.x,p.y]);
  return P
 }
+// 카드 그림이 많을 때: 앞의 8장은 바로, 나머지는 여덟 장씩 쉬어 가며 그린다(화면이 바뀌었으면 그만둔다)
+const lazy8=(L,f)=>{
+ L=[...L];
+ L.slice(0,8).forEach(f);
+ let i=8;
+ const more=()=>{
+  if(i>=L.length||!L[i].isConnected)return;
+  L.slice(i,i+=8).forEach(f);
+  setTimeout(more,16)
+ };
+ i<L.length&&setTimeout(more,16)
+};
 let pileN=0;
 async function pile(){
  const el=$('.pile');
  if(!el)return;
- document.querySelectorAll('.cz').forEach(c=>{const y=Y(c.dataset.cz);y&&yarnClose(y,c)});
- document.querySelectorAll('.cy').forEach(async c=>{const y=Y(c.dataset.cy);if(y){const i=await yarnArt(y);c.width=c.height=168;c.getContext('2d').drawImage(i,0,0,168,168)}});
+ lazy8(document.querySelectorAll('.cz'),c=>{const y=Y(c.dataset.cz);y&&yarnClose(y,c)});
+ lazy8(document.querySelectorAll('.cy'),async c=>{const y=Y(c.dataset.cy);if(y){const i=await yarnArt(y);c.width=c.height=168;c.getContext('2d').drawImage(i,0,0,168,168)}});
  const my=++pileN,c=$('canvas',el),W=el.clientWidth,q=dpr(),B=[];
  for(const u of S.yarns.filter(here)){const v=qtyK(u)?+u.qty:1,n=Math.max(1,Math.min(8,Math.ceil(v-.004)));for(let i=0;i<n;i++)B.push({u,f:i||!qtyK(u)?1:fOf(v),i})}
  const TW=Math.min(W-28,330),TH=104,M=Math.min(60,TW*.2)*Math.max(.6,Math.min(1,Math.sqrt(7/B.length)));
@@ -495,11 +512,12 @@ async function pile(){
  Y1=p=>H-TH+34-p.y+4,
  A=new Map(await Promise.all(P.map(async p=>[p,await yarnArt(p.u)])));
  if(my!=pileN||!c.isConnected)return;
- c.width=W*q;
- c.height=H*q;
+ const Q=Math.min(q,Math.sqrt(12e6/(W*H)));
+ c.width=W*Q;
+ c.height=H*Q;
  c.style.height=H+'px';
  const x=c.getContext('2d');
- x.scale(q,q);
+ x.scale(Q,Q);
  x.lineJoin=x.lineCap='round';
  const ln='#4A2F2A',
  bk=['#E3B27A','#C98F57','#F2CD9C'],

@@ -55,14 +55,25 @@ function tpDraw(e,L,i){
  const o=document.querySelector('#view '+q);
  if(o&&q=='.fb.pri'&&!o.querySelector('.dot')){h='이사 오기';t='누르면 내 집이 생겨요'}
  if(!o)return tpEnd();
- if(tab!='home'&&tab!='town'&&o.getBoundingClientRect().bottom>innerHeight-80)o.scrollIntoView({block:'center'});
- const r=o.getBoundingClientRect(),p=6,up=r.top+r.height/2>innerHeight*.5,rd=Math.min(28,parseFloat(getComputedStyle(o).borderRadius)||14)+p,round=o.matches('.twj,.yb');
+ const pg=tab!='home'&&tab!='town';
+ let r=o.getBoundingClientRect();
+ // 짚을 곳이 화면 아래쪽에 걸리거나 위로 넘어가 있으면(앞 장에서 화면을 밀었을 때) 가운데로 데려온다
+ if(pg&&(r.bottom>innerHeight-80||r.top<14)){o.scrollIntoView({block:'center'});r=o.getBoundingClientRect()}
+ const p=6,g=14,H=innerHeight,rd=Math.min(28,parseFloat(getComputedStyle(o).borderRadius)||14)+p,round=o.matches('.twj,.yb');
  e.dataset.i=i;
- e.innerHTML=`<i class="tph" style="left:${r.left-p}px;top:${r.top-p}px;width:${r.width+p*2}px;height:${r.height+p*2}px;border-radius:${round&&!o.matches('.yb')?'50%':rd+'px'}"></i><div class="tpb" style="${up?`bottom:${innerHeight-r.top+20}px`:`top:${Math.min(r.bottom+20,innerHeight-190)}px`}"><span class="tpc">${coS()}</span><span class="tpm"><b>${h}</b><p>${t}</p></span><span class="tpn"><button class="tpx">${i<L.length-1?'그만 보기':''}</button><em>${L.length>1?`${i+1}/${L.length}`:''}</em><button class="btn main tpk">${i<L.length-1?'다음':'알겠어요'}</button></span></div>`;
+ e.innerHTML=`<div class="tpb"><span class="tpc">${coS()}</span><span class="tpm"><b>${h}</b><p>${t}</p></span><span class="tpn"><button class="tpx">${i<L.length-1?'그만 보기':''}</button><em>${L.length>1?`${i+1}/${L.length}`:''}</em><button class="btn main tpk">${i<L.length-1?'다음':'알겠어요'}</button></span></div>`;
  fillImgs(e);
+ // 말풍선은 짚는 곳을 가리지 않는 쪽에 둔다(키를 재서 위아래 중 들어가는 쪽). 둘 다 모자라면(달력이 여섯 줄인 달, 작은 화면) 화면을 그만큼 밀어 아래에 자리를 만든다
+ const b=e.querySelector('.tpb'),bh=b.offsetHeight,n=bh+g,fit=()=>[r.top-p-8>=n,H-8-r.bottom-p>=n];
+ let[fa,fb]=fit();
+ if(pg&&!fa&&!fb){
+  const d=n-(H-8-r.bottom-p);
+  if(r.top-p-d>=8){document.scrollingElement.scrollTop+=d;r=o.getBoundingClientRect();[fa,fb]=fit()}
+ }
+ const up=r.top+r.height/2>H*.5,ab=up?fa||!fb:fa&&!fb;
+ e.insertAdjacentHTML('afterbegin',`<i class="tph" style="left:${r.left-p}px;top:${r.top-p}px;width:${r.width+p*2}px;height:${r.height+p*2}px;border-radius:${round&&!o.matches('.yb')?'50%':rd+'px'}"></i>`);
  // 작은 화면이나 가로 화면에서 말풍선이 밖으로 나가지 않게
- const b=e.querySelector('.tpb'),br=b.getBoundingClientRect();
- if(br.top<8){b.style.bottom='auto';b.style.top='8px'}else if(br.bottom>innerHeight-8){b.style.top='auto';b.style.bottom='8px'}
+ b.style.top=Math.max(8,Math.min(H-8-bh,ab?r.top-p-n:r.bottom+p+g))+'px';
  e.setAttribute('aria-label',h);
  e.querySelector('.tpk').focus({preventScroll:true})
 }

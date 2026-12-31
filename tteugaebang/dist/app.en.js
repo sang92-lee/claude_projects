@@ -923,15 +923,24 @@ function clack(w){
  }catch(e){}
 }
 let lu=0;
-setInterval(()=>{
- if(!recBad||S.opt.clk===false||document.hidden||!sndOn())return;
+// 녹음한 바늘 소리를 못 쓸 때만 필요한 타이머다. 쓸 때만 0.03초마다 돌고, 아닐 때는 0.5초마다 살피기만 한다
+let ckLp=0;
+function ckLoop(){
+ let on=0;
+ try{
+ on=recBad&&S.opt.clk!==false&&!document.hidden&&sndOn();
+ if(on){
  if(!mst){const c=AC;if(!c)return;mst=c.createGain();mst.gain.value=(S.opt.vol??60)/60;mst.connect(c.destination)}
  const u=stitch(performance.now()/1000,!!S.timer).u;
  if(lu<.16&&u>=.16&&u<.5)clack('hi');
  if(lu<.34&&u>=.34&&u<.7)clack('rub');
  if(lu<.8&&u>=.8)clack('lo');
  lu=u
-},30);
+ }
+ }finally{ckLp=document.hidden?0:setTimeout(ckLoop,on?30:500)}
+}
+ckLp=setTimeout(ckLoop,30);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!ckLp)ckLp=setTimeout(ckLoop,0)});
 function sndSheet(){
  const o=S.opt;
  // 처음 상태를 적어 둔다. 음악이나 배경을 바꿔도 효과음 스위치가 따라 바뀌지 않게
@@ -1491,8 +1500,22 @@ function fallDraw(x,k,t,nt){
 }
 // 벽시계
 const CLK=()=>({x:48,y:G.E-268+50,r:29});
+// 벽시계: 초침이 1초에 한 번 움직이므로 1초에 한 번만 새로 그리고, 그 사이 장면에는 그려 둔 것을 붙인다
+let CKC=null;
 function clockDraw(x,k){
- const c=CLK(),n=skyHour()==22,d=new Date(),s=d.getSeconds(),m=d.getMinutes()+s/60,h=d.getHours()%12+m/60;
+ const c=CLK(),n=skyHour()==22,d=new Date(),al=typeof alOns=='function'&&alOns()[0],am=al&&al.at-d<432e5?al.m%720:-1,
+ R=Math.ceil((c.r+6)*k),ox=Math.round(c.x*k)-R,oy=Math.round(c.y*k)-R,key=k+'|'+c.x+'|'+c.y+'|'+c.r+'|'+n+'|'+am+'|'+Math.floor(d/1000);
+ if(!CKC||CKC.key!=key){
+  CKC||=document.createElement('canvas');
+  CKC.width=CKC.height=R*2+2;CKC.key=key;
+  const g=CKC.getContext('2d');
+  g.translate(-ox,-oy);
+  clock0(g,k,c,n,d)
+ }
+ x.drawImage(CKC,ox,oy)
+}
+function clock0(x,k,c,n,d){
+ const s=d.getSeconds(),m=d.getMinutes()+s/60,h=d.getHours()%12+m/60;
  x.save();
  x.translate(c.x*k,c.y*k);
  x.scale(k,k);
@@ -1613,6 +1636,8 @@ function label(x,k,s,n,t,me){
 const BL=['#FBE3D0','#F0C878','#FFF3E3','#9DB88C','#FBE3D0','#8FAFC9','#FFF3E3','#D3A6C8'],
 dkm=new Map(),
 dark=c=>dkm.get(c)||(dkm.set(c,mix(c,'#5b2f45',.2)),dkm.get(c));
+// 그려 둔 담요(BLK): 아래 draw 가 쓴다
+let BLK=null;
 function draw(){
  const c=$('.room canvas');
  if(!c||!bg||!meArt)return;
@@ -1641,7 +1666,7 @@ function draw(){
  };
  LBS=[];
  const time=s=>s.min>=60?s.min%60?`${s.min/60|0} hr ${s.min%60} min`:`${s.min/60|0} hr`:s.min+' min',
- edge=(y,am,h,col)=>{
+ edge=(x,y,am,h,col)=>{
   x.beginPath();
   x.moveTo(-10*k,(y+h)*k);
   x.lineTo(-10*k,y*k);
@@ -1663,36 +1688,51 @@ function draw(){
  if(grown==null||Math.abs(grown-rows)>3||calm.matches)grown=rows;
  else grown+=(rows-grown)*.22;
  if(Math.abs(grown-rows)<.01)grown=rows;
- const RH=17.5,top=E+16,y=pcol(p),full=Math.ceil(grown),off=(grown-full)*RH;
- edge(E,7,H/k-E+10,nt?'#87698A':'#FFF6EE');
+ const RH=17.5,top=E+16,full=Math.ceil(grown),off=(grown-full)*RH;
  x.lineCap=x.lineJoin='round';
  x.lineWidth=2*k;
- x.save();
- x.beginPath();
- x.rect(0,top*k,W,H);
- x.clip();
- for(let i=0;;i++){
-  const r=full-i,yy=top+off+i*RH;
-  if(yy*k>H)break;
-  const col=nt?'#66506F':'#F4E2D8';
-  x.fillStyle=col;
-  x.fillRect(0,yy*k,W,(RH+1)*k);
-  x.beginPath();
-  for(let q=-1;q<22;q++){const X=q*18.6;x.moveTo((X)*k,(yy+4.5)*k);x.lineTo((X+9.3)*k,(yy+12.5)*k);x.lineTo((X+18.6)*k,(yy+4.5)*k)}
-  x.strokeStyle=dark(col);
-  x.globalAlpha=nt?.09:.13;
-  x.stroke();
-  x.globalAlpha=1
- }
+ // 담요는 단이 자라는 동안만 바뀐다. 한 번 그려 둔 것을 장면마다 붙인다. 화소 자리를 맞춰 그리므로 바로 그린 것과 똑같다
  {
-  const g=x.createLinearGradient(0,top*k,0,H);
-  g.addColorStop(0,'#3a1a2830');
-  g.addColorStop(.16,'#3a1a2800');
-  g.addColorStop(1,'#3a1a2826');
-  x.fillStyle=g;
-  x.fillRect(0,top*k,W,H)
+  const key=W+'|'+H+'|'+k+'|'+E+'|'+nt+'|'+off,y0=Math.floor((E-10)*k);
+  if(!BLK||BLK.key!=key){
+   BLK||=document.createElement('canvas');
+   BLK.width=W;BLK.height=Math.max(1,H-y0);BLK.key=key;BLK.y0=y0;
+   const g=BLK.getContext('2d');
+   g.translate(0,-y0);
+   (x=>{
+    edge(x,E,7,H/k-E+10,nt?'#87698A':'#FFF6EE');
+    x.lineCap=x.lineJoin='round';
+    x.lineWidth=2*k;
+    x.save();
+    x.beginPath();
+    x.rect(0,top*k,W,H);
+    x.clip();
+    for(let i=0;;i++){
+     const r=full-i,yy=top+off+i*RH;
+     if(yy*k>H)break;
+     const col=nt?'#66506F':'#F4E2D8';
+     x.fillStyle=col;
+     x.fillRect(0,yy*k,W,(RH+1)*k);
+     x.beginPath();
+     for(let q=-1;q<22;q++){const X=q*18.6;x.moveTo((X)*k,(yy+4.5)*k);x.lineTo((X+9.3)*k,(yy+12.5)*k);x.lineTo((X+18.6)*k,(yy+4.5)*k)}
+     x.strokeStyle=dark(col);
+     x.globalAlpha=nt?.09:.13;
+     x.stroke();
+     x.globalAlpha=1
+    }
+    {
+     const g=x.createLinearGradient(0,top*k,0,H);
+     g.addColorStop(0,'#3a1a2830');
+     g.addColorStop(.16,'#3a1a2800');
+     g.addColorStop(1,'#3a1a2826');
+     x.fillStyle=g;
+     x.fillRect(0,top*k,W,H)
+    }
+    x.restore()
+   })(g)
+  }
+  x.drawImage(BLK,0,BLK.y0)
  }
- x.restore();
  if(so){
   drawKnit(x,k,tk,meArt.fp,on);
   label(x,k,{x:p?240:196,ty:E+42},'Me',on?clock(running()):p?hm(p.sec||0):'Hi',true);
@@ -1705,7 +1745,15 @@ function draw(){
  for(const s of[...folk].reverse()){const a=tgAt(s.seat);label(x,k,{x:a.x,mx:tgLow()?88:116,ty:tgLow()&&s.seat>1?E+27.5:s.seat<2?E+9:E+a.y+1},s.name,time(s))}
  label(x,k,{x:196+(p?74*m.z:0),ty:E+31},'Me',on?clock(running()):p?hm(p.sec||0):'Hi',true)
 }
-setInterval(()=>{if(tab=='home'&&!view&&!document.hidden&&!calm.matches&&!$('#sheet').open)draw()},40);
+// 뜨기 화면이 보일 때만 1초에 25번 그린다. 다른 화면에서는 폰을 쉬게 1초마다 살피기만 한다(깨우는 건 rmKick)(예전에는 어느 화면에서나 1초에 25번 깼다)
+let rmLp=0;
+function rmLoop(){const on=tab=='home'&&!view&&!document.hidden&&!calm.matches&&!$('#sheet').open,a=performance.now();try{if(on)draw()}finally{rmLp=document.hidden?0:setTimeout(rmLoop,on?Math.max(10,40-(performance.now()-a)):1000)}}
+rmLp=setTimeout(rmLoop,40);
+// 쉬던 고리를 바로 깨운다: 뜨기 화면으로 돌아왔을 때, 창을 닫았을 때, 앱으로 돌아왔을 때
+const rmKick=()=>{clearTimeout(rmLp);rmLp=setTimeout(rmLoop,0)};
+$('#sheet').addEventListener('close',rmKick);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)rmKick()});
+calm.addEventListener?.('change',rmKick);
 let roomT;
 const roomSoon=()=>{clearTimeout(roomT);roomT=setTimeout(room,120)};
 let rw=innerWidth,rh=innerHeight;
@@ -1841,6 +1889,9 @@ function render(){
  if(tab=='home'){
   v.innerHTML=`<div class="home"><div class="room"><canvas data-a="poke" role="img" aria-label="Wigglies knitting together under one big blanket"></canvas><button class="talk" data-a="chat"></button><button class="gear" data-a="set" aria-label="Account and settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.3"/><circle cx="9" cy="17" r="2.3"/></svg><i class="nwn" role="img" aria-label="New notice" hidden>N</i></button><button class="note" data-a="snd" aria-label="Sounds while you knit"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button><button class="pen" data-a="deco" data-id="me" aria-label="Decorate"><svg viewBox="0 0 24 24"><path d="M4.500 19.500l1-4.500L16 4.500l3.500 3.500L9 18.500zM13.500 7l3.500 3.500"/></svg></button><button class="alone" data-a="solo">Together</button><div class="inst" hidden></div><section class="now"></section></div></div>`;
   fit();
+  draw();
+  rmKick();
+  tmKick();
   room();
   panel();
   talk();
@@ -2037,6 +2088,7 @@ function decoS(t){
  <p class="pl">Extras</p>${pick('me.acc',S.me.acc,Object.entries(ACCS))}`}`:`<p class="pl">Wall color (shows in the daytime)</p>${pick('room.wall',r.wall,Object.keys(WALLS).map((k,i)=>[k,WALLN[i]||k]))}<p class="pl">Outside the window</p>${pick('room.sky',r.sky,[['auto','Current weather'],['clear','Clear'],['rain','Rain'],['snow',LANG=='en'?'Snow':LANG=='ja'?'雪':'Eyes']])}${r.sky=='auto'?`<p class="pl">Weather from where? (Weather data: Open-Meteo)</p><div class="pick">${[...CITY.map(c=>c[0]),'My location'].map(n=>`<button data-a="city" data-v="${n}" aria-pressed="${loc().n==n}">${n}</button>`).join('')}</div>`:''}<p class="pl">Blanket friends (for now, they live in the app)</p>${pick('room.crowd',r.crowd,[[0,'Just me'],[4,'A few'],[9,'Some'],[13,'Lively']])}
  ${[['garland','String lights']].map(([k,n])=>`<p class="pl">${n}</p>${pick('room.'+k,r[k],[[true,'Show'],[false,'Hide']])}`).join('')}`}<div class="dcend"><button class="btn main" data-a="close">Done</button></div>`);
  drawPv();
+ pvKick();
  if(tab!='home'||view||!bg||!meArt)room();
  dcSee()
 }
@@ -2063,7 +2115,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>Account and settings</h2>${nwNew()||vcTx()?`<div class="grp">${nwNew()?NWR():''}${vcTx()?VCR():''}</div>`:''}<div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'Guest')}</b><small>${S.acct?`Logged in as ${esc(S.acct)}`:'Not logged in yet'}</small></span></div>${S.town?gon('nameS','Change name','Your name in Knitwood, one change only'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','See home key')+gon('twLeave','Move out of Knitwood','Leave your house and move out'):''}</div>
  <h3>While knitting</h3><div class="grp">${grw('Ask if I logged my rows','When no rows are added for a while',pick('opt.ask',o.ask,[[0,'Off'],[20,'20 min'],[30,'30 min'],[60,'1 hour']]))}${grw('Wrist break reminder','While the screen is on',pick('opt.brk',o.brk,[[0,'Off'],[20,'20 min'],[40,'40 min'],[60,'1 hour']]))}${swr('opt.hap',o.hap!==false,'Buzz on tap')}${S.town?swr('opt.fm',o.fm!==false,'Get notes from Coco residents'):''}${gon('alSheet','Alarm','You can also tap the wall clock')}${gon('snd','Sound','Music, background, needles')}</div>
  <h3>Knitwood village</h3><div class="grp">${swr('opt.mm',o.mm!==false,'Show mini map')}${swr('opt.ch',o.ch!==false,'Show what others say')}${S.blk?.length?gon('tkList','People you muted',`${S.blk.length} here`):''}</div>
- <h3>App</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${gon('tpRe','Show the tips again','Shows each tab\'s tips one by one again')}${gon('prv','Privacy','What we save and who can see it')}${grw('Language','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','Put a widget on the home screen','Count a row without opening the app'):'':(AND?'':gon('install','Install on home screen','Opens right away, like an app'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','Install the app','Widgets and a knitting timer notification'):''}<details class="gr fz"><summary>Save separately as a file</summary><p class="muted">${S.backup?`Last saved: ${dk(S.backup)}`:'Apart from your account, you can also save all your records as a single file.'}</p><div class="row"><button class="btn" data-a="backup">Save as file</button><button class="btn" data-a="restore">Load</button></div><button class="btn wd" data-a="snaps">Go back a few days</button></details></div><p class="muted ver">${'Knitwood'} 235</p>`)
+ <h3>App</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${gon('tpRe','Show the tips again','Shows each tab\'s tips one by one again')}${gon('prv','Privacy','What we save and who can see it')}${grw('Language','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','Put a widget on the home screen','Count a row without opening the app'):'':(AND?'':gon('install','Install on home screen','Opens right away, like an app'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','Install the app','Widgets and a knitting timer notification'):''}<details class="gr fz"><summary>Save separately as a file</summary><p class="muted">${S.backup?`Last saved: ${dk(S.backup)}`:'Apart from your account, you can also save all your records as a single file.'}</p><div class="row"><button class="btn" data-a="backup">Save as file</button><button class="btn" data-a="restore">Load</button></div><button class="btn wd" data-a="snaps">Go back a few days</button></details></div><p class="muted ver">${'Knitwood'} 236</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -2095,7 +2147,12 @@ function drawPv(){
  x.fill();
  drawKnit(x,k,t,meArt.fp,false)
 }
-setInterval(()=>{if(!document.hidden&&!calm.matches)drawPv()},40);
+// 꾸미기 창의 미리보기가 떠 있을 때만 1초에 25번 그린다. 창을 열 때 깨운다(decoS의 pvKick)
+let pvLp=0;
+function pvLoop(){const on=!document.hidden&&!calm.matches&&$('#sheet').open&&!!$('#pv'),a=performance.now();try{if(on)drawPv()}finally{pvLp=document.hidden?0:setTimeout(pvLoop,on?Math.max(10,40-(performance.now()-a)):1000)}}
+pvLp=setTimeout(pvLoop,40);
+const pvKick=()=>{clearTimeout(pvLp);pvLp=setTimeout(pvLoop,40)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pvKick()});
 /* ---------- 파일 ---------- */
 function ask(accept,multi,cam){
  return new Promise(ok=>{
@@ -2727,7 +2784,17 @@ document.addEventListener('submit',e=>{
  }
  if(k=='m'){const p=P(id);(p.marks||=[]).push({row:n(d.row),text:d.text.trim(),...(d.pt&&p.parts?.some(q=>q.id==d.pt)?{pt:d.pt}:{})});save();panel();openP(id)}
 });
-setInterval(()=>{if(!S.timer)return;const v=clock(running());for(const e of document.querySelectorAll('.tm'))if(e.textContent!=v)e.textContent=v},100);
+// 시계 글자: 타이머가 켜져 있을 때만 0.1초마다 본다
+// 타이머 글자(.tm)는 초가 넘어가는 바로 그때 한 번만 바꾼다(예전에는 1초에 10번 살폈다). 타이머를 켜거나 멈추면 화면을 다시 그리면서 tmKick 이 박자를 맞춘다
+let tmLp=0;
+function tmLoop(){
+ let d=500;
+ try{if(S.timer){const r=running(),v=clock(r);for(const e of document.querySelectorAll('.tm'))if(e.textContent!=v)e.textContent=v;d=Math.min(1008,Math.max(16,1008-Math.floor(r*1000)%1000))}}
+ finally{tmLp=document.hidden?0:setTimeout(tmLoop,d)}
+}
+tmLp=setTimeout(tmLoop,100);
+const tmKick=()=>{if(document.hidden)return;clearTimeout(tmLp);tmLp=setTimeout(tmLoop,0)};
+document.addEventListener('visibilitychange',tmKick);
 setInterval(()=>{
  const t=S.timer;
  if(!t)return;
@@ -2904,14 +2971,25 @@ function tpDraw(e,L,i){
  const o=document.querySelector('#view '+q);
  if(o&&q=='.fb.pri'&&!o.querySelector('.dot')){h='Move in';t='Tap to get your own house'}
  if(!o)return tpEnd();
- if(tab!='home'&&tab!='town'&&o.getBoundingClientRect().bottom>innerHeight-80)o.scrollIntoView({block:'center'});
- const r=o.getBoundingClientRect(),p=6,up=r.top+r.height/2>innerHeight*.5,rd=Math.min(28,parseFloat(getComputedStyle(o).borderRadius)||14)+p,round=o.matches('.twj,.yb');
+ const pg=tab!='home'&&tab!='town';
+ let r=o.getBoundingClientRect();
+ // 짚을 곳이 화면 아래쪽에 걸리거나 위로 넘어가 있으면(앞 장에서 화면을 밀었을 때) 가운데로 데려온다
+ if(pg&&(r.bottom>innerHeight-80||r.top<14)){o.scrollIntoView({block:'center'});r=o.getBoundingClientRect()}
+ const p=6,g=14,H=innerHeight,rd=Math.min(28,parseFloat(getComputedStyle(o).borderRadius)||14)+p,round=o.matches('.twj,.yb');
  e.dataset.i=i;
- e.innerHTML=`<i class="tph" style="left:${r.left-p}px;top:${r.top-p}px;width:${r.width+p*2}px;height:${r.height+p*2}px;border-radius:${round&&!o.matches('.yb')?'50%':rd+'px'}"></i><div class="tpb" style="${up?`bottom:${innerHeight-r.top+20}px`:`top:${Math.min(r.bottom+20,innerHeight-190)}px`}"><span class="tpc">${coS()}</span><span class="tpm"><b>${h}</b><p>${t}</p></span><span class="tpn"><button class="tpx">${i<L.length-1?'Stop':''}</button><em>${L.length>1?`${i+1}/${L.length}`:''}</em><button class="btn main tpk">${i<L.length-1?'Next':'Got it'}</button></span></div>`;
+ e.innerHTML=`<div class="tpb"><span class="tpc">${coS()}</span><span class="tpm"><b>${h}</b><p>${t}</p></span><span class="tpn"><button class="tpx">${i<L.length-1?'Stop':''}</button><em>${L.length>1?`${i+1}/${L.length}`:''}</em><button class="btn main tpk">${i<L.length-1?'Next':'Got it'}</button></span></div>`;
  fillImgs(e);
+ // 말풍선은 짚는 곳을 가리지 않는 쪽에 둔다(키를 재서 위아래 중 들어가는 쪽). 둘 다 모자라면(달력이 여섯 줄인 달, 작은 화면) 화면을 그만큼 밀어 아래에 자리를 만든다
+ const b=e.querySelector('.tpb'),bh=b.offsetHeight,n=bh+g,fit=()=>[r.top-p-8>=n,H-8-r.bottom-p>=n];
+ let[fa,fb]=fit();
+ if(pg&&!fa&&!fb){
+  const d=n-(H-8-r.bottom-p);
+  if(r.top-p-d>=8){document.scrollingElement.scrollTop+=d;r=o.getBoundingClientRect();[fa,fb]=fit()}
+ }
+ const up=r.top+r.height/2>H*.5,ab=up?fa||!fb:fa&&!fb;
+ e.insertAdjacentHTML('afterbegin',`<i class="tph" style="left:${r.left-p}px;top:${r.top-p}px;width:${r.width+p*2}px;height:${r.height+p*2}px;border-radius:${round&&!o.matches('.yb')?'50%':rd+'px'}"></i>`);
  // 작은 화면이나 가로 화면에서 말풍선이 밖으로 나가지 않게
- const b=e.querySelector('.tpb'),br=b.getBoundingClientRect();
- if(br.top<8){b.style.bottom='auto';b.style.top='8px'}else if(br.bottom>innerHeight-8){b.style.top='auto';b.style.bottom='8px'}
+ b.style.top=Math.max(8,Math.min(H-8-bh,ab?r.top-p-n:r.bottom+p+g))+'px';
  e.setAttribute('aria-label',h);
  e.querySelector('.tpk').focus({preventScroll:true})
 }

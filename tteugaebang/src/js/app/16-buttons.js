@@ -347,7 +347,17 @@ document.addEventListener('submit',e=>{
  }
  if(k=='m'){const p=P(id);(p.marks||=[]).push({row:n(d.row),text:d.text.trim(),...(d.pt&&p.parts?.some(q=>q.id==d.pt)?{pt:d.pt}:{})});save();panel();openP(id)}
 });
-setInterval(()=>{if(!S.timer)return;const v=clock(running());for(const e of document.querySelectorAll('.tm'))if(e.textContent!=v)e.textContent=v},100);
+// 시계 글자: 타이머가 켜져 있을 때만 0.1초마다 본다
+// 타이머 글자(.tm)는 초가 넘어가는 바로 그때 한 번만 바꾼다(예전에는 1초에 10번 살폈다). 타이머를 켜거나 멈추면 화면을 다시 그리면서 tmKick 이 박자를 맞춘다
+let tmLp=0;
+function tmLoop(){
+ let d=500;
+ try{if(S.timer){const r=running(),v=clock(r);for(const e of document.querySelectorAll('.tm'))if(e.textContent!=v)e.textContent=v;d=Math.min(1008,Math.max(16,1008-Math.floor(r*1000)%1000))}}
+ finally{tmLp=document.hidden?0:setTimeout(tmLoop,d)}
+}
+tmLp=setTimeout(tmLoop,100);
+const tmKick=()=>{if(document.hidden)return;clearTimeout(tmLp);tmLp=setTimeout(tmLoop,0)};
+document.addEventListener('visibilitychange',tmKick);
 setInterval(()=>{
  const t=S.timer;
  if(!t)return;

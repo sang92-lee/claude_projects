@@ -67,8 +67,9 @@ const vcKeep=s=>{
 };
 const lvSay=()=>LV.n?`<i></i>지금 ${LV.n}명`:'';
 function lvShow(){for(const e of document.querySelectorAll('.lvn')){e.innerHTML=lvSay();e.hidden=!LV.n}}
-// 걸으면 0.4초마다 내 자리를 알린다. 가만히 있으면 보내지 않는다
-setInterval(()=>{
+// 걸으면 0.4초마다 내 자리를 알린다. 가만히 있으면 보내지 않는다. 앱이 안 보이는 동안에는 이 타이머도 쉰다(lvRun)
+let lvIv=0;
+const lvTick=()=>{
  if(document.hidden||typeof tab=='undefined')return;
  if(!LV.ws)return lvOpen();
  if(LV.ws.readyState!=1)return;
@@ -82,8 +83,9 @@ setInterval(()=>{
  LV.px=p;
  const o={p};
  if(s){LV.sy=n;o.s=p}lvSend(o)
-},400);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){const w=LV.ws;LV.ws=null;LV.m.clear();try{w?.close()}catch(e){}}else{LV.t=0;lvOpen()}});
+},lvRun=()=>{if(document.hidden){clearInterval(lvIv);lvIv=0}else lvIv||=setInterval(lvTick,400)};
+lvRun();
+document.addEventListener('visibilitychange',()=>{lvRun();if(document.hidden){const w=LV.ws;LV.ws=null;LV.m.clear();try{w?.close()}catch(e){}}else{LV.t=0;lvOpen()}});
 // 숲 그림에 다른 사람들을 세운다
 function lvDraw(x,I,lab,see,t,dt,now){
  for(const o of LV.m.values()){

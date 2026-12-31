@@ -1,3 +1,82 @@
+// 땅, 길, 광장: x 에는 이미 지도 자리(배율과 카메라)가 잡혀 있다
+function gdDraw(x,x0,y0,x1,y1,cel,vis,ow,M){
+ if(ow)owBack(x,x0,y0,x1,y1);
+ x.lineCap='round';
+ x.lineJoin='round';
+ grassP=M.gr;
+ // 땅과 목도리 길. 숲이 만나는 곳은 물결로 잇는다
+ for(const f of cel){
+  const o=cell(f),th=f<0?PKG:thm(f);
+  x.fillStyle=th.g;
+  x.save();
+  x.translate(o.x,o.y);
+  x.fill(M.gd);
+  x.strokeStyle=th.v;
+  x.lineWidth=3.2;
+  x.stroke(grassP);
+  x.restore()
+ }
+ // 길: 테두리 띠 → 먹선 → 안쪽 칠 → 줄무늬 → 가운데 점선. 켜마다 보이는 숲을 다 그려야 숲이 만나는 데가 깔끔하다.
+ // 공원은 같은 켜에서 십자길의 네 팔만 남기고(cl, 줄무늬와 점선은 cs) 제 마당과 둘레길(pk)을 더 그린다
+ const ea=(fn,pk,cs)=>{for(const f of cel){const o=cell(f);x.save();x.translate(o.x,o.y);if(f<0){x.save();x.clip(cs?M.pk.cs:M.pk.cl);fn();x.restore();pk?.(M.pk)}else fn();x.restore()}};
+ x.lineCap='round';
+ x.fillStyle='#E3B7A4';
+ ea(()=>x.fill(M.rim),P=>{x.fill(P.ra);x.fill(P.rim)});
+ x.fillStyle=x.strokeStyle=M.ink;
+ x.lineWidth=2.9;
+ ea(()=>{x.stroke(M.ic);x.fill(M.ir)},P=>{x.stroke(P.ic);x.fill(P.ir)});
+ x.fillStyle='#F9DCC9';
+ ea(()=>x.fill(M.inn),P=>{x.fill(P.rb);x.fill(P.inn)});
+ x.fillStyle='#F3C3B4';
+ ea(()=>x.fill(M.stp),P=>{x.strokeStyle='#F3C3B4';x.lineWidth=3.8;x.stroke(P.rc);x.fill(P.rr)},1);
+ x.strokeStyle='#ffffff';
+ x.lineWidth=3;
+ ea(()=>x.stroke(M.dsh),P=>{x.stroke(P.ds);x.fillStyle=PKG.l;x.fill(P.g)},1);
+ for(const f of vis){
+  const o=cell(f);
+  x.save();
+  x.translate(o.x,o.y);
+  x.fillStyle='#E3B7A4';
+  x.fill(M.pz[0]);
+  x.fillStyle='#FBE6D8';
+  x.fill(M.pz[1]);
+  x.fillStyle=x.strokeStyle='#F3C3B4';
+  x.lineWidth=3.8;
+  x.stroke(M.pr[0]);
+  x.fill(M.pr[1]);
+  x.restore()
+ }
+}
+// 그려 둔 땅(GD): 화면보다 사방으로 160화소 넓게 그려 두고, 카메라가 그 안에서 움직이는 동안은 옮겨 붙이기만 한다.
+// 카메라가 멈추면 화소 자리를 맞춰 한 번 다시 그린다. 그러면 멈춰 있을 때는 바로 그린 것과 똑같다
+let GD=null;
+function gdPut(x,c,k,x0,y0,cel,M){
+ const m=160,W=c.width+m*2,H=c.height+m*2;
+ if(W*H>6e6||!spOk(x,k))return 0;
+ let key=k+'|'+W+'|'+H+'|'+T.last+'|'+M.ink;
+ for(const f of cel)key+='|'+f+(f<0?PKG.g+PKG.v+PKG.l:thm(f).g+thm(f).v);
+ let g=GD,dx=g?(g.x0-x0)*k:1,dy=g?(g.y0-y0)*k:1;
+ const still=g&&g.px==x0&&g.py==y0;
+ if(!g||g.key!=key||g.gd!==M.gd||dx>0||dy>0||dx<-2*m||dy<-2*m||still&&(Math.abs(dx-Math.round(dx))>.01||Math.abs(dy-Math.round(dy))>.01)){
+  g=GD||={c:document.createElement('canvas')};
+  if(g.c.width!=W||g.c.height!=H){g.c.width=W;g.c.height=H}
+  g.key=key;
+  g.gd=M.gd;
+  const q=g.c.getContext('2d'),X0=g.x0=x0-m/k,Y0=g.y0=y0-m/k,X1=X0+W/k,Y1=Y0+H/k,cl=[],vs=[];
+  for(let R=Math.floor(Y0/CH);R*CH<Y1;R++)for(let C=Math.max(0,Math.floor(X0/CW));C<COLS&&C*CW<X1;C++){const f=fAt(C,R);if(gOp(f)){cl.push(f);if(f>0)vs.push(f)}}
+  q.setTransform(1,0,0,1,0,0);
+  q.fillStyle='#A9C487';
+  q.fillRect(0,0,W,H);
+  q.setTransform(k,0,0,k,-X0*k,-Y0*k);
+  gdDraw(q,X0,Y0,X1,Y1,cl,vs,owSeen(X0,Y0,X1,Y1),M);
+  dx=dy=-m
+ }
+ g.px=x0;
+ g.py=y0;
+ x.setTransform(1,0,0,1,0,0);
+ x.drawImage(g.c,dx,dy);
+ return 1
+}
 function twDraw(now){
  const c=twSize();
  if(!c)return;
@@ -54,59 +133,20 @@ function twDraw(now){
  const x0=T.cx,y0=T.cy,x1=x0+T.vw,y1=y0+T.vh,vis=[],cel=[];
  // 보이는 칸: 위에서 아래로, 왼쪽에서 오른쪽으로(물결 가장자리가 앞 칸을 덮는다). cel 은 공원까지, vis 는 숲만
  for(let R=Math.floor(y0/CH);R*CH<y1;R++)for(let C=Math.max(0,Math.floor(x0/CW));C<COLS&&C*CW<x1;C++){const f=fAt(C,R);if(gOp(f)){cel.push(f);if(f>0)vis.push(f)}}
- x.setTransform(1,0,0,1,0,0);
- x.fillStyle='#A9C487';
- x.fillRect(0,0,c.width,c.height);
- const org=()=>x.setTransform(k,0,0,k,-x0*k,-y0*k);
+ const org=()=>x.setTransform(k,0,0,k,-x0*k,-y0*k),ow=owSeen(x0,y0,x1,y1),M=hwMap();
+ // 땅과 길은 걸어도 바뀌지 않는다. 그려 둔 그림을 옮겨 붙이고, 그 그림을 못 쓸 때(확대·축소하는 동안)만 바로 그린다
+ if(!gdPut(x,c,k,x0,y0,cel,M)){
+  x.setTransform(1,0,0,1,0,0);
+  x.fillStyle='#A9C487';
+  x.fillRect(0,0,c.width,c.height);
+  org();
+  gdDraw(x,x0,y0,x1,y1,cel,vis,ow,M)
+ }
  org();
- const ow=owSeen(x0,y0,x1,y1);
- if(ow)owBack(x,x0,y0,x1,y1);
  x.lineCap='round';
  x.lineJoin='round';
- const M=hwMap();
- grassP=M.gr;
- // 땅과 목도리 길. 숲이 만나는 곳은 물결로 잇는다
- for(const f of cel){
-  const o=cell(f),th=f<0?PKG:thm(f);
-  x.fillStyle=th.g;
-  x.save();
-  x.translate(o.x,o.y);
-  x.fill(M.gd);
-  x.strokeStyle=th.v;
-  x.lineWidth=3.2;
-  x.stroke(grassP);
-  x.restore()
- }
- // 길: 테두리 띠 → 먹선 → 안쪽 칠 → 줄무늬 → 가운데 점선. 켜마다 보이는 숲을 다 그려야 숲이 만나는 데가 깔끔하다.
- // 공원은 같은 켜에서 십자길의 네 팔만 남기고(cl, 줄무늬와 점선은 cs) 제 마당과 둘레길(pk)을 더 그린다
- const ea=(fn,pk,cs)=>{for(const f of cel){const o=cell(f);x.save();x.translate(o.x,o.y);if(f<0){x.save();x.clip(cs?M.pk.cs:M.pk.cl);fn();x.restore();pk?.(M.pk)}else fn();x.restore()}};
- x.lineCap='round';
- x.fillStyle='#E3B7A4';
- ea(()=>x.fill(M.rim),P=>{x.fill(P.ra);x.fill(P.rim)});
- x.fillStyle=x.strokeStyle=M.ink;
- x.lineWidth=2.9;
- ea(()=>{x.stroke(M.ic);x.fill(M.ir)},P=>{x.stroke(P.ic);x.fill(P.ir)});
- x.fillStyle='#F9DCC9';
- ea(()=>x.fill(M.inn),P=>{x.fill(P.rb);x.fill(P.inn)});
- x.fillStyle='#F3C3B4';
- ea(()=>x.fill(M.stp),P=>{x.strokeStyle='#F3C3B4';x.lineWidth=3.8;x.stroke(P.rc);x.fill(P.rr)},1);
- x.strokeStyle='#ffffff';
- x.lineWidth=3;
- ea(()=>x.stroke(M.dsh),P=>{x.stroke(P.ds);x.fillStyle=PKG.l;x.fill(P.g)},1);
- for(const f of vis){
-  const o=cell(f);
-  x.save();
-  x.translate(o.x,o.y);
-  x.fillStyle='#E3B7A4';
-  x.fill(M.pz[0]);
-  x.fillStyle='#FBE6D8';
-  x.fill(M.pz[1]);
-  x.fillStyle=x.strokeStyle='#F3C3B4';
-  x.lineWidth=3.8;
-  x.stroke(M.pr[0]);
-  x.fill(M.pr[1]);
-  x.restore()
- }
+ // 붓 상태를 땅을 바로 그렸을 때와 같게 맞춘다
+ if(vis.length){x.fillStyle=x.strokeStyle='#F3C3B4';x.lineWidth=3.8}else{x.strokeStyle='#ffffff';x.lineWidth=3;x.fillStyle=cel.some(f=>f<0)?PKG.l:'#F3C3B4'}
  for(const f of vis)wood(f);
  x.lineCap='round';
  for(const f of vis)if(thm(f).sea)seaDraw(x,cell(f),t);
@@ -357,10 +397,36 @@ function twDraw(now){
  }
 }
 // 가만히 있을 때는 덜 그린다: 폰이 덜 일하고 덜 뜨거워진다. 손을 대거나 누가 움직이면 바로 매 화면으로 돌아간다
-let twHot=0,twLast=0;
+let twHot=0,twLast=0,twSl=0;
+// 지도 고리를 돌린다. 쉬는 중이었으면 바로 깨운다
+// 이 파일은 앱 본체(app.js)보다 먼저 읽힌다. 켜지는 도중에 불릴 수 있으니 tab 이 생겼는지부터 본다
+const twWake=()=>{if(twSl){clearTimeout(twSl);twSl=0}if(!twRaf&&typeof tab!='undefined'&&tab=='town')twRaf=requestAnimationFrame(twLoop)};
 const twBusy=now=>{const m=T.me;if(now<twHot||m.walk||T.path.length||T.joy||T.drag||T.zt!=null||T.follow||T.vx||T.vy||T.fade>0||T.din||T.dout||typeof CO!='undefined'&&CO.path?.length)return 1;for(const o of LV.m.values())if(Math.abs(o.tx-o.x)>1.5||Math.abs(o.ty-o.y)>1.5)return 1;return 0};
-function twLoop(now){twRaf=0;if(tab!='town')return;if(!document.hidden&&!$('#sheet').open&&!view){if(twBusy(now)||now-twLast>=46){twLast=now;twDraw(now)}}else twT=0;twRaf=requestAnimationFrame(twLoop)}
-for(const k of['pointerdown','pointermove','wheel','keydown','touchstart'])addEventListener(k,()=>{twHot=performance.now()+1200},{passive:true,capture:true});
+function twLoop(now){
+ twRaf=0;
+ if(tab!='town')return;
+ let rest=1;
+ if(!document.hidden&&!$('#sheet').open&&!view){
+  const b=twBusy(now);
+  // 움직일 때: 화면이 1초에 120번 바뀌는 폰에서도 60번까지만 그린다(손가락으로 끌거나 벌릴 때는 다 그린다). 가만히 있을 때: 1초에 20번쯤
+  if(b?T.drag||now-twLast>=10:now-twLast>=36){twLast=now;twDraw(now)}
+  rest=!b
+ }else twT=0;
+ // 가만히 있을 때는 장면마다 깨지 않고 0.04초 쉰다. 화면을 누르면 twWake 가 바로 깨운다
+ // 앱이 안 보이면 아예 멈춘다(다시 보이면 깨운다). 창이 덮고 있으면 0.25초마다만 살핀다(창이 닫히면 바로 깨운다)
+ if(document.hidden)return;
+ if(rest)twSl=setTimeout(twNap,$('#sheet').open||view?250:40);
+ else twRaf=requestAnimationFrame(twLoop)
+}
+// 쉬다 깰 때: 창이 아직 덮고 있으면 그리기 고리를 돌리지 않고 0.25초 더 쉰다
+function twNap(){
+ if(typeof tab!='undefined'&&tab=='town'&&!document.hidden&&($('#sheet').open||view)){twSl=setTimeout(twNap,250);return}
+ twSl=0;
+ twWake()
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)twWake()});
+document.querySelector('#sheet')?.addEventListener('close',()=>{if(twSl)twWake()});
+for(const k of['pointerdown','pointermove','wheel','keydown','touchstart'])addEventListener(k,()=>{twHot=performance.now()+1200;if(twSl&&!document.querySelector('#sheet')?.open)twWake()},{passive:true,capture:true});
 /* 움직이기: 조이스틱으로 걷거나, 톡 눌러서 보내거나, 밀어서 둘러본다 */
 // 집을 돌아가는 길 찾기 (26칸 눈금에서 가장 짧은 길, 꺾임은 펴 준다)
 function route(A,B){
@@ -694,7 +760,7 @@ function townTab(){
  if(!T.me){T.last=Math.max(8,j?.f||1);jump(j?.f||1,j?j.s:-1)}
  if(T.gift!=null)twDot(T.gift);
  palN(T.rq);
- if(!twRaf)twRaf=requestAnimationFrame(twLoop);
+ twWake();
  if(T.camp!=null)return campUI();
  if(!S.opt.tw){S.opt.tw=1;save();toast('화면을 누른 채 끌면 걸어가요. 두 손가락으로 확대해요')}
  campsGet()

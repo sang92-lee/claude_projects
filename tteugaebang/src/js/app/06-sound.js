@@ -291,15 +291,24 @@ function clack(w){
  }catch(e){}
 }
 let lu=0;
-setInterval(()=>{
- if(!recBad||S.opt.clk===false||document.hidden||!sndOn())return;
+// 녹음한 바늘 소리를 못 쓸 때만 필요한 타이머다. 쓸 때만 0.03초마다 돌고, 아닐 때는 0.5초마다 살피기만 한다
+let ckLp=0;
+function ckLoop(){
+ let on=0;
+ try{
+ on=recBad&&S.opt.clk!==false&&!document.hidden&&sndOn();
+ if(on){
  if(!mst){const c=AC;if(!c)return;mst=c.createGain();mst.gain.value=(S.opt.vol??60)/60;mst.connect(c.destination)}
  const u=stitch(performance.now()/1000,!!S.timer).u;
  if(lu<.16&&u>=.16&&u<.5)clack('hi');
  if(lu<.34&&u>=.34&&u<.7)clack('rub');
  if(lu<.8&&u>=.8)clack('lo');
  lu=u
-},30);
+ }
+ }finally{ckLp=document.hidden?0:setTimeout(ckLoop,on?30:500)}
+}
+ckLp=setTimeout(ckLoop,30);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!ckLp)ckLp=setTimeout(ckLoop,0)});
 function sndSheet(){
  const o=S.opt;
  // 처음 상태를 적어 둔다. 음악이나 배경을 바꿔도 효과음 스위치가 따라 바뀌지 않게

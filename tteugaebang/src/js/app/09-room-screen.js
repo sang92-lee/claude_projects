@@ -1,3 +1,5 @@
+// 그려 둔 담요(BLK): 아래 draw 가 쓴다
+let BLK=null;
 function draw(){
  const c=$('.room canvas');
  if(!c||!bg||!meArt)return;
@@ -26,7 +28,7 @@ function draw(){
  };
  LBS=[];
  const time=s=>s.min>=60?s.min%60?`${s.min/60|0}시간 ${s.min%60}분`:`${s.min/60|0}시간`:s.min+'분',
- edge=(y,am,h,col)=>{
+ edge=(x,y,am,h,col)=>{
   x.beginPath();
   x.moveTo(-10*k,(y+h)*k);
   x.lineTo(-10*k,y*k);
@@ -48,36 +50,51 @@ function draw(){
  if(grown==null||Math.abs(grown-rows)>3||calm.matches)grown=rows;
  else grown+=(rows-grown)*.22;
  if(Math.abs(grown-rows)<.01)grown=rows;
- const RH=17.5,top=E+16,y=pcol(p),full=Math.ceil(grown),off=(grown-full)*RH;
- edge(E,7,H/k-E+10,nt?'#87698A':'#FFF6EE');
+ const RH=17.5,top=E+16,full=Math.ceil(grown),off=(grown-full)*RH;
  x.lineCap=x.lineJoin='round';
  x.lineWidth=2*k;
- x.save();
- x.beginPath();
- x.rect(0,top*k,W,H);
- x.clip();
- for(let i=0;;i++){
-  const r=full-i,yy=top+off+i*RH;
-  if(yy*k>H)break;
-  const col=nt?'#66506F':'#F4E2D8';
-  x.fillStyle=col;
-  x.fillRect(0,yy*k,W,(RH+1)*k);
-  x.beginPath();
-  for(let q=-1;q<22;q++){const X=q*18.6;x.moveTo((X)*k,(yy+4.5)*k);x.lineTo((X+9.3)*k,(yy+12.5)*k);x.lineTo((X+18.6)*k,(yy+4.5)*k)}
-  x.strokeStyle=dark(col);
-  x.globalAlpha=nt?.09:.13;
-  x.stroke();
-  x.globalAlpha=1
- }
+ // 담요는 단이 자라는 동안만 바뀐다. 한 번 그려 둔 것을 장면마다 붙인다. 화소 자리를 맞춰 그리므로 바로 그린 것과 똑같다
  {
-  const g=x.createLinearGradient(0,top*k,0,H);
-  g.addColorStop(0,'#3a1a2830');
-  g.addColorStop(.16,'#3a1a2800');
-  g.addColorStop(1,'#3a1a2826');
-  x.fillStyle=g;
-  x.fillRect(0,top*k,W,H)
+  const key=W+'|'+H+'|'+k+'|'+E+'|'+nt+'|'+off,y0=Math.floor((E-10)*k);
+  if(!BLK||BLK.key!=key){
+   BLK||=document.createElement('canvas');
+   BLK.width=W;BLK.height=Math.max(1,H-y0);BLK.key=key;BLK.y0=y0;
+   const g=BLK.getContext('2d');
+   g.translate(0,-y0);
+   (x=>{
+    edge(x,E,7,H/k-E+10,nt?'#87698A':'#FFF6EE');
+    x.lineCap=x.lineJoin='round';
+    x.lineWidth=2*k;
+    x.save();
+    x.beginPath();
+    x.rect(0,top*k,W,H);
+    x.clip();
+    for(let i=0;;i++){
+     const r=full-i,yy=top+off+i*RH;
+     if(yy*k>H)break;
+     const col=nt?'#66506F':'#F4E2D8';
+     x.fillStyle=col;
+     x.fillRect(0,yy*k,W,(RH+1)*k);
+     x.beginPath();
+     for(let q=-1;q<22;q++){const X=q*18.6;x.moveTo((X)*k,(yy+4.5)*k);x.lineTo((X+9.3)*k,(yy+12.5)*k);x.lineTo((X+18.6)*k,(yy+4.5)*k)}
+     x.strokeStyle=dark(col);
+     x.globalAlpha=nt?.09:.13;
+     x.stroke();
+     x.globalAlpha=1
+    }
+    {
+     const g=x.createLinearGradient(0,top*k,0,H);
+     g.addColorStop(0,'#3a1a2830');
+     g.addColorStop(.16,'#3a1a2800');
+     g.addColorStop(1,'#3a1a2826');
+     x.fillStyle=g;
+     x.fillRect(0,top*k,W,H)
+    }
+    x.restore()
+   })(g)
+  }
+  x.drawImage(BLK,0,BLK.y0)
  }
- x.restore();
  if(so){
   drawKnit(x,k,tk,meArt.fp,on);
   label(x,k,{x:p?240:196,ty:E+42},'나',on?clock(running()):p?hm(p.sec||0):'안녕',true);
@@ -90,7 +107,15 @@ function draw(){
  for(const s of[...folk].reverse()){const a=tgAt(s.seat);label(x,k,{x:a.x,mx:tgLow()?88:116,ty:tgLow()&&s.seat>1?E+27.5:s.seat<2?E+9:E+a.y+1},s.name,time(s))}
  label(x,k,{x:196+(p?74*m.z:0),ty:E+31},'나',on?clock(running()):p?hm(p.sec||0):'안녕',true)
 }
-setInterval(()=>{if(tab=='home'&&!view&&!document.hidden&&!calm.matches&&!$('#sheet').open)draw()},40);
+// 뜨기 화면이 보일 때만 1초에 25번 그린다. 다른 화면에서는 폰을 쉬게 1초마다 살피기만 한다(깨우는 건 rmKick)(예전에는 어느 화면에서나 1초에 25번 깼다)
+let rmLp=0;
+function rmLoop(){const on=tab=='home'&&!view&&!document.hidden&&!calm.matches&&!$('#sheet').open,a=performance.now();try{if(on)draw()}finally{rmLp=document.hidden?0:setTimeout(rmLoop,on?Math.max(10,40-(performance.now()-a)):1000)}}
+rmLp=setTimeout(rmLoop,40);
+// 쉬던 고리를 바로 깨운다: 뜨기 화면으로 돌아왔을 때, 창을 닫았을 때, 앱으로 돌아왔을 때
+const rmKick=()=>{clearTimeout(rmLp);rmLp=setTimeout(rmLoop,0)};
+$('#sheet').addEventListener('close',rmKick);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)rmKick()});
+calm.addEventListener?.('change',rmKick);
 let roomT;
 const roomSoon=()=>{clearTimeout(roomT);roomT=setTimeout(room,120)};
 let rw=innerWidth,rh=innerHeight;

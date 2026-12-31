@@ -44,6 +44,7 @@ Object.assign(A,{
  hpBk(){hpBk()},
  hpNew(){if(!S.town)return joinSheet();hpAsk('方法を残す')},
  async hpSt(q,e,el){
+  if(!S.town)return toast('上の答えをひとつずつ試してみてください。みんなの方法は森に引っ越すと見られます');
   const r=await hpDo({op:'st'},el);
   if(!r)return;
   Object.assign(HLP.d,r);

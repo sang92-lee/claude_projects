@@ -534,11 +534,15 @@ const WA={
  async noPic(id){const p=P(id),o=p.pic;p.pic='';p.noAuto=1;save();render();openP(id);await del('blob',o)}
 };
 let rdP=null;
+// 갓 만든 작품에 한꺼번에 넣은 단: 전에 떠 둔 것이면 오늘 기록·보물에 넣지 않고 작품 단수만 맞춘다
+WA.rowOld=()=>{const q=rdP;rdP=null;close();const p=q&&P(q[0]);if(!p)return;p.rows=q[1];p.lt=Date.now();save();render();toast(`Continuing from ${q[1]}${(q[1])==1&&U(p)!='cm'?' row':U(p)}. Not added to today’s record.`)};
+WA.rowNow=()=>{const q=rdP;rdP=null;close();if(q&&P(q[0]))setRows(P(q[0]),q[1],1)};
 WA.rowDn=()=>{const q=rdP;rdP=null;close();if(q&&P(q[0]))setRows(P(q[0]),q[1],1)};
 function setRows(p,n,sure){
  const d=r1(n-p.rows),u=U(p);
  if(!d)return toast(`Still ${n}${u}`);
  if(d<=-3&&!sure){rdP=[p.id,n];return sheet(`<h2>Reduce to ${n} ${u}?</h2><p>You're at ${p.rows} ${u} now. That removes ${r1(-d)} ${u}.</p><div class="row"><button class="btn" data-a="close">Leave as is</button><button class="btn main" data-a="rowDn">Fewer</button></div>`.replace('',''))}
+ if(!sure&&!p.rows&&d>=10&&!S.timer&&!p.pq&&!p.sec&&p.created&&Date.now()-p.created<864e5&&!(day(dk()).w||{})[p.id]?.r){rdP=[p.id,n];return sheet(`<h2>Did you knit these today?</h2><p>If you knitted them earlier, they won’t be added to today’s record.</p><div class="row"><button class="btn" data-a="rowNow">Knitted today</button><button class="btn main" data-a="rowOld">Knitted earlier</button></div>`)}
  bump(p,d);
  const pq=p.pq,pc=d>0&&pq&&Date.now()-pq.t<9e5?pcAdd(p,pq.s,d):0;
  if(pc){save();return pcShow(p,pq.s,d,pc)}

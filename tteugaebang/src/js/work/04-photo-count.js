@@ -247,11 +247,15 @@ const WA={
  async noPic(id){const p=P(id),o=p.pic;p.pic='';p.noAuto=1;save();render();openP(id);await del('blob',o)}
 };
 let rdP=null;
+// 갓 만든 작품에 한꺼번에 넣은 단: 전에 떠 둔 것이면 오늘 기록·보물에 넣지 않고 작품 단수만 맞춘다
+WA.rowOld=()=>{const q=rdP;rdP=null;close();const p=q&&P(q[0]);if(!p)return;p.rows=q[1];p.lt=Date.now();save();render();toast(`${q[1]}${U(p)}부터 이어 떠요. 오늘 기록에는 넣지 않았어요`)};
+WA.rowNow=()=>{const q=rdP;rdP=null;close();if(q&&P(q[0]))setRows(P(q[0]),q[1],1)};
 WA.rowDn=()=>{const q=rdP;rdP=null;close();if(q&&P(q[0]))setRows(P(q[0]),q[1],1)};
 function setRows(p,n,sure){
  const d=r1(n-p.rows),u=U(p);
  if(!d)return toast(`${n}${u} 그대로예요`);
  if(d<=-3&&!sure){rdP=[p.id,n];return sheet(`<h2>${n}${u}로 줄일까요?</h2><p>지금 ${p.rows}${u}예요. ${r1(-d)}${u} 줄어들어요.</p><div class="row"><button class="btn" data-a="close">그대로 두기</button><button class="btn main" data-a="rowDn">줄이기</button></div>`.replace('단로','단으로'))}
+ if(!sure&&!p.rows&&d>=10&&!S.timer&&!p.pq&&!p.sec&&p.created&&Date.now()-p.created<864e5&&!(day(dk()).w||{})[p.id]?.r){rdP=[p.id,n];return sheet(`<h2>오늘 뜬 건가요?</h2><p>전에 떠 둔 것이면 오늘 기록에는 넣지 않을게요.</p><div class="row"><button class="btn" data-a="rowNow">오늘 떴어요</button><button class="btn main" data-a="rowOld">전에 떠 둔 거예요</button></div>`)}
  bump(p,d);
  const pq=p.pq,pc=d>0&&pq&&Date.now()-pq.t<9e5?pcAdd(p,pq.s,d):0;
  if(pc){save();return pcShow(p,pq.s,d,pc)}

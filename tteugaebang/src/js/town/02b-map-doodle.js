@@ -6,6 +6,7 @@ const DINK='#4A3B40',
 DOK=/^(t#|m#|y\d|mb|bench|plamp|bk|ce|pkb|w)/;
 let ddN=0;
 // o.m: 모양은 그대로 두고 먹선만 굵게(코코) / o.k: 먹선 굵기 곱 / o.c: 먹색을 섞는 양(기본 .72) / o.h==0: 크레파스 결 없이
+// o.x: 크레용으로 다시 긋는다(지도 그림). 길을 잘게 펴서 느리게 출렁이게 하고, 굵기가 조금씩 다른 먹선과 빗금을 얹는다. data-o 가 붙은 굵은 줄(나무 줄기·기둥)은 먹 테두리를 두른다
 function dood(svg,K='',o={}){
  let h=7;for(const c of K+svg.length)h=Math.imul(h^c.charCodeAt(0),16777619);
  const R=rnd(h),NS='http://www.w3.org/2000/svg',
@@ -27,13 +28,45 @@ function dood(svg,K='',o={}){
   for(let i=0;i<n;i++)d+='Q'+p[i][0].toFixed(1)+' '+p[i][1].toFixed(1)+' '+m(i,(i+1)%n);
   return d+'Z'
  },
- box=(x,y,w,h,r)=>{r=Math.min(r,w/2,h/2);return r?`M${x+r} ${y}H${x+w-r}Q${x+w} ${y} ${x+w} ${y+r}V${y+h-r}Q${x+w} ${y+h} ${x+w-r} ${y+h}H${x+r}Q${x} ${y+h} ${x} ${y+h-r}V${y+r}Q${x} ${y} ${x+r} ${y}Z`:`M${x} ${y}H${x+w}V${y+h}H${x}Z`};
+ box=(x,y,w,h,r)=>{r=Math.min(r,w/2,h/2);return r?`M${x+r} ${y}H${x+w-r}Q${x+w} ${y} ${x+w} ${y+r}V${y+h-r}Q${x+w} ${y+h} ${x+w-r} ${y+h}H${x+r}Q${x} ${y+h} ${x} ${y+h-r}V${y+r}Q${x} ${y} ${x+r} ${y}Z`:`M${x} ${y}H${x+w}V${y+h}H${x}Z`},
+ // 크레용으로 다시 긋기. 다 했으면 1, 못 하는 모양이면 0(옛 방식으로)
+ hX=(e,f,s,w)=>{
+  const t=e.localName,N=k=>+e.getAttribute(k)||0,hs=s&&s!='none',fl=f&&f!='none';
+  if(e.hasAttribute('stroke-dasharray')||hs&&e.hasAttribute('opacity'))return 0;
+  if(!hs&&(!fl||e.hasAttribute('opacity')||e.hasAttribute('fill-opacity')))return 1;   // 그림자·비치는 것은 그대로
+  let S;
+  if(t=='path')S=hFlat(e.getAttribute('d')||'');
+  else if(t=='rect')S=hFlat(box(N('x'),N('y'),N('width'),N('height'),N('rx')));
+  else{const rx=t=='circle'?N('r'):N('rx'),ry=t=='circle'?N('r'):N('ry');if(rx<1.6)return 1;S=[{p:crRing(N('cx'),N('cy'),rx,ry,Math.max(9,Math.ceil((rx+ry)*1.1))),z:1}]}
+  if(!S||!S.length)return 0;
+  let a0=1e9,b0=1e9,a1=-1e9,b1=-1e9;
+  for(const q of S)for(const[x,y]of q.p){a0=Math.min(a0,x);a1=Math.max(a1,x);b0=Math.min(b0,y);b1=Math.max(b1,y)}
+  const z=zoom(e),u=1/Math.max(z,.25),dg=Math.hypot(a1-a0,b1-b0)*z,am=Math.min(1.35,.15+dg*.034,fl?.22+Math.min(a1-a0,b1-b0)*z*.06:.6)*u*(hs?1:.6),g=Math.max(7,fl?Math.min(24,dg*.45):Math.min(44,dg*.8))*u,st=Math.max(.7,Math.min(2.4,dg*.08))*u,
+  G=mk('g',{'data-cr':'1','stroke-linecap':'round','stroke-linejoin':'round'}),
+  W=S.map(q=>({z:q.z,p:q.p.length<3?q.p:hwob(q.p,q.z,R,am,g,st)})),
+  put=(q,wd,c)=>{const[C,d]=crInkD(q.p,q.z,wd,R,.1*u,Math.max(.9,Math.min(1.7,wd*.5))*u);if(C)G.append(mk('path',{d:C,fill:'none',stroke:c,'stroke-width':(wd*.8).toFixed(1)}),mk('path',{d,fill:c,stroke:'none'}))};
+  for(const k of['transform','opacity'])if(e.hasAttribute(k))G.setAttribute(k,e.getAttribute(k));
+  if(fl){
+   G.append(mk('path',{d:W.map(q=>crD(q.p,1)).join(''),fill:f,stroke:'none'}));
+   if(hs&&o.h!==0&&/^#[0-9a-f]{6}$/i.test(f)&&w>=2.3&&vb[2]>40&&z>=.6&&dg>16){
+    const lum=(parseInt(f.slice(1,3),16)*3+parseInt(f.slice(3,5),16)*6+parseInt(f.slice(5,7),16))/2550,c=mix(f,'#ffffff',lum<.5?.2:.45);
+    for(const q of W)if(q.p.length>5){const H=crHatD(q.p,R,1.5*u,8);if(H[0])G.append(mk('path',{d:H[0],fill:'none',stroke:c,'stroke-width':(.9*u).toFixed(1)}));if(H[1])G.append(mk('path',{d:H[1],fill:'none',stroke:c,'stroke-width':(1.4*u).toFixed(1)}))}
+   }
+  }
+  if(hs){
+   const a=A/Math.max(z,.6)*(z<1?.75:1),wd=fl?Math.max(w*1.4*(z<1?.8:1),Math.min(3.3*a,w<2.3?w*1.7:99)):w*1.08,c=fl?mix(s,DINK,ic):s;
+   for(const q of W){if(!fl&&e.hasAttribute('data-o'))put(q,wd+3.2*u,mix(s,DINK,.76));put(q,wd,c)}
+  }
+  e.replaceWith(G);
+  return 1
+ };
  for(const e of[...root.querySelectorAll('path,circle,ellipse,rect')]){
   if(e.closest('defs,clipPath,[data-cr]'))continue;
   const f=e.getAttribute('fill'),N=k=>+e.getAttribute(k)||0,t=e.localName,big=t=='circle'&&N('r')>=12&&!e.hasAttribute('opacity')&&/^#[0-9a-f]{6}$/i.test(f||'');
   // 선 없이 칠만 한 큰 동그라미(실뭉치 나무)는 테두리를 만들어 준다
   let s=e.getAttribute('stroke'),w=+up(e,'stroke-width')||0;
   if((!s||s=='none')&&big&&!o.m){s=mix(f,'#5a3040',.45);w=2.6}
+  if(o.x&&hX(e,f,s,w))continue;
   if(!s||s=='none')continue;                       // 그림자·눈·볼처럼 선 없는 것은 그대로
   const z=zoom(e),a=A/Math.max(z,.6)*(z<1?.75:1),fl=f&&f!='none';
   if(o.m||e.hasAttribute('data-n')){

@@ -1,5 +1,5 @@
 /* ---------- 우편함: 뜨친끼리 쪽지. 받는 사람만 보고 30일 뒤 사라진다 ---------- */
-const mbxS=f=>`<svg viewBox="-22 -56 44 60"><ellipse cx="0" cy="1" rx="13" ry="3.5" fill="#3a2033" opacity=".16"/><path d="M0 0V-24" stroke="#8A5A34" stroke-width="5" stroke-linecap="round"/><path d="M-15-24V-38a10 10 0 0 1 10-10H9a8 8 0 0 1 8 8V-24Z" fill="${f?'#E8657F':'#7FA8C9'}" stroke="#5A3650" stroke-width="2.5" stroke-linejoin="round"/><path d="M-15-38a10 10 0 0 1 20 0V-24H-15Z" fill="#FFFAF5" stroke="#5A3650" stroke-width="2.5" stroke-linejoin="round"/><path d="M-9-34H-1" stroke="#5A3650" stroke-width="2.5" stroke-linecap="round"/>${f?'<path d="M12-40V-55H21V-48H12" fill="#F5CB6B" stroke="#5A3650" stroke-width="2.2" stroke-linejoin="round"/>':''}</svg>`;
+const mbxS=f=>`<svg viewBox="-22 -56 44 60"><ellipse cx="0" cy="1" rx="13" ry="3.5" fill="#3a2033" opacity=".16"/><path data-o="1" d="M0 0Q1.5-12-.5-25" fill="none" stroke="#8A5A34" stroke-width="5" stroke-linecap="round"/><path d="M-15-24V-38a10 10 0 0 1 10-10H9a8 8 0 0 1 8 8V-24Z" fill="${f?'#E8657F':'#7FA8C9'}" stroke="#5A3650" stroke-width="2.5" stroke-linejoin="round"/><path d="M-15-38a10 10 0 0 1 20 0V-24H-15Z" fill="#FFFAF5" stroke="#5A3650" stroke-width="2.5" stroke-linejoin="round"/><path d="M-9-34H-1" stroke="#5A3650" stroke-width="2.5" stroke-linecap="round"/>${f?'<path d="M12-40V-55H21V-48H12" fill="#F5CB6B" stroke="#5A3650" stroke-width="2.2" stroke-linejoin="round"/>':''}</svg>`;
 let MLW=null,MLL=[];
 const mailAt=async h=>{
  if(!S.town)return joinSheet();
@@ -54,13 +54,10 @@ Object.assign(WA,{
 function qzBoard(x,d,t){
  boardD(x,'퀴즈',d.x,d.y,15,'#FFE9A8','#C98F2E');
  const y=d.y-72-Math.abs(Math.sin((t||0)*2.4+d.x))*5;
- x.fillStyle='#E8758F';
- x.strokeStyle=mix('#A93555',DINK,.6);
- x.lineWidth=3.2;
- x.beginPath();
- x.arc(d.x,y,11,0,7);
- x.fill();
- x.stroke();
+ x.save();
+ x.translate(d.x,y);
+ crPut(x,hwMap().qz,{F:'#E8758F',I:mix('#A93555',DINK,.6)});
+ x.restore();
  x.fillStyle='#fff';
  x.font='800 15px "Pretendard Variable",Pretendard,sans-serif';
  x.textAlign='center';

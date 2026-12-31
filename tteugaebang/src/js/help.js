@@ -44,6 +44,7 @@ Object.assign(A,{
  hpBk(){hpBk()},
  hpNew(){if(!S.town)return joinSheet();hpAsk('방법 남기기')},
  async hpSt(q,e,el){
+  if(!S.town)return toast('위의 답을 하나씩 다시 해 봐요. 사람들 방법은 뜨숲에 이사 오면 볼 수 있어요');
   const r=await hpDo({op:'st'},el);
   if(!r)return;
   Object.assign(HLP.d,r);

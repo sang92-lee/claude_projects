@@ -20,33 +20,38 @@ function mmDraw(now){
  x.clearRect(0,0,c.width,c.height);
  x.translate(0,-y0*k);
  const g=70;
- const box=(a,b,w,h,col)=>{x.fillStyle=col;x.beginPath();x.roundRect(X(a+g/2),X(b+g/2),X(w-g),X(h-g),4*d);x.fill()},
- dot=(a,b,r,col,st)=>{x.fillStyle=col;x.beginPath();x.arc(X(a),X(b),r*d,0,7);x.fill();if(st){x.strokeStyle=st;x.lineWidth=1.6*d;x.stroke()}};
+ hwMap();
+ // 칸은 삐뚤한 네모에 같은 빛깔의 조금 짙은 테두리, 점은 삐뚤한 동그라미
+ const box=(a,b,w,h,col,v)=>{const p=hwMb(w,h,v);x.save();x.scale(k,k);x.translate(a,b);x.fillStyle=col;x.fill(p);x.strokeStyle=mix(col,'#5A5A3A',.22);x.lineWidth=1.1*d/k;x.stroke(p);x.restore();return p},
+ dot=(a,b,r,col,st)=>{const p=HW.pf[Math.abs(a+b|0)%3];x.save();x.translate(X(a),X(b));x.scale(r*d,r*d);x.fillStyle=col;x.fill(p);if(st){x.strokeStyle=st;x.lineWidth=1.6/r;x.stroke(p)}x.restore()};
  for(let f=1;f<=T.last;f++){
   const o=cell(f);
   if(o.y+CH<y0||o.y>y0+H)continue;
-  box(o.x,o.y,CW,CH,mix(thm(f).g,'#6B7A45',thm(f).sea?0:.13));
+  const p=box(o.x,o.y,CW,CH,mix(thm(f).g,'#6B7A45',thm(f).sea?0:.13),f%4);
   if(thm(f).sea){
    x.save();
-   x.beginPath();
-   x.roundRect(X(o.x+g/2),X(o.y+g/2),X(CW-g),X(CH-g),4*d);
-   x.clip();
+   x.scale(k,k);
+   x.translate(o.x,o.y);
+   x.clip(p);
    x.fillStyle='#7FC6DC';
-   x.fillRect(X(o.x+SEAX),X(o.y),X(CW),X(CH));
+   x.beginPath();
+   x.moveTo(SEAX+20,0);
+   x.quadraticCurveTo(SEAX-40,CH*.25,SEAX+10,CH*.5);
+   x.quadraticCurveTo(SEAX+50,CH*.75,SEAX-10,CH);
+   x.lineTo(CW,CH);
+   x.lineTo(CW,0);
+   x.fill();
    x.restore()
   }
  }
+ box(CW,-PKH,CW,PKH,'#B9D494',1);
  x.strokeStyle='#FFF6EC';
- x.lineWidth=2.4*d;
- x.beginPath();
- for(let q=0;q<COLS;q++){x.moveTo(X(q*CW+CW/2),X(g));x.lineTo(X(q*CW+CW/2),X(all-g))}
- for(let r=0;r<rowsN();r++){x.moveTo(X(g),X(r*CH+CH/2));x.lineTo(X(COLS*CW-g),X(r*CH+CH/2))}
- x.stroke();
- box(CW,-PKH,CW,PKH,'#B9D494');
- x.beginPath();
- x.moveTo(X(TX),X(TY));
- x.lineTo(X(TX),X(g));
- x.stroke();
+ x.lineCap=x.lineJoin='round';
+ x.save();
+ x.scale(k,k);
+ x.lineWidth=2.4*d/k;
+ x.stroke(hwMr(rowsN()));
+ x.restore();
  x.fillStyle='#8A5A34';
  x.fillRect(X(TX)-1.200*d,X(TY)-4*d,2.400*d,6*d);
  dot(TX,TY-200,5,'#6FA765',DINK);
@@ -58,13 +63,13 @@ function mmDraw(now){
   x.lineWidth=1.4*d;
   x.lineJoin='round';
   x.beginPath();
-  x.moveTo(a-z,e-z*.1);
-  x.lineTo(a,e-z);
-  x.lineTo(a+z,e-z*.1);
-  x.lineTo(a+z*.72,e-z*.1);
-  x.lineTo(a+z*.72,e+z*.8);
-  x.lineTo(a-z*.72,e+z*.8);
-  x.lineTo(a-z*.72,e-z*.1);
+  x.moveTo(a-z*1.04,e-z*.04);
+  x.lineTo(a+z*.06,e-z*1.03);
+  x.lineTo(a+z*.98,e-z*.14);
+  x.lineTo(a+z*.7,e-z*.1);
+  x.lineTo(a+z*.76,e+z*.76);
+  x.lineTo(a-z*.68,e+z*.84);
+  x.lineTo(a-z*.74,e-z*.08);
   x.closePath();
   x.stroke();
   x.fill()

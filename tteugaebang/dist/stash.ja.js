@@ -1008,6 +1008,8 @@ Object.assign(WA,{
 const rateOf=p=>p.bq||(U(p)=='cm'?45:60),linkY=p=>{const y=Y(p?.yarn);return y&&y.qty!==''&&y.qty!=null?y:null},r4=v=>Math.round(v*1e4)/1e4;
 const leftOf=p=>{const y=linkY(p);return y?+y.qty:p.bl??r4(1-p.rows%rateOf(p)/rateOf(p))};
 const fOf=v=>{if(v<=.004)return 0;const f=v-Math.floor(v);return f<.004?1:f},ballS=f=>.36+.64*Math.pow(Math.max(0,f),.7);
+// 실을 고르지도, 남은 양을 적지도 않은 작품은 어림값(한 볼에 60단)뿐이라 딱지로 내보이지 않는다
+const leftKnown=p=>!!p&&(!!linkY(p)||p.bl!=null||!!p.bq);
 function qn(v){
  if(v<=.004)return'なし';
  const n=Math.floor(v+.004),f=Math.max(0,v-n);

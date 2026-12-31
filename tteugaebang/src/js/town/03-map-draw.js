@@ -57,56 +57,48 @@ function twDraw(now){
  org();
  x.lineCap='round';
  x.lineJoin='round';
- grassP||=(()=>{
-  const p=new Path2D();
-  for(let y=20;y<CH;y+=32)for(let X=10;X<CW-16;X+=42){const s=(y-20)/32%2*20;p.moveTo(X+s,y);p.lineTo(X+s+5,y+6);p.lineTo(X+s+10,y)}
-  return p
- })();
+ const M=hwMap();
+ grassP=M.gr;
  // 땅과 목도리 길. 숲이 만나는 곳은 물결로 잇는다
  if(y0<0)pkGround(x,x0,y0,x1,y1);
  for(const f of vis){
   const o=cell(f),th=thm(f);
   x.fillStyle=th.g;
-  x.beginPath();
-  x.moveTo(o.x,o.y);
-  for(let X=0;X<CW;X+=30)x.quadraticCurveTo(o.x+X+15,o.y-13,o.x+X+30,o.y);
-  x.lineTo(o.x+CW,o.y+CH);
-  x.lineTo(o.x,o.y+CH);
-  for(let Y=CH;Y>0;Y-=28)x.quadraticCurveTo(o.x-13,o.y+Y-14,o.x,o.y+Y-28);
-  x.fill();
   x.save();
   x.translate(o.x,o.y);
+  x.fill(M.gd);
   x.strokeStyle=th.v;
   x.lineWidth=3.2;
   x.stroke(grassP);
   x.restore()
  }
- const lay=(p,s,col,w,ds)=>{
-  x.strokeStyle=col;
-  x.lineWidth=w;
-  x.lineCap='butt';
-  for(const f of vis){const o=cell(f);x.save();x.translate(o.x,o.y);if(ds)x.setLineDash(ds);x.stroke(p);x.stroke(s);x.restore()}
- };
- lay(RV,RH,'#B08A78',87);lay(RV,RH,'#E3B7A4',79);
- lay(RV,RH,'#F9DCC9',72);
- lay(RSV,RSH,'#F3C3B4',72);
- lay(RV,RH,'#ffffff',3,[5,9]);
- if(vis.includes(2))for(const[c,w]of[['#E3B7A4',80],['#F9DCC9',72]]){x.strokeStyle=c;x.lineWidth=w;x.lineCap='butt';x.beginPath();x.moveTo(TX,-26);x.quadraticCurveTo(TX,4,TX+vx(30)-CW/2,30);x.stroke()}
- for(const f of vis){
-  const o=cell(f);
+ // 길: 테두리 띠 → 먹선 → 안쪽 칠 → 줄무늬 → 가운데 점선. 켜마다 보이는 숲을 다 그려야 숲이 만나는 데가 깔끔하다
+ const ea=fn=>{for(const f of vis){const o=cell(f);x.save();x.translate(o.x,o.y);fn();x.restore()}};
+ x.lineCap='round';
+ x.fillStyle='#E3B7A4';
+ ea(()=>x.fill(M.rim));
+ x.fillStyle=x.strokeStyle=M.ink;
+ x.lineWidth=2.9;
+ ea(()=>{x.stroke(M.ic);x.fill(M.ir)});
+ x.fillStyle='#F9DCC9';
+ ea(()=>x.fill(M.inn));
+ x.fillStyle='#F3C3B4';
+ ea(()=>x.fill(M.stp));
+ x.strokeStyle='#ffffff';
+ x.lineWidth=3;
+ ea(()=>x.stroke(M.dsh));
+ if(vis.includes(2)){const c=M.pk.cn;x.fillStyle='#E3B7A4';x.fill(c[0]);x.fillStyle=x.strokeStyle=M.ink;x.lineWidth=2.9;x.stroke(c[1]);x.fill(c[2]);x.fillStyle='#F9DCC9';x.fill(c[3])}
+ ea(()=>{
   x.fillStyle='#E3B7A4';
-  x.beginPath();
-  x.arc(o.x+vx(CH/2),o.y+hy(CW/2),58,0,7);
-  x.fill();
+  x.fill(M.pz[0]);
   x.fillStyle='#FBE6D8';
-  x.beginPath();
-  x.arc(o.x+vx(CH/2),o.y+hy(CW/2),53,0,7);
-  x.fill();
-  x.strokeStyle='#F3C3B4';
-  x.lineWidth=5;
-  for(const q of[40,26,12]){x.beginPath();x.arc(o.x+vx(CH/2),o.y+hy(CW/2),q,0,7);x.stroke()}
-  wood(f)
- }
+  x.fill(M.pz[1]);
+  x.fillStyle=x.strokeStyle='#F3C3B4';
+  x.lineWidth=3.8;
+  x.stroke(M.pr[0]);
+  x.fill(M.pr[1])
+ });
+ for(const f of vis)wood(f);
  x.lineCap='round';
  for(const f of vis)if(thm(f).sea)seaDraw(x,cell(f),t);
  // 밤이나 모임터의 어둠은 땅에 먼저 깔고, 위에 서 있는 것들은 살짝만 물들인다
@@ -117,7 +109,7 @@ function twDraw(now){
  tint=(c,a)=>{x.globalCompositeOperation='multiply';x.fillStyle=mix('#ffffff',c,a);x.fillRect(x0,y0,T.vw,T.vh);x.globalCompositeOperation='source-over'};
  dayGround(x,DT,t);
  if(DT.g!='#ffffff')tint(DT.g,1);
- if(md>.02)tint(dk,md*(nt?.12:.45));
+ if(md>.02&&nt)tint(dk,md*.12);
  // 보이는 것만 모아서 뒤에서 앞으로
  const I=[],
  see=(X,Y,w=90,a=150,b=20)=>Y>y0-b&&Y-a<y1&&X>x0-w&&X<x1+w,
@@ -137,13 +129,8 @@ function twDraw(now){
     d.y,
     ()=>{
      if(d.t=='fl'){
-      x.fillStyle=d.c;
-      x.strokeStyle='#8A6A55';x.lineWidth=1.6;x.beginPath();for(let i=0;i<5;i++){x.moveTo(d.x+Math.sin(i*1.257)*5+4,d.y-Math.cos(i*1.257)*5);x.arc(d.x+Math.sin(i*1.257)*5,d.y-Math.cos(i*1.257)*5,4,0,7)}x.stroke();x.fill();
-      x.fillStyle='#F2C25B';
-      x.beginPath();
-      x.arc(d.x,d.y,3,0,7);
-      x.fill()
-     }else if(d.t=='tree'){const kd=(f-1)%6==3,pm=(f-1)%6==2;img(art('t'+d.c+kd+pm,()=>pm?palmS(d.c):treeS(d.c,kd),68,106),d.x,d.y,-34,-96,68,106)}else if(d.t=='mush')img(art('m'+d.c+((f-1)%6==2),()=>(f-1)%6==2?shellS(d.c):mushS(d.c),36,36),d.x,d.y,-18,-30,36,36);
+      hwFl(x,d.x,d.y,d.c)
+     }else if(d.t=='tree'){const kd=(f-1)%6==3,pm=(f-1)%6==2;img(art('t'+d.c+kd+pm+(d.v||0),()=>pm?palmS(d.c):treeS(d.c,kd,0,d.v||0),68,106),d.x,d.y,-34,-96,68,106)}else if(d.t=='mush')img(art('m'+d.c+((f-1)%6==2),()=>(f-1)%6==2?shellS(d.c):mushS(d.c),36,36),d.x,d.y,-18,-30,36,36);
      else if(d.t=='sign')boardD(x,woodN(f),d.x,d.y,15);
      else if(d.t=='quiz')qzBoard(x,d,t);
     }
@@ -164,12 +151,10 @@ function twDraw(now){
       x.fill();
       x.strokeStyle='#C9A98A';
       x.lineWidth=5;
-      x.setLineDash([9,8]);
-      x.beginPath();
-      x.moveTo(l.x-44,l.y);
-      x.lineTo(l.x+44,l.y);
-      x.stroke();
-      x.setLineDash([]);
+      x.save();
+      x.translate(l.x,l.y);
+      x.stroke(M.lot[(s+f)%4]);
+      x.restore();
       boardD(x,'빈 터',l.x,l.y,12.5,'#FFF6E6','#C9A08A')
      }
     ]);
@@ -184,20 +169,14 @@ function twDraw(now){
      if(yd)img(art('y'+yd,()=>`<svg viewBox="-32 -74 66 82">${YARD[yd]}</svg>`,66,82),l.x-54,l.y+16,-32,-74,66,82,.62);
      const g=art('w'+h.w.join(),()=>`<svg viewBox="0 0 108 40">${h.w.map(([a,b],i)=>`<g transform="translate(${54+(i-(h.w.length-1)/2)*34} 21) scale(.27)">${workArt(a,b)}</g>`).join('')}</svg>`,108,40);
      if(h.w.length){
-      x.strokeStyle=mix('#A8714B',DINK,.6);
-      x.lineWidth=4.6;
-      x.beginPath();
-      x.moveTo(l.x-56,l.y+72);
-      x.lineTo(l.x-56,l.y+34);
-      x.moveTo(l.x+56,l.y+72);
-      x.lineTo(l.x+56,l.y+34);
-      x.stroke();
+      const N=M.ln[s%2];
+      x.save();
+      x.translate(l.x,l.y);
+      crPut(x,N.p,{P:mix('#A8714B',DINK,.6)});
       x.strokeStyle='#FFF6E6';
       x.lineWidth=2.4;
-      x.beginPath();
-      x.moveTo(l.x-56,l.y+36);
-      x.quadraticCurveTo(l.x,l.y+44,l.x+56,l.y+36);
-      x.stroke();
+      x.stroke(N.s);
+      x.restore();
       img(g,l.x-54,l.y+36,0,0,108,40)
      }
     }
@@ -210,19 +189,7 @@ function twDraw(now){
       x.save();
       x.translate(l.x-84,l.y-10-Math.abs(Math.sin(t*2.6))*5);
       x.rotate(Math.sin(t*2.6+.8)*.13);
-      x.fillStyle='#FFFAF5';
-      x.strokeStyle='#5A3650';
-      x.lineWidth=2;
-      x.lineJoin='round';
-      x.beginPath();
-      x.roundRect(-13,-9,26,18,3.5);
-      x.fill();
-      x.stroke();
-      x.beginPath();
-      x.moveTo(-12,-8);
-      x.lineTo(0,2);
-      x.lineTo(12,-8);
-      x.stroke();
+      crPut(x,M.env,{F:'#FFFAF5',I:'#5A3650'});
       x.fillStyle='#E8657F';
       x.beginPath();
       x.moveTo(0,7);
@@ -231,9 +198,11 @@ function twDraw(now){
       x.fill();
       if(T.ml>1){
        x.fillStyle='#C24D6B';
-       x.beginPath();
-       x.arc(13,-10,7.5,0,7);
-       x.fill();
+       x.save();
+       x.translate(13,-10);
+       x.scale(7.6,7.6);
+       x.fill(M.pf[1]);
+       x.restore();
        x.fillStyle='#fff';
        x.font='700 9.5px sans-serif';
        x.textAlign='center';
@@ -309,7 +278,7 @@ function twDraw(now){
  for(const i of I)i[1]();
  dxPop(x,img);
  if(m.walk&&t&&now-(T.dst||0)>170){T.dst=now;(T.du||=[]).push([m.x-(m.dir||0)*6,m.y+2,now]);if(T.du.length>6)T.du.shift()}
- for(const[a,b,s]of T.du||[]){const q=(now-s)/420;if(q<1){x.globalAlpha=(1-q)*.5;x.fillStyle='#fff';x.beginPath();x.arc(a,b-q*5,2+q*5,0,7);x.fill();x.globalAlpha=1}}
+ for(const[a,b,s]of T.du||[]){const q=(now-s)/420;if(q<1){x.globalAlpha=(1-q)*.5;x.fillStyle='#fff';x.save();x.translate(a,b-q*5);x.scale(2+q*5,2+q*5);x.fill(M.pf[(s|0)%3]);x.restore();x.globalAlpha=1}}
  if(T.tap&&now-T.tap.t<500){
   const q=(now-T.tap.t)/500;
   x.strokeStyle='#fff';

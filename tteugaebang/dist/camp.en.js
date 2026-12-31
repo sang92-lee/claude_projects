@@ -212,27 +212,21 @@ function campLay(x,ci,d,f,{I,lab,img,t,now}){
  I.push([
   -1e9+cy,
   ()=>{
-   const e=(rx,ry,c,Y=0)=>{x.fillStyle=c;x.beginPath();x.ellipse(cx,cy-5+Y,rx,ry,0,0,7);x.fill()};
-   e(186,118,mix(C.mat,'#ffffff',.5));
-   e(174,107,mix(C.mat,'#4a3040',.18),4);
-   e(174,106,C.mat);
-   x.strokeStyle=DINK+'a0';
-   x.lineWidth=3.2;
-   x.beginPath();
-   x.ellipse(cx,cy-5,186.5,118.5,.012,0,7);
-   x.stroke();
-   x.strokeStyle=mix(C.mat,'#ffffff',.5);
+   const M=hwMap().mat,c=C.mat,l=mix(c,'#ffffff',.5);
+   x.save();
+   x.translate(cx,cy);
+   x.fillStyle=l;
+   x.fill(M.o);
+   x.fillStyle=mix(c,'#4a3040',.18);
+   x.fill(M.s);
+   x.fillStyle=c;
+   x.fill(M.t);
+   crPut(x,M.i,{I:mix(l,DINK,.6)});
+   x.strokeStyle=l;
    x.lineWidth=4;
-   x.setLineDash([9,8]);
-   x.beginPath();
-   x.ellipse(cx,cy-5,163,96,0,0,7);
-   x.stroke();
-   x.setLineDash([]);
-   x.strokeStyle=mix(C.mat,'#ffffff',.3);
-   x.lineWidth=3;
-   x.beginPath();
-   x.ellipse(cx,cy-5,66,36,0,0,7);
-   x.stroke()
+   x.stroke(M.st);
+   crPut(x,M.n,{N:mix(c,'#ffffff',.3)});
+   x.restore()
   }
  ]);
  if(ci)I.push([cy-100,()=>img(art('bk'+ci,()=>`<svg viewBox="-86 -114 172 126">${LAND[ci]()}</svg>`,172,126),cx,cy-100,-86,-114,172,126,BACKZ[ci])]);
@@ -261,24 +255,19 @@ function campLay(x,ci,d,f,{I,lab,img,t,now}){
     x.beginPath();
     x.ellipse(X,Y+5,37,12,0,0,7);
     x.fill();
+    const U=hwMap().cu[s%3];
+    x.save();
+    x.translate(X,Y+3);
     x.fillStyle=mix(cu,'#4a3040',.25);
-    x.beginPath();
-    x.ellipse(X,Y+2,34,11,0,0,7);
-    x.fill();
+    x.fill(U.b);
+    x.translate(0,-3);
     x.fillStyle=cu;
-    x.beginPath();
-    x.ellipse(X,Y-1,34,10.5,0,0,7);
-    x.fill();
-    x.strokeStyle=DINK+'b0';
-    x.lineWidth=2.4;
-    x.stroke();
+    x.fill(U.b);
+    crPut(x,U.i,{I:mix(cu,DINK,.6)});
     x.strokeStyle='#ffffff88';
     x.lineWidth=1.4;
-    x.setLineDash([3,3]);
-    x.beginPath();
-    x.ellipse(X,Y-1,29,7.6,0,0,7);
-    x.stroke();
-    x.setLineDash([]);
+    x.stroke(U.s);
+    x.restore();
     const a=art('p6'+h.k+h.c+h.cl+h.ac+h.y+h.hk+(me?1:0),()=>sheet6(h.k,h.c,{cloth:h.cl,acc:ACCS[h.ac]?h.ac:'',yarn:h.y,len:16,knit:true,hook:!!h.hk,sz:me?S.me.sz:{}}),BOX[2]*6*Z,BOX[3]*Z);
     if(!a)return;
     // 뜨는 박자: 손이 오가고, 고개가 까딱하고, 가끔 멈춰서 들여다본다
@@ -340,6 +329,8 @@ function campLay(x,ci,d,f,{I,lab,img,t,now}){
 }
 // 가까이 갈수록 그곳의 공기가 번진다: 노을, 별, 눈, 비, 꽃잎
 const MOOD=['#8E86C4','#FFF1F2','#FFDDBE','#EDF2FA','#B9C6D0','#767ABF'],
+// 낮에 물들이는 빛깔, 먼 곳의 세기, 가운데의 세기. 풀빛이 죽지 않는 맑은 빛깔만 쓴다(보랏빛을 통째로 덮으면 풀밭이 뿌옇게 된다). 별 언덕만 별이 보이게 가운데도 어둡다
+MOODV=[['#F0BE8E',.5,0],['#FFD9E2',.5,0],['#FFD2A6',.5,0],['#D5E3F7',.6,0],['#A9C3D8',.5,0],['#767ABF',.66,.5]],
 rgbs=(c,a)=>c+Math.round(Math.max(0,Math.min(1,a))*255).toString(16).padStart(2,'0');
 function campMood(x,q,t,dt){
  const want=T.camp!=null?1:q&&T.amb?T.amp:0;
@@ -349,16 +340,26 @@ function campMood(x,q,t,dt){
  if(A<.02)return;
  const i=T.mc,k=T.u*T.d,W=T.vw,H=T.vh,R=rnd(5),X0=T.cx,Y0=T.cy,d=q?.[2],night=skyHour()==22;
  x.setTransform(k,0,0,k,0,0);
- if(!night){x.globalCompositeOperation='multiply';x.fillStyle=mix('#ffffff',MOOD[i],A*.3);x.fillRect(0,0,W,H);x.globalCompositeOperation='source-over'}
+ if(!night){
+  // 모임터 둘레는 원래 색 그대로 맑고, 화면 가장자리만 그곳 빛깔로 살짝 물든다
+  const cx=d?d.x-X0:W/2,cy=d?d.y-Y0-14:H/2,g=x.createRadialGradient(cx,cy,170,cx,cy,620);
+  g.addColorStop(0,mix('#ffffff',MOODV[i][0],A*MOODV[i][2]));
+  g.addColorStop(1,mix('#ffffff',MOODV[i][0],A*MOODV[i][1]));
+  x.globalCompositeOperation='multiply';
+  x.fillStyle=g;
+  x.fillRect(0,0,W,H);
+  x.globalCompositeOperation='source-over'
+ }
  const dot=(X,Y,r,f)=>{x.fillStyle=f;x.beginPath();x.arc(X,Y,r,0,7);x.fill()};
  if(d&&(i==0||i>3)){
   const cx=d.x-X0,
   cy=d.y-Y0-14,
-  r=(i==0?215:150)*(1+(i?0:Math.sin(t*9)*.025+Math.sin(t*14.3)*.02)),
+  r=(i==0?330:150)*(1+(i?0:Math.sin(t*9)*.025+Math.sin(t*14.3)*.02)),
   g=x.createRadialGradient(cx,cy,4,cx,cy,r),
   c=i==0?'#FFB65A':'#FFE08A';
-  g.addColorStop(0,rgbs(c,.42*A));
-  g.addColorStop(.4,rgbs(c,.17*A));
+  g.addColorStop(0,rgbs(c,(i?.42:.46)*A));
+  g.addColorStop(.4,rgbs(c,(i?.17:.2)*A));
+  if(!i)g.addColorStop(.72,rgbs(c,.07*A));
   g.addColorStop(1,rgbs(c,0));
   x.fillStyle=g;
   x.fillRect(cx-r,cy-r,r*2,r*2)

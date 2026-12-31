@@ -44,6 +44,7 @@ Object.assign(A,{
  hpBk(){hpBk()},
  hpNew(){if(!S.town)return joinSheet();hpAsk('Leave a tip')},
  async hpSt(q,e,el){
+  if(!S.town)return toast('Try the answers above one by one. Move into the forest to see how others got past it.');
   const r=await hpDo({op:'st'},el);
   if(!r)return;
   Object.assign(HLP.d,r);

@@ -141,13 +141,7 @@ function pkGround(x,x0,y0,x1,y1){
  if(x1<X||x0>X+W)return;
  x.save();
  x.fillStyle='#CFE2AE';
- x.beginPath();
- x.moveTo(X,30);
- for(let y=0;y>-PKH;y-=40)x.quadraticCurveTo(X-14,y-20,X,y-40);
- for(let i=0;i<W;i+=40)x.quadraticCurveTo(X+i+20,-PKH-16,X+i+40,-PKH);
- for(let y=-PKH;y<0;y+=40)x.quadraticCurveTo(X+W+14,y+20,X+W,y+40);
- x.lineTo(X+W,30);
- x.fill();
+ x.fill(hwMap().pk.gd);
  x.save();
  x.beginPath();
  x.rect(X,-PKH,W,PKH);
@@ -157,27 +151,24 @@ function pkGround(x,x0,y0,x1,y1){
  x.lineWidth=3.2;
  x.stroke(grassP);
  x.restore();
- const el=(a,b,c)=>{x.fillStyle=c;x.beginPath();x.ellipse(TX,TY+18,a,b,0,0,7);x.fill()},
- road=(c,w,d)=>{
-  x.strokeStyle=c;
-  x.lineWidth=w;
-  x.setLineDash(d||[]);
-  x.lineCap='butt';
-  x.beginPath();
-  x.moveTo(TX,6);
-  x.lineTo(TX,TY+60);
-  x.stroke();
-  x.setLineDash([])
- };
- road('#E3B7A4',80);
- el(236,124,'#E3B7A4');
- road('#F9DCC9',72);
- el(230,118,'#F9DCC9');
- x.strokeStyle='#F3C3B4';
- x.lineWidth=5;
- for(const q of[.84,.66,.48]){x.beginPath();x.ellipse(TX,TY+18,230*q,118*q,0,0,7);x.stroke()}
- for(let y=TY+150;y<0;y+=56){x.fillStyle='#F3C3B4';x.fillRect(TX-36,y,72,14)}
- el(82,38,'#B9D28F');
+ // 큰 마당과 길도 숲길과 같은 손맛으로
+ const P=hwMap().pk;
+ x.lineCap=x.lineJoin='round';
+ x.fillStyle='#E3B7A4';
+ x.fill(P.rim);
+ x.fillStyle=x.strokeStyle=HW.ink;
+ x.lineWidth=2.9;
+ x.stroke(P.ic);
+ x.fill(P.ir);
+ x.fillStyle='#F9DCC9';
+ x.fill(P.inn);
+ x.fillStyle=x.strokeStyle='#F3C3B4';
+ x.lineWidth=3.8;
+ x.stroke(P.rc);
+ x.fill(P.rr);
+ x.fill(P.stp);
+ x.fillStyle='#B9D28F';
+ x.fill(P.g);
  x.restore()
 }
 function pkDraw(x,{I,lab,glow,img,see,m,t}){
@@ -189,13 +180,8 @@ function pkDraw(x,{I,lab,glow,img,see,m,t}){
    Y,
    ()=>{
     if(k=='fl'){
-     x.fillStyle=c;
-     x.strokeStyle='#8A6A55';x.lineWidth=1.6;x.beginPath();for(let i=0;i<5;i++){x.moveTo(X+Math.sin(i*1.257)*5+4,Y-Math.cos(i*1.257)*5);x.arc(X+Math.sin(i*1.257)*5,Y-Math.cos(i*1.257)*5,4,0,7)}x.stroke();x.fill();
-     x.fillStyle='#F2C25B';
-     x.beginPath();
-     x.arc(X,Y,3,0,7);
-     x.fill()
-    }else if(k=='tree')img(art('t'+c+'falsefalse',()=>treeS(c,false),68,106),X,Y,-34,-96,68,106,1.15);
+     hwFl(x,X,Y,c)
+    }else if(k=='tree')img(art('t'+c+'falsefalse'+(X|0)%3,()=>treeS(c,false,0,(X|0)%3),68,106),X,Y,-34,-96,68,106,1.15);
     else if(k=='mush')img(art('m'+c+'false',()=>mushS(c),36,36),X,Y,-18,-30,36,36);
     else if(k=='bench')img(art('bench',()=>BENCH,88,48),X,Y,-44,-40,88,48);
     else img(art('plamp',()=>PLAMP,40,94),X,Y,-20,-86,40,94)

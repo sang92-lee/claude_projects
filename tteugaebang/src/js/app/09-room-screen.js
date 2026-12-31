@@ -81,7 +81,7 @@ function draw(){
  if(so){
   drawKnit(x,k,tk,meArt.fp,on);
   label(x,k,{x:p?240:196,ty:E+42},'나',on?clock(running()):p?hm(p.sec||0):'안녕',true);
-  if(p)label(x,k,{x:Math.max(BALL.x,316),ty:E+34},'실',qn(leftOf(p)));
+  if(p&&leftKnown(p))label(x,k,{x:Math.max(BALL.x,316),ty:E+34},'실',qn(leftOf(p)));
   return
  }
  tgIn(x,k,()=>drawKnit(x,k,tk&&(on?tk*1.3:tk),meArt.fp,false));

@@ -168,26 +168,27 @@ function art(K,mk,w,h){
  a={c:null};
  tArt.set(K,a);
  if(tArt.size>170)tArt.delete(tArt.keys().next().value);
- bake(DOK.test(K)?dood(mk(),K):mk(),w*T.q,h*T.q).then(c=>a.c=c,()=>{}).finally(()=>baking--);
+ bake(DOK.test(K)?dood(mk(),K,{x:1}):mk(),w*T.q,h*T.q).then(c=>a.c=c,()=>{}).finally(()=>baking--);
  return null
 }
 const so=(p,f,s,w=3)=>`<path d="${p}" fill="${f}" stroke="${s}" stroke-width="${w}"/>`,
 dk2=(c,t=.24)=>mix(c,'#5a3040',t),
 sha=(w,h=9)=>`<ellipse cx="0" cy="2" rx="${w}" ry="${h}" fill="#4d5a3a" opacity=".2"/>`;
 const hutS=(c,lit,ho=0)=>hutDS(c,lit,ho);
-const treeS=(c,k,s)=>k?`<svg viewBox="-34 -96 68 106">${sha(24,7)}<path d="M0 0V-20" fill="none" stroke="#A8714B" stroke-width="9"/>${[0,1,2].map(i=>so(`M${-28+i*6}-${14+i*24}Q0-${4+i*24} ${28-i*6}-${14+i*24}L0-${58+i*17}Z`,mix(c,'#ffffff',i*.14),dk2(c))).join('')}</svg>`:`<svg viewBox="-34 -96 68 106">${sha(22,7)}<path d="M0 0V-26" fill="none" stroke="#A8714B" stroke-width="9"/><g transform="translate(0 -52)">${ball(c,27,[],{i:mix(dk2(c),DINK,.72),w:2.2,s})}</g></svg>`;
+const TRK=[[0,3.5,-1],[.5,-4,1.5],[-1,2.5,2.5]],
+treeS=(c,k,s,v=0)=>k?`<svg viewBox="-34 -96 68 106">${sha(24,7)}<path data-o="1" d="M${TRK[v][0]} 0Q${TRK[v][1]*.7}-11 ${TRK[v][2]*.4}-22" fill="none" stroke="#A8714B" stroke-width="9"/>${[0,1,2].map(i=>so(`M${-28+i*6}-${14+i*24}Q0-${4+i*24} ${28-i*6}-${14+i*24}L0-${58+i*17}Z`,mix(c,'#ffffff',i*.14),dk2(c))).join('')}</svg>`:`<svg viewBox="-34 -96 68 106">${sha(22,7)}<path data-o="1" d="M${TRK[v][0]} 0Q${TRK[v][1]}-15 ${TRK[v][2]}-31" fill="none" stroke="#A8714B" stroke-width="9"/><g transform="translate(${TRK[v][2]*.7} -52)${v==1?' scale(-1 1)':v==2?' rotate(13)':''}">${ball(c,27,[],{i:mix(dk2(c),DINK,.72),w:2.2,s})}</g></svg>`;
 // 해변: 야자나무, 조개와 불가사리. 바다는 숲 오른쪽 끝에 있다
 const SEAX=800,seaX=y=>SEAX+8*Math.sin(y/CH*Math.PI*10)+5*Math.sin(y/CH*Math.PI*22);
-const palmS=c=>`<svg viewBox="-34 -96 68 106">${sha(20,6)}<path d="M-2 0Q6-30-2-62" fill="none" stroke="#A97B4F" stroke-width="8"/><path d="M-1-14h7M1-28h7M0-42h7" fill="none" stroke="#7F5836" stroke-width="2.4"/>${['M-2-62Q-26-70-32-46Q-18-58-2-58Z','M-2-62Q24-72 31-46Q16-58-2-58Z','M-2-63Q-28-88-33-68Q-20-70-2-60Z','M-2-63Q22-92 32-70Q18-72-2-60Z','M-3-62Q-14-94 4-92Q10-78 1-60Z'].map((p,i)=>so(p,i%2?mix(c,'#ffffff',.18):c,dk2(c,.34),2.6)).join('')}<circle cx="-6" cy="-58" r="4.6" fill="#8A5A34"/><circle cx="3" cy="-56" r="4.6" fill="#A9713F"/></svg>`,
+const palmS=c=>`<svg viewBox="-34 -96 68 106">${sha(20,6)}<path data-o="1" d="M-2 0Q6-30-2-62" fill="none" stroke="#A97B4F" stroke-width="8"/><path d="M-1-14h7M1-28h7M0-42h7" fill="none" stroke="#7F5836" stroke-width="2.4"/>${['M-2-62Q-26-70-32-46Q-18-58-2-58Z','M-2-62Q24-72 31-46Q16-58-2-58Z','M-2-63Q-28-88-33-68Q-20-70-2-60Z','M-2-63Q22-92 32-70Q18-72-2-60Z','M-3-62Q-14-94 4-92Q10-78 1-60Z'].map((p,i)=>so(p,i%2?mix(c,'#ffffff',.18):c,dk2(c,.34),2.6)).join('')}<circle cx="-6" cy="-58" r="4.6" fill="#8A5A34"/><circle cx="3" cy="-56" r="4.6" fill="#A9713F"/></svg>`,
 shellS=c=>c=='#E8694F'?`<svg viewBox="-18 -30 36 36">${sha(11,3)}<path d="M0-24L4-15L14-14L7-7L9 2L0-3L-9 2L-7-7L-14-14L-4-15Z" fill="#F2857B" stroke="#B8574F" stroke-width="2.6" stroke-linejoin="round"/></svg>`:`<svg viewBox="-18 -30 36 36">${sha(11,3)}<path d="M-5 0Q-17-6-13-15Q-8-23 0-23T13-15Q17-6 5 0Z" fill="${c=='#F2C25B'?'#FBE3C6':'#F4C9D4'}" stroke="#B98482" stroke-width="2.6" stroke-linejoin="round"/><path d="M0-2V-19M-3-3L-8-16M3-3L8-16" fill="none" stroke="#B98482" stroke-width="1.8"/></svg>`;
 function seaDraw(x,o,t){
- const p=(g,w)=>{
+ const S=hwMap().sn,p=(g,w)=>{
   x.beginPath();
   x.moveTo(o.x+CW+400,o.y-26);
   x.lineTo(o.x+CW+60,o.y-26);
-  x.quadraticCurveTo(o.x+seaX(30)+g,o.y-24,o.x+seaX(30)+g,o.y+30);
-  for(let y=30;y<=CH-60;y+=14)x.lineTo(o.x+seaX(y)+g+Math.sin(t*.9+y*.02)*w,o.y+y);
-  x.quadraticCurveTo(o.x+seaX(CH-60)+g,o.y+CH-8,o.x+CW+60,o.y+CH-6);
+  x.quadraticCurveTo(o.x+seaX(30)+g+S[0],o.y-24,o.x+seaX(30)+g+S[0],o.y+30);
+  for(let y=30,j=0;y<=CH-60;y+=14)x.lineTo(o.x+seaX(y)+g+Math.sin(t*.9+y*.02)*w+S[j++],o.y+y);
+  x.quadraticCurveTo(o.x+seaX(CH-60)+g+S[73],o.y+CH-8,o.x+CW+60,o.y+CH-6);
   x.lineTo(o.x+CW+400,o.y+CH-6);
   x.closePath()
  };
@@ -199,23 +200,24 @@ function seaDraw(x,o,t){
  x.lineWidth=3;
  x.lineCap='round';
  for(let i=0;i<34;i++){
-  const X=o.x+850+(i*67)%330,Y=o.y+20+(i*131)%(CH-60),q=Math.sin(t*.7+i)*6;
+  const X=o.x+850+(i*67)%330,Y=o.y+20+(i*131)%(CH-60),q=Math.sin(t*.7+i)*6,z=.72+(i*53)%10/18,e=((i*29)%7-3)*.7,u=((i*41)%5-2)*.8;
+  x.lineWidth=2.5+(i*17)%5*.3;
   x.beginPath();
   x.moveTo(X+q,Y);
-  x.quadraticCurveTo(X+q+7,Y-5,X+q+14,Y);
-  x.quadraticCurveTo(X+q+21,Y+5,X+q+28,Y);
+  x.quadraticCurveTo(X+q+7*z+u,Y-5*z,X+q+14*z,Y+e*.5);
+  x.quadraticCurveTo(X+q+21*z-u,Y+5*z+e,X+q+28*z,Y+e);
   x.stroke()
  }
  x.restore()
 }
-const mushS=c=>`<svg viewBox="-18 -30 36 36">${sha(12,4)}${so('M-5 0V-10H5V0Z','#FFF6E6','#C9A08A',2.4)}${so('M-14-9Q-13-25 0-25T14-9Z',c,dk2(c),2.6)}<circle cx="-5" cy="-16" r="2.4" fill="#fff"/><circle cx="5" cy="-14" r="2" fill="#fff"/></svg>`;
+const mushS=c=>`<svg viewBox="-18 -30 36 36">${sha(12,4)}${so('M-5.5 0Q-4.5-8-4-15H4.5Q4.5-8 5.5 0Z','#FFF6E6','#C9A08A',2.4)}${so('M-14-9Q-13-25 0-25T14-9Z',c,dk2(c),2.6)}<circle cx="-5" cy="-16" r="2.4" fill="#fff"/><circle cx="5" cy="-14" r="2" fill="#fff"/></svg>`;
 // 숲마다 다른 쉼터
 const LAND=[
- ()=>`<path d="M-30-4L28-16M30-4L-28-16" fill="none" stroke="#8A5A34" stroke-width="11"/><path d="M0-14Q-30-22-18-48Q-12-40-8-44Q-10-66 6-78Q4-60 16-52Q30-30 0-14Z" fill="#F2914A" stroke="#C25A2E" stroke-width="3"/><path d="M0-16Q-14-24-4-42Q14-28 0-16Z" fill="#FFE08A"/><path d="M-76-11V-1Q-76 7 -60 7T-44-1V-11Z" fill="#96623F" stroke="#6B4028" stroke-width="3"/><ellipse data-n="1" cx="-60" cy="-11" rx="16" ry="7.500" fill="#D2A277" stroke="#6B4028" stroke-width="3.400"/><ellipse data-n="1" cx="-60" cy="-11" rx="7.500" ry="3.200" fill="none" stroke="#A8714B" stroke-width="2"/><path d="M44-11V-1Q44 7 60 7T76-1V-11Z" fill="#96623F" stroke="#6B4028" stroke-width="3"/><ellipse data-n="1" cx="60" cy="-11" rx="16" ry="7.500" fill="#D2A277" stroke="#6B4028" stroke-width="3.400"/><ellipse data-n="1" cx="60" cy="-11" rx="7.500" ry="3.200" fill="none" stroke="#A8714B" stroke-width="2"/>`,
- ()=>`<path d="M0 0V-46" fill="none" stroke="#A8714B" stroke-width="15"/><path d="${fuzz(0,-76,50,34,18,5,3)}" fill="#F7C6D0" stroke="#C98292" stroke-width="3"/><circle cx="-20" cy="-82" r="5" fill="#fff"/><circle cx="14" cy="-92" r="5" fill="#fff"/><circle cx="24" cy="-68" r="5" fill="#fff"/><path d="M-66-4v-14M-26-4v-14M-72-20h52" fill="none" stroke="#8A5A34" stroke-width="7"/>`,
+ ()=>`<path data-o="1" d="M-30-4L28-16M30-4L-28-16" fill="none" stroke="#8A5A34" stroke-width="11"/><path d="M0-14Q-30-22-18-48Q-12-40-8-44Q-10-66 6-78Q4-60 16-52Q30-30 0-14Z" fill="#F2914A" stroke="#C25A2E" stroke-width="3"/><path d="M0-16Q-14-24-4-42Q14-28 0-16Z" fill="#FFE08A"/><path d="M-76-11V-1Q-76 7 -60 7T-44-1V-11Z" fill="#96623F" stroke="#6B4028" stroke-width="3"/><ellipse data-n="1" cx="-60" cy="-11" rx="16" ry="7.500" fill="#D2A277" stroke="#6B4028" stroke-width="3.400"/><ellipse data-n="1" cx="-60" cy="-11" rx="7.500" ry="3.200" fill="none" stroke="#A8714B" stroke-width="2"/><path d="M44-11V-1Q44 7 60 7T76-1V-11Z" fill="#96623F" stroke="#6B4028" stroke-width="3"/><ellipse data-n="1" cx="60" cy="-11" rx="16" ry="7.500" fill="#D2A277" stroke="#6B4028" stroke-width="3.400"/><ellipse data-n="1" cx="60" cy="-11" rx="7.500" ry="3.200" fill="none" stroke="#A8714B" stroke-width="2"/>`,
+ ()=>`<path data-o="1" d="M0 0Q3-22-1-48" fill="none" stroke="#A8714B" stroke-width="15"/><path d="${fuzz(0,-76,50,34,18,5,3)}" fill="#F7C6D0" stroke="#C98292" stroke-width="3"/><circle cx="-20" cy="-82" r="5" fill="#fff"/><circle cx="14" cy="-92" r="5" fill="#fff"/><circle cx="24" cy="-68" r="5" fill="#fff"/><path data-o="1" d="M-66-4v-14M-26-4v-14M-72-20h52" fill="none" stroke="#8A5A34" stroke-width="7"/>`,
  ()=>`<path d="M-40 2L-26-86" fill="none" stroke="#B98A5E" stroke-width="6"/><path d="M-84-62Q-74-108-24-110Q26-104 34-54Q22-64 10-55Q-2-66-14-58Q-26-68-38-60Q-50-70-62-61Q-74-70-84-62Z" fill="#F2857B" stroke="#B8574F" stroke-width="3"/><path d="M-24-109Q-46-92-38-60Q-26-68-14-58Q-4-90-24-109ZM-24-109Q-70-100-84-62Q-74-70-62-61Q-56-94-24-109ZM-24-109Q8-96 10-55Q22-64 34-54Q26-100-24-109Z" fill="#FFF6E6" opacity=".55"/><path d="M-8 2L4-18H40L48 2" fill="none" stroke="#B98A5E" stroke-width="5"/><path d="M-12-14L-2-34L10-20H44Q48-14 42-12H6Z" fill="#8FC9DE" stroke="#4F8CA8" stroke-width="3"/><path d="M52 4V-18H58V-24H63V-18H69V-24H74V-18H80V4Z" fill="#EBCB8B" stroke="#B9914F" stroke-width="3"/><path d="M62 4V-6Q66-12 70-6V4Z" fill="#B9914F"/>`,
  ()=>`<circle cy="-24" r="28" fill="#fff" stroke="#9DB6C6" stroke-width="3"/><circle cy="-66" r="21" fill="#fff" stroke="#9DB6C6" stroke-width="3"/><path d="M-18-50Q0-38 18-50L20-42Q0-30-20-42Z" fill="#E8694F" stroke="#A8412F" stroke-width="2.5"/><circle cx="-7" cy="-70" r="2.8" fill="#3A2430"/><circle cx="7" cy="-70" r="2.8" fill="#3A2430"/><path d="M0-64l14 4l-14 3Z" fill="#F09A4A"/><path d="M-19-80Q0-100 19-80Z" fill="#8FBAD6" stroke="#4D7594" stroke-width="3"/>`,
- ()=>`<path d="M-52 0V-60M52 0V-60" fill="none" stroke="#8A5A34" stroke-width="9"/><path d="M-66-58L-46-98H46L66-58Z" fill="#E58A7A" stroke="#A85A4C" stroke-width="3"/><path d="M-22-98L-32-58M22-98L32-58M0-98V-58" fill="none" stroke="#FFF1E2" stroke-width="7"/><path d="M-38-14H38V-4H-38Z" fill="#C99368" stroke="#8A5A34" stroke-width="3"/><circle cy="-40" r="8" fill="#FFE08A" stroke="#8A5A34" stroke-width="2.5"/>`,
+ ()=>`<path data-o="1" d="M-52 0V-60M52 0V-60" fill="none" stroke="#8A5A34" stroke-width="9"/><path d="M-66-58L-46-98H46L66-58Z" fill="#E58A7A" stroke="#A85A4C" stroke-width="3"/><path d="M-22-98L-32-58M22-98L32-58M0-98V-58" fill="none" stroke="#FFF1E2" stroke-width="7"/><path d="M-38-14H38V-4H-38Z" fill="#C99368" stroke="#8A5A34" stroke-width="3"/><circle cy="-40" r="8" fill="#FFE08A" stroke="#8A5A34" stroke-width="2.5"/>`,
  ()=>`<path d="M-76 0Q-40-46 0-46T76 0Z" fill="#7E8FC0" stroke="#56659A" stroke-width="3"/><path d="M0-104l9 20l22 2l-17 14l5 21l-19-11l-19 11l5-21l-17-14l22-2Z" fill="#FFE08A" stroke="#C99A3A" stroke-width="3" stroke-linejoin="round"/><circle cx="-44" cy="-20" r="3" fill="#FFF6D8"/><circle cx="40" cy="-16" r="3" fill="#FFF6D8"/>`
 ];
 const folkS=(h,kn)=>sheetOf(h.k,h.c,{hook:h.w?.[0]?.[2],cloth:h.cl,acc:ACCS[h.ac]?h.ac:'',yarn:h.w?.[0]?.[1]||'#C24D6B',len:14,knit:kn});
@@ -223,7 +225,7 @@ const folkS=(h,kn)=>sheetOf(h.k,h.c,{hook:h.w?.[0]?.[2],cloth:h.cl,acc:ACCS[h.ac
 const deco=new Map();
 function decoOf(f){
  if(deco.has(f))return deco.get(f);
- const R=rnd(f*7+3),l=[],th=thm(f),c=cell(f),add=(t,x,y,o)=>l.push({t,x:c.x+x,y:c.y+y,...o}),tr=()=>({c:th.t[R()*3|0]});
+ const R=rnd(f*7+3),l=[],th=thm(f),c=cell(f),add=(t,x,y,o)=>l.push({t,x:c.x+x,y:c.y+y,...o}),tr=()=>({c:th.t[R()*3|0],v:l.length%3});
  LOTS.forEach(([x,y],i)=>{
   const o=x==82||x==547?-54:54;
   add('tree',x+o,y-58-R()*8,tr());
@@ -272,30 +274,17 @@ const boardD=(x,t,X,Y,z=13,bg='#F4DDB4',ed='#A8714B')=>{
  x.beginPath();
  x.ellipse(X,Y,20,5,0,0,7);
  x.fill();
- x.beginPath();
- x.moveTo(X,Y);
- x.lineTo(X,Y-27);
- x.strokeStyle=DINK;
- x.lineWidth=9.6;
- x.stroke();
- x.strokeStyle='#8A5A34';
- x.lineWidth=5.4;
- x.stroke();
+ const b=hwBd(Math.round(w),h,(Math.abs(X*3+Y*7)|0)%4),C={F:bg,H:mix(bg,'#ffffff',.55),I:mix(ed,DINK,.72),D:DINK,P:'#8A5A34'};
  x.save();
- x.translate(X,T0+h/2);
- x.rotate(Math.sin(X*.7+Y)*.035);
- x.translate(-X,-T0-h/2);
- x.fillStyle=bg;
- x.strokeStyle=mix(ed,DINK,.72);
- x.lineWidth=4;
- x.beginPath();
- x.roundRect(X-w/2,T0,w,h,5);
- x.fill();
- x.stroke();
+ x.translate(X,Y);
+ crPut(x,b.p,C);
+ x.translate(0,T0+h/2-Y);
+ x.rotate(Math.sin(X*.7+Y)*.045);
+ crPut(x,b.b,C);
  x.fillStyle='#5A3650';
  x.textAlign='center';
  x.textBaseline='middle';
- x.fillText(t,X,T0+h/2+z*.06);
+ x.fillText(t,0,z*.06);
  x.restore()
 };
 const pill=(x,k,t,X,y,z=15,bg='#FFFAF5',fg='#5A3650')=>{
@@ -364,13 +353,6 @@ function blocked(X,Y){
  return Math.abs(x-645)<24&&y>384&&y<406||Math.abs(x-645)<L[0]&&y>298+L[1]&&y<298+L[2]
 }
 let grassP=null;
-const pathOf=(fn,a,b)=>{const p=new Path2D();for(let q=a;q<=b;q+=20){const[x,y]=fn(q);q==a?p.moveTo(x,y):p.lineTo(x,y)}return p},
-RV=pathOf(y=>[vx(y),y],0,CH),
-RH=pathOf(x=>[x,hy(x)],0,CW),
-RSV=pathOf(()=>[0,0],0,0),
-RSH=new Path2D();
-for(let y=0;y<CH;y+=56){RSV.moveTo(vx(y),y);RSV.lineTo(vx(y+14),y+14)}
-for(let x=0;x<CW;x+=56){RSH.moveTo(x,hy(x));RSH.lineTo(x+14,hy(x+14))}
 /* ---------- 낙서 손맛: 여는 화면과 같은 그림체로 마을 그림을 바꾼다 ----------
    마을 그림은 SVG 글 → bake() 로 구워 쓰므로, 굽기 직전에 글만 바꾼다(dood). 크기·자리·누르는 곳·그림 열쇠는 그대로.
    먹선은 굵고 살짝 삐뚤게, 색칠은 선에서 조금 어긋나게, 그 위에 크레파스 결. bake 가 아는 것(path·g·clip-path)만 쓴다 */
@@ -379,6 +361,7 @@ const DINK='#4A3B40',
 DOK=/^(t#|m#|y\d|mb|bench|plamp|bk|ce|pkb|w)/;
 let ddN=0;
 // o.m: 모양은 그대로 두고 먹선만 굵게(코코) / o.k: 먹선 굵기 곱 / o.c: 먹색을 섞는 양(기본 .72) / o.h==0: 크레파스 결 없이
+// o.x: 크레용으로 다시 긋는다(지도 그림). 길을 잘게 펴서 느리게 출렁이게 하고, 굵기가 조금씩 다른 먹선과 빗금을 얹는다. data-o 가 붙은 굵은 줄(나무 줄기·기둥)은 먹 테두리를 두른다
 function dood(svg,K='',o={}){
  let h=7;for(const c of K+svg.length)h=Math.imul(h^c.charCodeAt(0),16777619);
  const R=rnd(h),NS='http://www.w3.org/2000/svg',
@@ -400,13 +383,45 @@ function dood(svg,K='',o={}){
   for(let i=0;i<n;i++)d+='Q'+p[i][0].toFixed(1)+' '+p[i][1].toFixed(1)+' '+m(i,(i+1)%n);
   return d+'Z'
  },
- box=(x,y,w,h,r)=>{r=Math.min(r,w/2,h/2);return r?`M${x+r} ${y}H${x+w-r}Q${x+w} ${y} ${x+w} ${y+r}V${y+h-r}Q${x+w} ${y+h} ${x+w-r} ${y+h}H${x+r}Q${x} ${y+h} ${x} ${y+h-r}V${y+r}Q${x} ${y} ${x+r} ${y}Z`:`M${x} ${y}H${x+w}V${y+h}H${x}Z`};
+ box=(x,y,w,h,r)=>{r=Math.min(r,w/2,h/2);return r?`M${x+r} ${y}H${x+w-r}Q${x+w} ${y} ${x+w} ${y+r}V${y+h-r}Q${x+w} ${y+h} ${x+w-r} ${y+h}H${x+r}Q${x} ${y+h} ${x} ${y+h-r}V${y+r}Q${x} ${y} ${x+r} ${y}Z`:`M${x} ${y}H${x+w}V${y+h}H${x}Z`},
+ // 크레용으로 다시 긋기. 다 했으면 1, 못 하는 모양이면 0(옛 방식으로)
+ hX=(e,f,s,w)=>{
+  const t=e.localName,N=k=>+e.getAttribute(k)||0,hs=s&&s!='none',fl=f&&f!='none';
+  if(e.hasAttribute('stroke-dasharray')||hs&&e.hasAttribute('opacity'))return 0;
+  if(!hs&&(!fl||e.hasAttribute('opacity')||e.hasAttribute('fill-opacity')))return 1;   // 그림자·비치는 것은 그대로
+  let S;
+  if(t=='path')S=hFlat(e.getAttribute('d')||'');
+  else if(t=='rect')S=hFlat(box(N('x'),N('y'),N('width'),N('height'),N('rx')));
+  else{const rx=t=='circle'?N('r'):N('rx'),ry=t=='circle'?N('r'):N('ry');if(rx<1.6)return 1;S=[{p:crRing(N('cx'),N('cy'),rx,ry,Math.max(9,Math.ceil((rx+ry)*1.1))),z:1}]}
+  if(!S||!S.length)return 0;
+  let a0=1e9,b0=1e9,a1=-1e9,b1=-1e9;
+  for(const q of S)for(const[x,y]of q.p){a0=Math.min(a0,x);a1=Math.max(a1,x);b0=Math.min(b0,y);b1=Math.max(b1,y)}
+  const z=zoom(e),u=1/Math.max(z,.25),dg=Math.hypot(a1-a0,b1-b0)*z,am=Math.min(1.35,.15+dg*.034,fl?.22+Math.min(a1-a0,b1-b0)*z*.06:.6)*u*(hs?1:.6),g=Math.max(7,fl?Math.min(24,dg*.45):Math.min(44,dg*.8))*u,st=Math.max(.7,Math.min(2.4,dg*.08))*u,
+  G=mk('g',{'data-cr':'1','stroke-linecap':'round','stroke-linejoin':'round'}),
+  W=S.map(q=>({z:q.z,p:q.p.length<3?q.p:hwob(q.p,q.z,R,am,g,st)})),
+  put=(q,wd,c)=>{const[C,d]=crInkD(q.p,q.z,wd,R,.1*u,Math.max(.9,Math.min(1.7,wd*.5))*u);if(C)G.append(mk('path',{d:C,fill:'none',stroke:c,'stroke-width':(wd*.8).toFixed(1)}),mk('path',{d,fill:c,stroke:'none'}))};
+  for(const k of['transform','opacity'])if(e.hasAttribute(k))G.setAttribute(k,e.getAttribute(k));
+  if(fl){
+   G.append(mk('path',{d:W.map(q=>crD(q.p,1)).join(''),fill:f,stroke:'none'}));
+   if(hs&&o.h!==0&&/^#[0-9a-f]{6}$/i.test(f)&&w>=2.3&&vb[2]>40&&z>=.6&&dg>16){
+    const lum=(parseInt(f.slice(1,3),16)*3+parseInt(f.slice(3,5),16)*6+parseInt(f.slice(5,7),16))/2550,c=mix(f,'#ffffff',lum<.5?.2:.45);
+    for(const q of W)if(q.p.length>5){const H=crHatD(q.p,R,1.5*u,8);if(H[0])G.append(mk('path',{d:H[0],fill:'none',stroke:c,'stroke-width':(.9*u).toFixed(1)}));if(H[1])G.append(mk('path',{d:H[1],fill:'none',stroke:c,'stroke-width':(1.4*u).toFixed(1)}))}
+   }
+  }
+  if(hs){
+   const a=A/Math.max(z,.6)*(z<1?.75:1),wd=fl?Math.max(w*1.4*(z<1?.8:1),Math.min(3.3*a,w<2.3?w*1.7:99)):w*1.08,c=fl?mix(s,DINK,ic):s;
+   for(const q of W){if(!fl&&e.hasAttribute('data-o'))put(q,wd+3.2*u,mix(s,DINK,.76));put(q,wd,c)}
+  }
+  e.replaceWith(G);
+  return 1
+ };
  for(const e of[...root.querySelectorAll('path,circle,ellipse,rect')]){
   if(e.closest('defs,clipPath,[data-cr]'))continue;
   const f=e.getAttribute('fill'),N=k=>+e.getAttribute(k)||0,t=e.localName,big=t=='circle'&&N('r')>=12&&!e.hasAttribute('opacity')&&/^#[0-9a-f]{6}$/i.test(f||'');
   // 선 없이 칠만 한 큰 동그라미(실뭉치 나무)는 테두리를 만들어 준다
   let s=e.getAttribute('stroke'),w=+up(e,'stroke-width')||0;
   if((!s||s=='none')&&big&&!o.m){s=mix(f,'#5a3040',.45);w=2.6}
+  if(o.x&&hX(e,f,s,w))continue;
   if(!s||s=='none')continue;                       // 그림자·눈·볼처럼 선 없는 것은 그대로
   const z=zoom(e),a=A/Math.max(z,.6)*(z<1?.75:1),fl=f&&f!='none';
   if(o.m||e.hasAttribute('data-n')){
@@ -476,6 +491,246 @@ HD=[
 ],
 hutD=(c,lit,ho=0)=>`<svg viewBox="-66 -152 132 168">${sha(62,11)}${(HD[ho]||HD[0])(c,lit)}</svg>`,
 hutDS=(c,lit,ho)=>dood(hutD(c,lit,ho),'h'+c+lit+ho);
+/* ---------- 지도 손맛 ----------
+   길·풀·팻말·꽃·깔개를 크레용으로 손으로 그린 듯: 선이 살짝 삐뚤고 굵기가 조금씩 다르다.
+   모양은 자리와 번호로 정한 씨앗에서 처음 한 번만 만들어 두고(Path2D) 프레임마다 그대로 쓴다. 그래서 선이 떨리지 않고 느려지지도 않는다.
+   선과 결은 꼬물이·실뭉치와 같은 도구(crL·crW·crInkD·crCv·crHatD)로 만든다 */
+// 점들을 st 간격으로 펴고, g 간격으로 a 만큼 느리게 출렁이게 한다(손이 살짝 빗나간 선)
+const hwob=(p,z,r,a,g=24,st=3)=>{
+ const Q=crL(p,z,st),n=Q.length;
+ if(n<3)return Q;
+ const W=crW(n,g/st,r,z),V=crW(n,g*.37/st,r,z);
+ return Q.map((q,i)=>{const u=Q[z?(i+n-1)%n:Math.max(0,i-1)],v=Q[z?(i+1)%n:Math.min(n-1,i+1)],x=v[0]-u[0],y=v[1]-u[1],l=Math.hypot(x,y)||1,o=(W(i)+V(i)*.35)*a;return[q[0]-y/l*o,q[1]+x/l*o]})
+};
+// SVG 길(d)을 촘촘한 점으로 편다: [{p:[[x,y]…],z:닫힘}]. 모르는 글자가 있으면 null
+function hFlat(d){
+ const T=d.match(/[a-zA-Z]|-?\d*\.?\d+(?:e-?\d+)?/g)||[],S=[];
+ let i=0,c='',x=0,y=0,sx=0,sy=0,px=0,py=0,P=null,pc='';
+ const n=()=>+T[i++],
+ go=()=>{if(!P){P=[[x,y]];S.push({p:P,z:0})}},
+ ln=(X,Y)=>{go();const k=Math.max(1,Math.ceil(Math.hypot(X-x,Y-y)/3));for(let j=1;j<=k;j++)P.push([x+(X-x)*j/k,y+(Y-y)*j/k]);x=X;y=Y},
+ cb=(a,b,e,f,X,Y)=>{go();const k=Math.max(2,Math.ceil((Math.hypot(a-x,b-y)+Math.hypot(e-a,f-b)+Math.hypot(X-e,Y-f))/2.5)),x0=x,y0=y;for(let j=1;j<=k;j++){const t=j/k,u=1-t;P.push([u*u*u*x0+3*u*u*t*a+3*u*t*t*e+t*t*t*X,u*u*u*y0+3*u*u*t*b+3*u*t*t*f+t*t*t*Y])}x=X;y=Y},
+ arc=(rx,ry,ph,fa,fs,X,Y)=>{
+  rx=Math.abs(rx);ry=Math.abs(ry);
+  if(!rx||!ry)return ln(X,Y);
+  go();
+  ph*=Math.PI/180;
+  const co=Math.cos(ph),si=Math.sin(ph),dx=(x-X)/2,dy=(y-Y)/2,x1=co*dx+si*dy,y1=co*dy-si*dx,L=x1*x1/(rx*rx)+y1*y1/(ry*ry);
+  if(L>1){rx*=Math.sqrt(L);ry*=Math.sqrt(L)}
+  const s=(fa!=fs?1:-1)*Math.sqrt(Math.max(0,(rx*rx*ry*ry-rx*rx*y1*y1-ry*ry*x1*x1)/(rx*rx*y1*y1+ry*ry*x1*x1||1))),c1=s*rx*y1/ry,c2=-s*ry*x1/rx,cx=co*c1-si*c2+(x+X)/2,cy=si*c1+co*c2+(y+Y)/2,a0=Math.atan2((y1-c2)/ry,(x1-c1)/rx);
+  let da=Math.atan2((-y1-c2)/ry,(-x1-c1)/rx)-a0;
+  if(fs&&da<0)da+=Math.PI*2;
+  if(!fs&&da>0)da-=Math.PI*2;
+  const k=Math.max(2,Math.ceil(Math.abs(da)*Math.max(rx,ry)/2.5));
+  for(let j=1;j<=k;j++){const t=a0+da*j/k,u=rx*Math.cos(t),v=ry*Math.sin(t);P.push([cx+u*co-v*si,cy+u*si+v*co])}
+  x=X;y=Y
+ };
+ while(i<T.length){
+  if(/[a-zA-Z]/.test(T[i]))c=T[i++];
+  const r=c>='a',C=c.toUpperCase(),ox=r?x:0,oy=r?y:0;
+  if(C=='M'){x=n()+ox;y=n()+oy;sx=x;sy=y;P=null;go();c=r?'l':'L'}
+  else if(C=='Z'){if(P){if(Math.hypot(sx-x,sy-y)>.4)ln(sx,sy);if(P.length>2)P.pop();S[S.length-1].z=1}x=sx;y=sy;P=null}
+  else if(C=='L')ln(n()+ox,n()+oy);
+  else if(C=='H')ln(n()+ox,y);
+  else if(C=='V')ln(x,n()+oy);
+  else if(C=='Q'||C=='T'){
+   let a,b;
+   if(C=='Q'){a=n()+ox;b=n()+oy}else if(pc=='Q'||pc=='T'){a=2*x-px;b=2*y-py}else{a=x;b=y}
+   const X=n()+ox,Y=n()+oy;
+   px=a;py=b;
+   cb(x+(a-x)*2/3,y+(b-y)*2/3,X+(a-X)*2/3,Y+(b-Y)*2/3,X,Y)
+  }
+  else if(C=='C'||C=='S'){
+   let a,b;
+   if(C=='C'){a=n()+ox;b=n()+oy}else if(pc=='C'||pc=='S'){a=2*x-px;b=2*y-py}else{a=x;b=y}
+   const e=n()+ox,f=n()+oy,X=n()+ox,Y=n()+oy;
+   px=e;py=f;
+   cb(a,b,e,f,X,Y)
+  }
+  else if(C=='A'){const rx=n(),ry=n(),ph=n(),fa=n(),fs=n();arc(rx,ry,ph,fa,fs,n()+ox,n()+oy)}
+  else return null;
+  if(isNaN(x+y))return null;
+  pc=C
+ }
+ return S.filter(q=>q.p.length>1)
+}
+/* 한 번 만들어 두는 지도 조각. 숲 한 칸(840×1120) 안의 자리로 만든다 */
+const HW={bd:new Map};
+function hwMap(){
+ if(HW.ok)return HW;
+ HW.ok=1;
+ HW.ink=mix('#B08A78',DINK,.42);
+ HW.fi=mix('#8A6A55',DINK,.45);
+ let rim='',inn='',ic='',ir='',stp='',dsh='';
+ const P2=d=>new Path2D(d),
+ ink=(p,z,w,r,a=.25,st=2.4)=>{const[C,d]=crInkD(p,z,w,r,a,st);ic+=C;ir+=d},
+ // 길 하나: 가운데 선 fn 을 따라 양쪽 가장자리가 따로 출렁인다. k 0 테두리 띠, 1 안쪽 칠, 2 줄무늬
+ road=(fn,L,sd)=>{
+  const r=rnd(sd),n=Math.round(L/7),A=[15,5,15,5,10,10].map(g=>crW(n,g,r,1)),
+  // 가운데 동그라미 가까이에서는 흔들림을 줄여 이음매가 맞게 한다
+  cal=q=>Math.min(1,Math.max(0,(Math.abs(q-L/2)-56)/44)),
+  hw=(q,s,k)=>{const i=Math.max(0,Math.min(n,q/L*n)),c=cal(q);return 41+(s>0?A[0](i)*3.1+A[1](i)*1.2:A[2](i)*3.1+A[3](i)*1.2)*c-(k?4.5+A[s>0?4:5](i)*c+(k>1?.7:0):0)},
+  nr=q=>{const[x,y]=fn(q),[a,b]=fn(q+1),l=Math.hypot(a-x,b-y);return[x,y,-(b-y)/l,(a-x)/l]},
+  at=(q,s,k)=>{const[x,y,u,v]=nr(q),h=hw(q,s,k)*s;return[x+u*h,y+v*h]},
+  Q=[-1.5];
+  for(let i=0;i<=n;i++)Q.push(i/n*L);
+  Q.push(L+1.5);
+  for(const k of[0,1]){const P=[...Q.map(q=>at(q,1,k)),...Q.map(q=>at(q,-1,k)).reverse()];k?inn+=crD(P,1):rim+=crD(P,1)}
+  for(const s of[1,-1])for(const[a,b]of[[-2,L/2-49.5],[L/2+49.5,L+2]]){const P=[];for(let q=a;q<b;q+=7)P.push(at(q,s,0));P.push(at(b,s,0));ink(P,false,3.6,r)}
+  for(let q=28;q<L;q+=56){const j=()=>(r()-.5)*4.6;stp+=crD([at(q+j()*.6,1,2),at(q+j()*.6,-1,2),at(q+14+j(),-1,2),at(q+14+j(),1,2)],1)}
+  for(let q=4;q<L-7;){
+   const l=3.6+r()*3.2,o=(r()-.5)*2.6,p=o+(r()-.5)*1.8;
+   if(Math.abs(q-L/2)>62){const[x,y,u,v]=nr(q),[a,b,e,f]=nr(q+l);dsh+=`M${cr1(x+u*o)} ${cr1(y+v*o)}L${cr1(a+e*p)} ${cr1(b+f*p)}`}
+   q+=l+8.5+r()*3.5
+  }
+  return[hw(0,1,0),hw(0,-1,0),hw(0,1,1),hw(0,-1,1),at]
+ },
+ v0=road(y=>[vx(y),y],CH,2211);
+ road(x=>[x,hy(x)],CW,2212);
+ // 길이 만나는 동그라미 마당
+ {
+  const r=rnd(2213),cx=vx(CH/2),cy=hy(CW/2),ring=(a,am,g)=>hwob(crRing(cx,cy,a,a*.985,Math.ceil(a*.7)+8),true,r,am,g,3),B=ring(65.5,.7,44);
+  rim+=crD(B.slice().reverse(),1);   // 길과 같은 방향으로 돌아야 겹친 데가 비지 않는다
+  ink(B,true,3.6,r,.2);
+  HW.pz=[P2(crD(ring(61.5,1.2,40),1)),P2(crD(ring(56.5,1.4,34),1))];
+  let c='',d='';
+  for(const q of[43,28,13]){const[C,D]=crInkD(ring(q,1.2+q*.022,20),true,4.8,r,.3,2);c+=C;d+=D}
+  HW.pr=[P2(c),P2(d)]
+ }
+ HW.rim=P2(rim);HW.inn=P2(inn);HW.ic=P2(ic);HW.ir=P2(ir);HW.stp=P2(stp);HW.dsh=P2(dsh);
+ // 풀: 줄은 맞추되 하나하나 자리·크기·기울기가 다르다
+ {
+  const r=rnd(2214),p=new Path2D();
+  for(let y=20;y<CH;y+=32)for(let X=10;X<CW-16;X+=42){
+   const s=(y-20)/32%2*20,a=X+s+5+(r()-.5)*10,b=y+6+(r()-.5)*8,l=5+(r()-.5)*2.6,m=5+(r()-.5)*2.6,t=(r()-.5)*3;
+   const e=a+(r()-.5)*1.4;
+   p.moveTo(a-l,b-6-t+(r()-.5)*1.6);
+   p.quadraticCurveTo(a-l*.3+(r()-.5)*1.6,b-1.2-r()*1.2,e,b);
+   p.quadraticCurveTo(a+m*.3+(r()-.5)*1.6,b-1.2-r()*1.2,a+m,b-6+t+(r()-.5)*1.6)
+  }
+  HW.gr=p
+ }
+ // 숲 한 칸의 땅: 위와 왼쪽 가장자리의 물결이 크기도 높이도 조금씩 다르다
+ {
+  const r=rnd(2290);
+  let d='M0 0';
+  for(let X=0;X<CW;){const w=24+r()*14,e=CW-X-w<20?CW-X:w;d+=`Q${cr1(X+e/2+(r()-.5)*6)} ${cr1(-9-r()*9)} ${cr1(X+e)} 0`;X+=e}
+  d+=`L${CW} ${CH}L0 ${CH}`;
+  for(let Y=CH;Y>0;){const w=22+r()*14,e=Y-w<20?Y:w;d+=`Q${cr1(-9-r()*9)} ${cr1(Y-e/2+(r()-.5)*6)} 0 ${cr1(Y-e)}`;Y-=e}
+  HW.gd=P2(d+'Z')
+ }
+ // 바닷가 선이 삐뚤게 들고 난다
+ {const r=rnd(2291),W=crW(80,7,r,0),V=crW(80,2.3,r,0);HW.sn=Array.from({length:80},(_,i)=>W(i)*7+V(i)*3)}
+ // 먼지·작은 점: 반지름 1 짜리 삐뚤한 동그라미
+ HW.pf=[0,1,2].map(v=>{const r=rnd(2292+v);return P2(crD(hwob(crRing(0,0,1,.9+r()*.12,10),true,r,.11,1.6,.22),1))});
+ // 우편함 위로 뜨는 편지
+ {const r=rnd(2295),B=hwob([[-13,-5.5],[-12.4,-9],[-9,-9.4],[0,-8.6],[9,-9.2],[12.6,-8.8],[13.2,-5],[12.6,0],[13,5.5],[12.3,9],[9,9.3],[0,8.7],[-9,9.4],[-12.6,8.8],[-13.2,5],[-12.6,0]],true,r,.35,9,1.4);HW.env=[[P2(crD(B,1)),'F',0],...crCv(B,true,2.3,'I',r,.12,1.4),...crCv([[-11.6,-7.4],[-5.5,-2],[0,2.4],[5.8,-2.4],[11.7,-7.8]],false,2,'I',r,.12,1.4)]}
+ // 빈 터의 점선: 길이와 높이가 조금씩 다른 붓 자국
+ HW.lot=[0,1,2,3].map(v=>{
+  const r=rnd(2220+v);
+  let d='';
+  for(let q=-45+r()*3;q<38;){const l=7+r()*4.5,y=(r()-.5)*2.6;d+=`M${cr1(q)} ${cr1(y)}Q${cr1(q+l/2)} ${cr1(y+(r()-.5)*2.6)} ${cr1(Math.min(45,q+l))} ${cr1(y+(r()-.5)*2.2)}`;q+=l+6.5+r()*3.5}
+  return P2(d)
+ });
+ // 꽃 여섯 가지: 꽃잎 다섯이 크기도 간격도 조금씩 다르다
+ HW.fl=[0,1,2,3,4,5].map(v=>{
+  const r=rnd(2230+v),t0=r()*6.28;
+  let d='';
+  for(let i=0;i<5;i++){const t=t0+i*1.2566+(r()-.5)*.24,q=4.9+(r()-.5),a=4.3+(r()-.5);d+=crD(hwob(crRing(Math.sin(t)*q,-Math.cos(t)*q,a,a*(.86+r()*.22),9),true,r,.4,6,1.2),1)}
+  return[P2(d),P2(crD(hwob(crRing((r()-.5)*.8,(r()-.5)*.8,3.3,3.1,8),true,r,.3,5,1),1))]
+ });
+ // 점선을 손바느질처럼: 고리 E 를 따라 길이가 조금씩 다른 땀
+ const sew=(E,r,a,b,g)=>{let d='';for(let i=0;i<E.length-a-1;){const l=a+(r()*b|0);d+='M'+E.slice(i,i+l+1).map(q=>cr1(q[0])+' '+cr1(q[1])).join('L');i+=l+g+(r()*2|0)}return P2(d)};
+ // 모임터 깔개
+ {
+  const r=rnd(2240),O=hwob(crRing(0,-5,186,118,44),true,r,3.4,74,5),T=hwob(crRing(0,-5,174,106,44),true,r,2.4,60,5);
+  HW.mat={o:P2(crD(O,1)),s:P2(crD(T.map(([x,y])=>[x,y+4]),1)),t:P2(crD(T,1)),i:crCv(O,true,3.8,'I',r,.2,2.4),st:sew(crL(hwob(crRing(0,-5,163,96,40),true,r,1.8,46,4),true,2),r,4,2,4),n:crCv(hwob(crRing(0,-5,66,36,22),true,r,2,36,3),true,3,'N',r,.25,2)}
+ }
+ // 방석
+ HW.cu=[0,1,2].map(v=>{const r=rnd(2250+v),B=hwob(crRing(0,-1,34,10.5,26),true,r,.9,26,2.4);return{b:P2(crD(B,1)),i:crCv(B,true,2.7,'I',r,.15,1.6),s:sew(crL(hwob(crRing(0,-1,29,7.6,22),true,r,.6,20,2),true,1.5),r,2,2,2)}});
+ // 집 앞 빨랫줄: 살짝 기운 기둥 둘과 늘어진 줄
+ HW.ln=[0,1].map(v=>{const r=rnd(2280+v),j=m=>(r()-.5)*m,a=j(3),b=j(3),S=[];for(let i=0;i<=16;i++){const t=i/16,u=1-t;S.push([u*u*(-56+a)+2*u*t*j(1.2)+t*t*(56+b),u*u*36+2*u*t*44+t*t*36+j(.9)])}return{p:[...crCv([[-56+j(1.5),72],[-56+j(2.4),52],[-56+a,33]],false,4.9,'P',r,.12,1.6),...crCv([[56+j(1.5),72],[56+j(2.4),52],[56+b,33]],false,4.9,'P',r,.12,1.6)],s:P2(crD(S))}});
+ // 퀴즈 물음표 동그라미
+ {const r=rnd(2260),B=hwob(crRing(0,0,11.2,10.8,16),true,r,.6,12,1.6);HW.qz=[[P2(crD(B,1)),'F',0],...crCv(B,true,3.3,'I',r,.15,1.4)]}
+ // 공원: 큰 마당과 내려오는 길
+ {
+  const r=rnd(2270),ey=TY+18,el=(a,b,am,g)=>hwob(crRing(TX,ey,a,b,Math.ceil((a+b)/9)),true,r,am,g,5),y0=TY+60,y1=-26,n=Math.round((y1-y0)/7),A=[5,2,5,2].map(g=>crW(n,g,r,0)),
+  hw=(y,s,k)=>{const i=Math.max(0,Math.min(n,(y-y0)/7)),c=Math.min(1,Math.max(0,(y1-12-y)/40));return v0[k*2+(s>0?0:1)]+(s>0?A[0](i)*2.4+A[1](i):A[2](i)*2.4+A[3](i))*c},
+  side=(s,k,a,b)=>{const P=[];for(let y=a;y<b;y+=7)P.push([TX-s*hw(y,s,k),y]);P.push([TX-s*hw(b,s,k),b]);return P},
+  po=(k,a,b)=>crD([...side(1,k,a,b),...side(-1,k,a,b).reverse()],1),O=el(238,126,2.6,70);
+  let I='',J='',st='',c='',d='';
+  const ik=(p,z,w,a=.25)=>{const[C,D]=crInkD(p,z,w,r,a,2.4);I+=C;J+=D};
+  ik(O,true,3.8);
+  for(const s of[1,-1])ik(side(s,0,ey+121,y1+2),false,3.6);
+  for(let y=TY+168;y<-30;y+=56){const j=()=>(r()-.5)*4.4,w=k=>hw(Math.min(y1,y),k,1)-.7;st+=crD([[TX-w(1),y+j()*.6],[TX+w(-1),y+j()*.6],[TX+w(-1),y+14+j()],[TX-w(1),y+14+j()]],1)}
+  for(const q of[.84,.66,.48]){const[C,D]=crInkD(el(230*q,118*q,2,40),true,4.8,r,.3,2.4);c+=C;d+=D}
+  // 공원 길과 첫 숲의 길을 잇는 토막
+  let cr_='',ci='',ck='',cj='';
+  // 숲길은 살짝 기울어 시작하므로 그 첫 점까지 이어 준다
+  {const at=(q,s,k)=>{const p=v0[4](q,s,k);return[p[0]+CW,p[1]]},e=k=>[[TX-v0[k*2],-28],at(0,1,k),at(4,1,k),at(4,-1,k),at(0,-1,k),[TX+v0[k*2+1],-28]];cr_=crD(e(0),1);ci=crD(e(1),1);for(const s of[1,-1]){const X=TX-s*v0[s>0?0:1],a=at(2,s,0),[C,D]=crInkD([[X,-29],[(X+a[0])/2,(a[1]-29)/2],a],false,3.6,r,.2,2.4);ck+=C;cj+=D}}
+  let gd=`M${CW} 30`;
+  for(let y=0;y>-PKH;){const w=30+r()*18,e=y-w<-PKH+24?y+PKH:w;gd+=`Q${cr1(CW-10-r()*9)} ${cr1(y-e/2+(r()-.5)*7)} ${CW} ${cr1(y-e)}`;y-=e}
+  for(let i=0;i<CW;){const w=30+r()*18,e=CW-i-w<24?CW-i:w;gd+=`Q${cr1(CW+i+e/2+(r()-.5)*7)} ${cr1(-PKH-10-r()*9)} ${cr1(CW+i+e)} ${-PKH}`;i+=e}
+  for(let y=-PKH;y<0;){const w=30+r()*18,e=-y-w<24?-y:w;gd+=`Q${cr1(CW*2+10+r()*9)} ${cr1(y+e/2+(r()-.5)*7)} ${CW*2} ${cr1(y+e)}`;y+=e}
+  HW.pk={gd:P2(gd+`L${CW*2} 30Z`),rim:P2(po(0,y0,y1)+crD(O.slice().reverse(),1)),ic:P2(I),ir:P2(J),inn:P2(po(1,y0,y1)+crD(el(230,118,2.2,60).reverse(),1)),stp:P2(st),rc:P2(c),rr:P2(d),g:P2(crD(el(82,38,1.8,34),1)),cn:[P2(cr_),P2(ck),P2(cj),P2(ci)]}
+ }
+ return HW
+}
+// 작은 지도의 칸: 귀가 어긋나고 변이 살짝 휜 네모(숲 칸 크기). v 로 모양이 넷
+function hwMb(w,h,v){
+ const K='m'+w+'|'+h+'|'+v;
+ let b=HW.bd.get(K);
+ if(b)return b;
+ const r=rnd(3301+v*17+h),j=m=>(r()-.5)*m,c=[[35+j(40),35+j(40)],[w-35+j(40),35+j(40)],[w-35+j(40),h-35+j(40)],[35+j(40),h-35+j(40)]],P=[];
+ for(let i=0;i<4;i++){
+  const a=c[i],n=c[(i+1)%4],p=c[(i+3)%4],ln=Math.hypot(n[0]-a[0],n[1]-a[1]),lp=Math.hypot(p[0]-a[0],p[1]-a[1]),bw=j(64);
+  P.push([a[0]+(p[0]-a[0])/lp*110,a[1]+(p[1]-a[1])/lp*110],a,[a[0]+(n[0]-a[0])/ln*110,a[1]+(n[1]-a[1])/ln*110],[(a[0]+n[0])/2-(n[1]-a[1])/ln*bw,(a[1]+n[1])/2+(n[0]-a[0])/ln*bw])
+ }
+ b=new Path2D(crD(hwob(P,true,r,16,300,36),1));
+ HW.bd.set(K,b);
+ return b
+}
+// 작은 지도의 길: 숲이 늘 때만 다시 만든다
+function hwMr(rows){
+ if(HW.mrN==rows)return HW.mr;
+ const r=rnd(3320),all=rows*CH,g=70,ln=(fn,L)=>{const n=Math.max(3,Math.round(L/220)),W=crW(n,2.2,r,0),P=[];for(let i=0;i<=n;i++)P.push(fn(g+(L-2*g)*i/n,W(i)*22));return crD(crL(P,false,50))};
+ let d='';
+ for(let q=0;q<COLS;q++)d+=ln((y,o)=>[q*CW+CW/2+o,y],all);
+ for(let q=0;q<rows;q++)d+=ln((x,o)=>[x,q*CH+CH/2+o],COLS*CW);
+ d+=crD(crL([[TX+8,TY],[TX-14,TY*.66],[TX+12,TY*.33],[TX-4,g]],false,50));
+ HW.mrN=rows;
+ return HW.mr=new Path2D(d)
+}
+// 꽃 한 송이
+function hwFl(x,X,Y,c){
+ const F=hwMap().fl[(Math.abs(X*3+Y*5)|0)%6];
+ x.save();
+ x.translate(X,Y);
+ x.strokeStyle=HW.fi;
+ x.lineWidth=2.6;
+ x.stroke(F[0]);
+ x.fillStyle=c;
+ x.fill(F[0]);
+ x.fillStyle='#F2C25B';
+ x.fill(F[1]);
+ x.restore()
+}
+// 팻말 판과 기둥: 글자 너비마다 한 번 만든다. 네 귀가 조금씩 어긋나고 변이 살짝 휜다
+function hwBd(w,h,v){
+ const K=w+'|'+h+'|'+v;
+ let b=HW.bd.get(K);
+ if(b)return b;
+ const r=rnd(977+v*131+w*7+Math.round(h)*3),j=m=>(r()-.5)*m,c=[[-w/2+j(3.4),-h/2+j(3.4)],[w/2+j(3.4),-h/2+j(3.4)],[w/2+j(3.4),h/2+j(3.4)],[-w/2+j(3.4),h/2+j(3.4)]],P=[];
+ for(let i=0;i<4;i++){
+  const a=c[i],n=c[(i+1)%4],p=c[(i+3)%4],ln=Math.hypot(n[0]-a[0],n[1]-a[1]),lp=Math.hypot(p[0]-a[0],p[1]-a[1]),bw=j(i%2?1.8:3.4);
+  P.push([a[0]+(p[0]-a[0])/lp*5,a[1]+(p[1]-a[1])/lp*5],a,[a[0]+(n[0]-a[0])/ln*5,a[1]+(n[1]-a[1])/ln*5],[(a[0]+n[0])/2-(n[1]-a[1])/ln*bw,(a[1]+n[1])/2+(n[0]-a[0])/ln*bw])
+ }
+ const B=hwob(P,true,r,.4,16,2.2),H=crHatD(B,r,1.2,10),q=[[j(1.6),1],[j(3),-13],[j(1.4),-29]];
+ b={b:[[new Path2D(crD(B,1)),'F',0],[new Path2D(H[0]),'H',.7],[new Path2D(H[1]),'H',1.1],...crCv(B,true,3.9,'I',r,.15,1.6)],p:[...crCv(q,false,9.4,'D',r,.1,1.6),...crCv(q,false,5.2,'P',r,.1,1.6)]};
+ if(HW.bd.size>140)HW.bd.clear();
+ HW.bd.set(K,b);
+ return b
+}
 function twDraw(now){
  const c=twSize();
  if(!c)return;
@@ -535,56 +790,48 @@ function twDraw(now){
  org();
  x.lineCap='round';
  x.lineJoin='round';
- grassP||=(()=>{
-  const p=new Path2D();
-  for(let y=20;y<CH;y+=32)for(let X=10;X<CW-16;X+=42){const s=(y-20)/32%2*20;p.moveTo(X+s,y);p.lineTo(X+s+5,y+6);p.lineTo(X+s+10,y)}
-  return p
- })();
+ const M=hwMap();
+ grassP=M.gr;
  // 땅과 목도리 길. 숲이 만나는 곳은 물결로 잇는다
  if(y0<0)pkGround(x,x0,y0,x1,y1);
  for(const f of vis){
   const o=cell(f),th=thm(f);
   x.fillStyle=th.g;
-  x.beginPath();
-  x.moveTo(o.x,o.y);
-  for(let X=0;X<CW;X+=30)x.quadraticCurveTo(o.x+X+15,o.y-13,o.x+X+30,o.y);
-  x.lineTo(o.x+CW,o.y+CH);
-  x.lineTo(o.x,o.y+CH);
-  for(let Y=CH;Y>0;Y-=28)x.quadraticCurveTo(o.x-13,o.y+Y-14,o.x,o.y+Y-28);
-  x.fill();
   x.save();
   x.translate(o.x,o.y);
+  x.fill(M.gd);
   x.strokeStyle=th.v;
   x.lineWidth=3.2;
   x.stroke(grassP);
   x.restore()
  }
- const lay=(p,s,col,w,ds)=>{
-  x.strokeStyle=col;
-  x.lineWidth=w;
-  x.lineCap='butt';
-  for(const f of vis){const o=cell(f);x.save();x.translate(o.x,o.y);if(ds)x.setLineDash(ds);x.stroke(p);x.stroke(s);x.restore()}
- };
- lay(RV,RH,'#B08A78',87);lay(RV,RH,'#E3B7A4',79);
- lay(RV,RH,'#F9DCC9',72);
- lay(RSV,RSH,'#F3C3B4',72);
- lay(RV,RH,'#ffffff',3,[5,9]);
- if(vis.includes(2))for(const[c,w]of[['#E3B7A4',80],['#F9DCC9',72]]){x.strokeStyle=c;x.lineWidth=w;x.lineCap='butt';x.beginPath();x.moveTo(TX,-26);x.quadraticCurveTo(TX,4,TX+vx(30)-CW/2,30);x.stroke()}
- for(const f of vis){
-  const o=cell(f);
+ // 길: 테두리 띠 → 먹선 → 안쪽 칠 → 줄무늬 → 가운데 점선. 켜마다 보이는 숲을 다 그려야 숲이 만나는 데가 깔끔하다
+ const ea=fn=>{for(const f of vis){const o=cell(f);x.save();x.translate(o.x,o.y);fn();x.restore()}};
+ x.lineCap='round';
+ x.fillStyle='#E3B7A4';
+ ea(()=>x.fill(M.rim));
+ x.fillStyle=x.strokeStyle=M.ink;
+ x.lineWidth=2.9;
+ ea(()=>{x.stroke(M.ic);x.fill(M.ir)});
+ x.fillStyle='#F9DCC9';
+ ea(()=>x.fill(M.inn));
+ x.fillStyle='#F3C3B4';
+ ea(()=>x.fill(M.stp));
+ x.strokeStyle='#ffffff';
+ x.lineWidth=3;
+ ea(()=>x.stroke(M.dsh));
+ if(vis.includes(2)){const c=M.pk.cn;x.fillStyle='#E3B7A4';x.fill(c[0]);x.fillStyle=x.strokeStyle=M.ink;x.lineWidth=2.9;x.stroke(c[1]);x.fill(c[2]);x.fillStyle='#F9DCC9';x.fill(c[3])}
+ ea(()=>{
   x.fillStyle='#E3B7A4';
-  x.beginPath();
-  x.arc(o.x+vx(CH/2),o.y+hy(CW/2),58,0,7);
-  x.fill();
+  x.fill(M.pz[0]);
   x.fillStyle='#FBE6D8';
-  x.beginPath();
-  x.arc(o.x+vx(CH/2),o.y+hy(CW/2),53,0,7);
-  x.fill();
-  x.strokeStyle='#F3C3B4';
-  x.lineWidth=5;
-  for(const q of[40,26,12]){x.beginPath();x.arc(o.x+vx(CH/2),o.y+hy(CW/2),q,0,7);x.stroke()}
-  wood(f)
- }
+  x.fill(M.pz[1]);
+  x.fillStyle=x.strokeStyle='#F3C3B4';
+  x.lineWidth=3.8;
+  x.stroke(M.pr[0]);
+  x.fill(M.pr[1])
+ });
+ for(const f of vis)wood(f);
  x.lineCap='round';
  for(const f of vis)if(thm(f).sea)seaDraw(x,cell(f),t);
  // 밤이나 모임터의 어둠은 땅에 먼저 깔고, 위에 서 있는 것들은 살짝만 물들인다
@@ -595,7 +842,7 @@ function twDraw(now){
  tint=(c,a)=>{x.globalCompositeOperation='multiply';x.fillStyle=mix('#ffffff',c,a);x.fillRect(x0,y0,T.vw,T.vh);x.globalCompositeOperation='source-over'};
  dayGround(x,DT,t);
  if(DT.g!='#ffffff')tint(DT.g,1);
- if(md>.02)tint(dk,md*(nt?.12:.45));
+ if(md>.02&&nt)tint(dk,md*.12);
  // 보이는 것만 모아서 뒤에서 앞으로
  const I=[],
  see=(X,Y,w=90,a=150,b=20)=>Y>y0-b&&Y-a<y1&&X>x0-w&&X<x1+w,
@@ -615,13 +862,8 @@ function twDraw(now){
     d.y,
     ()=>{
      if(d.t=='fl'){
-      x.fillStyle=d.c;
-      x.strokeStyle='#8A6A55';x.lineWidth=1.6;x.beginPath();for(let i=0;i<5;i++){x.moveTo(d.x+Math.sin(i*1.257)*5+4,d.y-Math.cos(i*1.257)*5);x.arc(d.x+Math.sin(i*1.257)*5,d.y-Math.cos(i*1.257)*5,4,0,7)}x.stroke();x.fill();
-      x.fillStyle='#F2C25B';
-      x.beginPath();
-      x.arc(d.x,d.y,3,0,7);
-      x.fill()
-     }else if(d.t=='tree'){const kd=(f-1)%6==3,pm=(f-1)%6==2;img(art('t'+d.c+kd+pm,()=>pm?palmS(d.c):treeS(d.c,kd),68,106),d.x,d.y,-34,-96,68,106)}else if(d.t=='mush')img(art('m'+d.c+((f-1)%6==2),()=>(f-1)%6==2?shellS(d.c):mushS(d.c),36,36),d.x,d.y,-18,-30,36,36);
+      hwFl(x,d.x,d.y,d.c)
+     }else if(d.t=='tree'){const kd=(f-1)%6==3,pm=(f-1)%6==2;img(art('t'+d.c+kd+pm+(d.v||0),()=>pm?palmS(d.c):treeS(d.c,kd,0,d.v||0),68,106),d.x,d.y,-34,-96,68,106)}else if(d.t=='mush')img(art('m'+d.c+((f-1)%6==2),()=>(f-1)%6==2?shellS(d.c):mushS(d.c),36,36),d.x,d.y,-18,-30,36,36);
      else if(d.t=='sign')boardD(x,woodN(f),d.x,d.y,15);
      else if(d.t=='quiz')qzBoard(x,d,t);
     }
@@ -642,12 +884,10 @@ function twDraw(now){
       x.fill();
       x.strokeStyle='#C9A98A';
       x.lineWidth=5;
-      x.setLineDash([9,8]);
-      x.beginPath();
-      x.moveTo(l.x-44,l.y);
-      x.lineTo(l.x+44,l.y);
-      x.stroke();
-      x.setLineDash([]);
+      x.save();
+      x.translate(l.x,l.y);
+      x.stroke(M.lot[(s+f)%4]);
+      x.restore();
       boardD(x,'空き地',l.x,l.y,12.5,'#FFF6E6','#C9A08A')
      }
     ]);
@@ -662,20 +902,14 @@ function twDraw(now){
      if(yd)img(art('y'+yd,()=>`<svg viewBox="-32 -74 66 82">${YARD[yd]}</svg>`,66,82),l.x-54,l.y+16,-32,-74,66,82,.62);
      const g=art('w'+h.w.join(),()=>`<svg viewBox="0 0 108 40">${h.w.map(([a,b],i)=>`<g transform="translate(${54+(i-(h.w.length-1)/2)*34} 21) scale(.27)">${workArt(a,b)}</g>`).join('')}</svg>`,108,40);
      if(h.w.length){
-      x.strokeStyle=mix('#A8714B',DINK,.6);
-      x.lineWidth=4.6;
-      x.beginPath();
-      x.moveTo(l.x-56,l.y+72);
-      x.lineTo(l.x-56,l.y+34);
-      x.moveTo(l.x+56,l.y+72);
-      x.lineTo(l.x+56,l.y+34);
-      x.stroke();
+      const N=M.ln[s%2];
+      x.save();
+      x.translate(l.x,l.y);
+      crPut(x,N.p,{P:mix('#A8714B',DINK,.6)});
       x.strokeStyle='#FFF6E6';
       x.lineWidth=2.4;
-      x.beginPath();
-      x.moveTo(l.x-56,l.y+36);
-      x.quadraticCurveTo(l.x,l.y+44,l.x+56,l.y+36);
-      x.stroke();
+      x.stroke(N.s);
+      x.restore();
       img(g,l.x-54,l.y+36,0,0,108,40)
      }
     }
@@ -688,19 +922,7 @@ function twDraw(now){
       x.save();
       x.translate(l.x-84,l.y-10-Math.abs(Math.sin(t*2.6))*5);
       x.rotate(Math.sin(t*2.6+.8)*.13);
-      x.fillStyle='#FFFAF5';
-      x.strokeStyle='#5A3650';
-      x.lineWidth=2;
-      x.lineJoin='round';
-      x.beginPath();
-      x.roundRect(-13,-9,26,18,3.5);
-      x.fill();
-      x.stroke();
-      x.beginPath();
-      x.moveTo(-12,-8);
-      x.lineTo(0,2);
-      x.lineTo(12,-8);
-      x.stroke();
+      crPut(x,M.env,{F:'#FFFAF5',I:'#5A3650'});
       x.fillStyle='#E8657F';
       x.beginPath();
       x.moveTo(0,7);
@@ -709,9 +931,11 @@ function twDraw(now){
       x.fill();
       if(T.ml>1){
        x.fillStyle='#C24D6B';
-       x.beginPath();
-       x.arc(13,-10,7.5,0,7);
-       x.fill();
+       x.save();
+       x.translate(13,-10);
+       x.scale(7.6,7.6);
+       x.fill(M.pf[1]);
+       x.restore();
        x.fillStyle='#fff';
        x.font='700 9.5px sans-serif';
        x.textAlign='center';
@@ -787,7 +1011,7 @@ function twDraw(now){
  for(const i of I)i[1]();
  dxPop(x,img);
  if(m.walk&&t&&now-(T.dst||0)>170){T.dst=now;(T.du||=[]).push([m.x-(m.dir||0)*6,m.y+2,now]);if(T.du.length>6)T.du.shift()}
- for(const[a,b,s]of T.du||[]){const q=(now-s)/420;if(q<1){x.globalAlpha=(1-q)*.5;x.fillStyle='#fff';x.beginPath();x.arc(a,b-q*5,2+q*5,0,7);x.fill();x.globalAlpha=1}}
+ for(const[a,b,s]of T.du||[]){const q=(now-s)/420;if(q<1){x.globalAlpha=(1-q)*.5;x.fillStyle='#fff';x.save();x.translate(a,b-q*5);x.scale(2+q*5,2+q*5);x.fill(M.pf[(s|0)%3]);x.restore();x.globalAlpha=1}}
  if(T.tap&&now-T.tap.t<500){
   const q=(now-T.tap.t)/500;
   x.strokeStyle='#fff';
@@ -1759,7 +1983,7 @@ Object.assign(WA,{
  }
 });
 /* ---------- 우편함: 뜨친끼리 쪽지. 받는 사람만 보고 30일 뒤 사라진다 ---------- */
-const mbxS=f=>`<svg viewBox="-22 -56 44 60"><ellipse cx="0" cy="1" rx="13" ry="3.5" fill="#3a2033" opacity=".16"/><path d="M0 0V-24" stroke="#8A5A34" stroke-width="5" stroke-linecap="round"/><path d="M-15-24V-38a10 10 0 0 1 10-10H9a8 8 0 0 1 8 8V-24Z" fill="${f?'#E8657F':'#7FA8C9'}" stroke="#5A3650" stroke-width="2.5" stroke-linejoin="round"/><path d="M-15-38a10 10 0 0 1 20 0V-24H-15Z" fill="#FFFAF5" stroke="#5A3650" stroke-width="2.5" stroke-linejoin="round"/><path d="M-9-34H-1" stroke="#5A3650" stroke-width="2.5" stroke-linecap="round"/>${f?'<path d="M12-40V-55H21V-48H12" fill="#F5CB6B" stroke="#5A3650" stroke-width="2.2" stroke-linejoin="round"/>':''}</svg>`;
+const mbxS=f=>`<svg viewBox="-22 -56 44 60"><ellipse cx="0" cy="1" rx="13" ry="3.5" fill="#3a2033" opacity=".16"/><path data-o="1" d="M0 0Q1.5-12-.5-25" fill="none" stroke="#8A5A34" stroke-width="5" stroke-linecap="round"/><path d="M-15-24V-38a10 10 0 0 1 10-10H9a8 8 0 0 1 8 8V-24Z" fill="${f?'#E8657F':'#7FA8C9'}" stroke="#5A3650" stroke-width="2.5" stroke-linejoin="round"/><path d="M-15-38a10 10 0 0 1 20 0V-24H-15Z" fill="#FFFAF5" stroke="#5A3650" stroke-width="2.5" stroke-linejoin="round"/><path d="M-9-34H-1" stroke="#5A3650" stroke-width="2.5" stroke-linecap="round"/>${f?'<path d="M12-40V-55H21V-48H12" fill="#F5CB6B" stroke="#5A3650" stroke-width="2.2" stroke-linejoin="round"/>':''}</svg>`;
 let MLW=null,MLL=[];
 const mailAt=async h=>{
  if(!S.town)return joinSheet();
@@ -1814,13 +2038,10 @@ Object.assign(WA,{
 function qzBoard(x,d,t){
  boardD(x,'クイズ',d.x,d.y,15,'#FFE9A8','#C98F2E');
  const y=d.y-72-Math.abs(Math.sin((t||0)*2.4+d.x))*5;
- x.fillStyle='#E8758F';
- x.strokeStyle=mix('#A93555',DINK,.6);
- x.lineWidth=3.2;
- x.beginPath();
- x.arc(d.x,y,11,0,7);
- x.fill();
- x.stroke();
+ x.save();
+ x.translate(d.x,y);
+ crPut(x,hwMap().qz,{F:'#E8758F',I:mix('#A93555',DINK,.6)});
+ x.restore();
  x.fillStyle='#fff';
  x.font='800 15px "Pretendard Variable",Pretendard,sans-serif';
  x.textAlign='center';

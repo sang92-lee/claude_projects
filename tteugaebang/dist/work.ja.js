@@ -534,11 +534,15 @@ const WA={
  async noPic(id){const p=P(id),o=p.pic;p.pic='';p.noAuto=1;save();render();openP(id);await del('blob',o)}
 };
 let rdP=null;
+// 갓 만든 작품에 한꺼번에 넣은 단: 전에 떠 둔 것이면 오늘 기록·보물에 넣지 않고 작품 단수만 맞춘다
+WA.rowOld=()=>{const q=rdP;rdP=null;close();const p=q&&P(q[0]);if(!p)return;p.rows=q[1];p.lt=Date.now();save();render();toast(`${q[1]}${U(p)}から続けます。今日の記録には入れていません`)};
+WA.rowNow=()=>{const q=rdP;rdP=null;close();if(q&&P(q[0]))setRows(P(q[0]),q[1],1)};
 WA.rowDn=()=>{const q=rdP;rdP=null;close();if(q&&P(q[0]))setRows(P(q[0]),q[1],1)};
 function setRows(p,n,sure){
  const d=r1(n-p.rows),u=U(p);
  if(!d)return toast(`${n}${u}のままです`);
  if(d<=-3&&!sure){rdP=[p.id,n];return sheet(`<h2>${n}${u}に減らしますか？</h2><p>今は${p.rows}${u}です。${r1(-d)}${u}減ります。</p><div class="row"><button class="btn" data-a="close">そのままにする</button><button class="btn main" data-a="rowDn">減らす</button></div>`.replace('段に','段に'))}
+ if(!sure&&!p.rows&&d>=10&&!S.timer&&!p.pq&&!p.sec&&p.created&&Date.now()-p.created<864e5&&!(day(dk()).w||{})[p.id]?.r){rdP=[p.id,n];return sheet(`<h2>今日編んだ分ですか？</h2><p>前に編んであった分なら、今日の記録には入れません。</p><div class="row"><button class="btn" data-a="rowNow">今日編みました</button><button class="btn main" data-a="rowOld">前に編んだ分です</button></div>`)}
  bump(p,d);
  const pq=p.pq,pc=d>0&&pq&&Date.now()-pq.t<9e5?pcAdd(p,pq.s,d):0;
  if(pc){save();return pcShow(p,pq.s,d,pc)}

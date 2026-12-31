@@ -8,7 +8,7 @@ const T={
  me:null,
  path:[],
  woods:new Map(),
- last:6,
+ last:8,
  ask:{},
  near:'',
  fade:0,
@@ -30,7 +30,7 @@ function art(K,mk,w,h){
  baking++;
  a={c:null};
  tArt.set(K,a);
- if(tArt.size>170)tArt.delete(tArt.keys().next().value);
+ if(tArt.size>(T.vw*T.vh>9e5?250:170))tArt.delete(tArt.keys().next().value);
  bake(DOK.test(K)?dood(mk(),K,{x:1}):mk(),w*T.q,h*T.q).then(c=>a.c=c,()=>{}).finally(()=>baking--);
  return null
 }
@@ -74,6 +74,10 @@ function seaDraw(x,o,t){
  x.restore()
 }
 const mushS=c=>`<svg viewBox="-18 -30 36 36">${sha(12,4)}${so('M-5.5 0Q-4.5-8-4-15H4.5Q4.5-8 5.5 0Z','#FFF6E6','#C9A08A',2.4)}${so('M-14-9Q-13-25 0-25T14-9Z',c,dk2(c),2.6)}<circle cx="-5" cy="-16" r="2.4" fill="#fff"/><circle cx="5" cy="-14" r="2" fill="#fff"/></svg>`;
+// 숲 갈래마다 다른 나무와 작은 것(버섯, 조개, 떨어진 귤, 꼬마 양). 귤숲과 양떼 언덕 그림은 00-new-woods.js
+const treeA=(k,c,v=0,s)=>k==2?palmS(c):k>5?FOREST.tree[k-6](c,v,s):treeS(c,k==3,s,v),
+twTree=(img,k,c,v,X,Y)=>{v||=0;const q=k==2?'p':k==3?'k':k>5?'n'+k+'_':'';img(art('t'+c+q+v,()=>treeA(k,c,v,0),68,106),X,Y,-34,-96,68,106)},
+twTiny=(img,k,c,X,Y)=>{const i=k>5?Math.max(0,['#E8694F','#F2C25B','#B99BD0'].indexOf(c)):0;img(art('m'+(k>5?'#'+k+'_'+i:c+(k==2?'s':'')),()=>k==2?shellS(c):k>5?FOREST.tiny[k-6](i):mushS(c),36,36),X,Y,-18,-30,36,36)};
 // 숲마다 다른 쉼터
 const LAND=[
  ()=>`<path data-o="1" d="M-30-4L28-16M30-4L-28-16" fill="none" stroke="#8A5A34" stroke-width="11"/><path d="M0-14Q-30-22-18-48Q-12-40-8-44Q-10-66 6-78Q4-60 16-52Q30-30 0-14Z" fill="#F2914A" stroke="#C25A2E" stroke-width="3"/><path d="M0-16Q-14-24-4-42Q14-28 0-16Z" fill="#FFE08A"/><path d="M-76-11V-1Q-76 7 -60 7T-44-1V-11Z" fill="#96623F" stroke="#6B4028" stroke-width="3"/><ellipse data-n="1" cx="-60" cy="-11" rx="16" ry="7.500" fill="#D2A277" stroke="#6B4028" stroke-width="3.400"/><ellipse data-n="1" cx="-60" cy="-11" rx="7.500" ry="3.200" fill="none" stroke="#A8714B" stroke-width="2"/><path d="M44-11V-1Q44 7 60 7T76-1V-11Z" fill="#96623F" stroke="#6B4028" stroke-width="3"/><ellipse data-n="1" cx="60" cy="-11" rx="16" ry="7.500" fill="#D2A277" stroke="#6B4028" stroke-width="3.400"/><ellipse data-n="1" cx="60" cy="-11" rx="7.500" ry="3.200" fill="none" stroke="#A8714B" stroke-width="2"/>`,
@@ -81,7 +85,8 @@ const LAND=[
  ()=>`<path d="M-40 2L-26-86" fill="none" stroke="#B98A5E" stroke-width="6"/><path d="M-84-62Q-74-108-24-110Q26-104 34-54Q22-64 10-55Q-2-66-14-58Q-26-68-38-60Q-50-70-62-61Q-74-70-84-62Z" fill="#F2857B" stroke="#B8574F" stroke-width="3"/><path d="M-24-109Q-46-92-38-60Q-26-68-14-58Q-4-90-24-109ZM-24-109Q-70-100-84-62Q-74-70-62-61Q-56-94-24-109ZM-24-109Q8-96 10-55Q22-64 34-54Q26-100-24-109Z" fill="#FFF6E6" opacity=".55"/><path d="M-8 2L4-18H40L48 2" fill="none" stroke="#B98A5E" stroke-width="5"/><path d="M-12-14L-2-34L10-20H44Q48-14 42-12H6Z" fill="#8FC9DE" stroke="#4F8CA8" stroke-width="3"/><path d="M52 4V-18H58V-24H63V-18H69V-24H74V-18H80V4Z" fill="#EBCB8B" stroke="#B9914F" stroke-width="3"/><path d="M62 4V-6Q66-12 70-6V4Z" fill="#B9914F"/>`,
  ()=>`<circle cy="-24" r="28" fill="#fff" stroke="#9DB6C6" stroke-width="3"/><circle cy="-66" r="21" fill="#fff" stroke="#9DB6C6" stroke-width="3"/><path d="M-18-50Q0-38 18-50L20-42Q0-30-20-42Z" fill="#E8694F" stroke="#A8412F" stroke-width="2.5"/><circle cx="-7" cy="-70" r="2.8" fill="#3A2430"/><circle cx="7" cy="-70" r="2.8" fill="#3A2430"/><path d="M0-64l14 4l-14 3Z" fill="#F09A4A"/><path d="M-19-80Q0-100 19-80Z" fill="#8FBAD6" stroke="#4D7594" stroke-width="3"/>`,
  ()=>`<path data-o="1" d="M-52 0V-60M52 0V-60" fill="none" stroke="#8A5A34" stroke-width="9"/><path d="M-66-58L-46-98H46L66-58Z" fill="#E58A7A" stroke="#A85A4C" stroke-width="3"/><path d="M-22-98L-32-58M22-98L32-58M0-98V-58" fill="none" stroke="#FFF1E2" stroke-width="7"/><path d="M-38-14H38V-4H-38Z" fill="#C99368" stroke="#8A5A34" stroke-width="3"/><circle cy="-40" r="8" fill="#FFE08A" stroke="#8A5A34" stroke-width="2.5"/>`,
- ()=>`<path d="M-76 0Q-40-46 0-46T76 0Z" fill="#7E8FC0" stroke="#56659A" stroke-width="3"/><path d="M0-104l9 20l22 2l-17 14l5 21l-19-11l-19 11l5-21l-17-14l22-2Z" fill="#FFE08A" stroke="#C99A3A" stroke-width="3" stroke-linejoin="round"/><circle cx="-44" cy="-20" r="3" fill="#FFF6D8"/><circle cx="40" cy="-16" r="3" fill="#FFF6D8"/>`
+ ()=>`<path d="M-76 0Q-40-46 0-46T76 0Z" fill="#7E8FC0" stroke="#56659A" stroke-width="3"/><path d="M0-104l9 20l22 2l-17 14l5 21l-19-11l-19 11l5-21l-17-14l22-2Z" fill="#FFE08A" stroke="#C99A3A" stroke-width="3" stroke-linejoin="round"/><circle cx="-44" cy="-20" r="3" fill="#FFF6D8"/><circle cx="40" cy="-16" r="3" fill="#FFF6D8"/>`,
+ ...FOREST.land
 ];
 const folkS=(h,kn)=>sheetOf(h.k,h.c,{hook:h.w?.[0]?.[2],cloth:h.cl,acc:ACCS[h.ac]?h.ac:'',yarn:h.w?.[0]?.[1]||'#C24D6B',len:14,knit:kn});
 // 숲마다 늘 같은 자리에 나무와 꽃
@@ -129,8 +134,8 @@ function lotWild(x,f,s,l,I,img){
   if(lotWM.size>200)lotWM.clear();
   lotWM.set(f*12+s,d)
  }
- const kd=(f-1)%6==3,pm=(f-1)%6==2,X=l.x+d.tx,Y=l.y+d.ty;
- I.push([Y,()=>img(art('t'+d.c+kd+pm+d.v,()=>pm?palmS(d.c):treeS(d.c,kd,0,d.v),68,106),X,Y,-34,-96,68,106)]);
+ const X=l.x+d.tx,Y=l.y+d.ty;
+ I.push([Y,()=>twTree(img,thk(f),d.c,d.v,X,Y)]);
  for(const[a,b,c]of d.fl)I.push([l.y+b,()=>hwFl(x,l.x+a,l.y+b,c)])
 }
 /* 새 이웃: 우리 숲에 못 보던 집이 생기면 사흘 동안 이름표를 달고, 코코가 한 번 알려 준다. 들러 보면 이름표를 뗀다.
@@ -154,7 +159,7 @@ async function wood(f,force){
  T.ask[f]=n+9000;
  try{
   const r=await api('wood?f='+f);
-  T.last=Math.max(6,r.last);
+  T.last=Math.max(8,r.last);
   T.err=0;
   T.woods.set(f,{at:Date.now(),m:new Map(r.l.map(h=>[h.s,h]))});
   if(S.town?.f==f)nbSee(r.l);
@@ -219,22 +224,15 @@ function twSize(){
  const q=Math.min(3.2,u0*d*1.25);
  if(T.q!=q){T.q=q;tArt.clear()}return c
 }
-const rowsN=()=>Math.ceil(T.last/COLS),
-colsN=()=>Math.min(COLS,T.last),
-clampCam=dt=>{
- // 한계선이 갑자기 바뀌지 않게: 공원 아래로 다가갈수록 위가 열리고, 바뀐 한계는 천천히 따라간다
- const sm=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)},
- pk=T.me.y<0||T.cy+T.vh/2<0,
- A=CW-30,
- B=CW*2+30-T.vw,
- s=pk?1:sm(Math.min(T.cx-A,B-T.cx)/170),
- L=[];
- for(const[c,sz,view]of[['cx',colsN()*CW,T.vw],['cy',rowsN()*CH,T.vh]]){
-  let a=c=='cy'?-210-(PKH-190)*s:-140/* 구석 집이 작은 지도에 깔리지 않게 바깥까지 보여준다 */,
-  m=sz-view+(c=='cy'?96:colsN()==COLS&&(Math.floor((T.cy+T.vh/2)/CH)*COLS+COLS-1)%6==2?150:110);
-  if(c=='cx'&&pk){a=A;m=B}if(m<a)a=m=(a+m)/2;
+// 카메라가 갈 수 있는 끝. 지도 바깥(빽빽한 숲)이 조금 보일 만큼만 남긴다
+const clampCam=dt=>{
+ const L=[],R=fAt(2,Math.floor((T.cy+T.vh/2)/CH));
+ for(const[a0,sz,view,e]of[[-140/* 구석 집이 작은 지도에 깔리지 않게 바깥까지 보여준다 */,COLS*CW,T.vw,isWood(R)&&thm(R).sea?150:110],[rowLo()*CH-210,(rowHi()+1)*CH,T.vh,96]]){
+  let a=a0,m=sz-view+e;
+  if(m<a)a=m=(a+m)/2;
   L.push(a,m)
  }
+ // 한계선이 바뀌면(바닷가 줄로 넘어갈 때) 천천히 따라간다
  const o=T.L,
  p=T.Lm,
  far=!o||!dt||!p||p[2]!=T.vw||p[3]!=T.vh||Math.hypot(T.me.x-p[0],T.me.y-p[1])>160||Math.hypot(T.cx-p[4],T.cy-p[5])>400,
@@ -245,15 +243,15 @@ clampCam=dt=>{
  T.Lm=[T.me.x,T.me.y,T.vw,T.vh,T.cx,T.cy]
 };
 // 집과 쉼터는 뚫고 지나가지 못한다
-const LANDB=[[34,-22,2],[18,-22,2],[62,-40,2],[28,-26,2],[46,-24,2],[56,-28,2]];
+const LANDB=[[34,-22,2],[18,-22,2],[62,-40,2],[28,-26,2],[46,-24,2],[56,-28,2],...FOREST.box];
 function blocked(X,Y){
  const f=cellAt(X,Y);
  if(f<0)return pkBlock(X,Y);
  if(!isWood(f))return true;
  const c=cell(f),x=X-c.x,y=Y-c.y;
- if((f-1)%6==2&&x>SEAX-16)return true;
+ if(thm(f).sea&&x>SEAX-16)return true;
  {const l=lotsOf(f);for(let i=0;i<12;i++){const[a,b]=l[i];if(Math.abs(x-a)<56&&y>b-50&&y<b+3)return!!T.woods.get(f)?.m.has(i)}}
- const L=LANDB[(f-1)%6];
+ const L=LANDB[thk(f)];
  return Math.abs(x-645)<24&&y>384&&y<406||Math.abs(x-645)<L[0]&&y>298+L[1]&&y<298+L[2]
 }
 let grassP=null;

@@ -1,5 +1,5 @@
 /* ---------- 지도 바깥: 들어갈 수 없는 빽빽한 숲 ---------- */
-// 숲 칸과 공원 밖은 평평한 초록 대신 나무 머리가 겹겹이 선 숲으로 그린다. 걸을 수 있는 곳은 그대로다(그림만).
+// 숲 칸 밖은 평평한 초록 대신 나무 머리가 겹겹이 선 숲으로 그린다. 걸을 수 있는 곳은 그대로다(그림만).
 // 그림은 처음 한 번만 구워 둔다: 바닥에 까는 무늬 한 장(OW.t), 가로 띠(OW.h), 세로 띠(OW.v). 그 뒤로는 프레임마다 붙이기만 한다
 const OW={S:2,W:420,H:360,t:null,h:null,v:null};
 // 나무 머리 하나: 삐뚤한 동그라미에 짙은 초록 테두리, 옅은 결 두 줄. k 는 초록 세 가지
@@ -56,7 +56,7 @@ function owBake(){
  }
 }
 // 화면에 지도 바깥이 걸려 있는가(안쪽만 보일 때는 아무것도 안 그린다)
-const owSeen=(x0,y0,x1,y1)=>x0<0||y0<0||x1>colsN()*CW||y1>rowsN()*CH||T.last%COLS>0;
+const owSeen=(x0,y0,x1,y1)=>x0<0||y0<rowLo()*CH||x1>COLS*CW||y1>(rowHi()+1)*CH||(T.last-8)%3>0;
 // 맨 먼저: 바닥 무늬를 화면에 걸린 만큼만 깐다. 그 위에 숲 칸과 공원 땅이 덮인다
 function owBack(x,x0,y0,x1,y1){
  if(!OW.t)owBake();
@@ -69,7 +69,7 @@ function owEdge(x,vis,x0,y0,x1,y1){
  const h=(X,Y)=>{if(X<x1&&X+920>x0&&Y<y1&&Y+88>y0)x.drawImage(OW.h,X,Y,920,88)},
  v=(X,Y)=>{if(X<x1&&X+88>x0&&Y<y1&&Y+1200>y0)x.drawImage(OW.v,X,Y,88,1200)};
  for(const f of vis){
-  const o=cell(f),C=(f-1)%COLS,sea=thm(f).sea,up=isWood(f-COLS),dn=isWood(f+COLS);
+  const o=cell(f),[C,r]=gAt(f),sea=thm(f).sea,up=gOp(fAt(C,r-1)),dn=gOp(fAt(C,r+1));
   if(sea){
    // 바다는 칸 오른쪽 밖으로 400 까지 나간다. 위 끝(-26)과 아래 끝(CH-6)이 곧은 선이라 숲이 물가를 덮게 한다
    h(o.x+(up?CW-16:SEAX-70),o.y-26-74);
@@ -77,7 +77,7 @@ function owEdge(x,vis,x0,y0,x1,y1){
    h(o.x+CW-16,o.y+CH-6-22);
    if(!dn)h(o.x-40,o.y+CH-22)
   }else{
-   if(C==COLS-1||!isWood(f+1))v(o.x+CW-18,o.y-40);
+   if(!gOp(fAt(C+1,r)))v(o.x+CW-18,o.y-40);
    if(!dn)h(o.x-40,o.y+CH-22)
   }
  }

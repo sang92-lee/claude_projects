@@ -25,7 +25,7 @@ function twDraw(now){
   T.path=[];
   T.then=null;
   const v=225*dt,nx=m.x+jv.x*v,ny=m.y+jv.y*v,in0=blocked(m.x,m.y);
-  if(in0?!!cellAt(nx,ny)&&(cellAt(nx,ny)<0||isWood(cellAt(nx,ny))):!blocked(nx,ny)){m.x=nx;m.y=ny}else if(!blocked(nx,m.y))m.x=nx;
+  if(in0?gOp(cellAt(nx,ny)):!blocked(nx,ny)){m.x=nx;m.y=ny}else if(!blocked(nx,m.y))m.x=nx;
   else if(!blocked(m.x,ny))m.y=ny;
   m.walk=sl>.12?1:0;
   T.follow=1;
@@ -44,15 +44,16 @@ function twDraw(now){
  if(T.follow&&!T.drag){
   const q=T.camp!=null&&T.back,
   X=(q?q.x:m.x+(T.jv?.x||0)*34)-T.vw/2,
-  Y=q?q.y-T.vh*.44:m.y+(T.jv?.y||0)*34-T.vh*(.5+.2*(v=>v*v*(3-2*v))(Math.max(0,Math.min(1,(260-m.y)/700))));/* 용수철처럼: 모퉁이에서도 화면 속도가 이어진다 */const w=9,
+  Y=q?q.y-T.vh*.44:m.y+(T.jv?.y||0)*34-T.vh*(.5+.2*pkLook(m));/* 용수철처럼: 모퉁이에서도 화면 속도가 이어진다 */const w=9,
   D=Math.min(.05,dt),
   z=Math.exp(-w*D);
   for(const[c,v,G]of[['cx','fx',X],['cy','fy',Y]]){const d=T[c]-G,V=T[v]||0,q0=(V+w*d)*D;T[c]=G+(d+q0)*z;T[v]=(V-w*q0)*z}
   if(!m.walk&&Math.hypot(X-T.cx,Y-T.cy)<1)T.follow=T.fx=T.fy=0
  }else if(!T.drag&&(T.vx||T.vy)){T.cx+=T.vx*dt;T.cy+=T.vy*dt;const e=Math.exp(-dt*3.2);T.vx*=e;T.vy*=e;if(Math.hypot(T.vx,T.vy)<8)T.vx=T.vy=0}
  clampCam(dt);
- const x0=T.cx,y0=T.cy,x1=x0+T.vw,y1=y0+T.vh,vis=[];
- for(let R=Math.max(0,Math.floor(y0/CH));R*CH<y1;R++)for(let C=Math.max(0,Math.floor(x0/CW));C<COLS&&C*CW<x1;C++){const f=R*COLS+C+1;if(isWood(f))vis.push(f)}
+ const x0=T.cx,y0=T.cy,x1=x0+T.vw,y1=y0+T.vh,vis=[],cel=[];
+ // 보이는 칸: 위에서 아래로, 왼쪽에서 오른쪽으로(물결 가장자리가 앞 칸을 덮는다). cel 은 공원까지, vis 는 숲만
+ for(let R=Math.floor(y0/CH);R*CH<y1;R++)for(let C=Math.max(0,Math.floor(x0/CW));C<COLS&&C*CW<x1;C++){const f=fAt(C,R);if(gOp(f)){cel.push(f);if(f>0)vis.push(f)}}
  x.setTransform(1,0,0,1,0,0);
  x.fillStyle='#A9C487';
  x.fillRect(0,0,c.width,c.height);
@@ -65,9 +66,8 @@ function twDraw(now){
  const M=hwMap();
  grassP=M.gr;
  // 땅과 목도리 길. 숲이 만나는 곳은 물결로 잇는다
- if(y0<0)pkGround(x,x0,y0,x1,y1);
- for(const f of vis){
-  const o=cell(f),th=thm(f);
+ for(const f of cel){
+  const o=cell(f),th=f<0?PKG:thm(f);
   x.fillStyle=th.g;
   x.save();
   x.translate(o.x,o.y);
@@ -77,23 +77,26 @@ function twDraw(now){
   x.stroke(grassP);
   x.restore()
  }
- // 길: 테두리 띠 → 먹선 → 안쪽 칠 → 줄무늬 → 가운데 점선. 켜마다 보이는 숲을 다 그려야 숲이 만나는 데가 깔끔하다
- const ea=fn=>{for(const f of vis){const o=cell(f);x.save();x.translate(o.x,o.y);fn();x.restore()}};
+ // 길: 테두리 띠 → 먹선 → 안쪽 칠 → 줄무늬 → 가운데 점선. 켜마다 보이는 숲을 다 그려야 숲이 만나는 데가 깔끔하다.
+ // 공원은 같은 켜에서 십자길의 네 팔만 남기고(cl, 줄무늬와 점선은 cs) 제 마당과 둘레길(pk)을 더 그린다
+ const ea=(fn,pk,cs)=>{for(const f of cel){const o=cell(f);x.save();x.translate(o.x,o.y);if(f<0){x.save();x.clip(cs?M.pk.cs:M.pk.cl);fn();x.restore();pk?.(M.pk)}else fn();x.restore()}};
  x.lineCap='round';
  x.fillStyle='#E3B7A4';
- ea(()=>x.fill(M.rim));
+ ea(()=>x.fill(M.rim),P=>{x.fill(P.ra);x.fill(P.rim)});
  x.fillStyle=x.strokeStyle=M.ink;
  x.lineWidth=2.9;
- ea(()=>{x.stroke(M.ic);x.fill(M.ir)});
+ ea(()=>{x.stroke(M.ic);x.fill(M.ir)},P=>{x.stroke(P.ic);x.fill(P.ir)});
  x.fillStyle='#F9DCC9';
- ea(()=>x.fill(M.inn));
+ ea(()=>x.fill(M.inn),P=>{x.fill(P.rb);x.fill(P.inn)});
  x.fillStyle='#F3C3B4';
- ea(()=>x.fill(M.stp));
+ ea(()=>x.fill(M.stp),P=>{x.strokeStyle='#F3C3B4';x.lineWidth=3.8;x.stroke(P.rc);x.fill(P.rr)},1);
  x.strokeStyle='#ffffff';
  x.lineWidth=3;
- ea(()=>x.stroke(M.dsh));
- if(vis.includes(2)){const c=M.pk.cn;x.fillStyle='#E3B7A4';x.fill(c[0]);x.fillStyle=x.strokeStyle=M.ink;x.lineWidth=2.9;x.stroke(c[1]);x.fill(c[2]);x.fillStyle='#F9DCC9';x.fill(c[3])}
- ea(()=>{
+ ea(()=>x.stroke(M.dsh),P=>{x.stroke(P.ds);x.fillStyle=PKG.l;x.fill(P.g)},1);
+ for(const f of vis){
+  const o=cell(f);
+  x.save();
+  x.translate(o.x,o.y);
   x.fillStyle='#E3B7A4';
   x.fill(M.pz[0]);
   x.fillStyle='#FBE6D8';
@@ -101,8 +104,9 @@ function twDraw(now){
   x.fillStyle=x.strokeStyle='#F3C3B4';
   x.lineWidth=3.8;
   x.stroke(M.pr[0]);
-  x.fill(M.pr[1])
- });
+  x.fill(M.pr[1]);
+  x.restore()
+ }
  for(const f of vis)wood(f);
  x.lineCap='round';
  for(const f of vis)if(thm(f).sea)seaDraw(x,cell(f),t);
@@ -122,7 +126,7 @@ function twDraw(now){
  lab=[],
  glow=[],
  img=(a,X,Y,vx,vy,vw,vh,z=1)=>a&&x.drawImage(a,X+vx*z,Y+vy*z,vw*z,vh*z);
- let near=y0<60?pkDraw(x,{I,lab,glow,img,see,m,t}):null,cm=null;
+ let near=x1>CW-60&&x0<CW*2+60&&y1>-20&&y0<CH+130?pkDraw(x,{I,lab,glow,img,see,m,t}):null,cm=null;
  for(const f of vis){
   const w=T.woods.get(f);
   dxDraw(x,f,I,img,m,t);
@@ -130,14 +134,14 @@ function twDraw(now){
   near=wbDraw(f,I,img,see,m,near);
   for(const d of decoOf(f)){
    if(!see(d.x,d.y,d.t=='land'?250:90,150,d.t=='land'?190:20))continue;
-   if(d.t=='land'){campLay(x,(f-1)%6,d,f,{I,lab,img,t,now});const Q=Math.hypot((m.x-d.x)/1.65,m.y-d.y);if(!cm||Q<cm[0])cm=[Q,(f-1)%6,d,f];continue}
+   if(d.t=='land'){campLay(x,thk(f),d,f,{I,lab,img,t,now});const Q=Math.hypot((m.x-d.x)/1.65,m.y-d.y);if(!cm||Q<cm[0])cm=[Q,thk(f),d,f];continue}
    if(d.t=='quiz'){const fd=Math.hypot(m.x-d.x,m.y-d.y);if(fd<72&&(!near||fd<near[0]))near=[fd,f,'q',{id:'q'+f,n:''}]}
    I.push([
     d.y,
     ()=>{
      if(d.t=='fl'){
       hwFl(x,d.x,d.y,d.c)
-     }else if(d.t=='tree'){const kd=(f-1)%6==3,pm=(f-1)%6==2;img(art('t'+d.c+kd+pm+(d.v||0),()=>pm?palmS(d.c):treeS(d.c,kd,0,d.v||0),68,106),d.x,d.y,-34,-96,68,106)}else if(d.t=='mush')img(art('m'+d.c+((f-1)%6==2),()=>(f-1)%6==2?shellS(d.c):mushS(d.c),36,36),d.x,d.y,-18,-30,36,36);
+     }else if(d.t=='tree')twTree(img,thk(f),d.c,d.v,d.x,d.y);else if(d.t=='mush')twTiny(img,thk(f),d.c,d.x,d.y);
      else if(d.t=='sign')boardD(x,woodN(f),d.x,d.y,15);
      else if(d.t=='quiz')qzBoard(x,d,t);
     }
@@ -352,7 +356,11 @@ function twDraw(now){
   if((T.fade-=dt*(T.dfd?5:2.6))<=0)T.dfd=0
  }
 }
-function twLoop(now){twRaf=0;if(tab!='town')return;if(!document.hidden&&!$('#sheet').open&&!view)twDraw(now);else twT=0;twRaf=requestAnimationFrame(twLoop)}
+// 가만히 있을 때는 덜 그린다: 폰이 덜 일하고 덜 뜨거워진다. 손을 대거나 누가 움직이면 바로 매 화면으로 돌아간다
+let twHot=0,twLast=0;
+const twBusy=now=>{const m=T.me;if(now<twHot||m.walk||T.path.length||T.joy||T.drag||T.zt!=null||T.follow||T.vx||T.vy||T.fade>0||T.din||T.dout||typeof CO!='undefined'&&CO.path?.length)return 1;for(const o of LV.m.values())if(Math.abs(o.tx-o.x)>1.5||Math.abs(o.ty-o.y)>1.5)return 1;return 0};
+function twLoop(now){twRaf=0;if(tab!='town')return;if(!document.hidden&&!$('#sheet').open&&!view){if(twBusy(now)||now-twLast>=46){twLast=now;twDraw(now)}}else twT=0;twRaf=requestAnimationFrame(twLoop)}
+for(const k of['pointerdown','pointermove','wheel','keydown','touchstart'])addEventListener(k,()=>{twHot=performance.now()+1200},{passive:true,capture:true});
 /* 움직이기: 조이스틱으로 걷거나, 톡 눌러서 보내거나, 밀어서 둘러본다 */
 // 집을 돌아가는 길 찾기 (26칸 눈금에서 가장 짧은 길, 꺾임은 펴 준다)
 function route(A,B){
@@ -391,9 +399,9 @@ function route(A,B){
 }
 function go(X,Y,then){
  const m=T.me;
- X=Math.max(16,Math.min(colsN()*CW-16,X));
- Y=Math.max(X>CW+16&&X<CW*2-16?-PKH+60:30,Math.min(rowsN()*CH-10,Y));
- if(cellAt(X,Y)>=0&&!isWood(cellAt(X,Y)))return;
+ X=Math.max(16,Math.min(COLS*CW-16,X));
+ Y=Math.max(rowLo()*CH+30,Math.min((rowHi()+1)*CH-10,Y));
+ if(!gOp(cellAt(X,Y)))return;
  if(blocked(X,Y))for(let d=8;d<90;d+=8){if(!blocked(X,Y+d)){Y+=d;break}}
  const p=route(m,{x:X,y:Y});
  let L=0,a=m;
@@ -512,7 +520,7 @@ function doorTick(now,dt){
  return T.din||null
 }
 const hitHouse=(X,Y)=>{
- if(Y<0)return benchHit(X,Y)||pkbHit(X,Y)||(pkHit(X,Y)?{f:-1,s:'t'}:undefined);
+ if(cellAt(X,Y)<0)return benchHit(X,Y)||pkbHit(X,Y)||(pkHit(X,Y)?{f:-1,s:'t'}:undefined);
  for(const[f,w]of T.woods){
   const c=cell(f);
   if(X<c.x-20||X>c.x+CW+20||Y<c.y-20||Y>c.y+CH+20)continue;
@@ -527,7 +535,7 @@ const hitHouse=(X,Y)=>{
   }
  }
 };
-const enter=(f,s,h)=>s=='b'?bnSit(h.i):s=='e'?eduSheet():s=='n'?bdSheet():s=='q'?A.qzHub():s=='t'?treeSheet():s=='c'?(S.town?campIn((f-1)%6,landAt(f)):joinSheet()):h?doorIn(f,s,h):S.town?mvSheet(f,s):joinSheet([f,s]);
+const enter=(f,s,h)=>s=='b'?bnSit(h.i):s=='e'?eduSheet():s=='n'?bdSheet():s=='q'?A.qzHub():s=='t'?treeSheet():s=='c'?(S.town?campIn(thk(f),landAt(f)):joinSheet()):h?doorIn(f,s,h):S.town?mvSheet(f,s):joinSheet([f,s]);
 const ZMIN=.7,ZMAX=1.6;
 // 손가락 사이의 땅이 그대로 붙어 있게 확대한다. 끝에 닿으면 살짝 늘어났다가 돌아온다
 function zoomAt(z,px,py){const u=T.u0||1,wx=T.cx+px/T.u,wy=T.cy+py/T.u;T.z=z;T.u=u*z;T.cx=wx-px/T.u;T.cy=wy-py/T.u}
@@ -683,7 +691,7 @@ function townTab(){
  T.told=0;
  twT=0;
  twSize();
- if(!T.me){T.last=Math.max(6,j?.f||1);jump(j?.f||1,j?j.s:-1)}
+ if(!T.me){T.last=Math.max(8,j?.f||1);jump(j?.f||1,j?j.s:-1)}
  if(T.gift!=null)twDot(T.gift);
  palN(T.rq);
  if(!twRaf)twRaf=requestAnimationFrame(twLoop);

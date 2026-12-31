@@ -227,14 +227,14 @@ async function sound(){
    if(v=='none')continue;
    let real=v=='knit'||v=='fire',b=null;
    if(real)try{b=await rec(c,v);if(v=='knit')recBad=false}catch(e){real=false;if(v=='knit'){recBad=true;continue}}
-   b=b||await(v=='piano'?piano():v=='box'?sndMk(c,orgel):/lake|night|birds/.test(v)?sndMk(c,placeS,v):/breeze|wind|storm|snow/.test(v)?sndMk(c,air,v):v=='rain'?sndMk(c,rainS):sndMk(c,noise,v=='fire'));
+   b=b||await(v=='piano'?piano():v=='box'?sndMk(c,orgel):/lake|night|birds|bell/.test(v)?sndMk(c,placeS,v):/breeze|wind|storm|snow/.test(v)?sndMk(c,air,v):v=='rain'?sndMk(c,rainS):sndMk(c,noise,v=='fire'));
    if(my!=sndN)return;
    const s=c.createBufferSource(),g=c.createGain();
    s.buffer=b;
    s.loop=true;
    g.gain.value=0;
    const at=real?Math.random()*b.duration:0;
-   g.gain.setTargetAtTime(real?{knit:.42,fire:.75}[v]:{piano:.55,box:.34,rain:.8,fire:.45,storm:.5,wind:.5,breeze:.26,snow:.42,lake:.6,night:.8,birds:.8}[v],c.currentTime,.5);
+   g.gain.setTargetAtTime(real?{knit:.42,fire:.75}[v]:{piano:.55,box:.34,rain:.8,fire:.45,storm:.5,wind:.5,breeze:.26,snow:.42,lake:.6,night:.8,birds:.8,bell:.8}[v],c.currentTime,.5);
    if(k=='clk'){const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=3200;s.connect(f).connect(g)}else if(k=='amb'&&!real){
     const f=c.createBiquadFilter();
     f.type='lowpass';
@@ -243,7 +243,7 @@ async function sound(){
    }else s.connect(g);
    g.connect(mst);
    s.start(0,at);
-   play[k]={id:v,s,g,v0:{fire:.75,rain:.8,storm:.5,wind:.5,breeze:.26,snow:.42,lake:.6,night:.8,birds:.8}[v]};
+   play[k]={id:v,s,g,v0:{fire:.75,rain:.8,storm:.5,wind:.5,breeze:.26,snow:.42,lake:.6,night:.8,birds:.8,bell:.8}[v]};
    if(k=='amb')ambVol()
   }
  }catch(e){}

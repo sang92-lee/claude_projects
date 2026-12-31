@@ -8,22 +8,31 @@ const mpRd=(()=>{
 })();
 function mpWood([f,n,o]){
  const e=thm(f),
- c=(f-1)%6,
- tr=dood(e.sea?palmS(e.t[0]):treeS(e.t[0],c==3,1),'mp'+f,{k:.8,h:0}).replace(/<\/?svg[^>]*>/g,''),
+ c=thk(f),
+ tr=dood(treeA(c,e.t[0],0,1),'mp'+f,{k:.8,h:0}).replace(/<\/?svg[^>]*>/g,''),
  at=(x,y,s,g)=>`<g transform="translate(${x} ${y}) scale(${s})">${g}</g>`,
  cn=T.camps.n[c];
  return`<button data-a="twGo" data-id="${f}" ${f==T.f?'aria-current="true"':''}><svg viewBox="0 0 105 140" aria-hidden="true"><path d="M0 0H105V140H0Z" fill="${e.g}"/>${e.sea?`<path d="M${SEAX/8} 0H105V140H${SEAX/8}Z" fill="#7FC6DC"/><path d="M${SEAX/8} 0q-4 12 0 23t0 24t0 23t0 23t0 24t0 23" fill="none" stroke="#fff" stroke-width="2.500"/>`:''}<path d="${mpRd}" fill="none" stroke="#D9BFA6" stroke-width="13"/><path d="${mpRd}" fill="none" stroke="#FFF6EC" stroke-width="10"/>${at(18,57,.36,tr)}${at(35,34,.26,tr)}${at(e.sea?80:79,53,e.sea?.27:.33,doodIn(LAND[c](),'-86 -114 172 126','ml'+c,{k:.8,h:0}))}${at(17,97,.28,tr)}${e.sea?'':at(90,99,.28,tr)}</svg><span><b>${woodN(f)}</b><small>${n?n+'집':'빈 숲'}${cn?`, ${CAMPS[c].n.replace(' 모임터','')} ${cn}명`:''}</small></span>${o?`<i aria-label="${o}명 뜨는 중">${o}</i>`:''}</button>`
 }
+// 공원 칸: 네 숲길이 만나는 마당과 큰 나무
+function mpPark(){
+ const d=TR.v;
+ return`<button data-a="trGo" class="mpp" ${T.f<0?'aria-current="true"':''}><svg viewBox="0 0 105 140" aria-hidden="true">${FOREST.tile.park(mpRd)}</svg><em class="mptr">${trMini()}</em><span><b>중앙나무공원</b>${d&&!d.d?`<small>나무 옷 ${Math.floor(d.r/d.g*100)}%</small>`:''}</span></button>`
+}
+// 아직 안 열린 칸: 빽빽한 숲
+const mpWild=f=>`<div class="mpw"><svg viewBox="0 0 105 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${FOREST.tile.wild(f)}</svg><span><b>새 숲 자리</b><small>이웃이 늘면 열려요</small></span></div>`;
 function mpDraw(m){
  const by=new Map((m?.f||[]).map(q=>[q[0],q])),
- R=rowsN(),
- H=R*CH+PKH,
- at=(X,Y)=>`left:${(X/(CW*COLS)*100).toFixed(2)}%;top:${((Y+PKH)/H*100).toFixed(2)}%`,
+ a0=rowLo(),
+ a1=rowHi(),
+ H=(a1-a0+1)*CH,
+ at=(X,Y)=>`left:${(X/(CW*COLS)*100).toFixed(2)}%;top:${((Y-a0*CH)/H*100).toFixed(2)}%`,
  w=S.town,
  me=T.me,
  h=w&&lot(w.f,w.s),
- dn=TR.v;
- smk('map',mapSheet),sheet(`<h2>숲 지도</h2><p class="muted mps">${!m?'가고 싶은 곳을 누르면 걸어가요.':`가고 싶은 곳을 누르면 걸어가요. ${m.on?`지금 ${m.on}집이 뜨는 중이에요.`:m.bot?`모두 ${m.all}집과 코코 주민 ${m.bot}집이 살아요.`:`모두 ${m.all}집이 살아요.`}`}</p><div class="mpb2" style="aspect-ratio:${CW*COLS}/${H}"><div class="mpt" style="height:${(PKH/H*100).toFixed(3)}%"><button data-a="trGo" ${T.f<0?'aria-current="true"':''}><svg viewBox="0 0 105 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 0H105V100H0Z" fill="#B9D494"/><path d="M52.500 58V100" stroke="#D9BFA6" stroke-width="13"/><path d="M52.500 58V100" stroke="#FFF6EC" stroke-width="10"/><ellipse cx="52.500" cy="62" rx="36" ry="13" fill="#FFF6EC" stroke="#D9BFA6" stroke-width="1.500"/></svg><em class="mptr">${trMini()}</em><span><b>중앙나무공원</b>${dn&&!dn.d?`<small>나무 옷 ${Math.floor(dn.r/dn.g*100)}%</small>`:''}</span></button></div><div class="mpg">${[...Array(T.last)].map((_,i)=>mpWood(by.get(i+1)||[i+1,0,0])).join('')}</div>${h?`<div class="mph" style="${at(h.x,h.y)}" role="img" aria-label="우리 집"><svg viewBox="-16 -16 32 32"><path d="M-13 0L0-12L13 0H9V12H-9V0Z" fill="#C24D6B" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M-3 12V4H3V12Z" fill="#fff"/></svg></div>`:''}${me?`<div class="mpm" style="${at(me.x,me.y)}" role="img" aria-label="내가 있는 곳">${dFace2()}<b>나</b></div>`:''}</div>${w?`<button type="button" class="btn dfx lvh" style="margin-top:14px" data-a="lvHid" aria-pressed="${!S.opt.hid}"><b>걷는 내 모습 보여주기</b><i></i></button>`:''}`);
+ cs=[];
+ for(let r=a0;r<=a1;r++)for(let c=0;c<COLS;c++){const f=fAt(c,r);cs.push(f<0?mpPark():isWood(f)?mpWood(by.get(f)||[f,0,0]):mpWild(f))}
+ smk('map',mapSheet),sheet(`<h2>숲 지도</h2><p class="muted mps">${!m?'가고 싶은 곳을 누르면 걸어가요.':`가고 싶은 곳을 누르면 걸어가요. ${m.on?`지금 ${m.on}집이 뜨는 중이에요.`:m.bot?`모두 ${m.all}집과 코코 주민 ${m.bot}집이 살아요.`:`모두 ${m.all}집이 살아요.`}`}</p><div class="mpb2" style="aspect-ratio:${CW*COLS}/${H}"><div class="mpg">${cs.join('')}</div>${h?`<div class="mph" style="${at(h.x,h.y)}" role="img" aria-label="우리 집"><svg viewBox="-16 -16 32 32"><path d="M-13 0L0-12L13 0H9V12H-9V0Z" fill="#C24D6B" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M-3 12V4H3V12Z" fill="#fff"/></svg></div>`:''}${me?`<div class="mpm" style="${at(me.x,me.y)}" role="img" aria-label="내가 있는 곳">${dFace2()}<b>나</b></div>`:''}</div>${w?`<button type="button" class="btn dfx lvh" style="margin-top:14px" data-a="lvHid" aria-pressed="${!S.opt.hid}"><b>걷는 내 모습 보여주기</b><i></i></button>`:''}`);
  mpFix()
 }
 // 내 표시나 집이 숲 이름표에 걸리면 이름표 바로 위로 올린다. 둘이 겹치면 집을 옆으로 민다
@@ -54,24 +63,24 @@ async function mapSheet(){
   mpDraw(m)
  }catch(e){if(!mpC){close();oops(e)}}
 }
-// 먼 곳까지 길을 따라 걷는다. 가로 길 하나와 세로 길 둘이면 어디든 닿는다. 멀수록 빨리 달려서 5초 안에 도착한다
+// 먼 곳까지 길을 따라 걷는다. 가로 길 하나와 세로 길 둘이면 어디든 닿는다. 공원을 지날 때는 나무를 빙 돌아간다. 멀수록 빨리 달려서 5초 안에 도착한다
 function trek(X,Y,then){
- const m=T.me,cr=(x,y)=>y<0?[1,-1]:[Math.max(0,Math.min(COLS-1,Math.floor(x/CW))),Math.floor(y/CH)],[a,p]=cr(m.x,m.y),[b,q]=cr(X,Y);
+ const m=T.me,cr=(x,y)=>[Math.max(0,Math.min(COLS-1,Math.floor(x/CW))),Math.floor(y/CH)],[a,p]=cr(m.x,m.y),[b,q]=cr(X,Y);
  T.joy=null;
  if(a==b&&p==q||calm.matches)return go(X,Y,then);
  const L=[],
- V=(c,y0,y1)=>{const n=Math.max(1,Math.round(Math.abs(y1-y0)/70));for(let i=0;i<=n;i++){const y=y0+(y1-y0)*i/n;L.push({x:c*CW+vx((y%CH+CH)%CH),y})}},
+ V=(c,y0,y1)=>{const n=Math.max(1,Math.round(Math.abs(y1-y0)/70)),s=X<TX?-1:1;for(let i=0;i<=n;i++){const y=y0+(y1-y0)*i/n;L.push({x:c*CW+vx((y%CH+CH)%CH)+(c==1?pkArc(y)*s:0),y})}},
  H=(r,x0,x1)=>{const n=Math.max(1,Math.round(Math.abs(x1-x0)/70));for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n;L.push({x,y:r*CH+hy(x%CW)})}},
  mx=c=>c*CW+vx(CH/2),
  my=r=>r*CH+hy(CW/2),
- y0=p<0?16:m.y,
- y1=q<0?16:Y;
- if(a==b)V(a,y0,y1);
+ // 그 줄의 a 칸에서 b 칸까지 사이가 다 열려 있는가, 그 칸의 p 줄에서 q 줄까지가 다 열려 있는가
+ okH=r=>{for(let c=Math.min(a,b);c<=Math.max(a,b);c++)if(!gOp(fAt(c,r)))return 0;return 1};
+ if(a==b)V(a,m.y,Y);
  else{
-  const w=Math.max(a,b)+1,h=[p,q,Math.min(p,q)-1,0].find(r=>r>=0&&r*COLS+w<=T.last)??0;
-  if(h!=p)V(a,y0,my(h));
+  const u=v=>v-Math.sign(v),h=[p,q,u(Math.abs(p)>Math.abs(q)?p:q),u(p),u(q),0].find(okH)??0;
+  if(h!=p)V(a,m.y,my(h));
   H(h,h==p?m.x:mx(a),h==q?X:mx(b));
-  if(h!=q)V(b,my(h),y1)
+  if(h!=q)V(b,my(h),Y)
  }
  const e=L.at(-1);
  if(blocked(X,Y))for(let d=4;d<40;d+=4)if(!blocked(X-d,Y)){X-=d;break}if(blocked(X,Y))for(let d=8;d<90;d+=8)if(!blocked(X,Y+d)){Y+=d;break}

@@ -97,6 +97,13 @@ def build(out):
         write(f'{out}/{name}.js', s)
     for f in os.listdir(SRC + '/page'): write(f'{out}/{f}', join(f'{SRC}/page/{f}').replace('@판@', v))
     miss = translate(out)
+    # 저장 일꾼(sw.js)에 이 판 코드 파일들의 내용 번호를 넣는다. 다른 파일이 다 만들어진 뒤여야 한다
+    sums = {n: hashlib.sha256(open(f'{out}/{n}', 'rb').read()).hexdigest()[:10] for n in sorted(os.listdir(out)) if n.endswith(('.js', '.css')) and not n.startswith('sw')}
+    for n in os.listdir(out):
+        if n.startswith('sw') and n.endswith('.js'):
+            s = read(f'{out}/{n}')
+            if "'@내용번호@'" not in s: sys.exit(n + ': 내용 번호 자리가 없음')
+            write(f'{out}/{n}', s.replace("'@내용번호@'", json.dumps(sums, separators=(',', ':'))))
     print(f'{v}판', len(os.listdir(out)), '파일, 옮기지 않은 글', len(miss)); [print('  ', *m) for m in miss]
     return not miss
 

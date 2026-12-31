@@ -1,23 +1,348 @@
-/* ---------- 뜨숲 마을: 한 숲에 12집, 숲이 가로 세 칸씩 이어진 큰 지도 ---------- */
+/* <새 숲 그림> 디자인팀 파일. 원본은 design/forest231/forest.js */
+// 새 숲 두 곳과 가운데 공원의 그림, 빛깔, 놓는 자리. [0] = 귤숲(오른쪽 위), [1] = 양떼 언덕(오른쪽 아래)
+const FOREST=(()=>{
+// ---------- 그림 도구 ----------
+// 앱의 크레용 선(hwob, crInkD, crHatD)을 그대로 쓰되 굵기를 여기서 정한다. 다 그은 것은 data-cr 로 싸서 dood 가 다시 긋지 않는다:
+// 작은 것도 먹선에 뭉개지지 않고, 지도에서도 숲 지도 창에서도 같은 그림이 나온다
+const n1=v=>Math.round(v*10)/10,
+G=(s,t)=>`<g data-cr="1" fill="none" stroke="none" stroke-linecap="round" stroke-linejoin="round"${t?` transform="${t}"`:''}>${s}</g>`,
+fil=(p,f)=>`<path d="${crD(p,1)}" fill="${f}"/>`,
+// 크레용 선 하나
+ink=(R,p,z,w,c,a=.12)=>{const[C,d]=crInkD(p,z,w,R,a,Math.max(.7,Math.min(1.7,w*.5)));return C?`<path d="${C}" stroke="${c}" stroke-width="${n1(w*.8)}"/><path d="${d}" fill="${c}"/>`:''},
+// 먹선 색: 칠 색에 먹을 섞는다(옆 숲 그림과 같은 식)
+ed=(c,k=.72)=>mix(dk2(c),DINK,k),
+// 모양 하나: d 길, f 칠, s 먹선 색, w 먹선 굵기. o.a 삐뚤한 정도, o.o 칠이 선에서 어긋나는 만큼, o.u 그 밑에 비치는 색, o.h 빗금, o.t 점 사이(작을수록 또렷)
+// o.d [색, 높이, 물결] 그 높이 아래로 물결지게 드리운 그늘
+S=(R,d,f,s,w=2,o={})=>{
+ const Q=hFlat(d);
+ let a0=1e9,b0=1e9,a1=-1e9,b1=-1e9,t='';
+ for(const q of Q)for(const[x,y]of q.p){a0=Math.min(a0,x);a1=Math.max(a1,x);b0=Math.min(b0,y);b1=Math.max(b1,y)}
+ const D=Math.hypot(a1-a0,b1-b0),m=Math.min(a1-a0,b1-b0),am=(o.a??1)*Math.min(1.35,.15+D*.034,f?.22+m*.06:.6),
+ W=Q.map(q=>({z:q.z,p:q.p.length<3?q.p:hwob(q.p,q.z,R,am,Math.max(4,f?Math.min(24,D*.45):Math.min(44,D*.8)),o.t||Math.max(.6,Math.min(2.4,D*.08)))}));
+ if(f)for(const q of W){
+  const F=o.o?q.p.map(([x,y])=>[x+o.o,y+o.o*.7]):q.p;
+  if(o.u)t+=fil(q.p,o.u);
+  t+=fil(F,f);
+  if(o.d){const[c,y0,b=1.5]=o.d;t+=fil(F.map(([x,y])=>[x,Math.max(y,y0+Math.sin(x*.42+y0)*b+Math.sin(x*.17)*b)]),c)}
+  if(o.h){const c=mix(f,'#ffffff',.42),H=crHatD(F,R,o.h,9);if(H[0])t+=`<path d="${H[0]}" stroke="${c}" stroke-width="${n1(.6*o.h)}"/>`;if(H[1])t+=`<path d="${H[1]}" stroke="${c}" stroke-width="${n1(o.h)}"/>`}
+ }
+ if(s)for(const q of W)t+=ink(R,q.p,q.z,w,s);
+ return t
+},
+// 굵은 막대(기둥, 가지, 다리): 먹 테두리를 먼저 깔고 그 위에 칠
+bar=(R,d,w,c,k=2.6)=>S(R,d,0,ed(c),w+k)+S(rnd(9),d,0,c,w),
+// 동그라미 길
+el=(x,y,a,b=a,q=0)=>{const c=Math.cos(q*.01745)*a,s=Math.sin(q*.01745)*a;return`M${n1(x-c)} ${n1(y-s)}A${a} ${b} ${q} 1 1 ${n1(x+c)} ${n1(y+s)}A${a} ${b} ${q} 1 1 ${n1(x-c)} ${n1(y-s)}Z`},
+// 점 a 에서 b 까지 왼쪽으로 부푼 반달. h 부푼 정도
+hump=(a,b,h)=>{const x=b[0]-a[0],y=b[1]-a[1];return`C${n1(a[0]+y*h-x*.1)} ${n1(a[1]-x*h-y*.1)} ${n1(b[0]+y*h+x*.1)} ${n1(b[1]-x*h+y*.1)} ${n1(b[0])} ${n1(b[1])}`},
+// 몽글몽글한 고리: 시계 방향 점 사이를 바깥으로 부푼 반달로 잇는다. 점마다 [가로, 세로, 부푼 정도]
+puff=(A,k=.62)=>`M${A[0][0]} ${A[0][1]}`+A.map((a,i)=>hump(a,A[(i+1)%A.length],a[2]||k)).join('')+'Z',
+// 점들을 곧게 잇는 길
+pl=l=>l.map(([x,y],i)=>(i?'L':'M')+n1(x)+' '+n1(y)).join(''),
+// 곱슬 하나: 안으로 말리는 줄. a 시작 각, q 도는 쪽
+curl=(x,y,r,a=0,q=1,t=1.25)=>Array.from({length:15},(_,i)=>{const u=i/14,k=r*(1-.78*u),b=a+q*u*t*6.283;return(i?'L':'M')+n1(x+Math.cos(b)*k)+' '+n1(y+Math.sin(b)*k)}).join(''),
+// 잎 하나: (x,y)에서 q 도 쪽으로 길이 l, 반폭 b
+leaf=(R,x,y,l,b,q,c='#8FC05E',w=1.4)=>{
+ const C=Math.cos(q*.01745),Z=Math.sin(q*.01745),p=(u,v)=>n1(x+u*C-v*Z)+' '+n1(y+u*Z+v*C);
+ return S(R,`M${p(0,0)}C${p(l*.2,-b*1.3)} ${p(l*.7,-b*1.2)} ${p(l,0)}C${p(l*.7,b)} ${p(l*.25,b*1.1)} ${p(0,0)}Z`,c,w?ed('#5E9145',.45):0,w,{a:.6})+(l>8?S(R,`M${p(l*.16,0)}Q${p(l*.45,-b*.2)} ${p(l*.72,0)}`,0,ed('#5E9145',.2),w*.7):'')
+},
+// ---------- 귤 ----------
+GC='#F99B34',GE='#8B4726',
+// 귤 하나: 위아래가 눌린 동그라미에 초록 꼭지와 반짝임. w 테두리 굵기, q 기운 각, s 이면 잔것 없이
+gyul=(R,x,y,r,w=1.5,q=0,c=GC,s=0)=>{
+ const b=r*.88,C=Math.cos(q*.01745),Z=Math.sin(q*.01745),p=(u,v)=>n1(x+u*C-v*Z)+' '+n1(y+u*Z+v*C);
+ return S(R,el(x,y,r,b,q),c,GE,w,{a:.7})+(s?'':
+ S(R,`M${p(-r*.58,-b*.02)}Q${p(-r*.5,-b*.5)} ${p(-r*.12,-b*.6)}`,0,'#FFD48C',r*.2)+
+ S(R,`M${p(r*.02,-b*.46)}l${n1(r*.3)} ${n1(-r*.04)}M${p(r*.2,-b*.62)}l${n1(-r*.03)} ${n1(r*.3)}`,0,'#4F7F3C',Math.max(1,r*.17)))
+},
+// 실뭉치 덩어리(옆 숲 나무와 같은 결): 둘레 d, 감긴 줄 l(짙게), 반대로 감긴 줄 m(옅게)
+yarn=(R,d,c,l,m,s)=>{
+ const lt=mix(c,'#ffffff',.42),dk=mix(c,'#22161a',.28),q=hwob(hFlat(d)[0].p,1,R,.8,16,2.4),F=q.map(([x,y])=>[x+1.3,y+.9]);
+ let t=fil(q,mix(c,'#FFFAF0',.55))+fil(F,c);
+ if(!s){const H=crHatD(F,R,1.1,9);t+=`<path d="${H[0]}" stroke="${lt}" stroke-width=".7"/><path d="${H[1]}" stroke="${lt}" stroke-width="1.1"/>`+S(R,m,0,lt,2.8)}
+ return t+S(R,l,0,dk,s?3.6:2.8)+ink(R,q,1,3,ed(c),.35)
+},
+trk=d=>`<path data-o="1" d="${d}" fill="none" stroke="#A8714B" stroke-width="9"/>`,
+sd=(c,v)=>rnd(parseInt(c.slice(1),16)%9973+v*131+7),
+// 귤나무 셋: 둥근 나무 / 낮고 넓게 퍼진 나무 / 두 뭉치 나무(실 끝에 귤 하나가 대롱대롱)
+gTree=(c,v,s)=>{
+ const R=sd(c,v),F=l=>l.map(([x,y,r,q],i)=>gyul(R,x,y,s?r*1.12:r,s?1.7:1.5,q||0,i%3==1?'#FBAA42':GC,s)).join('');
+ return`<svg viewBox="-34 -96 68 106">${sha(v==1?25:22,7)}`+[
+  ()=>trk('M0 0Q3.5-15-1-31')+G(
+   leaf(R,1,-80,12,3.6,-152)+leaf(R,1,-80,14,4,-34)+
+   yarn(R,el(.5,-55,28.5,26.5),c,'M-24.500-61Q-2-79 21-71M-25-51Q.5-70 26-58M-21-41Q3-58 25-47','M-8-30Q-8-48 0-62M5-29Q6-42 14-52',s)+
+   F([[-15,-64,6.6,-8],[5,-71,5.2,6],[18,-59,6.8,10],[-1,-50,5.8,-4],[-20,-45,5.4,0],[13,-38,6.8,8],[2,-36,5.6,-10]])),
+  ()=>trk('M1 0Q-2.500-10 1-24')+G(
+   yarn(R,'M-28-27C-33-38-31-53-21-58C-18-70-5-75 5-69C15-75 27-66 27-55C33-46 32-31 26-25C16-17-17-17-28-27Z',c,'M-22-57Q-4-70 12-68Q22-66 27-58M-30-45Q-8-60 14-54Q24-51 30-45M-29-32Q-10-44 10-39Q22-36 29-30','M-13-21Q-12-36-4-50M4-20Q5-36 13-48',s)+
+   leaf(R,5,-68,11,3.600,-128)+leaf(R,5,-68,10,3.200,-50)+
+   F([[-21,-47,6.6,-6],[-9,-60,5.4,8],[14,-61,6.8,0],[23,-44,5.6,10],[0,-42,6.4,-8],[-15,-29,6.8,4],[-4,-25,5.2,-6],[17,-27,6.4,0]])),
+  ()=>trk('M-1 0Q3-14-4-28')+G(
+   bar(R,'M0-20Q9-34 13-56',5,'#A8714B')+
+   yarn(R,el(13,-71,15.5,14.500),c,'M-.5-74Q12-85 26-78M0-66Q13-76 28-69','M9-58Q10-68 16-76',s)+
+   leaf(R,14,-85,9,3.2,-48)+
+   S(R,'M23-60Q26-54 23-47',0,'#4F6E3A',1.7)+
+   yarn(R,el(-7,-45,23.500,22),c,'M-28-50Q-9-65 10-58M-28.500-41Q-7-57 14-48M-25-32Q-4-46 14-38','M-14-25Q-13-38-7-49M-3-24Q-2-35 5-43',s)+
+   F([[7,-77,5.6,-6],[19,-70,5.8,8],[-18,-53,6.2,-10],[-3,-58,5.6,4],[5,-43,6.4,8],[-12,-36,6.4,0],[22.500,-41,6.4,0]]))
+ ][v]()+'</svg>'
+},
+// 반쯤 깐 귤: 꽃처럼 벌어진 껍질(속은 하얗다) 위에 알맹이
+kkan=R=>{
+ const q=(o,i)=>S(R,o,GC,GE,1.8,{a:.4})+S(R,i,'#FFF0D4',0,0,{a:.3});
+ return q('M-2-6C-9-13-15-13-17.200-7.500C-17-2-9 1.500-2 1Z','M-6-5.500C-10-9.500-13.500-9.500-14.600-6.800C-14-3.500-10-1.500-6-1.600Z')+
+ q('M2-6C9-12.500 15-12 17.200-6.500C17-1 9 1.800 2 1Z','M6-5.500C10-9 13.500-8.500 14.600-5.800C14-2.800 10-1.200 6-1.500Z')+
+ S(R,el(0,-11,9.500,9),'#FFB64F',GE,1.8,{a:.5})+
+ S(R,'M0-19.500Q-5.500-11-3-3M0-19.500Q5.500-11 3-3M0-19.500Q-10-15-7.500-6.500M0-19.500Q10-15 7.500-6.500',0,'#FFE6B8',1.300,{a:.3})+
+ q('M-9-6C-8-3-4-2.500 0-3S8-3 9-6C10 1 5 4 0 4S-10 1-9-6Z','M-6.500-1.500Q0 .2 6.500-1.500Q5 1.700 0 1.700T-6.500-1.500Z')
+},
+QC=[['#EE8478','#FFE9CF'],['#F4C35B','#FFF6DE'],['#86BFA4','#FFF3DC'],['#8DB8DE','#FFF6E6'],['#F5AEBB','#FFF6E6']],
+// 귤숲 모임터: 평상, 두툼한 코바늘 이불을 덮은 상, 귤 바구니, 반쯤 깐 귤, 뜨다 만 실뭉치
+gLand=()=>{
+ const R=rnd(610),W='#E3B077',D='#C98F58',
+ // 이불 앞자락의 자리. u 0~6 칸, v 0~2 줄. 아래로 갈수록 퍼진다
+ M=(u,v)=>{const h=42+20*Math.pow(v/2,.7);return[-h+h*u/3,-72+20*v+Math.sin(u/6*3.14)*1.300*v+Math.sin(u*2.300)*.7*v]},
+ U=(v,a=0,b=6,n=12)=>Array.from({length:n+1},(_,i)=>M(a+(b-a)*i/n,v)),
+ E=U(2,6,0,10);
+ let q='',l=-1;
+ for(let v=0;v<2;v++)for(let u=0;u<6;u++){
+  let k=R()*5|0;if(k==l)k=(k+2)%5;l=k;
+  const c=QC[k],z=(a,b)=>pl([M(u+a,v+b),M(u+1-a,v+b),M(u+1-a,v+1-b),M(u+a,v+1-b)])+'Z',[x,y]=M(u+.5,v+.5);
+  q+=S(R,z(.13,.1),c[0],0,0,{a:.5})+S(R,z(.27,.27),c[1],0,0,{a:.5})+S(R,el(x,y,3,2.700),c[0],0,0,{a:.5})
+ }
+ return G(
+  bar(R,'M-30-10V0M30-10V0',7,'#8F5F3A',3)+bar(R,'M-70-10V3M70-10V3',8.500,'#9A683F',3.400)+
+  S(R,'M-69-41H69L82-21H-82Z',W,ed(W),3.700,{h:1.200})+S(R,[-5,-4,4,5].map(k=>`M${k*13}-40L${k*15.500}-23`).join(''),0,mix(W,'#8A5A34',.5),1.800)+
+  S(R,'M-83-21H83V-10H-83Z',D,ed(D),3.700,{h:1.200})+
+  // 이불 밑단의 조개뜨기
+  S(R,pl(U(1.800))+E.slice(1).map((p,i)=>hump(E[i],p,.82)).join('')+'Z','#EE8478',ed('#EE8478',.5),2.600,{a:.5,t:1.400})+
+  S(R,pl([...U(0),...U(2,6,0)])+'Z','#FFF1DA','#FFF1DA',3,{a:.4})+q+S(R,pl([M(0,0),M(0,1),M(0,2)])+pl([M(6,0),M(6,1),M(6,2)]),0,ed('#E8A08E',.5),3.600,{a:.4})+S(R,pl(U(2)),0,ed('#EE8478',.3),1.800,{a:.5})+
+  // 상 위 널
+  S(R,'M-45-79Q0-81 45-79Q49-75 45-71Q0-69-45-71Q-49-75-45-79Z',W,ed(W),3.400)+
+  // 귤 바구니
+  gyul(R,-17,-96,7.500,1.900,-8)+gyul(R,0,-97,7.500,1.900,8,'#FBAA42')+gyul(R,-9,-103,7.500,1.900,0)+gyul(R,-25,-91,7,1.900,-14,'#FBAA42')+gyul(R,8,-91,7,1.900,12)+gyul(R,-9,-92,7.800,1.900,4)+leaf(R,-7,-107,8,2.800,-30)+
+  S(R,'M-32-88L-27-75Q-26-72-22-72H4Q8-72 9-75L14-88Z','#D9A05F',ed('#D9A05F'),3)+S(R,'M-27-81.500H9M-20-86L-18-74M-9-86V-74M2-86L0-74',0,'#A56F3C',1.700)+
+  S(R,'M-33-91.500H15Q18-89 15-86H-33Q-36-89-33-91.500Z','#EBC188',ed('#D9A05F'),2.800,{a:.6})
+ )+G(kkan(R),'translate(30 -79) scale(.62)')+
+ G(bar(R,'M58-52L72-32M76-51L60-31',1.900,'#F3D9A4',2.200)+S(R,el(57.500,-53,2.300)+el(76.500,-52,2.300),'#E4575F',ed('#E4575F'),1.200))+`<g transform="translate(66 -35)">${ball('#F0909F',10.500,[],{s:1,w:5,i:ed('#F0909F')})}</g>`+
+ G(S(R,'M-58-41Q-51-42-52-36Q-53-31-60-33',0,ed('#8DB8DE'),4.600)+S(rnd(9),'M-58-41Q-51-42-52-36Q-53-31-60-33',0,'#8DB8DE',1.800)+S(R,'M-76-44L-74-30Q-73-28-67-28T-60-30L-58-44Z','#8DB8DE',ed('#8DB8DE'),2.800)+S(R,el(-67,-44,9,3),'#C98A4C',ed('#8DB8DE'),2.200)+S(R,'M-75-37.500Q-67-35-59-37.500',0,'#EAF4FB',2)+S(R,'M-70-52q-3-3 0-6t0-6M-63-53q-3-3 0-5t0-5',0,'#FFFDF6',2.200))
+},
+// 귤숲 깔개 가운데: 숯불 화로 위 석쇠에서 귤이 익는다
+gMid=()=>{
+ const R=rnd(640),B='#8E7C80',o=ed(B);
+ return`<ellipse cx="0" cy="8" rx="50" ry="9" fill="#4d3a2a" opacity=".22"/>`+G(
+  bar(R,'M-28-6L-33 8M28-6L33 8M0-2V11',8,'#6E5D62',4)+
+  S(R,'M-47-32Q-60-34-58-23Q-54-15-44-20M47-32Q60-34 58-23Q54-15 44-20',0,o,6)+
+  S(R,'M-48-38C-50-12-30 4 0 4S50-12 48-38Z',B,o,4.600,{h:1.500,d:['#7A686D',-12,1.500]})+
+  // 앞에 난 불구멍 셋: 숯불이 비친다
+  S(R,el(-24,-15,7.500,6.500,8)+el(0,-11,8.500,7)+el(24,-15,7.500,6.500,-8),'#F0562F',o,3.200,{a:.5})+S(R,el(-24,-13.500,4,3.200)+el(0,-9.500,4.800,3.600)+el(24,-13.500,4,3.200),'#FFC94F',0,0,{a:.5})+
+  S(R,el(0,-39,52,13),'#B9A8A6',o,4.600)+S(R,el(0,-39.500,42,8.500),'#54343A',o,2)+
+  S(R,el(-25,-39,10,4.500)+el(-5,-37,11,5)+el(16,-38,11,5)+el(32,-40,7,3.500),'#F0623A',0,0)+S(R,el(-24,-39,5,2.200)+el(-4,-37,6,2.400)+el(17,-38,6,2.400),'#FFC24F',0,0)+
+  S(R,'M-46-42H46M-38-37H38',0,'#5C4C51',5)+S(R,'M-46-42H46M-38-37H38',0,'#E6D9D0',2.200)+
+  gyul(R,0,-63,14,3,4,'#FBAA42')+gyul(R,-21,-53,15,3,-8)+gyul(R,20,-54,15.500,3,6)+
+  S(R,'M-31-60q3-3 6-3M12-64q4-2 7-1',0,'#A8582A',2.600)+
+  S(R,'M-14-84q-6-6 0-12t0-13M13-82q-6-6 0-12t0-13',0,'#FFF8EA',4.500)
+ )
+},
+// ---------- 양털 ----------
+// 양털 덩어리: 둘레 A(점), 안쪽 몽글 줄 q, 그늘 높이 y0
+wool=(R,A,c,q,y0,s,w=3)=>S(R,puff(A),c,ed(mix(c,'#B89A86',.55),.62),w,{a:.45,o:1,u:mix(c,'#ffffff',.7),h:s?0:1.1,t:1.6,d:[mix(c,'#C3A9BE',.3),y0,2]})+S(R,q,0,mix(c,'#94705C',s?.5:.4),s?3:2.2,{a:.5,t:1.4}),
+// 양털구름 나무 셋: 넓은 구름 / 두 층 구름 / 갈래 구름(실이 뽑혀 나와 땅의 실뭉치로 감긴다)
+yTree=(c,v,s)=>{
+ const R=sd(c,v+5),y=['#F29CAB','#F2C05A','#8FB9DC'][parseInt(c.slice(3),16)%3];
+ return`<svg viewBox="-34 -96 68 106">${sha(22,7)}`+[
+  ()=>trk('M0 0Q3.500-15-1-34')+G(
+   wool(R,[[-20,-39],[-26,-51,.7],[-21,-64],[-9,-73,.7],[8,-75],[21,-67,.7],[27,-53],[20,-39,.7],[6,-34],[-8,-34]],c,'M-22-49Q-20-60-9-57Q-3-55-4-48M4-66Q16-68 18-57'+curl(12,-47,5.5,2.8)+'M-13-41Q-8-46-3-41',-44,s)),
+  ()=>trk('M1 0Q-3-12 1-26')+G(
+   wool(R,[[-18,-28],[-27,-39,.7],[-22,-52],[-12,-57,.5],[-14,-71],[-3,-83,.7],[11,-80],[15,-67],[11,-57,.5],[23,-51],[27,-38,.7],[18,-28],[5,-25],[-7,-25]],c,curl(1,-70,6.5,3)+'M-21-42Q-18-52-8-48Q-3-45-5-38M6-49Q19-50 20-38M-9-31Q-3-36 3-31',-35,s)),
+  ()=>trk('M-1 0Q1-12-3-24')+G(
+   bar(R,'M0-18Q9-30 14-46',5.5,'#A8714B')+
+   wool(R,[[4,-58],[2,-69,.7],[11,-79],[22,-78,.7],[28,-68],[25,-58],[15,-54]],c,'M9-66Q11-73 18-71Q23-68 21-62',-61,s)+
+   wool(R,[[-21,-35],[-27,-47,.7],[-21,-60],[-9,-66,.7],[4,-61],[11,-49,.7],[8,-37],[-2,-31],[-12,-31]],c,'M-23-45Q-20-56-10-52'+curl(1,-46,6,3.4,-1)+'M-13-38Q-8-43-3-38',-41,s)+
+   S(R,'M23-55C29-42 16-34 21-22C24-14 26-10 22-6',0,ed(y,.4),3)+S(rnd(9),'M23-55C29-42 16-34 21-22C24-14 26-10 22-6',0,y,1.6)+
+   S(R,el(21,-4,7.5,7),y,ed(y),2.2)+S(R,'M15-6Q20-11 26-8M15-1Q21-6 28-3',0,mix(y,'#22161a',.28),1.6))
+ ][v]()+'</svg>'
+},
+WI='#5F4B50',
+ln=(d,w,c)=>`<path d="${d}" stroke="${c}" stroke-width="${w}"/>`,
+// 양의 얼굴: (x,y) 가운데. e 눈 모양(0 동그란 눈, 1 감은 눈), k 크기, h 머리털 색, f 얼굴 색
+yFace=(R,x,y,e=0,k=1,h='#FFFDF6',f='#FBDDC0')=>G(
+ S(R,'M-6-2Q-10-5.300-11.400-2Q-10.400 1.800-6 1.600Z',mix(f,'#E88F86',.35),WI,1.7,{a:.4})+S(R,'M6-2Q10-5.300 11.400-2Q10.400 1.800 6 1.600Z',mix(f,'#E88F86',.35),WI,1.7,{a:.4})+
+ S(R,el(0,0,7.4,6.6),f,WI,1.8,{a:.4})+
+ `<ellipse cx="-4.800" cy="2.300" rx="1.900" ry="1.300" fill="#F79C9C"/><ellipse cx="4.800" cy="2.300" rx="1.900" ry="1.300" fill="#F79C9C"/>`+
+ (e?ln('M-5-.1Q-3.300 2-1.600-.1M1.600-.1Q3.300 2 5-.1',1.2,'#33252A'):`<ellipse cx="-3.200" cy=".2" rx="1.250" ry="1.500" fill="#33252A"/><ellipse cx="3.200" cy=".2" rx="1.250" ry="1.500" fill="#33252A"/><circle cx="-2.800" cy="-.4" r=".5" fill="#fff"/><circle cx="3.600" cy="-.4" r=".5" fill="#fff"/>`)+
+ ln('M-1.500 2.700Q-.8 3.900 0 2.800Q.8 3.900 1.500 2.700',.9,'#5A3E40')+
+ S(R,puff([[-7,-2.200,.5],[-7.600,-6.200,.7],[-3.200,-9,.7],[2.600,-9.200,.7],[7.400,-6.200,.6],[6.800,-2.200,.1],[2.300,-3.400,.35],[-2.300,-3.400,.35]]),h,WI,1.7,{a:.2,t:.8}),`translate(${x} ${y})${k==1?'':` scale(${k})`}`),
+yLeg=(R,l)=>S(R,l.map(([x,y,a])=>`M${x} ${y}L${x+(a||0)} 1`).join(''),0,'#76574E',3.4,{a:.4}),
+yWool=(R,A,c,q,y0)=>S(R,puff(A,.72),c,WI,1.9,{a:.2,t:.9,d:[mix(c,'#C9AEC2',.32),y0,.6]})+ln(q,1.3,mix(c,'#A08468',.55)),
+sheep=[
+ // 서 있는 양: 목에 방울
+ ()=>{const R=rnd(31);return sha(14,4)+G(yLeg(R,[[-1.500,-5],[4,-5],[9,-5],[13,-6,.3]])+yWool(R,[[-4,-6],[-5,-13],[-1,-19],[5,-21],[11,-18.500],[14,-13],[13,-7],[8,-4.500],[2,-4.500]],'#FFFDF6',curl(7,-14,3,2.8)+curl(10.500,-9,2,3.4,-1),-8))+yFace(R,-5.300,-14.500)+G(S(R,'M-9.800-8.800Q-5.300-6-.8-8.800',0,'#D9556A',1.9)+S(R,el(-5.300,-5.600,2.400),'#FFD25A','#8A5A34',1.2,{a:.2}))},
+ // 엎드려 조는 양
+ ()=>{const R=rnd(47);return sha(15,4)+G(yWool(R,[[-5,-1],[-6,-8],[-1,-13.500],[5,-15.500],[11,-13],[14.500,-7.500],[13,-1.500],[7,.8],[1,.8]],'#FFFDF6',curl(8,-8.500,3,2.8)+curl(2.500,-4,1.9,3.4,-1),-3.500))+yFace(R,-5.300,-7,1)},
+ // 꽃을 물고 풀 뜯는 우유커피빛 양
+ ()=>{const R=rnd(59);return sha(14,4)+G(yLeg(R,[[-12,-6,-.3],[-7,-5],[-2,-5],[4,-5]])+yWool(R,[[-13,-7],[-14,-13],[-10.500,-18.500],[-4,-20.500],[2.500,-18.500],[6,-13],[5,-6],[-1,-4],[-8,-4.500]],'#EFD9BE',curl(-7.500,-13.500,3,.4,-1)+curl(-9.500,-8.500,2,0),-8))+yFace(R,4,-10.500,0,1,'#F7E8D3')+G(ln('M5.500-7.200Q9-5.800 12.500-7.500',1.300,'#5E9145')+[0,72,144,216,288].map(a=>`<circle cx="${n1(13.500+Math.sin(a*.01745)*1.9)}" cy="${n1(-8-Math.cos(a*.01745)*1.9)}" r="1.500" fill="#F58FA4"/>`).join('')+'<circle cx="13.500" cy="-8" r="1.200" fill="#FFE08A"/>')}
+],
+// 양떼 언덕 모임터: 건초 더미, 낮은 울타리 너머로 내다보는 양, 실 잣는 물레
+yLand=()=>{
+ const R=rnd(820),H='#F3CF74',F='#F6E6CB',W='#CC9460',Y='#F0909F';
+ let a='',b='';
+ for(let i=0;i<52;i++){const y=-12-R()*62,h=(y+90)*.5+4,x=-44+(R()*2-1)*Math.min(h,34),l=7+R()*8,d=(x+44)/34*5+(R()-.5)*5,p=`M${n1(x)} ${n1(y)}q${n1(d*.2+(R()-.5)*3)} ${n1(l*.5)} ${n1(d)} ${n1(l)}`;i%3?a+=p:b+=p}
+ const sp=[0,1,2,3,4,5].map(i=>{const t=i*1.0472+.3;return`M54-48L${n1(54+Math.cos(t)*25)} ${n1(-48+Math.sin(t)*25)}`}).join('');
+ return G(
+  bar(R,'M-46-78L-55-89M-45-78L-46-94M-44-78L-36-90M-74-40L-81-43M-13-54L-6-59',3,H,2.200)+
+  S(R,'M-80-5C-82-28-77-56-64-71C-55-84-36-86-27-74C-13-59-5-32-4-5Q-22 0-44-1T-80-5Z',H,ed(H),3.700,{d:['#E6B95C',-24,2]})+S(R,'M-59-73Q-45-66-30-74',0,'#D9556A',3.400)+
+  `<path d="${a}" stroke="#D09B3E" stroke-width="1.700"/><path d="${b}" stroke="#FCEBB4" stroke-width="1.900"/>`+
+  S(R,puff([[-14,-14],[-16,-28],[-6,-38],[10,-38],[20,-28],[18,-14],[8,-8],[-6,-8]]),'#FFFDF6',WI,3,{a:.4,t:1.400,d:['#EFE3E6',-20,1.500]})
+ )+yFace(R,-4,-46,0,1.700)+G(
+  ln('M2-40Q9-36 14-41',2.200,'#C9963C')+
+  bar(R,'M-82-22L13-24M-82-9L13-10',5.500,F,3)+
+  [[-75,-1],[-50,1],[-25,0],[4,1]].map(([x,t],i)=>S(R,`M${x-4.500} 3L${x-4.500+t} -30Q${x+t} ${-37-i%2*2} ${x+4.500+t}-30L${x+4.500} 3Z`,F,ed('#C9A27A'),3,{a:.6})).join('')+
+  bar(R,'M-5-24V-27M12-25V-28',5,'#76574E',2))+G(
+  // 물레
+  bar(R,'M27-4V4M78-4V4',6,W,3)+S(R,'M19-11H84V-3H19Z',W,ed(W),3.400,{h:1.100})+
+  bar(R,sp,2,W,2.600)+S(R,el(54,-48,27),0,ed(W),8.400,{a:.4})+S(rnd(9),el(54,-48,27),0,W,4.400,{a:.4})+
+  bar(R,'M43-10L54-48L66-10',5,'#B87E4E',3)+S(R,el(54,-48,5.500),'#F4C35B',ed(W),2.600)+
+  S(R,'M27-49Q36-76 54-75',0,'#FFF6E6',1.800)+
+  bar(R,'M27-10V-54',4,W,3)+S(R,'M27-51Q35-46 34-36Q32-24 27-24T20-36Q19-46 27-51Z',Y,ed(Y),2.800)+S(R,'M21-42Q27-45 33-41M20-35.500Q27-38 34-34.500M21.500-29Q27-31 32-28.500',0,mix(Y,'#22161a',.28),1.900),'translate(-1 0)'
+ )
+},
+// 양떼 언덕 깔개 가운데: 양털과 실뭉치가 담긴 바구니
+yMid=()=>{
+ const R=rnd(850),B='#DDA868',o=ed(B),b=(x,y,r,c)=>`<g transform="translate(${x} ${y})">${ball(c,r,[],{s:1,w:4.200*20/r,i:ed(c)})}</g>`;
+ return`<ellipse cx="0" cy="8" rx="48" ry="9" fill="#4d3a2a" opacity=".2"/>`+G(
+  S(R,'M-41-32C-40-96 40-96 41-32',0,o,11)+S(rnd(9),'M-41-32C-40-96 40-96 41-32',0,'#E9BE86',5.500)+
+  bar(R,'M36-84L18-46M46-70L22-44',3.400,'#F3D9A4',3.400)+S(R,el(37,-86,4.500),'#E4575F',ed('#E4575F'),2.200)+S(R,el(48,-72,4.500),'#FFD35C',ed('#D9A33A'),2.200)
+ )+b(5,-62,15,'#F5C860')+b(24,-49,16,'#8DB8DE')+G(
+  S(R,puff([[-38,-34],[-41,-46],[-33,-57],[-20,-61],[-8,-54],[-4,-42],[-10,-32]]),'#FFFDF6',WI,3.600,{a:.4,t:1.400,d:['#EFE3E6',-42,1.500]})+S(R,curl(-24,-46,7,2.800),0,'#CDB7AA',2.600)
+ )+b(6,-42,15,'#F0909F')+G(
+  S(R,'M-44-30L-36 2Q-35 8-28 8H28Q35 8 36 2L44-30Z',B,o,4.600)+
+  S(R,'M-40-19H40M-38-8H38',0,'#A9713D',2.600)+S(R,'M-28-28L-26-20M-10-28V-20M10-28V-20M28-28L26-20M-34-17L-32-9M-18-17V-9M0-17V-9M18-17V-9M34-17L32-9M-26-6L-25 4M-9-6V4M9-6V4M26-6L25 4',0,'#A9713D',2.600)+
+  S(R,'M-49-36H49Q54-31 49-26H-49Q-54-31-49-36Z','#EDC48E',o,4.200,{a:.6})+
+  S(R,'M14-27C22-10 40 2 52 2S66 10 78 6',0,ed('#F0909F'),4.600)+S(rnd(9),'M14-27C22-10 40 2 52 2S66 10 78 6',0,'#F0909F',2.200)
+ )
+};
+return{
+ // 땅 빛깔 g, 풀 획 v, 나무 세 가지 색 t, 꽃 두 가지 색 f
+ th:[
+  {g:'#D3E592',v:'#BACF72',t:['#6FA557','#8DB95F','#5C9666'],f:['#ffffff','#FFC36B']},
+  {g:'#BDE3CF',v:'#9FD0B6',t:['#FFF6E4','#F2DFC4','#E6EBCF'],f:['#ffffff','#F7B9C4']}
+ ],
+ // 모임터 깔개 빛깔, 모임터에 앉았을 때 번지는 빛, 숲 벤치 [앉는 판, 등받이, 테두리]
+ mat:['#F0A257','#F1D9A4'],
+ mood:['#FFE3B8','#F3F8E6'],
+ bench:[['#F2A455','#FBCB85','#8A5A34'],['#F3E6D2','#FFF9EF','#8E7A66']],
+ // 나무: c 색, v 모양 0~2, s 이면 작게 나오는 자리(잔줄을 뺀다). 그림 칸 -34 -96 68 106, 밑동이 (0,0)
+ tree:[(c,v=0,s)=>gTree(c,v,s),(c,v=0,s)=>yTree(c,v,s)],
+ // 풀밭의 작은 것 세 가지(i = 0, 1, 2). 그림 칸 -18 -30 36 36
+ tiny:[
+  i=>{const R=rnd(17+i*7);return`<svg viewBox="-18 -30 36 36">${sha(i?14:12,4)}${G([
+   ()=>gyul(R,0,-8.500,11.500,2,-8)+leaf(R,2,-14.500,12,3.6,-28,undefined,1.5),
+   ()=>gyul(R,-8,-7,8.4,1.8,-10)+gyul(R,8,-7,8.6,1.8,8,'#FBAA42')+gyul(R,0,-17,8.2,1.8,0)+leaf(R,1.500,-21,9.5,3,-26,undefined,1.4),
+   ()=>kkan(R)
+  ][i]())}</svg>`},
+  i=>`<svg viewBox="-18 -30 36 36">${sheep[i]()}</svg>`
+ ],
+ // 모임터 뒤에 서는 큰 그림(그림 칸 -86 -114 172 126 의 안쪽만), 크기 z, 부딪히는 네모 [가로 반, 위, 아래]
+ land:[
+  ()=>`<g transform="scale(.9)">${gLand()}</g>`,
+  ()=>`<g transform="scale(.9)">${yLand()}</g>`
+ ],
+ z:[1.18,1.18],
+ box:[[50,-26,2],[56,-26,2]],
+ // 깔개 한가운데 놓는 것(그림 칸 -86 -114 172 134 의 안쪽만. 지도에는 .62 배로 놓인다)
+ mid:[gMid,yMid],
+ // 공원: 땅 g, 풀 획 v, 나무 밑 풀 l. 두 건물(e 코코 교실, n 코코 정보원), 푯말, 놓은 것 d
+ park:{
+  th:{g:'#CFE2AE',v:'#BBD293',l:'#B9D28F'},
+  e:[178,884],
+  n:[672,918],
+  sign:[556,694],
+  // 나무 색은 가까운 숲의 실 색이 번져 들어온 것(왼쪽 위 눈, 위 벚꽃, 오른쪽 위 귤, 오른쪽 바다, 아래 단풍, 왼쪽 아래 라벤더)
+  d:[
+   ['tree',52,92,'#A9C9D8'],['tree',112,132,'#8FB86A'],['tree',206,48,'#F2AFC0'],['tree',268,66,'#A5C77E'],['tree',38,258,'#A5C77E'],
+   ['tree',100,318,'#EBB04E'],['tree',46,384,'#8FB86A'],['tree',588,40,'#F2AFC0'],['tree',652,92,'#A5C77E'],['tree',744,64,'#F0A24C'],
+   ['tree',800,136,'#8FB86A'],['tree',738,226,'#F2AFC0'],['tree',802,292,'#7CC0A0'],['tree',784,440,'#A5C77E'],['tree',40,716,'#B99BD0'],
+   ['tree',98,752,'#8FB86A'],['tree',34,924,'#A5C77E'],['tree',62,1062,'#B99BD0'],['tree',124,1096,'#8FB86A'],['tree',312,858,'#F2AFC0'],
+   ['tree',206,1108,'#E08A4C'],['tree',802,722,'#7CC0A0'],['tree',752,772,'#EBB04E'],['tree',530,806,'#A5C77E'],['tree',806,934,'#F2AFC0'],
+   ['tree',790,1072,'#F3E2C4'],['tree',722,1098,'#8FB86A'],['tree',540,1098,'#EBB04E'],['mush',150,142,'#E8694F'],['mush',72,398,'#F2C25B'],
+   ['mush',690,104,'#B99BD0'],['mush',764,302,'#E8694F'],['mush',132,762,'#F2C25B'],['mush',92,1076,'#E8694F'],['mush',760,1084,'#F2C25B'],
+   ['mush',562,820,'#E8694F'],['bench',212,652],['bench',664,650],['bench',116,498],['bench',706,494],['bench',288,1000],['lamp',350,730],
+   ['lamp',491,900],['lamp',44,500],['lamp',354,1066],['fl',128,380,'#F7A6AE'],['fl',146,398,'#ffffff'],['fl',112,408,'#F2C25B'],
+   ['fl',716,404,'#ffffff'],['fl',734,422,'#F7A6AE'],['fl',700,426,'#B08ACB'],['fl',134,192,'#ffffff'],['fl',116,212,'#B9CFE4'],
+   ['fl',152,216,'#F7A6AE'],['fl',300,24,'#ffffff'],['fl',136,236,'#ffffff'],['fl',150,436,'#F2C25B'],['fl',134,452,'#ffffff'],
+   ['fl',168,456,'#F7A6AE'],['fl',704,140,'#F0A25A'],['fl',722,160,'#ffffff'],['fl',690,164,'#F2C25B'],['fl',720,340,'#F7A6AE'],
+   ['fl',740,358,'#ffffff'],['fl',712,372,'#F7A6AE'],['fl',276,662,'#ffffff'],['fl',296,684,'#F7A6AE'],['fl',270,694,'#F2C25B'],
+   ['fl',588,730,'#B08ACB'],['fl',606,750,'#ffffff'],['fl',624,728,'#F7A6AE'],['fl',214,1000,'#B08ACB'],['fl',194,1016,'#ffffff'],
+   ['fl',262,1050,'#B08ACB'],['fl',284,1064,'#F7A6AE'],['fl',520,980,'#F2C25B'],['fl',540,1002,'#F0A25A'],['fl',560,980,'#ffffff'],
+   ['fl',514,1016,'#F7A6AE'],['fl',660,1030,'#ffffff'],['fl',684,1048,'#F2C25B'],['fl',642,1056,'#F7A6AE']
+  ]
+ },
+ // 숲 지도 창의 칸(0 0 105 140 의 안쪽만). park(rd): rd 는 네 갈래 길 한 줄, wild(f): 아직 안 열린 칸
+ tile:{
+  park:rd=>{
+   const t=(x,y,k,c,v)=>`<g transform="translate(${x} ${y}) scale(${k})">${dood(treeS(c,0,1,v),'mpk'+c,{k:.8,h:0}).replace(/<\/?svg[^>]*>/g,'')}</g>`,
+   P=(c,w)=>`<path d="${rd}" fill="none" stroke="${c}" stroke-width="${w}"/><path d="M52.500 10C78 9 92 24 91 42S78 72 52.500 73S14 60 14 42S27 9 52.500 10Z" fill="none" stroke="${c}" stroke-width="${w-3}"/>`,
+   f=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="1.700" fill="${c}"/><circle cx="${x}" cy="${y}" r=".700" fill="#FFF3C4"/>`;
+   return`<path d="M0 0H105V140H0Z" fill="${FOREST.park.th.g}"/>${P('#D9BFA6',13)}<path d="M52.500 49C74 48 87 57 86.500 68S73 87 52.500 87S18.500 80 18.500 68S31 49.500 52.500 49Z" fill="#FFF6EC" stroke="#D9BFA6" stroke-width="1.500"/>${P('#FFF6EC',10)}${t(9,28,.22,'#A9C9D8',0)}${t(96,28,.22,'#F0A24C',1)}${t(10,110,.26,'#B99BD0',2)}${t(95,108,.26,'#8FB86A',0)}${t(23,101,.2,'#F2AFC0',1)}${f(83,99,'#F7A6AE')}${f(78,94,'#fff')}${f(30,93,'#F2C25B')}${f(7,55,'#F7A6AE')}${f(98,52,'#fff')}`
+  },
+  // 나무 머리가 겹겹이 선 숲. 지도 바깥의 빽빽한 숲과 같은 빛깔
+  wild:f=>{
+   const R=rnd(40+f),C=[['#9DBB7B','#7C9E5E','#B4CD92'],['#8FB16E','#6F9253','#A6C283'],['#AFC98C','#86A768','#C6DAA6'],['#86AC7A','#658C5C','#9DBF90']];
+   let s='<path d="M0 0H105V140H0Z" fill="#8FB16E"/>';
+   for(let y=-2,j=0;y<156;y+=11,j++)for(let x=-6;x<116;x+=15){
+    const c=C[R()*4|0],r=9+R()*3.500,X=x+j%2*7.500+(R()-.5)*5,Y=y+(R()-.5)*5,n=7,A=Array.from({length:n},(_,i)=>{const t=i/n*6.283+R()*.35;return[n1(X+Math.cos(t)*r),n1(Y+Math.sin(t)*r*.92),.25+R()*.15]});
+    s+=`<path d="${puff(A)}" fill="${c[0]}" stroke="${c[1]}" stroke-width="1.100" stroke-linejoin="round"/><path d="M${n1(X-r*.5)} ${n1(Y-r*.1)}Q${n1(X-r*.3)} ${n1(Y-r*.6)} ${n1(X+r*.2)} ${n1(Y-r*.6)}" fill="none" stroke="${c[2]}" stroke-width="1.300" stroke-linecap="round"/>`
+   }
+   return s
+  }
+ }
+}
+})();
+/* </새 숲 그림> */
+/* ---------- 뜨숲 마을: 한 숲에 12집, 한가운데 공원을 여덟 숲이 둘러싼 큰 지도 ---------- */
 // 숲 하나는 840×1120칸. 목도리 길이 가로세로로 가운데를 지나고, 네 모퉁이에 집이 셋씩, 가운데는 쉼터
 const CW=840,
 CH=1120,
-PKH=800,
 COLS=3,
-cell=f=>({x:(f-1)%COLS*CW,y:((f-1)/COLS|0)*CH}),
-cellAt=(X,Y)=>{if(Y<0)return Y>-PKH&&X>=CW&&X<=CW*2?-1:0;const c=Math.floor(X/CW),r=Math.floor(Y/CH);return c<0||c>=COLS||r<0?0:r*COLS+c+1},
+// 지도 자리 [가로 칸, 세로 줄]. 공원(-1번)이 한가운데 [1,0]이고 여덟 숲이 그 둘레를 돈다. 아홉째 숲부터는 세 칸씩 아래, 위, 아래, 위로 번갈아 붙는다.
+// 숲 번호와 집 자리는 바뀌지 않으므로 아무도 이사하지 않는다. 바다는 오른쪽 끝으로 나가니까 바닷가 숲은 늘 셋째 칸에 둔다
+THN=8,
+PKC=[1,0],
+RING=[[0,0],[1,-1],[2,0],[0,-1],[1,1],[0,1],[2,-1],[2,1]],
+gAt=f=>{
+ if(f<1)return PKC;
+ if(f<=8)return RING[f-1];
+ const g=(f-9)/3|0,k=(f-9)%3,b=[0,1,2].findIndex(q=>(8+g*3+q)%THN==2);
+ return[b<0?k:k==b?2:k==2?b:k,g%2?-2-(g>>1):2+(g>>1)]
+},
+// 거꾸로: 그 자리에 있는 숲 번호. 공원은 -1, 지도 밖은 0
+fAt=(c,r)=>{
+ if(c<0||c>=COLS)return 0;
+ if(r>=-1&&r<=1)return c==1&&!r?-1:RING.findIndex(q=>q[0]==c&&q[1]==r)+1;
+ const n=9+(r>1?r*2-4:-r*2-3)*3;
+ for(let k=0;k<3;k++)if(gAt(n+k)[0]==c)return n+k;
+ return 0
+},
+cell=f=>{const q=gAt(f);return{x:q[0]*CW,y:q[1]*CH}},
+cellAt=(X,Y)=>fAt(Math.floor(X/CW),Math.floor(Y/CH)),
 isWood=f=>f>0&&f<=T.last,
-TWN='Sprout Blossom Shell Frostflower Maple Lavender Moss Strawberry Conch Softsnow Acorn Grape Clover Peach Wave Icicle Chestnut Violet Pea Cherry Sand Snowflake Pumpkin Hydrangea Mugwort Rose Droplet Frost Hazelnut Lilac'.split(' ');
+// 걸어 들어갈 수 있는 칸: 공원과 열린 숲
+gOp=f=>f<0||isWood(f),
+rowHi=()=>T.last<9?1:2+(((T.last-9)/3|0)>>1),
+rowLo=()=>T.last<12?-1:-2-((((T.last-9)/3|0)-1)>>1),
+// 숲의 갈래(0 새싹, 1 벚꽃, 2 바다, 3 눈, 4 단풍, 5 라벤더, 6 귤, 7 언덕)
+thk=f=>(f-1)%THN,
+TWN='Sprout Blossom Shell Frostflower Maple Lavender Tangerine Sheep Moss Strawberry Conch Softsnow Acorn Grape Yuzu Cotton Clover Peach Wave Icicle Chestnut Violet Lemon Dandelion Pea Cherry Sand Snowflake Pumpkin Hydrangea Kumquat Breezy Mugwort Rose Droplet Frost Hazelnut Lilac Grapefruit Cloud'.split(' ');
 const THM=[
  {g:'#C9DFA6',v:'#B7D08F',t:['#8FB86A','#A5C77E','#E9A7B0'],f:['#ffffff','#F7A6AE']},
  {g:'#DCE6B4',v:'#CAD79B',t:['#F2AFC0','#F7C6D0','#A5C77E'],f:['#F7A6AE','#ffffff']},
  {g:'#F8E9C4',v:'#EBD6A4',t:['#6FB98F','#86C79C','#5FAE8C'],f:['#F7A6AE','#ffffff'],sea:1},
  {g:'#E3EEF3',v:'#CCDDE7',t:['#A9C9D8','#C6DDE8','#8FB3CC'],f:['#ffffff','#B9CFE4']},
  {g:'#EBD9A2',v:'#DBC686',t:['#E08A4C','#D9694A','#EBB04E'],f:['#E8694F','#F2C25B']},
- {g:'#DAD5EC',v:'#C6BFE0',t:['#B99BD0','#9F86C4','#A5C77E'],f:['#B08ACB','#ffffff']}
+ {g:'#DAD5EC',v:'#C6BFE0',t:['#B99BD0','#9F86C4','#A5C77E'],f:['#B08ACB','#ffffff']},
+ ...FOREST.th
 ];
-const thm=f=>THM[f<0?0:(f-1)%6],
-woodN=f=>f<0?'Tree Park':((f-1)%6==2?(f-1)%30==2?'Beach':TWN[(f-1)%30]+' Beach':TWN[(f-1)%30]+' Forest')+(f>30?' '+(((f-1)/30|0)+1):''),
+const thm=f=>THM[f<0?0:thk(f)],
+woodN=f=>f<0?'Tree Park':(n=>thk(f)==2?f%40==3?'Beach':n+' Beach':thk(f)==7?n+' Hill':n+' Forest')(TWN[(f-1)%40])+(f>40?' '+(((f-1)/40|0)+1):''),
 ROOF=['#F09A9F','#8FBAD6','#F0C878','#B99BD0','#93B08C','#E5956A','#F3E3C8','#7E8CB8'];
 const LOTS=[[0,0],[1,0],[0,1],[2,0],[3,0],[2,2],[0,2],[0,3],[1,3],[3,2],[2,3],[3,3]].map(([c,r])=>[[82,262,547,727][c],[165,410,768,1013][r]]),
 // 집 자리 어긋내기: 줄 맞춘 격자로 보이지 않게, 옆집과 길 건너 짝이 서로 다른 높이에 선다. LOTJ 가 세기(0 이면 옛 자리, 1 이면 확실히 엇갈림, 1 보다 크게는 쓰지 않는다).
@@ -189,7 +514,7 @@ const T={
  me:null,
  path:[],
  woods:new Map(),
- last:6,
+ last:8,
  ask:{},
  near:'',
  fade:0,
@@ -211,7 +536,7 @@ function art(K,mk,w,h){
  baking++;
  a={c:null};
  tArt.set(K,a);
- if(tArt.size>170)tArt.delete(tArt.keys().next().value);
+ if(tArt.size>(T.vw*T.vh>9e5?250:170))tArt.delete(tArt.keys().next().value);
  bake(DOK.test(K)?dood(mk(),K,{x:1}):mk(),w*T.q,h*T.q).then(c=>a.c=c,()=>{}).finally(()=>baking--);
  return null
 }
@@ -255,6 +580,10 @@ function seaDraw(x,o,t){
  x.restore()
 }
 const mushS=c=>`<svg viewBox="-18 -30 36 36">${sha(12,4)}${so('M-5.5 0Q-4.5-8-4-15H4.5Q4.5-8 5.5 0Z','#FFF6E6','#C9A08A',2.4)}${so('M-14-9Q-13-25 0-25T14-9Z',c,dk2(c),2.6)}<circle cx="-5" cy="-16" r="2.4" fill="#fff"/><circle cx="5" cy="-14" r="2" fill="#fff"/></svg>`;
+// 숲 갈래마다 다른 나무와 작은 것(버섯, 조개, 떨어진 귤, 꼬마 양). 귤숲과 양떼 언덕 그림은 00-new-woods.js
+const treeA=(k,c,v=0,s)=>k==2?palmS(c):k>5?FOREST.tree[k-6](c,v,s):treeS(c,k==3,s,v),
+twTree=(img,k,c,v,X,Y)=>{v||=0;const q=k==2?'p':k==3?'k':k>5?'n'+k+'_':'';img(art('t'+c+q+v,()=>treeA(k,c,v,0),68,106),X,Y,-34,-96,68,106)},
+twTiny=(img,k,c,X,Y)=>{const i=k>5?Math.max(0,['#E8694F','#F2C25B','#B99BD0'].indexOf(c)):0;img(art('m'+(k>5?'#'+k+'_'+i:c+(k==2?'s':'')),()=>k==2?shellS(c):k>5?FOREST.tiny[k-6](i):mushS(c),36,36),X,Y,-18,-30,36,36)};
 // 숲마다 다른 쉼터
 const LAND=[
  ()=>`<path data-o="1" d="M-30-4L28-16M30-4L-28-16" fill="none" stroke="#8A5A34" stroke-width="11"/><path d="M0-14Q-30-22-18-48Q-12-40-8-44Q-10-66 6-78Q4-60 16-52Q30-30 0-14Z" fill="#F2914A" stroke="#C25A2E" stroke-width="3"/><path d="M0-16Q-14-24-4-42Q14-28 0-16Z" fill="#FFE08A"/><path d="M-76-11V-1Q-76 7 -60 7T-44-1V-11Z" fill="#96623F" stroke="#6B4028" stroke-width="3"/><ellipse data-n="1" cx="-60" cy="-11" rx="16" ry="7.500" fill="#D2A277" stroke="#6B4028" stroke-width="3.400"/><ellipse data-n="1" cx="-60" cy="-11" rx="7.500" ry="3.200" fill="none" stroke="#A8714B" stroke-width="2"/><path d="M44-11V-1Q44 7 60 7T76-1V-11Z" fill="#96623F" stroke="#6B4028" stroke-width="3"/><ellipse data-n="1" cx="60" cy="-11" rx="16" ry="7.500" fill="#D2A277" stroke="#6B4028" stroke-width="3.400"/><ellipse data-n="1" cx="60" cy="-11" rx="7.500" ry="3.200" fill="none" stroke="#A8714B" stroke-width="2"/>`,
@@ -262,7 +591,8 @@ const LAND=[
  ()=>`<path d="M-40 2L-26-86" fill="none" stroke="#B98A5E" stroke-width="6"/><path d="M-84-62Q-74-108-24-110Q26-104 34-54Q22-64 10-55Q-2-66-14-58Q-26-68-38-60Q-50-70-62-61Q-74-70-84-62Z" fill="#F2857B" stroke="#B8574F" stroke-width="3"/><path d="M-24-109Q-46-92-38-60Q-26-68-14-58Q-4-90-24-109ZM-24-109Q-70-100-84-62Q-74-70-62-61Q-56-94-24-109ZM-24-109Q8-96 10-55Q22-64 34-54Q26-100-24-109Z" fill="#FFF6E6" opacity=".55"/><path d="M-8 2L4-18H40L48 2" fill="none" stroke="#B98A5E" stroke-width="5"/><path d="M-12-14L-2-34L10-20H44Q48-14 42-12H6Z" fill="#8FC9DE" stroke="#4F8CA8" stroke-width="3"/><path d="M52 4V-18H58V-24H63V-18H69V-24H74V-18H80V4Z" fill="#EBCB8B" stroke="#B9914F" stroke-width="3"/><path d="M62 4V-6Q66-12 70-6V4Z" fill="#B9914F"/>`,
  ()=>`<circle cy="-24" r="28" fill="#fff" stroke="#9DB6C6" stroke-width="3"/><circle cy="-66" r="21" fill="#fff" stroke="#9DB6C6" stroke-width="3"/><path d="M-18-50Q0-38 18-50L20-42Q0-30-20-42Z" fill="#E8694F" stroke="#A8412F" stroke-width="2.5"/><circle cx="-7" cy="-70" r="2.8" fill="#3A2430"/><circle cx="7" cy="-70" r="2.8" fill="#3A2430"/><path d="M0-64l14 4l-14 3Z" fill="#F09A4A"/><path d="M-19-80Q0-100 19-80Z" fill="#8FBAD6" stroke="#4D7594" stroke-width="3"/>`,
  ()=>`<path data-o="1" d="M-52 0V-60M52 0V-60" fill="none" stroke="#8A5A34" stroke-width="9"/><path d="M-66-58L-46-98H46L66-58Z" fill="#E58A7A" stroke="#A85A4C" stroke-width="3"/><path d="M-22-98L-32-58M22-98L32-58M0-98V-58" fill="none" stroke="#FFF1E2" stroke-width="7"/><path d="M-38-14H38V-4H-38Z" fill="#C99368" stroke="#8A5A34" stroke-width="3"/><circle cy="-40" r="8" fill="#FFE08A" stroke="#8A5A34" stroke-width="2.5"/>`,
- ()=>`<path d="M-76 0Q-40-46 0-46T76 0Z" fill="#7E8FC0" stroke="#56659A" stroke-width="3"/><path d="M0-104l9 20l22 2l-17 14l5 21l-19-11l-19 11l5-21l-17-14l22-2Z" fill="#FFE08A" stroke="#C99A3A" stroke-width="3" stroke-linejoin="round"/><circle cx="-44" cy="-20" r="3" fill="#FFF6D8"/><circle cx="40" cy="-16" r="3" fill="#FFF6D8"/>`
+ ()=>`<path d="M-76 0Q-40-46 0-46T76 0Z" fill="#7E8FC0" stroke="#56659A" stroke-width="3"/><path d="M0-104l9 20l22 2l-17 14l5 21l-19-11l-19 11l5-21l-17-14l22-2Z" fill="#FFE08A" stroke="#C99A3A" stroke-width="3" stroke-linejoin="round"/><circle cx="-44" cy="-20" r="3" fill="#FFF6D8"/><circle cx="40" cy="-16" r="3" fill="#FFF6D8"/>`,
+ ...FOREST.land
 ];
 const folkS=(h,kn)=>sheetOf(h.k,h.c,{hook:h.w?.[0]?.[2],cloth:h.cl,acc:ACCS[h.ac]?h.ac:'',yarn:h.w?.[0]?.[1]||'#C24D6B',len:14,knit:kn});
 // 숲마다 늘 같은 자리에 나무와 꽃
@@ -310,8 +640,8 @@ function lotWild(x,f,s,l,I,img){
   if(lotWM.size>200)lotWM.clear();
   lotWM.set(f*12+s,d)
  }
- const kd=(f-1)%6==3,pm=(f-1)%6==2,X=l.x+d.tx,Y=l.y+d.ty;
- I.push([Y,()=>img(art('t'+d.c+kd+pm+d.v,()=>pm?palmS(d.c):treeS(d.c,kd,0,d.v),68,106),X,Y,-34,-96,68,106)]);
+ const X=l.x+d.tx,Y=l.y+d.ty;
+ I.push([Y,()=>twTree(img,thk(f),d.c,d.v,X,Y)]);
  for(const[a,b,c]of d.fl)I.push([l.y+b,()=>hwFl(x,l.x+a,l.y+b,c)])
 }
 /* 새 이웃: 우리 숲에 못 보던 집이 생기면 사흘 동안 이름표를 달고, 코코가 한 번 알려 준다. 들러 보면 이름표를 뗀다.
@@ -335,7 +665,7 @@ async function wood(f,force){
  T.ask[f]=n+9000;
  try{
   const r=await api('wood?f='+f);
-  T.last=Math.max(6,r.last);
+  T.last=Math.max(8,r.last);
   T.err=0;
   T.woods.set(f,{at:Date.now(),m:new Map(r.l.map(h=>[h.s,h]))});
   if(S.town?.f==f)nbSee(r.l);
@@ -400,22 +730,15 @@ function twSize(){
  const q=Math.min(3.2,u0*d*1.25);
  if(T.q!=q){T.q=q;tArt.clear()}return c
 }
-const rowsN=()=>Math.ceil(T.last/COLS),
-colsN=()=>Math.min(COLS,T.last),
-clampCam=dt=>{
- // 한계선이 갑자기 바뀌지 않게: 공원 아래로 다가갈수록 위가 열리고, 바뀐 한계는 천천히 따라간다
- const sm=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)},
- pk=T.me.y<0||T.cy+T.vh/2<0,
- A=CW-30,
- B=CW*2+30-T.vw,
- s=pk?1:sm(Math.min(T.cx-A,B-T.cx)/170),
- L=[];
- for(const[c,sz,view]of[['cx',colsN()*CW,T.vw],['cy',rowsN()*CH,T.vh]]){
-  let a=c=='cy'?-210-(PKH-190)*s:-140/* 구석 집이 작은 지도에 깔리지 않게 바깥까지 보여준다 */,
-  m=sz-view+(c=='cy'?96:colsN()==COLS&&(Math.floor((T.cy+T.vh/2)/CH)*COLS+COLS-1)%6==2?150:110);
-  if(c=='cx'&&pk){a=A;m=B}if(m<a)a=m=(a+m)/2;
+// 카메라가 갈 수 있는 끝. 지도 바깥(빽빽한 숲)이 조금 보일 만큼만 남긴다
+const clampCam=dt=>{
+ const L=[],R=fAt(2,Math.floor((T.cy+T.vh/2)/CH));
+ for(const[a0,sz,view,e]of[[-140/* 구석 집이 작은 지도에 깔리지 않게 바깥까지 보여준다 */,COLS*CW,T.vw,isWood(R)&&thm(R).sea?150:110],[rowLo()*CH-210,(rowHi()+1)*CH,T.vh,96]]){
+  let a=a0,m=sz-view+e;
+  if(m<a)a=m=(a+m)/2;
   L.push(a,m)
  }
+ // 한계선이 바뀌면(바닷가 줄로 넘어갈 때) 천천히 따라간다
  const o=T.L,
  p=T.Lm,
  far=!o||!dt||!p||p[2]!=T.vw||p[3]!=T.vh||Math.hypot(T.me.x-p[0],T.me.y-p[1])>160||Math.hypot(T.cx-p[4],T.cy-p[5])>400,
@@ -426,15 +749,15 @@ clampCam=dt=>{
  T.Lm=[T.me.x,T.me.y,T.vw,T.vh,T.cx,T.cy]
 };
 // 집과 쉼터는 뚫고 지나가지 못한다
-const LANDB=[[34,-22,2],[18,-22,2],[62,-40,2],[28,-26,2],[46,-24,2],[56,-28,2]];
+const LANDB=[[34,-22,2],[18,-22,2],[62,-40,2],[28,-26,2],[46,-24,2],[56,-28,2],...FOREST.box];
 function blocked(X,Y){
  const f=cellAt(X,Y);
  if(f<0)return pkBlock(X,Y);
  if(!isWood(f))return true;
  const c=cell(f),x=X-c.x,y=Y-c.y;
- if((f-1)%6==2&&x>SEAX-16)return true;
+ if(thm(f).sea&&x>SEAX-16)return true;
  {const l=lotsOf(f);for(let i=0;i<12;i++){const[a,b]=l[i];if(Math.abs(x-a)<56&&y>b-50&&y<b+3)return!!T.woods.get(f)?.m.has(i)}}
- const L=LANDB[(f-1)%6];
+ const L=LANDB[thk(f)];
  return Math.abs(x-645)<24&&y>384&&y<406||Math.abs(x-645)<L[0]&&y>298+L[1]&&y<298+L[2]
 }
 let grassP=null;
@@ -748,27 +1071,24 @@ function hwMap(){
  HW.ln=[0,1].map(v=>{const r=rnd(2280+v),j=m=>(r()-.5)*m,a=j(3),b=j(3),S=[];for(let i=0;i<=16;i++){const t=i/16,u=1-t;S.push([u*u*(-56+a)+2*u*t*j(1.2)+t*t*(56+b),u*u*36+2*u*t*44+t*t*36+j(.9)])}return{p:[...crCv([[-56+j(1.5),72],[-56+j(2.4),52],[-56+a,33]],false,4.9,'P',r,.12,1.6),...crCv([[56+j(1.5),72],[56+j(2.4),52],[56+b,33]],false,4.9,'P',r,.12,1.6)],s:P2(crD(S))}});
  // 퀴즈 물음표 동그라미
  {const r=rnd(2260),B=hwob(crRing(0,0,11.2,10.8,16),true,r,.6,12,1.6);HW.qz=[[P2(crD(B,1)),'F',0],...crCv(B,true,3.3,'I',r,.15,1.4)]}
- // 공원: 큰 마당과 내려오는 길
+ // 공원(가운데 칸, 숲 한 칸과 같은 840×1120 안의 자리): 큰 나무 앞마당, 나무를 한 바퀴 도는 둘레길. 네 방향 숲길은 숲의 십자길을 잘라 쓴다(HW.pk.cl)
  {
-  const r=rnd(2270),ey=TY+18,el=(a,b,am,g)=>hwob(crRing(TX,ey,a,b,Math.ceil((a+b)/9)),true,r,am,g,5),y0=TY+60,y1=-26,n=Math.round((y1-y0)/7),A=[5,2,5,2].map(g=>crW(n,g,r,0)),
-  hw=(y,s,k)=>{const i=Math.max(0,Math.min(n,(y-y0)/7)),c=Math.min(1,Math.max(0,(y1-12-y)/40));return v0[k*2+(s>0?0:1)]+(s>0?A[0](i)*2.4+A[1](i):A[2](i)*2.4+A[3](i))*c},
-  side=(s,k,a,b)=>{const P=[];for(let y=a;y<b;y+=7)P.push([TX-s*hw(y,s,k),y]);P.push([TX-s*hw(b,s,k),b]);return P},
-  po=(k,a,b)=>crD([...side(1,k,a,b),...side(-1,k,a,b).reverse()],1),O=el(238,126,2.6,70);
-  let I='',J='',st='',c='',d='';
+  const r=rnd(2270),px=TX-CW,ey=TY+18,ry=300,el=(cx,cy,a,b,am,g)=>hwob(crRing(cx,cy,a,b,Math.ceil((a+b)/9)),true,r,am,g,5),box=(...q)=>{const p=new Path2D();for(const[x,y,w,h]of q)p.rect(x,y,w,h);return p},
+  O=el(px,ey,238,126,2.6,70),A=el(px,ry,262,270,2.8,80),B=el(px,ry,204,212,2.4,70),A1=el(px,ry,257.500,265.500,2.2,80),B1=el(px,ry,208.500,216.500,2,70),rev=q=>q.slice().reverse();
+  let I='',J='',c='',d='',ds='';
   const ik=(p,z,w,a=.25)=>{const[C,D]=crInkD(p,z,w,r,a,2.4);I+=C;J+=D};
+  ik(A,true,3.6);
+  ik(B,true,3.4);
   ik(O,true,3.8);
-  for(const s of[1,-1])ik(side(s,0,ey+121,y1+2),false,3.6);
-  for(let y=TY+168;y<-30;y+=56){const j=()=>(r()-.5)*4.4,w=k=>hw(Math.min(y1,y),k,1)-.7;st+=crD([[TX-w(1),y+j()*.6],[TX+w(-1),y+j()*.6],[TX+w(-1),y+14+j()],[TX-w(1),y+14+j()]],1)}
-  for(const q of[.84,.66,.48]){const[C,D]=crInkD(el(230*q,118*q,2,40),true,4.8,r,.3,2.4);c+=C;d+=D}
-  // 공원 길과 첫 숲의 길을 잇는 토막
-  let cr_='',ci='',ck='',cj='';
-  // 숲길은 살짝 기울어 시작하므로 그 첫 점까지 이어 준다
-  {const at=(q,s,k)=>{const p=v0[4](q,s,k);return[p[0]+CW,p[1]]},e=k=>[[TX-v0[k*2],-28],at(0,1,k),at(4,1,k),at(4,-1,k),at(0,-1,k),[TX+v0[k*2+1],-28]];cr_=crD(e(0),1);ci=crD(e(1),1);for(const s of[1,-1]){const X=TX-s*v0[s>0?0:1],a=at(2,s,0),[C,D]=crInkD([[X,-29],[(X+a[0])/2,(a[1]-29)/2],a],false,3.6,r,.2,2.4);ck+=C;cj+=D}}
-  let gd=`M${CW} 30`;
-  for(let y=0;y>-PKH;){const w=30+r()*18,e=y-w<-PKH+24?y+PKH:w;gd+=`Q${cr1(CW-10-r()*9)} ${cr1(y-e/2+(r()-.5)*7)} ${CW} ${cr1(y-e)}`;y-=e}
-  for(let i=0;i<CW;){const w=30+r()*18,e=CW-i-w<24?CW-i:w;gd+=`Q${cr1(CW+i+e/2+(r()-.5)*7)} ${cr1(-PKH-10-r()*9)} ${cr1(CW+i+e)} ${-PKH}`;i+=e}
-  for(let y=-PKH;y<0;){const w=30+r()*18,e=-y-w<24?-y:w;gd+=`Q${cr1(CW*2+10+r()*9)} ${cr1(y+e/2+(r()-.5)*7)} ${CW*2} ${cr1(y+e)}`;y+=e}
-  HW.pk={gd:P2(gd+`L${CW*2} 30Z`),rim:P2(po(0,y0,y1)+crD(O.slice().reverse(),1)),ic:P2(I),ir:P2(J),inn:P2(po(1,y0,y1)+crD(el(230,118,2.2,60).reverse(),1)),stp:P2(st),rc:P2(c),rr:P2(d),g:P2(crD(el(82,38,1.8,34),1)),cn:[P2(cr_),P2(ck),P2(cj),P2(ci)]}
+  for(const q of[.84,.66,.48]){const[C,D]=crInkD(el(px,ey,230*q,118*q,2,40),true,4.8,r,.3,2.4);c+=C;d+=D}
+  // 둘레길 가운데 점선: 마당과 만나는 아래쪽은 비운다
+  {const E=crL(el(px,ry,233,241,1.6,60),true,2);for(let i=0;i<E.length-4;){const l=2+(r()*2|0),q=E[i];if(q[1]<ey-104&&!(q[1]<82&&Math.abs(q[0]-px)<52))ds+='M'+E.slice(i,i+l+1).map(q=>cr1(q[0])+' '+cr1(q[1])).join('L');i+=l+3+(r()*2|0)}}
+  const ring=(a,b)=>{const p=new Path2D(crD(a,1));p.addPath(P2(crD(rev(b),1)));return p};
+  HW.pk={
+   cl:box([-20,440,290,240],[570,440,290,240],[300,590,240,560],[300,-30,240,92]),
+   cs:box([-20,440,196,240],[664,440,196,240],[300,654,240,500],[300,-30,240,56]),
+   rim:P2(crD(O,1)),ra:ring(A,B),ic:P2(I),ir:P2(J),inn:P2(crD(el(px,ey,230,118,2.2,60),1)),rb:ring(A1,B1),rc:P2(c),rr:P2(d),ds:P2(ds),g:P2(crD(el(px,TY,82,38,1.8,34),1))
+  }
  }
  return HW
 }
@@ -786,15 +1106,15 @@ function hwMb(w,h,v){
  HW.bd.set(K,b);
  return b
 }
-// 작은 지도의 길: 숲이 늘 때만 다시 만든다
-function hwMr(rows){
- if(HW.mrN==rows)return HW.mr;
- const r=rnd(3320),all=rows*CH,g=70,ln=(fn,L)=>{const n=Math.max(3,Math.round(L/220)),W=crW(n,2.2,r,0),P=[];for(let i=0;i<=n;i++)P.push(fn(g+(L-2*g)*i/n,W(i)*22));return crD(crL(P,false,50))};
+// 작은 지도의 길: 숲이 늘 때만 다시 만든다. 열린 칸이 이어진 만큼만 긋는다
+function hwMr(){
+ if(HW.mrN==T.last)return HW.mr;
+ const r=rnd(3320),g=70,ln=(fn,a,b)=>{const n=Math.max(3,Math.round((b-a)/220)),W=crW(n,2.2,r,0),P=[];for(let i=0;i<=n;i++)P.push(fn(a+(b-a)*i/n,W(i)*22));return crD(crL(P,false,50))},
+ runs=(a,b,ok,put)=>{for(let q=a,s=null;q<=b+1;q++){const o=q<=b&&ok(q);if(o&&s==null)s=q;if(!o&&s!=null){put(s,q);s=null}}};
  let d='';
- for(let q=0;q<COLS;q++)d+=ln((y,o)=>[q*CW+CW/2+o,y],all);
- for(let q=0;q<rows;q++)d+=ln((x,o)=>[x,q*CH+CH/2+o],COLS*CW);
- d+=crD(crL([[TX+8,TY],[TX-14,TY*.66],[TX+12,TY*.33],[TX-4,g]],false,50));
- HW.mrN=rows;
+ for(let c=0;c<COLS;c++)runs(rowLo(),rowHi(),q=>gOp(fAt(c,q)),(s,e)=>d+=ln((y,o)=>[c*CW+CW/2+o,y],s*CH+g,e*CH-g));
+ for(let q=rowLo();q<=rowHi();q++)runs(0,COLS-1,c=>gOp(fAt(c,q)),(s,e)=>d+=ln((x,o)=>[x,q*CH+CH/2+o],s*CW+g,e*CW-g));
+ HW.mrN=T.last;
  return HW.mr=new Path2D(d)
 }
 // 꽃 한 송이
@@ -828,7 +1148,7 @@ function hwBd(w,h,v){
  return b
 }
 /* ---------- 지도 바깥: 들어갈 수 없는 빽빽한 숲 ---------- */
-// 숲 칸과 공원 밖은 평평한 초록 대신 나무 머리가 겹겹이 선 숲으로 그린다. 걸을 수 있는 곳은 그대로다(그림만).
+// 숲 칸 밖은 평평한 초록 대신 나무 머리가 겹겹이 선 숲으로 그린다. 걸을 수 있는 곳은 그대로다(그림만).
 // 그림은 처음 한 번만 구워 둔다: 바닥에 까는 무늬 한 장(OW.t), 가로 띠(OW.h), 세로 띠(OW.v). 그 뒤로는 프레임마다 붙이기만 한다
 const OW={S:2,W:420,H:360,t:null,h:null,v:null};
 // 나무 머리 하나: 삐뚤한 동그라미에 짙은 초록 테두리, 옅은 결 두 줄. k 는 초록 세 가지
@@ -885,7 +1205,7 @@ function owBake(){
  }
 }
 // 화면에 지도 바깥이 걸려 있는가(안쪽만 보일 때는 아무것도 안 그린다)
-const owSeen=(x0,y0,x1,y1)=>x0<0||y0<0||x1>colsN()*CW||y1>rowsN()*CH||T.last%COLS>0;
+const owSeen=(x0,y0,x1,y1)=>x0<0||y0<rowLo()*CH||x1>COLS*CW||y1>(rowHi()+1)*CH||(T.last-8)%3>0;
 // 맨 먼저: 바닥 무늬를 화면에 걸린 만큼만 깐다. 그 위에 숲 칸과 공원 땅이 덮인다
 function owBack(x,x0,y0,x1,y1){
  if(!OW.t)owBake();
@@ -898,7 +1218,7 @@ function owEdge(x,vis,x0,y0,x1,y1){
  const h=(X,Y)=>{if(X<x1&&X+920>x0&&Y<y1&&Y+88>y0)x.drawImage(OW.h,X,Y,920,88)},
  v=(X,Y)=>{if(X<x1&&X+88>x0&&Y<y1&&Y+1200>y0)x.drawImage(OW.v,X,Y,88,1200)};
  for(const f of vis){
-  const o=cell(f),C=(f-1)%COLS,sea=thm(f).sea,up=isWood(f-COLS),dn=isWood(f+COLS);
+  const o=cell(f),[C,r]=gAt(f),sea=thm(f).sea,up=gOp(fAt(C,r-1)),dn=gOp(fAt(C,r+1));
   if(sea){
    // 바다는 칸 오른쪽 밖으로 400 까지 나간다. 위 끝(-26)과 아래 끝(CH-6)이 곧은 선이라 숲이 물가를 덮게 한다
    h(o.x+(up?CW-16:SEAX-70),o.y-26-74);
@@ -906,7 +1226,7 @@ function owEdge(x,vis,x0,y0,x1,y1){
    h(o.x+CW-16,o.y+CH-6-22);
    if(!dn)h(o.x-40,o.y+CH-22)
   }else{
-   if(C==COLS-1||!isWood(f+1))v(o.x+CW-18,o.y-40);
+   if(!gOp(fAt(C+1,r)))v(o.x+CW-18,o.y-40);
    if(!dn)h(o.x-40,o.y+CH-22)
   }
  }
@@ -938,7 +1258,7 @@ function twDraw(now){
   T.path=[];
   T.then=null;
   const v=225*dt,nx=m.x+jv.x*v,ny=m.y+jv.y*v,in0=blocked(m.x,m.y);
-  if(in0?!!cellAt(nx,ny)&&(cellAt(nx,ny)<0||isWood(cellAt(nx,ny))):!blocked(nx,ny)){m.x=nx;m.y=ny}else if(!blocked(nx,m.y))m.x=nx;
+  if(in0?gOp(cellAt(nx,ny)):!blocked(nx,ny)){m.x=nx;m.y=ny}else if(!blocked(nx,m.y))m.x=nx;
   else if(!blocked(m.x,ny))m.y=ny;
   m.walk=sl>.12?1:0;
   T.follow=1;
@@ -957,15 +1277,16 @@ function twDraw(now){
  if(T.follow&&!T.drag){
   const q=T.camp!=null&&T.back,
   X=(q?q.x:m.x+(T.jv?.x||0)*34)-T.vw/2,
-  Y=q?q.y-T.vh*.44:m.y+(T.jv?.y||0)*34-T.vh*(.5+.2*(v=>v*v*(3-2*v))(Math.max(0,Math.min(1,(260-m.y)/700))));/* 용수철처럼: 모퉁이에서도 화면 속도가 이어진다 */const w=9,
+  Y=q?q.y-T.vh*.44:m.y+(T.jv?.y||0)*34-T.vh*(.5+.2*pkLook(m));/* 용수철처럼: 모퉁이에서도 화면 속도가 이어진다 */const w=9,
   D=Math.min(.05,dt),
   z=Math.exp(-w*D);
   for(const[c,v,G]of[['cx','fx',X],['cy','fy',Y]]){const d=T[c]-G,V=T[v]||0,q0=(V+w*d)*D;T[c]=G+(d+q0)*z;T[v]=(V-w*q0)*z}
   if(!m.walk&&Math.hypot(X-T.cx,Y-T.cy)<1)T.follow=T.fx=T.fy=0
  }else if(!T.drag&&(T.vx||T.vy)){T.cx+=T.vx*dt;T.cy+=T.vy*dt;const e=Math.exp(-dt*3.2);T.vx*=e;T.vy*=e;if(Math.hypot(T.vx,T.vy)<8)T.vx=T.vy=0}
  clampCam(dt);
- const x0=T.cx,y0=T.cy,x1=x0+T.vw,y1=y0+T.vh,vis=[];
- for(let R=Math.max(0,Math.floor(y0/CH));R*CH<y1;R++)for(let C=Math.max(0,Math.floor(x0/CW));C<COLS&&C*CW<x1;C++){const f=R*COLS+C+1;if(isWood(f))vis.push(f)}
+ const x0=T.cx,y0=T.cy,x1=x0+T.vw,y1=y0+T.vh,vis=[],cel=[];
+ // 보이는 칸: 위에서 아래로, 왼쪽에서 오른쪽으로(물결 가장자리가 앞 칸을 덮는다). cel 은 공원까지, vis 는 숲만
+ for(let R=Math.floor(y0/CH);R*CH<y1;R++)for(let C=Math.max(0,Math.floor(x0/CW));C<COLS&&C*CW<x1;C++){const f=fAt(C,R);if(gOp(f)){cel.push(f);if(f>0)vis.push(f)}}
  x.setTransform(1,0,0,1,0,0);
  x.fillStyle='#A9C487';
  x.fillRect(0,0,c.width,c.height);
@@ -978,9 +1299,8 @@ function twDraw(now){
  const M=hwMap();
  grassP=M.gr;
  // 땅과 목도리 길. 숲이 만나는 곳은 물결로 잇는다
- if(y0<0)pkGround(x,x0,y0,x1,y1);
- for(const f of vis){
-  const o=cell(f),th=thm(f);
+ for(const f of cel){
+  const o=cell(f),th=f<0?PKG:thm(f);
   x.fillStyle=th.g;
   x.save();
   x.translate(o.x,o.y);
@@ -990,23 +1310,26 @@ function twDraw(now){
   x.stroke(grassP);
   x.restore()
  }
- // 길: 테두리 띠 → 먹선 → 안쪽 칠 → 줄무늬 → 가운데 점선. 켜마다 보이는 숲을 다 그려야 숲이 만나는 데가 깔끔하다
- const ea=fn=>{for(const f of vis){const o=cell(f);x.save();x.translate(o.x,o.y);fn();x.restore()}};
+ // 길: 테두리 띠 → 먹선 → 안쪽 칠 → 줄무늬 → 가운데 점선. 켜마다 보이는 숲을 다 그려야 숲이 만나는 데가 깔끔하다.
+ // 공원은 같은 켜에서 십자길의 네 팔만 남기고(cl, 줄무늬와 점선은 cs) 제 마당과 둘레길(pk)을 더 그린다
+ const ea=(fn,pk,cs)=>{for(const f of cel){const o=cell(f);x.save();x.translate(o.x,o.y);if(f<0){x.save();x.clip(cs?M.pk.cs:M.pk.cl);fn();x.restore();pk?.(M.pk)}else fn();x.restore()}};
  x.lineCap='round';
  x.fillStyle='#E3B7A4';
- ea(()=>x.fill(M.rim));
+ ea(()=>x.fill(M.rim),P=>{x.fill(P.ra);x.fill(P.rim)});
  x.fillStyle=x.strokeStyle=M.ink;
  x.lineWidth=2.9;
- ea(()=>{x.stroke(M.ic);x.fill(M.ir)});
+ ea(()=>{x.stroke(M.ic);x.fill(M.ir)},P=>{x.stroke(P.ic);x.fill(P.ir)});
  x.fillStyle='#F9DCC9';
- ea(()=>x.fill(M.inn));
+ ea(()=>x.fill(M.inn),P=>{x.fill(P.rb);x.fill(P.inn)});
  x.fillStyle='#F3C3B4';
- ea(()=>x.fill(M.stp));
+ ea(()=>x.fill(M.stp),P=>{x.strokeStyle='#F3C3B4';x.lineWidth=3.8;x.stroke(P.rc);x.fill(P.rr)},1);
  x.strokeStyle='#ffffff';
  x.lineWidth=3;
- ea(()=>x.stroke(M.dsh));
- if(vis.includes(2)){const c=M.pk.cn;x.fillStyle='#E3B7A4';x.fill(c[0]);x.fillStyle=x.strokeStyle=M.ink;x.lineWidth=2.9;x.stroke(c[1]);x.fill(c[2]);x.fillStyle='#F9DCC9';x.fill(c[3])}
- ea(()=>{
+ ea(()=>x.stroke(M.dsh),P=>{x.stroke(P.ds);x.fillStyle=PKG.l;x.fill(P.g)},1);
+ for(const f of vis){
+  const o=cell(f);
+  x.save();
+  x.translate(o.x,o.y);
   x.fillStyle='#E3B7A4';
   x.fill(M.pz[0]);
   x.fillStyle='#FBE6D8';
@@ -1014,8 +1337,9 @@ function twDraw(now){
   x.fillStyle=x.strokeStyle='#F3C3B4';
   x.lineWidth=3.8;
   x.stroke(M.pr[0]);
-  x.fill(M.pr[1])
- });
+  x.fill(M.pr[1]);
+  x.restore()
+ }
  for(const f of vis)wood(f);
  x.lineCap='round';
  for(const f of vis)if(thm(f).sea)seaDraw(x,cell(f),t);
@@ -1035,7 +1359,7 @@ function twDraw(now){
  lab=[],
  glow=[],
  img=(a,X,Y,vx,vy,vw,vh,z=1)=>a&&x.drawImage(a,X+vx*z,Y+vy*z,vw*z,vh*z);
- let near=y0<60?pkDraw(x,{I,lab,glow,img,see,m,t}):null,cm=null;
+ let near=x1>CW-60&&x0<CW*2+60&&y1>-20&&y0<CH+130?pkDraw(x,{I,lab,glow,img,see,m,t}):null,cm=null;
  for(const f of vis){
   const w=T.woods.get(f);
   dxDraw(x,f,I,img,m,t);
@@ -1043,14 +1367,14 @@ function twDraw(now){
   near=wbDraw(f,I,img,see,m,near);
   for(const d of decoOf(f)){
    if(!see(d.x,d.y,d.t=='land'?250:90,150,d.t=='land'?190:20))continue;
-   if(d.t=='land'){campLay(x,(f-1)%6,d,f,{I,lab,img,t,now});const Q=Math.hypot((m.x-d.x)/1.65,m.y-d.y);if(!cm||Q<cm[0])cm=[Q,(f-1)%6,d,f];continue}
+   if(d.t=='land'){campLay(x,thk(f),d,f,{I,lab,img,t,now});const Q=Math.hypot((m.x-d.x)/1.65,m.y-d.y);if(!cm||Q<cm[0])cm=[Q,thk(f),d,f];continue}
    if(d.t=='quiz'){const fd=Math.hypot(m.x-d.x,m.y-d.y);if(fd<72&&(!near||fd<near[0]))near=[fd,f,'q',{id:'q'+f,n:''}]}
    I.push([
     d.y,
     ()=>{
      if(d.t=='fl'){
       hwFl(x,d.x,d.y,d.c)
-     }else if(d.t=='tree'){const kd=(f-1)%6==3,pm=(f-1)%6==2;img(art('t'+d.c+kd+pm+(d.v||0),()=>pm?palmS(d.c):treeS(d.c,kd,0,d.v||0),68,106),d.x,d.y,-34,-96,68,106)}else if(d.t=='mush')img(art('m'+d.c+((f-1)%6==2),()=>(f-1)%6==2?shellS(d.c):mushS(d.c),36,36),d.x,d.y,-18,-30,36,36);
+     }else if(d.t=='tree')twTree(img,thk(f),d.c,d.v,d.x,d.y);else if(d.t=='mush')twTiny(img,thk(f),d.c,d.x,d.y);
      else if(d.t=='sign')boardD(x,woodN(f),d.x,d.y,15);
      else if(d.t=='quiz')qzBoard(x,d,t);
     }
@@ -1265,7 +1589,11 @@ function twDraw(now){
   if((T.fade-=dt*(T.dfd?5:2.6))<=0)T.dfd=0
  }
 }
-function twLoop(now){twRaf=0;if(tab!='town')return;if(!document.hidden&&!$('#sheet').open&&!view)twDraw(now);else twT=0;twRaf=requestAnimationFrame(twLoop)}
+// 가만히 있을 때는 덜 그린다: 폰이 덜 일하고 덜 뜨거워진다. 손을 대거나 누가 움직이면 바로 매 화면으로 돌아간다
+let twHot=0,twLast=0;
+const twBusy=now=>{const m=T.me;if(now<twHot||m.walk||T.path.length||T.joy||T.drag||T.zt!=null||T.follow||T.vx||T.vy||T.fade>0||T.din||T.dout||typeof CO!='undefined'&&CO.path?.length)return 1;for(const o of LV.m.values())if(Math.abs(o.tx-o.x)>1.5||Math.abs(o.ty-o.y)>1.5)return 1;return 0};
+function twLoop(now){twRaf=0;if(tab!='town')return;if(!document.hidden&&!$('#sheet').open&&!view){if(twBusy(now)||now-twLast>=46){twLast=now;twDraw(now)}}else twT=0;twRaf=requestAnimationFrame(twLoop)}
+for(const k of['pointerdown','pointermove','wheel','keydown','touchstart'])addEventListener(k,()=>{twHot=performance.now()+1200},{passive:true,capture:true});
 /* 움직이기: 조이스틱으로 걷거나, 톡 눌러서 보내거나, 밀어서 둘러본다 */
 // 집을 돌아가는 길 찾기 (26칸 눈금에서 가장 짧은 길, 꺾임은 펴 준다)
 function route(A,B){
@@ -1304,9 +1632,9 @@ function route(A,B){
 }
 function go(X,Y,then){
  const m=T.me;
- X=Math.max(16,Math.min(colsN()*CW-16,X));
- Y=Math.max(X>CW+16&&X<CW*2-16?-PKH+60:30,Math.min(rowsN()*CH-10,Y));
- if(cellAt(X,Y)>=0&&!isWood(cellAt(X,Y)))return;
+ X=Math.max(16,Math.min(COLS*CW-16,X));
+ Y=Math.max(rowLo()*CH+30,Math.min((rowHi()+1)*CH-10,Y));
+ if(!gOp(cellAt(X,Y)))return;
  if(blocked(X,Y))for(let d=8;d<90;d+=8){if(!blocked(X,Y+d)){Y+=d;break}}
  const p=route(m,{x:X,y:Y});
  let L=0,a=m;
@@ -1425,7 +1753,7 @@ function doorTick(now,dt){
  return T.din||null
 }
 const hitHouse=(X,Y)=>{
- if(Y<0)return benchHit(X,Y)||pkbHit(X,Y)||(pkHit(X,Y)?{f:-1,s:'t'}:undefined);
+ if(cellAt(X,Y)<0)return benchHit(X,Y)||pkbHit(X,Y)||(pkHit(X,Y)?{f:-1,s:'t'}:undefined);
  for(const[f,w]of T.woods){
   const c=cell(f);
   if(X<c.x-20||X>c.x+CW+20||Y<c.y-20||Y>c.y+CH+20)continue;
@@ -1440,7 +1768,7 @@ const hitHouse=(X,Y)=>{
   }
  }
 };
-const enter=(f,s,h)=>s=='b'?bnSit(h.i):s=='e'?eduSheet():s=='n'?bdSheet():s=='q'?A.qzHub():s=='t'?treeSheet():s=='c'?(S.town?campIn((f-1)%6,landAt(f)):joinSheet()):h?doorIn(f,s,h):S.town?mvSheet(f,s):joinSheet([f,s]);
+const enter=(f,s,h)=>s=='b'?bnSit(h.i):s=='e'?eduSheet():s=='n'?bdSheet():s=='q'?A.qzHub():s=='t'?treeSheet():s=='c'?(S.town?campIn(thk(f),landAt(f)):joinSheet()):h?doorIn(f,s,h):S.town?mvSheet(f,s):joinSheet([f,s]);
 const ZMIN=.7,ZMAX=1.6;
 // 손가락 사이의 땅이 그대로 붙어 있게 확대한다. 끝에 닿으면 살짝 늘어났다가 돌아온다
 function zoomAt(z,px,py){const u=T.u0||1,wx=T.cx+px/T.u,wy=T.cy+py/T.u;T.z=z;T.u=u*z;T.cx=wx-px/T.u;T.cy=wy-py/T.u}
@@ -1596,7 +1924,7 @@ function townTab(){
  T.told=0;
  twT=0;
  twSize();
- if(!T.me){T.last=Math.max(6,j?.f||1);jump(j?.f||1,j?j.s:-1)}
+ if(!T.me){T.last=Math.max(8,j?.f||1);jump(j?.f||1,j?j.s:-1)}
  if(T.gift!=null)twDot(T.gift);
  palN(T.rq);
  if(!twRaf)twRaf=requestAnimationFrame(twLoop);
@@ -1614,22 +1942,31 @@ const mpRd=(()=>{
 })();
 function mpWood([f,n,o]){
  const e=thm(f),
- c=(f-1)%6,
- tr=dood(e.sea?palmS(e.t[0]):treeS(e.t[0],c==3,1),'mp'+f,{k:.8,h:0}).replace(/<\/?svg[^>]*>/g,''),
+ c=thk(f),
+ tr=dood(treeA(c,e.t[0],0,1),'mp'+f,{k:.8,h:0}).replace(/<\/?svg[^>]*>/g,''),
  at=(x,y,s,g)=>`<g transform="translate(${x} ${y}) scale(${s})">${g}</g>`,
  cn=T.camps.n[c];
  return`<button data-a="twGo" data-id="${f}" ${f==T.f?'aria-current="true"':''}><svg viewBox="0 0 105 140" aria-hidden="true"><path d="M0 0H105V140H0Z" fill="${e.g}"/>${e.sea?`<path d="M${SEAX/8} 0H105V140H${SEAX/8}Z" fill="#7FC6DC"/><path d="M${SEAX/8} 0q-4 12 0 23t0 24t0 23t0 23t0 24t0 23" fill="none" stroke="#fff" stroke-width="2.500"/>`:''}<path d="${mpRd}" fill="none" stroke="#D9BFA6" stroke-width="13"/><path d="${mpRd}" fill="none" stroke="#FFF6EC" stroke-width="10"/>${at(18,57,.36,tr)}${at(35,34,.26,tr)}${at(e.sea?80:79,53,e.sea?.27:.33,doodIn(LAND[c](),'-86 -114 172 126','ml'+c,{k:.8,h:0}))}${at(17,97,.28,tr)}${e.sea?'':at(90,99,.28,tr)}</svg><span><b>${woodN(f)}</b><small>${n?n+' homes':'Empty forest'}${cn?`, ${CAMPS[c].n.replace(' circle','')} ${cn}`:''}</small></span>${o?`<i aria-label="${o} knitting">${o}</i>`:''}</button>`
 }
+// 공원 칸: 네 숲길이 만나는 마당과 큰 나무
+function mpPark(){
+ const d=TR.v;
+ return`<button data-a="trGo" class="mpp" ${T.f<0?'aria-current="true"':''}><svg viewBox="0 0 105 140" aria-hidden="true">${FOREST.tile.park(mpRd)}</svg><em class="mptr">${trMini()}</em><span><b>Tree Park</b>${d&&!d.d?`<small>Outfit ${Math.floor(d.r/d.g*100)}%</small>`:''}</span></button>`
+}
+// 아직 안 열린 칸: 빽빽한 숲
+const mpWild=f=>`<div class="mpw"><svg viewBox="0 0 105 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${FOREST.tile.wild(f)}</svg><span><b>Room to grow</b><small>Opens as neighbors move in</small></span></div>`;
 function mpDraw(m){
  const by=new Map((m?.f||[]).map(q=>[q[0],q])),
- R=rowsN(),
- H=R*CH+PKH,
- at=(X,Y)=>`left:${(X/(CW*COLS)*100).toFixed(2)}%;top:${((Y+PKH)/H*100).toFixed(2)}%`,
+ a0=rowLo(),
+ a1=rowHi(),
+ H=(a1-a0+1)*CH,
+ at=(X,Y)=>`left:${(X/(CW*COLS)*100).toFixed(2)}%;top:${((Y-a0*CH)/H*100).toFixed(2)}%`,
  w=S.town,
  me=T.me,
  h=w&&lot(w.f,w.s),
- dn=TR.v;
- smk('map',mapSheet),sheet(`<h2>Forest map</h2><p class="muted mps">${!m?'Tap a place to walk there.':`Tap a place to walk there. ${m.on?`${m.on} home${(m.on)==1?'':'s'} knitting now.`:m.bot?`${m.all} home${(m.all)==1?'':'s'} and ${m.bot} of Coco's folk live here.`:`${m.all} home${(m.all)==1?'':'s'} in all.`}`}</p><div class="mpb2" style="aspect-ratio:${CW*COLS}/${H}"><div class="mpt" style="height:${(PKH/H*100).toFixed(3)}%"><button data-a="trGo" ${T.f<0?'aria-current="true"':''}><svg viewBox="0 0 105 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 0H105V100H0Z" fill="#B9D494"/><path d="M52.500 58V100" stroke="#D9BFA6" stroke-width="13"/><path d="M52.500 58V100" stroke="#FFF6EC" stroke-width="10"/><ellipse cx="52.500" cy="62" rx="36" ry="13" fill="#FFF6EC" stroke="#D9BFA6" stroke-width="1.500"/></svg><em class="mptr">${trMini()}</em><span><b>Tree Park</b>${dn&&!dn.d?`<small>Outfit ${Math.floor(dn.r/dn.g*100)}%</small>`:''}</span></button></div><div class="mpg">${[...Array(T.last)].map((_,i)=>mpWood(by.get(i+1)||[i+1,0,0])).join('')}</div>${h?`<div class="mph" style="${at(h.x,h.y)}" role="img" aria-label="My home"><svg viewBox="-16 -16 32 32"><path d="M-13 0L0-12L13 0H9V12H-9V0Z" fill="#C24D6B" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M-3 12V4H3V12Z" fill="#fff"/></svg></div>`:''}${me?`<div class="mpm" style="${at(me.x,me.y)}" role="img" aria-label="You are here">${dFace2()}<b>Me</b></div>`:''}</div>${w?`<button type="button" class="btn dfx lvh" style="margin-top:14px" data-a="lvHid" aria-pressed="${!S.opt.hid}"><b>Show me walking</b><i></i></button>`:''}`);
+ cs=[];
+ for(let r=a0;r<=a1;r++)for(let c=0;c<COLS;c++){const f=fAt(c,r);cs.push(f<0?mpPark():isWood(f)?mpWood(by.get(f)||[f,0,0]):mpWild(f))}
+ smk('map',mapSheet),sheet(`<h2>Forest map</h2><p class="muted mps">${!m?'Tap a place to walk there.':`Tap a place to walk there. ${m.on?`${m.on} home${(m.on)==1?'':'s'} knitting now.`:m.bot?`${m.all} home${(m.all)==1?'':'s'} and ${m.bot} of Coco's folk live here.`:`${m.all} home${(m.all)==1?'':'s'} in all.`}`}</p><div class="mpb2" style="aspect-ratio:${CW*COLS}/${H}"><div class="mpg">${cs.join('')}</div>${h?`<div class="mph" style="${at(h.x,h.y)}" role="img" aria-label="My home"><svg viewBox="-16 -16 32 32"><path d="M-13 0L0-12L13 0H9V12H-9V0Z" fill="#C24D6B" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M-3 12V4H3V12Z" fill="#fff"/></svg></div>`:''}${me?`<div class="mpm" style="${at(me.x,me.y)}" role="img" aria-label="You are here">${dFace2()}<b>Me</b></div>`:''}</div>${w?`<button type="button" class="btn dfx lvh" style="margin-top:14px" data-a="lvHid" aria-pressed="${!S.opt.hid}"><b>Show me walking</b><i></i></button>`:''}`);
  mpFix()
 }
 // 내 표시나 집이 숲 이름표에 걸리면 이름표 바로 위로 올린다. 둘이 겹치면 집을 옆으로 민다
@@ -1660,24 +1997,24 @@ async function mapSheet(){
   mpDraw(m)
  }catch(e){if(!mpC){close();oops(e)}}
 }
-// 먼 곳까지 길을 따라 걷는다. 가로 길 하나와 세로 길 둘이면 어디든 닿는다. 멀수록 빨리 달려서 5초 안에 도착한다
+// 먼 곳까지 길을 따라 걷는다. 가로 길 하나와 세로 길 둘이면 어디든 닿는다. 공원을 지날 때는 나무를 빙 돌아간다. 멀수록 빨리 달려서 5초 안에 도착한다
 function trek(X,Y,then){
- const m=T.me,cr=(x,y)=>y<0?[1,-1]:[Math.max(0,Math.min(COLS-1,Math.floor(x/CW))),Math.floor(y/CH)],[a,p]=cr(m.x,m.y),[b,q]=cr(X,Y);
+ const m=T.me,cr=(x,y)=>[Math.max(0,Math.min(COLS-1,Math.floor(x/CW))),Math.floor(y/CH)],[a,p]=cr(m.x,m.y),[b,q]=cr(X,Y);
  T.joy=null;
  if(a==b&&p==q||calm.matches)return go(X,Y,then);
  const L=[],
- V=(c,y0,y1)=>{const n=Math.max(1,Math.round(Math.abs(y1-y0)/70));for(let i=0;i<=n;i++){const y=y0+(y1-y0)*i/n;L.push({x:c*CW+vx((y%CH+CH)%CH),y})}},
+ V=(c,y0,y1)=>{const n=Math.max(1,Math.round(Math.abs(y1-y0)/70)),s=X<TX?-1:1;for(let i=0;i<=n;i++){const y=y0+(y1-y0)*i/n;L.push({x:c*CW+vx((y%CH+CH)%CH)+(c==1?pkArc(y)*s:0),y})}},
  H=(r,x0,x1)=>{const n=Math.max(1,Math.round(Math.abs(x1-x0)/70));for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n;L.push({x,y:r*CH+hy(x%CW)})}},
  mx=c=>c*CW+vx(CH/2),
  my=r=>r*CH+hy(CW/2),
- y0=p<0?16:m.y,
- y1=q<0?16:Y;
- if(a==b)V(a,y0,y1);
+ // 그 줄의 a 칸에서 b 칸까지 사이가 다 열려 있는가, 그 칸의 p 줄에서 q 줄까지가 다 열려 있는가
+ okH=r=>{for(let c=Math.min(a,b);c<=Math.max(a,b);c++)if(!gOp(fAt(c,r)))return 0;return 1};
+ if(a==b)V(a,m.y,Y);
  else{
-  const w=Math.max(a,b)+1,h=[p,q,Math.min(p,q)-1,0].find(r=>r>=0&&r*COLS+w<=T.last)??0;
-  if(h!=p)V(a,y0,my(h));
+  const u=v=>v-Math.sign(v),h=[p,q,u(Math.abs(p)>Math.abs(q)?p:q),u(p),u(q),0].find(okH)??0;
+  if(h!=p)V(a,m.y,my(h));
   H(h,h==p?m.x:mx(a),h==q?X:mx(b));
-  if(h!=q)V(b,my(h),y1)
+  if(h!=q)V(b,my(h),Y)
  }
  const e=L.at(-1);
  if(blocked(X,Y))for(let d=4;d<40;d+=4)if(!blocked(X-d,Y)){X-=d;break}if(blocked(X,Y))for(let d=8;d<90;d+=8)if(!blocked(X,Y+d)){Y+=d;break}

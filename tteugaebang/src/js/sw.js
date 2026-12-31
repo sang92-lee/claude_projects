@@ -1,4 +1,5 @@
-// 인터넷이 없어도 열리게. 새 버전은 인터넷이 될 때 먼저 받아온다.
+// 인터넷이 없어도 열리게. 판 번호가 붙은 파일은 깔 때 내용을 확인해 두고 폰에서 바로 꺼낸다(켤 때마다 다시 묻지 않는다).
+// 첫 문서만 인터넷에서 먼저 받는다. 그래서 새 판은 여전히 먼저 온다. 1초 안에 안 오면 폰에 있는 것으로 연다.
 const L=new URL(location).searchParams.get('l')||'ko',
 X=L=='ko'?'':'.'+L,
 C='tteugaebang-v90',
@@ -24,7 +25,11 @@ F=[
 // 수업 그림과 소리는 쓸 때 받는다. 받은 뒤에는 번호가 바뀔 때까지 폰에 둔다
 LZ=['knit.m4a?v=@소리:knit@','fire.m4a?v=@소리:fire@',...PICS.split(' ').map(n=>(n=n.split('.'),'h-'+n[0]+'.webp?v='+n[1]))],
 MH='@움직임번호@',
-HD=/\.(webp|m4a)$/;
+HD=/\.(webp|m4a)$/,
+// 이 판 파일들의 내용 번호. tools/build.py 가 넣는다. 받아 온 것이 이 번호와 다르면(서버가 판을 바꾸는 몇 초 사이에 옛 파일이 섞여 오면) 깔지 않고 다음에 다시 받는다
+SUM='@내용번호@',
+WAIT=1000;
+const sum=async x=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',await x.clone().arrayBuffer()))].slice(0,5).map(b=>b.toString(16).padStart(2,'0')).join('');
 // 그림과 소리는 주소에 내용 번호가 붙는다. 이미 받은 것은 다시 받지 않는다
 const full=u=>new URL(u,location),ok=u=>HD.test(full(u).pathname);
 // 새 판에서 바뀐 수업 그림: 이 폰에 있던 것만 새로 받아 둔다. 그래야 인터넷 없이도 보던 수업이 그대로 열린다
@@ -38,7 +43,7 @@ const redo=async c=>{
  }
  for(const n of Q)await c.add(n).catch(()=>{})
 };
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(async c=>{const N=[];for(const u of F)if(!ok(u)||!await c.match(u))N.push(u);await c.addAll(N);await redo(c).catch(()=>{})}).then(()=>self.skipWaiting())));
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(async c=>{const N=[];for(const u of F)if(!ok(u)||!await c.match(u))N.push(u);const G=await Promise.all(N.map(async u=>{const x=await fetch(u,{cache:'no-cache'}),n=u.split('?')[0],k=SUM[n];if(!x.ok)throw Error(u);if(k&&await sum(x)!=k)throw Error('mix '+u);if((n=='./'||n=='index.html')&&!(await x.clone().text()).includes('load.js?v=@판@'))throw Error('mix '+u);return[u,x]}));for(const[u,x]of G)await c.put(u,x);await redo(c).catch(()=>{})}).then(()=>self.skipWaiting())));
 // 지난 판의 파일은 폰에서 지운다. 새 그림을 아직 못 받았으면 옛 그림을 남겨 둔다
 const old=async()=>{
  const c=await caches.open(C),K=new Set([...F,...LZ].map(u=>full(u).href));
@@ -55,7 +60,17 @@ self.addEventListener('fetch',e=>{
  if(!mine&&!lib)return;
  const net=()=>fetch(r).then(x=>{if(x.ok){const y=x.clone();e.waitUntil(caches.open(C).then(c=>c.put(r,y)))}return x});
  if(mine&&HD.test(u.pathname)&&u.searchParams.has('v'))return e.respondWith(caches.match(r).then(x=>x||net().catch(z=>caches.match(r,{ignoreSearch:true}).then(y=>{if(y)return y;throw z}))));
- e.respondWith(mine?net().catch(()=>caches.match(r,{ignoreSearch:true}).then(x=>x||caches.match('./'))):caches.match(r).then(x=>x||net()))
+ // 판 번호가 붙은 내 파일: 깔 때 확인해 둔 것을 바로 준다. 없으면(새 판이 막 나온 때) 인터넷에서 받는다. 코드 파일은 여기서 담지 않는다(확인은 깔 때만 한다)
+ if(mine&&u.searchParams.has('v'))return e.respondWith(caches.match(r).then(x=>x||(SUM[u.pathname.split('/').pop()]?fetch(r):net()).then(x=>{if(x.status>=500)throw x;return x}).catch(z=>caches.match(r,{ignoreSearch:true}).then(y=>{if(y)return y;if(z instanceof Response)return z;throw z}))));
+ const back=()=>caches.match(r,{ignoreSearch:true}).then(x=>x||caches.match('./'));
+ // 첫 문서: 인터넷이 먼저. WAIT 안에 안 오면 폰에 있는 것으로 열고, 늦게 온 것은 다음을 위해 담아 둔다. 서버가 고장 답(500번대)을 줘도 폰에 있는 것으로 연다
+ if(mine&&r.mode=='navigate')return e.respondWith(new Promise((ok,no)=>{
+  let d=0;
+  const p=net().then(x=>{if(x.status>=500)throw x;return x}),t=setTimeout(()=>back().then(x=>{if(x&&!d){d=1;ok(x)}}),WAIT);
+  e.waitUntil(p.catch(()=>{}));
+  p.then(x=>{clearTimeout(t);if(!d){d=1;ok(x)}},z=>{clearTimeout(t);if(!d)back().then(x=>{d=1;x?ok(x):z instanceof Response?ok(z):no(z)})})
+ }));
+ e.respondWith(mine?net().catch(back):caches.match(r).then(x=>x||net()))
 });
 // 알람: 신호만 오면 이 폰에 적어둔 알람에서 지금 것을 찾아 보여준다
 self.addEventListener('push',e=>e.waitUntil((async()=>{

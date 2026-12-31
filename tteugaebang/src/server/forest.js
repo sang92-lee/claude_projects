@@ -1,7 +1,7 @@
 // 뜨숲 서버: 뜨개신(/tteu/)에서 직접 이사 온 사람만 산다. 한 숲에 12집, 차면 다음 숲이 생긴다.
 // 폰이 가진 비밀 글자(tok)가 열쇠이고, 서버에는 해시로만 남긴다. 계정(acct)은 아이디와 비밀번호로 폰에서 그 열쇠를 다시 만드는 방법이다.
 // 자유롭게 쓰는 글은 이름(8자)과 작품 이름(16자)뿐. 선물은 정해진 것만 보낼 수 있다.
-export const LOTS = 12, WORKS = 8, GIFTS = 5, DAY = 864e5, CAMPS = 6, SEAT_MS = 7e4;
+export const LOTS = 12, WORKS = 8, GIFTS = 5, DAY = 864e5, CAMPS = 8, SEAT_MS = 7e4;
 // 코코 주민: 사람이 아니라 정해진 대로 움직이는 주민. 앱은 이름 옆에 '코코 주민'이라고 밝힌다. h: 뜨는 시간(한국 시각), pd: 하루에 뜨는 단, fr: 닷새마다 푸는 단
 const FOLK0 = Math.floor(Date.UTC(2026, 11, 28) / DAY),
 FOLK = [
@@ -96,7 +96,7 @@ FOLK = [
   cl: '#F5925C',
   ac: '',
   ho: 6,
-  f: 1,
+  f: 7,
   s: 2,
   o: '#F5A06E',
   h: [6, 9],
@@ -1763,7 +1763,7 @@ export class Forest {
   }
   if (p === 'move') {
      // 빈 터로 집 옮기기
-   const f = Math.floor(+d.f), s = Math.floor(+d.s), last = Math.max(6, ...[...this.H.values()].map(h => h.f));
+   const f = Math.floor(+d.f), s = Math.floor(+d.s), last = Math.max(8, ...[...this.H.values()].map(h => h.f));
    if (!(f >= 1 && f <= last && s >= 0 && s < LOTS)) return out({error: 'bad'}, 400);
    if (!this.lots(f).includes(s)) return out({error: 'taken'}, 409);
    this.seen(me);

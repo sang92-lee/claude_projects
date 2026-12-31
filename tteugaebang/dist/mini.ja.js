@@ -1,5 +1,5 @@
 /* ---------- 작은 지도: 왼쪽 위에 비쳐 보이게. 걸을 때는 더 흐려진다 ---------- */
-const mmOn=()=>S.opt.mm!==false,MW=88,MH=104,MK=MW/(CW*COLS);
+const mmOn=()=>S.opt.mm!==false,MW=88,MH=118,MK=MW/(CW*COLS);
 let mmT=0;
 function mmDraw(now){
  const b=$('.mm');
@@ -13,9 +13,9 @@ function mmDraw(now){
  mmT=now;
  const c=b.firstChild,d=Math.min(3,devicePixelRatio||1);
  if(c.width!=Math.round(MW*d)){c.width=Math.round(MW*d);c.height=Math.round(MH*d)}
- const x=c.getContext('2d'),k=MK*d,H=MH/MK,all=rowsN()*CH,X=v=>v*k;
+ const x=c.getContext('2d'),k=MK*d,H=MH/MK,lo=rowLo()*CH,hi=(rowHi()+1)*CH,X=v=>v*k;
  // 숲이 많아지면 내 둘레만 보여준다
- const top=Math.max(-PKH,Math.min(all-H,m.y-H/2)),y0=all+PKH<=H?-PKH-(H-all-PKH)/2:top;
+ const y0=hi-lo<=H?lo-(H-hi+lo)/2:Math.max(lo,Math.min(hi-H,m.y-H/2));
  x.setTransform(1,0,0,1,0,0);
  x.clearRect(0,0,c.width,c.height);
  x.translate(0,-y0*k);
@@ -44,17 +44,19 @@ function mmDraw(now){
    x.restore()
   }
  }
- box(CW,-PKH,CW,PKH,'#B9D494',1);
+ box(CW,0,CW,CH,'#B9D494',1);
  x.strokeStyle='#FFF6EC';
  x.lineCap=x.lineJoin='round';
  x.save();
  x.scale(k,k);
  x.lineWidth=2.4*d/k;
- x.stroke(hwMr(rowsN()));
+ x.stroke(hwMr());
  x.restore();
+ // 한가운데 큰 나무
+ dot(TX,CH/2,5.4,'#FFF6EC');
  x.fillStyle='#8A5A34';
- x.fillRect(X(TX)-1.200*d,X(TY)-4*d,2.400*d,6*d);
- dot(TX,TY-200,5,'#6FA765',DINK);
+ x.fillRect(X(TX)-1.200*d,X(CH/2)-3*d,2.400*d,6*d);
+ dot(TX,CH/2-190,5,'#6FA765',DINK);
  for(const o of LV.m.values())dot(o.x??o.tx,o.y??o.ty,2.200,'#5A3650','#fff');
  if(S.town){
   const l=lot(S.town.f,S.town.s),a=X(l.x),e=X(l.y),z=6*d;

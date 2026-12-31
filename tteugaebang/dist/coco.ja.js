@@ -18,9 +18,9 @@ function coSay(...l){CO.q=l.filter(Boolean);CO.say=CO.q.shift()||'';CO.st=perfor
 const coLen=s=>2200+s.length*95;
 // 다닐 수 있는 자리: 집과 물을 피하고, 모임터 한가운데로는 들어가지 않는다
 function coFree(x,y){
- if(y<0)return!blocked(x,y)&&Math.hypot((x-TX)/1.3,y-TY)>70&&!(Math.abs(x-TX)<150&&y<TY);
- if(x<20||y<40||x>colsN()*CW-20||y>rowsN()*CH-20||blocked(x,y))return false;
+ if(x<20||y<rowLo()*CH+40||x>COLS*CW-20||y>(rowHi()+1)*CH-20||blocked(x,y))return false;
  const f=cellAt(x,y),c=cell(f),w=T.woods.get(f);
+ if(f<0)return Math.hypot((x-TX)/1.3,y-TY)>70&&!(Math.abs(x-TX)<170&&y<TY&&y>90)&&!PKB.some(b=>Math.abs(x-b.x)<100&&y>b.y-160&&y<b.y+34);
  if(lotsOf(f).some(([a,b],i)=>w?.m.has(i)&&Math.abs(x-c.x-a)<84&&y-c.y>b-150&&y-c.y<b+24||Math.abs(x-c.x-a)<72&&y-c.y>b-66&&y-c.y<b+58))return false;
  if(Math.abs(x-c.x-262)<80&&y-c.y>410&&y-c.y<540)return false;
  if(wbAt(f).some(b=>Math.abs(x-b.x)<62&&y>b.y-40&&y<b.y+34))return false;
@@ -30,7 +30,7 @@ function coFree(x,y){
 const coFolk=(x,y)=>[...T.ap?.values()||[]].some(([X,Y,n])=>performance.now()-n<400&&Math.abs(X-x)<46&&Math.abs(Y-y)<44);
 function coSpot(a,b){
  const m=T.me,
- hid=(x,y)=>y<0?PKD.some(([k,X,Y])=>k!='fl'&&Math.abs(X-x)<48&&y<Y+4&&y>Y-88):decoOf(cellAt(x,Math.max(y,12))).some(d=>d.t=='tree'&&Math.abs(d.x-x)<44&&y<d.y+4&&y>d.y-84);/* 나무 뒤에 숨지 않게 */for(let i=0;i<24;i++){
+ hid=(x,y)=>cellAt(x,y)<0?PKD.some(([k,X,Y])=>k!='fl'&&Math.abs(X-x)<48&&y<Y+4&&y>Y-88):decoOf(cellAt(x,y)).some(d=>d.t=='tree'&&Math.abs(d.x-x)<44&&y<d.y+4&&y>d.y-84);/* 나무 뒤에 숨지 않게 */for(let i=0;i<24;i++){
   const q=Math.random()*6.283,r=a+Math.random()*(b-a),x=m.x+Math.cos(q)*r,y=m.y+Math.sin(q)*r*.8;
   if(coFree(x,y)&&(i>20||(Math.abs(x-m.x)>62||y<m.y-118)&&!hid(x,y)&&!coFolk(x,y)))return{x,y}
  }
@@ -59,14 +59,14 @@ function coTalk(){
    w?`作品が${w}個 かざってあります。 見ていきませんか？`:'かざった作品は まだないそうです'
   ]
  }
- const l=landAt(f),i=(f-1)%6;
+ const l=landAt(f),i=thk(f);
  if(l&&Math.hypot((m.x-l.x)/1.65,m.y-l.y)<230){const c=(T.camps.l[i]||[]).length;return['c'+f,`ここは ${CAMPS[i].n}`,c?`いま${c}人が 座っています`:'近づくと 座って編めます']}
  if(f==(S.town?.f||1)&&uqL().length&&CO.uq!=uqL()[0]){CO.uq=uqL()[0];return['uq'+CO.uq,'どこかできらきら！','道ばたにめずらしい宝物があります']}
  if(CO.f!=f){CO.f=f;return['f'+f,`ここは ${woodN(f)}！`,'家が12軒まで 集まる森です']}
  return null
 }
 function coChat(){
- if(T.me.y<0){
+ if(cellAt(T.me.x,T.me.y)<0){
   const v=TR.v,l=[['ココの木の服は みんなで着せます','段を数えると 毛糸のポンポンも その色で咲きます'],['枝にあるのは ぜんぶ 本当に編んだものです','ひとつずつ押して 見てみましょう'],['完成した作品があれば かけてみましょう']];
   if(v)l.push(v.d?['みんなで服を一着 編み終えました！']:[`いまは ${jo(trNm(v),'を','を')} 着ているところです`]);
   return coSay(...l[Math.random()*l.length|0])
@@ -97,7 +97,7 @@ function coTour(){
  if(!isWood(f))return;
  if(!CO.on)coPut();
  A.push([{x:c.x+vx(CH/2)+44,y:c.y+hy(CW/2)+22},'ここが 森のまんなかです','道をたどると となりの森へ続きます']);
- const i=(f-1)%6;
+ const i=thk(f);
  A.push([{x:c.x+585,y:c.y+546},`あそこが ${CAMPS[i].n}${(CAMPS[i].n.charCodeAt(CAMPS[i].n.length-1)-44032)%28?'です':'です'}`,'近づくと いっしょに座って編めます']);
  const at=s=>{const l=lot(f,s);return{x:l.x+34,y:Math.min(l.y+92,c.y+CH-24)}},
  H=w?[...w.m].filter(([,h])=>h.id!=S.town?.id&&!h.hid):[],
@@ -377,7 +377,7 @@ Object.assign(A,{
  coAsk:s=>coAsk(s),
  coTour:()=>coTour(),
  coTab(k){close();A.tab(k)},
- coCamp(){close();if(T.camp!=null)return;const f=Math.max(2*(T.me.y<0),cellAt(T.me.x,T.me.y)),c=cell(f);go(c.x+645,c.y+470,()=>enter(f,'c'))},
+ coCamp(){close();if(T.camp!=null)return;let f=cellAt(T.me.x,T.me.y);if(!isWood(f))f=T.me.y<CH/2?2:5;/* 공원에서는 가까운 위 숲이나 아래 숲으로 */const c=cell(f);walkTo(c.x+645,c.y+470,()=>enter(f,'c'))},
  coHide(){
   S.opt.co=!coOn();
   save();

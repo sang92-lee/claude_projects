@@ -5,7 +5,9 @@ const CAMPS=[
  {n:'パラソルの日かげ',m:'波の音',s:'lake',sky:['#F2A98C','#FBE0B4'],hill:'#B98A86',gr:'#E3CF9C',mat:'#F3BFA4'},
  {n:'雪の降る庭',m:'やわらかな風の音',s:'snow',sky:['#8FA6C6','#DCE6EF'],hill:'#C3D2E0',gr:'#F1F5F9',mat:'#E58A7A'},
  {n:'雨の軒下',m:'雨の音',s:'rain',sky:['#6F8396','#A9B8BA'],hill:'#7C9484',gr:'#8FA684',mat:'#C99368'},
- {n:'星の丘',m:'虫の声と星',s:'night',sky:['#15173C','#46407E'],hill:'#2A2C58',gr:'#3B5570',mat:'#8F82C4',dark:1}
+ {n:'星の丘',m:'虫の声と星',s:'night',sky:['#15173C','#46407E'],hill:'#2A2C58',gr:'#3B5570',mat:'#8F82C4',dark:1},
+ {n:'みかんの縁台',m:'火鉢のはぜる音',s:'fire',mat:FOREST.mat[0]},
+ {n:'ひつじの休み場',m:'風と鈴の音',s:'bell',mat:FOREST.mat[1]}
 ];
 const campNow=()=>T.camp!=null?CAMPS[T.camp].s:T.amb,EMO=['こんにちは','すてきです','がんばって','ねむいです','編めました'];
 // 곳마다 다른 소리를 직접 만든다: 물결, 풀벌레, 새
@@ -16,10 +18,12 @@ function placeS(c,v){
   const w=Math.random()*2-1,t=i/sr;
   l=(l+.02*w)/1.02;
   q+=(w-q)*.18;
-  if(v=='lake'){const s=(p,o)=>Math.max(0,Math.sin(W*(t/p+o)))**2.2;a[i]=l*.5+q*(.04+.34*s(6.5,0)+.22*s(8.7,.4))}else a[i]=l*(v=='night'?.35:.5)
+  if(v=='lake'){const s=(p,o)=>Math.max(0,Math.sin(W*(t/p+o)))**2.2;a[i]=l*.5+q*(.04+.34*s(6.5,0)+.22*s(8.7,.4))}else a[i]=v=='bell'?l*(.42+.2*Math.sin(W*t/11)+.1*Math.sin(W*t/4.3+1))+q*(.008+.006*Math.sin(W*t/7.1)):l*(v=='night'?.35:.5)
  }
  const ring=(at,len,fn)=>{const o=at*sr|0;for(let i=0;i<len*sr&&o+i<L;i++)a[o+i]+=fn(i/sr)};
  if(v=='night')for(const[hz,p,g]of[[3900,1.15,.03],[4350,1.7,.02],[3350,2.6,.018]])for(let s=Math.random();s<25;s+=p*(.85+Math.random()*.4))for(let j=0;j<3;j++)ring(s+j*.075,.055,t=>Math.sin(W*hz*t)*Math.sin(Math.PI*t/.055)**2*g);
+ // 양마다 방울 소리가 다르다. 고개를 들고 내릴 때처럼 두세 번 고르지 않게
+ if(v=='bell')for(let s=.6;s<24;s+=1.8+Math.random()*3.6){const hz=[655,790,905,1040][Math.random()*4|0],n=1+(Math.random()*3|0),g=.016+Math.random()*.026;for(let j=0,o=0;j<n;j++,o+=.16+Math.random()*.22)ring(s+o,.8,t=>(Math.sin(W*hz*t)*Math.exp(-t*7)+.55*Math.sin(W*hz*1.51*t)*Math.exp(-t*10)+.3*Math.sin(W*hz*2.47*t)*Math.exp(-t*17))*Math.min(1,t/.004)*g*(j?.7:1))}
  if(v=='birds')for(let s=.8;s<24;s+=1.6+Math.random()*3.4){
   const hz=2300+Math.random()*1500,n=2+(Math.random()*4|0),g=.022+Math.random()*.03;
   for(let j=0;j<n;j++){
@@ -185,7 +189,7 @@ function tagDraw(x,k){
  }
  tags.length=0
 }
-const SEAT=[[-58,-62],[58,-62],[-138,-34],[138,-34],[-86,58],[86,58]],BACKZ=[0,1.15,1.05,.82,1.1,1.05];
+const SEAT=[[-58,-62],[58,-62],[-138,-34],[138,-34],[-86,58],[86,58]],BACKZ=[0,1.15,1.05,.82,1.1,1.05,...FOREST.z];
 // 숲길 옆에 펼쳐진 자리. 뒤에 큰 나무나 연못, 가운데 불이나 주전자, 둘레에 앉은 사람들
 const cpSt={};
 function cpSeat(ci,l,now){
@@ -238,7 +242,7 @@ function campLay(x,ci,d,f,{I,lab,img,t,now}){
    x.save();
    x.translate(cx,cy);
    x.scale(1,fl);
-   img(art('ce'+ci,()=>`<svg viewBox="-86 -114 172 134">${ci==0?LAND[0]():ci>3?lampS:teaS}</svg>`,172,134),0,0,-86,-114,172,134,(ci?.62:.95)*(here?fireZ(now):1));
+   img(art('ce'+ci,()=>`<svg viewBox="-86 -114 172 134">${ci==0?LAND[0]():ci>5?FOREST.mid[ci-6]():ci>3?lampS:teaS}</svg>`,172,134),0,0,-86,-114,172,134,(ci?.62:.95)*(here?fireZ(now):1));
    x.restore();
    if(here)fireSp(x,cx,cy,now)
   }
@@ -341,9 +345,9 @@ function campLay(x,ci,d,f,{I,lab,img,t,now}){
  if(T.camp==null)lab.push([C.n+(nn?` ${nn}人`:''),cx,cy+(l.length>4?124:112),15,'#FFE9B0'])
 }
 // 가까이 갈수록 그곳의 공기가 번진다: 노을, 별, 눈, 비, 꽃잎
-const MOOD=['#8E86C4','#FFF1F2','#FFDDBE','#EDF2FA','#B9C6D0','#767ABF'],
+const MOOD=['#8E86C4','#FFF1F2','#FFDDBE','#EDF2FA','#B9C6D0','#767ABF',...FOREST.mood],
 // 낮에 물들이는 빛깔, 먼 곳의 세기, 가운데의 세기. 풀빛이 죽지 않는 맑은 빛깔만 쓴다(보랏빛을 통째로 덮으면 풀밭이 뿌옇게 된다). 별 언덕만 별이 보이게 가운데도 어둡다
-MOODV=[['#F0BE8E',.5,0],['#FFD9E2',.5,0],['#FFD2A6',.5,0],['#D5E3F7',.6,0],['#A9C3D8',.5,0],['#767ABF',.66,.5]],
+MOODV=[['#F0BE8E',.5,0],['#FFD9E2',.5,0],['#FFD2A6',.5,0],['#D5E3F7',.6,0],['#A9C3D8',.5,0],['#767ABF',.66,.5],['#FFDDA8',.5,0],['#E2F0C8',.5,0]],
 rgbs=(c,a)=>c+Math.round(Math.max(0,Math.min(1,a))*255).toString(16).padStart(2,'0');
 function campMood(x,q,t,dt){
  const want=T.camp!=null?1:q&&T.amb?T.amp:0;
@@ -364,7 +368,7 @@ function campMood(x,q,t,dt){
   x.globalCompositeOperation='source-over'
  }
  const dot=(X,Y,r,f)=>{x.fillStyle=f;x.beginPath();x.arc(X,Y,r,0,7);x.fill()};
- if(d&&(i==0||i>3)){
+ if(d&&(i==0||i>3&&i<7)){
   const cx=d.x-X0,
   cy=d.y-Y0-14,
   r=(i==0?330:150)*(1+(i?0:Math.sin(t*9)*.025+Math.sin(t*14.3)*.02)),
@@ -378,7 +382,7 @@ function campMood(x,q,t,dt){
   x.fillRect(cx-r,cy-r,r*2,r*2)
  }
  if(!t)return;
- const N=[18,30,3,64,80,70][i];
+ const N=[18,30,3,64,80,70,16,26][i];
  for(let s=0;s<N;s++){
   const a=R(),b=R(),v=R(),w=(z,n)=>((z%n)+n)%n;
   if(i==0){if(!d)continue;const p=(t*(.2+v*.22)+a)%1;x.globalAlpha=(1-p)*A;dot(d.x-X0+(b-.5)*34+Math.sin(t*2+s)*9,d.y-Y0-34-p*150,1.5+v,'#FFD08A')}
@@ -414,6 +418,13 @@ function campMood(x,q,t,dt){
    x.lineTo(X-3,Y+15);
    x.stroke();
    if(s%4==0){const e=(t*1.4+v)%1;x.globalAlpha=(1-e)*.5*A;x.beginPath();x.ellipse(a*W,b*H,3+e*8,1.5+e*4,0,0,7);x.stroke()}
+  }
+  else if(i==6){if(!d)continue;const p=(t*(.16+v*.16)+a)%1;x.globalAlpha=(1-p)*.8*A;dot(d.x-X0+(b-.5)*30+Math.sin(t*1.6+s)*7,d.y-Y0-22-p*90,1.3+v*.8,'#FFC97A')}
+  else if(i==7){
+   // 솜털과 민들레 씨가 바람에 난다
+   const p=(t*(.035+v*.04)+a)%1;
+   x.globalAlpha=.9*A;
+   dot(w(p*(W+80)-40+b*W-X0*.6,W),w(a*H+Math.sin(t*.7+s*2)*20-Y0*.6,H),1.6+v*2,'#ffffff')
   }
   else if(s<54){
    const u=Math.sin(t*(.5+v)+s*2);

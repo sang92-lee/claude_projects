@@ -415,7 +415,7 @@ a.btn{display:grid;place-items:center;text-decoration:none;box-sizing:border-box
 .dxl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.dxl div{position:relative;text-align:center;background:var(--card);border-radius:14px;padding:6px 0 7px}.dxl svg,.dxl canvas{width:44px;height:44px;display:block;margin:0 auto 2px}.dxl .no svg,.dxl .no canvas{filter:brightness(0);opacity:.16}.dxl small{display:block;font-size:13px;white-space:nowrap;letter-spacing:-.05em}.dxl .no small{color:var(--sub)}.dxl i{position:absolute;right:4px;top:3px;font:700 11px/18px var(--f);min-width:18px;border-radius:9px;background:#F7CE72;color:#4B2E42}.dxg .btn{margin-top:12px}
 .dxb{top:calc(114px + var(--st));color:var(--ink)}.dxb svg,.dxb canvas{width:32px;height:32px}.dxb .dot{position:absolute;right:2px;top:2px}
 :root.night .dxl .no svg,:root.night .dxl .no canvas{filter:brightness(0) invert(1);opacity:.2}
-.mm{position:absolute;left:12px;top:calc(58px + var(--st));width:96px;height:112px;padding:4px;border-radius:18px;background:#FFFAF5c4;box-shadow:0 1px 6px #4d3a4a26;opacity:.92;transition:opacity .35s}.mm canvas{width:88px;height:104px;display:block}.mm.go{opacity:.5}.mm:active,.mm:focus-visible{opacity:1}.town.nomm .mm,.town.sit .mm,.town:not(.nomm) .mpb{display:none}
+.mm{position:absolute;left:12px;top:calc(58px + var(--st));width:96px;height:126px;padding:4px;border-radius:18px;background:#FFFAF5c4;box-shadow:0 1px 6px #4d3a4a26;opacity:.92;transition:opacity .35s}.mm canvas{width:88px;height:118px;display:block}.mm.go{opacity:.5}.mm:active,.mm:focus-visible{opacity:1}.town.nomm .mm,.town.sit .mm,.town:not(.nomm) .mpb{display:none}
 .nmm{min-height:22px;margin:0 0 12px!important;font-size:14px;line-height:22px;color:var(--main)!important}.oc .nmm{margin:8px 0 0!important}
 .gon.bxr svg{display:none}
 .town.nomm .tgo{display:none}
@@ -491,16 +491,17 @@ a.btn{display:grid;place-items:center;text-decoration:none;box-sizing:border-box
 /* 큰 숲 지도 */
 .mps{margin:-8px 0 12px!important}
 .mpb2{position:relative;width:calc(100% + 24px);margin:0 -12px;border-radius:20px;background:#E6EFD2;overflow:hidden}
-.mpt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.mpt button{grid-column:2}
 .mpg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.mpb2 button{position:relative;min-width:0;padding:0;border-radius:0;overflow:hidden}.mpg button{aspect-ratio:3/4}
+.mpb2 button{position:relative;min-width:0;padding:0;border-radius:0;overflow:hidden}.mpg>*{aspect-ratio:3/4}
+/* 아직 안 열린 칸 */
+.mpw{position:relative;overflow:hidden}.mpw svg{position:absolute;inset:0;width:100%;height:100%;display:block}.mpw span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:92%;padding:5px 10px 6px;border-radius:12px;background:#FFFAF5e0;color:#5B4A56;text-align:center;word-break:keep-all}
 .mpb2 button>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .mpb2 button:active{filter:brightness(.93)}
 .mpb2 button>span{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);max-width:96%;padding:3px 10px 4px;border-radius:12px;background:#FFFAF5;color:#3B2A36;text-align:center;white-space:nowrap}
 .mpb2 span b{display:block;font:700 15px/19px var(--f)}.mpb2 span small{display:block;font:500 13px/16px var(--f);color:#6E5A68}
 .mpb2 [aria-current]>span{background:#C24D6B;color:#fff}.mpb2 [aria-current] small{color:#fff}
 .mpb2 button>i{position:absolute;right:8px;top:8px;min-width:24px;font:700 13px/24px var(--f);background:#F7CE72;color:#4B2E42;border-radius:12px}
-.mptr{position:absolute;left:50%;top:2%;height:68%;aspect-ratio:72/83;transform:translateX(-50%)}.mptr svg,.mptr canvas{width:100%;height:100%;display:block}
+.mptr{position:absolute;left:50%;top:3%;height:57%;aspect-ratio:72/83;transform:translateX(-50%)}.mptr svg,.mptr canvas{width:100%;height:100%;display:block}
 .mph,.mpm{position:absolute;pointer-events:none;transform:translate(-50%,-50%)}.mph svg{width:30px;height:30px;display:block;filter:drop-shadow(0 1px 2px #0003)}
 .mpm{width:44px;transform:translate(-50%,-88%);text-align:center;z-index:2}.mpm svg{width:100%;display:block;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 2px 2px #0003);animation:mpm 1.4s ease-in-out infinite}.mpm b{display:inline-block;position:relative;left:50%;transform:translateX(-50%);white-space:nowrap;margin-top:-2px;padding:0 9px;border-radius:10px;background:#3B2A36;color:#fff;font:700 13px/20px var(--f)}
 @keyframes mpm{50%{transform:translateY(-4px)}}
@@ -1436,8 +1437,8 @@ form[data-f=p]>details.pmo:last-of-type{border-bottom:1px solid var(--line);marg
 /* 일본어: 카드 설명이 낱말 가운데서 이상하게 끊기지 않게 */
 @media(max-width:345px){:root[lang=ja] #onb .ogo[data-id=learn]{grid-template-columns:100px minmax(0,1fr)}:root[lang=ja] #onb .ogo[data-id=learn] small{font-size:13px;letter-spacing:-.01em}}
 /* 일본어 숲 지도 창: 긴 숲 이름(大きな木の公園, ラベンダーの森)이 잘리지 않게 */
-@media(max-width:430px){:root[lang=ja] :is(.mpg,.mpt) button>span{padding-left:4px;padding-right:4px}:root[lang=ja] :is(.mpg,.mpt) span b{font-size:13.5px;letter-spacing:-.03em}:root[lang=ja] :is(.mpg,.mpt) span small{font-size:12.5px;letter-spacing:-.02em}}
-@media(max-width:345px){:root[lang=ja] :is(.mpg,.mpt) span b{font-size:12.5px;letter-spacing:-.04em}:root[lang=ja] :is(.mpg,.mpt) span small{font-size:12px}}
+@media(max-width:430px){:root[lang=ja] .mpg button>span{padding-left:4px;padding-right:4px}:root[lang=ja] .mpg span b{font-size:13.5px;letter-spacing:-.03em}:root[lang=ja] .mpg span small{font-size:12.5px;letter-spacing:-.02em}}
+@media(max-width:345px){:root[lang=ja] .mpg span b{font-size:12.5px;letter-spacing:-.04em}:root[lang=ja] .mpg span small{font-size:12px}}
 
 /* 227 방금 주운 칸은 살짝 밝게 */
 .dxl .nwk{background:#FFF0C4;border-radius:16px}

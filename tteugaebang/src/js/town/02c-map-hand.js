@@ -159,27 +159,24 @@ function hwMap(){
  HW.ln=[0,1].map(v=>{const r=rnd(2280+v),j=m=>(r()-.5)*m,a=j(3),b=j(3),S=[];for(let i=0;i<=16;i++){const t=i/16,u=1-t;S.push([u*u*(-56+a)+2*u*t*j(1.2)+t*t*(56+b),u*u*36+2*u*t*44+t*t*36+j(.9)])}return{p:[...crCv([[-56+j(1.5),72],[-56+j(2.4),52],[-56+a,33]],false,4.9,'P',r,.12,1.6),...crCv([[56+j(1.5),72],[56+j(2.4),52],[56+b,33]],false,4.9,'P',r,.12,1.6)],s:P2(crD(S))}});
  // 퀴즈 물음표 동그라미
  {const r=rnd(2260),B=hwob(crRing(0,0,11.2,10.8,16),true,r,.6,12,1.6);HW.qz=[[P2(crD(B,1)),'F',0],...crCv(B,true,3.3,'I',r,.15,1.4)]}
- // 공원: 큰 마당과 내려오는 길
+ // 공원(가운데 칸, 숲 한 칸과 같은 840×1120 안의 자리): 큰 나무 앞마당, 나무를 한 바퀴 도는 둘레길. 네 방향 숲길은 숲의 십자길을 잘라 쓴다(HW.pk.cl)
  {
-  const r=rnd(2270),ey=TY+18,el=(a,b,am,g)=>hwob(crRing(TX,ey,a,b,Math.ceil((a+b)/9)),true,r,am,g,5),y0=TY+60,y1=-26,n=Math.round((y1-y0)/7),A=[5,2,5,2].map(g=>crW(n,g,r,0)),
-  hw=(y,s,k)=>{const i=Math.max(0,Math.min(n,(y-y0)/7)),c=Math.min(1,Math.max(0,(y1-12-y)/40));return v0[k*2+(s>0?0:1)]+(s>0?A[0](i)*2.4+A[1](i):A[2](i)*2.4+A[3](i))*c},
-  side=(s,k,a,b)=>{const P=[];for(let y=a;y<b;y+=7)P.push([TX-s*hw(y,s,k),y]);P.push([TX-s*hw(b,s,k),b]);return P},
-  po=(k,a,b)=>crD([...side(1,k,a,b),...side(-1,k,a,b).reverse()],1),O=el(238,126,2.6,70);
-  let I='',J='',st='',c='',d='';
+  const r=rnd(2270),px=TX-CW,ey=TY+18,ry=300,el=(cx,cy,a,b,am,g)=>hwob(crRing(cx,cy,a,b,Math.ceil((a+b)/9)),true,r,am,g,5),box=(...q)=>{const p=new Path2D();for(const[x,y,w,h]of q)p.rect(x,y,w,h);return p},
+  O=el(px,ey,238,126,2.6,70),A=el(px,ry,262,270,2.8,80),B=el(px,ry,204,212,2.4,70),A1=el(px,ry,257.500,265.500,2.2,80),B1=el(px,ry,208.500,216.500,2,70),rev=q=>q.slice().reverse();
+  let I='',J='',c='',d='',ds='';
   const ik=(p,z,w,a=.25)=>{const[C,D]=crInkD(p,z,w,r,a,2.4);I+=C;J+=D};
+  ik(A,true,3.6);
+  ik(B,true,3.4);
   ik(O,true,3.8);
-  for(const s of[1,-1])ik(side(s,0,ey+121,y1+2),false,3.6);
-  for(let y=TY+168;y<-30;y+=56){const j=()=>(r()-.5)*4.4,w=k=>hw(Math.min(y1,y),k,1)-.7;st+=crD([[TX-w(1),y+j()*.6],[TX+w(-1),y+j()*.6],[TX+w(-1),y+14+j()],[TX-w(1),y+14+j()]],1)}
-  for(const q of[.84,.66,.48]){const[C,D]=crInkD(el(230*q,118*q,2,40),true,4.8,r,.3,2.4);c+=C;d+=D}
-  // 공원 길과 첫 숲의 길을 잇는 토막
-  let cr_='',ci='',ck='',cj='';
-  // 숲길은 살짝 기울어 시작하므로 그 첫 점까지 이어 준다
-  {const at=(q,s,k)=>{const p=v0[4](q,s,k);return[p[0]+CW,p[1]]},e=k=>[[TX-v0[k*2],-28],at(0,1,k),at(4,1,k),at(4,-1,k),at(0,-1,k),[TX+v0[k*2+1],-28]];cr_=crD(e(0),1);ci=crD(e(1),1);for(const s of[1,-1]){const X=TX-s*v0[s>0?0:1],a=at(2,s,0),[C,D]=crInkD([[X,-29],[(X+a[0])/2,(a[1]-29)/2],a],false,3.6,r,.2,2.4);ck+=C;cj+=D}}
-  let gd=`M${CW} 30`;
-  for(let y=0;y>-PKH;){const w=30+r()*18,e=y-w<-PKH+24?y+PKH:w;gd+=`Q${cr1(CW-10-r()*9)} ${cr1(y-e/2+(r()-.5)*7)} ${CW} ${cr1(y-e)}`;y-=e}
-  for(let i=0;i<CW;){const w=30+r()*18,e=CW-i-w<24?CW-i:w;gd+=`Q${cr1(CW+i+e/2+(r()-.5)*7)} ${cr1(-PKH-10-r()*9)} ${cr1(CW+i+e)} ${-PKH}`;i+=e}
-  for(let y=-PKH;y<0;){const w=30+r()*18,e=-y-w<24?-y:w;gd+=`Q${cr1(CW*2+10+r()*9)} ${cr1(y+e/2+(r()-.5)*7)} ${CW*2} ${cr1(y+e)}`;y+=e}
-  HW.pk={gd:P2(gd+`L${CW*2} 30Z`),rim:P2(po(0,y0,y1)+crD(O.slice().reverse(),1)),ic:P2(I),ir:P2(J),inn:P2(po(1,y0,y1)+crD(el(230,118,2.2,60).reverse(),1)),stp:P2(st),rc:P2(c),rr:P2(d),g:P2(crD(el(82,38,1.8,34),1)),cn:[P2(cr_),P2(ck),P2(cj),P2(ci)]}
+  for(const q of[.84,.66,.48]){const[C,D]=crInkD(el(px,ey,230*q,118*q,2,40),true,4.8,r,.3,2.4);c+=C;d+=D}
+  // 둘레길 가운데 점선: 마당과 만나는 아래쪽은 비운다
+  {const E=crL(el(px,ry,233,241,1.6,60),true,2);for(let i=0;i<E.length-4;){const l=2+(r()*2|0),q=E[i];if(q[1]<ey-104&&!(q[1]<82&&Math.abs(q[0]-px)<52))ds+='M'+E.slice(i,i+l+1).map(q=>cr1(q[0])+' '+cr1(q[1])).join('L');i+=l+3+(r()*2|0)}}
+  const ring=(a,b)=>{const p=new Path2D(crD(a,1));p.addPath(P2(crD(rev(b),1)));return p};
+  HW.pk={
+   cl:box([-20,440,290,240],[570,440,290,240],[300,590,240,560],[300,-30,240,92]),
+   cs:box([-20,440,196,240],[664,440,196,240],[300,654,240,500],[300,-30,240,56]),
+   rim:P2(crD(O,1)),ra:ring(A,B),ic:P2(I),ir:P2(J),inn:P2(crD(el(px,ey,230,118,2.2,60),1)),rb:ring(A1,B1),rc:P2(c),rr:P2(d),ds:P2(ds),g:P2(crD(el(px,TY,82,38,1.8,34),1))
+  }
  }
  return HW
 }
@@ -197,15 +194,15 @@ function hwMb(w,h,v){
  HW.bd.set(K,b);
  return b
 }
-// 작은 지도의 길: 숲이 늘 때만 다시 만든다
-function hwMr(rows){
- if(HW.mrN==rows)return HW.mr;
- const r=rnd(3320),all=rows*CH,g=70,ln=(fn,L)=>{const n=Math.max(3,Math.round(L/220)),W=crW(n,2.2,r,0),P=[];for(let i=0;i<=n;i++)P.push(fn(g+(L-2*g)*i/n,W(i)*22));return crD(crL(P,false,50))};
+// 작은 지도의 길: 숲이 늘 때만 다시 만든다. 열린 칸이 이어진 만큼만 긋는다
+function hwMr(){
+ if(HW.mrN==T.last)return HW.mr;
+ const r=rnd(3320),g=70,ln=(fn,a,b)=>{const n=Math.max(3,Math.round((b-a)/220)),W=crW(n,2.2,r,0),P=[];for(let i=0;i<=n;i++)P.push(fn(a+(b-a)*i/n,W(i)*22));return crD(crL(P,false,50))},
+ runs=(a,b,ok,put)=>{for(let q=a,s=null;q<=b+1;q++){const o=q<=b&&ok(q);if(o&&s==null)s=q;if(!o&&s!=null){put(s,q);s=null}}};
  let d='';
- for(let q=0;q<COLS;q++)d+=ln((y,o)=>[q*CW+CW/2+o,y],all);
- for(let q=0;q<rows;q++)d+=ln((x,o)=>[x,q*CH+CH/2+o],COLS*CW);
- d+=crD(crL([[TX+8,TY],[TX-14,TY*.66],[TX+12,TY*.33],[TX-4,g]],false,50));
- HW.mrN=rows;
+ for(let c=0;c<COLS;c++)runs(rowLo(),rowHi(),q=>gOp(fAt(c,q)),(s,e)=>d+=ln((y,o)=>[c*CW+CW/2+o,y],s*CH+g,e*CH-g));
+ for(let q=rowLo();q<=rowHi();q++)runs(0,COLS-1,c=>gOp(fAt(c,q)),(s,e)=>d+=ln((x,o)=>[x,q*CH+CH/2+o],s*CW+g,e*CW-g));
+ HW.mrN=T.last;
  return HW.mr=new Path2D(d)
 }
 // 꽃 한 송이

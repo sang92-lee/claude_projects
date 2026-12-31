@@ -215,7 +215,7 @@ document.addEventListener('DOMContentLoaded',()=>setTimeout(uqVisit,2600));
 const dxBand=()=>{const n=dayTone().n;return n=='밤'||n=='땅거미'?3:n=='새벽'||n=='아침'?2:0};
 const dxMemo=new Map();
 function dxSpots(f){
- const k0=dk(),b=(f-1)%6==2?1:dxBand(),K=k0+f+'.'+b;
+ const k0=dk(),b=thm(f).sea?1:dxBand(),K=k0+f+'.'+b;
  if(dxMemo.has(K))return dxMemo.get(K);
  const R=rnd([...K].reduce((a,c)=>(a*31+c.charCodeAt(0))%1e9,7)),c=cell(f),l=[];
  for(let i=0,t=0;i<2&&t<80;t++){

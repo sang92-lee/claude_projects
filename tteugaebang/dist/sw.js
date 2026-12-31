@@ -1,4 +1,5 @@
-// 인터넷이 없어도 열리게. 새 버전은 인터넷이 될 때 먼저 받아온다.
+// 인터넷이 없어도 열리게. 판 번호가 붙은 파일은 깔 때 내용을 확인해 두고 폰에서 바로 꺼낸다(켤 때마다 다시 묻지 않는다).
+// 첫 문서만 인터넷에서 먼저 받는다. 그래서 새 판은 여전히 먼저 온다. 1초 안에 안 오면 폰에 있는 것으로 연다.
 const L=new URL(location).searchParams.get('l')||'ko',
 X=L=='ko'?'':'.'+L,
 C='tteugaebang-v90',
@@ -7,15 +8,15 @@ PICS='q1.bd0f4 q2.c5fb1 q3.c7621 q4.b9dc2 q5.ac3cf q6.bddb0 ta1.f9d9b ta2.3b40e 
 F=[
  './',
  'index.html',
- 'style.css?v=230',
- 'boot.js?v=230',
- 'hello.js?v=230',
- 'load.js?v=230',
- 'roomart.js?v=230',
- ...['art','doodle','work','stash','draw','nap','town','room','tree','dex','mini','camp','live','app','more','ham','nat','coco','alarm','learn','share','help'].map(n=>n+X+'.js?v=230'),
+ 'style.css?v=231',
+ 'boot.js?v=231',
+ 'hello.js?v=231',
+ 'load.js?v=231',
+ 'roomart.js?v=231',
+ ...['art','doodle','work','stash','draw','nap','town','room','tree','dex','mini','camp','live','app','more','ham','nat','coco','alarm','learn','share','help'].map(n=>n+X+'.js?v=231'),
  'manifest'+X+'.webmanifest',
  'hello-bg.jpg?v=1','hello-h1.png?v=1','hello-h2.png?v=1','hello-h3.png?v=1','hello-h4.png?v=1','hello-h5.png?v=1','hello-h6.png?v=1','hello-h7.png?v=1','hello-k1.png?v=1','hello-k2.png?v=1','hello-k3.png?v=1','hello-k4.png?v=1','hello-k5.png?v=1','hello-k6.png?v=1','hello-k7.png?v=1','hello-s'+(X||'.ko')+'.png?v=1','hello-t'+(X||'.ko')+'.png?v=1',
- 'icon-192.png?v=230',
+ 'icon-192.png?v=231',
  'icon-192.png',
  'icon-512.png',
  'icon-mask.png',
@@ -24,7 +25,11 @@ F=[
 // 수업 그림과 소리는 쓸 때 받는다. 받은 뒤에는 번호가 바뀔 때까지 폰에 둔다
 LZ=['knit.m4a?v=a737e','fire.m4a?v=5fabc',...PICS.split(' ').map(n=>(n=n.split('.'),'h-'+n[0]+'.webp?v='+n[1]))],
 MH={ta3:'17107',ta4:'17b53',ta5:'fe6d2',td2:'815fa',tb5:'bef29',td5b:'7f767',td3:'07ed3',th4:'f51ba',tf4:'c6aef',tg4:'96fcf',tg5:'12da4',ti2:'41948',tj1d:'25db1',tc4:'87cca',te1:'94639',tb2:'6b87b',te2a:'8df9e',te3:'d0010',te4:'36dbd',tf2a:'530dd',tf2s:'f05bb',tf3:'88e06',tq2s:'e57de',tq2a:'d35a1',tq3:'13ff7',tk7:'1d26e',tl6:'e3530',tm9:'0aa85',tm12:'47015',tm14:'0012f',tn7:'e4df4'},
-HD=/\.(webp|m4a)$/;
+HD=/\.(webp|m4a)$/,
+// 이 판 파일들의 내용 번호. tools/build.py 가 넣는다. 받아 온 것이 이 번호와 다르면(서버가 판을 바꾸는 몇 초 사이에 옛 파일이 섞여 오면) 깔지 않고 다음에 다시 받는다
+SUM={"alarm.en.js":"e7ccb9f990","alarm.ja.js":"4b480eb4dc","alarm.js":"1f74d94e26","app.en.js":"9a30476448","app.ja.js":"b6b654ea7f","app.js":"41d4873e6b","art.en.js":"e34e4c0631","art.ja.js":"065f4295e0","art.js":"eab085a109","boot.js":"d91a04f028","camp.en.js":"93dbef5a84","camp.ja.js":"35f68e2672","camp.js":"b6cbd804bf","coco.en.js":"05b49e2999","coco.ja.js":"fd80b2dfb1","coco.js":"5ba9dbdd41","dex.en.js":"36ee543a70","dex.ja.js":"86d8446e07","dex.js":"ccd6f5e5ea","doodle.en.js":"2637dc46cf","doodle.ja.js":"6fb13d4f80","doodle.js":"4dc81934a6","draw.en.js":"99c666c46c","draw.ja.js":"6ebae14363","draw.js":"486c01ae8d","ham.en.js":"5c32213e11","ham.ja.js":"3d776b72b2","ham.js":"104214c989","hello.js":"364020a911","help.en.js":"98975c2e90","help.ja.js":"3c5bafffa6","help.js":"a0c4ab7cb9","learn.en.js":"3aa3b1afb6","learn.ja.js":"f622f1ed98","learn.js":"d4867dac9d","live.en.js":"7f26d94ceb","live.ja.js":"ae3538e833","live.js":"3047a4f758","load.js":"1f4057de34","mini.en.js":"ca8102ce6e","mini.ja.js":"ca8102ce6e","mini.js":"ca8102ce6e","more.en.js":"d59f0fedb5","more.ja.js":"94073ae1ca","more.js":"fe092c4457","nap.en.js":"e7f54c6fda","nap.ja.js":"6771fa039e","nap.js":"c2ea4ebaf1","nat.en.js":"fec780bc2d","nat.ja.js":"a6ac84d948","nat.js":"72bb08cb3a","room.en.js":"d0670279e2","room.ja.js":"d5e1703eec","room.js":"2188f6e46b","roomart.js":"6104c1c7b3","share.en.js":"fd6951a2b5","share.ja.js":"437ac669e3","share.js":"9363650844","stash.en.js":"d67c298aa3","stash.ja.js":"b6794bcf53","stash.js":"b86446e94a","style.css":"3a9b2fcd73","town.en.js":"3cc0ab0e28","town.ja.js":"3c447b8af9","town.js":"b7936ac97a","tree.en.js":"1a608fdef2","tree.ja.js":"12ecfcfbc8","tree.js":"f8feb9f2e8","work.en.js":"6245450ae2","work.ja.js":"4fd926a9ad","work.js":"da3a835004"},
+WAIT=1000;
+const sum=async x=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',await x.clone().arrayBuffer()))].slice(0,5).map(b=>b.toString(16).padStart(2,'0')).join('');
 // 그림과 소리는 주소에 내용 번호가 붙는다. 이미 받은 것은 다시 받지 않는다
 const full=u=>new URL(u,location),ok=u=>HD.test(full(u).pathname);
 // 새 판에서 바뀐 수업 그림: 이 폰에 있던 것만 새로 받아 둔다. 그래야 인터넷 없이도 보던 수업이 그대로 열린다
@@ -38,7 +43,7 @@ const redo=async c=>{
  }
  for(const n of Q)await c.add(n).catch(()=>{})
 };
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(async c=>{const N=[];for(const u of F)if(!ok(u)||!await c.match(u))N.push(u);await c.addAll(N);await redo(c).catch(()=>{})}).then(()=>self.skipWaiting())));
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(async c=>{const N=[];for(const u of F)if(!ok(u)||!await c.match(u))N.push(u);const G=await Promise.all(N.map(async u=>{const x=await fetch(u,{cache:'no-cache'}),n=u.split('?')[0],k=SUM[n];if(!x.ok)throw Error(u);if(k&&await sum(x)!=k)throw Error('mix '+u);if((n=='./'||n=='index.html')&&!(await x.clone().text()).includes('load.js?v=231'))throw Error('mix '+u);return[u,x]}));for(const[u,x]of G)await c.put(u,x);await redo(c).catch(()=>{})}).then(()=>self.skipWaiting())));
 // 지난 판의 파일은 폰에서 지운다. 새 그림을 아직 못 받았으면 옛 그림을 남겨 둔다
 const old=async()=>{
  const c=await caches.open(C),K=new Set([...F,...LZ].map(u=>full(u).href));
@@ -55,7 +60,17 @@ self.addEventListener('fetch',e=>{
  if(!mine&&!lib)return;
  const net=()=>fetch(r).then(x=>{if(x.ok){const y=x.clone();e.waitUntil(caches.open(C).then(c=>c.put(r,y)))}return x});
  if(mine&&HD.test(u.pathname)&&u.searchParams.has('v'))return e.respondWith(caches.match(r).then(x=>x||net().catch(z=>caches.match(r,{ignoreSearch:true}).then(y=>{if(y)return y;throw z}))));
- e.respondWith(mine?net().catch(()=>caches.match(r,{ignoreSearch:true}).then(x=>x||caches.match('./'))):caches.match(r).then(x=>x||net()))
+ // 판 번호가 붙은 내 파일: 깔 때 확인해 둔 것을 바로 준다. 없으면(새 판이 막 나온 때) 인터넷에서 받는다. 코드 파일은 여기서 담지 않는다(확인은 깔 때만 한다)
+ if(mine&&u.searchParams.has('v'))return e.respondWith(caches.match(r).then(x=>x||(SUM[u.pathname.split('/').pop()]?fetch(r):net()).then(x=>{if(x.status>=500)throw x;return x}).catch(z=>caches.match(r,{ignoreSearch:true}).then(y=>{if(y)return y;if(z instanceof Response)return z;throw z}))));
+ const back=()=>caches.match(r,{ignoreSearch:true}).then(x=>x||caches.match('./'));
+ // 첫 문서: 인터넷이 먼저. WAIT 안에 안 오면 폰에 있는 것으로 열고, 늦게 온 것은 다음을 위해 담아 둔다. 서버가 고장 답(500번대)을 줘도 폰에 있는 것으로 연다
+ if(mine&&r.mode=='navigate')return e.respondWith(new Promise((ok,no)=>{
+  let d=0;
+  const p=net().then(x=>{if(x.status>=500)throw x;return x}),t=setTimeout(()=>back().then(x=>{if(x&&!d){d=1;ok(x)}}),WAIT);
+  e.waitUntil(p.catch(()=>{}));
+  p.then(x=>{clearTimeout(t);if(!d){d=1;ok(x)}},z=>{clearTimeout(t);if(!d)back().then(x=>{d=1;x?ok(x):z instanceof Response?ok(z):no(z)})})
+ }));
+ e.respondWith(mine?net().catch(back):caches.match(r).then(x=>x||net()))
 });
 // 알람: 신호만 오면 이 폰에 적어둔 알람에서 지금 것을 찾아 보여준다
 self.addEventListener('push',e=>e.waitUntil((async()=>{

@@ -1,6 +1,10 @@
 /* ---------- 단 세기 ---------- */
 let AC;
-const ac=()=>{AC||=new(window.AudioContext||webkitAudioContext)();if(AC.state!='running')AC.resume();return AC};
+// 앱이 안 보일 때 소리 장치를 쉬게 해도 되는가: 알람이 켜져 있거나 화면 끄고 세기·말로 세기 중이면 안 된다
+const acRest=()=>document.hidden&&!(typeof alR!='undefined'&&alR)&&!(typeof AL!='undefined'&&AL.l?.some(a=>a.on))&&!(typeof MD!='undefined'&&MD.on)&&!(typeof VO!='undefined'&&VO.on);
+const ac=()=>{AC||=new(window.AudioContext||webkitAudioContext)();if(AC.state!='running'&&!acRest())AC.resume();return AC};
+// 앱이 안 보이면 배경 소리와 음악을 멈춘다. 폰이 쉬고 덜 뜨거워진다. 돌아오면 아래 acBack 이 잇는다
+document.addEventListener('visibilitychange',()=>{if(AC&&AC.state=='running'&&acRest())AC.suspend().catch(()=>{})});
 // 아이폰: 전화나 다른 앱 때문에 끊긴 소리는 돌아와서 화면을 만지면 다시 잇는다
 const acBack=()=>{if(AC&&AC.state!='running'&&!document.hidden)AC.resume().catch(()=>{})};
 for(const q of['touchend','click','pageshow'])addEventListener(q,acBack,{capture:true,passive:true});

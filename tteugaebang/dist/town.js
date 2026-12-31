@@ -140,7 +140,7 @@ const faceOut=()=>({k:S.me.kind,c:S.me.color,cl:S.me.cloth,ac:S.me.acc||'',o:S.r
 putOut=()=>({...faceOut(),w:hangs().map(workOut),on:knOn(),cp:T.camp==null?0:1,...trOut()});
 let sent='',sentOn=0,sentT=0,sending=0,twA=0,twB=0;
 // 뜨기 시작하거나 쉬면 바로 알린다. 곧 화면을 꺼도 가도록 잠깐만 모았다 보낸다
-const twSoon=()=>{clearTimeout(twB);twB=setTimeout(()=>{twB=0;twSync(2)},400)};
+const twSoon=(ms=400)=>{clearTimeout(twB);twB=setTimeout(()=>{twB=0;twSync(2)},ms)};
 async function twSync(force){
  if(!S.town)return;
  if(sending){if(force==2)twA=1;return}const o=putOut(),j=JSON.stringify(o),n=Date.now();
@@ -324,7 +324,7 @@ async function wood(f,force){
   T.err=0;
   T.woods.set(f,{at:Date.now(),m:new Map(r.l.map(h=>[h.s,h]))});
   if(T.woods.size>14)T.woods.delete(T.woods.keys().next().value);
-  if(S.town){twDot(r.gift);palN(r.rq);T.ml=(r.ml||0)+fmNew()}
+  if(S.town){twDot(r.gift);palN(r.rq);palCnt(r.fn);T.ml=(r.ml||0)+fmNew()}
  }catch(e){T.err=1;if(!T.told){T.told=1;oops(e)}}
 }
 const twDot=n=>{T.gift=n;$('.twb .pri .dot')?.toggleAttribute('hidden',!(n>(S.town?.gs||0)))};
@@ -1618,6 +1618,8 @@ const palN=n=>{
  const d=$('.twb .rqn');
  if(d){d.hidden=!T.rq;d.textContent=T.rq>9?'9+':T.rq||'';d.closest('button').setAttribute('aria-label',T.rq?`뜨친, 받은 요청 ${T.rq}개`:'뜨친')}
 };
+// 뜨친이 몇인지. 칭호와 방 가구가 이 수를 본다(S.fr는 뜨친이 생기기 전에 담아 둔 집이라 늘지 않는다)
+const palCnt=n=>{if(n==null||n===S.pn)return;S.pn=n;save()};
 const palRow=(h,b)=>`<div class="twr">${`<button class="pin" data-a="twIn" data-id="${h.id}">${h.k?faceS(h):''}<span><b>${esc(fkN(h))}</b><small>${h.f?woodN(h.f):''}${h.on?`<em>${h.f?' · ':''}지금 뜨는 중</em>`:''}</small></span></button>`}${b.map(([m,t,c])=>`<button class="btn ${c||''}" data-a="palAct" data-id="${m}.${h.id}">${t}</button>`).join('')}</div>`;
 async function palsDraw(){
  const b=$('#twl.pals');
@@ -1629,8 +1631,9 @@ async function palsDraw(){
  }
  if(!b.isConnected||b.dataset.q)return;
  palN(d.rq.length+(d.pt||[]).length);
+ if(S.town)palCnt(d.fr.length);
  const on=new Set([...d.fr,...d.rq,...d.sent].map(h=>h.id)),old=(S.fr||[]).filter(q=>!on.has(q.id)&&q.id!=S.town?.id);
- if(old.length!=S.fr.length){S.fr=old;save()}
+ if(old.length!=(S.fr||[]).length){S.fr=old;save()}
  const L=(t,l,f)=>l.length?`<p class="pl">${t}</p>${l.map(f).join('')}`:'';
  b.innerHTML=L(`받은 도안 ${(d.pt||[]).length}`,d.pt||[],shRow)+L(`받은 요청 ${d.rq.length}`,d.rq,h=>palRow(h,[['yes','수락','main'],['no','거절']]))+L(`뜨친 ${d.fr.length}명`,d.fr,h=>palRow(h,[]))+L('보낸 요청',d.sent,h=>palRow(h,[['undo','취소']]))+L('전에 담아둔 집',old.slice(0,30),h=>palRow({...h,k:''},[['ask','요청']]))||`<div class="bde"><b>아직 뜨친이 없어요</b><p>${S.town?'이름으로 찾거나, 놀러 간 집에서 뜨친 요청을 보내 보세요.':'집을 지으면 뜨친 요청을 주고받을 수 있어요.'}</p></div>`;
  fillImgs(b)
@@ -1657,6 +1660,7 @@ async function palDo(m,id,n){
  S.fr=(S.fr||[]).filter(q=>q.id!=id);
  save();
  if(m=='yes'||m=='no')palN(Math.max(0,(T.rq||0)-1));
+ if(r.pal==1)palCnt((S.pn||0)+1);else if(m=='cut')palCnt(Math.max(0,(S.pn||0)-1));
  toast(r.pal==1?`${n?n+' 님과 ':''}뜨친이 됐어요`:m=='ask'?'요청을 보냈어요. 수락하면 뜨친이 돼요':m=='no'?'요청을 지웠어요':m=='undo'?'요청을 취소했어요':'뜨친을 끊었어요');
  return r.pal
 }
@@ -1956,7 +1960,7 @@ function decoSheet(){
 }
 // 미리 보는 그림의 조각들은 다크 모드에서도 제 색이 나오게 캔버스로 바꾼다
 document.addEventListener('change',e=>{
- if(e.target.name=='o'&&e.target.closest('#roofs')){S.roof=e.target.value;save();const y=$('#sheet').scrollTop;decoSheet();$('#sheet').scrollTop=y}
+ if(e.target.name=='o'&&e.target.closest('#roofs')){S.roof=e.target.value;save();twSoon(3000);const y=$('#sheet').scrollTop;decoSheet();$('#sheet').scrollTop=y}
 });
 // 옆집으로 부르는 링크
 function twHash(){
@@ -1988,7 +1992,19 @@ function rpSet(){
  $('#rpn').textContent=RQP.y==4?'어떤 이유인지 적어 주세요':'자세한 이유 (안 적어도 돼요)';
  $('[data-a=rpGo]').disabled=RQP.y<0||RQP.y==4&&!(RQP.t||'').trim()
 }
-const twice=(el,t)=>{const n=Date.now();if(el.dataset.ok)return n-el.dataset.ok>700;el.dataset.ok=n;el.textContent=t;hap('no')};
+// 두 번 눌러야 하는 단추. 첫 누름에 글이 바뀌고, 한동안 다시 안 누르면 원래 글로 돌아온다. 손이 떨려 겹쳐 눌린 것은 안 친다
+const twice=(el,t)=>{
+ const n=Date.now(),was=+el.dataset.ok||0;
+ if(was&&n-was<(t.length>12?700:300))return false;
+ clearTimeout(el.twT);
+ el.twT=setTimeout(()=>{if(!el.dataset.ok)return;delete el.dataset.ok;el.innerHTML=el.twH},4000+t.length*60);
+ if(was)return true;
+ el.twH=el.innerHTML;
+ el.dataset.ok=n;
+ el.textContent=t;
+ hap('no');
+ return false
+};
 Object.assign(WA,{
  async mvHere(q,e,el){
   const[f,s]=q.split('.').map(Number),pay=mvPay()[0];
@@ -2004,6 +2020,7 @@ Object.assign(WA,{
    T.ask={};
    jump(r.f,r.s);
    townTab();
+   if(coOn()){CO.key='me';coSay('우리 집이다!')}
    hap(12);
    toast(`${woodN(r.f)}으로 이사했어요`)
   }catch(x){el.disabled=false;x.message=='taken'?toast('방금 다른 분이 이사 왔어요. 옆 자리는 어때요?'):oops(x)}
@@ -2025,6 +2042,7 @@ Object.assign(WA,{
   D[i]=+v[1];
   S.deco=D.join('');
   save();
+  twSoon(3000);
   for(const b of document.querySelectorAll(`[data-a=dcSet][data-id^="${i}"]`))b.setAttribute('aria-pressed',b.dataset.id==v);
   dcPrev(i==3?1:i==2?0:null)
  },
@@ -2032,6 +2050,7 @@ Object.assign(WA,{
   if(!hoOk(+i))return toast(+i<5?`주운 것 도감에서 ${jo(HOUSE[+i],'을','를')} 다섯 가지 다 모으면 바꿀 수 있어요`:'드문 보물을 네 가지 모으면 털실 성을 지을 수 있어요');
   S.ho=+i;
   save();
+  twSoon(3000);
   hap('tap');
   const y=$('#sheet').scrollTop,x=$('#sheet .hos')?.scrollLeft||0;
   decoSheet();
@@ -2067,7 +2086,7 @@ Object.assign(WA,{
    const t=palTx[h.pal];
    delete el.dataset.ok;
    el.textContent=t[0];
-   el.className='btn '+t[1];
+   el.className='fb '+(t[1]=='main'?'pri':'sub');
    if(h.pal==1)house(h.id)
   }catch(x){x.message=='full'?toast('뜨친이나 받은 요청이 꽉 찼어요'):oops(x)}finally{el.disabled=false}
  },
@@ -2504,8 +2523,8 @@ TTLOK={
  edu1:()=>Object.keys(S.edu||{}).length>=1,
  eduall:()=>typeof EDU!='undefined'&&EDU.length>0&&EDU.every(e=>S.edu?.[e.i]),
  quiz:()=>typeof QZ!='undefined'&&QZ.length>0&&QZ.every((_,i)=>S.qz?.[i]),
- pal1:()=>(S.fr||[]).length>=1,
- pal5:()=>(S.fr||[]).length>=5,
+ pal1:()=>(S.pn||0)>=1,
+ pal5:()=>(S.pn||0)>=5,
  dex10:()=>Object.keys(S.dex||{}).length>=10,
  tree:()=>!!S.trd,
  doo:()=>(S.doos||[]).length>0,
@@ -2527,7 +2546,20 @@ ttlPc=()=>S.projects.flatMap(p=>p.pc||[]),
 ttlHk=p=>/코바늘|crochet|かぎ針/i.test(p.needle||''),
 ttlLong=s=>{const o=ttlS();if(s>(o.lg||0)){o.lg=Math.round(s);clearTimeout(ttlMark.t);ttlMark.t=setTimeout(ttlCheck,2500)}},
 ttlGot=()=>Object.keys(TTL).filter(k=>ttlS().got[k]);
-let ttlNt=0;
+// 무엇이든 저장될 때 부른다(app/02-save.js). 켜고 나서 조용히 한 번 챙긴 뒤부터(ttlRd) 새로 얻은 것을 알린다
+let ttlNt=0,ttlRd=0,ttlTm=0,ttlPd='',ttlWt=0;
+const ttlSoon=()=>{if(ttlRd&&!ttlTm)ttlTm=setTimeout(()=>{ttlTm=0;try{ttlCheck()}catch(e){}},1500)},
+// 창이나 '편하게 세기', 도안이 떠 있으면 알림을 미루고, 다 닫으면 보여 준다
+ttlBusy=()=>document.querySelector('#sheet[open]')||(typeof BC!='undefined'&&BC)||(typeof view!='undefined'&&view),
+ttlWait=()=>{clearTimeout(ttlWt);ttlWt=setTimeout(()=>{if(!ttlPd)return;if(ttlBusy())return ttlWait();const k=ttlPd;ttlPd='';if(TTL[k])ttlShow(k)},600)},
+ttlShow=k=>{
+ ttlBye();document.querySelector('.ttln')?.remove();
+ document.body.insertAdjacentHTML('beforeend',ttlNew(k));
+ const e=document.querySelector('.ttln');
+ try{e.popover='manual';e.showPopover()}catch(x){}
+ ttlNt=setTimeout(ttlBye,6000)
+};
+
 function ttlBye(){clearTimeout(ttlNt);const e=document.querySelector('.ttln');if(!e)return;e.classList.add('bye');setTimeout(()=>e.remove(),200)}
 // 단을 더하거나 뺄 때 부른다: 밤·새벽에 뜬 날과 풀어 본 일을 적는다
 function ttlMark(d){
@@ -2547,19 +2579,16 @@ function ttlCheck(q){
  // 아직 아무것도 골라 본 적이 없으면 처음 얻은 칭호를 걸어 둔다
  if(!o.set&&!o.on){o.on=nw[0];if(typeof twSoon=='function')twSoon()}
  save();
- if(q||!S.town||document.querySelector('#sheet[open]'))return;
- ttlBye();document.querySelector('.ttln')?.remove();
- document.body.insertAdjacentHTML('beforeend',ttlNew(top));
- const e=document.querySelector('.ttln');
- try{e.popover='manual';e.showPopover()}catch(x){}
- ttlNt=setTimeout(ttlBye,6000)
+ if(q||!S.town)return;
+ if(ttlBusy()){ttlPd=top;ttlWait();return}
+ ttlShow(top)
 }
 Object.assign(WA,{
- ttlOpen(){ttlCheck();smk('ttl',WA.ttlOpen);sheet(ttlPick(esc(S.town?.n||S.me.name||'나'),ttlS().on,ttlGot()))},
+ ttlOpen(){ttlCheck();ttlPd='';smk('ttl',WA.ttlOpen);sheet(ttlPick(esc(S.town?.n||S.me.name||'나'),ttlS().on,ttlGot()))},
  ttlSet(id){const o=ttlS();if(id&&!o.got[id])return;o.on=id||'';o.set=1;save();ttlBye();if(typeof twSoon=='function')twSoon();WA.ttlOpen();toast(id?'칭호를 걸었어요':'칭호를 내렸어요')}
 });
 // 마을 정보는 조금 늦게 올 수 있어 몇 번 본다
-for(const t of[2500,9000,30000])setTimeout(()=>{try{if(typeof S=='object'&&S)ttlCheck(1)}catch(e){}},t);
+for(const t of[2500,9000,30000])setTimeout(()=>{try{if(typeof S=='object'&&S){ttlCheck(!ttlRd);ttlRd=1}}catch(e){}},t);
 
 // 새 칭호 알림: 알림 밖을 누르면 바로 사라져 밑의 단추를 가리지 않는다
 document.addEventListener('pointerdown',e=>{if(document.querySelector('.ttln')&&!e.target.closest?.('.ttln'))ttlBye()},true);

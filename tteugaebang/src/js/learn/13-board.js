@@ -3,7 +3,7 @@ const BDK=['궁금해요','알려줄게요','실과 바늘'],BD={k:'',l:[],q:nul
 const bdErr=(x,el)=>{
  if(el)el.disabled=false;
  const m=x.message;
- toast(cocoNo(m,x.n,x.d)||(m=='slow'?'조금 뒤에 다시 해주세요':m=='none'?'지워진 글이에요':m=='full'?'답글이 가득 찼어요':'잘 안 됐어요. 인터넷을 확인해 주세요'))
+ toast(cocoNo(m,x.n,x.d)||(m=='slow'&&x.d?'문제는 하루에 다섯 개까지 낼 수 있어요. 내일 또 내 주세요':m=='slow'?'조금 뒤에 다시 해주세요':m=='none'?'지워진 글이에요':m=='full'?'답글이 가득 찼어요':'잘 안 됐어요. 인터넷을 확인해 주세요'))
 };
 const bdRow=q=>`<button class="bdr" data-a="bdOne" data-id="${q.i}"><span class="bdk k${q.k}">${BDK[q.k]}</span><p>${esc(q.x)}</p>${q.ph?`<img src="${API}boardph?i=${q.i}" alt="" loading="lazy">`:''}<small>${esc(q.n)}, ${agoT(q.t)}<i>답글 ${q.cn}</i><i>고마워요 ${q.th}</i>${fkB(q)}</small></button>`;
 async function bdSheet(more){

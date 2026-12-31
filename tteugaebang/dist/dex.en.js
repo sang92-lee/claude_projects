@@ -174,7 +174,7 @@ function uqDraw(x,f,I,img,m,t,glow){
    hap('win');
    toast(uqN()==CAS?`You found: ${UQ[k[1]][0]}! Now you can build the Yarn Castle!`:`You found a rare treasure: ${jo(UQ[k[1]][0],'','')}!`);
    dxDot();
-   setTimeout(()=>{if(tab=='town'&&!$('#sheet').open)dexSheet()},1700);
+   setTimeout(()=>{if(tab=='town'&&!$('#sheet').open)dexSheet(k)},1700);
    continue
   }
   glow.push([q.x,q.y-14]);
@@ -206,7 +206,7 @@ function uqDraw(x,f,I,img,m,t,glow){
 const uqN=()=>UQ.filter((_,i)=>S.dex?.['u'+i]).length,
 uqSec=()=>{
  const n=uqN(),ok=n>=CAS,on=S.ho==5,ur=uqRows(),ud=uqDays();
- return`<section class="dxg dxu${ok?' ok':''}"><div class="dxh">${hutS(S.roof||ROOF[0],1,5).replace('<svg','<svg aria-hidden="true"')}<span><b>Rare treasures</b><small>${ok?'You can build the Yarn Castle!':'Collect four to build the Yarn Castle'}</small></span><em>${n}/${UQ.length}</em></div><div class="dxl">${UQ.map((u,i)=>{const k='u'+i,h=S.dex?.[k],v=uqV(u),on=!h&&v>=u[3];return`<div class="${h?'':'no'}">${dxS(k)}<small>${h?u[0]:on?'By the path!':u[2]=='r'?`Knit ${u[3]} row${(u[3])==1?'':'s'}`:u[2]=='q'?`Get ${u[3]} quiz answers right`:`Visit ${u[3]} day${(u[3])==1?'':'s'}`}</small>${h||on?'':`<u role="progressbar" aria-valuemin="0" aria-valuemax="${u[3]}" aria-valuenow="${Math.min(v,u[3])}" aria-label="${u[2]=='r'?`${v} row${(v)==1?'':'s'} so far`:u[2]=='q'?`${v} so far`:`${v} day${(v)==1?'':'s'} so far`}"><s style="width:${Math.min(100,v/u[3]*100)}%"></s></u>`}</div>`}).join('')}</div><p class="muted">So far: ${ur} row${(ur)==1?'':'s'} knitted, ${ud} day${(ud)==1?'':'s'} visited. Breaks never lower it.</p>${S.ok.x>=1?`<details class="okd"><summary>Fewer rows than you logged</summary><p>Your project log keeps everything you wrote. Treasures, room furniture and the tree only count rows that fit the time that has passed.</p><p>Tap Start knitting and every row you knit in that time counts. If you add rows later without it, up to 60 rows a day count. In all, up to 200 rows a day count.</p></details>`:''}${ok?`<button class="btn wd ${on?'on':'main'}" data-a="dxHo" data-id="${on?0:5}">${on?'Go back to hat house':'Change to this house'}</button>`:''}</section>`
+ return`<section class="dxg dxu${ok?' ok':''}"><div class="dxh">${hutS(S.roof||ROOF[0],1,5).replace('<svg','<svg aria-hidden="true"')}<span><b>Rare treasures</b><small>${ok?'You can build the Yarn Castle!':'Collect four to build the Yarn Castle'}</small></span><em>${n}/${UQ.length}</em></div><div class="dxl">${UQ.map((u,i)=>{const k='u'+i,h=S.dex?.[k],v=uqV(u),on=!h&&v>=u[3];return`<div class="${h?'':'no'}" data-k="${k}">${dxS(k)}<small>${h?u[0]:on?'By the path!':u[2]=='r'?`Knit ${u[3]} row${(u[3])==1?'':'s'}`:u[2]=='q'?`Get ${u[3]} quiz answers right`:`Visit ${u[3]} day${(u[3])==1?'':'s'}`}</small>${h||on?'':`<u role="progressbar" aria-valuemin="0" aria-valuemax="${u[3]}" aria-valuenow="${Math.min(v,u[3])}" aria-label="${u[2]=='r'?`${v} row${(v)==1?'':'s'} so far`:u[2]=='q'?`${v} so far`:`${v} day${(v)==1?'':'s'} so far`}"><s style="width:${Math.min(100,v/u[3]*100)}%"></s></u>`}</div>`}).join('')}</div><p class="muted">So far: ${ur} row${(ur)==1?'':'s'} knitted, ${ud} day${(ud)==1?'':'s'} visited. Breaks never lower it.</p>${S.ok.x>=1?`<details class="okd"><summary>Fewer rows than you logged</summary><p>Your project log keeps everything you wrote. Treasures, room furniture and the tree only count rows that fit the time that has passed.</p><p>Tap Start knitting and every row you knit in that time counts. If you add rows later without it, up to 60 rows a day count. In all, up to 200 rows a day count.</p></details>`:''}${ok?`<button class="btn wd ${on?'on':'main'}" data-a="dxHo" data-id="${on?0:5}">${on?'Go back to hat house':'Change to this house'}</button>`:''}</section>`
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(uqVisit,1500)});
 // 인터넷이 느리면 app.js가 2.6초보다 늦게 온다. 조각이 다 온 뒤부터 잰다
@@ -248,7 +248,7 @@ function dxDraw(x,f,I,img,m,t){
    r.nw||fx('pick');hap(r.nw?'win':12);
    toast(r.full?`Picked up: ${jo(r.n,'','')}. You can now build: ${jo(DEX[r.i].n,'','')}!`:r.nw?`New find: ${r.n}! Added to your collection (${dxN(r.i)}/5)`:`Picked up another: ${jo(r.n,'','')}`);
    dxDot();
-   if(r.full)setTimeout(()=>{if(tab=='town'&&!$('#sheet').open)dexSheet()},1700);
+   if(r.full)setTimeout(()=>{if(tab=='town'&&!$('#sheet').open)dexSheet(q.k)},1700);
    continue
   }
   I.push([
@@ -306,12 +306,16 @@ function dxIc(){
   return`<svg viewBox="-17 -17 34 34" aria-hidden="true"><g data-cr="1" fill="none" stroke-linecap="round" stroke-linejoin="round">${o}</g></svg>`
  })()
 }
-function dexSheet(){
+// k: 방금 주운 것. 그 칸이 가운데 오게 연다
+function dexSheet(k){
  S.dxn=0;
  save();
  dxDot();
  const all=dxAll.filter(k=>S.dex?.[k]).length;
- smk('dex',dexSheet),sheet(`<h2>Found things collection</h2><p class="muted" style="margin-top:-8px">${all?`You've collected ${all} of 20. `:''}Collect all five of a set and you can change your home to that house.</p>${DEX.map((g,i)=>{const n=dxN(i),ok=n>4,on=(S.ho||0)==i+1;return`<section class="dxg${ok?' ok':''}"><div class="dxh">${hutS(S.roof||ROOF[0],1,i+1).replace('<svg','<svg aria-hidden="true"')}<span><b>${g.n}</b><small>${ok?'All collected!':g.h}</small></span><em>${n}/5</em></div><div class="dxl">${g.l.map(([t],j)=>{const c=S.dex?.[''+i+j];return`<div class="${c?'':'no'}">${dxS(''+i+j)}<small>${c?t:j==4?'by knitting':'?'}</small>${c>1?`<i>${c}</i>`:''}</div>`}).join('')}</div>${ok?`<button class="btn wd ${on?'on':'main'}" data-a="dxHo" data-id="${on?0:i+1}">${on?'Go back to hat house':'Change to this house'}</button>`:''}</section>`}).join('')}${uqSec()}<p class="muted">You'll also find one in your yarn basket each time you reach 10, 30, and 60 rows in a day.</p>`)
+ smk('dex',dexSheet),sheet(`<h2>Found things collection</h2><p class="muted" style="margin-top:-8px">${all?`You've collected ${all} of 20. `:''}Collect all five of a set and you can change your home to that house.</p>${DEX.map((g,i)=>{const n=dxN(i),ok=n>4,on=(S.ho||0)==i+1;return`<section class="dxg${ok?' ok':''}"><div class="dxh">${hutS(S.roof||ROOF[0],1,i+1).replace('<svg','<svg aria-hidden="true"')}<span><b>${g.n}</b><small>${ok?'All collected!':g.h}</small></span><em>${n}/5</em></div><div class="dxl">${g.l.map(([t],j)=>{const c=S.dex?.[''+i+j];return`<div class="${c?'':'no'}" data-k="${i}${j}">${dxS(''+i+j)}<small>${c?t:j==4?'by knitting':'?'}</small>${c>1?`<i>${c}</i>`:''}</div>`}).join('')}</div>${ok?`<button class="btn wd ${on?'on':'main'}" data-a="dxHo" data-id="${on?0:i+1}">${on?'Go back to hat house':'Change to this house'}</button>`:''}</section>`}).join('')}${uqSec()}<p class="muted">You'll also find one in your yarn basket each time you reach 10, 30, and 60 rows in a day.</p>`);
+ const e=k&&$(`#sheet [data-k="${k}"]`);
+ // 아이폰은 창이 막 열릴 때 맨 위로 되돌려서, 다음 순간에 한 번 더 맞춘다
+ if(e){e.classList.add('nwk');const go=()=>e.closest('.dxg').scrollIntoView({block:'center'});go();requestAnimationFrame(()=>requestAnimationFrame(go))}
 }
 Object.assign(WA,{
  dxS:dexSheet,

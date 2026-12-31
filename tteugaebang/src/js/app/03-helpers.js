@@ -99,6 +99,13 @@ let shDt=0;
 const shDirty=()=>[...document.querySelectorAll('#sheet textarea,#sheet input[type=text],#sheet input:not([type])')].some(e=>!e.disabled&&!e.readOnly&&e.value.trim()&&e.value!=e.defaultValue);
 // 틀린 값(빈 칸, 음수)이라 저장이 안 될 때: 접힌 줄을 펴고 그 칸을 보여 주며 알린다
 let ivT=0;
+// 자판이 올라와 화면이 줄면, 창 안에서 적던 칸이 가려지지 않게 보이는 데로 옮긴다
+let kbH=innerHeight;
+addEventListener('resize',()=>{
+ const h=innerHeight,e=document.activeElement,k=h<kbH-120;
+ kbH=h;
+ if(k&&e&&e.matches('#sheet .sh input,#sheet .sh textarea'))requestAnimationFrame(()=>{const r=e.getBoundingClientRect(),d=$('#sheet').getBoundingClientRect(),p=$('#sheet .pgo');if(r.top<d.top+8||r.bottom>(p&&!p.contains(e)?p.getBoundingClientRect().top:h)-8)e.scrollIntoView({block:'center'})})
+});
 document.addEventListener('invalid',e=>{const t=e.target,d=t.closest?.('details');if(d)d.open=true;clearTimeout(ivT);ivT=setTimeout(()=>{t.scrollIntoView?.({block:'center'});t.focus?.();toast('적은 값을 다시 확인해 주세요')},30)},true);
 // 안드로이드 크롬의 뒤로 가기는 온 길을 안 거치고 창을 통째로 닫는다. 그래서 여기서 한 걸음으로 바꾼다
 // 연달아 누르면 못 막게 되는데(cancelable이 거짓), 그때는 닫힌 뒤에 다시 연다

@@ -687,7 +687,7 @@ export class Forest {
    for (const [x, y] of [[me, h], [h, me]]) { x.rq = rm(x.rq, y.id); x.no = rm(x.no, y.id); }
    await this.save(me);
    await this.save(h);
-   this.ping(h.id, {q: 'yes', w: me.n});
+   this.ping(h.id, {q: 'yes', w: me.n, i: me.id});
    return out({ok: 1, pal: 1});
   };
   if (m === 'ask') {
@@ -698,7 +698,7 @@ export class Forest {
    if ((me.fr || []).length >= PALS || (h.rq || []).length >= ASKS) return out({error: 'full'}, 409);
    h.rq = [...(h.rq || []), {id: me.id, t}];
    await this.save(h);
-   this.ping(h.id, {q: 'ask', w: me.n});
+   this.ping(h.id, {q: 'ask', w: me.n, i: me.id});
    return out({ok: 1, pal: 2});
   }
   if (m === 'yes') return now === 1 ? out({ok: 1, pal: 1}) : now === 3 ? join() : out({error: 'none'}, 404);
@@ -706,7 +706,7 @@ export class Forest {
     if (now === 3) { me.rq = rm(me.rq, h.id); me.no = [...rm(me.no, h.id), {id: h.id, t}].slice(-100); await this.save(me); }
    return out({ok: 1, pal: 0});
   }
-  if (m === 'undo') { h.rq = rm(h.rq, me.id); await this.save(h); this.ping(h.id, {q: 'off'}); return out({ok: 1, pal: this.link(me, h)}); }
+  if (m === 'undo') { h.rq = rm(h.rq, me.id); await this.save(h); this.ping(h.id, {q: 'off', i: me.id}); return out({ok: 1, pal: this.link(me, h)}); }
   if (m === 'cut') { me.fr = rm(me.fr, h.id); h.fr = rm(h.fr, me.id); await this.save(me); await this.save(h); this.roomOut(me, h); this.roomOut(h, me); return out({ok: 1, pal: 0}); }
   return out({error: 'bad'}, 400);
  }
@@ -734,7 +734,7 @@ export class Forest {
    if (b.length > 500000) return out({error: 'big'}, 413);
    if (b.length < 100 || !(b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff || b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47 || b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42)) return out({error: 'jpeg'}, 400);
    const l = await this.st.get('bi:' + k) || [];
-   if (!l.includes(i)) { if (l.length >= 150) return out({error: 'full'}, 413); l.push(i); await this.st.put('bi:' + k, l); }
+   if (!l.includes(i)) { if (l.length >= 150 || this.size() > this.cap()) return out({error: 'full'}, 413); l.push(i); await this.st.put('bi:' + k, l); }
    await this.st.put(at, b);
    return out({ok: 1});
   }
@@ -990,7 +990,7 @@ export class Forest {
  async live(req, u) {
   if ((req.headers.get('upgrade') || '').toLowerCase() !== 'websocket') return out({error: 'upgrade'}, 426);
   if (req.headers.get('origin') && new URL(req.headers.get('origin')).host !== u.host) return out({error: 'origin'}, 403);
-  if ((this.state.getWebSockets?.() || []).length >= 1500 || this.slow('ws' + await hash(ipOf(req)), 90, 6e5)) return out({error: 'slow'}, 429);
+  if ((this.state.getWebSockets?.() || []).length >= 1500 || this.slow('ws' + await hash(ipOf(req)), 400, 6e5)) return out({error: 'slow'}, 429);
   const [c, w] = Object.values(new WebSocketPair());
   this.state.acceptWebSocket(w);
   this.state.setWebSocketAutoResponse?.(new WebSocketRequestResponsePair('ping', 'pong'));
@@ -1025,6 +1025,7 @@ export class Forest {
   this.tell({n: n.size}, null, not);
  }
  async webSocketMessage(ws, m) {
+  this.tally(.05).catch(() => {});
   let a = ws.deserializeAttachment();
   const xy = p => Array.isArray(p) && p.length === 2 && p.every(v => Number.isInteger(v) && Math.abs(v) < 1e6) ? p : null,
   near = (p, q) => p && q && Math.abs(p[0] - q[0]) < 1300 && Math.abs(p[1] - q[1]) < 1700;
@@ -1156,7 +1157,9 @@ export class Forest {
    const r = (Array.isArray(d.r) ? d.r : []).slice(0, 30).map(v => Math.max(.1, Math.min(10, +v || 1))),
    l = (Array.isArray(d.u) ? d.u : []).slice(0, 10).filter(Array.isArray).map(v => [link(v[0]), nice(v[1], 40, '')]).filter(v => v[0]);
    if (!r.length && !l.length) return out({error: 'bad'}, 400);
-   const v = {i: newId(), f: me.id, n: me.n, to: h.id, m: nice(d.m, 40, '도안'), k: WK.includes(d.k) ? d.k : 'etc', r, u: l, t, up: 0, ok: 0};
+   // 쪽 안에서 눌러 여는 링크 자리: 몇 쪽, 주소, 왼쪽, 위, 너비, 높이(쪽 크기를 1로 본 값)
+   const x = (Array.isArray(d.x) ? d.x : []).slice(0, 40).filter(Array.isArray).map(v => [v[0] | 0, link(v[1]), ...[2, 3, 4, 5].map(n => Math.max(0, Math.min(1, +v[n] || 0)))]).filter(v => v[1] && v[0] >= 0 && v[0] < r.length);
+   const v = {i: newId(), f: me.id, n: me.n, to: h.id, m: nice(d.m, 40, '도안'), k: WK.includes(d.k) ? d.k : 'etc', r, u: l, ...(x.length ? {x} : {}), t, up: 0, ok: 0};
    M.set(v.i, v);
    await this.st.put('ps:' + v.i, v);
    return out({i: v.i});
@@ -1171,7 +1174,7 @@ export class Forest {
    this.ping(q.to, {q: 'pat', w: me.n});
    return out({ok: 1});
   }
-  if (op === 'one') return out({i: q.i, n: q.n, m: q.m, k: q.k, r: q.r, u: q.u});
+  if (op === 'one') return out({i: q.i, n: q.n, m: q.m, k: q.k, r: q.r, u: q.u, x: q.x || []});
   if (op === 'del') { await this.psDel(q); return out({ok: 1}); }
   return out({error: 'op'}, 400);
  }
@@ -1282,7 +1285,7 @@ export class Forest {
    const f = await this.foul(me, x, t);
    if (f) return out({error: f.x === 'bad' ? 'foul' : f.x, d: f.d, n: f.n}, f.x === 'link' ? 400 : 403);
    const qk = d.op === 'new' && num(d.k, 3) === 3, qa = num(d.a, 999);
-   if (qk && (!qa || this.slow('bq' + me.id, 5, DAY))) return out({error: qa ? 'slow' : 'bad'}, qa ? 429 : 400);
+   if (qk && (!qa || this.slow('bq' + me.id, 5, DAY))) return out(qa ? {error: 'slow', d: 1} : {error: 'bad'}, qa ? 429 : 400);
    if (d.op === 'new' && !qk && [...B.values()].some(v => v.w === me.id && v.x === x && t - v.t < DAY)) return out({error: 'spam'}, 403);
    if (this.slow('bd' + d.op + me.id, d.op === 'new' ? 5 : 20, 36e5)) return out({error: 'slow'}, 429);
    if (d.op === 're') {
@@ -1307,7 +1310,7 @@ export class Forest {
    if (!q.s.includes(me.id)) {
      if (this.slow('bg' + q.i + me.id, 3, DAY)) return out({error: 'tries'}, 429);
     q.g = (q.g || 0) + 1;
-    if (num(d.v, 999) !== q.a) { await put(q); return out({ok: 0, h: q.a > num(d.v, 999) ? 1 : -1}); }
+    if (num(d.v, 999) !== q.a) { await put(q); return out({ok: 0, h: q.a > num(d.v, 999) ? 1 : -1, l: Math.max(0, 3 - (this.rate.get('bg' + q.i + me.id) || []).length)}); }
     if (q.s.length < 1000) q.s.push(me.id);
     await put(q);
    }
@@ -1349,7 +1352,23 @@ export class Forest {
   if (a?.id && a.r) this.tell({ro: a.id}, b => b.r === a.r, ws);
   this.count(ws);
  }
+ // 저장한 양(바이트). 사진이 자리를 다 채워서 기록까지 못 올리는 일이 없게, 여기까지 차면 사진만 먼저 그만 받는다
+ size() { try { return this.st.sql?.databaseSize || 0; } catch (e) { return 0; } }
+ cap() { return (+this.env.PHOTO_MB || 900) * 1e6; }
+ // 하루에 얼마나 일하는지 어림한다 (누가 불렀는지는 적지 않는다). 쉬었다 깨면 세던 수를 잊으므로 스물다섯 번에 한 번꼴로 뽑아 적는다.
+ // 하루는 무료 한도가 새로 시작하는 한국 아침 아홉 시에 바뀐다. 웹소켓 말은 스무 마디가 한 번이다
+ async tally(n) {
+  if (Math.random() >= .04) return;
+  const d = Math.floor(Date.now() / DAY), o = await this.st.get('use'), v = o?.d === d ? o : {d, n: 0, y: o?.d === d - 1 ? o.n : 0};
+  v.n += n * 25;
+  await this.st.put('use', v);
+ }
+ async keep(t) {
+  const d = Math.floor(t / DAY), o = await this.st.get('use'), l = [...this.H.values()].filter(h => !h.bot);
+  return {h: l.length, d: l.filter(h => t - h.t < DAY).length, b: this.size(), m: this.cap(), u: o?.d === d ? [o.n, o.y] : [0, o?.d === d - 1 ? o.n : 0]};
+ }
  async fetch(req) {
+   this.tally(1).catch(() => {});
    try { return await this.route(req); } catch (e) { console.error('forest', String(e?.stack || e).slice(0, 400)); return out({error: 'busy'}, 503); }
  }
  async route(req) {
@@ -1390,7 +1409,7 @@ export class Forest {
   if (G && p === 'voc') {
     if (!me || !OWN.includes(me.id)) return out({own: 0});
    const l = [...(await this.st.list({prefix: 'vo:'})).values()].sort((x, y) => y.t - x.t);
-   return out({own: 1, l: l.map(q => this.H.get(q.id)?.hid ? {...q, hd: 1} : q)});
+   return out({own: 1, s: await this.keep(t), l: l.map(q => this.H.get(q.id)?.hid ? {...q, hd: 1} : q)});
   }
   if (G && p === 'help') {
    const l = [...(await this.hp()).values()].filter(q => !this.H.get(q.w)?.hid && (q.rp.length < 3 || (me && q.w === me.id))),
@@ -1442,6 +1461,7 @@ export class Forest {
     last: Math.max(1, ...[...this.H.values()].map(h => h.f)),
     gift: me ? me.g.length : 0,
     ml: me ? (me.ml || []).filter(q => q.t > (me.mr || 0) && t - q.t < 30 * DAY).length : 0,
+    fn: me ? (me.fr || []).filter(i => this.H.has(i)).length : 0,
     rq: me ? (me.rq || []).filter(q => this.H.has(q.id)).length + [...(await this.ps(t)).values()].filter(q => q.ok && q.to === me.id).length : 0
    });
   }
@@ -1632,8 +1652,8 @@ export class Forest {
   if (p === 'join') {
    if (me) return out({id: me.id, f: me.f, s: me.s});
    if (this.H.size >= 6000) return out({error: 'full'}, 503);
-   // 같은 인터넷 주소에서 한 시간에 30집까지 (주소는 저장하지 않는다)
-   if (this.slow('ip' + await hash(ipOf(req)), 30, 36e5)) return out({error: 'slow'}, 429);
+   // 같은 인터넷 주소에서 한 시간에 60집까지. 뜨개 모임처럼 한 와이파이에 여럿이 있을 수 있다 (주소는 저장하지 않는다)
+   if (this.slow('ip' + await hash(ipOf(req)), 60, 36e5)) return out({error: 'slow'}, 429);
    if (!okKind(d.k)) return out({error: 'kind'}, 400);
    let nm = nice(d.n, 8, '뜨친');
    if (nm === '뜨친') nm = this.freeName(nm);
@@ -1854,6 +1874,7 @@ export class Forest {
    to.g.push({id: me.id, k, t});
    to.g = to.g.slice(-200);
    await this.save(to);
+   this.ping(to.id, {gf: to.g.length});
    return out({ok: 1});
   }
   // 서로 다른 세 집이 신고하면 가려진다. 갓 이사 온 집의 신고는 하루 뒤부터 센다

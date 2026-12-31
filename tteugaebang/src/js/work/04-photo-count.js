@@ -188,14 +188,14 @@ const WA={
   const pdf=f.find(x=>/pdf$/i.test(x.type||x.name)),m=$('#rd');
   if(!pdf){m.textContent='사진 도안은 그대로 볼 수 있게 넣어둘게요.';return}
   m.textContent='도안을 읽는 중이에요…';
-  let o={};
-  try{o=patRead(await patText(pdf))}catch(e){}if(dft!=f||!m.isConnected)return;
+  let o={},no=0;
+  try{o=patRead(await patText(pdf))}catch(e){no=e.message=='net'}if(dft!=f||!m.isConnected)return;
   const fm=el.closest('form'),tap=(n,v)=>[...fm.querySelectorAll(`[data-n="${n}"] button`)].find(b=>b.dataset.v==v)?.click(),got=[];
   if(o.kind){tap('kind',o.kind);got.push(WORKS[o.kind][0])}
   if(o.name){fm.elements.namedItem('name').value=o.name;nameAuto=false}
   if(o.goal){tap('unit',o.unit);fm.goal.value=o.goal;syncGoal(fm);got.push(o.goal+(o.unit=='cm'?'cm':'단'))}
   if(o.needle){const nt=/코바늘|crochet|かぎ針/i.test(o.needle)?'코바늘':'대바늘';tap('ntype',nt);$('#np').innerHTML=needPick(nt,o.needle);got.push(o.needle)}
-  m.textContent=got.length?`도안에서 읽었어요: ${got.join(', ')}. 맞는지 봐주세요.`:'글자를 읽지 못했어요. 아래에서 골라주세요.'
+  m.textContent=got.length?`도안에서 읽었어요: ${got.join(', ')}. 맞는지 봐주세요.`:no?'PDF를 처음 넣을 때는 인터넷이 필요해요. 연결한 다음 다시 골라 주세요.':'글자를 읽지 못했어요. 아래에서 골라주세요.'
  },
  rows:()=>rowsSheet(),
  countGo:()=>{if(sc)countUI()},

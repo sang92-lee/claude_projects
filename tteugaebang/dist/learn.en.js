@@ -1675,7 +1675,7 @@ function stDraw(){
  q('.stq').innerHTML=(WYQ[wqId(L[k][1])]||[]).map(([a])=>`<button data-a="stWy" aria-expanded="false">${LR(a)}</button><div class="stw" hidden></div>`).join('');
  q('.str [data-a=stPv]').disabled=!k;
  q('.str .main').textContent=k<L.length-1?'Next':'All done';
- {const d=$('#sheet'),R=s=>q(s).getBoundingClientRect();d.scrollTop=0;const v=R('.stc p').bottom-R('.str').top+8;if(v>0)d.scrollTop=Math.min(v,R('.stc').top-d.getBoundingClientRect().top-8)}
+ {const d=$('#sheet'),R=s=>q(s).getBoundingClientRect();d.scrollTop=0;const v=R(q('.stq button')?'.stq':'.stc p').bottom-R('.str').top+8;if(v>0)d.scrollTop=Math.min(v,R('.stc').top-d.getBoundingClientRect().top-8)}
  S.opt.sr?spk(L[k][0]):spkOff()
 }
 Object.assign(A,{
@@ -1690,7 +1690,8 @@ Object.assign(A,{
  },
  stGo(){edRs();CR.rd=0;clearTimeout(CR.tm);spkOff();ST.e=ED.i;ST.k=STM[EDU[ED.i].i]?.[0]||0;stPage()},
  stPv(){if(ST.k){ST.k--;hap('tick');S.opt.sr||fx('page');stDraw()}},
- stNx(){
+ stNx(q,ev){
+  if(ev?.target?.closest?.('.stw'))return;
   if(ST.k<ST.L.length-1){ST.k++;hap('tick');S.opt.sr||fx('page');return stDraw()}
   ST.k=0;
   stSv();
@@ -1755,6 +1756,13 @@ function edPage(){
  if(e.k!=null)CR.k=e.k;
  smk('ed',edPage),sheet(`<h2>${e.t}</h2><p class="muted">Lesson ${ED.i+1}. ${e.s}</p>${edWay()}${whyBox(e)}${e.k!=null||e.x?`<button class="btn main wd" data-a="stGo">${STM[e.i]?`<small>From step ${stmNo(e)}</small>Continue step by step`:'Follow step by step'}</button>`:''}<ol class="edo">${e.p.map(t=>`<li>${LR(t)}</li>`).join('')}</ol>${cmpBox(e.i)}<button class="btn wd" data-a="edRd">Listen</button>${e.i=='b'?nrBox(1):e.i=='k'?nrBox(0):''}${e.k!=null||e.x?`<h3>Follow the pictures</h3>${crBox()}`:''}${e.n?`<h3>Practice</h3><button class="edb" data-a="edCnt" aria-live="polite">${edPr()}</button>`:''}${wqBox()}<h3>Coco's answers</h3>${e.f.map(([a,b])=>`<div class="edf"><b>${LR(a)}</b><p>${LR(b)}</p></div>`).join('')}${hpBox(e.i)}${e.mk?'<button class="btn main wd" data-a="edMk">Start the coaster</button>':''}${last?`<div class="row"><button class="btn" data-a="edu">All lessons</button><button class="btn${e.mk?'':' main'}" data-a="edOk">I've learned it all</button></div>`:`<button class="btn main wd" data-a="edOk"><small>Next lesson</small>${EDU[ED.i+1].t}</button><button class="btn wd" data-a="edu">All lessons</button>`}`)
 }
+// 수업 하나를 마친 것으로 적는다(같은 수업은 하루에 한 번만 센다). 새로 생긴 가구가 있으면 그 이름을 돌려준다
+const edFin=ek=>{
+ const n0=edC(),dy=new Date().toDateString();
+ if((S.edd||={})[ek]!=dy&&(!S.edu?.[ek]||Date.now()-(ED.t||0)>2e4)){S.edd[ek]=dy;S.edc=n0+1}
+ (S.edu||={})[ek]=1;
+ return rmGift(n0,edC())
+};
 Object.assign(A,{
  edTab(i){
   document.querySelectorAll('.edk button').forEach((e,j)=>e.setAttribute('aria-selected',j==i));
@@ -1774,16 +1782,14 @@ Object.assign(A,{
  },
  edCnt(q,e,el){const n=EDU[ED.i].n[0];if(ED.c>=n)return;ED.c++;el.innerHTML=edPr();el.classList.toggle('ok',ED.c>=n);hap(ED.c>=n?'win':'row')},
  edOk(){
-  const n0=edC(),ek=EDU[ED.i].i,dy=new Date().toDateString();
-  if((S.edd||={})[ek]!=dy&&(!S.edu?.[ek]||Date.now()-(ED.t||0)>2e4)){S.edd[ek]=dy;S.edc=n0+1}(S.edu||={})[ek]=1;
+  const gift=edFin(EDU[ED.i].i);
   save();
   hap('ok');fx('win');
-  const n1=edC(),gift=rmGift(n0,n1);
   if(gift)setTimeout(()=>toast(`New furniture for your room: ${gift}`),ED.i<EDU.length-1&&!EDU[ED.i].mk?0:2600);
   if(ED.i<EDU.length-1&&!EDU[ED.i].mk){spkOff();ED={i:ED.i+1,c:0,v:1};edPage();$('#sheet .in,#sheet')?.scrollTo?.(0,0)}else{toast(EDU[ED.i].mk?'You\'re a crocheter now!':'Now you can knit!');eduSheet()}
  },
  edMk(){
-  (S.edu||={}).j=1;
+  const nw=!S.edu?.j,gift=edFin('j');
   const p={
    id:uid(),
    kind:'coaster',
@@ -1811,7 +1817,9 @@ Object.assign(A,{
   close();
   render();
   scrollTo(0,0);
-  toast('Start with 16 chains!')
+  if(nw){hap('ok');fx('win')}
+  toast(nw?'You\'re a crocheter now! Start with 16 chains':'Start with 16 chains!');
+  if(gift)setTimeout(()=>toast(`New furniture for your room: ${gift}`),2600)
  }
 });
 /* ---------- 코코 정보원: 묻고 알려주는 게시판 ---------- */
@@ -1819,7 +1827,7 @@ const BDK=['Questions','Tips','Yarn & hooks'],BD={k:'',l:[],q:null,f:null};
 const bdErr=(x,el)=>{
  if(el)el.disabled=false;
  const m=x.message;
- toast(cocoNo(m,x.n,x.d)||(m=='slow'?'Please try again in a little while':m=='none'?'This post was deleted':m=='full'?'This post can\'t take more replies':'That didn\'t work. Please check your connection'))
+ toast(cocoNo(m,x.n,x.d)||(m=='slow'&&x.d?'You can post up to five quizzes a day. Please post more tomorrow':m=='slow'?'Please try again in a little while':m=='none'?'This post was deleted':m=='full'?'This post can\'t take more replies':'That didn\'t work. Please check your connection'))
 };
 const bdRow=q=>`<button class="bdr" data-a="bdOne" data-id="${q.i}"><span class="bdk k${q.k}">${BDK[q.k]}</span><p>${esc(q.x)}</p>${q.ph?`<img src="${API}boardph?i=${q.i}" alt="" loading="lazy">`:''}<small>${esc(q.n)}, ${agoT(q.t)}<i>Replies ${q.cn}</i><i>Thanks ${q.th}</i>${fkB(q)}</small></button>`;
 async function bdSheet(more){
@@ -1956,7 +1964,7 @@ function qzSheet(){
 function qpPage(){
  const q=QP.q,t=QPU[q.u]||QPU[0];
  BD.q=q;
- smk('qpp',qpPage),sheet(`<h2>${t}</h2><p class="muted" style="margin-top:-8px">${esc(q.n)}, ${agoT(q.t)}. Solved by ${q.sn}</p><img class="bdp" src="${API}boardph?i=${q.i}" alt="Question photo">${fkP(q,FKQ)}${q.my?`<p class="qzr ok"><b>This is your question.</b> The answer is ${q.a}</p><button class="btn wd" data-a="qpDel" style="margin-bottom:8px">Delete question</button>`:q.sv?`<p class="qzr ok"><b>The answer is ${q.a}!</b> Nicely counted</p>`:`<div class="fl">Your count</div><label class="qpa"><input id="qpv" type="number" inputmode="numeric" min="1" max="999" aria-label="Your count"><b>${QPX[q.u]||QPX[0]}</b></label>${QP.w?`<p class="qzr">${QP.w}</p>`:''}<button class="btn main wd" data-a="qpOk" style="margin-bottom:8px">Answer with this number</button>`}${q.my||RPD.has('b'+q.i)?'':'<button class="btn wd" data-a="bdRep" style="margin-bottom:8px">Report</button>'}<button class="btn wd" data-a="qzHub">Quiz list</button>`)
+ smk('qpp',qpPage),sheet(`<h2>${t}</h2><p class="muted" style="margin-top:-8px">${esc(q.n)}, ${agoT(q.t)}. Solved by ${q.sn}</p><img class="bdp" src="${API}boardph?i=${q.i}" alt="Question photo">${fkP(q,FKQ)}${q.my?`<p class="qzr ok"><b>This is your question.</b> The answer is ${q.a}</p><button class="btn wd" data-a="qpDel" style="margin-bottom:8px">Delete question</button>`:q.sv?`<p class="qzr ok"><b>The answer is ${q.a}!</b> Nicely counted</p>`:QP.z?`<p class="qzr">${QP.w}</p>`:`<div class="fl">Your count</div><label class="qpa"><input id="qpv" type="number" inputmode="numeric" min="1" max="999" aria-label="Your count"><b>${QPX[q.u]||QPX[0]}</b></label>${QP.w?`<p class="qzr">${QP.w}</p>`:''}<button class="btn main wd" data-a="qpOk" style="margin-bottom:8px">Answer with this number</button>`}<button class="btn${q.my||q.sv||QP.z?' main':''} wd" data-a="qzHub">Quiz list</button>${q.my||RPD.has('b'+q.i)?'':'<button class="btn wd" data-a="bdRep" style="margin-top:8px">Report</button>'}`)
 }
 Object.assign(A,{
  qzHub(){spkOff();qzHub()},
@@ -1990,7 +1998,7 @@ Object.assign(A,{
  async qpPut(q,e,el){
   const a=Math.floor(+$('#qpa').value),u=+$('.qpu [aria-checked=true]').dataset.id,f=QP.f;
   if(!f)return toast('Choose a photo first');
-  if(!(a>0&&a<1000))return $('#qpa').focus();
+  if(!(a>0&&a<1000)){toast('Please write the answer as a number from 1 to 999');return $('#qpa').focus()}
   el.disabled=true;
   let r;
   try{r=await api('board',{op:'new',k:3,x:QPU[u],u,a})}catch(x){return bdErr(x,el)}try{await api('boardph?i='+r.i,f,1)}catch(x){api('board',{op:'del',i:r.i}).catch(()=>0);el.disabled=false;return toast('Couldn\'t upload the photo. Please try again')}
@@ -1999,15 +2007,15 @@ Object.assign(A,{
   toast('Question posted');
   qzHub()
  },
- async qpOne(i){try{QP.q=await api('board?i='+i);QP.w=0;qpPage()}catch(x){bdErr(x)}},
+ async qpOne(i){try{QP.q=await api('board?i='+i);QP.w=QP.z=0;qpPage()}catch(x){bdErr(x)}},
  async qpOk(q,e,el){
   if(!S.town)return joinSheet();
   const v=Math.floor(+$('#qpv').value);
-  if(!(v>0&&v<1000))return $('#qpv').focus();
+  if(!(v>0&&v<1000)){toast('Please write your count as a number from 1 to 999');return $('#qpv').focus()}
   el.disabled=true;
   try{
    const r=await api('board',{op:'guess',i:QP.q.i,v});
-   if(!r.ok){QP.w=(r.h?`<b>${r.h>0?`Higher than ${v}.`:`Lower than ${v}.`}</b> `:'')+'Count again slowly. You can answer each question three times a day.';hap(12);return qpPage()}
+   if(!r.ok){QP.w=(r.h?`<b>${r.h>0?`Higher than ${v}.`:`Lower than ${v}.`}</b> `:'')+(r.l===0?'You\'ve used all three tries today. You can count again tomorrow.':r.l==1?'Count again slowly. You have one more try today.':'Count again slowly. You can answer each question three times a day.');QP.z=r.l===0;hap(12);return qpPage()}
    Object.assign(QP.q,{sv:true,a:r.a,sn:r.sn});
    const nw=!S.qp?.[QP.q.i];
    (S.qp||={})[QP.q.i]=1;
@@ -2015,7 +2023,7 @@ Object.assign(A,{
    hap('win');
    qpPage();
    if(nw)qzGift()
-  }catch(x){if(x.message=='tries'){QP.w='You\'ve used all three tries today. You can count again tomorrow.';return qpPage()}bdErr(x,el)}
+  }catch(x){if(x.message=='tries'){QP.w='You\'ve used all three tries today. You can count again tomorrow.';QP.z=1;return qpPage()}bdErr(x,el)}
  },
  async qpDel(q,e,el){if(!twice(el,'Tap again'))return;try{await api('board',{op:'del',i:QP.q.i});toast('Deleted');qzHub()}catch(x){bdErr(x,el)}}
 });

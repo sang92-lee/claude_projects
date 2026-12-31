@@ -174,7 +174,7 @@ function uqDraw(x,f,I,img,m,t,glow){
    hap('win');
    toast(uqN()==CAS?`${UQ[k[1]][0]}を発見！毛糸のお城を建てられます！`:`めずらしい宝物、${jo(UQ[k[1]][0],'を','を')}を拾いました！`);
    dxDot();
-   setTimeout(()=>{if(tab=='town'&&!$('#sheet').open)dexSheet()},1700);
+   setTimeout(()=>{if(tab=='town'&&!$('#sheet').open)dexSheet(k)},1700);
    continue
   }
   glow.push([q.x,q.y-14]);
@@ -206,7 +206,7 @@ function uqDraw(x,f,I,img,m,t,glow){
 const uqN=()=>UQ.filter((_,i)=>S.dex?.['u'+i]).length,
 uqSec=()=>{
  const n=uqN(),ok=n>=CAS,on=S.ho==5,ur=uqRows(),ud=uqDays();
- return`<section class="dxg dxu${ok?' ok':''}"><div class="dxh">${hutS(S.roof||ROOF[0],1,5).replace('<svg','<svg aria-hidden="true"')}<span><b>めずらしい宝物</b><small>${ok?'毛糸のお城を建てられます！':'4つ集めると毛糸のお城が建ちます'}</small></span><em>${n}/${UQ.length}</em></div><div class="dxl">${UQ.map((u,i)=>{const k='u'+i,h=S.dex?.[k],v=uqV(u),on=!h&&v>=u[3];return`<div class="${h?'':'no'}">${dxS(k)}<small>${h?u[0]:on?'道ばたに！':u[2]=='r'?`${u[3]}段編む`:u[2]=='q'?`クイズを${u[3]}問当てる`:`${u[3]}日来る`}</small>${h||on?'':`<u role="progressbar" aria-valuemin="0" aria-valuemax="${u[3]}" aria-valuenow="${Math.min(v,u[3])}" aria-label="${u[2]=='r'?`いま${v}段`:u[2]=='q'?`いま${v}問`:`いま${v}日`}"><s style="width:${Math.min(100,v/u[3]*100)}%"></s></u>`}</div>`}).join('')}</div><p class="muted">これまで${ur}段編んで、${ud}日来ました。お休みしても減りません。</p>${S.ok.x>=1?`<details class="okd"><summary>書いた段より少なく見えます</summary><p>作品の記録には書いたとおり全部残っています。宝物、部屋の家具、木には、編めるだけの時間がたった段だけ数えます。</p><p>「はじめる」を押して編むと、編んだ時間のぶんを全部数えます。押さずにあとから書くと、1日60段まで数えます。1日に数えるのは合わせて200段までです。</p></details>`:''}${ok?`<button class="btn wd ${on?'on':'main'}" data-a="dxHo" data-id="${on?0:5}">${on?'ぼうしの家に戻す':'この家に変える'}</button>`:''}</section>`
+ return`<section class="dxg dxu${ok?' ok':''}"><div class="dxh">${hutS(S.roof||ROOF[0],1,5).replace('<svg','<svg aria-hidden="true"')}<span><b>めずらしい宝物</b><small>${ok?'毛糸のお城を建てられます！':'4つ集めると毛糸のお城が建ちます'}</small></span><em>${n}/${UQ.length}</em></div><div class="dxl">${UQ.map((u,i)=>{const k='u'+i,h=S.dex?.[k],v=uqV(u),on=!h&&v>=u[3];return`<div class="${h?'':'no'}" data-k="${k}">${dxS(k)}<small>${h?u[0]:on?'道ばたに！':u[2]=='r'?`${u[3]}段編む`:u[2]=='q'?`クイズを${u[3]}問当てる`:`${u[3]}日来る`}</small>${h||on?'':`<u role="progressbar" aria-valuemin="0" aria-valuemax="${u[3]}" aria-valuenow="${Math.min(v,u[3])}" aria-label="${u[2]=='r'?`いま${v}段`:u[2]=='q'?`いま${v}問`:`いま${v}日`}"><s style="width:${Math.min(100,v/u[3]*100)}%"></s></u>`}</div>`}).join('')}</div><p class="muted">これまで${ur}段編んで、${ud}日来ました。お休みしても減りません。</p>${S.ok.x>=1?`<details class="okd"><summary>書いた段より少なく見えます</summary><p>作品の記録には書いたとおり全部残っています。宝物、部屋の家具、木には、編めるだけの時間がたった段だけ数えます。</p><p>「はじめる」を押して編むと、編んだ時間のぶんを全部数えます。押さずにあとから書くと、1日60段まで数えます。1日に数えるのは合わせて200段までです。</p></details>`:''}${ok?`<button class="btn wd ${on?'on':'main'}" data-a="dxHo" data-id="${on?0:5}">${on?'ぼうしの家に戻す':'この家に変える'}</button>`:''}</section>`
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(uqVisit,1500)});
 // 인터넷이 느리면 app.js가 2.6초보다 늦게 온다. 조각이 다 온 뒤부터 잰다
@@ -248,7 +248,7 @@ function dxDraw(x,f,I,img,m,t){
    r.nw||fx('pick');hap(r.nw?'win':12);
    toast(r.full?`${jo(r.n,'を','を')}拾いました。${jo(DEX[r.i].n,'を','を')}建てられます！`:r.nw?`はじめて見る${r.n}！図鑑に入れました（${dxN(r.i)}/5）`:`${jo(r.n,'を','を')}また拾いました`);
    dxDot();
-   if(r.full)setTimeout(()=>{if(tab=='town'&&!$('#sheet').open)dexSheet()},1700);
+   if(r.full)setTimeout(()=>{if(tab=='town'&&!$('#sheet').open)dexSheet(q.k)},1700);
    continue
   }
   I.push([
@@ -306,12 +306,16 @@ function dxIc(){
   return`<svg viewBox="-17 -17 34 34" aria-hidden="true"><g data-cr="1" fill="none" stroke-linecap="round" stroke-linejoin="round">${o}</g></svg>`
  })()
 }
-function dexSheet(){
+// k: 방금 주운 것. 그 칸이 가운데 오게 연다
+function dexSheet(k){
  S.dxn=0;
  save();
  dxDot();
  const all=dxAll.filter(k=>S.dex?.[k]).length;
- smk('dex',dexSheet),sheet(`<h2>拾いもの図鑑</h2><p class="muted" style="margin-top:-8px">${all?`20種類のうち${all}種類を集めました。 `:''}5種類を全部集めると、わたしの家をその家に変えられます。</p>${DEX.map((g,i)=>{const n=dxN(i),ok=n>4,on=(S.ho||0)==i+1;return`<section class="dxg${ok?' ok':''}"><div class="dxh">${hutS(S.roof||ROOF[0],1,i+1).replace('<svg','<svg aria-hidden="true"')}<span><b>${g.n}</b><small>${ok?'全部集めました！':g.h}</small></span><em>${n}/5</em></div><div class="dxl">${g.l.map(([t],j)=>{const c=S.dex?.[''+i+j];return`<div class="${c?'':'no'}">${dxS(''+i+j)}<small>${c?t:j==4?'編むと':'?'}</small>${c>1?`<i>${c}</i>`:''}</div>`}).join('')}</div>${ok?`<button class="btn wd ${on?'on':'main'}" data-a="dxHo" data-id="${on?0:i+1}">${on?'ぼうしの家に戻す':'この家に変える'}</button>`:''}</section>`}).join('')}${uqSec()}<p class="muted">1日に10段、30段、60段編むたびに、毛糸かごからもひとつずつ出てきます。</p>`)
+ smk('dex',dexSheet),sheet(`<h2>拾いもの図鑑</h2><p class="muted" style="margin-top:-8px">${all?`20種類のうち${all}種類を集めました。 `:''}5種類を全部集めると、わたしの家をその家に変えられます。</p>${DEX.map((g,i)=>{const n=dxN(i),ok=n>4,on=(S.ho||0)==i+1;return`<section class="dxg${ok?' ok':''}"><div class="dxh">${hutS(S.roof||ROOF[0],1,i+1).replace('<svg','<svg aria-hidden="true"')}<span><b>${g.n}</b><small>${ok?'全部集めました！':g.h}</small></span><em>${n}/5</em></div><div class="dxl">${g.l.map(([t],j)=>{const c=S.dex?.[''+i+j];return`<div class="${c?'':'no'}" data-k="${i}${j}">${dxS(''+i+j)}<small>${c?t:j==4?'編むと':'?'}</small>${c>1?`<i>${c}</i>`:''}</div>`}).join('')}</div>${ok?`<button class="btn wd ${on?'on':'main'}" data-a="dxHo" data-id="${on?0:i+1}">${on?'ぼうしの家に戻す':'この家に変える'}</button>`:''}</section>`}).join('')}${uqSec()}<p class="muted">1日に10段、30段、60段編むたびに、毛糸かごからもひとつずつ出てきます。</p>`);
+ const e=k&&$(`#sheet [data-k="${k}"]`);
+ // 아이폰은 창이 막 열릴 때 맨 위로 되돌려서, 다음 순간에 한 번 더 맞춘다
+ if(e){e.classList.add('nwk');const go=()=>e.closest('.dxg').scrollIntoView({block:'center'});go();requestAnimationFrame(()=>requestAnimationFrame(go))}
 }
 Object.assign(WA,{
  dxS:dexSheet,

@@ -10,8 +10,13 @@ const dbdo=async(st,mode,fn)=>{
  const d=await db();
  return new Promise((ok,no)=>{const t=d.transaction(st,mode),q=fn(t.objectStore(st));t.oncomplete=()=>ok(q?.result);t.onerror=t.onabort=e=>no(t.error||e.target.error)})
 };
-const put=(st,k,v)=>dbdo(st,'readwrite',o=>o.put(v,k)),
-get=(st,k)=>dbdo(st,'readonly',o=>o.get(k)),
+// 아이폰 사파리의 개인정보 보호 창은 사진 뭉치(Blob)를 못 담는다. 그때는 알맹이만 담아 두고, 꺼낼 때 다시 뭉친다
+const put=(st,k,v)=>dbdo(st,'readwrite',o=>o.put(v,k)).catch(async e=>{
+ if(!(v instanceof Blob)||e?.name=='QuotaExceededError')throw e;
+ const a=await v.arrayBuffer();
+ return dbdo(st,'readwrite',o=>o.put({a,t:v.type},k))
+}),
+get=(st,k)=>dbdo(st,'readonly',o=>o.get(k)).then(r=>st=='blob'&&r&&!(r instanceof Blob)&&r.a?new Blob([r.a],{type:r.t}):r),
 del=(st,k)=>dbdo(st,'readwrite',o=>o.delete(k)),
 keys=st=>dbdo(st,'readonly',o=>o.getAllKeys());
 let saveT;
@@ -21,7 +26,8 @@ function save(){
  S.t=d>=0&&d<1e3?S.t+1:t;
  let ok=true;
  try{localStorage.setItem('tteugaebang',JSON.stringify(S))}catch(e){ok=false}clearTimeout(saveT);
- saveT=setTimeout(flush,ok?400:0)
+ saveT=setTimeout(flush,ok?400:0);
+ if(typeof ttlSoon=='function')ttlSoon()
 }
 async function flush(){
  clearTimeout(saveT);

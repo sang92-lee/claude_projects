@@ -52,7 +52,7 @@ function qzSheet(){
 function qpPage(){
  const q=QP.q,t=QPU[q.u]||QPU[0];
  BD.q=q;
- smk('qpp',qpPage),sheet(`<h2>${t}</h2><p class="muted" style="margin-top:-8px">${esc(q.n)}, ${agoT(q.t)}. 맞힌 사람 ${q.sn}</p><img class="bdp" src="${API}boardph?i=${q.i}" alt="문제 사진">${fkP(q,FKQ)}${q.my?`<p class="qzr ok"><b>내가 낸 문제예요.</b> 정답은 ${q.a}</p><button class="btn wd" data-a="qpDel" style="margin-bottom:8px">문제 지우기</button>`:q.sv?`<p class="qzr ok"><b>정답은 ${q.a}!</b> 잘 세었어요</p>`:`<div class="fl">세어 본 숫자</div><label class="qpa"><input id="qpv" type="number" inputmode="numeric" min="1" max="999" aria-label="세어 본 숫자"><b>${QPX[q.u]||QPX[0]}</b></label>${QP.w?`<p class="qzr">${QP.w}</p>`:''}<button class="btn main wd" data-a="qpOk" style="margin-bottom:8px">이 숫자로 답하기</button>`}${q.my||RPD.has('b'+q.i)?'':'<button class="btn wd" data-a="bdRep" style="margin-bottom:8px">신고하기</button>'}<button class="btn wd" data-a="qzHub">퀴즈 목록</button>`)
+ smk('qpp',qpPage),sheet(`<h2>${t}</h2><p class="muted" style="margin-top:-8px">${esc(q.n)}, ${agoT(q.t)}. 맞힌 사람 ${q.sn}</p><img class="bdp" src="${API}boardph?i=${q.i}" alt="문제 사진">${fkP(q,FKQ)}${q.my?`<p class="qzr ok"><b>내가 낸 문제예요.</b> 정답은 ${q.a}</p><button class="btn wd" data-a="qpDel" style="margin-bottom:8px">문제 지우기</button>`:q.sv?`<p class="qzr ok"><b>정답은 ${q.a}!</b> 잘 세었어요</p>`:QP.z?`<p class="qzr">${QP.w}</p>`:`<div class="fl">세어 본 숫자</div><label class="qpa"><input id="qpv" type="number" inputmode="numeric" min="1" max="999" aria-label="세어 본 숫자"><b>${QPX[q.u]||QPX[0]}</b></label>${QP.w?`<p class="qzr">${QP.w}</p>`:''}<button class="btn main wd" data-a="qpOk" style="margin-bottom:8px">이 숫자로 답하기</button>`}<button class="btn${q.my||q.sv||QP.z?' main':''} wd" data-a="qzHub">퀴즈 목록</button>${q.my||RPD.has('b'+q.i)?'':'<button class="btn wd" data-a="bdRep" style="margin-top:8px">신고하기</button>'}`)
 }
 Object.assign(A,{
  qzHub(){spkOff();qzHub()},
@@ -86,7 +86,7 @@ Object.assign(A,{
  async qpPut(q,e,el){
   const a=Math.floor(+$('#qpa').value),u=+$('.qpu [aria-checked=true]').dataset.id,f=QP.f;
   if(!f)return toast('사진을 먼저 골라 주세요');
-  if(!(a>0&&a<1000))return $('#qpa').focus();
+  if(!(a>0&&a<1000)){toast('정답을 1부터 999 사이 숫자로 적어 주세요');return $('#qpa').focus()}
   el.disabled=true;
   let r;
   try{r=await api('board',{op:'new',k:3,x:QPU[u],u,a})}catch(x){return bdErr(x,el)}try{await api('boardph?i='+r.i,f,1)}catch(x){api('board',{op:'del',i:r.i}).catch(()=>0);el.disabled=false;return toast('사진을 못 올렸어요. 다시 해주세요')}
@@ -95,15 +95,15 @@ Object.assign(A,{
   toast('문제를 올렸어요');
   qzHub()
  },
- async qpOne(i){try{QP.q=await api('board?i='+i);QP.w=0;qpPage()}catch(x){bdErr(x)}},
+ async qpOne(i){try{QP.q=await api('board?i='+i);QP.w=QP.z=0;qpPage()}catch(x){bdErr(x)}},
  async qpOk(q,e,el){
   if(!S.town)return joinSheet();
   const v=Math.floor(+$('#qpv').value);
-  if(!(v>0&&v<1000))return $('#qpv').focus();
+  if(!(v>0&&v<1000)){toast('세어 본 수를 1부터 999 사이 숫자로 적어 주세요');return $('#qpv').focus()}
   el.disabled=true;
   try{
    const r=await api('board',{op:'guess',i:QP.q.i,v});
-   if(!r.ok){QP.w=(r.h?`<b>${r.h>0?`${v}보다 높아요.`:`${v}보다 낮아요.`}</b> `:'')+'천천히 다시 세어 보세요. 한 문제에 하루 세 번까지 답할 수 있어요.';hap(12);return qpPage()}
+   if(!r.ok){QP.w=(r.h?`<b>${r.h>0?`${v}보다 높아요.`:`${v}보다 낮아요.`}</b> `:'')+(r.l===0?'오늘은 세 번을 다 썼어요. 내일 다시 세어 볼 수 있어요.':r.l==1?'천천히 다시 세어 보세요. 오늘 한 번 더 답할 수 있어요.':'천천히 다시 세어 보세요. 한 문제에 하루 세 번까지 답할 수 있어요.');QP.z=r.l===0;hap(12);return qpPage()}
    Object.assign(QP.q,{sv:true,a:r.a,sn:r.sn});
    const nw=!S.qp?.[QP.q.i];
    (S.qp||={})[QP.q.i]=1;
@@ -111,7 +111,7 @@ Object.assign(A,{
    hap('win');
    qpPage();
    if(nw)qzGift()
-  }catch(x){if(x.message=='tries'){QP.w='오늘은 세 번을 다 썼어요. 내일 다시 세어 볼 수 있어요.';return qpPage()}bdErr(x,el)}
+  }catch(x){if(x.message=='tries'){QP.w='오늘은 세 번을 다 썼어요. 내일 다시 세어 볼 수 있어요.';QP.z=1;return qpPage()}bdErr(x,el)}
  },
  async qpDel(q,e,el){if(!twice(el,'한 번 더'))return;try{await api('board',{op:'del',i:QP.q.i});toast('지웠어요');qzHub()}catch(x){bdErr(x,el)}}
 });

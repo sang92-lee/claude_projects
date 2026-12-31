@@ -297,8 +297,8 @@ TTLOK={
  edu1:()=>Object.keys(S.edu||{}).length>=1,
  eduall:()=>typeof EDU!='undefined'&&EDU.length>0&&EDU.every(e=>S.edu?.[e.i]),
  quiz:()=>typeof QZ!='undefined'&&QZ.length>0&&QZ.every((_,i)=>S.qz?.[i]),
- pal1:()=>(S.fr||[]).length>=1,
- pal5:()=>(S.fr||[]).length>=5,
+ pal1:()=>(S.pn||0)>=1,
+ pal5:()=>(S.pn||0)>=5,
  dex10:()=>Object.keys(S.dex||{}).length>=10,
  tree:()=>!!S.trd,
  doo:()=>(S.doos||[]).length>0,
@@ -320,7 +320,20 @@ ttlPc=()=>S.projects.flatMap(p=>p.pc||[]),
 ttlHk=p=>/코바늘|crochet|かぎ針/i.test(p.needle||''),
 ttlLong=s=>{const o=ttlS();if(s>(o.lg||0)){o.lg=Math.round(s);clearTimeout(ttlMark.t);ttlMark.t=setTimeout(ttlCheck,2500)}},
 ttlGot=()=>Object.keys(TTL).filter(k=>ttlS().got[k]);
-let ttlNt=0;
+// 무엇이든 저장될 때 부른다(app/02-save.js). 켜고 나서 조용히 한 번 챙긴 뒤부터(ttlRd) 새로 얻은 것을 알린다
+let ttlNt=0,ttlRd=0,ttlTm=0,ttlPd='',ttlWt=0;
+const ttlSoon=()=>{if(ttlRd&&!ttlTm)ttlTm=setTimeout(()=>{ttlTm=0;try{ttlCheck()}catch(e){}},1500)},
+// 창이나 '편하게 세기', 도안이 떠 있으면 알림을 미루고, 다 닫으면 보여 준다
+ttlBusy=()=>document.querySelector('#sheet[open]')||(typeof BC!='undefined'&&BC)||(typeof view!='undefined'&&view),
+ttlWait=()=>{clearTimeout(ttlWt);ttlWt=setTimeout(()=>{if(!ttlPd)return;if(ttlBusy())return ttlWait();const k=ttlPd;ttlPd='';if(TTL[k])ttlShow(k)},600)},
+ttlShow=k=>{
+ ttlBye();document.querySelector('.ttln')?.remove();
+ document.body.insertAdjacentHTML('beforeend',ttlNew(k));
+ const e=document.querySelector('.ttln');
+ try{e.popover='manual';e.showPopover()}catch(x){}
+ ttlNt=setTimeout(ttlBye,6000)
+};
+
 function ttlBye(){clearTimeout(ttlNt);const e=document.querySelector('.ttln');if(!e)return;e.classList.add('bye');setTimeout(()=>e.remove(),200)}
 // 단을 더하거나 뺄 때 부른다: 밤·새벽에 뜬 날과 풀어 본 일을 적는다
 function ttlMark(d){
@@ -340,19 +353,16 @@ function ttlCheck(q){
  // 아직 아무것도 골라 본 적이 없으면 처음 얻은 칭호를 걸어 둔다
  if(!o.set&&!o.on){o.on=nw[0];if(typeof twSoon=='function')twSoon()}
  save();
- if(q||!S.town||document.querySelector('#sheet[open]'))return;
- ttlBye();document.querySelector('.ttln')?.remove();
- document.body.insertAdjacentHTML('beforeend',ttlNew(top));
- const e=document.querySelector('.ttln');
- try{e.popover='manual';e.showPopover()}catch(x){}
- ttlNt=setTimeout(ttlBye,6000)
+ if(q||!S.town)return;
+ if(ttlBusy()){ttlPd=top;ttlWait();return}
+ ttlShow(top)
 }
 Object.assign(WA,{
- ttlOpen(){ttlCheck();smk('ttl',WA.ttlOpen);sheet(ttlPick(esc(S.town?.n||S.me.name||'나'),ttlS().on,ttlGot()))},
+ ttlOpen(){ttlCheck();ttlPd='';smk('ttl',WA.ttlOpen);sheet(ttlPick(esc(S.town?.n||S.me.name||'나'),ttlS().on,ttlGot()))},
  ttlSet(id){const o=ttlS();if(id&&!o.got[id])return;o.on=id||'';o.set=1;save();ttlBye();if(typeof twSoon=='function')twSoon();WA.ttlOpen();toast(id?'칭호를 걸었어요':'칭호를 내렸어요')}
 });
 // 마을 정보는 조금 늦게 올 수 있어 몇 번 본다
-for(const t of[2500,9000,30000])setTimeout(()=>{try{if(typeof S=='object'&&S)ttlCheck(1)}catch(e){}},t);
+for(const t of[2500,9000,30000])setTimeout(()=>{try{if(typeof S=='object'&&S){ttlCheck(!ttlRd);ttlRd=1}}catch(e){}},t);
 
 // 새 칭호 알림: 알림 밖을 누르면 바로 사라져 밑의 단추를 가리지 않는다
 document.addEventListener('pointerdown',e=>{if(document.querySelector('.ttln')&&!e.target.closest?.('.ttln'))ttlBye()},true);

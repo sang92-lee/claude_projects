@@ -604,6 +604,7 @@ async function acOut2(m,e,el){
  S.town=null;
  dvHide();
  S.fr=[];
+ S.pn=0;
  BX={};
  bxKeep();
  LV.hi=null;
@@ -746,7 +747,7 @@ document.addEventListener('submit',async e=>{
   if(S.fk!=was&&!S.acct)S.fk=was;
   b.disabled=false;
   b.textContent=tx;
-  er({taken:'もう使われているIDです。別のIDにしてみませんか？',login:'IDかパスワードがちがいます',slow:'何度も試したので、少しお休みが必要です。10分後にもう一度お試しください',has:'この家にはもうアカウントがあります'}[x.message]||'インターネット接続を確認して、もう一度押してください')
+  er({taken:'もう使われているIDです。別のIDにしてみませんか？',login:'IDかパスワードがちがいます',slow:'何度も試したので、少しお休みが必要です。10分後にもう一度お試しください',has:'この家にはもうアカウントがあります',bad:'このIDは使えません。別のIDにしてください'}[x.message]||'インターネット接続を確認して、もう一度押してください')
  }
 });
 let obx=null;

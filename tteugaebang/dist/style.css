@@ -1421,3 +1421,47 @@ form[data-f=p]>details.pmo:last-of-type{border-bottom:1px solid var(--line);marg
 /* 일본어 숲 지도 창: 긴 숲 이름(大きな木の公園, ラベンダーの森)이 잘리지 않게 */
 @media(max-width:430px){:root[lang=ja] :is(.mpg,.mpt) button>span{padding-left:4px;padding-right:4px}:root[lang=ja] :is(.mpg,.mpt) span b{font-size:13.5px;letter-spacing:-.03em}:root[lang=ja] :is(.mpg,.mpt) span small{font-size:12.5px;letter-spacing:-.02em}}
 @media(max-width:345px){:root[lang=ja] :is(.mpg,.mpt) span b{font-size:12.5px;letter-spacing:-.04em}:root[lang=ja] :is(.mpg,.mpt) span small{font-size:12px}}
+
+/* 227 방금 주운 칸은 살짝 밝게 */
+.dxl .nwk{background:#FFF0C4;border-radius:16px}
+:root.night .dxl .nwk{background:#5A4A52}
+/* 227 뜨친 단추는 누른 뒤에도 같은 자리(오른쪽) */
+.twb [data-a=twFr]{margin-left:auto}
+/* 227 뜨친 줄의 숲 이름은 한 줄. 자리가 모자라면 줄인다 */
+.pals .twr small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pals .pin{min-width:0;overflow:hidden}
+
+/* 227 한 칸씩 따라 하기: 머리를 낮춘다. 몇 번째 장면인지는 제목 줄 오른쪽에 적고 그 아래에는 가는 막대만 둔다 */
+.sh:has(>.stc){padding-top:18px}
+.sh:has(>.stc)>h2{margin-bottom:10px;padding-right:112px}
+#sheet:has(.stc)>.x{top:11px}
+.sh>.stb{position:relative;margin:0 0 8px}
+.sh>.stb i{height:6px;border-radius:3px}
+.sh>.stb span{position:absolute;right:56px;bottom:calc(100% + 10px);line-height:30px;color:var(--sub)}
+/* '왜?' 단추가 있는 장면: 그림 밑 빈자리('움직임' 단추 몫)를 접어 단추 자리를 낸다 */
+.stc:has(.stq button) .stg{height:auto}
+.stc:has(.stq button) .stt{min-height:0}
+@media(max-height:700px){.stc p{padding-top:8px}.stc .stt{padding-bottom:4px}.sph .phs i{padding:4px}}
+
+/* 227 다크 모드: '걸림'처럼 켜진 단추의 글과 문제 내기의 답 칸 */
+:root.night .twr .btn.on{background:#5F3550!important;color:#FFD9E1!important;box-shadow:inset 0 0 0 2px #FF9DB3!important}
+:root.night .qpa{background:var(--grp)}:root.night .qpa input{color:var(--ink)}:root.night .qpa input::placeholder{color:#8A7890}:root.night .qpa b{color:var(--sub)}
+:root.night .nt{background:var(--grp);color:var(--sub)}
+/* 227 답 칸과 단추 사이 */
+.qpa+.btn{margin-top:12px}
+/* 227 눕힌 화면: 편하게 세기의 단추를 한 줄로 두고 숫자를 다 보인다. 조이스틱은 작은 지도 오른쪽으로 비킨다 */
+@media(max-height:480px) and (orientation:landscape){
+.bc{padding-bottom:calc(12px + var(--sb))}.bcf{grid-template-columns:repeat(4,minmax(0,1fr))}.bct{margin:2px 0 10px}.bcm:empty{display:none}
+.bcn,:root:is([lang=en],[lang=ja]) .bcn{font-size:min(30vw,38vh)}
+.twj:not(.fl){left:104px;bottom:64px}
+}
+/* 227 가로 345 아래 작은 폰: 영어·일본어 글이 옆 단추에 닿거나 칸 밖으로 나가지 않게 */
+@media(max-width:345px){
+:root:is([lang=en],[lang=ja]) .talk[data-a=twOut]{padding:0 11px;font-size:13px;letter-spacing:-.03em}
+:root:is([lang=en],[lang=ja]) .talk[data-a=twOut] small{margin-left:6px;gap:4px;font-size:11.5px}
+:root[lang=en] #sheet .ezt{gap:2px}:root[lang=en] #sheet .ezt button{font-size:12px;padding:0 1px}
+.dcs small{font-size:11.5px;letter-spacing:-.045em}
+:root[lang=ja] #sheet .pick .wkb{font-size:11.5px;font-feature-settings:'palt';letter-spacing:-.05em}
+.rf .tw1{padding:0 11px;gap:6px}.rf .tw1 .ttl{font-size:11px}
+}
+/* 227 줄바꿈: 제목은 두 줄이 고르게, 설명은 끝에 한 마디만 남지 않게 */
+#sheet h2,#toast{text-wrap-style:balance}#sheet :is(p,small,summary,li){text-wrap-style:pretty}

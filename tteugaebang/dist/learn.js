@@ -1675,7 +1675,7 @@ function stDraw(){
  q('.stq').innerHTML=(WYQ[wqId(L[k][1])]||[]).map(([a])=>`<button data-a="stWy" aria-expanded="false">${LR(a)}</button><div class="stw" hidden></div>`).join('');
  q('.str [data-a=stPv]').disabled=!k;
  q('.str .main').textContent=k<L.length-1?'다음':'다 했어요';
- {const d=$('#sheet'),R=s=>q(s).getBoundingClientRect();d.scrollTop=0;const v=R('.stc p').bottom-R('.str').top+8;if(v>0)d.scrollTop=Math.min(v,R('.stc').top-d.getBoundingClientRect().top-8)}
+ {const d=$('#sheet'),R=s=>q(s).getBoundingClientRect();d.scrollTop=0;const v=R(q('.stq button')?'.stq':'.stc p').bottom-R('.str').top+8;if(v>0)d.scrollTop=Math.min(v,R('.stc').top-d.getBoundingClientRect().top-8)}
  S.opt.sr?spk(L[k][0]):spkOff()
 }
 Object.assign(A,{
@@ -1690,7 +1690,8 @@ Object.assign(A,{
  },
  stGo(){edRs();CR.rd=0;clearTimeout(CR.tm);spkOff();ST.e=ED.i;ST.k=STM[EDU[ED.i].i]?.[0]||0;stPage()},
  stPv(){if(ST.k){ST.k--;hap('tick');S.opt.sr||fx('page');stDraw()}},
- stNx(){
+ stNx(q,ev){
+  if(ev?.target?.closest?.('.stw'))return;
   if(ST.k<ST.L.length-1){ST.k++;hap('tick');S.opt.sr||fx('page');return stDraw()}
   ST.k=0;
   stSv();
@@ -1755,6 +1756,13 @@ function edPage(){
  if(e.k!=null)CR.k=e.k;
  smk('ed',edPage),sheet(`<h2>${e.t}</h2><p class="muted">수업 ${ED.i+1}. ${e.s}</p>${edWay()}${whyBox(e)}${e.k!=null||e.x?`<button class="btn main wd" data-a="stGo">${STM[e.i]?`<small>${stmNo(e)}번째 장면부터</small>이어서 따라 하기`:'한 칸씩 따라 하기'}</button>`:''}<ol class="edo">${e.p.map(t=>`<li>${LR(t)}</li>`).join('')}</ol>${cmpBox(e.i)}<button class="btn wd" data-a="edRd">소리로 듣기</button>${e.i=='b'?nrBox(1):e.i=='k'?nrBox(0):''}${e.k!=null||e.x?`<h3>그림 보고 따라 해요</h3>${crBox()}`:''}${e.n?`<h3>연습해요</h3><button class="edb" data-a="edCnt" aria-live="polite">${edPr()}</button>`:''}${wqBox()}<h3>코코의 답</h3>${e.f.map(([a,b])=>`<div class="edf"><b>${LR(a)}</b><p>${LR(b)}</p></div>`).join('')}${hpBox(e.i)}${e.mk?'<button class="btn main wd" data-a="edMk">컵받침 뜨기 시작</button>':''}${last?`<div class="row"><button class="btn" data-a="edu">수업 목록</button><button class="btn${e.mk?'':' main'}" data-a="edOk">다 배웠어요</button></div>`:`<button class="btn main wd" data-a="edOk"><small>다음 수업</small>${EDU[ED.i+1].t}</button><button class="btn wd" data-a="edu">수업 목록</button>`}`)
 }
+// 수업 하나를 마친 것으로 적는다(같은 수업은 하루에 한 번만 센다). 새로 생긴 가구가 있으면 그 이름을 돌려준다
+const edFin=ek=>{
+ const n0=edC(),dy=new Date().toDateString();
+ if((S.edd||={})[ek]!=dy&&(!S.edu?.[ek]||Date.now()-(ED.t||0)>2e4)){S.edd[ek]=dy;S.edc=n0+1}
+ (S.edu||={})[ek]=1;
+ return rmGift(n0,edC())
+};
 Object.assign(A,{
  edTab(i){
   document.querySelectorAll('.edk button').forEach((e,j)=>e.setAttribute('aria-selected',j==i));
@@ -1774,16 +1782,14 @@ Object.assign(A,{
  },
  edCnt(q,e,el){const n=EDU[ED.i].n[0];if(ED.c>=n)return;ED.c++;el.innerHTML=edPr();el.classList.toggle('ok',ED.c>=n);hap(ED.c>=n?'win':'row')},
  edOk(){
-  const n0=edC(),ek=EDU[ED.i].i,dy=new Date().toDateString();
-  if((S.edd||={})[ek]!=dy&&(!S.edu?.[ek]||Date.now()-(ED.t||0)>2e4)){S.edd[ek]=dy;S.edc=n0+1}(S.edu||={})[ek]=1;
+  const gift=edFin(EDU[ED.i].i);
   save();
   hap('ok');fx('win');
-  const n1=edC(),gift=rmGift(n0,n1);
   if(gift)setTimeout(()=>toast(`내 방에 놓을 새 가구가 생겼어요: ${gift}`),ED.i<EDU.length-1&&!EDU[ED.i].mk?0:2600);
   if(ED.i<EDU.length-1&&!EDU[ED.i].mk){spkOff();ED={i:ED.i+1,c:0,v:1};edPage();$('#sheet .in,#sheet')?.scrollTo?.(0,0)}else{toast(EDU[ED.i].mk?'이제 뜨개인이에요!':'이제 대바늘로 뜰 수 있어요!');eduSheet()}
  },
  edMk(){
-  (S.edu||={}).j=1;
+  const nw=!S.edu?.j,gift=edFin('j');
   const p={
    id:uid(),
    kind:'coaster',
@@ -1811,7 +1817,9 @@ Object.assign(A,{
   close();
   render();
   scrollTo(0,0);
-  toast('사슬 16개부터 시작해요!')
+  if(nw){hap('ok');fx('win')}
+  toast(nw?'이제 뜨개인이에요! 사슬 16개부터 시작해요':'사슬 16개부터 시작해요!');
+  if(gift)setTimeout(()=>toast(`내 방에 놓을 새 가구가 생겼어요: ${gift}`),2600)
  }
 });
 /* ---------- 코코 정보원: 묻고 알려주는 게시판 ---------- */
@@ -1819,7 +1827,7 @@ const BDK=['궁금해요','알려줄게요','실과 바늘'],BD={k:'',l:[],q:nul
 const bdErr=(x,el)=>{
  if(el)el.disabled=false;
  const m=x.message;
- toast(cocoNo(m,x.n,x.d)||(m=='slow'?'조금 뒤에 다시 해주세요':m=='none'?'지워진 글이에요':m=='full'?'답글이 가득 찼어요':'잘 안 됐어요. 인터넷을 확인해 주세요'))
+ toast(cocoNo(m,x.n,x.d)||(m=='slow'&&x.d?'문제는 하루에 다섯 개까지 낼 수 있어요. 내일 또 내 주세요':m=='slow'?'조금 뒤에 다시 해주세요':m=='none'?'지워진 글이에요':m=='full'?'답글이 가득 찼어요':'잘 안 됐어요. 인터넷을 확인해 주세요'))
 };
 const bdRow=q=>`<button class="bdr" data-a="bdOne" data-id="${q.i}"><span class="bdk k${q.k}">${BDK[q.k]}</span><p>${esc(q.x)}</p>${q.ph?`<img src="${API}boardph?i=${q.i}" alt="" loading="lazy">`:''}<small>${esc(q.n)}, ${agoT(q.t)}<i>답글 ${q.cn}</i><i>고마워요 ${q.th}</i>${fkB(q)}</small></button>`;
 async function bdSheet(more){
@@ -1956,7 +1964,7 @@ function qzSheet(){
 function qpPage(){
  const q=QP.q,t=QPU[q.u]||QPU[0];
  BD.q=q;
- smk('qpp',qpPage),sheet(`<h2>${t}</h2><p class="muted" style="margin-top:-8px">${esc(q.n)}, ${agoT(q.t)}. 맞힌 사람 ${q.sn}</p><img class="bdp" src="${API}boardph?i=${q.i}" alt="문제 사진">${fkP(q,FKQ)}${q.my?`<p class="qzr ok"><b>내가 낸 문제예요.</b> 정답은 ${q.a}</p><button class="btn wd" data-a="qpDel" style="margin-bottom:8px">문제 지우기</button>`:q.sv?`<p class="qzr ok"><b>정답은 ${q.a}!</b> 잘 세었어요</p>`:`<div class="fl">세어 본 숫자</div><label class="qpa"><input id="qpv" type="number" inputmode="numeric" min="1" max="999" aria-label="세어 본 숫자"><b>${QPX[q.u]||QPX[0]}</b></label>${QP.w?`<p class="qzr">${QP.w}</p>`:''}<button class="btn main wd" data-a="qpOk" style="margin-bottom:8px">이 숫자로 답하기</button>`}${q.my||RPD.has('b'+q.i)?'':'<button class="btn wd" data-a="bdRep" style="margin-bottom:8px">신고하기</button>'}<button class="btn wd" data-a="qzHub">퀴즈 목록</button>`)
+ smk('qpp',qpPage),sheet(`<h2>${t}</h2><p class="muted" style="margin-top:-8px">${esc(q.n)}, ${agoT(q.t)}. 맞힌 사람 ${q.sn}</p><img class="bdp" src="${API}boardph?i=${q.i}" alt="문제 사진">${fkP(q,FKQ)}${q.my?`<p class="qzr ok"><b>내가 낸 문제예요.</b> 정답은 ${q.a}</p><button class="btn wd" data-a="qpDel" style="margin-bottom:8px">문제 지우기</button>`:q.sv?`<p class="qzr ok"><b>정답은 ${q.a}!</b> 잘 세었어요</p>`:QP.z?`<p class="qzr">${QP.w}</p>`:`<div class="fl">세어 본 숫자</div><label class="qpa"><input id="qpv" type="number" inputmode="numeric" min="1" max="999" aria-label="세어 본 숫자"><b>${QPX[q.u]||QPX[0]}</b></label>${QP.w?`<p class="qzr">${QP.w}</p>`:''}<button class="btn main wd" data-a="qpOk" style="margin-bottom:8px">이 숫자로 답하기</button>`}<button class="btn${q.my||q.sv||QP.z?' main':''} wd" data-a="qzHub">퀴즈 목록</button>${q.my||RPD.has('b'+q.i)?'':'<button class="btn wd" data-a="bdRep" style="margin-top:8px">신고하기</button>'}`)
 }
 Object.assign(A,{
  qzHub(){spkOff();qzHub()},
@@ -1990,7 +1998,7 @@ Object.assign(A,{
  async qpPut(q,e,el){
   const a=Math.floor(+$('#qpa').value),u=+$('.qpu [aria-checked=true]').dataset.id,f=QP.f;
   if(!f)return toast('사진을 먼저 골라 주세요');
-  if(!(a>0&&a<1000))return $('#qpa').focus();
+  if(!(a>0&&a<1000)){toast('정답을 1부터 999 사이 숫자로 적어 주세요');return $('#qpa').focus()}
   el.disabled=true;
   let r;
   try{r=await api('board',{op:'new',k:3,x:QPU[u],u,a})}catch(x){return bdErr(x,el)}try{await api('boardph?i='+r.i,f,1)}catch(x){api('board',{op:'del',i:r.i}).catch(()=>0);el.disabled=false;return toast('사진을 못 올렸어요. 다시 해주세요')}
@@ -1999,15 +2007,15 @@ Object.assign(A,{
   toast('문제를 올렸어요');
   qzHub()
  },
- async qpOne(i){try{QP.q=await api('board?i='+i);QP.w=0;qpPage()}catch(x){bdErr(x)}},
+ async qpOne(i){try{QP.q=await api('board?i='+i);QP.w=QP.z=0;qpPage()}catch(x){bdErr(x)}},
  async qpOk(q,e,el){
   if(!S.town)return joinSheet();
   const v=Math.floor(+$('#qpv').value);
-  if(!(v>0&&v<1000))return $('#qpv').focus();
+  if(!(v>0&&v<1000)){toast('세어 본 수를 1부터 999 사이 숫자로 적어 주세요');return $('#qpv').focus()}
   el.disabled=true;
   try{
    const r=await api('board',{op:'guess',i:QP.q.i,v});
-   if(!r.ok){QP.w=(r.h?`<b>${r.h>0?`${v}보다 높아요.`:`${v}보다 낮아요.`}</b> `:'')+'천천히 다시 세어 보세요. 한 문제에 하루 세 번까지 답할 수 있어요.';hap(12);return qpPage()}
+   if(!r.ok){QP.w=(r.h?`<b>${r.h>0?`${v}보다 높아요.`:`${v}보다 낮아요.`}</b> `:'')+(r.l===0?'오늘은 세 번을 다 썼어요. 내일 다시 세어 볼 수 있어요.':r.l==1?'천천히 다시 세어 보세요. 오늘 한 번 더 답할 수 있어요.':'천천히 다시 세어 보세요. 한 문제에 하루 세 번까지 답할 수 있어요.');QP.z=r.l===0;hap(12);return qpPage()}
    Object.assign(QP.q,{sv:true,a:r.a,sn:r.sn});
    const nw=!S.qp?.[QP.q.i];
    (S.qp||={})[QP.q.i]=1;
@@ -2015,7 +2023,7 @@ Object.assign(A,{
    hap('win');
    qpPage();
    if(nw)qzGift()
-  }catch(x){if(x.message=='tries'){QP.w='오늘은 세 번을 다 썼어요. 내일 다시 세어 볼 수 있어요.';return qpPage()}bdErr(x,el)}
+  }catch(x){if(x.message=='tries'){QP.w='오늘은 세 번을 다 썼어요. 내일 다시 세어 볼 수 있어요.';QP.z=1;return qpPage()}bdErr(x,el)}
  },
  async qpDel(q,e,el){if(!twice(el,'한 번 더'))return;try{await api('board',{op:'del',i:QP.q.i});toast('지웠어요');qzHub()}catch(x){bdErr(x,el)}}
 });

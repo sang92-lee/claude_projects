@@ -1675,7 +1675,7 @@ function stDraw(){
  q('.stq').innerHTML=(WYQ[wqId(L[k][1])]||[]).map(([a])=>`<button data-a="stWy" aria-expanded="false">${LR(a)}</button><div class="stw" hidden></div>`).join('');
  q('.str [data-a=stPv]').disabled=!k;
  q('.str .main').textContent=k<L.length-1?'次へ':'できました';
- {const d=$('#sheet'),R=s=>q(s).getBoundingClientRect();d.scrollTop=0;const v=R('.stc p').bottom-R('.str').top+8;if(v>0)d.scrollTop=Math.min(v,R('.stc').top-d.getBoundingClientRect().top-8)}
+ {const d=$('#sheet'),R=s=>q(s).getBoundingClientRect();d.scrollTop=0;const v=R(q('.stq button')?'.stq':'.stc p').bottom-R('.str').top+8;if(v>0)d.scrollTop=Math.min(v,R('.stc').top-d.getBoundingClientRect().top-8)}
  S.opt.sr?spk(L[k][0]):spkOff()
 }
 Object.assign(A,{
@@ -1690,7 +1690,8 @@ Object.assign(A,{
  },
  stGo(){edRs();CR.rd=0;clearTimeout(CR.tm);spkOff();ST.e=ED.i;ST.k=STM[EDU[ED.i].i]?.[0]||0;stPage()},
  stPv(){if(ST.k){ST.k--;hap('tick');S.opt.sr||fx('page');stDraw()}},
- stNx(){
+ stNx(q,ev){
+  if(ev?.target?.closest?.('.stw'))return;
   if(ST.k<ST.L.length-1){ST.k++;hap('tick');S.opt.sr||fx('page');return stDraw()}
   ST.k=0;
   stSv();
@@ -1755,6 +1756,13 @@ function edPage(){
  if(e.k!=null)CR.k=e.k;
  smk('ed',edPage),sheet(`<h2>${e.t}</h2><p class="muted">レッスン${ED.i+1}。${e.s}</p>${edWay()}${whyBox(e)}${e.k!=null||e.x?`<button class="btn main wd" data-a="stGo">${STM[e.i]?`<small>${stmNo(e)}番目の場面から</small>続きからやってみる`:'1コマずつやってみる'}</button>`:''}<ol class="edo">${e.p.map(t=>`<li>${LR(t)}</li>`).join('')}</ol>${cmpBox(e.i)}<button class="btn wd" data-a="edRd">声で聞く</button>${e.i=='b'?nrBox(1):e.i=='k'?nrBox(0):''}${e.k!=null||e.x?`<h3>絵を見てまねしましょう</h3>${crBox()}`:''}${e.n?`<h3>練習しましょう</h3><button class="edb" data-a="edCnt" aria-live="polite">${edPr()}</button>`:''}${wqBox()}<h3>ココの答え</h3>${e.f.map(([a,b])=>`<div class="edf"><b>${LR(a)}</b><p>${LR(b)}</p></div>`).join('')}${hpBox(e.i)}${e.mk?'<button class="btn main wd" data-a="edMk">コースターを編みはじめる</button>':''}${last?`<div class="row"><button class="btn" data-a="edu">レッスン一覧</button><button class="btn${e.mk?'':' main'}" data-a="edOk">全部習いました</button></div>`:`<button class="btn main wd" data-a="edOk"><small>次のレッスン</small>${EDU[ED.i+1].t}</button><button class="btn wd" data-a="edu">レッスン一覧</button>`}`)
 }
+// 수업 하나를 마친 것으로 적는다(같은 수업은 하루에 한 번만 센다). 새로 생긴 가구가 있으면 그 이름을 돌려준다
+const edFin=ek=>{
+ const n0=edC(),dy=new Date().toDateString();
+ if((S.edd||={})[ek]!=dy&&(!S.edu?.[ek]||Date.now()-(ED.t||0)>2e4)){S.edd[ek]=dy;S.edc=n0+1}
+ (S.edu||={})[ek]=1;
+ return rmGift(n0,edC())
+};
 Object.assign(A,{
  edTab(i){
   document.querySelectorAll('.edk button').forEach((e,j)=>e.setAttribute('aria-selected',j==i));
@@ -1774,16 +1782,14 @@ Object.assign(A,{
  },
  edCnt(q,e,el){const n=EDU[ED.i].n[0];if(ED.c>=n)return;ED.c++;el.innerHTML=edPr();el.classList.toggle('ok',ED.c>=n);hap(ED.c>=n?'win':'row')},
  edOk(){
-  const n0=edC(),ek=EDU[ED.i].i,dy=new Date().toDateString();
-  if((S.edd||={})[ek]!=dy&&(!S.edu?.[ek]||Date.now()-(ED.t||0)>2e4)){S.edd[ek]=dy;S.edc=n0+1}(S.edu||={})[ek]=1;
+  const gift=edFin(EDU[ED.i].i);
   save();
   hap('ok');fx('win');
-  const n1=edC(),gift=rmGift(n0,n1);
   if(gift)setTimeout(()=>toast(`部屋に置ける新しい家具: ${gift}`),ED.i<EDU.length-1&&!EDU[ED.i].mk?0:2600);
   if(ED.i<EDU.length-1&&!EDU[ED.i].mk){spkOff();ED={i:ED.i+1,c:0,v:1};edPage();$('#sheet .in,#sheet')?.scrollTo?.(0,0)}else{toast(EDU[ED.i].mk?'これであなたも編み物好きの仲間入り！':'これで棒針で編めます！');eduSheet()}
  },
  edMk(){
-  (S.edu||={}).j=1;
+  const nw=!S.edu?.j,gift=edFin('j');
   const p={
    id:uid(),
    kind:'coaster',
@@ -1811,7 +1817,9 @@ Object.assign(A,{
   close();
   render();
   scrollTo(0,0);
-  toast('くさり16目から始めましょう！')
+  if(nw){hap('ok');fx('win')}
+  toast(nw?'これであなたも編み物好きの仲間入り！くさり16目から始めましょう':'くさり16目から始めましょう！');
+  if(gift)setTimeout(()=>toast(`部屋に置ける新しい家具: ${gift}`),2600)
  }
 });
 /* ---------- 코코 정보원: 묻고 알려주는 게시판 ---------- */
@@ -1819,7 +1827,7 @@ const BDK=['聞きたい','教えます','糸と針'],BD={k:'',l:[],q:null,f:nul
 const bdErr=(x,el)=>{
  if(el)el.disabled=false;
  const m=x.message;
- toast(cocoNo(m,x.n,x.d)||(m=='slow'?'少し待ってからもう一度お願いします':m=='none'?'削除された投稿です':m=='full'?'返信がいっぱいです':'うまくいきませんでした。インターネットを確認してください'))
+ toast(cocoNo(m,x.n,x.d)||(m=='slow'&&x.d?'問題は1日5つまで出せます。明日また出してください':m=='slow'?'少し待ってからもう一度お願いします':m=='none'?'削除された投稿です':m=='full'?'返信がいっぱいです':'うまくいきませんでした。インターネットを確認してください'))
 };
 const bdRow=q=>`<button class="bdr" data-a="bdOne" data-id="${q.i}"><span class="bdk k${q.k}">${BDK[q.k]}</span><p>${esc(q.x)}</p>${q.ph?`<img src="${API}boardph?i=${q.i}" alt="" loading="lazy">`:''}<small>${esc(q.n)}、${agoT(q.t)}<i>返信 ${q.cn}</i><i>ありがとう ${q.th}</i>${fkB(q)}</small></button>`;
 async function bdSheet(more){
@@ -1956,7 +1964,7 @@ function qzSheet(){
 function qpPage(){
  const q=QP.q,t=QPU[q.u]||QPU[0];
  BD.q=q;
- smk('qpp',qpPage),sheet(`<h2>${t}</h2><p class="muted" style="margin-top:-8px">${esc(q.n)}、${agoT(q.t)}。当てた人 ${q.sn}</p><img class="bdp" src="${API}boardph?i=${q.i}" alt="問題の写真">${fkP(q,FKQ)}${q.my?`<p class="qzr ok"><b>自分が出した問題です。</b>正解は${q.a}</p><button class="btn wd" data-a="qpDel" style="margin-bottom:8px">問題を消す</button>`:q.sv?`<p class="qzr ok"><b>正解は${q.a}！</b>よく数えました</p>`:`<div class="fl">数えた数</div><label class="qpa"><input id="qpv" type="number" inputmode="numeric" min="1" max="999" aria-label="数えた数"><b>${QPX[q.u]||QPX[0]}</b></label>${QP.w?`<p class="qzr">${QP.w}</p>`:''}<button class="btn main wd" data-a="qpOk" style="margin-bottom:8px">この数で答える</button>`}${q.my||RPD.has('b'+q.i)?'':'<button class="btn wd" data-a="bdRep" style="margin-bottom:8px">通報する</button>'}<button class="btn wd" data-a="qzHub">クイズ一覧</button>`)
+ smk('qpp',qpPage),sheet(`<h2>${t}</h2><p class="muted" style="margin-top:-8px">${esc(q.n)}、${agoT(q.t)}。当てた人 ${q.sn}</p><img class="bdp" src="${API}boardph?i=${q.i}" alt="問題の写真">${fkP(q,FKQ)}${q.my?`<p class="qzr ok"><b>自分が出した問題です。</b>正解は${q.a}</p><button class="btn wd" data-a="qpDel" style="margin-bottom:8px">問題を消す</button>`:q.sv?`<p class="qzr ok"><b>正解は${q.a}！</b>よく数えました</p>`:QP.z?`<p class="qzr">${QP.w}</p>`:`<div class="fl">数えた数</div><label class="qpa"><input id="qpv" type="number" inputmode="numeric" min="1" max="999" aria-label="数えた数"><b>${QPX[q.u]||QPX[0]}</b></label>${QP.w?`<p class="qzr">${QP.w}</p>`:''}<button class="btn main wd" data-a="qpOk" style="margin-bottom:8px">この数で答える</button>`}<button class="btn${q.my||q.sv||QP.z?' main':''} wd" data-a="qzHub">クイズ一覧</button>${q.my||RPD.has('b'+q.i)?'':'<button class="btn wd" data-a="bdRep" style="margin-top:8px">通報する</button>'}`)
 }
 Object.assign(A,{
  qzHub(){spkOff();qzHub()},
@@ -1990,7 +1998,7 @@ Object.assign(A,{
  async qpPut(q,e,el){
   const a=Math.floor(+$('#qpa').value),u=+$('.qpu [aria-checked=true]').dataset.id,f=QP.f;
   if(!f)return toast('先に写真を選んでください');
-  if(!(a>0&&a<1000))return $('#qpa').focus();
+  if(!(a>0&&a<1000)){toast('答えを1から999までの数字で書いてください');return $('#qpa').focus()}
   el.disabled=true;
   let r;
   try{r=await api('board',{op:'new',k:3,x:QPU[u],u,a})}catch(x){return bdErr(x,el)}try{await api('boardph?i='+r.i,f,1)}catch(x){api('board',{op:'del',i:r.i}).catch(()=>0);el.disabled=false;return toast('写真をのせられませんでした。もう一度お願いします')}
@@ -1999,15 +2007,15 @@ Object.assign(A,{
   toast('問題をのせました');
   qzHub()
  },
- async qpOne(i){try{QP.q=await api('board?i='+i);QP.w=0;qpPage()}catch(x){bdErr(x)}},
+ async qpOne(i){try{QP.q=await api('board?i='+i);QP.w=QP.z=0;qpPage()}catch(x){bdErr(x)}},
  async qpOk(q,e,el){
   if(!S.town)return joinSheet();
   const v=Math.floor(+$('#qpv').value);
-  if(!(v>0&&v<1000))return $('#qpv').focus();
+  if(!(v>0&&v<1000)){toast('数えた数を1から999までの数字で書いてください');return $('#qpv').focus()}
   el.disabled=true;
   try{
    const r=await api('board',{op:'guess',i:QP.q.i,v});
-   if(!r.ok){QP.w=(r.h?`<b>${r.h>0?`${v}より多いです。`:`${v}より少ないです。`}</b> `:'')+'ゆっくり数え直してみてください。1問につき1日3回まで答えられます。';hap(12);return qpPage()}
+   if(!r.ok){QP.w=(r.h?`<b>${r.h>0?`${v}より多いです。`:`${v}より少ないです。`}</b> `:'')+(r.l===0?'今日は3回とも使いました。明日また数えられます。':r.l==1?'ゆっくり数え直してみてください。今日はあと1回答えられます。':'ゆっくり数え直してみてください。1問につき1日3回まで答えられます。');QP.z=r.l===0;hap(12);return qpPage()}
    Object.assign(QP.q,{sv:true,a:r.a,sn:r.sn});
    const nw=!S.qp?.[QP.q.i];
    (S.qp||={})[QP.q.i]=1;
@@ -2015,7 +2023,7 @@ Object.assign(A,{
    hap('win');
    qpPage();
    if(nw)qzGift()
-  }catch(x){if(x.message=='tries'){QP.w='今日は3回とも使いました。明日また数えられます。';return qpPage()}bdErr(x,el)}
+  }catch(x){if(x.message=='tries'){QP.w='今日は3回とも使いました。明日また数えられます。';QP.z=1;return qpPage()}bdErr(x,el)}
  },
  async qpDel(q,e,el){if(!twice(el,'もう一度'))return;try{await api('board',{op:'del',i:QP.q.i});toast('削除しました');qzHub()}catch(x){bdErr(x,el)}}
 });

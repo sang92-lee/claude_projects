@@ -174,7 +174,7 @@ function uqDraw(x,f,I,img,m,t,glow){
    hap('win');
    toast(uqN()==CAS?`${UQ[k[1]][0]} 발견! 이제 털실 성을 지을 수 있어요!`:`드문 보물, ${jo(UQ[k[1]][0],'을','를')} 주웠어요!`);
    dxDot();
-   setTimeout(()=>{if(tab=='town'&&!$('#sheet').open)dexSheet()},1700);
+   setTimeout(()=>{if(tab=='town'&&!$('#sheet').open)dexSheet(k)},1700);
    continue
   }
   glow.push([q.x,q.y-14]);
@@ -206,7 +206,7 @@ function uqDraw(x,f,I,img,m,t,glow){
 const uqN=()=>UQ.filter((_,i)=>S.dex?.['u'+i]).length,
 uqSec=()=>{
  const n=uqN(),ok=n>=CAS,on=S.ho==5,ur=uqRows(),ud=uqDays();
- return`<section class="dxg dxu${ok?' ok':''}"><div class="dxh">${hutS(S.roof||ROOF[0],1,5).replace('<svg','<svg aria-hidden="true"')}<span><b>드문 보물</b><small>${ok?'털실 성을 지을 수 있어요!':'네 가지를 모으면 털실 성을 지어요'}</small></span><em>${n}/${UQ.length}</em></div><div class="dxl">${UQ.map((u,i)=>{const k='u'+i,h=S.dex?.[k],v=uqV(u),on=!h&&v>=u[3];return`<div class="${h?'':'no'}">${dxS(k)}<small>${h?u[0]:on?'길가에 있어요!':u[2]=='r'?`${u[3]}단 뜨기`:u[2]=='q'?`퀴즈 ${u[3]}개 맞히기`:`${u[3]}일 들르기`}</small>${h||on?'':`<u role="progressbar" aria-valuemin="0" aria-valuemax="${u[3]}" aria-valuenow="${Math.min(v,u[3])}" aria-label="${u[2]=='r'?`지금 ${v}단`:u[2]=='q'?`지금 ${v}개`:`지금 ${v}일`}"><s style="width:${Math.min(100,v/u[3]*100)}%"></s></u>`}</div>`}).join('')}</div><p class="muted">지금까지 ${ur}단 떴고, ${ud}일 들렀어요. 쉬었다 와도 줄지 않아요.</p>${S.ok.x>=1?`<details class="okd"><summary>적은 단보다 적게 보여요</summary><p>작품 기록에는 적은 대로 다 남아 있어요. 보물, 방 가구, 나무에는 뜰 만한 시간이 지난 단만 세요.</p><p>뜨기 시작을 누르고 뜨면 뜬 시간만큼 다 세요. 안 누르고 나중에 적으면 하루에 60단까지 세요. 하루에 세는 단은 모두 200단까지예요.</p></details>`:''}${ok?`<button class="btn wd ${on?'on':'main'}" data-a="dxHo" data-id="${on?0:5}">${on?'모자 집으로 돌아가기':'이 집으로 바꾸기'}</button>`:''}</section>`
+ return`<section class="dxg dxu${ok?' ok':''}"><div class="dxh">${hutS(S.roof||ROOF[0],1,5).replace('<svg','<svg aria-hidden="true"')}<span><b>드문 보물</b><small>${ok?'털실 성을 지을 수 있어요!':'네 가지를 모으면 털실 성을 지어요'}</small></span><em>${n}/${UQ.length}</em></div><div class="dxl">${UQ.map((u,i)=>{const k='u'+i,h=S.dex?.[k],v=uqV(u),on=!h&&v>=u[3];return`<div class="${h?'':'no'}" data-k="${k}">${dxS(k)}<small>${h?u[0]:on?'길가에 있어요!':u[2]=='r'?`${u[3]}단 뜨기`:u[2]=='q'?`퀴즈 ${u[3]}개 맞히기`:`${u[3]}일 들르기`}</small>${h||on?'':`<u role="progressbar" aria-valuemin="0" aria-valuemax="${u[3]}" aria-valuenow="${Math.min(v,u[3])}" aria-label="${u[2]=='r'?`지금 ${v}단`:u[2]=='q'?`지금 ${v}개`:`지금 ${v}일`}"><s style="width:${Math.min(100,v/u[3]*100)}%"></s></u>`}</div>`}).join('')}</div><p class="muted">지금까지 ${ur}단 떴고, ${ud}일 들렀어요. 쉬었다 와도 줄지 않아요.</p>${S.ok.x>=1?`<details class="okd"><summary>적은 단보다 적게 보여요</summary><p>작품 기록에는 적은 대로 다 남아 있어요. 보물, 방 가구, 나무에는 뜰 만한 시간이 지난 단만 세요.</p><p>뜨기 시작을 누르고 뜨면 뜬 시간만큼 다 세요. 안 누르고 나중에 적으면 하루에 60단까지 세요. 하루에 세는 단은 모두 200단까지예요.</p></details>`:''}${ok?`<button class="btn wd ${on?'on':'main'}" data-a="dxHo" data-id="${on?0:5}">${on?'모자 집으로 돌아가기':'이 집으로 바꾸기'}</button>`:''}</section>`
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(uqVisit,1500)});
 // 인터넷이 느리면 app.js가 2.6초보다 늦게 온다. 조각이 다 온 뒤부터 잰다
@@ -248,7 +248,7 @@ function dxDraw(x,f,I,img,m,t){
    r.nw||fx('pick');hap(r.nw?'win':12);
    toast(r.full?`${jo(r.n,'을','를')} 주웠어요. ${jo(DEX[r.i].n,'을','를')} 지을 수 있어요!`:r.nw?`처음 보는 ${r.n}! 도감에 넣었어요 (${dxN(r.i)}/5)`:`${jo(r.n,'을','를')} 또 주웠어요`);
    dxDot();
-   if(r.full)setTimeout(()=>{if(tab=='town'&&!$('#sheet').open)dexSheet()},1700);
+   if(r.full)setTimeout(()=>{if(tab=='town'&&!$('#sheet').open)dexSheet(q.k)},1700);
    continue
   }
   I.push([
@@ -306,12 +306,16 @@ function dxIc(){
   return`<svg viewBox="-17 -17 34 34" aria-hidden="true"><g data-cr="1" fill="none" stroke-linecap="round" stroke-linejoin="round">${o}</g></svg>`
  })()
 }
-function dexSheet(){
+// k: 방금 주운 것. 그 칸이 가운데 오게 연다
+function dexSheet(k){
  S.dxn=0;
  save();
  dxDot();
  const all=dxAll.filter(k=>S.dex?.[k]).length;
- smk('dex',dexSheet),sheet(`<h2>주운 것 도감</h2><p class="muted" style="margin-top:-8px">${all?`스무 가지 중에 ${all}가지를 모았어요. `:''}다섯 가지를 다 모으면 우리 집을 그 집으로 바꿀 수 있어요.</p>${DEX.map((g,i)=>{const n=dxN(i),ok=n>4,on=(S.ho||0)==i+1;return`<section class="dxg${ok?' ok':''}"><div class="dxh">${hutS(S.roof||ROOF[0],1,i+1).replace('<svg','<svg aria-hidden="true"')}<span><b>${g.n}</b><small>${ok?'다 모았어요!':g.h}</small></span><em>${n}/5</em></div><div class="dxl">${g.l.map(([t],j)=>{const c=S.dex?.[''+i+j];return`<div class="${c?'':'no'}">${dxS(''+i+j)}<small>${c?t:j==4?'뜨다 보면':'?'}</small>${c>1?`<i>${c}</i>`:''}</div>`}).join('')}</div>${ok?`<button class="btn wd ${on?'on':'main'}" data-a="dxHo" data-id="${on?0:i+1}">${on?'모자 집으로 돌아가기':'이 집으로 바꾸기'}</button>`:''}</section>`}).join('')}${uqSec()}<p class="muted">하루에 10단, 30단, 60단을 뜰 때마다 실바구니에서도 하나씩 나와요.</p>`)
+ smk('dex',dexSheet),sheet(`<h2>주운 것 도감</h2><p class="muted" style="margin-top:-8px">${all?`스무 가지 중에 ${all}가지를 모았어요. `:''}다섯 가지를 다 모으면 우리 집을 그 집으로 바꿀 수 있어요.</p>${DEX.map((g,i)=>{const n=dxN(i),ok=n>4,on=(S.ho||0)==i+1;return`<section class="dxg${ok?' ok':''}"><div class="dxh">${hutS(S.roof||ROOF[0],1,i+1).replace('<svg','<svg aria-hidden="true"')}<span><b>${g.n}</b><small>${ok?'다 모았어요!':g.h}</small></span><em>${n}/5</em></div><div class="dxl">${g.l.map(([t],j)=>{const c=S.dex?.[''+i+j];return`<div class="${c?'':'no'}" data-k="${i}${j}">${dxS(''+i+j)}<small>${c?t:j==4?'뜨다 보면':'?'}</small>${c>1?`<i>${c}</i>`:''}</div>`}).join('')}</div>${ok?`<button class="btn wd ${on?'on':'main'}" data-a="dxHo" data-id="${on?0:i+1}">${on?'모자 집으로 돌아가기':'이 집으로 바꾸기'}</button>`:''}</section>`}).join('')}${uqSec()}<p class="muted">하루에 10단, 30단, 60단을 뜰 때마다 실바구니에서도 하나씩 나와요.</p>`);
+ const e=k&&$(`#sheet [data-k="${k}"]`);
+ // 아이폰은 창이 막 열릴 때 맨 위로 되돌려서, 다음 순간에 한 번 더 맞춘다
+ if(e){e.classList.add('nwk');const go=()=>e.closest('.dxg').scrollIntoView({block:'center'});go();requestAnimationFrame(()=>requestAnimationFrame(go))}
 }
 Object.assign(WA,{
  dxS:dexSheet,

@@ -604,6 +604,7 @@ async function acOut2(m,e,el){
  S.town=null;
  dvHide();
  S.fr=[];
+ S.pn=0;
  BX={};
  bxKeep();
  LV.hi=null;
@@ -746,7 +747,7 @@ document.addEventListener('submit',async e=>{
   if(S.fk!=was&&!S.acct)S.fk=was;
   b.disabled=false;
   b.textContent=tx;
-  er({taken:'Someone already uses that ID. Want to try another?',login:'The ID or password isn\'t right',slow:'Too many tries, so let\'s take a short break. Please try again in 10 minutes',has:'This home already has an account'}[x.message]||'Please check your internet connection and tap again')
+  er({taken:'Someone already uses that ID. Want to try another?',login:'The ID or password isn\'t right',slow:'Too many tries, so let\'s take a short break. Please try again in 10 minutes',has:'This home already has an account',bad:'This ID can\'t be used. Please choose another'}[x.message]||'Please check your internet connection and tap again')
  }
 });
 let obx=null;

@@ -257,7 +257,15 @@ document.addEventListener('input',e=>{
  if(e.target.name=='color'){mixSel=[e.target.value.toUpperCase()];mixShow();$('[data-n="yarn"] [data-v=""]',f)?.click()}
 });
 // 접힌 곳은 열 때 손그림 결을 입힌다(닫혀 있는 동안에는 크기가 0 이라 못 입힌다)
-document.addEventListener('toggle',e=>{const d=e.target;if(d.open&&d.matches?.('form[data-f=p]>details'))paint(d)},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(d.open&&d.matches?.('form[data-f=p]>details')){paint(d);if(Date.now()-(d.pk||0)<900)pmoIn(d)}},true);
+// 손으로 펼친 것만 올린다(다른 창에 다녀와 저절로 다시 펼쳐질 때는 보던 자리 그대로)
+document.addEventListener('click',e=>{const s=e.target.closest?.('form[data-f=p]>details>summary');if(s)s.parentNode.pk=Date.now()},true);
+const pmoIn=d=>{
+ const s=d.closest('dialog'),p=s?.querySelector('.pgo');
+ if(!p)return;
+ const r=d.getBoundingClientRect(),v=r.bottom-p.getBoundingClientRect().top+18,t=r.top-s.getBoundingClientRect().top-10;
+ if(v>0)s.scrollBy({top:Math.min(v,t),behavior:'smooth'})
+};
 // 자판이 올라오면 맨 아래 단추를 자판 바로 위로 올린다(자판은 보이는 화면만 줄이고 창 크기는 그대로 두기 때문)
 const pgoFit=()=>{
  if(typeof $=='undefined')return;
@@ -491,14 +499,14 @@ const WA={
   const pdf=f.find(x=>/pdf$/i.test(x.type||x.name)),m=$('#rd');
   if(!pdf){m.textContent='We\'ll keep the photo pattern so you can view it as is.';return}
   m.textContent='Reading the pattern…';
-  let o={};
-  try{o=patRead(await patText(pdf))}catch(e){}if(dft!=f||!m.isConnected)return;
+  let o={},no=0;
+  try{o=patRead(await patText(pdf))}catch(e){no=e.message=='net'}if(dft!=f||!m.isConnected)return;
   const fm=el.closest('form'),tap=(n,v)=>[...fm.querySelectorAll(`[data-n="${n}"] button`)].find(b=>b.dataset.v==v)?.click(),got=[];
   if(o.kind){tap('kind',o.kind);got.push(WORKS[o.kind][0])}
   if(o.name){fm.elements.namedItem('name').value=o.name;nameAuto=false}
   if(o.goal){tap('unit',o.unit);fm.goal.value=o.goal;syncGoal(fm);got.push(o.goal+(o.unit=='cm'?'cm':' rows'))}
   if(o.needle){const nt=/코바늘|crochet|かぎ針/i.test(o.needle)?'Crochet hook':'Needles';tap('ntype',nt);$('#np').innerHTML=needPick(nt,o.needle);got.push(o.needle)}
-  m.textContent=got.length?`Found in the pattern: ${got.join(', ')}. Please check that it's right.`:'Couldn\'t read the text. Please choose below.'
+  m.textContent=got.length?`Found in the pattern: ${got.join(', ')}. Please check that it's right.`:no?'You need the internet the first time you add a PDF. Connect, then pick it again.':'Couldn\'t read the text. Please choose below.'
  },
  rows:()=>rowsSheet(),
  countGo:()=>{if(sc)countUI()},

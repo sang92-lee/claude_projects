@@ -27,8 +27,11 @@ function lvGet(s){
   if(d.q!='off')fx('mail');
   if(d.q=='ask'){palN((T.rq||0)+1);toast(`${d.w} 님이 뜨친 요청을 보냈어요`);hap(12)}else if(d.q=='pat'){palN((T.rq||0)+1);toast(`${d.w} 님이 도안을 보냈어요. 뜨친에서 받아 보세요`);hap(12)}else if(d.q=='yes')hap('ok'),toast(`${d.w} 님과 뜨친이 됐어요`);
   else palN(Math.max(0,(T.rq||0)-1));
-  palsDraw()
+  if(d.q=='yes')palCnt((S.pn||0)+1);
+  palsDraw();
+  if(d.i&&typeof HS!='undefined'&&HS?.id==d.i&&!HS.mine&&bkMe?.[0]=='hs'&&$('#sheet').open)house(d.i)
  }
+ if(d.gf){twDot(d.gf);if(d.gf>(S.town?.gs||0)){fx('mail');toast('집 앞에 선물이 왔어요');hap(12)}}
  if(d.ml){fx('mail');T.ml=(T.ml||0)+1;toast('우편함에 쪽지가 왔어요');hap(12)}
  if(d.wc)twSync(2);
  if(d.rl||d.ri||d.rm||d.ro||d.rx)sqLive(d);
@@ -46,17 +49,22 @@ function lvGet(s){
   T.ask[f]=0;
   if(o)api('house?id='+d.u).then(h=>o.h=h,()=>{})
  }
- if(d.c&&tab=='town'){clearTimeout(LV.ct);LV.ct=setTimeout(()=>{T.campsT=0;campsGet();if(T.camp!=null)campPing()},250+Math.random()*500)}
+ if(d.c&&tab=='town'&&!LV.ct)LV.ct=setTimeout(()=>{LV.ct=0;T.campsT=0;campsGet();if(T.camp!=null)campPing()},250+Math.random()*(T.camp==null&&LV.n>20?8000:500))
 }
 function lvPut([i,x,y]){
  if(i==S.town?.id)return;
  let o=LV.m.get(i);
- if(!o){o={i,x,y,h:null,at:Date.now()};LV.m.set(i,o);api('house?id='+i).then(h=>o.h=h,()=>{})}else if(Date.now()-o.at>60000){o.at=Date.now();api('house?id='+i).then(h=>o.h=h,()=>{})}
+ if(!o){o={i,x,y,h:null,at:Date.now()};LV.m.set(i,o);api('house?id='+i).then(h=>o.h=h,()=>{})}else if(Date.now()-o.at>6e5){o.at=Date.now();api('house?id='+i).then(h=>o.h=h,()=>{})}
  o.tx=x;
  o.ty=y;
  const d=Math.hypot(x-o.x,y-o.y);
  if(d>420){o.x=x;o.y=y}o.sp=Math.max(120,d/.42)
 }
+// 주인만 보는 숲 살림: 집이 몇 채인지, 자리가 얼마나 찼는지, 서버가 얼마나 일했는지
+const vcKeep=s=>{
+ const n=v=>Math.round(v).toLocaleString(),mb=v=>n(v/1e6);
+ return`<h3>숲 살림</h3><div class="twr"><span><b>집</b><small>모두 ${n(s.h)}채, 하루 안에 다녀간 집 ${n(s.d)}채</small></span></div><div class="twr"><span><b>맡아 둔 사진과 기록</b><small>${mb(s.b)}MB. ${mb(s.m)}MB가 넘으면 사진만 그만 받아요</small></span></div><div class="twr"><span><b>오늘 서버가 일한 횟수</b><small>약 ${n(s.u[0])}번, 어제는 약 ${n(s.u[1])}번. 무료는 하루 100,000번까지예요</small></span></div>`
+};
 const lvSay=()=>LV.n?`<i></i>지금 ${LV.n}명`:'';
 function lvShow(){for(const e of document.querySelectorAll('.lvn')){e.innerHTML=lvSay();e.hidden=!LV.n}}
 // 걸으면 0.4초마다 내 자리를 알린다. 가만히 있으면 보내지 않는다
@@ -601,7 +609,7 @@ Object.assign(WA,{
   try{
    const r=await api('voc');
    const e=$('#vcl');
-   if(r.own&&e)e.innerHTML=`<h3>모인 의견 ${r.l.length}개</h3>${r.l.map(q=>`<div class="twr vcr"><span><b>${esc(q.n||'손님')}${q.k=='r'?' (신고)':''}</b><small>${new Date(q.t).toLocaleString()}</small><p>${esc(q.x)}</p></span><button class="btn" data-a="vocDel" data-id="${q.i}">지우기</button>${q.hd?`<button class="btn" data-a="vocShow" data-id="${q.id}">이 집 다시 보이기</button>`:''}</div>`).join('')}`
+   if(r.own&&e)e.innerHTML=(r.s?vcKeep(r.s):'')+`<h3>모인 의견 ${r.l.length}개</h3>${r.l.map(q=>`<div class="twr vcr"><span><b>${esc(q.n||'손님')}${q.k=='r'?' (신고)':''}</b><small>${new Date(q.t).toLocaleString()}</small><p>${esc(q.x)}</p></span><button class="btn" data-a="vocDel" data-id="${q.i}">지우기</button>${q.hd?`<button class="btn" data-a="vocShow" data-id="${q.id}">이 집 다시 보이기</button>`:''}</div>`).join('')}`
   }catch(x){}
  },
  async vocGo(q,e,el){

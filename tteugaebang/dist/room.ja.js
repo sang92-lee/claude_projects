@@ -94,7 +94,7 @@ function rmStat(k){
  if(k=='n')return(S.ndl||[]).length;
  if(k=='p')return dxAll.filter(q=>S.dex?.[q]).length;
  if(k=='q')return Object.keys(S.qz||{}).length+Object.keys(S.qp||{}).length;
- if(k=='g')return(S.fr||[]).length;
+ if(k=='g')return S.pn||0;
  return S.dex?.[k]||0}
 // i번째 하나를 받으려면 얼마나 해야 하나
 const rmNeed=(it,i)=>it.s*(i-it.fr);
@@ -252,7 +252,10 @@ function sqKeep(){SQ.o.fix=1;S.myr=sqEnc(SQ.o);SQ.dt=1;save()}
 function sqSpot(t){const wall=t=='w'||t=='k',L=SQ.o.it.filter(q=>(q.t=='w'||q.t=='k')==wall&&!rmRug(q)),X=wall?[165,122,207,100,240,280,60]:[160,90,230,55,265,125,195],Y=wall?[74,110,30,140]:[300,255,345,225,380];let B=null;
  for(const y of Y)for(const x of X){if(wall&&(x<84&&y>30||x>238&&y>56))continue;const d=Math.min(76,...L.map(q=>Math.hypot(q.x-x,(q.y-y)*(wall?1:1.4))));if(!B||d>B[2]+.5)B=[x,y,d]}return B}
 let SD=null;
-function sqHit(x,y){const L=SQ.o.it.filter(q=>{const[l,t,w,h]=sqBx(q);return x>=l&&x<=l+w&&y>=t&&y<=t+h});if(L.includes(SQ.sel))return SQ.sel;const z=q=>rmGeo(SQ.h,q).z*100+SQ.o.it.indexOf(q);return L.sort((a,b)=>z(b)-z(a))[0]||null}
+function sqHit(x,y){const L=SQ.o.it.filter(q=>{const[l,t,w,h]=sqBx(q);return x>=l&&x<=l+w&&y>=t&&y<=t+h});if(L.length<2)return L[0]||null;const z=q=>rmGeo(SQ.h,q).z*100+SQ.o.it.indexOf(q),P=L.filter(q=>sqInk(q,x,y)),C=P.length?P:L;return C.includes(SQ.sel)?SQ.sel:C.sort((a,b)=>z(b)-z(a))[0]}
+// 그 자리에 물건의 그림이 있나(빈 네모 자리면 아니다). 손끝이 굵으니 둘레 6만큼까지 본다
+function sqInk(q,x,y){const c=[...document.querySelectorAll('.sqit')].find(c=>c.sq==q),g=c&&rmGeo(SQ.h,q);if(!g)return true;const k=rmK(SQ.o.n,q),s=c.width/(g.b[2]*k),r=Math.max(1,Math.round(6*s)),X=Math.round((x-q.x-g.b[0]*k)*s)-r,Y=Math.round((y-q.y-g.b[1]*k)*s)-r;
+ try{const d=c.getContext('2d').getImageData(X,Y,r*2,r*2).data;for(let i=3;i<d.length;i+=16)if(d[i]>60)return true;return false}catch(e){return true}}
 const sqPt=e=>{const b=$('.sqv').getBoundingClientRect();return[(e.clientX-b.left)/b.width*320,(e.clientY-b.top)/b.height*412]};
 document.addEventListener('pointerdown',e=>{const g=e.target.closest?.('.sqe');if(!g||!SQ||SD||!window.RMB||e.target.closest('button'))return;const[x,y]=sqPt(e),q=sqHit(x,y);SQ.sel=q;sqSl();if(!q)return;try{g.setPointerCapture(e.pointerId)}catch(_){}SD={id:e.pointerId,q,dx:q.x-x,dy:q.y-y};hap(6);fx('lift')});
 document.addEventListener('pointermove',e=>{if(!SD||e.pointerId!=SD.id||!SQ)return;const[x,y]=sqPt(e),q=SD.q,[a,b]=rmCl(q.t,Math.round(x+SD.dx),Math.round(y+SD.dy));if(a==q.x&&b==q.y)return;q.x=a;q.y=b;SD.mv=1;const c=[...document.querySelectorAll('.sqit')].find(c=>c.sq==q),g=rmGeo(SQ.h,q);if(c&&g)sqAt(c,q,g,rmK(SQ.o.n,q));sqSl()});
@@ -446,5 +449,5 @@ Object.assign(WA,{
  sqSet(id){if(!SQ||SQ.ro||!window.RMB)return;const t=id[0],v=+id.slice(1),it=RMI.get(id),own=it?rmOwn(it):SQ.h.w?.[v]?1:0,at=SQ.o.it.findLast(q=>q.t==t&&q.v==v);
   if(!own)return toast(rmLong(it));
   if(rmCnt(t,v)>=own){SQ.sel=at;sqSl();return toast(!it?'もう部屋にあります。指で動かせます。':own<it.m?`持っている${own}個は全部置きました。もう1個もらう方法です。 `+rmLong(it):'もう部屋にあります。指で動かせます。')}
-  if(SQ.o.it.length>=rmMax())return toast(`今は${rmMax()}個まで置けます。100段編むごとに1つ増えます`);
+  if(SQ.o.it.length>=rmMax())return toast(rmMax()<60?`今は${rmMax()}個まで置けます。100段編むごとに1つ増えます`:'ひとつの部屋に60個まで置けます');
   const[x,y]=sqSpot(t),q={t,v,c:0,x,y};[q.x,q.y]=rmCl(t,x,y);SQ.o.it.push(q);SQ.sel=q;sqKeep();sqDraw();rmTallies();rmNote();hap(8);fx('put')}});

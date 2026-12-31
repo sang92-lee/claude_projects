@@ -36,7 +36,7 @@ Object.assign(A,{
    const B=[];
    for(const g of L){const b=await get('blob',g.b);if(b)B.push([g,b])}
    if(B.length<L.length){el.disabled=false;el.textContent='보내기';return toast('아직 이 폰에 안 내려온 쪽이 있어요. 잠시 뒤에 다시 보내 주세요')}
-   i=(await api('pat',{op:'new',to,m:p.name,k:p.kind,r:B.map(([g])=>g.r),u:(p.links||[]).slice(0,10).map(l=>[l.u,l.t||''])})).i;
+   i=(await api('pat',{op:'new',to,m:p.name,k:p.kind,r:B.map(([g])=>g.r),u:(p.links||[]).slice(0,10).map(l=>[l.u,l.t||'']),x:B.flatMap(([g],n)=>(g.links||[]).filter(l=>l.u?.length<=300).map(l=>[n,l.u,...[l.x,l.y,l.w,l.h].map(v=>Math.round(v*1e4)/1e4)])).slice(0,40)})).i;
    for(let n=0;n<B.length;n++){
     el.textContent=`${B.length}쪽 중 ${n+1}쪽 보내는 중`;
     let o;
@@ -64,7 +64,8 @@ Object.assign(A,{
     const id=uid();
     await put('blob',id,await r.blob());
     ids.push(id);
-    pg.push({b:id,r:q.r[n]})
+    const lk=(q.x||[]).filter(v=>v[0]==n).map(([,u,x,y,w,h])=>({u,x,y,w,h}));
+    pg.push({b:id,r:q.r[n],...(lk.length?{links:lk}:{})})
    }
    const p={
     id:uid(),

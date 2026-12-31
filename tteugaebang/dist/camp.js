@@ -604,6 +604,7 @@ async function acOut2(m,e,el){
  S.town=null;
  dvHide();
  S.fr=[];
+ S.pn=0;
  BX={};
  bxKeep();
  LV.hi=null;
@@ -746,7 +747,7 @@ document.addEventListener('submit',async e=>{
   if(S.fk!=was&&!S.acct)S.fk=was;
   b.disabled=false;
   b.textContent=tx;
-  er({taken:'이미 누가 쓰는 아이디예요. 다른 아이디로 해볼까요?',login:'아이디나 비밀번호가 달라요',slow:'여러 번 시도해서 잠깐 쉬어야 해요. 10분 뒤에 다시 해주세요',has:'이 집에는 이미 계정이 있어요'}[x.message]||'인터넷 연결을 확인하고 다시 눌러 주세요')
+  er({taken:'이미 누가 쓰는 아이디예요. 다른 아이디로 해볼까요?',login:'아이디나 비밀번호가 달라요',slow:'여러 번 시도해서 잠깐 쉬어야 해요. 10분 뒤에 다시 해주세요',has:'이 집에는 이미 계정이 있어요',bad:'이 아이디는 쓸 수 없어요. 다르게 정해 주세요'}[x.message]||'인터넷 연결을 확인하고 다시 눌러 주세요')
  }
 });
 let obx=null;

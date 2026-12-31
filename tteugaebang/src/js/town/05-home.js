@@ -212,7 +212,7 @@ function decoSheet(){
 }
 // 미리 보는 그림의 조각들은 다크 모드에서도 제 색이 나오게 캔버스로 바꾼다
 document.addEventListener('change',e=>{
- if(e.target.name=='o'&&e.target.closest('#roofs')){S.roof=e.target.value;save();const y=$('#sheet').scrollTop;decoSheet();$('#sheet').scrollTop=y}
+ if(e.target.name=='o'&&e.target.closest('#roofs')){S.roof=e.target.value;save();twSoon(3000);const y=$('#sheet').scrollTop;decoSheet();$('#sheet').scrollTop=y}
 });
 // 옆집으로 부르는 링크
 function twHash(){
@@ -244,7 +244,19 @@ function rpSet(){
  $('#rpn').textContent=RQP.y==4?'어떤 이유인지 적어 주세요':'자세한 이유 (안 적어도 돼요)';
  $('[data-a=rpGo]').disabled=RQP.y<0||RQP.y==4&&!(RQP.t||'').trim()
 }
-const twice=(el,t)=>{const n=Date.now();if(el.dataset.ok)return n-el.dataset.ok>700;el.dataset.ok=n;el.textContent=t;hap('no')};
+// 두 번 눌러야 하는 단추. 첫 누름에 글이 바뀌고, 한동안 다시 안 누르면 원래 글로 돌아온다. 손이 떨려 겹쳐 눌린 것은 안 친다
+const twice=(el,t)=>{
+ const n=Date.now(),was=+el.dataset.ok||0;
+ if(was&&n-was<(t.length>12?700:300))return false;
+ clearTimeout(el.twT);
+ el.twT=setTimeout(()=>{if(!el.dataset.ok)return;delete el.dataset.ok;el.innerHTML=el.twH},4000+t.length*60);
+ if(was)return true;
+ el.twH=el.innerHTML;
+ el.dataset.ok=n;
+ el.textContent=t;
+ hap('no');
+ return false
+};
 Object.assign(WA,{
  async mvHere(q,e,el){
   const[f,s]=q.split('.').map(Number),pay=mvPay()[0];
@@ -260,6 +272,7 @@ Object.assign(WA,{
    T.ask={};
    jump(r.f,r.s);
    townTab();
+   if(coOn()){CO.key='me';coSay('우리 집이다!')}
    hap(12);
    toast(`${woodN(r.f)}으로 이사했어요`)
   }catch(x){el.disabled=false;x.message=='taken'?toast('방금 다른 분이 이사 왔어요. 옆 자리는 어때요?'):oops(x)}
@@ -281,6 +294,7 @@ Object.assign(WA,{
   D[i]=+v[1];
   S.deco=D.join('');
   save();
+  twSoon(3000);
   for(const b of document.querySelectorAll(`[data-a=dcSet][data-id^="${i}"]`))b.setAttribute('aria-pressed',b.dataset.id==v);
   dcPrev(i==3?1:i==2?0:null)
  },
@@ -288,6 +302,7 @@ Object.assign(WA,{
   if(!hoOk(+i))return toast(+i<5?`주운 것 도감에서 ${jo(HOUSE[+i],'을','를')} 다섯 가지 다 모으면 바꿀 수 있어요`:'드문 보물을 네 가지 모으면 털실 성을 지을 수 있어요');
   S.ho=+i;
   save();
+  twSoon(3000);
   hap('tap');
   const y=$('#sheet').scrollTop,x=$('#sheet .hos')?.scrollLeft||0;
   decoSheet();
@@ -323,7 +338,7 @@ Object.assign(WA,{
    const t=palTx[h.pal];
    delete el.dataset.ok;
    el.textContent=t[0];
-   el.className='btn '+t[1];
+   el.className='fb '+(t[1]=='main'?'pri':'sub');
    if(h.pal==1)house(h.id)
   }catch(x){x.message=='full'?toast('뜨친이나 받은 요청이 꽉 찼어요'):oops(x)}finally{el.disabled=false}
  },

@@ -68,7 +68,15 @@ document.addEventListener('input',e=>{
  if(e.target.name=='color'){mixSel=[e.target.value.toUpperCase()];mixShow();$('[data-n="yarn"] [data-v=""]',f)?.click()}
 });
 // 접힌 곳은 열 때 손그림 결을 입힌다(닫혀 있는 동안에는 크기가 0 이라 못 입힌다)
-document.addEventListener('toggle',e=>{const d=e.target;if(d.open&&d.matches?.('form[data-f=p]>details'))paint(d)},true);
+document.addEventListener('toggle',e=>{const d=e.target;if(d.open&&d.matches?.('form[data-f=p]>details')){paint(d);if(Date.now()-(d.pk||0)<900)pmoIn(d)}},true);
+// 손으로 펼친 것만 올린다(다른 창에 다녀와 저절로 다시 펼쳐질 때는 보던 자리 그대로)
+document.addEventListener('click',e=>{const s=e.target.closest?.('form[data-f=p]>details>summary');if(s)s.parentNode.pk=Date.now()},true);
+const pmoIn=d=>{
+ const s=d.closest('dialog'),p=s?.querySelector('.pgo');
+ if(!p)return;
+ const r=d.getBoundingClientRect(),v=r.bottom-p.getBoundingClientRect().top+18,t=r.top-s.getBoundingClientRect().top-10;
+ if(v>0)s.scrollBy({top:Math.min(v,t),behavior:'smooth'})
+};
 // 자판이 올라오면 맨 아래 단추를 자판 바로 위로 올린다(자판은 보이는 화면만 줄이고 창 크기는 그대로 두기 때문)
 const pgoFit=()=>{
  if(typeof $=='undefined')return;

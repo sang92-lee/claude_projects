@@ -86,6 +86,8 @@ const palN=n=>{
  const d=$('.twb .rqn');
  if(d){d.hidden=!T.rq;d.textContent=T.rq>9?'9+':T.rq||'';d.closest('button').setAttribute('aria-label',T.rq?`뜨친, 받은 요청 ${T.rq}개`:'뜨친')}
 };
+// 뜨친이 몇인지. 칭호와 방 가구가 이 수를 본다(S.fr는 뜨친이 생기기 전에 담아 둔 집이라 늘지 않는다)
+const palCnt=n=>{if(n==null||n===S.pn)return;S.pn=n;save()};
 const palRow=(h,b)=>`<div class="twr">${`<button class="pin" data-a="twIn" data-id="${h.id}">${h.k?faceS(h):''}<span><b>${esc(fkN(h))}</b><small>${h.f?woodN(h.f):''}${h.on?`<em>${h.f?' · ':''}지금 뜨는 중</em>`:''}</small></span></button>`}${b.map(([m,t,c])=>`<button class="btn ${c||''}" data-a="palAct" data-id="${m}.${h.id}">${t}</button>`).join('')}</div>`;
 async function palsDraw(){
  const b=$('#twl.pals');
@@ -97,8 +99,9 @@ async function palsDraw(){
  }
  if(!b.isConnected||b.dataset.q)return;
  palN(d.rq.length+(d.pt||[]).length);
+ if(S.town)palCnt(d.fr.length);
  const on=new Set([...d.fr,...d.rq,...d.sent].map(h=>h.id)),old=(S.fr||[]).filter(q=>!on.has(q.id)&&q.id!=S.town?.id);
- if(old.length!=S.fr.length){S.fr=old;save()}
+ if(old.length!=(S.fr||[]).length){S.fr=old;save()}
  const L=(t,l,f)=>l.length?`<p class="pl">${t}</p>${l.map(f).join('')}`:'';
  b.innerHTML=L(`받은 도안 ${(d.pt||[]).length}`,d.pt||[],shRow)+L(`받은 요청 ${d.rq.length}`,d.rq,h=>palRow(h,[['yes','수락','main'],['no','거절']]))+L(`뜨친 ${d.fr.length}명`,d.fr,h=>palRow(h,[]))+L('보낸 요청',d.sent,h=>palRow(h,[['undo','취소']]))+L('전에 담아둔 집',old.slice(0,30),h=>palRow({...h,k:''},[['ask','요청']]))||`<div class="bde"><b>아직 뜨친이 없어요</b><p>${S.town?'이름으로 찾거나, 놀러 간 집에서 뜨친 요청을 보내 보세요.':'집을 지으면 뜨친 요청을 주고받을 수 있어요.'}</p></div>`;
  fillImgs(b)
@@ -125,6 +128,7 @@ async function palDo(m,id,n){
  S.fr=(S.fr||[]).filter(q=>q.id!=id);
  save();
  if(m=='yes'||m=='no')palN(Math.max(0,(T.rq||0)-1));
+ if(r.pal==1)palCnt((S.pn||0)+1);else if(m=='cut')palCnt(Math.max(0,(S.pn||0)-1));
  toast(r.pal==1?`${n?n+' 님과 ':''}뜨친이 됐어요`:m=='ask'?'요청을 보냈어요. 수락하면 뜨친이 돼요':m=='no'?'요청을 지웠어요':m=='undo'?'요청을 취소했어요':'뜨친을 끊었어요');
  return r.pal
 }

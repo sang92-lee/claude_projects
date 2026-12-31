@@ -232,3 +232,4 @@
 - v229: 이달의 물건(design/room/items_month.js, moIt·moGot·moChk·moPut, S.moA, 갈래 m1~m12), 달이 바뀌고 처음 온 날의 쪽지(FMO, S.fm.mo)와 새해 인사(S.opt.ny), 벽 물건 첫 자리를 단추에 안 가리게(sqSpot), 숲 지도의 내 표시가 내 숲 칸 안에(mpFix), 달력의 달 이름 옆 동그라미와 열두 달 창(moBtn·moSheet), 켜 둔 채 날이 바뀌면 달력이 오늘로(calT)
 - v230: 집에 들어갈 때 끊김 고침 — 문 장면은 그려 둔 지도 한 장을 화면 장치가 움직이고(doorMv, .twv), 방은 미리 받아 그려 둔 뒤 보여 준다(doorPre·rmPre·rfShow). 지도 글자 너비는 한 번만 잰다(txW), 배경 소리는 일꾼(Worker)이 만든다(sndMk). 일곱째 코코 주민 느린이(FOLK[6], HD[6] 달팽이집, RM_FOLK[6]), 우편함 쪽지와 도장에 자투리·느린이, 밤 불빛은 집마다 창 자리에서(HDW)
 - v231: 공원이 숲 지도 한가운데로(자리 셈은 town/01-map.js 의 gAt·fAt·RING, 숲 번호와 집 자리는 그대로). 숲 테마 여덟: 귤숲·양떼 언덕 추가(그림과 빛깔은 town/00-new-woods.js 의 FOREST, 원본 design/forest231). 모임터 여덟(귤 평상, 양떼 쉼터: 바람과 방울 소리 placeS bell). 느린이는 귤숲으로. 켤 때 빠르게: sw.js 가 판 번호 붙은 파일을 폰에서 바로 꺼내고(깔 때 내용 번호 SUM 으로 확인, tools/build.py 가 넣음) 첫 문서는 1초만 기다린다
+- v232: 공원 나무 이름표는 아이가 밑에 서면 숨는다(tree.js), 새 숲의 작은 장식은 나무 반대쪽에(decoOf), 지도 그림 해상도 상한 2(twSize)

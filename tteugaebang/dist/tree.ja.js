@@ -210,7 +210,7 @@ function pkDraw(x,{I,lab,glow,img,see,m,t}){
    x.globalAlpha=1
   }
  ]);
- lab.push(['ココの木',TX,TY+27,15,'#F4DDB4']);
+ if(!(Math.abs(m.x-TX)<74&&m.y>TY-12&&m.y<TY+78))lab.push(['ココの木',TX,TY+27,15,'#F4DDB4']);/* 나무 밑에 선 아이를 가리지 않는다 */
  if(v)lab.push([trSay(v),TX,TY-342,14.5]);
  if(v?.d)for(const[a,b]of[[-96,-240],[96,-240],[0,-330],[0,-190]])glow.push([TX+a,TY+b]);
  const q=Math.hypot((m.x-TX)/1.5,m.y-TY-20);

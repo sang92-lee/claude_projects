@@ -99,7 +99,7 @@ function decoOf(f){
  lotsOf(f).forEach(([x,y],i)=>{
   const o=LOTS[i][0]==82||LOTS[i][0]==547?-54:54;
   add('tree',x+o,y-58-R()*8,tr());
-  if(R()<.75)add('mush',x+(i%2?72:-60),y-52-R()*16,{c:pickR(R,['#E8694F','#F2C25B','#B99BD0'])});
+  if(R()<.75)add('mush',x+(thk(f)>5?(o>0?-62:66):i%2?72:-60),y-52-R()*16,{c:pickR(R,['#E8694F','#F2C25B','#B99BD0'])});
   for(let j=0;j<2;j++)add('fl',x-50+R()*120,y+78+R()*8,{c:th.f[R()*2|0]})
  });
  add('sign',262,478);
@@ -211,7 +211,7 @@ const pill=(x,k,t,X,y,z=15,bg='#FFFAF5',fg='#5A3650')=>{
 function twSize(){
  const c=$('.town canvas');
  if(!c)return null;
- const w=c.clientWidth,h=c.clientHeight,d=Math.min(2.5,Math.max(1.5,devicePixelRatio||1)),W=Math.round(w*d),H=Math.round(h*d);
+ const w=c.clientWidth,h=c.clientHeight,d=Math.min(2,Math.max(1.5,devicePixelRatio||1)),W=Math.round(w*d),H=Math.round(h*d);
  if(!W)return null;
  if(c.width!=W||c.height!=H){c.width=W;c.height=H}T.z||=S.opt.zm||1;
  const u0=Math.min(w,460)/390;

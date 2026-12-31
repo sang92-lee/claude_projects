@@ -220,7 +220,7 @@ function dxSpots(f){
  const R=rnd([...K].reduce((a,c)=>(a*31+c.charCodeAt(0))%1e9,7)),c=cell(f),l=[];
  for(let i=0,t=0;i<2&&t<80;t++){
   const x=50+R()*(CW-100),y=60+R()*(CH-120),k=R();
-  if(LOTS.some(([a,q])=>Math.abs(x-a)<104&&y>q-155&&y<q+128)||Math.hypot((x-645)/1.65,y-395)<150||b==1&&x>SEAX-46||l.some(q=>Math.hypot(q.x-c.x-x,q.y-c.y-y)<220))continue;
+  if(lotsOf(f).some(([a,q])=>Math.abs(x-a)<104&&y>q-155&&y<q+128)||Math.hypot((x-645)/1.65,y-395)<150||b==1&&x>SEAX-46||l.some(q=>Math.hypot(q.x-c.x-x,q.y-c.y-y)<220))continue;
   l.push({x:c.x+x,y:c.y+y,k:''+b+(k<.32?0:k<.6?1:k<.82?2:3),id:f+'.'+b+'.'+i});
   i++
  }

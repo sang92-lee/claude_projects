@@ -20,7 +20,22 @@ const thm=f=>THM[f<0?0:(f-1)%6],
 woodN=f=>f<0?'Tree Park':((f-1)%6==2?(f-1)%30==2?'Beach':TWN[(f-1)%30]+' Beach':TWN[(f-1)%30]+' Forest')+(f>30?' '+(((f-1)/30|0)+1):''),
 ROOF=['#F09A9F','#8FBAD6','#F0C878','#B99BD0','#93B08C','#E5956A','#F3E3C8','#7E8CB8'];
 const LOTS=[[0,0],[1,0],[0,1],[2,0],[3,0],[2,2],[0,2],[0,3],[1,3],[3,2],[2,3],[3,3]].map(([c,r])=>[[82,262,547,727][c],[165,410,768,1013][r]]),
-lot=(f,s)=>{const c=cell(f);return{x:c.x+LOTS[s][0],y:c.y+LOTS[s][1]}},
+// 집 자리 어긋내기: 줄 맞춘 격자로 보이지 않게, 옆집과 길 건너 짝이 서로 다른 높이에 선다. LOTJ 가 세기(0 이면 옛 자리, 1 이면 확실히 엇갈림, 1 보다 크게는 쓰지 않는다).
+// 자리마다 [좌우 폭 둘, 위아래 폭 둘, 뒤집힌 안의 위아래 폭 둘, 모퉁이]. 길·모임터·푯말·숲 가장자리·위아래 집과 겹치지 않는 폭만 적었다. 오른쪽 위 두 집만 숲마다 두 안(위·아래 또는 아래·위) 가운데 하나를 고른다
+LOTJ=1,
+LOTQ=[[0,4,-12,4],[12,18,58,88],[10,28,0,20],[0,10,-18,-8,12,22],[-4,0,12,22,-18,-8],[0,10,-25,-14],[2,14,-10,15],[0,2,-5,10],[12,18,-105,-80],[-6,0,8,18],[0,12,-32,-20],[-6,0,2,12]],
+lotM=new Map(),
+// 숲 f 의 열두 자리(숲 칸 안의 자리). 씨앗이 숲 번호라 언제 누가 봐도 같다
+lotsOf=f=>{
+ let l=lotM.get(f);
+ if(l)return l;
+ const R=rnd(f*131+17),b=R()<.5?0:2;
+ l=LOTS.map(([x,y],s)=>{const q=LOTQ[s],j=q.length>4?b:0;return[Math.round(x+(q[0]+(q[1]-q[0])*R())*LOTJ),Math.round(y+(q[2+j]+(q[3+j]-q[2+j])*R())*LOTJ)]});
+ if(lotM.size>60)lotM.clear();
+ lotM.set(f,l);
+ return l
+},
+lot=(f,s)=>{const c=cell(f),l=lotsOf(f)[s];return{x:c.x+l[0],y:c.y+l[1]}},
 stand=(f,s)=>{const l=lot(f,s);return{x:l.x+71,y:l.y+10}},
 front=(f,s)=>{const l=lot(f,s);return{x:l.x,y:l.y+20}},
 vx=y=>CW/2+14*Math.sin(y/CH*Math.PI*4),
@@ -226,8 +241,8 @@ const deco=new Map();
 function decoOf(f){
  if(deco.has(f))return deco.get(f);
  const R=rnd(f*7+3),l=[],th=thm(f),c=cell(f),add=(t,x,y,o)=>l.push({t,x:c.x+x,y:c.y+y,...o}),tr=()=>({c:th.t[R()*3|0],v:l.length%3});
- LOTS.forEach(([x,y],i)=>{
-  const o=x==82||x==547?-54:54;
+ lotsOf(f).forEach(([x,y],i)=>{
+  const o=LOTS[i][0]==82||LOTS[i][0]==547?-54:54;
   add('tree',x+o,y-58-R()*8,tr());
   if(R()<.75)add('mush',x+(i%2?72:-60),y-52-R()*16,{c:pickR(R,['#E8694F','#F2C25B','#B99BD0'])});
   for(let j=0;j<2;j++)add('fl',x-50+R()*120,y+78+R()*8,{c:th.f[R()*2|0]})
@@ -348,7 +363,7 @@ function blocked(X,Y){
  if(!isWood(f))return true;
  const c=cell(f),x=X-c.x,y=Y-c.y;
  if((f-1)%6==2&&x>SEAX-16)return true;
- for(const[a,b]of LOTS)if(Math.abs(x-a)<56&&y>b-50&&y<b+3)return!!T.woods.get(f)?.m.has(LOTS.findIndex(l=>l[0]==a&&l[1]==b));
+ {const l=lotsOf(f);for(let i=0;i<12;i++){const[a,b]=l[i];if(Math.abs(x-a)<56&&y>b-50&&y<b+3)return!!T.woods.get(f)?.m.has(i)}}
  const L=LANDB[(f-1)%6];
  return Math.abs(x-645)<24&&y>384&&y<406||Math.abs(x-645)<L[0]&&y>298+L[1]&&y<298+L[2]
 }

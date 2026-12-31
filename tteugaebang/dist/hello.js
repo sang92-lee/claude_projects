@@ -1,5 +1,7 @@
 // 여는 화면도 캔버스에 그린다 (다크 모드 브라우저가 색을 어둡게 바꾸지 못하게)
 // 배경 한 장(풍경만, 글자·아이 없음) + 아이 여섯(켤 때마다 한 명이 가운데 크게, 나머지 다섯은 길 따라 작게) + 글자 그림 두 장
+// 글자 빛깔: 윗줄(모여봐요)은 숲빛으로 차분하게, 아랫줄 이름(뜨숲)만 다른 빛깔에 테두리를 둘러 이름으로 꽂히게 한다
+// LOOK: 1 로즈 글자+크림 테두리, 2 거기에 도토리빛 그림자, 3 크림 글자+로즈 테두리, 0 한 빛깔(예전). [글자, 테두리, 그림자]
 (function(){
  var again=0;
  try{again=sessionStorage.getItem('tteu-hi');sessionStorage.setItem('tteu-hi',1)}catch(e){}if(again&&!window.HELLO_DEMO){window.helloOff=1;document.getElementById('splash').remove();return}
@@ -11,6 +13,7 @@
         ['hello-h4.png','hello-k4.png',260,520,1],['hello-h5.png','hello-k5.png',260,520,1.08],['hello-h6.png','hello-k6.png',260,520,1]],
   hero:[520,1400,.78],
   spots:[[185,1400,.4,1],[812,1335,.355,0],[910,985,.31,0],[440,846,.265,1],[412,590,.22,1]]},
+ LOOK=window.HELLO_LOOK>=0?window.HELLO_LOOK:1,NAME=[[G.ink,0,0],['#C24D6B','#FFF6E8',0],['#C24D6B','#FFF6E8','#F6DE9E'],['#FFF6E8','#C24D6B',0]][LOOK]||[G.ink,0,0],
  c=document.querySelector('#splash canvas'),x=c.getContext('2d'),i=new Image(),W=innerWidth,H=innerHeight,d=Math.min(3,devicePixelRatio||1),
  T=[],K=G.kids||[],n=K.length,last=-1,pick=0,D=[];
  // 지난번과 다른 아이를 가운데로. 저장이 막혀 있어도(사생활 보호 모드 등) 그냥 아무나 고른다
@@ -39,11 +42,25 @@
  [['s',G.sub],['t',G.ttl]].forEach(function(q){
   var m=new Image();
   m.onload=function(){
-   var k=document.createElement('canvas'),g=k.getContext('2d');
-   k.width=m.width;k.height=m.height;
-   g.fillStyle=G.ink;g.fillRect(0,0,k.width,k.height);
-   g.globalCompositeOperation='destination-in';g.drawImage(m,0,0);
-   T.push([k,q[1]])
+   var ink=function(col){
+    var k=document.createElement('canvas'),g=k.getContext('2d');
+    k.width=m.width;k.height=m.height;
+    g.fillStyle=col;g.fillRect(0,0,k.width,k.height);
+    g.globalCompositeOperation='destination-in';g.drawImage(m,0,0);
+    return k
+   },L=q[0]=='t'?NAME:[G.ink,0,0],k=ink(L[0]),P=0;
+   if(L[1]){
+    // 테두리: 같은 글자를 둘레로 조금씩 어긋나게 찍는다(손으로 두른 것처럼 굵기가 살짝 출렁인다). 굵기는 화면에 놓일 크기에 맞춘다
+    var R=11/Math.min(q[1][2]/m.width,q[1][3]/m.height),rim=ink(L[1]),o=document.createElement('canvas'),g=o.getContext('2d'),a,u;
+    P=Math.ceil(R*2.3);
+    o.width=m.width+P*2;o.height=m.height+P*2;
+    if(L[2]){var sh=ink(L[2]);for(a=0;a<28;a++){u=R*1.12;g.drawImage(sh,P+Math.cos(a*.2244)*u+R*.25,P+Math.sin(a*.2244)*u+R*.95)}}
+    for(a=0;a<28;a++){u=R*(1+.13*Math.sin(a*1.9));g.drawImage(rim,P+Math.cos(a*.2244)*u,P+Math.sin(a*.2244)*u)}
+    g.drawImage(rim,P,P);
+    g.drawImage(k,P,P);
+    k=o
+   }
+   T.push([k,q[1],P,m.width,m.height])
   };
   m.src='hello-'+q[0]+'.'+LANG+'.png?v=1'
  });
@@ -72,7 +89,7 @@
   });
   // 글자는 그림 위에 따로
   T.forEach(function(q){
-   var m=q[0],r=q[1],s=Math.min(r[2]/m.width,r[3]/m.height)*k;
+   var m=q[0],r=q[1],s=Math.min(r[2]/q[3],r[3]/q[4])*k;
    x.drawImage(m,X+r[0]*k-m.width*s/2,Y+r[1]*k-m.height*s/2,m.width*s,m.height*s)
   });
   requestAnimationFrame(f)

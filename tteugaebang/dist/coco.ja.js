@@ -21,7 +21,7 @@ function coFree(x,y){
  if(y<0)return!blocked(x,y)&&Math.hypot((x-TX)/1.3,y-TY)>70&&!(Math.abs(x-TX)<150&&y<TY);
  if(x<20||y<40||x>colsN()*CW-20||y>rowsN()*CH-20||blocked(x,y))return false;
  const f=cellAt(x,y),c=cell(f),w=T.woods.get(f);
- if(LOTS.some(([a,b],i)=>w?.m.has(i)&&Math.abs(x-c.x-a)<84&&y-c.y>b-150&&y-c.y<b+24||Math.abs(x-c.x-a)<72&&y-c.y>b-66&&y-c.y<b+58))return false;
+ if(lotsOf(f).some(([a,b],i)=>w?.m.has(i)&&Math.abs(x-c.x-a)<84&&y-c.y>b-150&&y-c.y<b+24||Math.abs(x-c.x-a)<72&&y-c.y>b-66&&y-c.y<b+58))return false;
  if(Math.abs(x-c.x-262)<80&&y-c.y>410&&y-c.y<540)return false;
  return Math.hypot((x-c.x-645)/1.65,y-c.y-395)>105
 }

@@ -89,8 +89,8 @@ const deco=new Map();
 function decoOf(f){
  if(deco.has(f))return deco.get(f);
  const R=rnd(f*7+3),l=[],th=thm(f),c=cell(f),add=(t,x,y,o)=>l.push({t,x:c.x+x,y:c.y+y,...o}),tr=()=>({c:th.t[R()*3|0],v:l.length%3});
- LOTS.forEach(([x,y],i)=>{
-  const o=x==82||x==547?-54:54;
+ lotsOf(f).forEach(([x,y],i)=>{
+  const o=LOTS[i][0]==82||LOTS[i][0]==547?-54:54;
   add('tree',x+o,y-58-R()*8,tr());
   if(R()<.75)add('mush',x+(i%2?72:-60),y-52-R()*16,{c:pickR(R,['#E8694F','#F2C25B','#B99BD0'])});
   for(let j=0;j<2;j++)add('fl',x-50+R()*120,y+78+R()*8,{c:th.f[R()*2|0]})
@@ -211,7 +211,7 @@ function blocked(X,Y){
  if(!isWood(f))return true;
  const c=cell(f),x=X-c.x,y=Y-c.y;
  if((f-1)%6==2&&x>SEAX-16)return true;
- for(const[a,b]of LOTS)if(Math.abs(x-a)<56&&y>b-50&&y<b+3)return!!T.woods.get(f)?.m.has(LOTS.findIndex(l=>l[0]==a&&l[1]==b));
+ {const l=lotsOf(f);for(let i=0;i<12;i++){const[a,b]=l[i];if(Math.abs(x-a)<56&&y>b-50&&y<b+3)return!!T.woods.get(f)?.m.has(i)}}
  const L=LANDB[(f-1)%6];
  return Math.abs(x-645)<24&&y>384&&y<406||Math.abs(x-645)<L[0]&&y>298+L[1]&&y<298+L[2]
 }

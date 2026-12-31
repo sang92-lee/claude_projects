@@ -36,6 +36,35 @@ lotsOf=f=>{
  return l
 },
 lot=(f,s)=>{const c=cell(f),l=lotsOf(f)[s];return{x:c.x+l[0],y:c.y+l[1]}},
+// 빈 터 감추기: 열두 칸에 푯말이 줄 맞춰 다 서 있으면 딱딱해 보여서, 숲마다 몇 칸은 풀밭으로 감춰 둔다(서버는 모른다. 화면에서만).
+// 묶음마다 감추는 수: 네 칸 묶음은 1~2, 세 칸 묶음은 0~1, 두 칸 묶음은 0~1. 숲 번호가 씨앗이라 누가 봐도 같다. 돌려주는 차례가 곧 여는 차례다
+LOTG=[[0,1,2],[3,4],[6,7,8],[5,9,10,11]],
+lotHM=new Map(),
+lotHide=f=>{
+ let h=lotHM.get(f);
+ if(h)return h;
+ const R=rnd(Math.imul(f,40503)+977);
+ R();R();
+ h=[];
+ for(const g of LOTG){const a=g.slice(),v=R(),n=g.length==4?v<.5?1:2:v<(g.length==3?.55:.35)?1:0;for(let k=0;k<n;k++)h.push(a.splice(R()*a.length|0,1)[0])}
+ if(h.length<2)h.push(LOTG[0][R()*3|0]);
+ for(let i=h.length;i>1;){const j=R()*i--|0;[h[i],h[j]]=[h[j],h[i]]}
+ if(lotHM.size>60)lotHM.clear();
+ lotHM.set(f,h);
+ return h
+},
+LOT0=new Set(),
+// 지금 감춰진 빈 칸들. 숲 번호와 집이 든 칸만으로 정해진다. 집이 든 칸은 늘 보이고, 보이는 빈 터가 하나도 없으면 감춘 칸을 차례대로 하나 연다(열두 채까지 다 들어온다)
+lotShut=(f,w)=>{
+ if(!w)return LOT0;
+ let k=0;
+ for(const s of w.m.keys())k|=1<<s;
+ if(w.sk===k)return w.sh;
+ const v=lotHide(f).filter(s=>!w.m.has(s));
+ if(v.length&&12-w.m.size-v.length<1)v.shift();
+ w.sk=k;
+ return w.sh=new Set(v)
+},
 stand=(f,s)=>{const l=lot(f,s);return{x:l.x+71,y:l.y+10}},
 front=(f,s)=>{const l=lot(f,s);return{x:l.x,y:l.y+20}},
 vx=y=>CW/2+14*Math.sin(y/CH*Math.PI*4),
@@ -268,6 +297,20 @@ function decoOf(f){
  return l
 }
 const pickR=(R,a)=>a[R()*a.length|0];
+// 감춰 둔 빈 칸에는 푯말 대신 나무 한 그루와 꽃 몇 송이. 칸이 열리면 사라지고 푯말이 선다. 다른 나무처럼 그냥 지나다닐 수 있다
+const lotWM=new Map();
+function lotWild(x,f,s,l,I,img){
+ let d=lotWM.get(f*12+s);
+ if(!d){
+  const th=thm(f),R=rnd(f*29+s*7+5),u=R()<.5?-1:1;
+  d={c:th.t[R()*3|0],v:s%3,tx:u*(8+R()*14),ty:-6-R()*10,fl:[0,1,2].map(j=>[-u*(10+R()*34)+(j==2?u*52:0),6+R()*22,th.f[R()*2|0]])};
+  if(lotWM.size>200)lotWM.clear();
+  lotWM.set(f*12+s,d)
+ }
+ const kd=(f-1)%6==3,pm=(f-1)%6==2,X=l.x+d.tx,Y=l.y+d.ty;
+ I.push([Y,()=>img(art('t'+d.c+kd+pm+d.v,()=>pm?palmS(d.c):treeS(d.c,kd,0,d.v),68,106),X,Y,-34,-96,68,106)]);
+ for(const[a,b,c]of d.fl)I.push([l.y+b,()=>hwFl(x,l.x+a,l.y+b,c)])
+}
 async function wood(f,force){
  const w=T.woods.get(f),n=Date.now();
  if(!force&&(T.ask[f]>n||w&&n-w.at<90000))return;
@@ -869,6 +912,7 @@ function twDraw(now){
   const w=T.woods.get(f);
   dxDraw(x,f,I,img,m,t);
   uqDraw(x,f,I,img,m,t,glow);
+  near=wbDraw(f,I,img,see,m,near);
   for(const d of decoOf(f)){
    if(!see(d.x,d.y,d.t=='land'?250:90,150,d.t=='land'?190:20))continue;
    if(d.t=='land'){campLay(x,(f-1)%6,d,f,{I,lab,img,t,now});const Q=Math.hypot((m.x-d.x)/1.65,m.y-d.y);if(!cm||Q<cm[0])cm=[Q,(f-1)%6,d,f];continue}
@@ -884,9 +928,10 @@ function twDraw(now){
     }
    ])
   }
-  if(w)for(let s=0;s<12;s++){
+  if(w)for(let s=0,sh=lotShut(f,w);s<12;s++){
    const l=lot(f,s),h=w.m.get(s);
    if(!see(l.x,l.y,150,160,90))continue;
+   if(!h&&sh.has(s)){lotWild(x,f,s,l,I,img);continue}
    const fd=Math.hypot(m.x-l.x,m.y-l.y-20);
    if(fd<78&&(!near||fd<near[0]))near=[fd,f,s,h];
    if(!h){
@@ -1224,9 +1269,11 @@ const hitHouse=(X,Y)=>{
  for(const[f,w]of T.woods){
   const c=cell(f);
   if(X<c.x-20||X>c.x+CW+20||Y<c.y-20||Y>c.y+CH+20)continue;
+  for(const b of wbAt(f))if(Math.abs(X-b.x)<46&&Y>b.y-50&&Y<b.y+14)return{f,s:'b',h:{id:b.i}};
   if(Math.hypot((X-c.x-645)/165,(Y-c.y-395)/100)<1)return{f,s:'c'};
   for(let s=0;s<12;s++){
    const l=lot(f,s),h=w.m.get(s),d=stand(f,s);
+   if(!h&&lotShut(f,w).has(s))continue;
    if(h&&Math.abs(X-l.x+84)<24&&Y<l.y+66&&Y>l.y)return{f,s,h,mb:1};
    if(Math.abs(X-l.x)<58&&Y<l.y+(h?.w.length?76:30)&&Y>l.y-(h?138:58)||h&&!h.rest&&Math.abs(X-d.x-(T.as?.get(h.id)||0))<26&&Y<d.y+8&&Y>d.y-74)return{f,s,h}
   }
@@ -1873,7 +1920,7 @@ Object.assign(WA,{
  mvHow(){
   if(!mvPay().length)return mvNeed();
   close();
-  const w=T.woods.get(S.town.f),free=w&&[...Array(12).keys()].filter(i=>!w.m.has(i));
+  const w=T.woods.get(S.town.f),free=w&&[...Array(12).keys()].filter(i=>!w.m.has(i)&&!lotShut(S.town.f,w).has(i));
   if(tab!='town'){tab='town';render();nav()}jump(S.town.f,S.town.s);
   townTab();
   if(free?.length){const q=front(S.town.f,free[0]);go(q.x,q.y)}
@@ -1999,6 +2046,8 @@ Object.assign(WA,{
 });
 /* ---------- 우편함: 뜨친끼리 쪽지. 받는 사람만 보고 30일 뒤 사라진다 ---------- */
 const mbxS=f=>`<svg viewBox="-22 -56 44 60"><ellipse cx="0" cy="1" rx="13" ry="3.5" fill="#3a2033" opacity=".16"/><path data-o="1" d="M0 0Q1.5-12-.5-25" fill="none" stroke="#8A5A34" stroke-width="5" stroke-linecap="round"/><path d="M-15-24V-38a10 10 0 0 1 10-10H9a8 8 0 0 1 8 8V-24Z" fill="${f?'#E8657F':'#7FA8C9'}" stroke="#5A3650" stroke-width="2.5" stroke-linejoin="round"/><path d="M-15-38a10 10 0 0 1 20 0V-24H-15Z" fill="#FFFAF5" stroke="#5A3650" stroke-width="2.5" stroke-linejoin="round"/><path d="M-9-34H-1" stroke="#5A3650" stroke-width="2.5" stroke-linecap="round"/>${f?'<path d="M12-40V-55H21V-48H12" fill="#F5CB6B" stroke="#5A3650" stroke-width="2.2" stroke-linejoin="round"/>':''}</svg>`;
+// 빈 우편함 그림: 문이 열린 우편함과 아직 안 쓴 쪽지 한 장(점선)
+const mbxE=`<svg viewBox="0 0 200 124" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="96" cy="114" rx="62" ry="6" fill="#3a2033" stroke="none" opacity=".1"/><path d="M96 113Q98 96 95 78" stroke="#8A5A34" stroke-width="9"/><path d="M52 79Q51 60 53 47Q57 25 80 24L118 23Q141 25 142 49Q143 64 141 78Q96 82 52 79Z" fill="#7FA8C9" stroke="#5A3650" stroke-width="3.4"/><path d="M53 78Q52 60 54 47Q58 27 76 27Q93 28 95 48Q96 64 95 79Q74 80 53 78Z" fill="#4E3A52" stroke="#5A3650" stroke-width="3.4"/><path d="M53 79Q40 84 27 96Q22 101 28 103Q52 104 70 97Q88 88 95 79Z" fill="#FFFAF5" stroke="#5A3650" stroke-width="3.4"/><path d="M40 95Q52 93 62 90" stroke="#5A3650" stroke-width="3"/><path d="M131 40V20Q131 17 134 17L146 18Q149 19 148 22L147 29Q146 31 143 31L131 31" fill="#F5CB6B" stroke="#5A3650" stroke-width="3" opacity=".55"/><g transform="rotate(9 166 62)"><path d="M150 44Q166 42 182 45Q184 62 182 80Q166 82 150 80Q148 62 150 44Z" fill="#FFF9EC" stroke="#C9A58F" stroke-width="2.6" stroke-dasharray="5 6"/><path d="M157 56H175M157 64H172M157 72H166" stroke="#DCC3B1" stroke-width="2.6"/></g></svg>`;
 let MLW=null,MLL=[];
 const mailAt=async h=>{
  if(!S.town)return joinSheet();
@@ -2021,7 +2070,7 @@ async function mailBox(){
  T.ml=0;
  const B=new Set((S.blk||[]).map(q=>q.i));
  MLL=r.l.filter(q=>!B.has(q.id));
- fmTick(),smk('mlb',mailBox),sheet(`<h2>ポスト</h2><p class="muted">ニット友とココの住民が入れていったメモです。自分だけが見られます。</p>${MLL.length?MLL.map(q=>`<div class="mlr${q.nw?' nw':''}"><b>${esc(q.n)}</b><small>${mlDay(q.t)}</small>${q.nw?'<i class="mln" role="img" aria-label="新しい手紙">N</i>':''}<p>${esc(q.s)}</p><div>${q.pal?`<button class="btn" data-a="mlTo" data-id="${q.id}">返事を書く</button>`:''}<button class="btn" data-a="mlDel" data-id="${q.k}">捨てる</button></div></div>`).join(''):S.fm?.l?.length?'':'<p class="muted">まだメモがありません。編みともの家の前のポストを押すとメモを入れられます。</p>'}${fmList()}`)
+ fmTick(),smk('mlb',mailBox),sheet(`<h2>ポスト</h2><p class="muted">ニット友とココの住民が入れていったメモです。自分だけが見られます。</p>${MLL.length?MLL.map(q=>`<div class="mlr ${q.pal?'pl':'gn'}${q.nw?' nw':''}"><b>${esc(q.n)}</b><small>${mlDay(q.t)}</small>${q.nw?'<i class="mln" role="img" aria-label="新しい手紙">N</i>':''}<p>${esc(q.s)}</p><div>${q.pal?`<button class="btn mly" data-a="mlTo" data-id="${q.id}">返事を書く</button>`:''}<button class="btn mlx" data-a="mlDel" data-id="${q.k}">捨てる</button></div></div>`).join(''):S.fm?.l?.length?'':`<div class="mle">${mbxE}<p class="muted">まだメモがありません。編みともの家の前のポストを押すとメモを入れられます。</p></div>`}${fmList()}`)
 }
 function mailWrite(id,n){
  MLW={id,n};

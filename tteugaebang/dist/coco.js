@@ -23,6 +23,7 @@ function coFree(x,y){
  const f=cellAt(x,y),c=cell(f),w=T.woods.get(f);
  if(lotsOf(f).some(([a,b],i)=>w?.m.has(i)&&Math.abs(x-c.x-a)<84&&y-c.y>b-150&&y-c.y<b+24||Math.abs(x-c.x-a)<72&&y-c.y>b-66&&y-c.y<b+58))return false;
  if(Math.abs(x-c.x-262)<80&&y-c.y>410&&y-c.y<540)return false;
+ if(wbAt(f).some(b=>Math.abs(x-b.x)<62&&y>b.y-40&&y<b.y+34))return false;
  return Math.hypot((x-c.x-645)/1.65,y-c.y-395)>105
 }
 // 코코는 집주인 위에도 겹쳐 서지 않는다
@@ -31,7 +32,7 @@ function coSpot(a,b){
  const m=T.me,
  hid=(x,y)=>y<0?PKD.some(([k,X,Y])=>k!='fl'&&Math.abs(X-x)<48&&y<Y+4&&y>Y-88):decoOf(cellAt(x,Math.max(y,12))).some(d=>d.t=='tree'&&Math.abs(d.x-x)<44&&y<d.y+4&&y>d.y-84);/* 나무 뒤에 숨지 않게 */for(let i=0;i<24;i++){
   const q=Math.random()*6.283,r=a+Math.random()*(b-a),x=m.x+Math.cos(q)*r,y=m.y+Math.sin(q)*r*.8;
-  if(coFree(x,y)&&(i>20||(Math.abs(x-m.x)>62||y<m.y-88)&&!hid(x,y)&&!coFolk(x,y)))return{x,y}
+  if(coFree(x,y)&&(i>20||(Math.abs(x-m.x)>62||y<m.y-118)&&!hid(x,y)&&!coFolk(x,y)))return{x,y}
  }
  return null
 }
@@ -44,7 +45,7 @@ function coTalk(){
  if(!isWood(f))return null;
  if(!S.opt.coHi){S.opt.coHi=1;save();return['hi','안녕하세요, 저는 코코예요!','길을 따라 걸으면 이웃집과 모임터가 나와요','배우고 싶거나 궁금하면 저를 톡 눌러 주세요']}
  if(n&&n[2]=='q'){if(CO.f=='q'+f)return null;CO.f='q'+f;return['q'+f,'퀴즈 팻말이에요!','사진 속 코와 단을 세어 맞히는 놀이예요']}
- if(n&&n[2]!='c'){
+ if(n&&n[2]!='c'&&n[2]!='b'){
   const h=n[3];
   if(!h)return['lot'+f+n[2],'여긴 빈 터예요',S.town?'마음에 들면 이사 올 수 있어요':'여기에 내 집을 지을 수 있어요'];
   if(h.id==S.town?.id)return['me','우리 집이다!','꾸미기는 집 안에서 할 수 있어요'];
@@ -101,7 +102,7 @@ function coTour(){
  near=(a,b)=>Math.hypot(lot(f,a).x-c.x-420,lot(f,a).y-c.y-560)-Math.hypot(lot(f,b).x-c.x-420,lot(f,b).y-c.y-560);
  if(H.length){const[s,h]=H.sort((a,b)=>near(a[0],b[0]))[0];A.push([at(s),`여긴 ${fkN(h)}네 집이에요`,'들어가면 작품을 보고 선물도 둘 수 있어요'])}
  if(w){
-  const e=[...Array(12).keys()].filter(s=>!w.m.has(s)).sort(near);
+  const e=[...Array(12).keys()].filter(s=>!w.m.has(s)&&!lotShut(f,w).has(s)).sort(near);
   if(S.town?.f==f)A.push([at(S.town.s),'여기가 우리 집!','작품을 걸면 놀러 온 사람이 볼 수 있어요']);
   else if(e.length)A.push([at(e[0]),'여긴 빈 터예요','마음에 들면 집을 지을 수 있어요'])
  }
@@ -121,6 +122,8 @@ function coStep(dt,now){
  const d=Math.hypot(m.x-CO.x,m.y-CO.y),R=CO.tour;
  if(CO.say&&now-CO.st>coLen(CO.say)){CO.say=CO.q.shift()||'';CO.st=now;CO.gap=now}
  if(R){
+  // 알아서 따라가기: 코코와 멀어지면 내 아이가 코코 옆으로 걸어간다. 조이스틱을 잡고 있으면 맡긴다
+  if(T.camp==null&&!T.joy&&d>96&&!(now<R.fw)&&typeof go=='function'){R.fw=now+650;const u=Math.atan2(m.y-CO.y,m.x-CO.x);go(CO.x+Math.cos(u)*58,CO.y+Math.sin(u)*40+8)}
   if(T.camp!=null||cellAt(m.x,m.y)!=R.f)coEnd(['구경은 다음에 이어서 해요']);
   else if(!CO.path.length){
    if(R.s==0&&d<125){const a=R.A[R.i];coSay(a[1],a[2]);R.s=1}else if(R.s==1&&!CO.say){R.i++;R.s=0;if(R.i>=R.A.length)coEnd(['구경 끝! 이제 마음껏 다녀요','궁금하면 언제든 톡 눌러요']);else{coSay('다음은 이쪽이에요!');coTo(R.A[R.i][0],165)}}else if(R.s==0&&!CO.say&&now-CO.gap>7000)coSay('저 여기 있어요!')
@@ -150,7 +153,7 @@ function coStep(dt,now){
 function coDraw(x,I,lab,see,t,dt,now){
  if(!coOn()||!T.me)return;
  coStep(dt,now);
- if(!T.me.walk&&!CO.path.length&&!CO.tour&&now-(CO.sd||0)>900&&(Math.abs(CO.x-T.me.x)<48&&Math.abs(CO.y-T.me.y)<44||coFolk(CO.x,CO.y))){CO.sd=now;const p=coSpot(62,105);p&&coTo(p,90)}/* 겹쳐 서면 비켜 준다 */if(!see(CO.x,CO.y,60,80))return;
+ if(!T.me.walk&&!CO.path.length&&!CO.tour&&now-(CO.sd||0)>900&&(Math.abs(CO.x-T.me.x)<52&&CO.y-T.me.y<44&&CO.y-T.me.y>-112||coFolk(CO.x,CO.y))){CO.sd=now;const p=coSpot(62,105);p&&coTo(p,90)}/* 겹쳐 서면 비켜 준다 */if(!see(CO.x,CO.y,60,80))return;
  const j=CO.w&&t?Math.abs(Math.sin(now/110))*7:t?Math.abs(Math.sin(t*1.7))*1.6:0;
  I.push([
   CO.y,
@@ -239,7 +242,7 @@ const COQ=[
   '중앙나무공원에 있는, 뜨숲에 한 그루뿐인 나무예요. 단을 세면 내 실 색 줄무늬가 저절로 옷에 붙어요. 길이로 세면 1cm를 3단으로 쳐요. 완성한 작품은 가지에 걸 수 있어요.',
   ['trGo','중앙코코나무로 가기']
  ],
- ['마을 구경시켜 줘',[/구경|투어|한바퀴|안내해|뭐가있|여기(는|가)?(어디|뭐)|마을(이|은)?뭐/],'제가 앞장설게요. 천천히 따라오시면 돼요.',['coTour','따라가기']],
+ ['마을 구경시켜 줘',[/구경|투어|한바퀴|안내해|뭐가있|여기(는|가)?(어디|뭐)|마을(이|은)?뭐/],'제가 앞장설게요. 알아서 따라가니 구경만 하세요.',['coTour','따라가기']],
  [
   '뜨숲이 뭐예요?',
   [/뜨숲(이|은)?(뭐|무)|뭐하는(곳|앱|데)|사용법|어떻게써|처음/],

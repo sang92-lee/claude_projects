@@ -269,7 +269,7 @@ Object.assign(WA,{
  mvHow(){
   if(!mvPay().length)return mvNeed();
   close();
-  const w=T.woods.get(S.town.f),free=w&&[...Array(12).keys()].filter(i=>!w.m.has(i));
+  const w=T.woods.get(S.town.f),free=w&&[...Array(12).keys()].filter(i=>!w.m.has(i)&&!lotShut(S.town.f,w).has(i));
   if(tab!='town'){tab='town';render();nav()}jump(S.town.f,S.town.s);
   townTab();
   if(free?.length){const q=front(S.town.f,free[0]);go(q.x,q.y)}

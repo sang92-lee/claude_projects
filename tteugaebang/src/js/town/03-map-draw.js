@@ -121,6 +121,7 @@ function twDraw(now){
   const w=T.woods.get(f);
   dxDraw(x,f,I,img,m,t);
   uqDraw(x,f,I,img,m,t,glow);
+  near=wbDraw(f,I,img,see,m,near);
   for(const d of decoOf(f)){
    if(!see(d.x,d.y,d.t=='land'?250:90,150,d.t=='land'?190:20))continue;
    if(d.t=='land'){campLay(x,(f-1)%6,d,f,{I,lab,img,t,now});const Q=Math.hypot((m.x-d.x)/1.65,m.y-d.y);if(!cm||Q<cm[0])cm=[Q,(f-1)%6,d,f];continue}
@@ -136,9 +137,10 @@ function twDraw(now){
     }
    ])
   }
-  if(w)for(let s=0;s<12;s++){
+  if(w)for(let s=0,sh=lotShut(f,w);s<12;s++){
    const l=lot(f,s),h=w.m.get(s);
    if(!see(l.x,l.y,150,160,90))continue;
+   if(!h&&sh.has(s)){lotWild(x,f,s,l,I,img);continue}
    const fd=Math.hypot(m.x-l.x,m.y-l.y-20);
    if(fd<78&&(!near||fd<near[0]))near=[fd,f,s,h];
    if(!h){
@@ -476,9 +478,11 @@ const hitHouse=(X,Y)=>{
  for(const[f,w]of T.woods){
   const c=cell(f);
   if(X<c.x-20||X>c.x+CW+20||Y<c.y-20||Y>c.y+CH+20)continue;
+  for(const b of wbAt(f))if(Math.abs(X-b.x)<46&&Y>b.y-50&&Y<b.y+14)return{f,s:'b',h:{id:b.i}};
   if(Math.hypot((X-c.x-645)/165,(Y-c.y-395)/100)<1)return{f,s:'c'};
   for(let s=0;s<12;s++){
    const l=lot(f,s),h=w.m.get(s),d=stand(f,s);
+   if(!h&&lotShut(f,w).has(s))continue;
    if(h&&Math.abs(X-l.x+84)<24&&Y<l.y+66&&Y>l.y)return{f,s,h,mb:1};
    if(Math.abs(X-l.x)<58&&Y<l.y+(h?.w.length?76:30)&&Y>l.y-(h?138:58)||h&&!h.rest&&Math.abs(X-d.x-(T.as?.get(h.id)||0))<26&&Y<d.y+8&&Y>d.y-74)return{f,s,h}
   }

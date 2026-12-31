@@ -23,6 +23,7 @@ function coFree(x,y){
  const f=cellAt(x,y),c=cell(f),w=T.woods.get(f);
  if(lotsOf(f).some(([a,b],i)=>w?.m.has(i)&&Math.abs(x-c.x-a)<84&&y-c.y>b-150&&y-c.y<b+24||Math.abs(x-c.x-a)<72&&y-c.y>b-66&&y-c.y<b+58))return false;
  if(Math.abs(x-c.x-262)<80&&y-c.y>410&&y-c.y<540)return false;
+ if(wbAt(f).some(b=>Math.abs(x-b.x)<62&&y>b.y-40&&y<b.y+34))return false;
  return Math.hypot((x-c.x-645)/1.65,y-c.y-395)>105
 }
 // 코코는 집주인 위에도 겹쳐 서지 않는다
@@ -31,7 +32,7 @@ function coSpot(a,b){
  const m=T.me,
  hid=(x,y)=>y<0?PKD.some(([k,X,Y])=>k!='fl'&&Math.abs(X-x)<48&&y<Y+4&&y>Y-88):decoOf(cellAt(x,Math.max(y,12))).some(d=>d.t=='tree'&&Math.abs(d.x-x)<44&&y<d.y+4&&y>d.y-84);/* 나무 뒤에 숨지 않게 */for(let i=0;i<24;i++){
   const q=Math.random()*6.283,r=a+Math.random()*(b-a),x=m.x+Math.cos(q)*r,y=m.y+Math.sin(q)*r*.8;
-  if(coFree(x,y)&&(i>20||(Math.abs(x-m.x)>62||y<m.y-88)&&!hid(x,y)&&!coFolk(x,y)))return{x,y}
+  if(coFree(x,y)&&(i>20||(Math.abs(x-m.x)>62||y<m.y-118)&&!hid(x,y)&&!coFolk(x,y)))return{x,y}
  }
  return null
 }
@@ -44,7 +45,7 @@ function coTalk(){
  if(!isWood(f))return null;
  if(!S.opt.coHi){S.opt.coHi=1;save();return['hi','こんにちは、 ココです！','道を歩くと、ご近所の家とたき火の広場に着きます','習いたいときや気になるときは、私を押してね']}
  if(n&&n[2]=='q'){if(CO.f=='q'+f)return null;CO.f='q'+f;return['q'+f,'クイズの看板です！','写真の目と段を数えて当てる遊びです']}
- if(n&&n[2]!='c'){
+ if(n&&n[2]!='c'&&n[2]!='b'){
   const h=n[3];
   if(!h)return['lot'+f+n[2],'ここは空き地です',S.town?'気に入ったら 引っ越してこられます':'ここに わたしの家を 建てられます'];
   if(h.id==S.town?.id)return['me','わたしたちの家だ！','かざるのは 家の中でできます'];
@@ -101,7 +102,7 @@ function coTour(){
  near=(a,b)=>Math.hypot(lot(f,a).x-c.x-420,lot(f,a).y-c.y-560)-Math.hypot(lot(f,b).x-c.x-420,lot(f,b).y-c.y-560);
  if(H.length){const[s,h]=H.sort((a,b)=>near(a[0],b[0]))[0];A.push([at(s),`ここは ${fkN(h)}の家です`,'入ると作品を見たり プレゼントを置いたりできます'])}
  if(w){
-  const e=[...Array(12).keys()].filter(s=>!w.m.has(s)).sort(near);
+  const e=[...Array(12).keys()].filter(s=>!w.m.has(s)&&!lotShut(f,w).has(s)).sort(near);
   if(S.town?.f==f)A.push([at(S.town.s),'ここがわたしたちの家！','作品をかざると 遊びに来た人が見られます']);
   else if(e.length)A.push([at(e[0]),'ここは空き地です','気に入ったら 家を建てられます'])
  }
@@ -121,6 +122,8 @@ function coStep(dt,now){
  const d=Math.hypot(m.x-CO.x,m.y-CO.y),R=CO.tour;
  if(CO.say&&now-CO.st>coLen(CO.say)){CO.say=CO.q.shift()||'';CO.st=now;CO.gap=now}
  if(R){
+  // 알아서 따라가기: 코코와 멀어지면 내 아이가 코코 옆으로 걸어간다. 조이스틱을 잡고 있으면 맡긴다
+  if(T.camp==null&&!T.joy&&d>96&&!(now<R.fw)&&typeof go=='function'){R.fw=now+650;const u=Math.atan2(m.y-CO.y,m.x-CO.x);go(CO.x+Math.cos(u)*58,CO.y+Math.sin(u)*40+8)}
   if(T.camp!=null||cellAt(m.x,m.y)!=R.f)coEnd(['案内の続きは また今度にしましょう']);
   else if(!CO.path.length){
    if(R.s==0&&d<125){const a=R.A[R.i];coSay(a[1],a[2]);R.s=1}else if(R.s==1&&!CO.say){R.i++;R.s=0;if(R.i>=R.A.length)coEnd(['案内はおしまい！ 好きに歩いてみてください','気になったら いつでもトンと押して']);else{coSay('次はこっちです！');coTo(R.A[R.i][0],165)}}else if(R.s==0&&!CO.say&&now-CO.gap>7000)coSay('ここにいますよ！')
@@ -150,7 +153,7 @@ function coStep(dt,now){
 function coDraw(x,I,lab,see,t,dt,now){
  if(!coOn()||!T.me)return;
  coStep(dt,now);
- if(!T.me.walk&&!CO.path.length&&!CO.tour&&now-(CO.sd||0)>900&&(Math.abs(CO.x-T.me.x)<48&&Math.abs(CO.y-T.me.y)<44||coFolk(CO.x,CO.y))){CO.sd=now;const p=coSpot(62,105);p&&coTo(p,90)}/* 겹쳐 서면 비켜 준다 */if(!see(CO.x,CO.y,60,80))return;
+ if(!T.me.walk&&!CO.path.length&&!CO.tour&&now-(CO.sd||0)>900&&(Math.abs(CO.x-T.me.x)<52&&CO.y-T.me.y<44&&CO.y-T.me.y>-112||coFolk(CO.x,CO.y))){CO.sd=now;const p=coSpot(62,105);p&&coTo(p,90)}/* 겹쳐 서면 비켜 준다 */if(!see(CO.x,CO.y,60,80))return;
  const j=CO.w&&t?Math.abs(Math.sin(now/110))*7:t?Math.abs(Math.sin(t*1.7))*1.6:0;
  I.push([
   CO.y,
@@ -239,7 +242,7 @@ const COQ=[
   '大きな木の公園にある、あみもりに1本だけの木です。段を数えると、自分の毛糸の色のしま模様が自動で服につきます。長さで数えるときは1cmを3段とします。完成した作品は枝にかけられます。',
   ['trGo','ココの木へ行く']
  ],
- ['村を案内して',[/(?:구경|투어|한바퀴|안내해|뭐가있|여기(는|가)?(어디|뭐)|마을(이|은)?뭐)|案内|見学|ツアー|ひとまわり|一周|何がある|なにがある|ここはどこ|ここは何|村って/i],'わたしが前を行きます。ゆっくりついてきてくださいね。',['coTour','ついていく']],
+ ['村を案内して',[/(?:구경|투어|한바퀴|안내해|뭐가있|여기(는|가)?(어디|뭐)|마을(이|은)?뭐)|案内|見学|ツアー|ひとまわり|一周|何がある|なにがある|ここはどこ|ここは何|村って/i],'わたしが先に歩きます。自動でついてくるので、ながめるだけで大丈夫です。',['coTour','ついていく']],
  [
   'あみもりって何ですか？',
   [/(?:뜨숲(이|은)?(뭐|무)|뭐하는(곳|앱|데)|사용법|어떻게써|처음)|あみもり|トゥスプ|何のアプリ|なんのアプリ|使い方|つかいかた|どうやって使|はじめて|初めて/i],

@@ -113,11 +113,16 @@ const PKD=(()=>{
 const PKB=[{k:'e',x:TX-300,y:-74,n:'Coco\'s Class'},{k:'n',x:TX+300,y:-74,n:'Coco\'s Info Desk'}],pkbAt=k=>PKB.find(b=>b.k==k);
 // 벤치마다 두 자리. 자리에 딱 서 있으면 앉은 것으로 그린다(다른 사람 화면에서도 자리만 보고 똑같이 그려진다)
 const BSEAT=PKD.filter(q=>q[0]=='bench').flatMap(([,x,y],i)=>[-17,17].map(a=>({x:x+a,y:y+2,i}))),
-seatAt=(x,y)=>y<0?BSEAT.find(q=>Math.abs(q.x-x)<2.5&&Math.abs(q.y-y)<2.5):undefined,
+// 숲마다 벤치 둘: 숲 푯말 위쪽 풀밭과 모임터 아래 길가. 자리는 숲 번호로 정해져서 누가 봐도 같다. 번호는 'w'+숲 번호+'.'+0|1
+WBP=[[312,398],[502,518]],
+wbM=new Map(),
+wbAt=f=>{let b=wbM.get(f);if(!b){const c=cell(f),R=rnd(f*53+9);R();b=WBP.map(([x,y],j)=>({x:c.x+x+Math.round((R()-.5)*8),y:c.y+y+Math.round((R()-.5)*8),i:'w'+f+'.'+j}));if(wbM.size>60)wbM.clear();wbM.set(f,b)}return b},
+wbSeats=f=>wbAt(f).flatMap(b=>[-17,17].map(a=>({x:b.x+a,y:b.y+2,i:b.i}))),
+seatAt=(x,y)=>{if(y<0)return BSEAT.find(q=>Math.abs(q.x-x)<2.5&&Math.abs(q.y-y)<2.5);const f=cellAt(x,y);return isWood(f)?wbSeats(f).find(q=>Math.abs(q.x-x)<2.5&&Math.abs(q.y-y)<2.5):undefined},
 seatUp=(x,y)=>seatAt(x,y)?15:0;
 function bnSit(i){
  const m=T.me,
- l=BSEAT.filter(q=>q.i==i&&![...LV.m.values()].some(o=>Math.hypot((o.tx??o.x)-q.x,(o.ty??o.y)-q.y)<12)).sort((a,b)=>Math.hypot(a.x-m.x,a.y-m.y)-Math.hypot(b.x-m.x,b.y-m.y))[0];
+ l=(typeof i=='string'?wbSeats(parseInt(i.slice(1))):BSEAT).filter(q=>q.i==i&&![...LV.m.values()].some(o=>Math.hypot((o.tx??o.x)-q.x,(o.ty??o.y)-q.y)<12)).sort((a,b)=>Math.hypot(a.x-m.x,a.y-m.y)-Math.hypot(b.x-m.x,b.y-m.y))[0];
  if(!l)return toast('This bench is full');
  const f=()=>{m.x=l.x;m.y=l.y;m.walk=0;hap('sit')};
  if(Math.hypot(l.x-m.x,l.y-m.y)<4)f();
@@ -134,6 +139,15 @@ const pkbSvg=k=>{
  L('M-66 0V-64H66V0Z','#FFF6E6')+L('M-80-60L-46-104H46L80-60Z','#E58C98')+`<path d="M-62-72q8 7 16 0t16 0 16 0 16 0 16 0 16 0 16 0 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>`+L('M-15-102V-124H15V-102Z','#FFF6E6')+L('M-22-122L0-142 22-122Z','#C24D6B')+`<circle cy="-111" r="6" fill="#F2C25B" stroke="${o}" stroke-width="2.4"/>`+L('M-14 0V-36Q-14-48 0-48T14-36V0Z','#C98A5A')+`<circle cx="8" cy="-20" r="2.4" fill="#FFE7A8"/>`+[-42,42].map(x=>`<rect x="${x-14}" y="-46" width="28" height="26" rx="6" fill="#CBE7F2" stroke="${o}" stroke-width="2.800"/><path d="M${x}-46v26M${x-14}-33h28" stroke="${o}" stroke-width="2"/>`).join('')+`<circle cx="-54" cy="-3" r="10" fill="#F2B84B" stroke="${o}" stroke-width="2.600"/><path d="M-62-6q8-5 16 0M-61 1q7-5 15-1" fill="none" stroke="#C98A2E" stroke-width="2"/><path d="M50 2L58-22q3-8 9-4" fill="none" stroke="#8C6BD1" stroke-width="4.400" stroke-linecap="round"/>`
  :L('M-66 0V-84H-56V0ZM56 0V-84H66V0Z','#C98A5A')+`<rect x="-54" y="-74" width="108" height="56" rx="6" fill="#E9C08A" stroke="${o}" stroke-width="3"/>`+[[-40,-66,'#FFF9D8',-5],[-10,-68,'#FFD9DF',4],[20,-65,'#D9EEDC',-3],[-28,-44,'#DCE9F7',5],[6,-42,'#FFF9D8',-4]].map(([x,y,c,r])=>`<g transform="translate(${x+11} ${y+10})rotate(${r})"><rect x="-11" y="-9" width="22" height="19" rx="2" fill="${c}" stroke="${o}" stroke-width="1.600"/><path d="M-6-2H6M-6 3H3" stroke="#A98C86" stroke-width="1.600" stroke-linecap="round"/><circle cy="-8" r="2.600" fill="#C24D6B"/></g>`).join('')+L('M-82-80L-50-116H50L82-80Z','#8FB9D6')+`<path d="M-66-90q8 7 16 0t16 0 16 0 16 0 16 0 16 0 16 0 16 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/><circle cy="-121" r="9" fill="#F39AA8" stroke="${o}" stroke-width="2.600"/><path d="M-6-124q6-4 12 0M-7-119q7-4 13 0" fill="none" stroke="#C24D6B" stroke-width="1.800"/>`+L('M-44 0V-8H44V0Z','#D9A05B'))+'</svg>'
 };
+// 숲 벤치: 숲 빛깔에 맞춘 여섯 가지(새싹 나무빛, 벚꽃 분홍, 해변 하늘빛, 눈 얹힌 나무, 단풍 밤빛, 라벤더 보라)
+const WBC=[['#D9A05B','#E8B968','#7A5136'],['#F2B8C0','#F7CBD2','#9A5A66'],['#BFE3EA','#E4F4F6','#5E8FA0'],['#CFA06A','#DDB37C','#7A5136'],['#C97B4A','#DB9257','#6E3F28'],['#B9A3D6','#CDBBE6','#5F4A7E']],
+benchS=k=>{const[a,b,o]=WBC[k];return`<svg viewBox="-44 -40 88 48">${sha(38,6)}<path d="M-28 0v-16M28 0v-16" stroke="${o}" stroke-width="6" stroke-linecap="round"/><rect x="-38" y="-20" width="76" height="10" rx="5" fill="${a}" stroke="${o}" stroke-width="2.600"/><rect x="-38" y="-36" width="76" height="11" rx="5" fill="${b}" stroke="${o}" stroke-width="2.600"/>${k==3?'<path d="M-36-33q2-7 12-6t14-1t14 1t12-1q8 0 8 7q-10-3-18-1t-16-1t-14 1t-12 1Z" fill="#ffffff" stroke="#B9CBD8" stroke-width="1.600"/>':''}</svg>`};
+function wbDraw(f,I,img,see,m,near){
+ const k=(f-1)%6;
+ for(const b of wbAt(f))if(see(b.x,b.y,60,60,20))I.push([b.y,()=>img(art('bench'+k,()=>benchS(k),88,48),b.x,b.y,-44,-40,88,48)]);
+ if(!m.walk&&!seatAt(m.x,m.y))for(const s of wbSeats(f)){const d=Math.hypot(m.x-s.x,m.y-s.y);if(d<54&&(!near||d<near[0]))near=[d,f,'b',{id:'b'+s.i,i:s.i}]}
+ return near
+}
 const BENCH=`<svg viewBox="-44 -40 88 48">${sha(38,6)}<path d="M-28 0v-16M28 0v-16" stroke="#7A5136" stroke-width="6" stroke-linecap="round"/><rect x="-38" y="-20" width="76" height="10" rx="5" fill="#D9A05B" stroke="#7A5136" stroke-width="2.600"/><rect x="-38" y="-36" width="76" height="11" rx="5" fill="#E8B968" stroke="#7A5136" stroke-width="2.600"/></svg>`,
 PLAMP=`<svg viewBox="-20 -86 40 94">${sha(13,4)}<path d="M0 0V-58" stroke="#7A5136" stroke-width="5" stroke-linecap="round"/><circle cy="-68" r="13" fill="#FFF0B8" stroke="#7A5136" stroke-width="2.800"/><path d="M-9-80Q0-88 9-80" fill="#C24D6B" stroke="#7A5136" stroke-width="2.400"/></svg>`;
 function pkGround(x,x0,y0,x1,y1){

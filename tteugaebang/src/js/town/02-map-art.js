@@ -116,6 +116,20 @@ function decoOf(f){
  return l
 }
 const pickR=(R,a)=>a[R()*a.length|0];
+// 감춰 둔 빈 칸에는 푯말 대신 나무 한 그루와 꽃 몇 송이. 칸이 열리면 사라지고 푯말이 선다. 다른 나무처럼 그냥 지나다닐 수 있다
+const lotWM=new Map();
+function lotWild(x,f,s,l,I,img){
+ let d=lotWM.get(f*12+s);
+ if(!d){
+  const th=thm(f),R=rnd(f*29+s*7+5),u=R()<.5?-1:1;
+  d={c:th.t[R()*3|0],v:s%3,tx:u*(8+R()*14),ty:-6-R()*10,fl:[0,1,2].map(j=>[-u*(10+R()*34)+(j==2?u*52:0),6+R()*22,th.f[R()*2|0]])};
+  if(lotWM.size>200)lotWM.clear();
+  lotWM.set(f*12+s,d)
+ }
+ const kd=(f-1)%6==3,pm=(f-1)%6==2,X=l.x+d.tx,Y=l.y+d.ty;
+ I.push([Y,()=>img(art('t'+d.c+kd+pm+d.v,()=>pm?palmS(d.c):treeS(d.c,kd,0,d.v),68,106),X,Y,-34,-96,68,106)]);
+ for(const[a,b,c]of d.fl)I.push([l.y+b,()=>hwFl(x,l.x+a,l.y+b,c)])
+}
 async function wood(f,force){
  const w=T.woods.get(f),n=Date.now();
  if(!force&&(T.ask[f]>n||w&&n-w.at<90000))return;

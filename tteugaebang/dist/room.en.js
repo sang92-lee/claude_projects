@@ -195,7 +195,7 @@ function rmGeo(h,q){
  const a=rmA(q);if(!a)return null;
  const s=typeof a.s=='string'?a.s:a.s(q.c&&a.col&&RM_COL[q.c]?RMB.tint(RM_COL[q.c]):undefined),w=a.w/2,t=a.top;
  if(q.t=='w')return{s,b:[-w-16,t-16,a.w+34,-t*2+42],h:[-w,t,a.w,-t*2+6],z:1};
- return{s,b:[-w-24,t-22,a.w+52,-t+44],h:[-w,t,a.w,-t+4],z:a.z=='rug'?3:10+Math.round(q.y)}}
+ return{s,b:[-w-24,t-22,a.w+52,-t+44],h:[-w,t,a.w,-t+4],z:a.z=='rug'?3:10+Math.round(q.y-(a.sit&&!a.hide&&a.top>-45?(a.d||0)+8:0))}}
 const rmLit=q=>rmA(q)?.light;
 function rmShell(h,o,D,nt){const w=mix(h.o,'#FFF3E6',.72),wall=/^#[0-9a-f]{6}$/i.test(w)?w:'';let s=RMB.shell({wp:D[0],fl:D[1],night:nt,wall});
  for(const q of o.it){const l=rmLit(q);if(!l)continue;const k=rmK(o.n,q);

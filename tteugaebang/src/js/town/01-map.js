@@ -36,6 +36,35 @@ lotsOf=f=>{
  return l
 },
 lot=(f,s)=>{const c=cell(f),l=lotsOf(f)[s];return{x:c.x+l[0],y:c.y+l[1]}},
+// 빈 터 감추기: 열두 칸에 푯말이 줄 맞춰 다 서 있으면 딱딱해 보여서, 숲마다 몇 칸은 풀밭으로 감춰 둔다(서버는 모른다. 화면에서만).
+// 묶음마다 감추는 수: 네 칸 묶음은 1~2, 세 칸 묶음은 0~1, 두 칸 묶음은 0~1. 숲 번호가 씨앗이라 누가 봐도 같다. 돌려주는 차례가 곧 여는 차례다
+LOTG=[[0,1,2],[3,4],[6,7,8],[5,9,10,11]],
+lotHM=new Map(),
+lotHide=f=>{
+ let h=lotHM.get(f);
+ if(h)return h;
+ const R=rnd(Math.imul(f,40503)+977);
+ R();R();
+ h=[];
+ for(const g of LOTG){const a=g.slice(),v=R(),n=g.length==4?v<.5?1:2:v<(g.length==3?.55:.35)?1:0;for(let k=0;k<n;k++)h.push(a.splice(R()*a.length|0,1)[0])}
+ if(h.length<2)h.push(LOTG[0][R()*3|0]);
+ for(let i=h.length;i>1;){const j=R()*i--|0;[h[i],h[j]]=[h[j],h[i]]}
+ if(lotHM.size>60)lotHM.clear();
+ lotHM.set(f,h);
+ return h
+},
+LOT0=new Set(),
+// 지금 감춰진 빈 칸들. 숲 번호와 집이 든 칸만으로 정해진다. 집이 든 칸은 늘 보이고, 보이는 빈 터가 하나도 없으면 감춘 칸을 차례대로 하나 연다(열두 채까지 다 들어온다)
+lotShut=(f,w)=>{
+ if(!w)return LOT0;
+ let k=0;
+ for(const s of w.m.keys())k|=1<<s;
+ if(w.sk===k)return w.sh;
+ const v=lotHide(f).filter(s=>!w.m.has(s));
+ if(v.length&&12-w.m.size-v.length<1)v.shift();
+ w.sk=k;
+ return w.sh=new Set(v)
+},
 stand=(f,s)=>{const l=lot(f,s);return{x:l.x+71,y:l.y+10}},
 front=(f,s)=>{const l=lot(f,s);return{x:l.x,y:l.y+20}},
 vx=y=>CW/2+14*Math.sin(y/CH*Math.PI*4),

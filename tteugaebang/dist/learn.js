@@ -1675,7 +1675,7 @@ function stDraw(){
  q('.stq').innerHTML=(WYQ[wqId(L[k][1])]||[]).map(([a])=>`<button data-a="stWy" aria-expanded="false">${LR(a)}</button><div class="stw" hidden></div>`).join('');
  q('.str [data-a=stPv]').disabled=!k;
  q('.str .main').textContent=k<L.length-1?'다음':'다 했어요';
- {const d=$('#sheet'),R=s=>q(s).getBoundingClientRect();d.scrollTop=0;const v=R(q('.stq button')?'.stq':'.stc p').bottom-R('.str').top+8;if(v>0)d.scrollTop=Math.min(v,R('.stc').top-d.getBoundingClientRect().top-8)}
+ {const d=$('#sheet'),R=s=>q(s).getBoundingClientRect(),V=()=>R(q('.stq button')?'.stq':'.stc p').bottom-R('.str').top+8;d.scrollTop=0;d.classList.remove('sup');let v=V();if(v>6){d.classList.add('sup');v=V()}if(v>0)d.scrollTop=Math.min(v,R('.stc').top-d.getBoundingClientRect().top-8)}
  S.opt.sr?spk(L[k][0]):spkOff()
 }
 Object.assign(A,{

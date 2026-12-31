@@ -44,6 +44,7 @@ function coTalk(){
  if(f<0){if(CO.f==f)return null;CO.f=f;return['f'+f,'This is Tree Park!','Home of the Coco Tree, which we all dress together']}
  if(!isWood(f))return null;
  if(!S.opt.coHi){S.opt.coHi=1;save();return['hi','Hello, I\'m Coco!','Walk along the path to find neighbors and a campfire circle','Tap me to learn or ask anything']}
+ {const w=f==S.town?.f&&nbL().find(w=>!w.k);if(w){w.k=1;save();return['nb'+w.i,'A new neighbour moved in!',`It's ${w.n}. Tap me and I'll take you there`]}}
  if(n&&n[2]=='q'){if(CO.f=='q'+f)return null;CO.f='q'+f;return['q'+f,'It\'s the quiz sign!','Count the stitches and rows in a photo and guess']}
  if(n&&n[2]!='c'&&n[2]!='b'){
   const h=n[3];
@@ -350,7 +351,7 @@ function coSheet(){
  CO.say='';
  CO.q=[];
  CO.gap=performance.now();
- sheet(`<div class="coh">${coS()}<span><h2>Coco</h2><small>The yarn ball who shows you around Knitwood</small></span></div><div class="col" role="log" aria-live="polite">${(CO.log.length?CO.log:[{t:'Ask me anything, about knitting or using Knitwood.'}]).map(coRow).join('')}</div><div class="pick cop">${coMore()}</div><form class="cf cof" data-co="1"><input name="q" maxlength="60" autocomplete="off" placeholder="Ask Coco" aria-label="Ask Coco"><button class="btn main">Ask</button></form><button type="button" class="lkp" data-a="coHide">${coOn()?'Let Coco rest':'Call Coco back'}</button>`);
+ sheet(`<div class="coh">${coS()}<span><h2>Coco</h2><small>The yarn ball who shows you around Knitwood</small></span></div><div class="col" role="log" aria-live="polite">${nbL().map(w=>({t:`${w.n} moved into our forest. Shall we go and say hello?`,b:['nbGo',`Visit ${esc(w.n)}`,w.i]})).map(coRow).join('')}${(CO.log.length?CO.log:[{t:'Ask me anything, about knitting or using Knitwood.'}]).map(coRow).join('')}</div><div class="pick cop">${coMore()}</div><form class="cf cof" data-co="1"><input name="q" maxlength="60" autocomplete="off" placeholder="Ask Coco" aria-label="Ask Coco"><button class="btn main">Ask</button></form><button type="button" class="lkp" data-a="coHide">${coOn()?'Let Coco rest':'Call Coco back'}</button>`);
  if(CO.log.length)coEndS()
 }
 function coEndS(){const a=[...document.querySelectorAll('.col .coq')].at(-1);if(a)a.scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'})}

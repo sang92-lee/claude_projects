@@ -418,8 +418,8 @@ dPic=k=>{const P=PICF.get(dMap(k));return P&&P.ok?P:null},
 picS=(P,q,sh=1)=>`${sh?'<ellipse cx="2" cy="5" rx="42" ry="6" fill="#2b2018" opacity=".17"/>':''}<image href="${P.u(q)}" x="-66" y="-126" width="132" height="132"/>`,
 /* 홈·집중 화면용: 방석에 앉은 그림(330×485)을 x -66, y -168 에 폭 132 높이 194 로. 얼굴이 손뜨개(y -50 아래)보다 위에 있다 */
 picH=(P,q)=>`<ellipse cx="2" cy="5" rx="44" ry="6" fill="#2b2018" opacity=".17"/><image href="${P.u(q)}" x="-66" y="-168" width="132" height="194"/>`,
-/* 아이마다: 홈 그림의 눈높이(e), 손 색(c), 손 크기(z) */
-PICM={deol:[-73,'#9FD06E',1],doto:[-69,'#F6DE9E',.92],somae:[-71,'#7DB9EA',1],namu:[-66,'#A9744E',.92],dochi:[-69,'#FFEBCB',.85],jatu:[-73,'#FFF7E8',.92],neurin:[-67,'#FDEAC6',.9]},
+/* 아이마다: 홈 그림의 눈높이, 손 색, 손 크기, 컵이 가운데에서 비켜 갈 만큼(입이 옆에 있는 아이만), 얼굴 옆 글자가 비켜 설 만큼 */
+PICM={deol:[-73,'#9FD06E',1],doto:[-69,'#F6DE9E',.92],somae:[-71,'#7DB9EA',1],namu:[-66,'#A9744E',.92],dochi:[-69,'#FFEBCB',.85,[-26,-6]],jatu:[-73,'#FFF7E8',.92],neurin:[-67,'#FDEAC6',.9,[34,-4],30]},
 /* 옆모습인 아이가 그림에서 보는 쪽(-1 왼쪽, 1 오른쪽). 앞을 보는 아이와 직접 그린 아이는 0. sdTurn: d 쪽을 보게 하려면 뒤집어야 하는가 */
 SDW={dochi:-1,neurin:1},
 sdOf=k=>{const P=PICF.get(dMap(k));return P?SDW[P.f.slice(2)]||0:0},

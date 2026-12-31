@@ -1465,3 +1465,21 @@ form[data-f=p]>details.pmo:last-of-type{border-bottom:1px solid var(--line);marg
 }
 /* 227 줄바꿈: 제목은 두 줄이 고르게, 설명은 끝에 한 마디만 남지 않게 */
 #sheet h2,#toast{text-wrap-style:balance}#sheet :is(p,small,summary,li){text-wrap-style:pretty}
+/* 228 수업 창: 키 작은 폰에서는 창을 화면 위 끝 가까이까지 키운다. 제목을 자르지 않고도 '왜?' 단추까지 들어간다 */
+@media(max-height:700px){#sheet:has(.stc){max-height:calc(100dvh - max(12px,env(safe-area-inset-top)))}}
+@media(max-height:600px){.sh:has(>.stc){padding-top:12px}.sh:has(>.stc)>h2{font-size:19px;line-height:26px;margin-bottom:10px}#sheet:has(.stc)>.x{top:2px}.sh>.stb{margin-bottom:6px}.sh>.stb span{bottom:calc(100% + 9px);line-height:26px}.stc p{padding-top:4px}}
+#sheet.sup:has(.stc)>.x{top:3px}
+@media(max-height:600px){#sheet.sup .stc{--h:146px}#sheet.sup .stc p .crx{font-size:15px;line-height:1.4}#sheet.sup .stc p .crx.c0{font-size:16.5px}#sheet.sup .str .btn{min-height:48px;height:48px}}
+#sheet.sup .sh:has(>.stc){padding-top:10px}
+#sheet.sup .sh:has(>.stc)>h2{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%)}
+#sheet.sup .sh>.stb,#sheet.sup .sh>.sph{margin-right:46px}
+#sheet.sup .sh>.stb{margin-bottom:6px;min-height:12px}
+#sheet.sup .sh>.stb span{position:static;line-height:12px}
+/* 228 눕힌 화면의 수업: 그림은 왼쪽, 글은 오른쪽. 그림이 반 넘게 커진다 */
+@media(max-height:480px) and (orientation:landscape){
+#sheet:has(.stc){width:min(780px,100vw)}
+.stc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:center;--h:calc(100dvh - 192px)}#sheet.sup .stc{--h:calc(100dvh - 168px)}
+.stc .stg{height:auto;padding:4px 0}.stc .stt{min-height:0;padding:2px 0 6px}.stc p{padding:2px 14px 2px 6px}.stc .stq{padding-left:6px}
+.stc p .crx{font-size:15.5px;line-height:1.42}.stc p .crx.c0{font-size:17px}
+.str{padding:6px 0}.str .btn{min-height:44px;height:44px}
+}

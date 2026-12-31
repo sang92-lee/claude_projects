@@ -86,6 +86,7 @@ async function house(id,bk,walk){
   if(!$('#sheet').open||shK!=k)return;
  }
  HS=h;
+ nbHi(h.id);
  if(in0)bk=1;
  bk||fx('door');
  const mine=h.mine;
@@ -326,6 +327,13 @@ Object.assign(WA,{
   if(!S.town)return joinSheet();
   const d=stand(S.town.f,S.town.s),i=S.town.id;
   Math.hypot(d.x-T.me.x,d.y-T.me.y)<40?house(i):walkTo(d.x,d.y,()=>house(i))
+ },
+ // 새 이웃 집 앞까지 걸어가서 문을 연다
+ nbGo(i){
+  const h=[...T.woods.get(S.town?.f)?.m.values()||[]].find(h=>h.id==i);
+  if(!h)return house(i);
+  const d=stand(h.f||S.town.f,h.s);
+  walkTo(d.x,d.y,()=>house(i))
  },
  twWalk(){const h=HS;T.last=Math.max(T.last,h.f);const d=stand(h.f,h.s);walkTo(d.x,d.y)},
  async twFr(q,e,el){

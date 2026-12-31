@@ -609,7 +609,10 @@ Object.assign(WA,{
   try{
    const r=await api('voc');
    const e=$('#vcl');
-   if(r.own&&e)e.innerHTML=(r.s?vcKeep(r.s):'')+`<h3>${r.l.length} messages received</h3>${r.l.map(q=>`<div class="twr vcr"><span><b>${esc(q.n||'Guest')}${q.k=='r'?' (report)':''}</b><small>${new Date(q.t).toLocaleString()}</small><p>${esc(q.x)}</p></span><button class="btn" data-a="vocDel" data-id="${q.i}">Delete</button>${q.hd?`<button class="btn" data-a="vocShow" data-id="${q.id}">Show this home again</button>`:''}</div>`).join('')}`
+   if(!r.own||!e)return;
+   const was=S.opt.vcR||0;
+   e.innerHTML=(r.s?vcKeep(r.s):'')+`<h3>${r.l.length} messages received</h3>${r.l.map(q=>`<div class="twr vcr"><span><b>${esc(q.n||'Guest')}${q.k=='r'?' (report)':''}${q.t>was?' <i class="nwn" role="img" aria-label="New message">N</i>':''}</b><small>${new Date(q.t).toLocaleString()}</small><p>${esc(q.x)}</p></span><button class="btn" data-a="vocDel" data-id="${q.i}">Delete</button>${q.hd?`<button class="btn" data-a="vocShow" data-id="${q.id}">Show this home again</button>`:''}</div>`).join('')}`;
+   if(r.l[0]?.t>was){S.opt.vcR=r.l[0].t;save();nwDot()}
   }catch(x){}
  },
  async vocGo(q,e,el){

@@ -44,6 +44,7 @@ function coTalk(){
  if(f<0){if(CO.f==f)return null;CO.f=f;return['f'+f,'ここは 大きな木の公園！','みんなで服を着せる ココの木があります']}
  if(!isWood(f))return null;
  if(!S.opt.coHi){S.opt.coHi=1;save();return['hi','こんにちは、 ココです！','道を歩くと、ご近所の家とたき火の広場に着きます','習いたいときや気になるときは、私を押してね']}
+ {const w=f==S.town?.f&&nbL().find(w=>!w.k);if(w){w.k=1;save();return['nb'+w.i,'新しいご近所さんが来ました！',`${w.n}さんです。わたしを押すと案内します`]}}
  if(n&&n[2]=='q'){if(CO.f=='q'+f)return null;CO.f='q'+f;return['q'+f,'クイズの看板です！','写真の目と段を数えて当てる遊びです']}
  if(n&&n[2]!='c'&&n[2]!='b'){
   const h=n[3];
@@ -350,7 +351,7 @@ function coSheet(){
  CO.say='';
  CO.q=[];
  CO.gap=performance.now();
- sheet(`<div class="coh">${coS()}<span><h2>ココ</h2><small>あみもりの案内役の毛糸玉</small></span></div><div class="col" role="log" aria-live="polite">${(CO.log.length?CO.log:[{t:'何でも聞いてください。編みもののことも、あみもりの使い方も。'}]).map(coRow).join('')}</div><div class="pick cop">${coMore()}</div><form class="cf cof" data-co="1"><input name="q" maxlength="60" autocomplete="off" placeholder="ココに聞く" aria-label="ココに聞く"><button class="btn main">聞く</button></form><button type="button" class="lkp" data-a="coHide">${coOn()?'ココを休ませる':'ココをまた呼ぶ'}</button>`);
+ sheet(`<div class="coh">${coS()}<span><h2>ココ</h2><small>あみもりの案内役の毛糸玉</small></span></div><div class="col" role="log" aria-live="polite">${nbL().map(w=>({t:`森に${w.n}さんが引っ越してきました。あいさつに行きますか？`,b:['nbGo',`${esc(w.n)}さんの家へ`,w.i]})).map(coRow).join('')}${(CO.log.length?CO.log:[{t:'何でも聞いてください。編みもののことも、あみもりの使い方も。'}]).map(coRow).join('')}</div><div class="pick cop">${coMore()}</div><form class="cf cof" data-co="1"><input name="q" maxlength="60" autocomplete="off" placeholder="ココに聞く" aria-label="ココに聞く"><button class="btn main">聞く</button></form><button type="button" class="lkp" data-a="coHide">${coOn()?'ココを休ませる':'ココをまた呼ぶ'}</button>`);
  if(CO.log.length)coEndS()
 }
 function coEndS(){const a=[...document.querySelectorAll('.col .coq')].at(-1);if(a)a.scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'})}

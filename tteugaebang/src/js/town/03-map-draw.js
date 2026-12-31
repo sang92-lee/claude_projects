@@ -221,6 +221,7 @@ function twDraw(now){
    ]);
    lab.push([fkN(h)+'네',l.x,l.y+18,15,me?'#C24D6B':'#FFFAF5',me?'#fff':'#5A3650']);
    if(h.bot)lab.push(['코코 주민',l.x,l.y-4,10.5,'#F9DB92','#5A3650']);
+   else if(nbIs(h))lab.push(['새 이웃',l.x,l.y-4,10.5,'#F9DB92','#5A3650']);
    if(lit)glow.push([l.x,l.y-69]);
    if(!me&&!h.rest&&!LV.m.has(h.id)&&!T.camps.l.some(q=>q.some(v=>v.i==h.id))&&!(T.camp!=null&&T.pp?.some(v=>v.id==h.id))){
     const d=stand(f,s),

@@ -228,3 +228,4 @@
 - v225: 지도 바깥 숲(town/02d-map-wild.js, 미리 구움), 새 작품 창 접는 칸·붙어 다니는 뜨러 가기(work/02-new-project.js, 19-check-fixes.css), 온보딩 그림 hello*.jpg 다시 구움, 퀴즈 팻말·아래 벤치를 작은 숲으로 옮김, 실 어림값 표시 p.bla(stash/05-use-up.js), rfKeep 은 열린 창에서만
 - v226: 일곱째 아이 느린이(실뭉치를 진 달팽이, 파일 열쇠 neurin: doodle.js DOOS·PKIT·PICF·PICM, hello.js 자리 여섯), 옆모습 아이는 가는 쪽을 봄(sdOf·sdTurn), 모닥불 실 끝은 바늘에(kitEnd), 이웃 방 뒤로 두 번(rmBackV), 단수 물음 창에서 뒤로 가면 적던 창(rowsAgain)
 - v227: 처음 온 사람 눈으로 본 불편(수업 머리 낮춤과 왜? 단추, 뜨친 칭호·가구 표시, 퀴즈 안내, 두 번 누르기 twice, 칭호 알림 ttlBusy, 도안 링크·PDF 안내, 새 작품 펼치기 pmoIn, 겹친 가구 집기 sqHit), 자판에 가린 칸(kbH), 아이폰 보호 창 사진(put·get), 사람이 많을 때(이웃 모습 십 분에 한 번, 모임터 흩어 묻기, 접속 제한 400, 사진 자리 PHOTO_MB, 주인만 보는 숲 살림 vcKeep·keep·tally)
+- v228: 새 이웃 알리기(S.nb, nbSee·nbL·nbGo, 사흘 이름표와 코코 안내), 옆모습 아이(바늘도치·느린이)의 컵이 입으로(PICM 의 입 자리), 만든 사람에게만 새 의견 수와 서버 자리 알림(vcNew·vcFull, GET news 의 v·s), 수업 창을 키 작은 폰에서 위로 키우고 넘치면 제목을 접음(sup), 눕히면 그림 왼쪽 글 오른쪽

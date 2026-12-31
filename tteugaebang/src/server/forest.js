@@ -1343,6 +1343,7 @@ export class Forest {
   for (const i of l.slice(0, Math.max(0, l.length - 499))) await this.st.delete(i);
   const i = 'vo:' + String(t).padStart(14, '0') + newId();
   await this.st.put(i, {i, t, k, id: h?.id || '', n: h?.n || '', x});
+  this.VT = null;
  }
  webSocketClose(ws) { this.bye(ws); }
  webSocketError(ws) { this.bye(ws); }
@@ -1404,7 +1405,10 @@ export class Forest {
   if (G && p === 'vapid') return out({k: (await this.vapid()).k});
   if (G && p === 'news') {
    const l = this.NW ||= [...(await this.st.list({prefix: 'nw:'})).values()].sort((x, y) => y.t - x.t);
-   return out({l, own: me && OWN.includes(me.id) ? 1 : 0});
+   if (!me || !OWN.includes(me.id)) return out({l, own: 0});
+   // 만든 사람에게만: 의견과 신고가 온 때(새것 세기용), 서버 자리와 오늘 일한 횟수
+   const v = this.VT ||= [...(await this.st.list({prefix: 'vo:'})).keys()].map(k => +k.slice(3, 17)).sort((x, y) => y - x);
+   return out({l, own: 1, v: v.slice(0, 99), s: await this.keep(t)});
   }
   if (G && p === 'voc') {
     if (!me || !OWN.includes(me.id)) return out({own: 0});
@@ -1638,6 +1642,7 @@ export class Forest {
    if (d.del) {
      if (!me || !OWN.includes(me.id) || !/^vo:[0-9]{14}[a-z0-9]{10}$/.test(d.del)) return out({error: 'none'}, 404);
     await this.st.delete(d.del);
+    this.VT = null;
     return out({ok: 1});
    }
    if (this.slow('vo' + await hash(ipOf(req)), 5, 36e5)) return out({error: 'slow'}, 429);

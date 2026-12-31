@@ -609,7 +609,10 @@ Object.assign(WA,{
   try{
    const r=await api('voc');
    const e=$('#vcl');
-   if(r.own&&e)e.innerHTML=(r.s?vcKeep(r.s):'')+`<h3>모인 의견 ${r.l.length}개</h3>${r.l.map(q=>`<div class="twr vcr"><span><b>${esc(q.n||'손님')}${q.k=='r'?' (신고)':''}</b><small>${new Date(q.t).toLocaleString()}</small><p>${esc(q.x)}</p></span><button class="btn" data-a="vocDel" data-id="${q.i}">지우기</button>${q.hd?`<button class="btn" data-a="vocShow" data-id="${q.id}">이 집 다시 보이기</button>`:''}</div>`).join('')}`
+   if(!r.own||!e)return;
+   const was=S.opt.vcR||0;
+   e.innerHTML=(r.s?vcKeep(r.s):'')+`<h3>모인 의견 ${r.l.length}개</h3>${r.l.map(q=>`<div class="twr vcr"><span><b>${esc(q.n||'손님')}${q.k=='r'?' (신고)':''}${q.t>was?' <i class="nwn" role="img" aria-label="새 의견">N</i>':''}</b><small>${new Date(q.t).toLocaleString()}</small><p>${esc(q.x)}</p></span><button class="btn" data-a="vocDel" data-id="${q.i}">지우기</button>${q.hd?`<button class="btn" data-a="vocShow" data-id="${q.id}">이 집 다시 보이기</button>`:''}</div>`).join('')}`;
+   if(r.l[0]?.t>was){S.opt.vcR=r.l[0].t;save();nwDot()}
   }catch(x){}
  },
  async vocGo(q,e,el){

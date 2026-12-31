@@ -314,6 +314,21 @@ function lotWild(x,f,s,l,I,img){
  I.push([Y,()=>img(art('t'+d.c+kd+pm+d.v,()=>pm?palmS(d.c):treeS(d.c,kd,0,d.v),68,106),X,Y,-34,-96,68,106)]);
  for(const[a,b,c]of d.fl)I.push([l.y+b,()=>hwFl(x,l.x+a,l.y+b,c)])
 }
+/* 새 이웃: 우리 숲에 못 보던 집이 생기면 사흘 동안 이름표를 달고, 코코가 한 번 알려 준다. 들러 보면 이름표를 뗀다.
+   S.nb = {f: 숲, l: 이미 아는 집, w: 아직 안 들른 새 집 [{i, n, t, k: 코코가 말했음}]} */
+const nbL=()=>S.nb?.f==S.town?.f?(S.nb?.w||[]).filter(q=>Date.now()-q.t<2592e5):[],
+nbIs=h=>!h.bot&&nbL().some(q=>q.i==h.id);
+function nbSee(l){
+ const o=S.nb,P=l.filter(h=>!h.bot&&h.id!=S.town.id);
+ // 처음이거나 내가 막 이사 왔으면, 지금 있는 집은 다 아는 집으로 친다
+ if(o?.f!=S.town.f){S.nb={f:S.town.f,l:P.map(h=>h.id),w:[]};return save()}
+ const nw=P.filter(h=>!o.l.includes(h.id));
+ if(!nw.length)return;
+ o.l=[...o.l,...nw.map(h=>h.id)].slice(-60);
+ o.w=[...nbL(),...nw.filter(h=>!tkNo(h.id)).map(h=>({i:h.id,n:h.n,t:Date.now()}))].slice(-11);
+ save()
+}
+const nbHi=i=>{if(!S.nb?.w?.some(q=>q.i==i))return;S.nb.w=S.nb.w.filter(q=>q.i!=i);save()};
 async function wood(f,force){
  const w=T.woods.get(f),n=Date.now();
  if(!force&&(T.ask[f]>n||w&&n-w.at<90000))return;
@@ -323,6 +338,7 @@ async function wood(f,force){
   T.last=Math.max(6,r.last);
   T.err=0;
   T.woods.set(f,{at:Date.now(),m:new Map(r.l.map(h=>[h.s,h]))});
+  if(S.town?.f==f)nbSee(r.l);
   if(T.woods.size>14)T.woods.delete(T.woods.keys().next().value);
   if(S.town){twDot(r.gift);palN(r.rq);palCnt(r.fn);T.ml=(r.ml||0)+fmNew()}
  }catch(e){T.err=1;if(!T.told){T.told=1;oops(e)}}
@@ -1099,6 +1115,7 @@ function twDraw(now){
    ]);
    lab.push([fkN(h)+'네',l.x,l.y+18,15,me?'#C24D6B':'#FFFAF5',me?'#fff':'#5A3650']);
    if(h.bot)lab.push(['코코 주민',l.x,l.y-4,10.5,'#F9DB92','#5A3650']);
+   else if(nbIs(h))lab.push(['새 이웃',l.x,l.y-4,10.5,'#F9DB92','#5A3650']);
    if(lit)glow.push([l.x,l.y-69]);
    if(!me&&!h.rest&&!LV.m.has(h.id)&&!T.camps.l.some(q=>q.some(v=>v.i==h.id))&&!(T.camp!=null&&T.pp?.some(v=>v.id==h.id))){
     const d=stand(f,s),
@@ -1834,6 +1851,7 @@ async function house(id,bk,walk){
   if(!$('#sheet').open||shK!=k)return;
  }
  HS=h;
+ nbHi(h.id);
  if(in0)bk=1;
  bk||fx('door');
  const mine=h.mine;
@@ -2074,6 +2092,13 @@ Object.assign(WA,{
   if(!S.town)return joinSheet();
   const d=stand(S.town.f,S.town.s),i=S.town.id;
   Math.hypot(d.x-T.me.x,d.y-T.me.y)<40?house(i):walkTo(d.x,d.y,()=>house(i))
+ },
+ // 새 이웃 집 앞까지 걸어가서 문을 연다
+ nbGo(i){
+  const h=[...T.woods.get(S.town?.f)?.m.values()||[]].find(h=>h.id==i);
+  if(!h)return house(i);
+  const d=stand(h.f||S.town.f,h.s);
+  walkTo(d.x,d.y,()=>house(i))
  },
  twWalk(){const h=HS;T.last=Math.max(T.last,h.f);const d=stand(h.f,h.s);walkTo(d.x,d.y)},
  async twFr(q,e,el){

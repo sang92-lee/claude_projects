@@ -13,6 +13,8 @@ crT=(r=>Array.from({length:128},()=>r()*2-1))(rnd(77)),
 crMv=(x,A,B,c,w,a,s)=>{const n=7,dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy)||1;x.strokeStyle=c;for(const[g,o]of[[w*.86,0],[w*.62,9]]){x.lineWidth=g;x.beginPath();for(let i=0;i<=n;i++){const v=i&&i<n?crT[(s+o+i)&127]*a:0,q=i/n,X=A[0]+dx*q-dy/l*v,Y=A[1]+dy*q+dx/l*v;i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke()}},
 crKd=c=>mix(c,CRI,.88);
 const solo=()=>S.opt.solo!==false;
+// 지금 내 꼬물이가 기본 일곱이면 그 아이의 자리값
+const picMe=()=>{const k=kk(S.me.kind);return isD(k)?picM(k):null};
 const soloZ=()=>Math.max(.8,Math.min(1.72,(G.E-96)/170));
 // 방 안에서 실은 벽 빛을 조금 머금은 색으로
 const roomY=c=>mix(c,skyHour()==22?'#5A5068':'#F1E4D8',.07);
@@ -44,12 +46,13 @@ function drawSolo(x,k,t,art,on,nap='',tk=t){
  x.scale(1,1+(t?Math.sin(t*(on?2.2:1.5))*(on?.008:.012):0));
  x.drawImage(art,bw*fr,0,bw,art.height,BOX[0]*z*k,BOX[1]*z*k,BOX[2]*z*k,BOX[3]*z*k);
  x.restore();
+ const tx=picMe()?.[4]||0;
  if(!nap&&tk){
   const q=kLay(tk,on),s=q.k=='str',v=s?(q.u-.16)/.46:q.k=='cup'?(q.u-.31)/.27:0;
-  if(v>0&&v<1&&q.e)napTx(x,s?'쭉쭉':'호로록',(cx+(49+v*6)*z)*k,(E-6-(62+v*16)*z)*k,13*z*k,Math.min(v*5,(1-v)*2.5))
+  if(v>0&&v<1&&q.e)napTx(x,s?'쭉쭉':'호로록',(cx+(49+v*6+tx)*z)*k,(E-6-(62+v*16)*z)*k,13*z*k,Math.min(v*5,(1-v)*2.5))
  }
  if(nap)napFx(x,nap,(cx+20*z)*k,(E-6-112*z)*k,t,0,1.5*z*k);
- if(!nap&&tk){const q=kUp(tk,on);if(q.e>.6)napTx(x,'짠',(cx+52*z)*k,(E-6-(66+q.u*10)*z)*k,13*z*k,Math.min(1,(q.e-.6)*4))}
+ if(!nap&&tk){const q=kUp(tk,on);if(q.e>.6)napTx(x,'짠',(cx+(52+tx)*z)*k,(E-6-(66+q.u*10)*z)*k,13*z*k,Math.min(1,(q.e-.6)*4))}
  if(!on)return;
  // 글자는 조금씩 떨린다
  const j=t?Math.floor(t*3)%3-1:0,
@@ -625,9 +628,10 @@ function cupPaws(x,k,paw,cx,hy,z,L,A,B){
  c=cupPh(L.u),
  T=CUP(),
  sip=c.sip,
- mY=hy-(15+sip*13-Math.max(0,Math.min(30,eyeY()+86))*Math.min(1,.5+sip*.5))*z,
+ M=picMe()?.[3]||[0,0],
+ mY=hy+M[1]*z*c.X-(15+sip*13-Math.max(0,Math.min(30,eyeY()+86))*Math.min(1,.5+sip*.5))*z,
  cz=z*(1.3-.12*c.X),
- tX=T[0]+(cx-3*z-T[0])*c.X,
+ tX=T[0]+(cx+(M[0]-3)*z-T[0])*c.X,
  tY=T[1]+(mY-T[1])*c.Y,
  hX=tX+17.500*cz,
  hY=tY,

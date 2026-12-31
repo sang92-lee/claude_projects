@@ -304,6 +304,11 @@ dialog:has(#dwrap){height:min(94dvh,900px);overflow:hidden}.sh:has(#dwrap){heigh
 :is(.nwr,.nwb) .btn:focus-visible,.nwf .ck:focus-within{outline:3px solid var(--main);outline-offset:2px}
 .nwf .ck:focus-within{border-radius:10px}
 .nwf .ck:has(input:not(:focus-visible)){outline:0}
+
+/* 뜨기 화면의 낮은 단추: 모양은 그대로, 누르는 넓이만 위아래로 넓힌다 */
+.hm .hd button{position:relative}.hm .hd button::after{content:"";position:absolute;inset:-7px 0}
+/* 단추와 탭 글자는 길게 눌러도 선택되지 않는다 */
+#tabs,button,summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* 어두운 화면에서 삼성 브라우저가 중간 밝기 글자를 더 어둡게 바꿔서, 중요한 글자는 거의 흰색으로 둔다 */
 :root.night{--hn:#FFF1F4;--hs:#F0E6EC;--sub:#EADFE6;--berry:#FFE6EC}
 :root.night #tabs button:not([aria-current]){opacity:.6}
@@ -533,7 +538,7 @@ a.btn{display:grid;place-items:center;text-decoration:none;box-sizing:border-box
 .phk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;min-height:150px;border:2px dashed #E3C9C4;border-radius:18px;background:#fff;color:#8A6F7C;font:600 14.5px var(--f);padding:14px;margin:6px 0 4px;overflow:hidden;position:relative}
 .phk.sm{min-height:84px;flex-direction:row;margin-top:10px}.phk svg{width:32px;height:32px;fill:none;stroke:#C24D6B;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .phk.on{border:0;padding:0;min-height:0}.phk.on img{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:18px}.phk.on span{position:absolute;right:10px;bottom:10px;background:#fffffff2;border-radius:999px;padding:7px 13px;font-size:13px;color:#3B2A36;box-shadow:0 1px 4px #4d3a4a2e}
-.bta{display:block;width:100%;border:0;border-radius:16px;background:#fff;padding:14px;font:500 15.5px/1.6 var(--f);color:#3B2A36;resize:none}
+.bta{display:block;width:100%;border:0;border-radius:16px;background:#fff;padding:14px;font:500 16px/1.6 var(--f);color:#3B2A36;resize:none}
 .qpa{display:flex;align-items:baseline;justify-content:center;gap:8px;background:#fff;border-radius:16px;padding:10px 14px}.qpa input{width:84px;border:0;background:none;text-align:center;font:800 34px var(--f);color:#3B2A36;padding:0}.qpa input::placeholder{color:#E3D3D0}.qpa b{font:700 16px var(--f);color:#8A6F7C}
 .nt{background:#F6EAE6;border-radius:14px;padding:11px 14px;margin:14px 0;font-size:13px;line-height:1.6;color:#7A6470}
 .qpu{margin-bottom:0}

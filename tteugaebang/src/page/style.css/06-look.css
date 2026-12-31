@@ -133,3 +133,8 @@ dialog:has(#dwrap){height:min(94dvh,900px);overflow:hidden}.sh:has(#dwrap){heigh
 :is(.nwr,.nwb) .btn:focus-visible,.nwf .ck:focus-within{outline:3px solid var(--main);outline-offset:2px}
 .nwf .ck:focus-within{border-radius:10px}
 .nwf .ck:has(input:not(:focus-visible)){outline:0}
+
+/* 뜨기 화면의 낮은 단추: 모양은 그대로, 누르는 넓이만 위아래로 넓힌다 */
+.hm .hd button{position:relative}.hm .hd button::after{content:"";position:absolute;inset:-7px 0}
+/* 단추와 탭 글자는 길게 눌러도 선택되지 않는다 */
+#tabs,button,summary{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}

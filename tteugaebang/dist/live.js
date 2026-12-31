@@ -536,7 +536,7 @@ const tkFit=()=>{
  e.style.bottom=(k>80?k+8:Math.max(0,innerHeight-(n||innerHeight))+12)+'px'
 };
 if(window.visualViewport)for(const q of['resize','scroll'])visualViewport.addEventListener(q,tkFit);
-const tkShut=()=>{$('.chb')?.remove();$('.town')?.classList.remove('chat','kb')};
+const tkShut=()=>{$('.chb')?.remove();$('.town')?.classList.remove('chat','kb');nav()};
 // 글을 쓰는 동안만 걷기 단추를 숨긴다. 마을을 만지면 자판이 접히고 창은 남아서 말하며 걸을 수 있다
 // 창 안의 단추를 눌러도 자판이 접히지 않게 한다. 접히면 단추가 내려가서 첫 누름이 빗나간다
 document.addEventListener('mousedown',e=>{if(e.target.closest?.('.chb button')&&document.activeElement?.matches('.chb input'))e.preventDefault()});
@@ -565,7 +565,8 @@ Object.assign(WA,{
   $('.town').insertAdjacentHTML('beforeend',`<form class="chb"><div class="chl" role="log"></div><div class="chi"><input maxlength="40" enterkeyhint="send" autocomplete="off" aria-label="할 말" placeholder="근처 사람에게 말하기"><button class="chs">보내기</button><button type="button" class="chx" data-a="tkShut" aria-label="말하기 닫기">×</button></div><small${(S.opt.tkh||0)<3?(S.opt.tkh=(S.opt.tkh||0)+1,save(),''):' hidden'}>근처 사람에게만 보이고 1분 뒤에 사라져요. 보내기 전에 코코가 살펴봐요.</small></form>`);
   tkLog();
   $('.chb input').focus();
-  tkFit()
+  tkFit();
+  nav()
  },
  tkShut,
  tkWho(n){

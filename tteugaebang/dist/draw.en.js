@@ -679,7 +679,7 @@ Object.assign(WA,{
   dCopy(u)
  },
  dGet(){
-  sheet(`<h2>Get a friend's drawing</h2><p class="muted">Paste the link your friend sent you here. If you installed the app on your home screen, this is the way to get it.</p><textarea id="dpaste" rows="4" style="width:100%" aria-label="Link from your friend"></textarea><button class="btn main" style="width:100%;margin-top:12px" data-a="dPaste">Get</button>${S.pals.length?`<p class="pl" style="margin-top:20px">Visiting friends (tap to send home)</p><div class="pick">${S.pals.map((d,i)=>`<button type="button" class="cr" data-a="dBye" data-id="${i}">${dFace(d.k)}${esc(d.n)}</button>`).join('')}</div>`:''}`)
+  sheet(`<h2>Get a friend's drawing</h2><p class="muted">Paste the link your friend sent you here. If you installed the app on your home screen, this is the way to get it.</p><textarea id="dpaste" rows="4" style="width:100%;font-size:16px" aria-label="Link from your friend"></textarea><button class="btn main" style="width:100%;margin-top:12px" data-a="dPaste">Get</button>${S.pals.length?`<p class="pl" style="margin-top:20px">Visiting friends (tap to send home)</p><div class="pick">${S.pals.map((d,i)=>`<button type="button" class="cr" data-a="dBye" data-id="${i}">${dFace(d.k)}${esc(d.n)}</button>`).join('')}</div>`:''}`)
  },
  dPaste(){const g=dRead($('#dpaste').value);g?dHello(g):toast('That\'s not a Knitwood drawing link')},
  dTake(){

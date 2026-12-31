@@ -739,7 +739,7 @@ let obx=null;
 function needOnb(){return!S.opt.ob&&!S.town&&!S.projects.length&&!S.yarns.length}
 // 앱을 지웠다 깔아도 기록이 폰에 남아 있으면 처음 화면을 건너뛰므로, 계정이 없는 사람에게는 한 번 로그인 화면을 보여준다
 function needLg(){return!needOnb()&&!S.acct&&!S.opt.lg}
-function onbEnd(){S.opt.ob=S.opt.lg=1;save();obx=null;const e=$('#onb');if(e){e.classList.add('bye');setTimeout(()=>e.remove(),320)}}
+function onbEnd(){S.opt.ob=S.opt.lg=1;save();obx=null;if(typeof nav=='function')nav();const e=$('#onb');if(e){e.classList.add('bye');setTimeout(()=>e.remove(),320)}}
 function onb(){
  const again=needLg();
  if(!needOnb()&&!again)return;
@@ -753,6 +753,7 @@ function onb(){
 }
 function onbDraw(){
  const e=$('#onb');
+ if(typeof nav=='function')setTimeout(nav);
  if(!e||!obx)return;
  const s=obx.s,
  me=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{knit:true,yarn:'#8FB3CC',len:20})}</svg>`,

@@ -1,6 +1,6 @@
 // 안드로이드 앱(위젯, 상단 알림)과 잇는 곳. 앱 안에서 열렸을 때만 움직인다
 const NV=window.TteuNative,NVX=!!NV?.hear;
-let nvS='',nvP='',nvT,nvReady=0;
+let nvS='',nvP='',nvT,nvReady=0,nvTi={k:'',u:''};
 const nvMe=async p=>{
  const c=await bake(`<svg viewBox="-60 -166 120 184">${critter(S.me.kind,S.me.color,{yarn:p?pcol(p):'#C24D6B',cloth:S.me.cloth,acc:S.me.acc,sz:S.me.sz,len:26,seed:5})}</svg>`,360,552);
  return c.toDataURL('image/png').split(',')[1]
@@ -9,6 +9,8 @@ function nvPush(){
  if(!NV||!nvReady)return;
  clearTimeout(nvT);
  nvT=setTimeout(async()=>{
+  const tk=S.tt?.on;
+  if(TTL[tk]&&nvTi.k!=tk&&typeof ttlPng=='function'){nvTi={k:tk,u:''};ttlPng(tk).then(u=>{if(nvTi.k==tk&&u){nvTi.u=u;nvPush()}}).catch(()=>{})}
   const t=S.timer,
   p=t?P(t.pid):cur(),
   o=JSON.stringify(p?{
@@ -27,7 +29,8 @@ function nvPush(){
    td:Math.round((S.days?.[dk()]?.[U(p)=='cm'?'cm':'rows']||0)*10)/10,
    tk:dk(),
    tt:TTL[S.tt?.on]?.n||'',
-   tl:TTL[S.tt?.on]?.t||0
+   tl:TTL[S.tt?.on]?.t||0,
+   ti:TTL[tk]&&nvTi.k==tk?nvTi.u:''
   }:{p:''});
   if(o!=nvS){nvS=o;NV.setState(o)}
   const k=JSON.stringify([S.me,p&&pcol(p)]);
@@ -157,7 +160,7 @@ const nvOld=t=>sheet(`<h2>앱을 새로 받아 주세요</h2><p class="muted">${
 
 // 예전 앱 파일을 쓰는 사람에게 새 위젯을 한 번만 알린다 (앱의 위젯 판 번호가 2보다 작을 때)
 function nvNew(){
- if(!NV||(NV.wv?NV.wv():1)>=2||S.opt.wv>=2||!S.projects.length||$('#sheet').open)return;
- S.opt.wv=2;save();
- sheet(`<h2>위젯이 새로워졌어요</h2><p>홈 화면 위젯에 페이스, 오늘 뜬 단, 칭호가 보이고 되돌리기 단추가 생겼어요. 새 앱 파일을 받아 설치하면 바뀌어요. 기록은 그대로예요.</p><div class="row"><button class="btn main" data-a="apk">새 앱 파일 받기</button></div>`)
+ if(!NV||(NV.wv?NV.wv():1)>=3||S.opt.wv>=3||!S.projects.length||$('#sheet').open)return;
+ S.opt.wv=3;save();
+ sheet(`<h2>위젯이 새로워졌어요</h2><p>홈 화면 위젯의 칭호가 실에 매단 꼬리표로 바뀌었어요. 새 앱 파일을 받아 설치하면 바뀌어요. 기록은 그대로예요.</p><div class="row"><button class="btn main" data-a="apk">새 앱 파일 받기</button></div>`)
 }

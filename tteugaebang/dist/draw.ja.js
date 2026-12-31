@@ -679,7 +679,7 @@ Object.assign(WA,{
   dCopy(u)
  },
  dGet(){
-  sheet(`<h2>友だちの絵を受け取る</h2><p class="muted">友だちが送ってくれたリンクをここに貼りつけてください。ホーム画面に追加したアプリでは、この方法で受け取ります。</p><textarea id="dpaste" rows="4" style="width:100%" aria-label="友だちが送ったリンク"></textarea><button class="btn main" style="width:100%;margin-top:12px" data-a="dPaste">受け取る</button>${S.pals.length?`<p class="pl" style="margin-top:20px">遊びに来た友だち（押すとお見送り）</p><div class="pick">${S.pals.map((d,i)=>`<button type="button" class="cr" data-a="dBye" data-id="${i}">${dFace(d.k)}${esc(d.n)}</button>`).join('')}</div>`:''}`)
+  sheet(`<h2>友だちの絵を受け取る</h2><p class="muted">友だちが送ってくれたリンクをここに貼りつけてください。ホーム画面に追加したアプリでは、この方法で受け取ります。</p><textarea id="dpaste" rows="4" style="width:100%;font-size:16px" aria-label="友だちが送ったリンク"></textarea><button class="btn main" style="width:100%;margin-top:12px" data-a="dPaste">受け取る</button>${S.pals.length?`<p class="pl" style="margin-top:20px">遊びに来た友だち（押すとお見送り）</p><div class="pick">${S.pals.map((d,i)=>`<button type="button" class="cr" data-a="dBye" data-id="${i}">${dFace(d.k)}${esc(d.n)}</button>`).join('')}</div>`:''}`)
  },
  dPaste(){const g=dRead($('#dpaste').value);g?dHello(g):toast('あみもりの絵のリンクではありません')},
  dTake(){

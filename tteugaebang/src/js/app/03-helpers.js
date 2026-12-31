@@ -72,7 +72,8 @@ function sheet(h){
 // 방(room.js)은 나중에 오는 파일이라, 와 있을 때만 묻는다
 const inRm=q=>typeof rmIn=='function'&&rmIn(q);
 let shOk=0;
-const close=()=>{if($('#sheet').open){shOk=1;$('#sheet').close()}};
+let tabHold=0;
+const close=()=>{if($('#sheet').open){shOk=1;$('#sheet').close();const t=$('#tabs');if(t){t.style.pointerEvents='none';clearTimeout(tabHold);tabHold=setTimeout(()=>t.style.pointerEvents='',350)}}};
 // ×나 창 바깥을 눌렀을 때: 집 안에서 연 창이면 방으로 돌아간다. 방에서는 문으로 걸어 나간다
 function shX(){
  const i=bkUp.findIndex(q=>q[0]=='hs');
@@ -83,16 +84,27 @@ function shX(){
 // 한 걸음 뒤로. 폰의 뒤로 가기와 Esc가 같이 쓴다
 function shBk(){
  if(bkMe?.[0]=='edu'&&edT())A.edTab(0);
- else if(inRm())$('.sqv.ed')?WA.sqEd():rmBack();
+ else if(inRm())$('.sqv.ed')?WA.sqEd():$('.rf.ct')?WA.rfTalk():rmBack();
  else if(bkUp.length)bkGo();
- else close()
+ else{
+  // 쓰던 글이 있으면 한 번은 붙잡는다
+  const t=Date.now();
+  if(t-shDt<400)return 1;
+  if(shDirty()&&t-shDt>4000){shDt=t;hap(8);toast('쓰던 글이 있어요. 한 번 더 누르면 닫혀요');return 1}
+  shDt=0;close()
+ }
 }
+let shDt=0;
+const shDirty=()=>[...document.querySelectorAll('#sheet textarea,#sheet input[type=text],#sheet input:not([type])')].some(e=>!e.disabled&&!e.readOnly&&e.value.trim()&&e.value!=e.defaultValue);
+// 틀린 값(빈 칸, 음수)이라 저장이 안 될 때: 접힌 줄을 펴고 그 칸을 보여 주며 알린다
+let ivT=0;
+document.addEventListener('invalid',e=>{const t=e.target,d=t.closest?.('details');if(d)d.open=true;clearTimeout(ivT);ivT=setTimeout(()=>{t.scrollIntoView?.({block:'center'});t.focus?.();toast('적은 값을 다시 확인해 주세요')},30)},true);
 // 안드로이드 크롬의 뒤로 가기는 온 길을 안 거치고 창을 통째로 닫는다. 그래서 여기서 한 걸음으로 바꾼다
 // 연달아 누르면 못 막게 되는데(cancelable이 거짓), 그때는 닫힌 뒤에 다시 연다
 $('#sheet').addEventListener('cancel',e=>{if(e.target.id=='sheet'&&e.cancelable){e.preventDefault();shBk()}});
 $('#sheet').addEventListener('close',()=>{if(shOk)shOk=0;else if(bkUp.length||inRm(1)||bkMe?.[0]=='edu'&&edT()){$('#sheet').showModal();shBk()}});
 addEventListener('DOMContentLoaded',()=>$('#sheet').addEventListener('close',()=>{if($('#sheet .stc,#sheet .edo,#sheet .crl'))spkOff()}));
-$('#sheet').addEventListener('click',e=>{if(e.target.id=='sheet')shX()});
+$('#sheet').addEventListener('click',e=>{if(e.target.id=='sheet'){if(!inRm()&&shDirty())return toast('쓰던 글이 있어요. 닫으려면 ×를 눌러 주세요');shX()}});
 // 창 안에서 누르는 동안은 창이 줄었다 늘었다 하지 않는다. 다른 창으로 넘어가면 풀린다
 $('#sheet').addEventListener('click',e=>{const d=e.currentTarget;if(d.open)d.style.minHeight=`min(${d.offsetHeight}px,90dvh)`},true);
 const day=k=>S.days[k]||={sec:0,rows:0};

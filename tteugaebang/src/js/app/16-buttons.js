@@ -22,13 +22,16 @@ const A={
   if(r.outcome!='accepted')toast('나중에 설정에서도 설치할 수 있어요')
  },
  noinst(){noInst=true;try{localStorage.setItem('tteu-noinst','1')}catch(e){}inst();toast('설정에서 언제든 설치할 수 있어요')},
- tab:id=>{
+ tab:id=>{const tabY=A._ty||={};
   if(id!='town'&&T.camp!=null)campOut();
   const lv=tab=='town'&&id!='town';
-  if(id=='cal'&&tab!='cal'){calM=new Date();calD=null}tab=id;
+  // 다른 탭에 다녀와도 보던 자리 그대로. 같은 탭을 다시 누르면 맨 위(달력은 이번 달)로
+  const same=tab==id;
+  if(!same)tabY[tab]=scrollY;
+  if(id=='cal'&&same){calM=new Date();calD=null}tab=id;
   if(lv){T.amb=null;T.joy=null;sound()}
   render();
-  scrollTo(0,0);
+  scrollTo(0,same?0:tabY[id]||0);
  },
  inc:()=>bump(view?P(view.id):cur(),1),
  dec:()=>bump(view?P(view.id):cur(),-1),
@@ -323,7 +326,7 @@ document.addEventListener('submit',e=>{
  if(k=='r'){const p=P(id);if(d.rows===''&&p.rows)return toast('몇 단인지 적어 주세요');close();setRows(p,U(p)=='cm'?r1(Math.max(0,+d.rows||0)):n(d.rows))}
  if(k=='y'){
   let y=Y(id);
-  if(!d.name.trim())return;
+  if(!d.name.trim())return toast('실 이름을 적어 주세요');
   if(!y){y={id:uid()};S.yarns.unshift(y)}
   Object.assign(y,{name:d.name.trim(),color:hex(d.color),qty:d.qty,ov:0,out:0,brand:d.brand.trim(),lot:d.lot.trim(),memo:d.memo.trim(),loc:(d.loc||'').trim()});
   noCal(y.id);

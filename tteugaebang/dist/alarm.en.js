@@ -81,7 +81,7 @@ Object.assign(A,{
   if(a.on)toast(`Rings in ${alIn(a.at)}`);
   alSync(a.on)
  },
- alDel(id){AL.l=AL.l.filter(a=>a.id!=id);alSave();alUI();hap('tick');toast('Alarm deleted');alSync()},
+ alDel(id,e,el){if(el&&!el.dataset.y){el.dataset.y=1;setTimeout(()=>delete el.dataset.y,4000);hap(8);return toast('Tap again to delete the alarm')}AL.l=AL.l.filter(a=>a.id!=id);alSave();alUI();hap('tick');toast('Alarm deleted');alSync()},
  alOff(){alStop()},
  alZz(){const a=alR;alStop();const t=Date.now()+6e5;if(a)alAdd(alM(t),0,a.n,t)}
 });
@@ -113,6 +113,7 @@ function alRing(a){
  if(!d){d=document.createElement('dialog');d.id='ring';d.addEventListener('cancel',e=>{e.preventDefault();alStop()});document.body.append(d)}
  d.innerHTML=`<svg viewBox="-40 -44 80 84" aria-hidden="true"><g class="rgb"><path d="M-22 26L-28 35M22 26L28 35" stroke="#8A5A34" stroke-width="6" stroke-linecap="round"/><circle cx="-19" cy="-27" r="10" fill="#F2B84B" stroke="#8A5A34" stroke-width="3"/><circle cx="19" cy="-27" r="10" fill="#F2B84B" stroke="#8A5A34" stroke-width="3"/><circle r="29" fill="#FFFAF5" stroke="#8A5A34" stroke-width="5"/><circle cx="-10" cy="-3" r="2.600" fill="#4B2E42"/><circle cx="10" cy="-3" r="2.600" fill="#4B2E42"/><path d="M-5 4q5 6 10 0" fill="none" stroke="#4B2E42" stroke-width="2.600" stroke-linecap="round"/><circle cx="-16" cy="5" r="4" fill="#F29AA5"/><circle cx="16" cy="5" r="4" fill="#F29AA5"/></g></svg><h2>${a.n?esc(a.n):'Ring ring, it\'s time'}</h2><p class="muted">${alT(a.m)}</p><button class="btn main wd" data-a="alOff">Stop</button><button class="btn wd" data-a="alZz">Again in 10 min</button>`;
  if(!d.open)d.showModal();
+ nav();
  paint(d);
  backs();
  const go=n=>{if(alR!=a)return;if(n>=26)return;alTune();hap([90,70,90,70,160]);alS=setTimeout(go,2300,n+1)};
@@ -122,7 +123,7 @@ function alRing(a){
  shut();
  setTimeout(shut,4000)
 }
-function alStop(){alR=null;clearTimeout(alS);const d=$('#ring');if(d?.open)d.close();if('vibrate'in navigator)navigator.vibrate(0)}
+function alStop(){alR=null;clearTimeout(alS);const d=$('#ring');if(d?.open)d.close();nav();if('vibrate'in navigator)navigator.vibrate(0)}
 function alTick(){
  const n=Date.now();
  let f=0;

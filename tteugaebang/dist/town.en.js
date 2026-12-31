@@ -2182,3 +2182,23 @@ Object.assign(WA,{
 });
 // 마을 정보는 조금 늦게 올 수 있어 몇 번 본다
 for(const t of[2500,9000,30000])setTimeout(()=>{try{if(typeof S=='object'&&S)ttlCheck(1)}catch(e){}},t);
+
+// 새 칭호 알림: 알림 밖을 누르면 바로 사라져 밑의 단추를 가리지 않는다
+document.addEventListener('pointerdown',e=>{if(document.querySelector('.ttln')&&!e.target.closest?.('.ttln'))ttlBye()},true);
+
+// 위젯에 넘길 칭호 꼬리표 그림. 지도 증표와 같은 그림을 크게 구워 글자까지 얹는다
+async function ttlPng(key){
+ const q=TTL[key],k=6;
+ if(!q)return'';
+ try{await document.fonts.ready}catch(e){}
+ const w=ttlW(document.createElement('canvas').getContext('2d'),k,q.n),p=ttlPlate(key,k,w);
+ try{await ttlHead(key,Math.round(26*k),1)}catch(e){}
+ await new Promise(r=>setTimeout(r));
+ const c=document.createElement('canvas');
+ c.width=p.width;c.height=p.height;
+ const x=c.getContext('2d');
+ x.drawImage(p,0,0);
+ x.font=`600 ${10.6*k}px ${TTLF}`;x.fillStyle='#4B3345';x.textAlign='center';x.textBaseline='middle';
+ x.fillText(q.n,(1.5+w/2+9.5)*k,(3.5+15.5/2+.6)*k);
+ return c.toDataURL('image/png').split(',')[1]
+}

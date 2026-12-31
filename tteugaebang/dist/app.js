@@ -171,7 +171,8 @@ function sheet(h){
 // 방(room.js)은 나중에 오는 파일이라, 와 있을 때만 묻는다
 const inRm=q=>typeof rmIn=='function'&&rmIn(q);
 let shOk=0;
-const close=()=>{if($('#sheet').open){shOk=1;$('#sheet').close()}};
+let tabHold=0;
+const close=()=>{if($('#sheet').open){shOk=1;$('#sheet').close();const t=$('#tabs');if(t){t.style.pointerEvents='none';clearTimeout(tabHold);tabHold=setTimeout(()=>t.style.pointerEvents='',350)}}};
 // ×나 창 바깥을 눌렀을 때: 집 안에서 연 창이면 방으로 돌아간다. 방에서는 문으로 걸어 나간다
 function shX(){
  const i=bkUp.findIndex(q=>q[0]=='hs');
@@ -182,16 +183,27 @@ function shX(){
 // 한 걸음 뒤로. 폰의 뒤로 가기와 Esc가 같이 쓴다
 function shBk(){
  if(bkMe?.[0]=='edu'&&edT())A.edTab(0);
- else if(inRm())$('.sqv.ed')?WA.sqEd():rmBack();
+ else if(inRm())$('.sqv.ed')?WA.sqEd():$('.rf.ct')?WA.rfTalk():rmBack();
  else if(bkUp.length)bkGo();
- else close()
+ else{
+  // 쓰던 글이 있으면 한 번은 붙잡는다
+  const t=Date.now();
+  if(t-shDt<400)return 1;
+  if(shDirty()&&t-shDt>4000){shDt=t;hap(8);toast('쓰던 글이 있어요. 한 번 더 누르면 닫혀요');return 1}
+  shDt=0;close()
+ }
 }
+let shDt=0;
+const shDirty=()=>[...document.querySelectorAll('#sheet textarea,#sheet input[type=text],#sheet input:not([type])')].some(e=>!e.disabled&&!e.readOnly&&e.value.trim()&&e.value!=e.defaultValue);
+// 틀린 값(빈 칸, 음수)이라 저장이 안 될 때: 접힌 줄을 펴고 그 칸을 보여 주며 알린다
+let ivT=0;
+document.addEventListener('invalid',e=>{const t=e.target,d=t.closest?.('details');if(d)d.open=true;clearTimeout(ivT);ivT=setTimeout(()=>{t.scrollIntoView?.({block:'center'});t.focus?.();toast('적은 값을 다시 확인해 주세요')},30)},true);
 // 안드로이드 크롬의 뒤로 가기는 온 길을 안 거치고 창을 통째로 닫는다. 그래서 여기서 한 걸음으로 바꾼다
 // 연달아 누르면 못 막게 되는데(cancelable이 거짓), 그때는 닫힌 뒤에 다시 연다
 $('#sheet').addEventListener('cancel',e=>{if(e.target.id=='sheet'&&e.cancelable){e.preventDefault();shBk()}});
 $('#sheet').addEventListener('close',()=>{if(shOk)shOk=0;else if(bkUp.length||inRm(1)||bkMe?.[0]=='edu'&&edT()){$('#sheet').showModal();shBk()}});
 addEventListener('DOMContentLoaded',()=>$('#sheet').addEventListener('close',()=>{if($('#sheet .stc,#sheet .edo,#sheet .crl'))spkOff()}));
-$('#sheet').addEventListener('click',e=>{if(e.target.id=='sheet')shX()});
+$('#sheet').addEventListener('click',e=>{if(e.target.id=='sheet'){if(!inRm()&&shDirty())return toast('쓰던 글이 있어요. 닫으려면 ×를 눌러 주세요');shX()}});
 // 창 안에서 누르는 동안은 창이 줄었다 늘었다 하지 않는다. 다른 창으로 넘어가면 풀린다
 $('#sheet').addEventListener('click',e=>{const d=e.currentTarget;if(d.open)d.style.minHeight=`min(${d.offsetHeight}px,90dvh)`},true);
 const day=k=>S.days[k]||={sec:0,rows:0};
@@ -1287,7 +1299,8 @@ const hG=()=>+isApp();
 let hd=0,hWait=null,hBusy=false;
 // 교실에서 다른 칸을 보고 있으면 뒤로 가기가 먼저 '준비' 칸으로 돌아온다
 const edT=()=>bkMe?.[0]=='edu'?+([...document.querySelectorAll('.edk button')].findIndex(e=>e.getAttribute('aria-selected')=='true')>0):bkUp.some(q=>q[0]=='edu')?+((ED.v?ED.i:Math.max(0,EDU.findIndex(e=>!S.edu?.[e.i])))>=EDC[1][3]):0;
-const layers=()=>hG()+($('#cp').open?1:0)+(tab=='town'&&T.camp!=null)+!!view+($('#sheet').open?1+bkUp.length+edT():0)+(typeof BC!='undefined'&&!!BC);
+const obOn=()=>typeof obx!='undefined'&&!!obx&&!!obx.s&&!!$('#onb');
+const layers=()=>hG()+!!$('#ring')?.open+obOn()+!!$('.chb')+($('#cp').open?1:0)+(tab=='town'&&T.camp!=null)+!!view+($('#sheet').open?1+bkUp.length+edT():0)+(typeof BC!='undefined'&&!!BC);
 function nav(){
  $('#app').inert=!!view||typeof BC!='undefined'&&!!BC;
  clearTimeout(hWait);
@@ -1300,8 +1313,11 @@ addEventListener('popstate',e=>{
  hd=e.state?.d||0;
  if(hBusy){hBusy=false;nav();return}clearTimeout(hWait);
  for(let i=0;i<9&&layers()>hd;i++){
-  if($('#cp').open)$('#cp').close();
-  else if($('#sheet').open){if(inRm()){shBk();nav();break}shBk()}
+  if($('#ring')?.open)alStop();
+  else if($('#cp').open)$('#cp').close();
+  else if($('#sheet').open){if(inRm()){shBk();nav();break}if(shBk()===1)break}
+  else if(obOn()){WA.oBack();break}
+  else if($('.chb'))tkShut();
   else if(BC)bcOff();
   else if(view)A.closeV();
   else if(T.camp!=null)campOut();
@@ -1366,7 +1382,7 @@ const cache=new Map(),calm=matchMedia('(prefers-reduced-motion:reduce)');
 const keepC=(K,v)=>{cache.set(K,v);if(cache.size>90)cache.delete(cache.keys().next().value);return v};
 async function sprite(k,c,o){
  if(o.knit===false)o={...o,home:true};
- const K=[k,c,o.yarn,o.cloth,o.acc,o.len,o.knit,o.hook,o.focus,o.big,G.k,JSON.stringify(o.sz||0)].join();
+ const K=[k,c,o.yarn,o.cloth,o.acc,o.len,o.knit,o.hook,o.focus,o.big,G.k,JSON.stringify(o.sz||0),+!!dPic(k)].join();
  if(cache.has(K))return cache.get(K);
  const q=Math.min(3,G.k*dpr())*(o.big?1.8:.95);
  return keepC(K,await bake(sheetOf(k,c,o),BOX[2]*3*q,BOX[3]*q))
@@ -2008,7 +2024,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>계정과 설정</h2>${nwNew()?`<div class="grp">${NWR()}</div>`:''}<div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'손님')}</b><small>${S.acct?`${esc(S.acct)} 계정으로 로그인했어요`:'아직 로그인하지 않았어요'}</small></span></div>${S.town?gon('nameS','이름 바꾸기','뜨숲에서 부르는 이름, 한 번만'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','집 열쇠 보기')+gon('twLeave','뜨숲에서 이사 가기','집을 비우고 나가요'):''}</div>
  <h3>뜨는 동안</h3><div class="grp">${grw('단 적었는지 물어보기','뜨는 중에 한동안 단을 안 적으면',pick('opt.ask',o.ask,[[0,'끄기'],[20,'20분'],[30,'30분'],[60,'1시간']]))}${grw('손목 쉬기 알림','화면을 켜둔 동안',pick('opt.brk',o.brk,[[0,'끄기'],[20,'20분'],[40,'40분'],[60,'1시간']]))}${swr('opt.hap',o.hap!==false,'누를 때 톡 진동')}${S.town?swr('opt.fm',o.fm!==false,'코코 주민 쪽지 받기'):''}${gon('alSheet','알람','벽시계를 눌러도 열려요')}${gon('snd','소리','음악, 배경 소리, 바늘 소리')}</div>
  <h3>뜨숲 마을</h3><div class="grp">${swr('opt.mm',o.mm!==false,'작은 지도 보이기')}${swr('opt.ch',o.ch!==false,'다른 사람 말 보이기')}${S.blk?.length?gon('tkList','말을 안 보는 사람',`${S.blk.length}명`):''}</div>
- <h3>앱</h3><div class="grp">${nwNew()?'':NWR()}${gon('voc','의견 보내기','불편한 점이나 바라는 것을 알려 주세요')}${gon('tpRe','사용법 다시 보기','탭을 처음 누를 때처럼 하나씩 알려 드려요')}${gon('prv','개인정보 안내','무엇을 저장하고 누구에게 보이는지')}${grw('언어 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','홈 화면에 위젯 놓기','앱을 안 열고도 한 단을 적어요'):'':(AND?'':gon('install','홈 화면에 설치하기','앱처럼 바로 열려요'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','앱 설치하기','위젯과 뜨는 중 알림이 돼요'):''}<details class="gr fz"><summary>파일로 따로 저장하기</summary><p class="muted">${S.backup?`마지막 저장: ${dk(S.backup)}`:'계정과 별도로, 모든 기록을 파일 하나로 받아둘 수 있어요.'}</p><div class="row"><button class="btn" data-a="backup">파일로 저장</button><button class="btn" data-a="restore">불러오기</button></div><button class="btn wd" data-a="snaps">며칠 전으로 되돌리기</button></details></div><p class="muted ver">${'뜨숲'} 220</p>`)
+ <h3>앱</h3><div class="grp">${nwNew()?'':NWR()}${gon('voc','의견 보내기','불편한 점이나 바라는 것을 알려 주세요')}${gon('tpRe','사용법 다시 보기','탭을 처음 누를 때처럼 하나씩 알려 드려요')}${gon('prv','개인정보 안내','무엇을 저장하고 누구에게 보이는지')}${grw('언어 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','홈 화면에 위젯 놓기','앱을 안 열고도 한 단을 적어요'):'':(AND?'':gon('install','홈 화면에 설치하기','앱처럼 바로 열려요'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','앱 설치하기','위젯과 뜨는 중 알림이 돼요'):''}<details class="gr fz"><summary>파일로 따로 저장하기</summary><p class="muted">${S.backup?`마지막 저장: ${dk(S.backup)}`:'계정과 별도로, 모든 기록을 파일 하나로 받아둘 수 있어요.'}</p><div class="row"><button class="btn" data-a="backup">파일로 저장</button><button class="btn" data-a="restore">불러오기</button></div><button class="btn wd" data-a="snaps">며칠 전으로 되돌리기</button></details></div><p class="muted ver">${'뜨숲'} 221</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -2347,13 +2363,16 @@ const A={
   if(r.outcome!='accepted')toast('나중에 설정에서도 설치할 수 있어요')
  },
  noinst(){noInst=true;try{localStorage.setItem('tteu-noinst','1')}catch(e){}inst();toast('설정에서 언제든 설치할 수 있어요')},
- tab:id=>{
+ tab:id=>{const tabY=A._ty||={};
   if(id!='town'&&T.camp!=null)campOut();
   const lv=tab=='town'&&id!='town';
-  if(id=='cal'&&tab!='cal'){calM=new Date();calD=null}tab=id;
+  // 다른 탭에 다녀와도 보던 자리 그대로. 같은 탭을 다시 누르면 맨 위(달력은 이번 달)로
+  const same=tab==id;
+  if(!same)tabY[tab]=scrollY;
+  if(id=='cal'&&same){calM=new Date();calD=null}tab=id;
   if(lv){T.amb=null;T.joy=null;sound()}
   render();
-  scrollTo(0,0);
+  scrollTo(0,same?0:tabY[id]||0);
  },
  inc:()=>bump(view?P(view.id):cur(),1),
  dec:()=>bump(view?P(view.id):cur(),-1),
@@ -2648,7 +2667,7 @@ document.addEventListener('submit',e=>{
  if(k=='r'){const p=P(id);if(d.rows===''&&p.rows)return toast('몇 단인지 적어 주세요');close();setRows(p,U(p)=='cm'?r1(Math.max(0,+d.rows||0)):n(d.rows))}
  if(k=='y'){
   let y=Y(id);
-  if(!d.name.trim())return;
+  if(!d.name.trim())return toast('실 이름을 적어 주세요');
   if(!y){y={id:uid()};S.yarns.unshift(y)}
   Object.assign(y,{name:d.name.trim(),color:hex(d.color),qty:d.qty,ov:0,out:0,brand:d.brand.trim(),lot:d.lot.trim(),memo:d.memo.trim(),loc:(d.loc||'').trim()});
   noCal(y.id);

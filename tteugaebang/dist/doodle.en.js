@@ -402,6 +402,9 @@ function picKnit(P,{yarn='#AE3A5B',len=12,pose='',hook=false}={}){
  }
  return`<g stroke-linecap="round" stroke-linejoin="round">${o}${hand(lh)}${hand(rh)}</g>`
 }
+// 원화 그림이 도착하면: 임시 그림으로 구워 둔 것을 버리고 뜨기 화면(같이 있기)을 다시 그린다
+let picFT=0;
+const picFresh=()=>{clearTimeout(picFT);picFT=setTimeout(()=>{try{if(typeof cache!='undefined')cache.clear();if(typeof room=='function')room()}catch(e){}},80)};
 /* 원화 그림. f=파일 이름 앞머리, 정사각 그림(352px, 도장만 240px)을 x -66, y -126 에 한 변 132 로 놓는다(발끝이 y=0) */
 const PICQ=['s','kb','b','r','st','l','h','hb'],PICV=2,
 PICF=new Map(['deol','doto','somae','namu','dochi','jatu'].map((f,i)=>[DOOS[i][0],{f:'f-'+f,kit:PKIT[f],ok:0,u(q){return`${this.f}-${q}.png?v=${PICV}`}}])),
@@ -413,7 +416,7 @@ picH=(P,q)=>`<ellipse cx="2" cy="5" rx="44" ry="6" fill="#2b2018" opacity=".17"/
 PICM={deol:[-73,'#9FD06E',1],doto:[-69,'#F6DE9E',.92],somae:[-71,'#7DB9EA',1],namu:[-66,'#A9744E',.92],dochi:[-69,'#FFEBCB',.85],jatu:[-73,'#FFF7E8',.92]},
 picM=k=>{const P=PICF.get(dMap(k));return P&&P.ok?PICM[P.f.slice(2)]:null},
 picN={b:'b',U:'b',F:'l'};
-for(const P of PICF.values()){let n=0;for(const q of PICQ){const i=new Image;i.onload=()=>{if(++n==PICQ.length){P.ok=1;typeof tArt!='undefined'&&tArt.clear()}};i.src=P.u(q)}}
+for(const P of PICF.values()){let n=0;for(const q of PICQ){const i=new Image;i.onload=()=>{if(++n==PICQ.length){P.ok=1;typeof tArt!='undefined'&&tArt.clear();picFresh()}};i.src=P.u(q)}}
 
 const dUnd=s=>s.t=='f'||s.t=='p'&&s.w==9&&s.p.length>1,
 dLastU=S=>{let k=0;S.forEach((s,i)=>{if(i&&dUnd(s))k=i});return k};

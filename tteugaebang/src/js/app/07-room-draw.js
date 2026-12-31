@@ -288,7 +288,8 @@ const hG=()=>+isApp();
 let hd=0,hWait=null,hBusy=false;
 // 교실에서 다른 칸을 보고 있으면 뒤로 가기가 먼저 '준비' 칸으로 돌아온다
 const edT=()=>bkMe?.[0]=='edu'?+([...document.querySelectorAll('.edk button')].findIndex(e=>e.getAttribute('aria-selected')=='true')>0):bkUp.some(q=>q[0]=='edu')?+((ED.v?ED.i:Math.max(0,EDU.findIndex(e=>!S.edu?.[e.i])))>=EDC[1][3]):0;
-const layers=()=>hG()+($('#cp').open?1:0)+(tab=='town'&&T.camp!=null)+!!view+($('#sheet').open?1+bkUp.length+edT():0)+(typeof BC!='undefined'&&!!BC);
+const obOn=()=>typeof obx!='undefined'&&!!obx&&!!obx.s&&!!$('#onb');
+const layers=()=>hG()+!!$('#ring')?.open+obOn()+!!$('.chb')+($('#cp').open?1:0)+(tab=='town'&&T.camp!=null)+!!view+($('#sheet').open?1+bkUp.length+edT():0)+(typeof BC!='undefined'&&!!BC);
 function nav(){
  $('#app').inert=!!view||typeof BC!='undefined'&&!!BC;
  clearTimeout(hWait);
@@ -301,8 +302,11 @@ addEventListener('popstate',e=>{
  hd=e.state?.d||0;
  if(hBusy){hBusy=false;nav();return}clearTimeout(hWait);
  for(let i=0;i<9&&layers()>hd;i++){
-  if($('#cp').open)$('#cp').close();
-  else if($('#sheet').open){if(inRm()){shBk();nav();break}shBk()}
+  if($('#ring')?.open)alStop();
+  else if($('#cp').open)$('#cp').close();
+  else if($('#sheet').open){if(inRm()){shBk();nav();break}if(shBk()===1)break}
+  else if(obOn()){WA.oBack();break}
+  else if($('.chb'))tkShut();
   else if(BC)bcOff();
   else if(view)A.closeV();
   else if(T.camp!=null)campOut();
@@ -367,7 +371,7 @@ const cache=new Map(),calm=matchMedia('(prefers-reduced-motion:reduce)');
 const keepC=(K,v)=>{cache.set(K,v);if(cache.size>90)cache.delete(cache.keys().next().value);return v};
 async function sprite(k,c,o){
  if(o.knit===false)o={...o,home:true};
- const K=[k,c,o.yarn,o.cloth,o.acc,o.len,o.knit,o.hook,o.focus,o.big,G.k,JSON.stringify(o.sz||0)].join();
+ const K=[k,c,o.yarn,o.cloth,o.acc,o.len,o.knit,o.hook,o.focus,o.big,G.k,JSON.stringify(o.sz||0),+!!dPic(k)].join();
  if(cache.has(K))return cache.get(K);
  const q=Math.min(3,G.k*dpr())*(o.big?1.8:.95);
  return keepC(K,await bake(sheetOf(k,c,o),BOX[2]*3*q,BOX[3]*q))

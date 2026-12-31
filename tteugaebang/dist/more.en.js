@@ -242,6 +242,7 @@ document.addEventListener('submit',e=>{
  e.preventDefault();
  const d=Object.fromEntries(new FormData(f)),p=P(f.dataset.id),n=x=>Math.max(0,Math.floor(+x||0));
  if(!p)return;
+ if(k=='pt'&&!d.n.trim())toast('Please enter a part name.');
  if(k=='pt'&&d.n.trim())ptMake(p,d.n.trim());
  if(k=='pe'){
   // 이 창을 여는 동안 이어폰이나 위젯으로 센 단은 그대로 둔다. 숫자를 직접 고쳤을 때만 바꾼다

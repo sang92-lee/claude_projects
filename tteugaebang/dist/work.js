@@ -550,6 +550,11 @@ const WA={
  async noPic(id){const p=P(id),o=p.pic;p.pic='';p.noAuto=1;save();render();openP(id);await del('blob',o)}
 };
 let rdP=null;
+// 물음 창에서 뒤로 가면 적던 창으로 돌아간다. 적은 숫자는 그대로 둔다
+const rowsAgain=(id,n)=>()=>{rdP=null;if(cur()?.id!=id)return close();rowsSheet();const i=$('#sheet form[data-f=r]')?.elements.namedItem('rows');if(i)i.value=n};
+// 물음에 답하지 않고 닫아 버렸을 때: 오늘 뜬 것인지 묻던 숫자는 넣지 않았다고 알려 준다. ($ 는 뒤에 오는 묶음에 있어서 여기서는 못 쓴다)
+// 닫힘 알림은 한 박자 늦게 온다: 적던 창이 닫히고 물음 창이 이미 떠 있을 때 오는 알림은 앞 창의 것이니 넘긴다
+document.querySelector('#sheet').addEventListener('close',()=>{if(document.querySelector('#sheet').open)return;const q=rdP;rdP=null;if(q&&q[2])toast('방금 적은 숫자는 넣지 않았어요')});
 // 갓 만든 작품에 한꺼번에 넣은 단: 전에 떠 둔 것이면 오늘 기록·보물에 넣지 않고 작품 단수만 맞춘다
 WA.rowOld=()=>{const q=rdP;rdP=null;close();const p=q&&P(q[0]);if(!p)return;p.rows=q[1];p.lt=Date.now();save();render();toast(`${q[1]}${U(p)}부터 이어 떠요. 오늘 기록에는 넣지 않았어요`)};
 WA.rowNow=()=>{const q=rdP;rdP=null;close();if(q&&P(q[0]))setRows(P(q[0]),q[1],1)};
@@ -557,8 +562,8 @@ WA.rowDn=()=>{const q=rdP;rdP=null;close();if(q&&P(q[0]))setRows(P(q[0]),q[1],1)
 function setRows(p,n,sure){
  const d=r1(n-p.rows),u=U(p);
  if(!d)return toast(`${n}${u} 그대로예요`);
- if(d<=-3&&!sure){rdP=[p.id,n];return sheet(`<h2>${n}${u}로 줄일까요?</h2><p>지금 ${p.rows}${u}예요. ${r1(-d)}${u} 줄어들어요.</p><div class="row"><button class="btn" data-a="close">그대로 두기</button><button class="btn main" data-a="rowDn">줄이기</button></div>`.replace('단로','단으로'))}
- if(!sure&&!p.rows&&d>=10&&!S.timer&&!p.pq&&!p.sec&&p.created&&Date.now()-p.created<864e5&&!(day(dk()).w||{})[p.id]?.r){rdP=[p.id,n];return sheet(`<h2>오늘 뜬 건가요?</h2><p>전에 떠 둔 것이면 오늘 기록에는 넣지 않을게요.</p><div class="row"><button class="btn" data-a="rowNow">오늘 떴어요</button><button class="btn main" data-a="rowOld">전에 떠 둔 거예요</button></div>`)}
+ if(d<=-3&&!sure){rdP=[p.id,n];sheet(`<h2>${n}${u}로 줄일까요?</h2><p>지금 ${p.rows}${u}예요. ${r1(-d)}${u} 줄어들어요.</p><div class="row"><button class="btn" data-a="close">그대로 두기</button><button class="btn main" data-a="rowDn">줄이기</button></div>`.replace('단로','단으로'));bkUp=[['rws',rowsAgain(p.id,n)]];return nav()}
+ if(!sure&&!p.rows&&d>=10&&!S.timer&&!p.pq&&!p.sec&&p.created&&Date.now()-p.created<864e5&&!(day(dk()).w||{})[p.id]?.r){rdP=[p.id,n,1];sheet(`<h2>오늘 뜬 건가요?</h2><p>전에 떠 둔 것이면 오늘 기록에는 넣지 않을게요.</p><div class="row"><button class="btn" data-a="rowNow">오늘 떴어요</button><button class="btn main" data-a="rowOld">전에 떠 둔 거예요</button></div>`);bkUp=[['rws',rowsAgain(p.id,n)]];return nav()}
  bump(p,d);
  const pq=p.pq,pc=d>0&&pq&&Date.now()-pq.t<9e5?pcAdd(p,pq.s,d):0;
  if(pc){save();return pcShow(p,pq.s,d,pc)}

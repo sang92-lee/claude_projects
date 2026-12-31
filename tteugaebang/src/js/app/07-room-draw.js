@@ -57,7 +57,7 @@ function guests(t=Date.now()){
   for(let a=g0;a<g0+R;a++){
    const u=L[a%L.length],m=(t-(a-R+1)*st)/6e4;
    if(a>=g0+L.length||gap&&m<1)continue;
-   const s=at[a%R],i=DOOS.findIndex(d=>d[0]==dMap(u.k)),g=GUESTS[(i<0?6+a%7:i)*7%45],n=Math.floor(a/R),
+   const s=at[a%R],i=DOOS.findIndex(d=>d[0]==dMap(u.k)),g=GUESTS[i==6?36:(i<0?6+a%7:i)*7%45],/* 느린이(일곱째)는 아주 긴 목도리를 뜬다 */n=Math.floor(a/R),
    row=Math.min(g.goal,8+Math.floor(rnd(n*7+s*31+5)()*g.goal*.55)+Math.floor(m*.45));
    o.push({...g,k:u.k,name:u.name,y:YP[(s*3+(i<0?2:i))%8],seat:s,row,l:10+Math.round(row/g.goal*13)*2,min:Math.floor(m)+1})
   }

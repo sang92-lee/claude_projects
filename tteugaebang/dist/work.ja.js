@@ -550,6 +550,11 @@ const WA={
  async noPic(id){const p=P(id),o=p.pic;p.pic='';p.noAuto=1;save();render();openP(id);await del('blob',o)}
 };
 let rdP=null;
+// 물음 창에서 뒤로 가면 적던 창으로 돌아간다. 적은 숫자는 그대로 둔다
+const rowsAgain=(id,n)=>()=>{rdP=null;if(cur()?.id!=id)return close();rowsSheet();const i=$('#sheet form[data-f=r]')?.elements.namedItem('rows');if(i)i.value=n};
+// 물음에 답하지 않고 닫아 버렸을 때: 오늘 뜬 것인지 묻던 숫자는 넣지 않았다고 알려 준다. ($ 는 뒤에 오는 묶음에 있어서 여기서는 못 쓴다)
+// 닫힘 알림은 한 박자 늦게 온다: 적던 창이 닫히고 물음 창이 이미 떠 있을 때 오는 알림은 앞 창의 것이니 넘긴다
+document.querySelector('#sheet').addEventListener('close',()=>{if(document.querySelector('#sheet').open)return;const q=rdP;rdP=null;if(q&&q[2])toast('いま入れた数字は保存していません')});
 // 갓 만든 작품에 한꺼번에 넣은 단: 전에 떠 둔 것이면 오늘 기록·보물에 넣지 않고 작품 단수만 맞춘다
 WA.rowOld=()=>{const q=rdP;rdP=null;close();const p=q&&P(q[0]);if(!p)return;p.rows=q[1];p.lt=Date.now();save();render();toast(`${q[1]}${U(p)}から続けます。今日の記録には入れていません`)};
 WA.rowNow=()=>{const q=rdP;rdP=null;close();if(q&&P(q[0]))setRows(P(q[0]),q[1],1)};
@@ -557,8 +562,8 @@ WA.rowDn=()=>{const q=rdP;rdP=null;close();if(q&&P(q[0]))setRows(P(q[0]),q[1],1)
 function setRows(p,n,sure){
  const d=r1(n-p.rows),u=U(p);
  if(!d)return toast(`${n}${u}のままです`);
- if(d<=-3&&!sure){rdP=[p.id,n];return sheet(`<h2>${n}${u}に減らしますか？</h2><p>今は${p.rows}${u}です。${r1(-d)}${u}減ります。</p><div class="row"><button class="btn" data-a="close">そのままにする</button><button class="btn main" data-a="rowDn">減らす</button></div>`.replace('段に','段に'))}
- if(!sure&&!p.rows&&d>=10&&!S.timer&&!p.pq&&!p.sec&&p.created&&Date.now()-p.created<864e5&&!(day(dk()).w||{})[p.id]?.r){rdP=[p.id,n];return sheet(`<h2>今日編んだ分ですか？</h2><p>前に編んであった分なら、今日の記録には入れません。</p><div class="row"><button class="btn" data-a="rowNow">今日編みました</button><button class="btn main" data-a="rowOld">前に編んだ分です</button></div>`)}
+ if(d<=-3&&!sure){rdP=[p.id,n];sheet(`<h2>${n}${u}に減らしますか？</h2><p>今は${p.rows}${u}です。${r1(-d)}${u}減ります。</p><div class="row"><button class="btn" data-a="close">そのままにする</button><button class="btn main" data-a="rowDn">減らす</button></div>`.replace('段に','段に'));bkUp=[['rws',rowsAgain(p.id,n)]];return nav()}
+ if(!sure&&!p.rows&&d>=10&&!S.timer&&!p.pq&&!p.sec&&p.created&&Date.now()-p.created<864e5&&!(day(dk()).w||{})[p.id]?.r){rdP=[p.id,n,1];sheet(`<h2>今日編んだ分ですか？</h2><p>前に編んであった分なら、今日の記録には入れません。</p><div class="row"><button class="btn" data-a="rowNow">今日編みました</button><button class="btn main" data-a="rowOld">前に編んだ分です</button></div>`);bkUp=[['rws',rowsAgain(p.id,n)]];return nav()}
  bump(p,d);
  const pq=p.pq,pc=d>0&&pq&&Date.now()-pq.t<9e5?pcAdd(p,pq.s,d):0;
  if(pc){save();return pcShow(p,pq.s,d,pc)}

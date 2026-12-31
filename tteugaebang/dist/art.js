@@ -106,7 +106,8 @@ const furOf=(k,c)=>{
 // 작은 그림의 코바늘: 오른손이 바늘을 넣었다 뺐다 한다
 const hookS=(pose,y,ln='#5B7F9C')=>`<g transform="translate(${pose=='R'?6:pose=='L'?-5:0} ${pose=='R'?-3:0})"><path d="M31-25L-5-38M-5-38q-6-3-5 3" fill="none" stroke="${ln}" stroke-width="4.6" stroke-linecap="round"/><path d="M31-25L-5-38" fill="none" stroke="#C6DCEA" stroke-width="2" stroke-linecap="round"/><path d="M33-24L21-29" fill="none" stroke="#E58A9A" stroke-width="6" stroke-linecap="round"/><ellipse cx="4" cy="-35" rx="3" ry="5.500" fill="none" stroke="${mix(y,'#3a1a28',.2)}" stroke-width="2.4"/></g><path d="M-21-35Q-14-46 ${pose=='R'?0:-9}-39" fill="none" stroke="${y}" stroke-width="2.200" stroke-linecap="round"/>`;
 // 예전 동물 친구들은 모두 꼬물이로 바꿔 보여준다
-const kk=k=>isD(k)?k:DOOS[(Object.keys(KINDS).indexOf(k)+DOOS.length)%DOOS.length][0];
+// 처음 여섯에게만 이어 준다. 뒤에 온 아이(느린이)가 생겨도 예전 동물이 누구로 보이는지는 그대로다
+const kk=k=>isD(k)?k:DOOS[(Object.keys(KINDS).indexOf(k)+6)%6][0];
 function critter(k,c,{yarn='#AE3A5B',cloth='#4F86A6',acc='',len=12,knit=true,seed=3,pose='',focus=false,paws=true,sz={},hook=false,home=false}={}){
  k=kk(k);
  if(isD(k))return doodle(k,{yarn,len,knit,pose,paws,hook,home});
@@ -240,7 +241,7 @@ function tgAt(i){
  return i>3?{x:196+(tgN()>5?(i-4.5)*76*f:0),y:-107*f-4,z:(tgN()>5?.46:.5)*f,r:0}:i<2?{x:196+g*(192-61*Math.min(.8,.7*f)),y:-1,z:Math.min(.8,.7*f),r:g*-1.5}:{x:196+g*(56+27*f),y:-75*f,z:.54*f,r:0}
 }
 // 내 키(그림 속 높이)가 작은 아이일수록 조금 크게 앉는다
-const tgH=()=>{const P=dPic(S.me.kind);return P?{deol:128,doto:163,somae:112,namu:163,dochi:152,jatu:118}[P.f.slice(2)]:150},
+const tgH=()=>{const P=dPic(S.me.kind);return P?{deol:128,doto:163,somae:112,namu:163,dochi:152,jatu:118,neurin:133}[P.f.slice(2)]:150},
 tgMe=()=>({x:196,y:-6,z:tgLow()?Math.max(.42,Math.min(.62,(tgV()-4)/tgH())):Math.min(.78,94/tgH())*tgF(),r:0});
 function nest({room,hour,stash,frames,E,h}){
  const k=sky(hour,room.sky),nt=k.n,eve=hour>=17&&!nt,base=WALLS[room.wall]||WALLS['살구'];

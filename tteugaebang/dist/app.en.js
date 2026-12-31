@@ -184,6 +184,7 @@ function shX(){
 function shBk(){
  if(bkMe?.[0]=='edu'&&edT())A.edTab(0);
  else if(inRm())$('.sqv.ed')?WA.sqEd():$('.rf.ct')?WA.rfTalk():rmBack();
+ else if(typeof rmVw=='function'&&rmVw()&&rmBackV())return 1;
  else if(bkUp.length)bkGo();
  else{
   // 쓰던 글이 있으면 한 번은 붙잡는다
@@ -1068,7 +1069,7 @@ function guests(t=Date.now()){
   for(let a=g0;a<g0+R;a++){
    const u=L[a%L.length],m=(t-(a-R+1)*st)/6e4;
    if(a>=g0+L.length||gap&&m<1)continue;
-   const s=at[a%R],i=DOOS.findIndex(d=>d[0]==dMap(u.k)),g=GUESTS[(i<0?6+a%7:i)*7%45],n=Math.floor(a/R),
+   const s=at[a%R],i=DOOS.findIndex(d=>d[0]==dMap(u.k)),g=GUESTS[i==6?36:(i<0?6+a%7:i)*7%45],/* 느린이(일곱째)는 아주 긴 목도리를 뜬다 */n=Math.floor(a/R),
    row=Math.min(g.goal,8+Math.floor(rnd(n*7+s*31+5)()*g.goal*.55)+Math.floor(m*.45));
    o.push({...g,k:u.k,name:u.name,y:YP[(s*3+(i<0?2:i))%8],seat:s,row,l:10+Math.round(row/g.goal*13)*2,min:Math.floor(m)+1})
   }
@@ -2024,7 +2025,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>Account and settings</h2>${nwNew()?`<div class="grp">${NWR()}</div>`:''}<div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'Guest')}</b><small>${S.acct?`Logged in as ${esc(S.acct)}`:'Not logged in yet'}</small></span></div>${S.town?gon('nameS','Change name','Your name in Knitwood, one change only'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','See home key')+gon('twLeave','Move out of Knitwood','Leave your house and move out'):''}</div>
  <h3>While knitting</h3><div class="grp">${grw('Ask if I logged my rows','When no rows are added for a while',pick('opt.ask',o.ask,[[0,'Off'],[20,'20 min'],[30,'30 min'],[60,'1 hour']]))}${grw('Wrist break reminder','While the screen is on',pick('opt.brk',o.brk,[[0,'Off'],[20,'20 min'],[40,'40 min'],[60,'1 hour']]))}${swr('opt.hap',o.hap!==false,'Buzz on tap')}${S.town?swr('opt.fm',o.fm!==false,'Get notes from Coco residents'):''}${gon('alSheet','Alarm','You can also tap the wall clock')}${gon('snd','Sound','Music, background, needles')}</div>
  <h3>Knitwood village</h3><div class="grp">${swr('opt.mm',o.mm!==false,'Show mini map')}${swr('opt.ch',o.ch!==false,'Show what others say')}${S.blk?.length?gon('tkList','People you muted',`${S.blk.length} here`):''}</div>
- <h3>App</h3><div class="grp">${nwNew()?'':NWR()}${gon('voc','Send feedback','Tell us what\'s awkward or what you\'d like')}${gon('tpRe','Show the tips again','Shows each tab\'s tips one by one again')}${gon('prv','Privacy','What we save and who can see it')}${grw('Language','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','Put a widget on the home screen','Count a row without opening the app'):'':(AND?'':gon('install','Install on home screen','Opens right away, like an app'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','Install the app','Widgets and a knitting timer notification'):''}<details class="gr fz"><summary>Save separately as a file</summary><p class="muted">${S.backup?`Last saved: ${dk(S.backup)}`:'Apart from your account, you can also save all your records as a single file.'}</p><div class="row"><button class="btn" data-a="backup">Save as file</button><button class="btn" data-a="restore">Load</button></div><button class="btn wd" data-a="snaps">Go back a few days</button></details></div><p class="muted ver">${'Knitwood'} 225</p>`)
+ <h3>App</h3><div class="grp">${nwNew()?'':NWR()}${gon('voc','Send feedback','Tell us what\'s awkward or what you\'d like')}${gon('tpRe','Show the tips again','Shows each tab\'s tips one by one again')}${gon('prv','Privacy','What we save and who can see it')}${grw('Language','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','Put a widget on the home screen','Count a row without opening the app'):'':(AND?'':gon('install','Install on home screen','Opens right away, like an app'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','Install the app','Widgets and a knitting timer notification'):''}<details class="gr fz"><summary>Save separately as a file</summary><p class="muted">${S.backup?`Last saved: ${dk(S.backup)}`:'Apart from your account, you can also save all your records as a single file.'}</p><div class="row"><button class="btn" data-a="backup">Save as file</button><button class="btn" data-a="restore">Load</button></div><button class="btn wd" data-a="snaps">Go back a few days</button></details></div><p class="muted ver">${'Knitwood'} 226</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다

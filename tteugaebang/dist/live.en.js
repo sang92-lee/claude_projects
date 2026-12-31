@@ -80,7 +80,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){const w=LV
 function lvDraw(x,I,lab,see,t,dt,now){
  for(const o of LV.m.values()){
   const dx=o.tx-o.x,dy=o.ty-o.y,d=Math.hypot(dx,dy),w=d>1.5;
-  if(w){const q=Math.min(1,o.sp*dt/d);o.x+=dx*q;o.y+=dy*q;o.w=now}
+  if(w){const q=Math.min(1,o.sp*dt/d);o.x+=dx*q;o.y+=dy*q;o.w=now;if(Math.abs(dx)>3)o.dr=dx<0?-1:1}
   const h=o.h,wk=now-(o.w||-1e9)<140;
   if(!h||!see(o.x,o.y,60,110))continue;
   I.push([
@@ -98,6 +98,7 @@ function lvDraw(x,I,lab,see,t,dt,now){
     x.save();
     x.translate(o.x,o.y-j-(wk?0:seatUp(o.x,o.y)));
     x.rotate(wk&&t?Math.sin(now/95+1)*.09:0);
+    if(sdTurn(h.k,o.dr))x.scale(-1,1);
     const ph=o.i.charCodeAt(0)%9,nz=wk?'':napOf(ph,true);
     napPose(x,nz,t,ph);
     x.drawImage(a,b*napFr(nz,t,ph,((t+o.i.charCodeAt(0))*.31)%1<.05?2:kn&&t?Math.floor(t*2.4+ph)%2:0),0,b,a.height,BOX[0]*.5,BOX[1]*.5,BOX[2]*.5,BOX[3]*.5);

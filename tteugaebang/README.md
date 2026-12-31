@@ -226,3 +226,4 @@
 - v223: 집·빈 터 자리 엇갈림(town/01-map.js lotsOf, 세기 LOTJ=1, 서버는 칸 번호만 써서 그대로), 시작 화면 제목은 이름만 로즈+크림 테두리(hello.js)
 - v224: 우편함 쪽지 모양(18-notes.css, town/06-mailbox.js), 빈 터 일부 감추기(town/01-map.js lotHide·lotShut, 보이는 빈 터가 다 차면 열림, 서버 그대로)·숲 벤치·코코 비켜서기, 마을 구경 알아서 따라가기(coco.js), 방석은 뒤끝 기준으로 앞뒤(room.js rmGeo)
 - v225: 지도 바깥 숲(town/02d-map-wild.js, 미리 구움), 새 작품 창 접는 칸·붙어 다니는 뜨러 가기(work/02-new-project.js, 19-check-fixes.css), 온보딩 그림 hello*.jpg 다시 구움, 퀴즈 팻말·아래 벤치를 작은 숲으로 옮김, 실 어림값 표시 p.bla(stash/05-use-up.js), rfKeep 은 열린 창에서만
+- v226: 일곱째 아이 느린이(실뭉치를 진 달팽이, 파일 열쇠 neurin: doodle.js DOOS·PKIT·PICF·PICM, hello.js 자리 여섯), 옆모습 아이는 가는 쪽을 봄(sdOf·sdTurn), 모닥불 실 끝은 바늘에(kitEnd), 이웃 방 뒤로 두 번(rmBackV), 단수 물음 창에서 뒤로 가면 적던 창(rowsAgain)

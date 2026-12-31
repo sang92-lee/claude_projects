@@ -85,6 +85,7 @@ function shX(){
 function shBk(){
  if(bkMe?.[0]=='edu'&&edT())A.edTab(0);
  else if(inRm())$('.sqv.ed')?WA.sqEd():$('.rf.ct')?WA.rfTalk():rmBack();
+ else if(typeof rmVw=='function'&&rmVw()&&rmBackV())return 1;
  else if(bkUp.length)bkGo();
  else{
   // 쓰던 글이 있으면 한 번은 붙잡는다

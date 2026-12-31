@@ -245,7 +245,7 @@ function campLay(x,ci,d,f,{I,lab,img,t,now}){
  ]);
  const Z=.6,
  who=(h,X,Y,me,s)=>{
-  const ph=s*1.7,sd=X<cx||me?-1:1;
+  const ph=s*1.7,sd=X<cx||me?-1:1,tn=Math.abs(X-cx)>12&&sdTurn(h.k,cx-X);/* 옆모습 아이는 불 쪽을 본다 */
   I.push([
    Y,
    ()=>{
@@ -279,37 +279,50 @@ function campLay(x,ci,d,f,{I,lab,img,t,now}){
     go=gk=='k',
     b=a.width/6,
     nz=me?napMe():napOf(s,true),
-    fr=napFr(nz,t,ph,(t*.29+ph*.37)%1<.045?2:go?Math.floor(bt)%2:gk=='tug'&&ge>.25?(sd<0?4:5):gk=='look'&&ge>.3?3:0),
+    // 원화 아이의 바늘 자리. 실뭉치는 뜨개가 있는 쪽에, 가운데서 뜨면 실이 걸린 오른 바늘 쪽에 둔다
+    kt=dPic(h.k)?.kit,
+    m1=tn?-1:1,
+    kc=kt?(kt.lp[0]+kt.lp[2])/2*m1*Z:0,
+    ys=kt?Math.abs(kc)>8?Math.sign(kc):m1:sd,
+    fr=napFr(nz,t,ph,(t*.29+ph*.37)%1<.045?2:go?Math.floor(bt)%2:gk=='tug'&&ge>.25?(kt||sd>0?5:4):gk=='look'&&ge>.3?3:0),
     nod=go?Math.sin(bt*Math.PI)*.8:gk=='look'?0:gk=='cnt'?Math.abs(Math.sin(gu*Math.PI*4))*2.8*Math.min(1,ge*3):0,
-    lean=nz?0:gk=='tug'?-sd*ge*.085:gk=='look'?sd*ge*.05:0,
+    lean=nz?0:gk=='tug'?-ys*ge*.085:gk=='look'?ys*ge*.05:0,
     br=1+Math.sin(t*1.5+ph)*.008,
-    hop=me&&T.bump&&now-T.bump<360?Math.sin((now-T.bump)/360*Math.PI)*9:0;
+    hop=me&&T.bump&&now-T.bump<360?Math.sin((now-T.bump)/360*Math.PI)*9:0,
+    m0=kt&&x.getTransform();
     x.save();
     x.translate(X,Y-2-hop-(here?fireHop(now,s):0));
     x.rotate(Math.sin(t*.8+ph)*.012+lean);
-    x.scale(1,br);
+    x.scale(tn?-1:1,br);
     napPose(x,nz,t,ph);
     x.drawImage(a,b*fr,0,b,a.height,BOX[0]*Z,BOX[1]*Z+nod,BOX[2]*Z,BOX[3]*Z);
+    const mt=kt&&m0.invertSelf().multiplySelf(x.getTransform());
     x.restore();
     napFx(x,nz,X+10,Y-68,t,ph,1.1);
     // 실뭉치에서 손까지 이어진 실. 한 번 당길 때마다 실뭉치가 구른다
     const pull=go?Math.max(0,Math.sin(bt*Math.PI/2))**6:gk=='tug'?Math.abs(Math.sin(gu*Math.PI*2))*ge*1.7:0,
-    bx=X+sd*31+pull*sd*-2,
+    bx=X+ys*Math.max(31,Math.abs(kc)+10)+pull*ys*-2,
     by=Y+3-pull*2,
-    tg=gk=='tug'&&ge>.25&&!nz,
-    hx=X+sd*(tg?30:9)*Z,
-    hy=Y-(tg?38:34)*Z;
+    tg=gk=='tug'&&ge>.25&&!nz;
+    let hx=X+sd*(tg?30:9)*Z,hy=Y-(tg?38:34)*Z,wx=0,wy=0;
+    if(kt){
+     const e=kitEnd(kt,h.hk,['L','R','b','U','TL','TR'][fr]),at=(u,v)=>[mt.a*u*Z+mt.c*(v*Z+nod)+mt.e,mt.b*u*Z+mt.d*(v*Z+nod)+mt.f];
+     [hx,hy]=at(e[0],e[1]);
+     // 바늘을 가로질러 한 번 감는다
+     if(e[2]||e[3]){const[a1,a2]=at(e[0]-e[3]*5,e[1]+e[2]*5);wx=a1-hx;wy=a2-hy;if(wy<0){wx=-wx;wy=-wy}}
+    }
     for(const[c,w]of[[mix(h.y,'#3a1a28',.45),2.6],[h.y,1.5]]){
      x.strokeStyle=c;
      x.lineWidth=w;
      x.beginPath();
-     x.moveTo(bx-sd*3,by-6);
-     x.quadraticCurveTo(X+sd*25,Y-8-pull*9+Math.sin(t*1.2+ph),hx,hy);
+     x.moveTo(bx-ys*3,by-6);
+     if(kt){x.quadraticCurveTo((bx+hx)/2+ys*4,Math.max(hy+9,(by+hy)/2+3)-pull*6+Math.sin(t*1.2+ph),hx+wx,hy+wy);x.lineTo(hx-wx,hy-wy)}
+     else x.quadraticCurveTo(X+sd*25,Y-8-pull*9+Math.sin(t*1.2+ph),hx,hy);
      x.stroke()
     }
     x.save();
     x.translate(bx,by);
-    x.rotate((go||gk=='tug'?Math.floor(bt/2)*.5+pull*.5:ph)*sd);
+    x.rotate((go||gk=='tug'?Math.floor(bt/2)*.5+pull*.5:ph)*ys);
     yarnCv(x,yarnL(h.y,[],0,{s:1}),0,0,8.8);
     x.restore()
    }

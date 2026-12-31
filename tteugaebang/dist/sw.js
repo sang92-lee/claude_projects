@@ -7,19 +7,19 @@ PICS='q1.bd0f4 q2.c5fb1 q3.c7621 q4.b9dc2 q5.ac3cf q6.bddb0 ta1.f9d9b ta2.3b40e 
 F=[
  './',
  'index.html',
- 'style.css?v=225',
- 'boot.js?v=225',
- 'hello.js?v=225',
- 'load.js?v=225',
- 'roomart.js?v=225',
- ...['art','doodle','work','stash','draw','nap','town','room','tree','dex','mini','camp','live','app','more','ham','nat','coco','alarm','learn','share','help'].map(n=>n+X+'.js?v=225'),
+ 'style.css?v=226',
+ 'boot.js?v=226',
+ 'hello.js?v=226',
+ 'load.js?v=226',
+ 'roomart.js?v=226',
+ ...['art','doodle','work','stash','draw','nap','town','room','tree','dex','mini','camp','live','app','more','ham','nat','coco','alarm','learn','share','help'].map(n=>n+X+'.js?v=226'),
  'manifest'+X+'.webmanifest',
- 'hello-bg.jpg?v=1','hello-h1.png?v=1','hello-h2.png?v=1','hello-h3.png?v=1','hello-h4.png?v=1','hello-h5.png?v=1','hello-h6.png?v=1','hello-k1.png?v=1','hello-k2.png?v=1','hello-k3.png?v=1','hello-k4.png?v=1','hello-k5.png?v=1','hello-k6.png?v=1','hello-s'+(X||'.ko')+'.png?v=1','hello-t'+(X||'.ko')+'.png?v=1',
- 'icon-192.png?v=225',
+ 'hello-bg.jpg?v=1','hello-h1.png?v=1','hello-h2.png?v=1','hello-h3.png?v=1','hello-h4.png?v=1','hello-h5.png?v=1','hello-h6.png?v=1','hello-h7.png?v=1','hello-k1.png?v=1','hello-k2.png?v=1','hello-k3.png?v=1','hello-k4.png?v=1','hello-k5.png?v=1','hello-k6.png?v=1','hello-k7.png?v=1','hello-s'+(X||'.ko')+'.png?v=1','hello-t'+(X||'.ko')+'.png?v=1',
+ 'icon-192.png?v=226',
  'icon-192.png',
  'icon-512.png',
  'icon-mask.png',
- ...['deol','doto','somae','namu','dochi','jatu'].flatMap(n=>['s','kb','b','r','st','l','h','hb'].map(q=>`f-${n}-${q}.png?v=2`))
+ ...['deol','doto','somae','namu','dochi','jatu','neurin'].flatMap(n=>['s','kb','b','r','st','l','h','hb'].map(q=>`f-${n}-${q}.png?v=2`))
 ],
 // 수업 그림과 소리는 쓸 때 받는다. 받은 뒤에는 번호가 바뀔 때까지 폰에 둔다
 LZ=['knit.m4a?v=a737e','fire.m4a?v=5fabc',...PICS.split(' ').map(n=>(n=n.split('.'),'h-'+n[0]+'.webp?v='+n[1]))],

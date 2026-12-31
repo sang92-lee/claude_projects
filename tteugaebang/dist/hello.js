@@ -1,5 +1,5 @@
 // 여는 화면도 캔버스에 그린다 (다크 모드 브라우저가 색을 어둡게 바꾸지 못하게)
-// 배경 한 장(풍경만, 글자·아이 없음) + 아이 여섯(켤 때마다 한 명이 가운데 크게, 나머지 다섯은 길 따라 작게) + 글자 그림 두 장
+// 배경 한 장(풍경만, 글자·아이 없음) + 아이 일곱(켤 때마다 한 명이 가운데 크게, 나머지 여섯은 길 따라 작게) + 글자 그림 두 장
 // 글자 빛깔: 윗줄(모여봐요)은 숲빛으로 차분하게, 아랫줄 이름(뜨숲)만 다른 빛깔에 테두리를 둘러 이름으로 꽂히게 한다
 // LOOK: 1 로즈 글자+크림 테두리, 2 거기에 도토리빛 그림자, 3 크림 글자+로즈 테두리, 0 한 빛깔(예전). [글자, 테두리, 그림자]
 (function(){
@@ -10,9 +10,10 @@
  // hero: 가운데 발 자리와 배율.  spots: 작은 자리 [발 x, 발 y, 배율, 좌우 뒤집기] — 주인공 옆에서 길 따라 마을까지
  var G=window.HELLO_CFG||{img:'hello-bg.jpg',bg:'#C9DFA6',split:2000,ink:'#4A6B35',sub:[540,1632,720,84],ttl:[540,1800,820,236],
   kids:[['hello-h1.png','hello-k1.png',260,520,1],['hello-h2.png','hello-k2.png',260,520,1],['hello-h3.png','hello-k3.png',260,520,1],
-        ['hello-h4.png','hello-k4.png',260,520,1],['hello-h5.png','hello-k5.png',260,520,1.08],['hello-h6.png','hello-k6.png',260,520,1]],
+        ['hello-h4.png','hello-k4.png',260,520,1],['hello-h5.png','hello-k5.png',260,520,1.08],['hello-h6.png','hello-k6.png',260,520,1],
+        ['hello-h7.png','hello-k7.png',306,520,1]],
   hero:[520,1400,.78],
-  spots:[[185,1400,.4,1],[812,1335,.355,0],[910,985,.31,0],[440,846,.265,1],[412,590,.22,1]]},
+  spots:[[185,1400,.4,1],[812,1335,.355,0],[910,985,.31,0],[440,846,.265,1],[412,590,.22,1],[150,1110,.33,0]]},
  LOOK=window.HELLO_LOOK>=0?window.HELLO_LOOK:1,NAME=[[G.ink,0,0],['#C24D6B','#FFF6E8',0],['#C24D6B','#FFF6E8','#F6DE9E'],['#FFF6E8','#C24D6B',0]][LOOK]||[G.ink,0,0],
  c=document.querySelector('#splash canvas'),x=c.getContext('2d'),i=new Image(),W=innerWidth,H=innerHeight,d=Math.min(3,devicePixelRatio||1),
  T=[],K=G.kids||[],n=K.length,last=-1,pick=0,D=[];
@@ -21,6 +22,8 @@
   try{last=parseInt(localStorage.getItem('tteu-hero'),10)}catch(e){}
   if(!(last>=0&&last<n))last=-1;
   pick=last<0||n<2?Math.floor(Math.random()*n):(last+1+Math.floor(Math.random()*(n-1)))%n;
+  // 느린이가 온 뒤 처음 켜는 날 한 번은 느린이가 가운데서 인사한다(전부터 쓰던 사람만. 처음 온 사람은 아무나)
+  try{if(n>6&&!localStorage.getItem('tteu-n7')){localStorage.setItem('tteu-n7',1);if(last>=0)pick=6}}catch(e){}
   if(window.HELLO_HERO>=0)pick=window.HELLO_HERO%n;
   try{localStorage.setItem('tteu-hero',pick)}catch(e){}
   window.helloHero=pick;

@@ -33,6 +33,7 @@ function twDraw(now){
   let left=T.spd*dt;
   while(left>0&&T.path.length){
    const p=T.path[0],d=Math.hypot(p.x-m.x,p.y-m.y);
+   if(Math.abs(p.x-m.x)>3)m.dir=p.x<m.x?-1:1;
    if(d<=left){m.x=p.x;m.y=p.y;left-=d;T.path.shift()}else{m.x+=(p.x-m.x)/d*left;m.y+=(p.y-m.y)/d*left;left=0}
   }
   m.walk=1;
@@ -269,6 +270,7 @@ function twDraw(now){
    else if(T.dout)x.globalAlpha=c01((now-T.dout.t)/100);
    x.translate(m.x,m.y-j-(din?din.q*26:m.walk?0:seatUp(m.x,m.y)));
    x.rotate(m.walk?Math.sin(now/95)*.09:0);
+   if(sdTurn(h.k,m.dir))x.scale(-1,1);
    if(m.walk)NAP.at=Math.max(NAP.at,performance.now());
    const nz=m.walk?'':napMe();
    napPose(x,nz,t,0);

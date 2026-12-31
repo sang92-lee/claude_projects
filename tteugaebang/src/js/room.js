@@ -59,7 +59,7 @@ async function rfPaint(h){
 /* ===== 1. 물건 목록과 얻는 조건 =====
    [번호, 이름, 갈래, 무엇으로, 몇, 몇 개까지(1), 처음 하나는 그냥(0)]
    갈래: 0 앉을 것 1 탁자와 수납 2 뜨개 도구 3 인형 4 화분과 꽃 5 먹을 것 6 불빛 7 깔개 8 벽
-   무엇으로: r 뜬 단, d 들른 날, e 마친 수업, f 완성 사진, t 뜬 시간, y 적어 둔 실, n 적어 둔 바늘, p 주운 것 가짓수, q 퀴즈, g 뜨친, 두 자리 숫자는 도감 번호
+   무엇으로: m1~m12 그 달에 뜨면(이달의 물건), r 뜬 단, d 들른 날, e 마친 수업, f 완성 사진, t 뜬 시간, y 적어 둔 실, n 적어 둔 바늘, p 주운 것 가짓수, q 퀴즈, g 뜨친, 두 자리 숫자는 도감 번호
    두 번째부터는 같은 것을 그만큼 더 하면 하나씩 생긴다 */
 const RM_FLOOR=[
  [1,'방석',0,'r',100,2,1],[18,'털실 방석 더미',0,'r',200],[51,'덮개 스툴',0,'t',5,2],[50,'빈백',0,'t',20,2],[53,'긴 의자',0,'d',10],[14,'뜨개 의자',0,'e',20,2],
@@ -72,19 +72,65 @@ const RM_FLOOR=[
  [2,'화분',4,'r',150,3,1],[71,'선인장 셋',4,'t',10,3],[72,'꽃병',4,'d',4,2],[73,'뜨개 꽃다발',4,'f',1,2],[70,'큰 잎 화분',4,'r',800,2],[74,'작은 나무',4,'00',20,3],
  [75,'코코아 쟁반',5,'t',1],[77,'귤 바구니',5,'e',2],[76,'케이크 받침',5,'q',3],
  [80,'초 셋',6,'r',20,3],[4,'스탠드',6,'d',7,2],[78,'키 큰 등',6,'d',8,2],[79,'별 등',6,'30',10,2],[81,'종이 등',6,'32',5,3],[7,'난로',6,'r',1000],
- [16,'뜨개 깔개',7,'r',0,1,1],[82,'네모 깔개',7,'r',60],[88,'긴 깔개',7,'r',700],[83,'하트 깔개',7,'g',1],[84,'조각보 깔개',7,'f',3],[85,'반달 깔개',7,'31',5],[86,'구름 깔개',7,'33',5],[87,'딸기 깔개',7,'22',5],[89,'꽃 깔개',7,'34',5]];
+ [16,'뜨개 깔개',7,'r',0,1,1],[82,'네모 깔개',7,'r',60],[88,'긴 깔개',7,'r',700],[83,'하트 깔개',7,'g',1],[84,'조각보 깔개',7,'f',3],[85,'반달 깔개',7,'31',5],[86,'구름 깔개',7,'33',5],[87,'딸기 깔개',7,'22',5],[89,'꽃 깔개',7,'34',5],
+ [90,'초콜릿 상자',5,'m2',1],[91,'새싹 화분',4,'m3',1],[92,'벚꽃 가지',4,'m4',1],[93,'소풍 바구니',5,'m5',1],[94,'우산과 장화',1,'m6',1],[95,'수박 쿠션',0,'m7',1],[96,'송편 접시',5,'m9',1],[97,'호박 등',6,'m10',1],[98,'군고구마 봉투',5,'m11',1],[99,'뜨개 트리',6,'m12',1]];
 const RM_WALL=[
  [2,'가랜드',8,'r',100,2,1],[58,'양말 줄',8,'r',10],[62,'작은 커튼',8,'y',1],[55,'바늘 액자',8,'n',1],[53,'별 전구',8,'d',2,2],[3,'시계',8,'d',3],[40,'실뭉치 시계',8,'t',3],[63,'하트 벽걸이',8,'p',3],
  [7,'바늘 주머니',8,'e',1],[8,'실타래 걸이',8,'e',3],[45,'매듭 벽걸이',8,'e',6],[41,'둥근 거울',8,'d',6],[44,'넘기는 달력',8,'d',9],[4,'액자',8,'f',1],[6,'태피스트리',8,'f',2],[49,'모자 걸이',8,'f',3],
  [54,'꽃 리스',8,'r',250],[43,'화분 선반',8,'r',350,2],[5,'선반',8,'r',500],[50,'목도리 걸이',8,'r',900],[56,'둥근 창',8,'r',1200],[47,'뜨개 벽등',8,'t',8,2],[42,'찻잔 선반',8,'t',15],[48,'등불',8,'d',15,2],
- [51,'도구 판',8,'n',5],[57,'무지개 걸이',8,'y',7],[59,'달 모양 등',8,'q',5],[52,'엽서 줄',8,'g',3],[60,'낙엽 줄',8,'02',5],[46,'드림캐처',8,'04',5],[61,'새 조각',8,'23',5]];
+ [51,'도구 판',8,'n',5],[57,'무지개 걸이',8,'y',7],[59,'달 모양 등',8,'q',5],[52,'엽서 줄',8,'g',3],[60,'낙엽 줄',8,'02',5],[46,'드림캐처',8,'04',5],[61,'새 조각',8,'23',5],
+ [64,'복주머니',8,'m1',1],[65,'유리 풍경',8,'m8',1]];
 const RMI=new Map([['f',RM_FLOOR],['w',RM_WALL]].flatMap(([t,L])=>L.map(([v,n,g,k,s,m=1,fr=0])=>[t+v,{id:t+v,t,v,n,g,k,s,m,fr}])));
 // 실제로 작은 물건은 의자 옆에서 어울리게 줄여 그린다
-const RM_SMALL=new Set([46,47,48,63,64,65,66,67,69,71,72,73,75,76,77,79,80,81]);
+const RM_SMALL=new Set([46,47,48,63,64,65,66,67,69,71,72,73,75,76,77,79,80,81,90,91,92,93,94,95,96,97,98]);
 
 const sqFin=()=>S.projects.filter(p=>p.status=='done'&&p.photos?.length).length;
 const rmHours=()=>Math.floor((Object.values(S.days).reduce((t,d)=>t+(d.sec||0),0)+running())/3600);
+/* 이달의 물건: 그 달에 한 단이라도(재기만 했으면 10분) 뜨면 하나 생긴다. 놓쳐도 이듬해 그 달에 또 온다.
+   생기면 작은 알림(칭호 알림과 같은 자리)으로 한 번 알려 준다. S.moA는 알려 준 물건들 */
+const moIt=(m=new Date().getMonth()+1)=>[...RMI.values()].find(it=>it.k=='m'+m),
+moGot=m=>+Object.keys(S.days||{}).some(k=>{const d=S.days[k];return+k.slice(5,7)==m&&d&&(d.rows>0||d.cm>0||d.sec>=600)});
+async function moPic(id){
+ await rmArt();
+ const g=rmGeo({w:[]},{t:id[0],v:+id.slice(1),c:0,x:0,y:0}),m=Math.max(g.h[2],g.h[3])*1.14;
+ return bake(`<svg viewBox="${g.h[0]+g.h[2]/2-m/2} ${g.h[1]+g.h[3]/2-m/2} ${m} ${m}">${g.s}</svg>`,168,168)
+}
+function moChk(){
+ const it=S.town&&moIt();
+ if(!it||S.rmo?.[it.id]||S.moA?.includes(it.id)||!moGot(+it.k.slice(1)))return;
+ S.moA=[...S.moA||[],it.id];
+ save();
+ moShow(it)
+}
+async function moShow(it,c){
+ if(!c)try{c=await moPic(it.id)}catch(e){}
+ if(ttlBusy()||ttlPd||document.querySelector('.ttln'))return void setTimeout(()=>moShow(it,c),2500);
+ ttlShow('',`<div class="ttln mon" role="status"><em class="mop" aria-hidden="true"></em><span><small>이달의 물건을 받았어요</small><b>${it.n}</b></span><button type="button" class="btn" data-a="moPut" data-id="${it.id}">방에 놓기</button></div>`);
+ if(c)document.querySelector('.mon .mop')?.append(c);
+ fx('put')
+}
+// 달력의 달 이름 옆 동그라미와, 누르면 나오는 열두 달 물건. 그림은 한 번 구워 두고 나눠 쓴다
+const moCv=new Map(),
+moNm=m=>new Date(2027,m-1,1).toLocaleDateString(document.documentElement.lang||'ko',{month:'short'}),
+moBtn=m=>{const it=S.town&&moIt(m);return it?`<button type="button" class="cmo${rmOwn(it)?' on':''}" data-a="moSheet" data-mo="${it.id}" aria-label="열두 달 물건 보기"></button>`:''};
+async function moFill(r){
+ for(const e of r.querySelectorAll('[data-mo]')){
+  const id=e.dataset.mo;
+  try{if(!moCv.has(id))moCv.set(id,await moPic(id))}catch(x){return}
+  if(!e.isConnected)continue;
+  const c=moCv.get(id),k=c.cloneNode();
+  k.getContext('2d').drawImage(c,0,0);
+  e.replaceChildren(k)
+ }
+}
+function moSheet(){
+ const L=[...Array(12)].map((_,i)=>moIt(i+1)),n=L.filter(rmOwn).length,now=moIt();
+ smk('mo',moSheet);
+ sheet(`<h2>열두 달 물건</h2><p class="muted" style="margin-top:-8px">${n?`열두 가지 중에 ${n}가지를 모았어요. `:''}그 달에 한 단이라도 뜨면 방에 놓을 물건이 하나 생겨요. 놓쳐도 이듬해 그 달에 또 와요.</p><div class="rmt mot">${L.map((it,i)=>{const on=rmOwn(it);return`<button type="button" class="${on?'':'off'}${it==now?' mnow':''}" data-a="moTap" data-id="${it.id}"><em${on?' class="on"':''}>${moNm(i+1)}</em><i data-mo="${it.id}"></i><small>${it.n}</small></button>`}).join('')}</div>`);
+ moFill($('#sheet'))
+}
 function rmStat(k){
+ if(k[0]=='m')return moGot(+k.slice(1));
  if(k=='r')return uqRows();
  if(k=='d')return uqDays();
  if(k=='e')return edC();
@@ -103,9 +149,9 @@ const rmCalc=(it,v)=>Math.min(it.m,it.fr+(it.s?Math.floor(v/it.s):0));
 const rmOwn=it=>Math.max(S.rmo?.[it.id]||0,rmCalc(it,rmStat(it.k)));
 const rmDex=k=>DEX[k[0]].l[k[1]][0];
 // 다음 하나까지: 짧은 글(물건 밑)과 긴 글(눌렀을 때)
-function rmShort(it){const n=rmNeed(it,Math.min(it.m,rmOwn(it)+1)),v=Math.min(n,rmStat(it.k)),k=it.k;
+function rmShort(it){if(it.k[0]=='m')return'이달에 한 단 뜨기';const n=rmNeed(it,Math.min(it.m,rmOwn(it)+1)),v=Math.min(n,rmStat(it.k)),k=it.k;
  return k=='r'?`${v}/${n}단`:k=='d'?`${v}/${n}일 들르기`:k=='e'?`수업 ${v}/${n}번`:k=='f'?`완성 사진 ${v}/${n}장`:k=='t'?`뜨개 ${v}/${n}시간`:k=='y'?`실 적기 ${v}/${n}개`:k=='n'?`바늘 적기 ${v}/${n}개`:k=='p'?`주운 것 ${v}/${n}가지`:k=='q'?`퀴즈 ${v}/${n}개`:k=='g'?`뜨친 ${v}/${n}명`:`${rmDex(k)} ${v}/${n}개`}
-function rmLong(it){const n=rmNeed(it,Math.min(it.m,rmOwn(it)+1)),v=rmStat(it.k),k=it.k;
+function rmLong(it){if(it.k[0]=='m')return'이달에 한 단이라도 뜨면 생겨요. 놓쳐도 이듬해에 또 와요';const n=rmNeed(it,Math.min(it.m,rmOwn(it)+1)),v=rmStat(it.k),k=it.k;
  return k=='r'?`${n}단을 뜨면 생겨요. 지금 ${v}단이에요`:k=='d'?`${n}일 들르면 생겨요. 지금 ${v}일이에요`:k=='e'?`수업을 ${n}번 마치면 생겨요. 지금 ${v}번이에요. 다시 해도 쌓여요`:k=='f'?`완성 사진 ${n}장을 올리면 생겨요. 지금 ${v}장이에요`
   :k=='t'?`뜨는 시간을 ${n}시간 모으면 생겨요. 지금 ${v}시간이에요`:k=='y'?`실통에 실을 ${n}개 적으면 생겨요. 지금 ${v}개예요`:k=='n'?`바늘통에 바늘을 ${n}개 적으면 생겨요. 지금 ${v}개예요`:k=='p'?`숲에서 서로 다른 것을 ${n}가지 주우면 생겨요. 지금 ${v}가지예요`
   :k=='q'?`퀴즈를 ${n}개 풀면 생겨요. 지금 ${v}개예요`:k=='g'?`뜨친이 ${n}명이 되면 생겨요. 지금 ${v}명이에요`:`숲에서 ${rmDex(k)} ${n}개를 주우면 생겨요. 지금 ${v}개예요`}
@@ -231,7 +277,7 @@ const rmCnt=(t,v)=>SQ.o.it.filter(q=>q.t==t&&q.v==v).length;
 function sqPick(){const e=$('#sqp');if(!e||!SQ||SQ.ro||!window.RMB)return;const tb=SQ.tb||'own',all=[...RMI.values()];
  const cell=(id,name,sub,badge,off)=>`<button type="button" data-a="sqSet" data-id="${id}"${off?' class="off"':''}><i data-t="${id}"></i>${badge?`<em data-n="${id}"${rmFull(badge)}>${badge}</em>`:''}<small>${name}</small>${sub?`<small class="sb">${sub}</small>`:''}</button>`;
  const own=t=>all.filter(it=>it.t==t&&rmOwn(it)).sort((a,b)=>a.g-b.g).map(it=>cell(it.id,it.n,'',rmBadge(it.t,it.v))).join('');
- const soon=all.filter(it=>rmOwn(it)<it.m&&it.s).sort((a,b)=>rmNear(b)-rmNear(a)).map(it=>cell(it.id,it.n,rmShort(it),rmOwn(it)?rmBadge(it.t,it.v):'',!rmOwn(it))).join('');
+ const mo=moIt(),soon=all.filter(it=>rmOwn(it)<it.m&&it.s&&(it.k[0]!='m'||it==mo)).sort((a,b)=>(b==mo)-(a==mo)||rmNear(b)-rmNear(a)).map(it=>cell(it.id,it.n,rmShort(it),rmOwn(it)?rmBadge(it.t,it.v):'',!rmOwn(it))).join('');
  const wk=t=>(SQ.h.w||[]).slice(0,8).map((w,j)=>cell(t+j,esc(w.n),'',rmBadge(t,j))).join('');
  const box=(n,s)=>s?`<p class="pl">${n}</p><div class="rmt">${s}</div>`:'';
  e.innerHTML=`<div class="sqsg">${[['own','가진 것'],['soon','곧 생겨요'],['work','내 작품']].map(([k,n])=>`<button type="button" data-a="sqTab" data-id="${k}" aria-pressed="${tb==k}">${n}</button>`).join('')}</div>`
@@ -248,9 +294,10 @@ function rmThumb(e){const me=SQ,M=me.th||=new Map(),io=new IntersectionObserver(
   if(i.isConnected)i.replaceChildren(c)}},{rootMargin:'160px'});e.querySelectorAll('i[data-t]').forEach(i=>io.observe(i))}
 function rmNote(){const t=$('#sqc');if(!t||!SQ)return;const n=SQ.o.it.length,m=rmMax();t.textContent=`누르면 놓이고, 끌면 옮겨져요. 지금 ${n}/${m}개`;}
 function sqKeep(){SQ.o.fix=1;S.myr=sqEnc(SQ.o);SQ.dt=1;save()}
-// 새 물건은 다른 물건에서 가장 먼 빈 곳에. 벽은 창문과 문을 피한다
-function sqSpot(t){const wall=t=='w'||t=='k',L=SQ.o.it.filter(q=>(q.t=='w'||q.t=='k')==wall&&!rmRug(q)),X=wall?[165,122,207,100,240,280,60]:[160,90,230,55,265,125,195],Y=wall?[74,110,30,140]:[300,255,345,225,380];let B=null;
- for(const y of Y)for(const x of X){if(wall&&(x<84&&y>30||x>238&&y>56))continue;const d=Math.min(76,...L.map(q=>Math.hypot(q.x-x,(q.y-y)*(wall?1:1.4))));if(!B||d>B[2]+.5)B=[x,y,d]}return B}
+// 새 물건은 다른 물건과 가장 덜 겹치고 가장 먼 곳에. 벽은 창문과 문을 피하고, 앞에 선 가구에 가리는 것도 겹친 것으로 센다. 바닥은 현관 깔개를 비워 둔다
+function sqSpot(t,v){const wall=t=='w'||t=='k',V=SQ.o.it.filter(q=>!rmRug(q)&&(wall||q.t!='w'&&q.t!='k')).map(sqBx),
+ ov=(x,y)=>{const[l,u,w,h]=sqBx({t,v,c:0,x,y});return V.reduce((s,[a,b,c,d])=>s+Math.max(0,Math.min(l+w,a+c)-Math.max(l,a))*Math.max(0,Math.min(u+h,b+d)-Math.max(u,b)),0)/(w*h)},L=SQ.o.it.filter(q=>(q.t=='w'||q.t=='k')==wall&&!rmRug(q)),X=wall?[165,122,207,100,222,144,186]:[160,90,230,55,265,125,195],Y=wall?[74,110,50,140,92,125]:[300,255,345,225,380];let B=null;
+ for(const y of Y)for(const x of X){if(wall?x>215&&y>80:y>360&&x>90&&x<230)continue;const d=Math.min(76,...L.map(q=>Math.hypot(q.x-x,(q.y-y)*(wall?1:1.4))))-ov(x,y)*150;if(!B||d>B[2]+.5)B=[x,y,d]}return B}
 let SD=null;
 function sqHit(x,y){const L=SQ.o.it.filter(q=>{const[l,t,w,h]=sqBx(q);return x>=l&&x<=l+w&&y>=t&&y<=t+h});if(L.length<2)return L[0]||null;const z=q=>rmGeo(SQ.h,q).z*100+SQ.o.it.indexOf(q),P=L.filter(q=>sqInk(q,x,y)),C=P.length?P:L;return C.includes(SQ.sel)?SQ.sel:C.sort((a,b)=>z(b)-z(a))[0]}
 // 그 자리에 물건의 그림이 있나(빈 네모 자리면 아니다). 손끝이 굵으니 둘레 6만큼까지 본다
@@ -438,6 +485,24 @@ Object.assign(WA,{
  rmBig(){rmBig()},
  rmDye(id){dyeSheet(P(id))},
  rmSee(){house(S.town.id)},
+ moSheet(){moSheet()},
+ // 가진 것은 방에 놓고, 아직 없는 것은 언제 생기는지 알려 준다
+ moTap(id){
+  const it=RMI.get(id);
+  if(rmOwn(it))return WA.moPut(id);
+  toast(it==moIt()?'이달에 한 단이라도 뜨면 생겨요':`${moNm(+it.k.slice(1))}에 한 단이라도 뜨면 생겨요`)
+ },
+ // 이달의 물건 알림에서 '방에 놓기': 집에 들어가 꾸미기를 열고 빈자리에 놓아 준다
+ async moPut(id){
+  ttlBye();
+  await house(S.town.id);
+  for(let i=0;i<60&&!(SQ&&!SQ.ro&&window.RMB&&$('[data-a=sqEd]')&&(!SQ.o.it.length||$('.sqv .sqit')));i++)await new Promise(r=>setTimeout(r,100));
+  if(!$('[data-a=sqEd]')||!SQ||SQ.ro)return;
+  if(!$('.sqv').classList.contains('ed'))await WA.sqEd();
+  if(!rmCnt(id[0],+id.slice(1)))WA.sqSet(id);
+  (S.rmo||={})[id]=1;
+  save()
+ },
  sqExit(){const i=S.town?.id||'me';if(rmIn())sqMove(i,160,390,p=>sqOut(p))},
  cutA(){const h=HS;smk('cut',WA.cutA);sheet(`<h2>${esc(h.n)} 님과 뜨친을 끊을까요?</h2><p class="muted">서로의 방에 들어가거나 쪽지를 보낼 수 없게 돼요. 다시 뜨친이 되려면 요청을 보내야 해요.</p><div class="twg"><button class="btn" data-a="twBack">그대로 두기</button><button class="btn main" data-a="cutY">끊기</button></div>`)},
  async cutY(q,e,el){el.disabled=true;try{await palDo('cut',HS.id,HS.n);house(HS.id)}catch(x){el.disabled=false;oops(x)}},
@@ -450,4 +515,4 @@ Object.assign(WA,{
   if(!own)return toast(rmLong(it));
   if(rmCnt(t,v)>=own){SQ.sel=at;sqSl();return toast(!it?'이미 방에 있어요. 끌어서 옮길 수 있어요':own<it.m?`가진 ${own}개를 다 놓았어요. 하나 더 받는 방법이에요. `+rmLong(it):'이미 방에 있어요. 끌어서 옮길 수 있어요')}
   if(SQ.o.it.length>=rmMax())return toast(rmMax()<60?`지금은 ${rmMax()}개까지 놓을 수 있어요. 100단을 뜰 때마다 한 자리씩 늘어요`:'방 하나에 60개까지 놓을 수 있어요');
-  const[x,y]=sqSpot(t),q={t,v,c:0,x,y};[q.x,q.y]=rmCl(t,x,y);SQ.o.it.push(q);SQ.sel=q;sqKeep();sqDraw();rmTallies();rmNote();hap(8);fx('put')}});
+  const[x,y]=sqSpot(t,v),q={t,v,c:0,x,y};[q.x,q.y]=rmCl(t,x,y);SQ.o.it.push(q);SQ.sel=q;sqKeep();sqDraw();rmTallies();rmNote();hap(8);fx('put')}});

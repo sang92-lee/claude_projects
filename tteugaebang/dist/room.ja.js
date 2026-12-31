@@ -59,7 +59,7 @@ async function rfPaint(h){
 /* ===== 1. 물건 목록과 얻는 조건 =====
    [번호, 이름, 갈래, 무엇으로, 몇, 몇 개까지(1), 처음 하나는 그냥(0)]
    갈래: 0 앉을 것 1 탁자와 수납 2 뜨개 도구 3 인형 4 화분과 꽃 5 먹을 것 6 불빛 7 깔개 8 벽
-   무엇으로: r 뜬 단, d 들른 날, e 마친 수업, f 완성 사진, t 뜬 시간, y 적어 둔 실, n 적어 둔 바늘, p 주운 것 가짓수, q 퀴즈, g 뜨친, 두 자리 숫자는 도감 번호
+   무엇으로: m1~m12 그 달에 뜨면(이달의 물건), r 뜬 단, d 들른 날, e 마친 수업, f 완성 사진, t 뜬 시간, y 적어 둔 실, n 적어 둔 바늘, p 주운 것 가짓수, q 퀴즈, g 뜨친, 두 자리 숫자는 도감 번호
    두 번째부터는 같은 것을 그만큼 더 하면 하나씩 생긴다 */
 const RM_FLOOR=[
  [1,'ざぶとん',0,'r',100,2,1],[18,'毛糸ざぶとんの山',0,'r',200],[51,'カバー付きスツール',0,'t',5,2],[50,'ビーズクッション',0,'t',20,2],[53,'長いベンチ',0,'d',10],[14,'編みものいす',0,'e',20,2],
@@ -72,19 +72,65 @@ const RM_FLOOR=[
  [2,'植木鉢',4,'r',150,3,1],[71,'サボテン三つ',4,'t',10,3],[72,'花びん',4,'d',4,2],[73,'編みもの花束',4,'f',1,2],[70,'大きな葉の鉢',4,'r',800,2],[74,'小さな木',4,'00',20,3],
  [75,'ココアのトレイ',5,'t',1],[77,'みかんかご',5,'e',2],[76,'ケーキスタンド',5,'q',3],
  [80,'ろうそく三本',6,'r',20,3],[4,'スタンド',6,'d',7,2],[78,'背の高いランプ',6,'d',8,2],[79,'星のランプ',6,'30',10,2],[81,'紙のランプ',6,'32',5,3],[7,'暖炉',6,'r',1000],
- [16,'かぎ針ラグ',7,'r',0,1,1],[82,'四角いラグ',7,'r',60],[88,'長いラグ',7,'r',700],[83,'ハートのラグ',7,'g',1],[84,'パッチワークラグ',7,'f',3],[85,'半月のラグ',7,'31',5],[86,'雲のラグ',7,'33',5],[87,'いちごのラグ',7,'22',5],[89,'花のラグ',7,'34',5]];
+ [16,'かぎ針ラグ',7,'r',0,1,1],[82,'四角いラグ',7,'r',60],[88,'長いラグ',7,'r',700],[83,'ハートのラグ',7,'g',1],[84,'パッチワークラグ',7,'f',3],[85,'半月のラグ',7,'31',5],[86,'雲のラグ',7,'33',5],[87,'いちごのラグ',7,'22',5],[89,'花のラグ',7,'34',5],
+ [90,'チョコの箱',5,'m2',1],[91,'新芽の鉢',4,'m3',1],[92,'桜の枝',4,'m4',1],[93,'ピクニックかご',5,'m5',1],[94,'傘と長靴',1,'m6',1],[95,'スイカのクッション',0,'m7',1],[96,'ソンピョンのお皿',5,'m9',1],[97,'かぼちゃランプ',6,'m10',1],[98,'焼き芋の袋',5,'m11',1],[99,'毛糸ツリー',6,'m12',1]];
 const RM_WALL=[
  [2,'ガーランド',8,'r',100,2,1],[58,'靴下ガーランド',8,'r',10],[62,'小さなカーテン',8,'y',1],[55,'編み針の額',8,'n',1],[53,'星の電球',8,'d',2,2],[3,'時計',8,'d',3],[40,'毛糸玉の時計',8,'t',3],[63,'ハートの壁かけ',8,'p',3],
  [7,'針ポケット',8,'e',1],[8,'かせ糸かけ',8,'e',3],[45,'マクラメの壁かけ',8,'e',6],[41,'丸い鏡',8,'d',6],[44,'めくるカレンダー',8,'d',9],[4,'額ぶち',8,'f',1],[6,'タペストリー',8,'f',2],[49,'帽子かけ',8,'f',3],
  [54,'花のリース',8,'r',250],[43,'植物の棚',8,'r',350,2],[5,'たな',8,'r',500],[50,'マフラーかけ',8,'r',900],[56,'丸い窓',8,'r',1200],[47,'編みもの壁ランプ',8,'t',8,2],[42,'ティーカップの棚',8,'t',15],[48,'ランタン',8,'d',15,2],
- [51,'道具ボード',8,'n',5],[57,'虹の壁かけ',8,'y',7],[59,'月のランプ',8,'q',5],[52,'はがきの飾り',8,'g',3],[60,'落ち葉ガーランド',8,'02',5],[46,'ドリームキャッチャー',8,'04',5],[61,'鳥の飾り',8,'23',5]];
+ [51,'道具ボード',8,'n',5],[57,'虹の壁かけ',8,'y',7],[59,'月のランプ',8,'q',5],[52,'はがきの飾り',8,'g',3],[60,'落ち葉ガーランド',8,'02',5],[46,'ドリームキャッチャー',8,'04',5],[61,'鳥の飾り',8,'23',5],
+ [64,'福の巾着',8,'m1',1],[65,'ガラスの風鈴',8,'m8',1]];
 const RMI=new Map([['f',RM_FLOOR],['w',RM_WALL]].flatMap(([t,L])=>L.map(([v,n,g,k,s,m=1,fr=0])=>[t+v,{id:t+v,t,v,n,g,k,s,m,fr}])));
 // 실제로 작은 물건은 의자 옆에서 어울리게 줄여 그린다
-const RM_SMALL=new Set([46,47,48,63,64,65,66,67,69,71,72,73,75,76,77,79,80,81]);
+const RM_SMALL=new Set([46,47,48,63,64,65,66,67,69,71,72,73,75,76,77,79,80,81,90,91,92,93,94,95,96,97,98]);
 
 const sqFin=()=>S.projects.filter(p=>p.status=='done'&&p.photos?.length).length;
 const rmHours=()=>Math.floor((Object.values(S.days).reduce((t,d)=>t+(d.sec||0),0)+running())/3600);
+/* 이달의 물건: 그 달에 한 단이라도(재기만 했으면 10분) 뜨면 하나 생긴다. 놓쳐도 이듬해 그 달에 또 온다.
+   생기면 작은 알림(칭호 알림과 같은 자리)으로 한 번 알려 준다. S.moA는 알려 준 물건들 */
+const moIt=(m=new Date().getMonth()+1)=>[...RMI.values()].find(it=>it.k=='m'+m),
+moGot=m=>+Object.keys(S.days||{}).some(k=>{const d=S.days[k];return+k.slice(5,7)==m&&d&&(d.rows>0||d.cm>0||d.sec>=600)});
+async function moPic(id){
+ await rmArt();
+ const g=rmGeo({w:[]},{t:id[0],v:+id.slice(1),c:0,x:0,y:0}),m=Math.max(g.h[2],g.h[3])*1.14;
+ return bake(`<svg viewBox="${g.h[0]+g.h[2]/2-m/2} ${g.h[1]+g.h[3]/2-m/2} ${m} ${m}">${g.s}</svg>`,168,168)
+}
+function moChk(){
+ const it=S.town&&moIt();
+ if(!it||S.rmo?.[it.id]||S.moA?.includes(it.id)||!moGot(+it.k.slice(1)))return;
+ S.moA=[...S.moA||[],it.id];
+ save();
+ moShow(it)
+}
+async function moShow(it,c){
+ if(!c)try{c=await moPic(it.id)}catch(e){}
+ if(ttlBusy()||ttlPd||document.querySelector('.ttln'))return void setTimeout(()=>moShow(it,c),2500);
+ ttlShow('',`<div class="ttln mon" role="status"><em class="mop" aria-hidden="true"></em><span><small>今月のアイテムをもらいました</small><b>${it.n}</b></span><button type="button" class="btn" data-a="moPut" data-id="${it.id}">部屋に置く</button></div>`);
+ if(c)document.querySelector('.mon .mop')?.append(c);
+ fx('put')
+}
+// 달력의 달 이름 옆 동그라미와, 누르면 나오는 열두 달 물건. 그림은 한 번 구워 두고 나눠 쓴다
+const moCv=new Map(),
+moNm=m=>new Date(2027,m-1,1).toLocaleDateString(document.documentElement.lang||'ko',{month:'short'}),
+moBtn=m=>{const it=S.town&&moIt(m);return it?`<button type="button" class="cmo${rmOwn(it)?' on':''}" data-a="moSheet" data-mo="${it.id}" aria-label="12か月のアイテムを見る"></button>`:''};
+async function moFill(r){
+ for(const e of r.querySelectorAll('[data-mo]')){
+  const id=e.dataset.mo;
+  try{if(!moCv.has(id))moCv.set(id,await moPic(id))}catch(x){return}
+  if(!e.isConnected)continue;
+  const c=moCv.get(id),k=c.cloneNode();
+  k.getContext('2d').drawImage(c,0,0);
+  e.replaceChildren(k)
+ }
+}
+function moSheet(){
+ const L=[...Array(12)].map((_,i)=>moIt(i+1)),n=L.filter(rmOwn).length,now=moIt();
+ smk('mo',moSheet);
+ sheet(`<h2>12か月のアイテム</h2><p class="muted" style="margin-top:-8px">${n?`12個のうち${n}個を集めました。 `:''}その月に1段でも編むと、部屋に置けるものがひとつもらえます。のがしても、来年の同じ月にまた来ます。</p><div class="rmt mot">${L.map((it,i)=>{const on=rmOwn(it);return`<button type="button" class="${on?'':'off'}${it==now?' mnow':''}" data-a="moTap" data-id="${it.id}"><em${on?' class="on"':''}>${moNm(i+1)}</em><i data-mo="${it.id}"></i><small>${it.n}</small></button>`}).join('')}</div>`);
+ moFill($('#sheet'))
+}
 function rmStat(k){
+ if(k[0]=='m')return moGot(+k.slice(1));
  if(k=='r')return uqRows();
  if(k=='d')return uqDays();
  if(k=='e')return edC();
@@ -103,9 +149,9 @@ const rmCalc=(it,v)=>Math.min(it.m,it.fr+(it.s?Math.floor(v/it.s):0));
 const rmOwn=it=>Math.max(S.rmo?.[it.id]||0,rmCalc(it,rmStat(it.k)));
 const rmDex=k=>DEX[k[0]].l[k[1]][0];
 // 다음 하나까지: 짧은 글(물건 밑)과 긴 글(눌렀을 때)
-function rmShort(it){const n=rmNeed(it,Math.min(it.m,rmOwn(it)+1)),v=Math.min(n,rmStat(it.k)),k=it.k;
+function rmShort(it){if(it.k[0]=='m')return'今月1段編む';const n=rmNeed(it,Math.min(it.m,rmOwn(it)+1)),v=Math.min(n,rmStat(it.k)),k=it.k;
  return k=='r'?`${v}/${n}段`:k=='d'?`来た日 ${v}/${n}`:k=='e'?`レッスン ${v}/${n}回`:k=='f'?`完成写真 ${v}/${n}枚`:k=='t'?`編んだ時間 ${v}/${n}時間`:k=='y'?`毛糸の記録 ${v}/${n}`:k=='n'?`針の記録 ${v}/${n}`:k=='p'?`拾った種類 ${v}/${n}`:k=='q'?`クイズ ${v}/${n}問`:k=='g'?`編みとも ${v}/${n}人`:`${rmDex(k)} ${v}/${n}個`}
-function rmLong(it){const n=rmNeed(it,Math.min(it.m,rmOwn(it)+1)),v=rmStat(it.k),k=it.k;
+function rmLong(it){if(it.k[0]=='m')return'今月1段でも編むともらえます。のがしても来年また来ます';const n=rmNeed(it,Math.min(it.m,rmOwn(it)+1)),v=rmStat(it.k),k=it.k;
  return k=='r'?`${n}段編むともらえます。いま${v}段です`:k=='d'?`${n}日立ち寄るともらえます。いま${v}日です`:k=='e'?`レッスンを${n}回終えるともらえます。今${v}回です。くり返しても数えます`:k=='f'?`完成写真を${n}枚のせるともらえます。今は${v}枚です`
   :k=='t'?`編む時間が合わせて${n}時間になるともらえます。今は${v}時間です`:k=='y'?`毛糸箱に毛糸を${n}個書くともらえます。今は${v}個です`:k=='n'?`針入れに針を${n}本書くともらえます。今は${v}本です`:k=='p'?`森で違うものを${n}種類拾うともらえます。今は${v}種類です`
   :k=='q'?`クイズを${n}問とくともらえます。今は${v}問です`:k=='g'?`編みともが${n}人になるともらえます。今は${v}人です`:`森で${rmDex(k)}を${n}個拾うともらえます。今は${v}個です`}
@@ -231,7 +277,7 @@ const rmCnt=(t,v)=>SQ.o.it.filter(q=>q.t==t&&q.v==v).length;
 function sqPick(){const e=$('#sqp');if(!e||!SQ||SQ.ro||!window.RMB)return;const tb=SQ.tb||'own',all=[...RMI.values()];
  const cell=(id,name,sub,badge,off)=>`<button type="button" data-a="sqSet" data-id="${id}"${off?' class="off"':''}><i data-t="${id}"></i>${badge?`<em data-n="${id}"${rmFull(badge)}>${badge}</em>`:''}<small>${name}</small>${sub?`<small class="sb">${sub}</small>`:''}</button>`;
  const own=t=>all.filter(it=>it.t==t&&rmOwn(it)).sort((a,b)=>a.g-b.g).map(it=>cell(it.id,it.n,'',rmBadge(it.t,it.v))).join('');
- const soon=all.filter(it=>rmOwn(it)<it.m&&it.s).sort((a,b)=>rmNear(b)-rmNear(a)).map(it=>cell(it.id,it.n,rmShort(it),rmOwn(it)?rmBadge(it.t,it.v):'',!rmOwn(it))).join('');
+ const mo=moIt(),soon=all.filter(it=>rmOwn(it)<it.m&&it.s&&(it.k[0]!='m'||it==mo)).sort((a,b)=>(b==mo)-(a==mo)||rmNear(b)-rmNear(a)).map(it=>cell(it.id,it.n,rmShort(it),rmOwn(it)?rmBadge(it.t,it.v):'',!rmOwn(it))).join('');
  const wk=t=>(SQ.h.w||[]).slice(0,8).map((w,j)=>cell(t+j,esc(w.n),'',rmBadge(t,j))).join('');
  const box=(n,s)=>s?`<p class="pl">${n}</p><div class="rmt">${s}</div>`:'';
  e.innerHTML=`<div class="sqsg">${[['own','持ちもの'],['soon','もうすぐ'],['work','わたしの作品']].map(([k,n])=>`<button type="button" data-a="sqTab" data-id="${k}" aria-pressed="${tb==k}">${n}</button>`).join('')}</div>`
@@ -248,9 +294,10 @@ function rmThumb(e){const me=SQ,M=me.th||=new Map(),io=new IntersectionObserver(
   if(i.isConnected)i.replaceChildren(c)}},{rootMargin:'160px'});e.querySelectorAll('i[data-t]').forEach(i=>io.observe(i))}
 function rmNote(){const t=$('#sqc');if(!t||!SQ)return;const n=SQ.o.it.length,m=rmMax();t.textContent=`押すと置かれ、引っぱると動きます。今 ${n}/${m}個`;}
 function sqKeep(){SQ.o.fix=1;S.myr=sqEnc(SQ.o);SQ.dt=1;save()}
-// 새 물건은 다른 물건에서 가장 먼 빈 곳에. 벽은 창문과 문을 피한다
-function sqSpot(t){const wall=t=='w'||t=='k',L=SQ.o.it.filter(q=>(q.t=='w'||q.t=='k')==wall&&!rmRug(q)),X=wall?[165,122,207,100,240,280,60]:[160,90,230,55,265,125,195],Y=wall?[74,110,30,140]:[300,255,345,225,380];let B=null;
- for(const y of Y)for(const x of X){if(wall&&(x<84&&y>30||x>238&&y>56))continue;const d=Math.min(76,...L.map(q=>Math.hypot(q.x-x,(q.y-y)*(wall?1:1.4))));if(!B||d>B[2]+.5)B=[x,y,d]}return B}
+// 새 물건은 다른 물건과 가장 덜 겹치고 가장 먼 곳에. 벽은 창문과 문을 피하고, 앞에 선 가구에 가리는 것도 겹친 것으로 센다. 바닥은 현관 깔개를 비워 둔다
+function sqSpot(t,v){const wall=t=='w'||t=='k',V=SQ.o.it.filter(q=>!rmRug(q)&&(wall||q.t!='w'&&q.t!='k')).map(sqBx),
+ ov=(x,y)=>{const[l,u,w,h]=sqBx({t,v,c:0,x,y});return V.reduce((s,[a,b,c,d])=>s+Math.max(0,Math.min(l+w,a+c)-Math.max(l,a))*Math.max(0,Math.min(u+h,b+d)-Math.max(u,b)),0)/(w*h)},L=SQ.o.it.filter(q=>(q.t=='w'||q.t=='k')==wall&&!rmRug(q)),X=wall?[165,122,207,100,222,144,186]:[160,90,230,55,265,125,195],Y=wall?[74,110,50,140,92,125]:[300,255,345,225,380];let B=null;
+ for(const y of Y)for(const x of X){if(wall?x>215&&y>80:y>360&&x>90&&x<230)continue;const d=Math.min(76,...L.map(q=>Math.hypot(q.x-x,(q.y-y)*(wall?1:1.4))))-ov(x,y)*150;if(!B||d>B[2]+.5)B=[x,y,d]}return B}
 let SD=null;
 function sqHit(x,y){const L=SQ.o.it.filter(q=>{const[l,t,w,h]=sqBx(q);return x>=l&&x<=l+w&&y>=t&&y<=t+h});if(L.length<2)return L[0]||null;const z=q=>rmGeo(SQ.h,q).z*100+SQ.o.it.indexOf(q),P=L.filter(q=>sqInk(q,x,y)),C=P.length?P:L;return C.includes(SQ.sel)?SQ.sel:C.sort((a,b)=>z(b)-z(a))[0]}
 // 그 자리에 물건의 그림이 있나(빈 네모 자리면 아니다). 손끝이 굵으니 둘레 6만큼까지 본다
@@ -438,6 +485,24 @@ Object.assign(WA,{
  rmBig(){rmBig()},
  rmDye(id){dyeSheet(P(id))},
  rmSee(){house(S.town.id)},
+ moSheet(){moSheet()},
+ // 가진 것은 방에 놓고, 아직 없는 것은 언제 생기는지 알려 준다
+ moTap(id){
+  const it=RMI.get(id);
+  if(rmOwn(it))return WA.moPut(id);
+  toast(it==moIt()?'今月1段でも編むともらえます':`${moNm(+it.k.slice(1))}に1段でも編むともらえます`)
+ },
+ // 이달의 물건 알림에서 '방에 놓기': 집에 들어가 꾸미기를 열고 빈자리에 놓아 준다
+ async moPut(id){
+  ttlBye();
+  await house(S.town.id);
+  for(let i=0;i<60&&!(SQ&&!SQ.ro&&window.RMB&&$('[data-a=sqEd]')&&(!SQ.o.it.length||$('.sqv .sqit')));i++)await new Promise(r=>setTimeout(r,100));
+  if(!$('[data-a=sqEd]')||!SQ||SQ.ro)return;
+  if(!$('.sqv').classList.contains('ed'))await WA.sqEd();
+  if(!rmCnt(id[0],+id.slice(1)))WA.sqSet(id);
+  (S.rmo||={})[id]=1;
+  save()
+ },
  sqExit(){const i=S.town?.id||'me';if(rmIn())sqMove(i,160,390,p=>sqOut(p))},
  cutA(){const h=HS;smk('cut',WA.cutA);sheet(`<h2>${esc(h.n)}さんとの編みともをやめますか？</h2><p class="muted">おたがいの部屋に入ったり、メモを送ったりできなくなります。また編みともになるには、申請が必要です。</p><div class="twg"><button class="btn" data-a="twBack">そのままにする</button><button class="btn main" data-a="cutY">やめる</button></div>`)},
  async cutY(q,e,el){el.disabled=true;try{await palDo('cut',HS.id,HS.n);house(HS.id)}catch(x){el.disabled=false;oops(x)}},
@@ -450,4 +515,4 @@ Object.assign(WA,{
   if(!own)return toast(rmLong(it));
   if(rmCnt(t,v)>=own){SQ.sel=at;sqSl();return toast(!it?'もう部屋にあります。指で動かせます。':own<it.m?`持っている${own}個は全部置きました。もう1個もらう方法です。 `+rmLong(it):'もう部屋にあります。指で動かせます。')}
   if(SQ.o.it.length>=rmMax())return toast(rmMax()<60?`今は${rmMax()}個まで置けます。100段編むごとに1つ増えます`:'ひとつの部屋に60個まで置けます');
-  const[x,y]=sqSpot(t),q={t,v,c:0,x,y};[q.x,q.y]=rmCl(t,x,y);SQ.o.it.push(q);SQ.sel=q;sqKeep();sqDraw();rmTallies();rmNote();hap(8);fx('put')}});
+  const[x,y]=sqSpot(t,v),q={t,v,c:0,x,y};[q.x,q.y]=rmCl(t,x,y);SQ.o.it.push(q);SQ.sel=q;sqKeep();sqDraw();rmTallies();rmNote();hap(8);fx('put')}});

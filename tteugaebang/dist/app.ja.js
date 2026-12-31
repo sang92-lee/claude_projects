@@ -1849,7 +1849,7 @@ const pairOf=p=>`<div class="pair"><figure><div>${artOf(p)}</div><figcaption>イ
 const fcts=l=>l.filter(Boolean).map((q,i,a)=>`<span class="nb">${q}${i<a.length-1?',':''}</span>`).join(' ');
 const item=p=>`<button class="item" data-a="openP" data-id="${p.id}">${thumb(p)}<div><b>${esc(p.name)}</b><span class="muted">${fcts([esc(p.needle||''),p.sec>=60?hm(p.sec):'',p.goal>0&&p.status=='ing'?`目標${p.goal}${U(p)}の${Math.min(100,Math.floor(p.rows/p.goal*100))}%`:'',p.status=='ing'&&p.lt&&Date.now()-p.lt>=7*864e5?`${Math.floor((Date.now()-p.lt)/864e5)}日前に編みました`:''])||(p.status=='plan'?'':'時間は計っていません')}${p.due&&p.status!='done'?`<i class="idu${dueN(p)>3?' far':''}">${dueTxt(p)}</i>`:''}</span></div>${p.status=='plan'?'':`<span class="big">${p.rows}<small>${un1(p.rows,U(p))}</small></span>`}</button>`;
 // 달력: 날을 고르면 그날 뜬 작품이 하나씩 아래에 나온다
-let calD=null;
+let calD=null,calT='';   // 고른 날, 달력을 마지막으로 연 날
 const dayN=k=>{
  const x=S.days[k]||{sec:0,rows:0},w={};
  for(const[i,v]of Object.entries(x.w||{}))w[i]={...v};
@@ -1929,7 +1929,8 @@ function cal(){
   if(has){ts+=x.sec;tr+=x.rows;tc+=x.cm||0;td++}
   c+=`<button class="day ${has?'has':''} ${k==dk()?'today':''}${fn?' fin':''}" data-a="day" data-id="${k}" aria-pressed="${k==calD}" aria-label="${m+1}月${d}日${(has?`、${x.rows}段`:'')+(fn?FNL(fn.length):'')}">${has?`<svg viewBox="-18 -18 36 36" width="100%">${((c,r)=>ball(c,r,[],{s:1,w:2.2}))(top?wool(hex(q?pcol(q):top[1].c)):'#B65F78',Math.min(17,14+x.sec/1500))}</svg>`:''}<em>${d}</em>${fn?FNS:''}${DU[k]?DUS:''}</button>`
  }
- $('#view').innerHTML=`<div class="page calp"><div class="head"><h1>${y}年${m+1}月</h1><div class="mv"><button data-a="mon" data-id="-1" aria-label="先月">‹</button><button data-a="mon" data-id="1" aria-label="来月">›</button></div></div><div class="sum"><div><span class="muted">編んだ日</span><b>${td}日</b></div><div><span class="muted">編んだ時間</span><b>${hm(ts<36e3?ts:ts-ts%3600)}</b></div><div><span class="muted">${tc&&!tr?'編んだ長さ':'編んだ段'}</span><b>${tc&&!tr?Math.round(tc*10)/10+'cm':tr+'段'}</b></div></div><div class="cal">${[...'日月火水木金土'].map(x=>`<span>${x}</span>`).join('')}${c}</div><section id="dyl" aria-live="polite">${dayL()}</section>${calPace(y,m)}${peek(td?`今月は${td}日も編みました`:'今月最初の一段を編みませんか？')}</div>`
+ $('#view').innerHTML=`<div class="page calp"><div class="head"><h1>${y}年${m+1}月</h1>${moBtn(m+1)}<div class="mv"><button data-a="mon" data-id="-1" aria-label="先月">‹</button><button data-a="mon" data-id="1" aria-label="来月">›</button></div></div><div class="sum"><div><span class="muted">編んだ日</span><b>${td}日</b></div><div><span class="muted">編んだ時間</span><b>${hm(ts<36e3?ts:ts-ts%3600)}</b></div><div><span class="muted">${tc&&!tr?'編んだ長さ':'編んだ段'}</span><b>${tc&&!tr?Math.round(tc*10)/10+'cm':tr+'段'}</b></div></div><div class="cal">${[...'日月火水木金土'].map(x=>`<span>${x}</span>`).join('')}${c}</div><section id="dyl" aria-live="polite">${dayL()}</section>${calPace(y,m)}${peek(td?`今月は${td}日も編みました`:'今月最初の一段を編みませんか？')}</div>`;
+ moFill($('#view'))
 }
 /* ---------- 앱 설치 ---------- */
 const UA=navigator.userAgent,
@@ -2039,7 +2040,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>アカウントと設定</h2>${nwNew()||vcTx()?`<div class="grp">${nwNew()?NWR():''}${vcTx()?VCR():''}</div>`:''}<div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'お客さん')}</b><small>${S.acct?`${esc(S.acct)}のアカウントでログインしています`:'まだログインしていません'}</small></span></div>${S.town?gon('nameS','名前を変える','あみもりでの呼び名、1回だけ'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','家のかぎを見る')+gon('twLeave','あみもりから引っ越す','家を空けて出ていきます'):''}</div>
  <h3>編んでいるあいだ</h3><div class="grp">${grw('段を書いたか聞く','編んでいる途中、しばらく段を書いていないとき',pick('opt.ask',o.ask,[[0,'オフ'],[20,'20分'],[30,'30分'],[60,'1時間']]))}${grw('手首を休めるお知らせ','画面をつけているあいだ',pick('opt.brk',o.brk,[[0,'オフ'],[20,'20分'],[40,'40分'],[60,'1時間']]))}${swr('opt.hap',o.hap!==false,'押したらトンと振動')}${S.town?swr('opt.fm',o.fm!==false,'ココの住民のメモを受け取る'):''}${gon('alSheet','アラーム','壁の時計を押しても開きます')}${gon('snd','音','音楽、環境音、針の音')}</div>
  <h3>あみもりの村</h3><div class="grp">${swr('opt.mm',o.mm!==false,'小さな地図を表示')}${swr('opt.ch',o.ch!==false,'ほかの人の言葉を表示')}${S.blk?.length?gon('tkList','言葉を見ない人',`${S.blk.length}人`):''}</div>
- <h3>アプリ</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${gon('tpRe','使い方をもう一度見る','最初のときのように、タブごとに1つずつ案内します')}${gon('prv','プライバシーについて','何を保存して、だれに見えるのか')}${grw('言語 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','ホーム画面にウィジェットを置く','アプリを開かなくても一段書けます'):'':(AND?'':gon('install','ホーム画面に追加','アプリのようにすぐ開けます'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','アプリをインストール','ウィジェットと「編み中」通知が使えます'):''}<details class="gr fz"><summary>ファイルにも保存しておく</summary><p class="muted">${S.backup?`最後の保存: ${dk(S.backup)}`:'アカウントとは別に、すべての記録を1つのファイルで保存しておけます。'}</p><div class="row"><button class="btn" data-a="backup">ファイルに保存</button><button class="btn" data-a="restore">読み込む</button></div><button class="btn wd" data-a="snaps">数日前に戻す</button></details></div><p class="muted ver">${'あみもり'} 228</p>`)
+ <h3>アプリ</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${gon('tpRe','使い方をもう一度見る','最初のときのように、タブごとに1つずつ案内します')}${gon('prv','プライバシーについて','何を保存して、だれに見えるのか')}${grw('言語 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','ホーム画面にウィジェットを置く','アプリを開かなくても一段書けます'):'':(AND?'':gon('install','ホーム画面に追加','アプリのようにすぐ開けます'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','アプリをインストール','ウィジェットと「編み中」通知が使えます'):''}<details class="gr fz"><summary>ファイルにも保存しておく</summary><p class="muted">${S.backup?`最後の保存: ${dk(S.backup)}`:'アカウントとは別に、すべての記録を1つのファイルで保存しておけます。'}</p><div class="row"><button class="btn" data-a="backup">ファイルに保存</button><button class="btn" data-a="restore">読み込む</button></div><button class="btn wd" data-a="snaps">数日前に戻す</button></details></div><p class="muted ver">${'あみもり'} 229</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -2381,10 +2382,11 @@ const A={
  tab:id=>{const tabY=A._ty||={};
   if(id!='town'&&T.camp!=null)campOut();
   const lv=tab=='town'&&id!='town';
-  // 다른 탭에 다녀와도 보던 자리 그대로. 같은 탭을 다시 누르면 맨 위(달력은 이번 달)로
+  // 다른 탭에 다녀와도 보던 자리 그대로. 같은 탭을 다시 누르면 맨 위(달력은 이번 달)로.
+  // 앱을 켜 둔 채 날이 바뀌었으면 달력은 오늘로 온다
   const same=tab==id;
   if(!same)tabY[tab]=scrollY;
-  if(id=='cal'&&same){calM=new Date();calD=null}tab=id;
+  if(id=='cal'){if(same||calT!=dk()){calM=new Date();calD=null}calT=dk()}tab=id;
   if(lv){T.amb=null;T.joy=null;sound()}
   render();
   scrollTo(0,same?0:tabY[id]||0);
@@ -2728,7 +2730,7 @@ setInterval(()=>{
  if(Math.random()<.7)gsay(near(),pickOne(LINES))
 },11000);
 setInterval(()=>{if(tab=='home'&&!view&&!document.hidden)room()},6e4);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){flush();if(S.timer)tmNote()}else{comeback();if(tab=='home'&&!view)room()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){flush();if(S.timer)tmNote()}else{comeback();if(tab=='home'&&!view)room();if(tab=='cal'&&!view&&calT!=dk())A.tab('cal')}});
 addEventListener('pagehide',()=>{flush();try{sessionStorage.setItem('tteu-at',JSON.stringify([tab,scrollY,Date.now()]))}catch(e){}});
 const BK=[
  ['.card,.acts i,.acts span,.talk,.alone,.pen,.gear,.note,.inst,.tw1,.fb:not(.pri),.cbar,.rb,.emo button,.bub,.peek p','--hc'],
@@ -2960,7 +2962,21 @@ function fmPut(k,a,b){
  f.l=f.l.slice(0,10)
 }
 // 쪽지 글: 볼 때 만든다. 그래야 고른 말로 나온다
+// 달이 바뀌고 처음 온 날에 오는 쪽지. 이달의 물건(room.js의 moIt)을 알려 준다
+const FMO=['あけましておめでとうございます。今年も1段ずつ、いっしょに編みましょう。1月は1段編むだけで、壁に飾れる福の巾着がひとつ届きます。',
+ '2月です。甘いものが恋しくなる日が多いですね。今月は1段編むだけで、チョコの箱がひとつ届きます。',
+ '3月です。窓辺に新芽が出てきました。今月は1段編むだけで、新芽の鉢がひとつ届きます。',
+ '桜が咲く4月です。落ちていた枝を拾って花びんに挿しました。今月は1段編むだけで、桜の枝がひとつ届きます。',
+ '5月です。毛糸と針を持ってピクニックに行きたいですね。今月は1段編むだけで、ピクニックかごがひとつ届きます。',
+ '雨の多い6月です。雨音を聞きながら編むとよく進みます。今月は1段編むだけで、傘と長靴が届きます。',
+ '暑い7月です。スイカをひと口食べて、1段編みましょう。今月は1段編むだけで、スイカのクッションがひとつ届きます。',
+ '8月です。風が吹くとガラスの風鈴がちりんと鳴ります。今月は1段編むだけで、ガラスの風鈴がひとつ届きます。',
+ '9月です。まるい月を見ながらソンピョンを作りました。今月は1段編むだけで、ソンピョンのお皿がひとつ届きます。',
+ '10月です。かぼちゃの中に明かりをともしました。今月は1段編むだけで、かぼちゃランプがひとつ届きます。',
+ '11月です。手が冷えたら、焼き芋を持ってから編みます。今月は1段編むだけで、焼き芋の袋がひとつ届きます。',
+ '12月です。残った毛糸玉を積んでツリーを作りました。今月は1段編むだけで、毛糸ツリーがひとつ届きます。'];
 function fmT(q){
+ if(q.k=='mo')return FMO[q.a[0]-1]||'';
  const[n,m]=q.a,b=q.b%5;
  if(q.k=='hi')return[
   `${n}日ぶりですね。そのあいだに、そでを${m}段編みました。また長くなりました。今日は一段だけで十分です。`,
@@ -2995,14 +3011,18 @@ function fmTick(){
  if(typeof S=='undefined'||!S.town||!S.days||S.opt?.fm===false)return;
  const f=S.fm||={l:[],seen:'',ask:null,n:0},d=dk(),dn=fmDn(d);
  let put=0;
- if(f.seen&&f.seen!=d){const g=dn-fmDn(f.seen);if(g>=3){fmPut('hi',[g,4+g*3%17],(dn+2)%5);put=1}}
+ const ym=d.slice(0,7),mo=+d.slice(5,7);
+ // 오늘 처음 온 사람과, 달 중간에 이 기능이 생긴 폰에는 보내지 않는다(1월은 새해 인사라 보낸다)
+ const go=f.mo!=ym&&f.seen&&(f.mo||mo==1);
+ if(!go&&f.seen&&f.seen!=d){const g=dn-fmDn(f.seen);if(g>=3){fmPut('hi',[g,4+g*3%17],(dn+2)%5);put=1}}
  if(f.ask?.d!=d){
   const b=dn%5,n=FMA[dn%7];
   fmPut('ask',[n],b);
   f.ask={d,b,n,r0:fmRows(),done:0,i:f.l[0].i};
   put=1
  }
- if(f.seen!=d||put){f.seen=d;save()}
+ if(go){fmPut('mo',[mo],(dn+1)%5);put=1}
+ if(f.seen!=d||put||f.mo!=ym){f.seen=d;f.mo=ym;save()}
  if(put&&typeof T!='undefined'){T.ml=(T.ml||0)+1}
  return put
 }

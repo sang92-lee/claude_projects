@@ -25,10 +25,11 @@ const A={
  tab:id=>{const tabY=A._ty||={};
   if(id!='town'&&T.camp!=null)campOut();
   const lv=tab=='town'&&id!='town';
-  // 다른 탭에 다녀와도 보던 자리 그대로. 같은 탭을 다시 누르면 맨 위(달력은 이번 달)로
+  // 다른 탭에 다녀와도 보던 자리 그대로. 같은 탭을 다시 누르면 맨 위(달력은 이번 달)로.
+  // 앱을 켜 둔 채 날이 바뀌었으면 달력은 오늘로 온다
   const same=tab==id;
   if(!same)tabY[tab]=scrollY;
-  if(id=='cal'&&same){calM=new Date();calD=null}tab=id;
+  if(id=='cal'){if(same||calT!=dk()){calM=new Date();calD=null}calT=dk()}tab=id;
   if(lv){T.amb=null;T.joy=null;sound()}
   render();
   scrollTo(0,same?0:tabY[id]||0);
@@ -372,7 +373,7 @@ setInterval(()=>{
  if(Math.random()<.7)gsay(near(),pickOne(LINES))
 },11000);
 setInterval(()=>{if(tab=='home'&&!view&&!document.hidden)room()},6e4);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){flush();if(S.timer)tmNote()}else{comeback();if(tab=='home'&&!view)room()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){flush();if(S.timer)tmNote()}else{comeback();if(tab=='home'&&!view)room();if(tab=='cal'&&!view&&calT!=dk())A.tab('cal')}});
 addEventListener('pagehide',()=>{flush();try{sessionStorage.setItem('tteu-at',JSON.stringify([tab,scrollY,Date.now()]))}catch(e){}});
 const BK=[
  ['.card,.acts i,.acts span,.talk,.alone,.pen,.gear,.note,.inst,.tw1,.fb:not(.pri),.cbar,.rb,.emo button,.bub,.peek p','--hc'],

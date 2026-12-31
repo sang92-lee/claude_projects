@@ -229,3 +229,4 @@
 - v226: 일곱째 아이 느린이(실뭉치를 진 달팽이, 파일 열쇠 neurin: doodle.js DOOS·PKIT·PICF·PICM, hello.js 자리 여섯), 옆모습 아이는 가는 쪽을 봄(sdOf·sdTurn), 모닥불 실 끝은 바늘에(kitEnd), 이웃 방 뒤로 두 번(rmBackV), 단수 물음 창에서 뒤로 가면 적던 창(rowsAgain)
 - v227: 처음 온 사람 눈으로 본 불편(수업 머리 낮춤과 왜? 단추, 뜨친 칭호·가구 표시, 퀴즈 안내, 두 번 누르기 twice, 칭호 알림 ttlBusy, 도안 링크·PDF 안내, 새 작품 펼치기 pmoIn, 겹친 가구 집기 sqHit), 자판에 가린 칸(kbH), 아이폰 보호 창 사진(put·get), 사람이 많을 때(이웃 모습 십 분에 한 번, 모임터 흩어 묻기, 접속 제한 400, 사진 자리 PHOTO_MB, 주인만 보는 숲 살림 vcKeep·keep·tally)
 - v228: 새 이웃 알리기(S.nb, nbSee·nbL·nbGo, 사흘 이름표와 코코 안내), 옆모습 아이(바늘도치·느린이)의 컵이 입으로(PICM 의 입 자리), 만든 사람에게만 새 의견 수와 서버 자리 알림(vcNew·vcFull, GET news 의 v·s), 수업 창을 키 작은 폰에서 위로 키우고 넘치면 제목을 접음(sup), 눕히면 그림 왼쪽 글 오른쪽
+- v229: 이달의 물건(design/room/items_month.js, moIt·moGot·moChk·moPut, S.moA, 갈래 m1~m12), 달이 바뀌고 처음 온 날의 쪽지(FMO, S.fm.mo)와 새해 인사(S.opt.ny), 벽 물건 첫 자리를 단추에 안 가리게(sqSpot), 숲 지도의 내 표시가 내 숲 칸 안에(mpFix), 달력의 달 이름 옆 동그라미와 열두 달 창(moBtn·moSheet), 켜 둔 채 날이 바뀌면 달력이 오늘로(calT)

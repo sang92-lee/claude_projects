@@ -40,3 +40,14 @@
 .mle svg{display:block;width:176px;max-width:60%;margin:0 auto 6px}
 .mle p{margin:0 auto;max-width:280px;line-height:1.55}
 :root.night .mle svg{opacity:.9}
+/* 229 이달의 물건 알림: 칭호 알림과 같은 카드, 왼쪽에 물건 그림 */
+.mlr.fk-mo:before{--tp:#F2B8A8}
+.mon .mop{flex:none;width:56px;height:56px;margin:-2px 0}.mon .mop canvas{display:block;width:100%;height:100%}
+.ttln.mon{flex-wrap:nowrap}.ttln.mon>span{flex:1;min-width:0}.ttln.mon .btn{flex:none}
+.mon b{display:block;font:700 16px/22px var(--f);word-break:keep-all}
+/* 229 달력의 이달의 물건: 달 이름 옆 동그라미. 아직 없으면 점선에 흐리게 */
+.calp .head:has(.cmo) h1{margin-right:0}
+.cmo{flex:none;width:46px;height:46px;min-height:0;margin-right:auto;padding:0;border:2px dashed var(--line);border-radius:50%;background:none;display:grid;place-items:center}
+.cmo canvas{display:block;width:36px;height:36px;opacity:.45}
+.cmo.on{border-style:solid;background:var(--card)}.cmo.on canvas{opacity:1}
+.mot{grid-template-columns:repeat(3,minmax(0,1fr))}.mot button{padding-top:18px}.mot button>i{width:66%}.mot .mnow{border-color:var(--main)}

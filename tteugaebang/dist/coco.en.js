@@ -44,6 +44,7 @@ function coTalk(){
  if(f<0){if(CO.f==f)return null;CO.f=f;return['f'+f,'This is Tree Park!','Home of the Coco Tree, which we all dress together']}
  if(!isWood(f))return null;
  if(!S.opt.coHi){S.opt.coHi=1;save();return['hi','Hello, I\'m Coco!','Walk along the path to find neighbors and a campfire circle','Tap me to learn or ask anything']}
+ {const y=new Date();if(!y.getMonth()&&y.getDate()<4&&S.opt.ny!=y.getFullYear()){S.opt.ny=y.getFullYear();save();return['ny'+S.opt.ny,'Happy New Year!','Row by row again this year']}}
  {const w=f==S.town?.f&&nbL().find(w=>!w.k);if(w){w.k=1;save();return['nb'+w.i,'A new neighbour moved in!',`It's ${w.n}. Tap me and I'll take you there`]}}
  if(n&&n[2]=='q'){if(CO.f=='q'+f)return null;CO.f='q'+f;return['q'+f,'It\'s the quiz sign!','Count the stitches and rows in a photo and guess']}
  if(n&&n[2]!='c'&&n[2]!='b'){
@@ -257,6 +258,7 @@ const COQ=[
  ['How do I get to other forests?',[/(?:지도|다른숲|다른마을|멀리)|otherforest|anotherforest|nextforest|othervillage|openmap|themap|faraway/i],'You can walk along the path, or tap a forest on the map to go straight there.',['twMap','Open map']],
  ['How do I learn crochet?',[/(?:코바늘|배우|교실|견습|초보|사슬|짧은뜨기)|crochet|learn|class|workshop|beginner|chainstitch|singlecrochet/i],'In Coco\'s Class, on the left side of Tree Park, you can go from your first loop to a coaster.',['edu','Open Coco\'s Class']],
  ['Where do people share tips?',[/(?:나눔터|정보원|정보|질문|물어|게시)|infodesk|board|tips|ask|question|share/i],'At Coco\'s Info Desk, on the right side of Tree Park, you can ask questions or share what you know.',['bd','Open the Info Desk']],
+ ['What\'s this month\'s item?',[/(?:이달|달마다|매달|복주머니)|thismonth|everymonth|monthly/i],'Knit one row in a month and you get an item for your room. Each month brings a different one. If you miss it, it comes back the same month next year. Tap the picture next to the month in your calendar to see all twelve.'],
  ['What are gifts?',[/(?:선물|쿠키)|gifts|agift|present|cookie/i],'When you visit another home, you can leave a ball of yarn, cookies, and other little things. Gifts left for you show up inside your home.'],
  ['How do I walk or zoom?',[/(?:걷|움직|이동|확대|축소|조이스틱)|walk|move|moving|zoom|joystick|getaround/i],'Press and drag on the screen to walk that way. Tap once to walk to that spot, and spread two fingers to zoom in.'],
  ['I want to change my Wiggly',[/(?:꼬물이|캐릭터|꾸미|그리(기|고|는))|wiggly|character|avatar|decorate|drawing|redraw/i],'In Decorate you can draw a new one or change its colors. You can also edit ones you\'ve already drawn.',['deco','Open Decorate','me']],

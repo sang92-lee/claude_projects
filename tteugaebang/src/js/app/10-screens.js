@@ -44,7 +44,7 @@ const pairOf=p=>`<div class="pair"><figure><div>${artOf(p)}</div><figcaption>그
 const fcts=l=>l.filter(Boolean).map((q,i,a)=>`<span class="nb">${q}${i<a.length-1?',':''}</span>`).join(' ');
 const item=p=>`<button class="item" data-a="openP" data-id="${p.id}">${thumb(p)}<div><b>${esc(p.name)}</b><span class="muted">${fcts([esc(p.needle||''),p.sec>=60?hm(p.sec):'',p.goal>0&&p.status=='ing'?`목표 ${p.goal}${U(p)}의 ${Math.min(100,Math.floor(p.rows/p.goal*100))}%`:'',p.status=='ing'&&p.lt&&Date.now()-p.lt>=7*864e5?`${Math.floor((Date.now()-p.lt)/864e5)}일 전에 떴어요`:''])||(p.status=='plan'?'':'시간은 안 쟀어요')}${p.due&&p.status!='done'?`<i class="idu${dueN(p)>3?' far':''}">${dueTxt(p)}</i>`:''}</span></div>${p.status=='plan'?'':`<span class="big">${p.rows}<small>${un1(p.rows,U(p))}</small></span>`}</button>`;
 // 달력: 날을 고르면 그날 뜬 작품이 하나씩 아래에 나온다
-let calD=null;
+let calD=null,calT='';   // 고른 날, 달력을 마지막으로 연 날
 const dayN=k=>{
  const x=S.days[k]||{sec:0,rows:0},w={};
  for(const[i,v]of Object.entries(x.w||{}))w[i]={...v};
@@ -124,5 +124,6 @@ function cal(){
   if(has){ts+=x.sec;tr+=x.rows;tc+=x.cm||0;td++}
   c+=`<button class="day ${has?'has':''} ${k==dk()?'today':''}${fn?' fin':''}" data-a="day" data-id="${k}" aria-pressed="${k==calD}" aria-label="${m+1}월 ${d}일${(has?`, ${x.rows}단`:'')+(fn?FNL(fn.length):'')}">${has?`<svg viewBox="-18 -18 36 36" width="100%">${((c,r)=>ball(c,r,[],{s:1,w:2.2}))(top?wool(hex(q?pcol(q):top[1].c)):'#B65F78',Math.min(17,14+x.sec/1500))}</svg>`:''}<em>${d}</em>${fn?FNS:''}${DU[k]?DUS:''}</button>`
  }
- $('#view').innerHTML=`<div class="page calp"><div class="head"><h1>${y}년 ${m+1}월</h1><div class="mv"><button data-a="mon" data-id="-1" aria-label="지난달">‹</button><button data-a="mon" data-id="1" aria-label="다음 달">›</button></div></div><div class="sum"><div><span class="muted">뜬 날</span><b>${td}일</b></div><div><span class="muted">뜬 시간</span><b>${hm(ts<36e3?ts:ts-ts%3600)}</b></div><div><span class="muted">${tc&&!tr?'뜬 길이':'뜬 단'}</span><b>${tc&&!tr?Math.round(tc*10)/10+'cm':tr+'단'}</b></div></div><div class="cal">${[...'일월화수목금토'].map(x=>`<span>${x}</span>`).join('')}${c}</div><section id="dyl" aria-live="polite">${dayL()}</section>${calPace(y,m)}${peek(td?`이번 달에 ${td}일이나 떴어요`:'이번 달 첫 단을 떠볼까요?')}</div>`
+ $('#view').innerHTML=`<div class="page calp"><div class="head"><h1>${y}년 ${m+1}월</h1>${moBtn(m+1)}<div class="mv"><button data-a="mon" data-id="-1" aria-label="지난달">‹</button><button data-a="mon" data-id="1" aria-label="다음 달">›</button></div></div><div class="sum"><div><span class="muted">뜬 날</span><b>${td}일</b></div><div><span class="muted">뜬 시간</span><b>${hm(ts<36e3?ts:ts-ts%3600)}</b></div><div><span class="muted">${tc&&!tr?'뜬 길이':'뜬 단'}</span><b>${tc&&!tr?Math.round(tc*10)/10+'cm':tr+'단'}</b></div></div><div class="cal">${[...'일월화수목금토'].map(x=>`<span>${x}</span>`).join('')}${c}</div><section id="dyl" aria-live="polite">${dayL()}</section>${calPace(y,m)}${peek(td?`이번 달에 ${td}일이나 떴어요`:'이번 달 첫 단을 떠볼까요?')}</div>`;
+ moFill($('#view'))
 }

@@ -1579,7 +1579,15 @@ function mpDraw(m){
 function mpFix(){
  const R=e=>e.getBoundingClientRect(),hit=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom-2&&a.bottom>b.top+2,
  N=[...document.querySelectorAll('.mpb2 button>span')],me=$('.mpm'),hm=$('.mph');
- for(const e of[me,hm]){if(!e)continue;e.style.translate='';const q=N.map(R).find(q=>hit(R(e),q));if(q)e.style.translate=`0 ${Math.round(q.top-R(e).bottom+2)}px`}
+ for(const[e,b,f]of[[me,$('.mpb2 [aria-current]'),.88],[hm,$(`.mpb2 [data-a=twGo][data-id="${S.town?.f}"]`),.5]]){
+  if(!e)continue;
+  e.style.translate='';
+  const r=R(e),q=N.map(R).find(q=>hit(r,q));
+  if(!q)continue;
+  // 위로 올리면 위 칸(다른 숲)으로 넘어가고, 아래로 내리면 내 칸에 남을 때만 내린다
+  const up=q.top-r.bottom+2,dn=q.bottom-r.top-2,t=b&&R(b),y=r.top+r.height*f;
+  e.style.translate=`0 ${Math.round(t&&y+up<t.top&&y+dn<t.bottom?dn:up)}px`
+ }
  if(me&&hm&&hit(R(me),R(hm))){const y=hm.style.translate.split(' ')[1]||'0px',d=R(hm).left+15<R(me).left+22&&R(me).left>40?-34:34;hm.style.translate=`${Math.round(R(me).left+22-R(hm).left-15)+d}px ${y}`}
 }
 let mpC=null;
@@ -2573,13 +2581,13 @@ ttlLong=s=>{const o=ttlS();if(s>(o.lg||0)){o.lg=Math.round(s);clearTimeout(ttlMa
 ttlGot=()=>Object.keys(TTL).filter(k=>ttlS().got[k]);
 // 무엇이든 저장될 때 부른다(app/02-save.js). 켜고 나서 조용히 한 번 챙긴 뒤부터(ttlRd) 새로 얻은 것을 알린다
 let ttlNt=0,ttlRd=0,ttlTm=0,ttlPd='',ttlWt=0;
-const ttlSoon=()=>{if(ttlRd&&!ttlTm)ttlTm=setTimeout(()=>{ttlTm=0;try{ttlCheck()}catch(e){}},1500)},
+const ttlSoon=()=>{if(ttlRd&&!ttlTm)ttlTm=setTimeout(()=>{ttlTm=0;try{ttlCheck();moChk()}catch(e){}},1500)},
 // 창이나 '편하게 세기', 도안이 떠 있으면 알림을 미루고, 다 닫으면 보여 준다
 ttlBusy=()=>document.querySelector('#sheet[open]')||(typeof BC!='undefined'&&BC)||(typeof view!='undefined'&&view),
 ttlWait=()=>{clearTimeout(ttlWt);ttlWt=setTimeout(()=>{if(!ttlPd)return;if(ttlBusy())return ttlWait();const k=ttlPd;ttlPd='';if(TTL[k])ttlShow(k)},600)},
-ttlShow=k=>{
+ttlShow=(k,s)=>{
  ttlBye();document.querySelector('.ttln')?.remove();
- document.body.insertAdjacentHTML('beforeend',ttlNew(k));
+ document.body.insertAdjacentHTML('beforeend',s||ttlNew(k));
  const e=document.querySelector('.ttln');
  try{e.popover='manual';e.showPopover()}catch(x){}
  ttlNt=setTimeout(ttlBye,6000)
@@ -2613,7 +2621,7 @@ Object.assign(WA,{
  ttlSet(id){const o=ttlS();if(id&&!o.got[id])return;o.on=id||'';o.set=1;save();ttlBye();if(typeof twSoon=='function')twSoon();WA.ttlOpen();toast(id?'칭호를 걸었어요':'칭호를 내렸어요')}
 });
 // 마을 정보는 조금 늦게 올 수 있어 몇 번 본다
-for(const t of[2500,9000,30000])setTimeout(()=>{try{if(typeof S=='object'&&S){ttlCheck(!ttlRd);ttlRd=1}}catch(e){}},t);
+for(const t of[2500,9000,30000])setTimeout(()=>{try{if(typeof S=='object'&&S){ttlCheck(!ttlRd);if(ttlRd)moChk();ttlRd=1}}catch(e){}},t);
 
 // 새 칭호 알림: 알림 밖을 누르면 바로 사라져 밑의 단추를 가리지 않는다
 document.addEventListener('pointerdown',e=>{if(document.querySelector('.ttln')&&!e.target.closest?.('.ttln'))ttlBye()},true);

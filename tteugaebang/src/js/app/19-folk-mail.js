@@ -14,7 +14,21 @@ function fmPut(k,a,b){
  f.l=f.l.slice(0,10)
 }
 // 쪽지 글: 볼 때 만든다. 그래야 고른 말로 나온다
+// 달이 바뀌고 처음 온 날에 오는 쪽지. 이달의 물건(room.js의 moIt)을 알려 준다
+const FMO=['새해 복 많이 받으세요. 올해도 한 단씩 같이 떠요. 1월에는 한 단만 떠도 벽에 걸 복주머니가 하나 생겨요.',
+ '2월이에요. 달콤한 게 당기는 날이 많죠. 이달에 한 단만 떠도 초콜릿 상자가 하나 생겨요.',
+ '3월이에요. 창가에 새싹이 올라왔어요. 이달에 한 단만 떠도 새싹 화분이 하나 생겨요.',
+ '벚꽃이 피는 4월이에요. 떨어진 가지를 주워 꽃병에 꽂아 뒀어요. 이달에 한 단만 떠도 벚꽃 가지가 하나 생겨요.',
+ '5월이에요. 실이랑 바늘 챙겨서 소풍 가고 싶네요. 이달에 한 단만 떠도 소풍 바구니가 하나 생겨요.',
+ '비가 잦은 6월이에요. 빗소리 들으면서 뜨면 잘 떠져요. 이달에 한 단만 떠도 우산과 장화가 생겨요.',
+ '더운 7월이에요. 수박 한 입 먹고 한 단 떠요. 이달에 한 단만 떠도 수박 쿠션이 하나 생겨요.',
+ '8월이에요. 바람이 불면 유리 풍경이 딸랑 울려요. 이달에 한 단만 떠도 유리 풍경이 하나 생겨요.',
+ '9월이에요. 둥근 달을 보면서 송편을 빚었어요. 이달에 한 단만 떠도 송편 접시가 하나 생겨요.',
+ '10월이에요. 호박 속에 불을 켜 뒀어요. 이달에 한 단만 떠도 호박 등이 하나 생겨요.',
+ '11월이에요. 손이 시리면 군고구마를 쥐고 있다가 떠요. 이달에 한 단만 떠도 군고구마 봉투가 하나 생겨요.',
+ '12월이에요. 남은 실뭉치를 쌓아 트리를 만들었어요. 이달에 한 단만 떠도 뜨개 트리가 하나 생겨요.'];
 function fmT(q){
+ if(q.k=='mo')return FMO[q.a[0]-1]||'';
  const[n,m]=q.a,b=q.b%5;
  if(q.k=='hi')return[
   `${n}일 만이네요. 그동안 저는 소매를 ${m}단 더 떴어요. 또 길어졌어요. 오늘은 한 단만 떠도 충분해요.`,
@@ -49,14 +63,18 @@ function fmTick(){
  if(typeof S=='undefined'||!S.town||!S.days||S.opt?.fm===false)return;
  const f=S.fm||={l:[],seen:'',ask:null,n:0},d=dk(),dn=fmDn(d);
  let put=0;
- if(f.seen&&f.seen!=d){const g=dn-fmDn(f.seen);if(g>=3){fmPut('hi',[g,4+g*3%17],(dn+2)%5);put=1}}
+ const ym=d.slice(0,7),mo=+d.slice(5,7);
+ // 오늘 처음 온 사람과, 달 중간에 이 기능이 생긴 폰에는 보내지 않는다(1월은 새해 인사라 보낸다)
+ const go=f.mo!=ym&&f.seen&&(f.mo||mo==1);
+ if(!go&&f.seen&&f.seen!=d){const g=dn-fmDn(f.seen);if(g>=3){fmPut('hi',[g,4+g*3%17],(dn+2)%5);put=1}}
  if(f.ask?.d!=d){
   const b=dn%5,n=FMA[dn%7];
   fmPut('ask',[n],b);
   f.ask={d,b,n,r0:fmRows(),done:0,i:f.l[0].i};
   put=1
  }
- if(f.seen!=d||put){f.seen=d;save()}
+ if(go){fmPut('mo',[mo],(dn+1)%5);put=1}
+ if(f.seen!=d||put||f.mo!=ym){f.seen=d;f.mo=ym;save()}
  if(put&&typeof T!='undefined'){T.ml=(T.ml||0)+1}
  return put
 }

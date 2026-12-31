@@ -322,13 +322,13 @@ ttlLong=s=>{const o=ttlS();if(s>(o.lg||0)){o.lg=Math.round(s);clearTimeout(ttlMa
 ttlGot=()=>Object.keys(TTL).filter(k=>ttlS().got[k]);
 // 무엇이든 저장될 때 부른다(app/02-save.js). 켜고 나서 조용히 한 번 챙긴 뒤부터(ttlRd) 새로 얻은 것을 알린다
 let ttlNt=0,ttlRd=0,ttlTm=0,ttlPd='',ttlWt=0;
-const ttlSoon=()=>{if(ttlRd&&!ttlTm)ttlTm=setTimeout(()=>{ttlTm=0;try{ttlCheck()}catch(e){}},1500)},
+const ttlSoon=()=>{if(ttlRd&&!ttlTm)ttlTm=setTimeout(()=>{ttlTm=0;try{ttlCheck();moChk()}catch(e){}},1500)},
 // 창이나 '편하게 세기', 도안이 떠 있으면 알림을 미루고, 다 닫으면 보여 준다
 ttlBusy=()=>document.querySelector('#sheet[open]')||(typeof BC!='undefined'&&BC)||(typeof view!='undefined'&&view),
 ttlWait=()=>{clearTimeout(ttlWt);ttlWt=setTimeout(()=>{if(!ttlPd)return;if(ttlBusy())return ttlWait();const k=ttlPd;ttlPd='';if(TTL[k])ttlShow(k)},600)},
-ttlShow=k=>{
+ttlShow=(k,s)=>{
  ttlBye();document.querySelector('.ttln')?.remove();
- document.body.insertAdjacentHTML('beforeend',ttlNew(k));
+ document.body.insertAdjacentHTML('beforeend',s||ttlNew(k));
  const e=document.querySelector('.ttln');
  try{e.popover='manual';e.showPopover()}catch(x){}
  ttlNt=setTimeout(ttlBye,6000)
@@ -362,7 +362,7 @@ Object.assign(WA,{
  ttlSet(id){const o=ttlS();if(id&&!o.got[id])return;o.on=id||'';o.set=1;save();ttlBye();if(typeof twSoon=='function')twSoon();WA.ttlOpen();toast(id?'칭호를 걸었어요':'칭호를 내렸어요')}
 });
 // 마을 정보는 조금 늦게 올 수 있어 몇 번 본다
-for(const t of[2500,9000,30000])setTimeout(()=>{try{if(typeof S=='object'&&S){ttlCheck(!ttlRd);ttlRd=1}}catch(e){}},t);
+for(const t of[2500,9000,30000])setTimeout(()=>{try{if(typeof S=='object'&&S){ttlCheck(!ttlRd);if(ttlRd)moChk();ttlRd=1}}catch(e){}},t);
 
 // 새 칭호 알림: 알림 밖을 누르면 바로 사라져 밑의 단추를 가리지 않는다
 document.addEventListener('pointerdown',e=>{if(document.querySelector('.ttln')&&!e.target.closest?.('.ttln'))ttlBye()},true);

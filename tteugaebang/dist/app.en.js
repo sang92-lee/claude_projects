@@ -1849,7 +1849,7 @@ const pairOf=p=>`<div class="pair"><figure><div>${artOf(p)}</div><figcaption>Pic
 const fcts=l=>l.filter(Boolean).map((q,i,a)=>`<span class="nb">${q}${i<a.length-1?',':''}</span>`).join(' ');
 const item=p=>`<button class="item" data-a="openP" data-id="${p.id}">${thumb(p)}<div><b>${esc(p.name)}</b><span class="muted">${fcts([esc(p.needle||''),p.sec>=60?hm(p.sec):'',p.goal>0&&p.status=='ing'?`${Math.min(100,Math.floor(p.rows/p.goal*100))}% of ${p.goal} ${U(p)} goal`:'',p.status=='ing'&&p.lt&&Date.now()-p.lt>=7*864e5?`Knitted ${Math.floor((Date.now()-p.lt)/864e5)} days ago`:''])||(p.status=='plan'?'':'Not timed')}${p.due&&p.status!='done'?`<i class="idu${dueN(p)>3?' far':''}">${dueTxt(p)}</i>`:''}</span></div>${p.status=='plan'?'':`<span class="big">${p.rows}<small>${un1(p.rows,U(p))}</small></span>`}</button>`;
 // 달력: 날을 고르면 그날 뜬 작품이 하나씩 아래에 나온다
-let calD=null;
+let calD=null,calT='';   // 고른 날, 달력을 마지막으로 연 날
 const dayN=k=>{
  const x=S.days[k]||{sec:0,rows:0},w={};
  for(const[i,v]of Object.entries(x.w||{}))w[i]={...v};
@@ -1929,7 +1929,8 @@ function cal(){
   if(has){ts+=x.sec;tr+=x.rows;tc+=x.cm||0;td++}
   c+=`<button class="day ${has?'has':''} ${k==dk()?'today':''}${fn?' fin':''}" data-a="day" data-id="${k}" aria-pressed="${k==calD}" aria-label="${m+1}/${d}${(has?`, ${x.rows} row${(x.rows)==1?'':'s'}`:'')+(fn?FNL(fn.length):'')}">${has?`<svg viewBox="-18 -18 36 36" width="100%">${((c,r)=>ball(c,r,[],{s:1,w:2.2}))(top?wool(hex(q?pcol(q):top[1].c)):'#B65F78',Math.min(17,14+x.sec/1500))}</svg>`:''}<em>${d}</em>${fn?FNS:''}${DU[k]?DUS:''}</button>`
  }
- $('#view').innerHTML=`<div class="page calp"><div class="head"><h1>${m+1}/${y}</h1><div class="mv"><button data-a="mon" data-id="-1" aria-label="Last month">‹</button><button data-a="mon" data-id="1" aria-label="Next month">›</button></div></div><div class="sum"><div><span class="muted">Days</span><b>${td}</b></div><div><span class="muted">Knitting time</span><b>${hm(ts<36e3?ts:ts-ts%3600)}</b></div><div><span class="muted">${tc&&!tr?'Length knitted':'Rows'}</span><b>${tc&&!tr?Math.round(tc*10)/10+'cm':tr+' rows'}</b></div></div><div class="cal">${[...'SMTWTFS'].map(x=>`<span>${x}</span>`).join('')}${c}</div><section id="dyl" aria-live="polite">${dayL()}</section>${calPace(y,m)}${peek(td?`You knitted on ${td} day${(td)==1?'':'s'} this month`:'Shall we knit this month\'s first row?')}</div>`
+ $('#view').innerHTML=`<div class="page calp"><div class="head"><h1>${m+1}/${y}</h1>${moBtn(m+1)}<div class="mv"><button data-a="mon" data-id="-1" aria-label="Last month">‹</button><button data-a="mon" data-id="1" aria-label="Next month">›</button></div></div><div class="sum"><div><span class="muted">Days</span><b>${td}</b></div><div><span class="muted">Knitting time</span><b>${hm(ts<36e3?ts:ts-ts%3600)}</b></div><div><span class="muted">${tc&&!tr?'Length knitted':'Rows'}</span><b>${tc&&!tr?Math.round(tc*10)/10+'cm':tr+' rows'}</b></div></div><div class="cal">${[...'SMTWTFS'].map(x=>`<span>${x}</span>`).join('')}${c}</div><section id="dyl" aria-live="polite">${dayL()}</section>${calPace(y,m)}${peek(td?`You knitted on ${td} day${(td)==1?'':'s'} this month`:'Shall we knit this month\'s first row?')}</div>`;
+ moFill($('#view'))
 }
 /* ---------- 앱 설치 ---------- */
 const UA=navigator.userAgent,
@@ -2039,7 +2040,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>Account and settings</h2>${nwNew()||vcTx()?`<div class="grp">${nwNew()?NWR():''}${vcTx()?VCR():''}</div>`:''}<div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'Guest')}</b><small>${S.acct?`Logged in as ${esc(S.acct)}`:'Not logged in yet'}</small></span></div>${S.town?gon('nameS','Change name','Your name in Knitwood, one change only'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','See home key')+gon('twLeave','Move out of Knitwood','Leave your house and move out'):''}</div>
  <h3>While knitting</h3><div class="grp">${grw('Ask if I logged my rows','When no rows are added for a while',pick('opt.ask',o.ask,[[0,'Off'],[20,'20 min'],[30,'30 min'],[60,'1 hour']]))}${grw('Wrist break reminder','While the screen is on',pick('opt.brk',o.brk,[[0,'Off'],[20,'20 min'],[40,'40 min'],[60,'1 hour']]))}${swr('opt.hap',o.hap!==false,'Buzz on tap')}${S.town?swr('opt.fm',o.fm!==false,'Get notes from Coco residents'):''}${gon('alSheet','Alarm','You can also tap the wall clock')}${gon('snd','Sound','Music, background, needles')}</div>
  <h3>Knitwood village</h3><div class="grp">${swr('opt.mm',o.mm!==false,'Show mini map')}${swr('opt.ch',o.ch!==false,'Show what others say')}${S.blk?.length?gon('tkList','People you muted',`${S.blk.length} here`):''}</div>
- <h3>App</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${gon('tpRe','Show the tips again','Shows each tab\'s tips one by one again')}${gon('prv','Privacy','What we save and who can see it')}${grw('Language','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','Put a widget on the home screen','Count a row without opening the app'):'':(AND?'':gon('install','Install on home screen','Opens right away, like an app'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','Install the app','Widgets and a knitting timer notification'):''}<details class="gr fz"><summary>Save separately as a file</summary><p class="muted">${S.backup?`Last saved: ${dk(S.backup)}`:'Apart from your account, you can also save all your records as a single file.'}</p><div class="row"><button class="btn" data-a="backup">Save as file</button><button class="btn" data-a="restore">Load</button></div><button class="btn wd" data-a="snaps">Go back a few days</button></details></div><p class="muted ver">${'Knitwood'} 228</p>`)
+ <h3>App</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${gon('tpRe','Show the tips again','Shows each tab\'s tips one by one again')}${gon('prv','Privacy','What we save and who can see it')}${grw('Language','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','Put a widget on the home screen','Count a row without opening the app'):'':(AND?'':gon('install','Install on home screen','Opens right away, like an app'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','Install the app','Widgets and a knitting timer notification'):''}<details class="gr fz"><summary>Save separately as a file</summary><p class="muted">${S.backup?`Last saved: ${dk(S.backup)}`:'Apart from your account, you can also save all your records as a single file.'}</p><div class="row"><button class="btn" data-a="backup">Save as file</button><button class="btn" data-a="restore">Load</button></div><button class="btn wd" data-a="snaps">Go back a few days</button></details></div><p class="muted ver">${'Knitwood'} 229</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -2381,10 +2382,11 @@ const A={
  tab:id=>{const tabY=A._ty||={};
   if(id!='town'&&T.camp!=null)campOut();
   const lv=tab=='town'&&id!='town';
-  // 다른 탭에 다녀와도 보던 자리 그대로. 같은 탭을 다시 누르면 맨 위(달력은 이번 달)로
+  // 다른 탭에 다녀와도 보던 자리 그대로. 같은 탭을 다시 누르면 맨 위(달력은 이번 달)로.
+  // 앱을 켜 둔 채 날이 바뀌었으면 달력은 오늘로 온다
   const same=tab==id;
   if(!same)tabY[tab]=scrollY;
-  if(id=='cal'&&same){calM=new Date();calD=null}tab=id;
+  if(id=='cal'){if(same||calT!=dk()){calM=new Date();calD=null}calT=dk()}tab=id;
   if(lv){T.amb=null;T.joy=null;sound()}
   render();
   scrollTo(0,same?0:tabY[id]||0);
@@ -2728,7 +2730,7 @@ setInterval(()=>{
  if(Math.random()<.7)gsay(near(),pickOne(LINES))
 },11000);
 setInterval(()=>{if(tab=='home'&&!view&&!document.hidden)room()},6e4);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){flush();if(S.timer)tmNote()}else{comeback();if(tab=='home'&&!view)room()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){flush();if(S.timer)tmNote()}else{comeback();if(tab=='home'&&!view)room();if(tab=='cal'&&!view&&calT!=dk())A.tab('cal')}});
 addEventListener('pagehide',()=>{flush();try{sessionStorage.setItem('tteu-at',JSON.stringify([tab,scrollY,Date.now()]))}catch(e){}});
 const BK=[
  ['.card,.acts i,.acts span,.talk,.alone,.pen,.gear,.note,.inst,.tw1,.fb:not(.pri),.cbar,.rb,.emo button,.bub,.peek p','--hc'],
@@ -2960,7 +2962,21 @@ function fmPut(k,a,b){
  f.l=f.l.slice(0,10)
 }
 // 쪽지 글: 볼 때 만든다. 그래야 고른 말로 나온다
+// 달이 바뀌고 처음 온 날에 오는 쪽지. 이달의 물건(room.js의 moIt)을 알려 준다
+const FMO=['Happy New Year. Let\'s keep going row by row this year too. Knit just one row in January and a lucky pouch turns up for your wall.',
+ 'It\'s February, a month for sweet things. Knit just one row this month and a box of chocolates turns up.',
+ 'It\'s March, and sprouts are up on my windowsill. Knit just one row this month and a pot of sprouts turns up.',
+ 'It\'s April, and the cherry trees are in bloom. I put a fallen branch in a vase. Knit just one row this month and some cherry blossoms turn up.',
+ 'It\'s May. I want to pack my yarn and needles and go on a picnic. Knit just one row this month and a picnic basket turns up.',
+ 'It\'s a rainy June. Rows go well with the sound of rain. Knit just one row this month and an umbrella and boots turn up.',
+ 'It\'s a hot July. One bite of watermelon, then one row. Knit just one row this month and a watermelon cushion turns up.',
+ 'It\'s August. My glass chime rings whenever the wind blows. Knit just one row this month and a glass wind chime turns up.',
+ 'It\'s September. I made songpyeon rice cakes under the round moon. Knit just one row this month and a plate of songpyeon turns up.',
+ 'It\'s October. I put a light inside a pumpkin. Knit just one row this month and a pumpkin lamp turns up.',
+ 'It\'s November. When my hands get cold, I hold a roast sweet potato first. Knit just one row this month and a bag of them turns up.',
+ 'It\'s December. I piled up leftover yarn balls into a tree. Knit just one row this month and a yarn tree turns up.'];
 function fmT(q){
+ if(q.k=='mo')return FMO[q.a[0]-1]||'';
  const[n,m]=q.a,b=q.b%5;
  if(q.k=='hi')return[
   `It's been ${n} day${(n)==1?'':'s'}. I knitted ${m} more rows of sleeve. Longer again. One row is plenty today.`,
@@ -2995,14 +3011,18 @@ function fmTick(){
  if(typeof S=='undefined'||!S.town||!S.days||S.opt?.fm===false)return;
  const f=S.fm||={l:[],seen:'',ask:null,n:0},d=dk(),dn=fmDn(d);
  let put=0;
- if(f.seen&&f.seen!=d){const g=dn-fmDn(f.seen);if(g>=3){fmPut('hi',[g,4+g*3%17],(dn+2)%5);put=1}}
+ const ym=d.slice(0,7),mo=+d.slice(5,7);
+ // 오늘 처음 온 사람과, 달 중간에 이 기능이 생긴 폰에는 보내지 않는다(1월은 새해 인사라 보낸다)
+ const go=f.mo!=ym&&f.seen&&(f.mo||mo==1);
+ if(!go&&f.seen&&f.seen!=d){const g=dn-fmDn(f.seen);if(g>=3){fmPut('hi',[g,4+g*3%17],(dn+2)%5);put=1}}
  if(f.ask?.d!=d){
   const b=dn%5,n=FMA[dn%7];
   fmPut('ask',[n],b);
   f.ask={d,b,n,r0:fmRows(),done:0,i:f.l[0].i};
   put=1
  }
- if(f.seen!=d||put){f.seen=d;save()}
+ if(go){fmPut('mo',[mo],(dn+1)%5);put=1}
+ if(f.seen!=d||put||f.mo!=ym){f.seen=d;f.mo=ym;save()}
  if(put&&typeof T!='undefined'){T.ml=(T.ml||0)+1}
  return put
 }

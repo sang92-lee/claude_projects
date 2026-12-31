@@ -30,7 +30,15 @@ function mpDraw(m){
 function mpFix(){
  const R=e=>e.getBoundingClientRect(),hit=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom-2&&a.bottom>b.top+2,
  N=[...document.querySelectorAll('.mpb2 button>span')],me=$('.mpm'),hm=$('.mph');
- for(const e of[me,hm]){if(!e)continue;e.style.translate='';const q=N.map(R).find(q=>hit(R(e),q));if(q)e.style.translate=`0 ${Math.round(q.top-R(e).bottom+2)}px`}
+ for(const[e,b,f]of[[me,$('.mpb2 [aria-current]'),.88],[hm,$(`.mpb2 [data-a=twGo][data-id="${S.town?.f}"]`),.5]]){
+  if(!e)continue;
+  e.style.translate='';
+  const r=R(e),q=N.map(R).find(q=>hit(r,q));
+  if(!q)continue;
+  // 위로 올리면 위 칸(다른 숲)으로 넘어가고, 아래로 내리면 내 칸에 남을 때만 내린다
+  const up=q.top-r.bottom+2,dn=q.bottom-r.top-2,t=b&&R(b),y=r.top+r.height*f;
+  e.style.translate=`0 ${Math.round(t&&y+up<t.top&&y+dn<t.bottom?dn:up)}px`
+ }
  if(me&&hm&&hit(R(me),R(hm))){const y=hm.style.translate.split(' ')[1]||'0px',d=R(hm).left+15<R(me).left+22&&R(me).left>40?-34:34;hm.style.translate=`${Math.round(R(me).left+22-R(hm).left-15)+d}px ${y}`}
 }
 let mpC=null;

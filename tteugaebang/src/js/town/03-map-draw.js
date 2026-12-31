@@ -60,6 +60,8 @@ function twDraw(now){
  const M=hwMap();
  grassP=M.gr;
  // 땅과 목도리 길. 숲이 만나는 곳은 물결로 잇는다
+ const ed=edCells(x0,y0,x1,y1);
+ edGround(x,ed.filter(o=>!o.af));
  if(y0<0)pkGround(x,x0,y0,x1,y1);
  for(const f of vis){
   const o=cell(f),th=thm(f);
@@ -72,8 +74,14 @@ function twDraw(now){
   x.stroke(grassP);
   x.restore()
  }
+ edGround(x,ed.filter(o=>o.af));/* 오른쪽과 아래는 숲 위로 물결이 넘어오게 나중에 */
  // 길: 테두리 띠 → 먹선 → 안쪽 칠 → 줄무늬 → 가운데 점선. 켜마다 보이는 숲을 다 그려야 숲이 만나는 데가 깔끔하다
- const ea=fn=>{for(const f of vis){const o=cell(f);x.save();x.translate(o.x,o.y);fn();x.restore()}};
+ // 바깥 숲으로도 길이 조금 들어가다 나무 사이로 사라진다
+ const rc=[...ed.filter(o=>!o.pk),...vis.map(cell)],ea=fn=>{for(const o of rc){x.save();x.translate(o.x,o.y);fn();x.restore()}};
+ x.save();
+ x.beginPath();
+ for(const f of vis){const o=cell(f);x.rect(o.x-76,o.y-76,CW+152,CH+152)}
+ x.clip();
  x.lineCap='round';
  x.fillStyle='#E3B7A4';
  ea(()=>x.fill(M.rim));
@@ -98,6 +106,7 @@ function twDraw(now){
   x.stroke(M.pr[0]);
   x.fill(M.pr[1])
  });
+ x.restore();
  for(const f of vis)wood(f);
  x.lineCap='round';
  for(const f of vis)if(thm(f).sea)seaDraw(x,cell(f),t);
@@ -116,6 +125,7 @@ function twDraw(now){
  lab=[],
  glow=[],
  img=(a,X,Y,vx,vy,vw,vh,z=1)=>a&&x.drawImage(a,X+vx*z,Y+vy*z,vw*z,vh*z);
+ edTrees(x,I,img,x0,y0,x1,y1);
  let near=y0<60?pkDraw(x,{I,lab,glow,img,see,m,t}):null,cm=null;
  for(const f of vis){
   const w=T.woods.get(f);

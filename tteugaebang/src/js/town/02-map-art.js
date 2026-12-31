@@ -45,14 +45,23 @@ const SEAX=800,seaX=y=>SEAX+8*Math.sin(y/CH*Math.PI*10)+5*Math.sin(y/CH*Math.PI*
 const palmS=c=>`<svg viewBox="-34 -96 68 106">${sha(20,6)}<path data-o="1" d="M-2 0Q6-30-2-62" fill="none" stroke="#A97B4F" stroke-width="8"/><path d="M-1-14h7M1-28h7M0-42h7" fill="none" stroke="#7F5836" stroke-width="2.4"/>${['M-2-62Q-26-70-32-46Q-18-58-2-58Z','M-2-62Q24-72 31-46Q16-58-2-58Z','M-2-63Q-28-88-33-68Q-20-70-2-60Z','M-2-63Q22-92 32-70Q18-72-2-60Z','M-3-62Q-14-94 4-92Q10-78 1-60Z'].map((p,i)=>so(p,i%2?mix(c,'#ffffff',.18):c,dk2(c,.34),2.6)).join('')}<circle cx="-6" cy="-58" r="4.6" fill="#8A5A34"/><circle cx="3" cy="-56" r="4.6" fill="#A9713F"/></svg>`,
 shellS=c=>c=='#E8694F'?`<svg viewBox="-18 -30 36 36">${sha(11,3)}<path d="M0-24L4-15L14-14L7-7L9 2L0-3L-9 2L-7-7L-14-14L-4-15Z" fill="#F2857B" stroke="#B8574F" stroke-width="2.6" stroke-linejoin="round"/></svg>`:`<svg viewBox="-18 -30 36 36">${sha(11,3)}<path d="M-5 0Q-17-6-13-15Q-8-23 0-23T13-15Q17-6 5 0Z" fill="${c=='#F2C25B'?'#FBE3C6':'#F4C9D4'}" stroke="#B98482" stroke-width="2.6" stroke-linejoin="round"/><path d="M0-2V-19M-3-3L-8-16M3-3L8-16" fill="none" stroke="#B98482" stroke-width="1.8"/></svg>`;
 function seaDraw(x,o,t){
- const S=hwMap().sn,p=(g,w)=>{
+ // 맨 윗줄 바다는 위로 계속 이어지고, 나머지는 위아래 끝에도 모래와 물거품이 있는 바닷가가 된다
+ const S=hwMap().sn,top=o.y<1,E=Math.max(o.x+CW+400,T.cx+T.vw+60),p=(g,w)=>{
+  const h=(g+15)*.62,X=o.x+CW+60+g*.4,
+  sh=(Y,s,r)=>{const l=[];for(let q=X;q<=E+30;q+=30)l.push([q,Y+s*(Math.sin(q*.021+s)*5+Math.sin(q*.053)*2.5+Math.sin(t*.9+q*.02)*w*.5)]);for(const[a,b]of r?l.reverse():l)x.lineTo(a,b)};
   x.beginPath();
-  x.moveTo(o.x+CW+400,o.y-26);
-  x.lineTo(o.x+CW+60,o.y-26);
-  x.quadraticCurveTo(o.x+seaX(30)+g+S[0],o.y-24,o.x+seaX(30)+g+S[0],o.y+30);
-  for(let y=30,j=0;y<=CH-60;y+=14)x.lineTo(o.x+seaX(y)+g+Math.sin(t*.9+y*.02)*w+S[j++],o.y+y);
-  x.quadraticCurveTo(o.x+seaX(CH-60)+g+S[73],o.y+CH-8,o.x+CW+60,o.y+CH-6);
-  x.lineTo(o.x+CW+400,o.y+CH-6);
+  if(top){
+   x.moveTo(E,o.y-CH);
+   for(let y=-CH,j=0;y<30;y+=14)x.lineTo(o.x+seaX(y)+g+Math.sin(t*.9+y*.02)*w+S[79-j++%80]*Math.min(1,(30-y)/60)+S[0]*(1-Math.min(1,(30-y)/60)),o.y+y)
+  }else{
+   x.moveTo(E+30,o.y-22+h);
+   sh(o.y-22+h,1,1);
+   x.quadraticCurveTo(o.x+seaX(30)+g+S[0],o.y-20+h,o.x+seaX(30)+g+S[0],o.y+30+h)
+  }
+  for(let y=top?30:72,j=top?0:3;y<=CH-60;y+=14)x.lineTo(o.x+seaX(y)+g+Math.sin(t*.9+y*.02)*w+S[j++],o.y+y);
+  x.quadraticCurveTo(o.x+seaX(CH-60)+g+S[73],o.y+CH-8-h,X,o.y+CH-6-h);
+  sh(o.y+CH-6-h,-1);
+  x.lineTo(E+30,o.y+CH/2);
   x.closePath()
  };
  const L=[['#E9D09A',-15,1],['#FFFFFF',-5,4],['#A9DDE8',3,4],['#7FC6DC',34,6]];
@@ -62,8 +71,8 @@ function seaDraw(x,o,t){
  x.strokeStyle='#ffffffaa';
  x.lineWidth=3;
  x.lineCap='round';
- for(let i=0;i<34;i++){
-  const X=o.x+850+(i*67)%330,Y=o.y+20+(i*131)%(CH-60),q=Math.sin(t*.7+i)*6,z=.72+(i*53)%10/18,e=((i*29)%7-3)*.7,u=((i*41)%5-2)*.8;
+ for(let i=0;i<(top?44:34);i++){
+  const X=o.x+850+(i*67)%330,Y=i<34?o.y+20+(i*131)%(CH-60):o.y-20-(i-34)*47,q=Math.sin(t*.7+i)*6,z=.72+(i*53)%10/18,e=((i*29)%7-3)*.7,u=((i*41)%5-2)*.8;
   x.lineWidth=2.5+(i*17)%5*.3;
   x.beginPath();
   x.moveTo(X+q,Y);

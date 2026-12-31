@@ -182,14 +182,23 @@ const SEAX=800,seaX=y=>SEAX+8*Math.sin(y/CH*Math.PI*10)+5*Math.sin(y/CH*Math.PI*
 const palmS=c=>`<svg viewBox="-34 -96 68 106">${sha(20,6)}<path data-o="1" d="M-2 0Q6-30-2-62" fill="none" stroke="#A97B4F" stroke-width="8"/><path d="M-1-14h7M1-28h7M0-42h7" fill="none" stroke="#7F5836" stroke-width="2.4"/>${['M-2-62Q-26-70-32-46Q-18-58-2-58Z','M-2-62Q24-72 31-46Q16-58-2-58Z','M-2-63Q-28-88-33-68Q-20-70-2-60Z','M-2-63Q22-92 32-70Q18-72-2-60Z','M-3-62Q-14-94 4-92Q10-78 1-60Z'].map((p,i)=>so(p,i%2?mix(c,'#ffffff',.18):c,dk2(c,.34),2.6)).join('')}<circle cx="-6" cy="-58" r="4.6" fill="#8A5A34"/><circle cx="3" cy="-56" r="4.6" fill="#A9713F"/></svg>`,
 shellS=c=>c=='#E8694F'?`<svg viewBox="-18 -30 36 36">${sha(11,3)}<path d="M0-24L4-15L14-14L7-7L9 2L0-3L-9 2L-7-7L-14-14L-4-15Z" fill="#F2857B" stroke="#B8574F" stroke-width="2.6" stroke-linejoin="round"/></svg>`:`<svg viewBox="-18 -30 36 36">${sha(11,3)}<path d="M-5 0Q-17-6-13-15Q-8-23 0-23T13-15Q17-6 5 0Z" fill="${c=='#F2C25B'?'#FBE3C6':'#F4C9D4'}" stroke="#B98482" stroke-width="2.6" stroke-linejoin="round"/><path d="M0-2V-19M-3-3L-8-16M3-3L8-16" fill="none" stroke="#B98482" stroke-width="1.8"/></svg>`;
 function seaDraw(x,o,t){
- const S=hwMap().sn,p=(g,w)=>{
+ // 맨 윗줄 바다는 위로 계속 이어지고, 나머지는 위아래 끝에도 모래와 물거품이 있는 바닷가가 된다
+ const S=hwMap().sn,top=o.y<1,E=Math.max(o.x+CW+400,T.cx+T.vw+60),p=(g,w)=>{
+  const h=(g+15)*.62,X=o.x+CW+60+g*.4,
+  sh=(Y,s,r)=>{const l=[];for(let q=X;q<=E+30;q+=30)l.push([q,Y+s*(Math.sin(q*.021+s)*5+Math.sin(q*.053)*2.5+Math.sin(t*.9+q*.02)*w*.5)]);for(const[a,b]of r?l.reverse():l)x.lineTo(a,b)};
   x.beginPath();
-  x.moveTo(o.x+CW+400,o.y-26);
-  x.lineTo(o.x+CW+60,o.y-26);
-  x.quadraticCurveTo(o.x+seaX(30)+g+S[0],o.y-24,o.x+seaX(30)+g+S[0],o.y+30);
-  for(let y=30,j=0;y<=CH-60;y+=14)x.lineTo(o.x+seaX(y)+g+Math.sin(t*.9+y*.02)*w+S[j++],o.y+y);
-  x.quadraticCurveTo(o.x+seaX(CH-60)+g+S[73],o.y+CH-8,o.x+CW+60,o.y+CH-6);
-  x.lineTo(o.x+CW+400,o.y+CH-6);
+  if(top){
+   x.moveTo(E,o.y-CH);
+   for(let y=-CH,j=0;y<30;y+=14)x.lineTo(o.x+seaX(y)+g+Math.sin(t*.9+y*.02)*w+S[79-j++%80]*Math.min(1,(30-y)/60)+S[0]*(1-Math.min(1,(30-y)/60)),o.y+y)
+  }else{
+   x.moveTo(E+30,o.y-22+h);
+   sh(o.y-22+h,1,1);
+   x.quadraticCurveTo(o.x+seaX(30)+g+S[0],o.y-20+h,o.x+seaX(30)+g+S[0],o.y+30+h)
+  }
+  for(let y=top?30:72,j=top?0:3;y<=CH-60;y+=14)x.lineTo(o.x+seaX(y)+g+Math.sin(t*.9+y*.02)*w+S[j++],o.y+y);
+  x.quadraticCurveTo(o.x+seaX(CH-60)+g+S[73],o.y+CH-8-h,X,o.y+CH-6-h);
+  sh(o.y+CH-6-h,-1);
+  x.lineTo(E+30,o.y+CH/2);
   x.closePath()
  };
  const L=[['#E9D09A',-15,1],['#FFFFFF',-5,4],['#A9DDE8',3,4],['#7FC6DC',34,6]];
@@ -199,8 +208,8 @@ function seaDraw(x,o,t){
  x.strokeStyle='#ffffffaa';
  x.lineWidth=3;
  x.lineCap='round';
- for(let i=0;i<34;i++){
-  const X=o.x+850+(i*67)%330,Y=o.y+20+(i*131)%(CH-60),q=Math.sin(t*.7+i)*6,z=.72+(i*53)%10/18,e=((i*29)%7-3)*.7,u=((i*41)%5-2)*.8;
+ for(let i=0;i<(top?44:34);i++){
+  const X=o.x+850+(i*67)%330,Y=i<34?o.y+20+(i*131)%(CH-60):o.y-20-(i-34)*47,q=Math.sin(t*.7+i)*6,z=.72+(i*53)%10/18,e=((i*29)%7-3)*.7,u=((i*41)%5-2)*.8;
   x.lineWidth=2.5+(i*17)%5*.3;
   x.beginPath();
   x.moveTo(X+q,Y);
@@ -731,6 +740,59 @@ function hwBd(w,h,v){
  HW.bd.set(K,b);
  return b
 }
+/* ---------- 지도 바깥의 깊은 숲 ----------
+   걸을 수 없는 바깥(왼쪽·오른쪽·위·아래, 아직 안 생긴 숲 자리)을 빈 초록 대신 옆 숲의 땅색과 나무로 채운다.
+   나무 자리는 칸 번호로 정하니 움직이지 않는다. 바닷가 오른쪽은 바다라서 비워 둔다 */
+const EDX=54,EDY=44,
+edRnd=(a,b,n)=>{const v=Math.sin(a*127.1+b*311.7+n*74.7)*43758.5453;return v-Math.floor(v)},
+// 바깥 칸(C,R)과 가장 가까운 숲 번호
+edNear=(C,R)=>{let r=Math.max(0,Math.min(rowsN()-1,R));const c=Math.max(0,Math.min(COLS-1,C));return Math.min(T.last,r*COLS+c+1)},
+// 숲·공원·바다면 참: 나무를 심지 않는 곳
+edIn=(X,Y)=>{
+ const f=cellAt(X,Y);
+ if(f<0||isWood(f))return true;
+ if(X<COLS*CW)return false;
+ const R=Math.floor(Y/CH),n=edNear(COLS-1,R);
+ return!!thm(n).sea&&(R==Math.floor((n-1)/COLS)||R<0)
+},
+// 화면에 보이는 바깥 칸들
+edCells=(x0,y0,x1,y1)=>{
+ const l=[];
+ for(let R=Math.floor(y0/CH);R*CH<y1;R++)for(let C=Math.floor(x0/CW);C*CW<x1;C++)if(C<0||C>=COLS||R<0||!isWood(R*COLS+C+1))l.push({x:C*CW,y:R*CH,th:thm(edNear(C,R)),pk:C==1&&R==-1,af:C>=0&&R>=0});
+ return l
+};
+function edGround(x,l){
+ for(const o of l){
+  x.save();
+  x.translate(o.x,o.y);
+  x.fillStyle=mix(o.th.g,o.th.v,.4);
+  x.fill(hwMap().gd);
+  x.strokeStyle=mix(o.th.v,'#5a4a3a',.14);
+  x.lineWidth=3.2;
+  x.stroke(grassP);
+  x.restore()
+ }
+}
+function edTrees(x,I,img,x0,y0,x1,y1){
+ for(let j=Math.floor((y0-30)/EDY);j*EDY<y1+120;j++)for(let i=Math.floor((x0-60)/EDX);i*EDX<x1+60;i++){
+  const X=(i+(j&1)/2+(edRnd(i,j,1)-.5)*.5)*EDX,Y=(j+(edRnd(i,j,2)-.5)*.5)*EDY;
+  if(edIn(X,Y))continue;
+  const C=Math.floor(X/CW),R=Math.floor(Y/CH),f=edNear(C,R),k=(f-1)%6,th=thm(f),q=edRnd(i,j,3),
+  // 길 끝은 조금 들어간 데서 나무로 막힌다
+  rd=Math.abs(Y-R*CH-CH/2)<62&&(edIn(X-58,Y)||edIn(X+58,Y))||Math.abs(X-C*CW-CW/2)<56&&(edIn(X,Y-58)||edIn(X,Y+58));
+  if(rd)continue;
+  if(edIn(X-24,Y)||edIn(X+24,Y)||edIn(X,Y+12)||edIn(X,Y-58)){
+   // 나무가 설 틈이 없는 가장자리에는 꽃과 버섯
+   if(edIn(X-9,Y)||edIn(X+9,Y)||edIn(X,Y+9)||edIn(X,Y-22))continue;
+   const c=['#E8694F','#F2C25B','#B99BD0'][q*30%3|0];
+   if(q<.5)I.push([Y,()=>hwFl(x,X,Y,th.f[q*20&1])]);
+   else if(q<.66)I.push([Y,()=>img(art('m'+c+(k==2),()=>k==2?shellS(c):mushS(c),36,36),X,Y,-18,-30,36,36)]);
+   continue
+  }
+  const c=th.t[q*3|0],v=edRnd(i,j,4)*3|0,z=.98+edRnd(i,j,5)*.3;
+  I.push([Y,()=>img(art('t'+c+(k==3)+(k==2)+v,()=>k==2?palmS(c):treeS(c,k==3,0,v),68,106),X,Y,-34,-96,68,106,z)])
+ }
+}
 function twDraw(now){
  const c=twSize();
  if(!c)return;
@@ -793,6 +855,8 @@ function twDraw(now){
  const M=hwMap();
  grassP=M.gr;
  // 땅과 목도리 길. 숲이 만나는 곳은 물결로 잇는다
+ const ed=edCells(x0,y0,x1,y1);
+ edGround(x,ed.filter(o=>!o.af));
  if(y0<0)pkGround(x,x0,y0,x1,y1);
  for(const f of vis){
   const o=cell(f),th=thm(f);
@@ -805,8 +869,14 @@ function twDraw(now){
   x.stroke(grassP);
   x.restore()
  }
+ edGround(x,ed.filter(o=>o.af));/* 오른쪽과 아래는 숲 위로 물결이 넘어오게 나중에 */
  // 길: 테두리 띠 → 먹선 → 안쪽 칠 → 줄무늬 → 가운데 점선. 켜마다 보이는 숲을 다 그려야 숲이 만나는 데가 깔끔하다
- const ea=fn=>{for(const f of vis){const o=cell(f);x.save();x.translate(o.x,o.y);fn();x.restore()}};
+ // 바깥 숲으로도 길이 조금 들어가다 나무 사이로 사라진다
+ const rc=[...ed.filter(o=>!o.pk),...vis.map(cell)],ea=fn=>{for(const o of rc){x.save();x.translate(o.x,o.y);fn();x.restore()}};
+ x.save();
+ x.beginPath();
+ for(const f of vis){const o=cell(f);x.rect(o.x-76,o.y-76,CW+152,CH+152)}
+ x.clip();
  x.lineCap='round';
  x.fillStyle='#E3B7A4';
  ea(()=>x.fill(M.rim));
@@ -831,6 +901,7 @@ function twDraw(now){
   x.stroke(M.pr[0]);
   x.fill(M.pr[1])
  });
+ x.restore();
  for(const f of vis)wood(f);
  x.lineCap='round';
  for(const f of vis)if(thm(f).sea)seaDraw(x,cell(f),t);
@@ -849,6 +920,7 @@ function twDraw(now){
  lab=[],
  glow=[],
  img=(a,X,Y,vx,vy,vw,vh,z=1)=>a&&x.drawImage(a,X+vx*z,Y+vy*z,vw*z,vh*z);
+ edTrees(x,I,img,x0,y0,x1,y1);
  let near=y0<60?pkDraw(x,{I,lab,glow,img,see,m,t}):null,cm=null;
  for(const f of vis){
   const w=T.woods.get(f);

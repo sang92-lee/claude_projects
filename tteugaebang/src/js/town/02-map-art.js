@@ -36,11 +36,12 @@ function art(K,mk,w,h){
 }
 // 그려 둔 작은 그림: 꽃·팻말처럼 안 바뀌는 것은 화면 배율에 맞춰 한 번만 그리고, 다음부터는 그 그림을 붙인다. 걸을 때 장면마다 긋던 선 수백 개가 줄어 폰이 덜 일한다.
 // 확대·축소하는 동안에는 배율이 계속 바뀌므로 예전처럼 바로 그린다
-const SPC=new Map();let spK=0;
+const SPC=new Map(),PLC=new Map();let spK=0,spT=0;
+// 그려 둔 그림을 써도 되는가: 마을 지도에 그릴 때만, 배율이 0.25초 넘게 그대로일 때만
+const spOk=(x,k)=>{if(x.canvas!==T.c0)return 0;if(spK!=k){spK=k;spT=performance.now()+250;if(SPC.size)SPC.clear();if(PLC.size)PLC.clear()}return T.zt==null&&performance.now()>spT};
 function twSp(x,key,X,Y,l,t,w,h,fn){
  const k=T.u*T.d;
- if(T.zt!=null||x.canvas!==T.c0)return fn(x);
- if(spK!=k){SPC.clear();spK=k}
+ if(!spOk(x,k))return fn(x);
  let c=SPC.get(key);
  if(!c){
   if(SPC.size>500)SPC.clear();
@@ -212,7 +213,19 @@ txW=(x,t,z,g=700)=>{
  return w*z
 };
 document.fonts?.addEventListener?.('loadingdone',()=>TXW.clear());
+// 이름표: 글자는 그리는 값이 비싸다. 같은 이름표는 한 번만 그려 두고 붙인다
 const pill=(x,k,t,X,y,z=15,bg='#FFFAF5',fg='#5A3650')=>{
+ if(k!=T.u*T.d||!spOk(x,k))return pill0(x,k,t,X,y,z,bg,fg);
+ const key=t+'|'+z+bg+fg;
+ let c=PLC.get(key);
+ if(!c){
+  if(PLC.size>300)PLC.clear();
+  c=document.createElement('canvas');c.width=Math.ceil((txW(x,t,z*.86)+18)*k)+2;c.height=Math.ceil(z*1.6*k)+2;
+  pill0(c.getContext('2d'),k,t,c.width/2/k,c.height/2/k,z,bg,fg);PLC.set(key,c)
+ }
+ x.drawImage(c,Math.round(X*k-c.width/2),Math.round(y*k-c.height/2))
+},
+pill0=(x,k,t,X,y,z,bg,fg)=>{
  const w=txW(x,t,z*.86)+18;
  x.font=`700 ${z*.86*k}px ${TXF}`;
  x.fillStyle=bg;

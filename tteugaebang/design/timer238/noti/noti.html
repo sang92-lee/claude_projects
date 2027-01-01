@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>뜨숲 알림 시안</title>
+<style>
+/* 1dp = 1px. 우리 칸(.cv)만 우리가 그린다. 카드·머리줄·단추는 폰이 그리는 것을 흉내 낸 것.
+   접힌 칸은 모두 dp, 펼친 칸은 시간만 dp 이고 나머지는 sp(× --fs). 치수는 spec.md 와 같다. */
+*{box-sizing:border-box;margin:0}
+body{font-family:Roboto,"Noto Sans KR","Apple SD Gothic Neo",sans-serif;background:#EFE9E6;color:#3B2A36;padding:24px;width:1524px;line-height:1.5}
+h1{font-size:22px}.lead{font-size:14px;color:#6B5762;max-width:1200px}h2{font-size:16px;margin:26px 0 6px}h2 span{font-weight:400;color:#6B5762;font-size:14px;margin-left:8px}
+svg{display:block;flex:none}
+.lt{--card:#FFF;--shade:#E6E7EB;--sys:#6B6B6E;--chip:#0000000F;--act:#2B2B2E;--ink:#3B2A36;--sub:#7A6470;--on:#2F7D55;--rim:#3B2A3633}
+.dk{--card:#252525;--shade:#0B0B0C;--sys:#A8A8AC;--chip:#FFFFFF1A;--act:#F1F1F3;--ink:#F7ECF1;--sub:#D0BCC9;--on:#8FD6A8;--rim:#FFFFFF4D}
+.g{display:grid;grid-template-columns:repeat(4,360px);gap:12px;align-items:start}
+.cell{background:var(--shade);padding:10px 16px}
+.card{border-radius:26px;background:var(--card);padding:13px 24px 14px}.card+.card{margin-top:10px}.card.big{padding-bottom:6px}
+.hdr{display:flex;align-items:center;height:calc(20px*var(--fs));margin-bottom:8px;font-size:calc(13px*var(--fs));color:var(--sys)}
+.hdr .ico{flex:none;width:18px;height:18px;border-radius:50%;background:#C24D6B;display:grid;place-items:center;margin-right:6px}
+.hdr .exp{margin-left:auto;width:22px;height:22px;border-radius:50%;background:var(--chip);display:grid;place-items:center}
+.acts{display:flex;gap:28px;margin-top:8px;height:calc(38px*var(--fs));align-items:center;font-size:calc(14px*var(--fs));font-weight:600;color:var(--act)}
+.cap{font-size:12px;color:#6B5762;padding-top:3px}.cap em{color:#B3261E;font-style:normal;font-weight:700}
+/* 우리 칸 */
+.cv{white-space:nowrap;line-height:1.172;font-variant-numeric:tabular-nums;color:var(--ink)}
+.cv>div{display:flex}.cv .base{align-items:baseline}.cv .mid{align-items:center}
+.cv span{flex:none}
+.cv .w1{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.end{text-align:right}.sub{color:var(--sub)}.b{font-weight:700}
+.st{display:flex;align-items:center;font-weight:700}.st svg{margin-right:6px}
+.run{color:var(--on);font-weight:700}.stop{color:var(--sub);font-weight:400}
+.sb{display:inline-flex;gap:8px;align-items:center;height:32px;padding:0 16px;margin-right:12px;font-size:14px}
+</style></head><body>
+<h1>뜨숲 알림 시안</h1>
+<p class="lead">1dp = 1px, 폰 가로 360dp. 둥근 카드와 머리줄(뜨숲), 아래 단추는 폰이 그리는 것을 흉내 낸 그림이고 우리는 그 사이만 그린다. 글꼴은 맥의 것이라 실제 폰에서는 글자 폭이 조금 다르다. 시계는 멈춘 그림이다.</p>
+<div id="out"></div>
+<script>
+const P={ball:'M12,3.5a8.5,8.5 0,1 1,-0.01 0zM5,9.5q7,-4 13,-1M4,14q8,-5 16,0M8,19q4,-4 10,-3',rest:'M12,3.5a8.5,8.5 0,1 1,-0.01 0zM9.5,8.5v7M14.5,8.5v7'};
+const line=(d,c,s,w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/></svg>`;
+const mark=on=>on?`<svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="var(--on)"/></svg>`:`<svg width="10" height="12"><path d="M1.5,1.5v9M8.5,1.5v9" stroke="var(--sub)" stroke-width="3" stroke-linecap="round"/></svg>`;
+const sp=n=>`font-size:calc(${n}px*var(--fs))`,dp=n=>`font-size:${n}px`;
+const state=(o,f)=>`<span class="st ${o.on?'run':'sub'}" style="${f}">${mark(o.on)}${o.on?'뜨는 중':'쉬는 중'}</span>`;
+const small=o=>`<div class="cv">
+ <div class="base"><span class="${o.on?'run':'stop'} must" style="${dp(28)}">${o.t}</span><span class="w1 end b must" style="margin-left:12px;${dp(18)}">${o.at}</span></div>
+ <div class="mid" style="margin-top:-2px">${state(o,dp(14))}<span class="w1 sub" style="margin-left:10px;${dp(14)}">${o.n}</span>${o.left?`<span class="must" style="margin-left:10px;${dp(14)}">${o.left}</span>`:''}</div></div>`;
+const big=o=>`<div class="cv">
+ <div>${state(o,sp(15))}</div>
+ <div><span class="${o.on?'run':'stop'} must" style="${dp(44)}">${o.t}</span></div>
+ <div style="height:1px;background:var(--rim);margin:6px 0 8px"></div>
+ <div><span class="w1 sub" style="${sp(14)}">${o.n}</span></div>
+ <div class="base" style="margin-top:4px"><span class="b must" style="${sp(18)}">${o.at}</span>${o.left?`<span class="w1 end must" style="margin-left:10px;${sp(14)}">${o.left}</span>`:''}</div></div>`;
+const card=(o,b)=>`<div class="card ${b?'big':''}"><div class="hdr"><span class="ico">${line(o.on?P.ball:P.rest,'#fff',12,2.2)}</span>뜨숲<span class="exp">${line(b?'M7,14l5,-5 5,5':'M7,10l5,5 5,-5','var(--sys)',16)}</span></div>${b?big(o):small(o)}${b?`<div class="acts"><span>${o.add||'한 단'}</span><span>${o.on?'쉬기':'다시 뜨기'}</span></div>`:''}</div>`;
+const K={t:'42:10',at:'현재 23단째',left:'32단 남았어요',n:'겨울 목도리'},LONG='할머니께 드릴 알록달록 꽈배기 무늬 겨울 목도리';
+const rows=[['기본','접힘과 펼침',K],['긴 작품 이름','이름만 … 로 줄어든다',{...K,n:LONG}],['한 시간 넘음','1:15:21',{...K,t:'1:15:21'}],['목표 없음','남은 단이 사라진다',{...K,left:''}],
+['cm 로 재는 작품','',{...K,at:'현재 23.5cm',left:'6.5cm 남았어요',n:'여름 가방',add:'+1cm'}],['글자 1.3배','접힌 칸은 높이 때문에 그대로, 펼친 칸은 낱말이 커진다',{...K,t:'1:15:21'},1.3],
+['가장 빡빡한 경우','10시간 넘음, 네 자리, 긴 이름, 글자 1.3배',{...K,t:'10:05:33',at:'현재 1204단째',left:'716단 남았어요',n:LONG},1.3],['아직 0단','',{...K,t:'00:03',at:'아직 0단',left:'55단 남았어요'}]];
+let h='';
+for(const [a,b,o,fs] of rows){h+=`<h2>${a}<span>${b}</span></h2><div class="g">`;
+ for(const m of ['lt','dk'])for(const on of [true,false])h+=`<div style="--fs:${fs||1}"><div class="cell ${m}">${card({...o,on},0)}${card({...o,on},1)}</div><div class="cap"></div></div>`;h+='</div>'}
+h+=`<h2>상태 표시줄 아이콘<span>왼쪽 뜨는 중, 오른쪽 쉬는 중</span></h2>`+['lt','dk'].map(m=>`<span class="sb ${m}" style="background:var(--shade);color:var(--act)">10:39 ${line(P.ball,'var(--act)',18)}${line(P.rest,'var(--act)',18)}</span>`).join('');
+out.innerHTML=h;
+window.REPORT=[];
+document.querySelectorAll('.cap').forEach((c,i)=>{const r=[...c.previousSibling.querySelectorAll('.cv')].map(v=>{const R=v.getBoundingClientRect(),
+ bad=[...v.querySelectorAll('.must')].filter(e=>e.scrollWidth>e.clientWidth+.5||e.getBoundingClientRect().right>R.right+.5).map(e=>e.textContent);return [+R.height.toFixed(1),bad]});
+ c.innerHTML=`내용 높이: 접힘 ${r[0][0]}dp, 펼침 ${r[1][0]}dp`+(r.some(x=>x[1].length)||r[0][0]>48?` <em>잘림 ${r.map(x=>x[1])}</em>`:'');REPORT.push([rows[i>>2][0],i%4,...r])});
+</script></body></html>

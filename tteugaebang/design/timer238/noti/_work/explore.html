@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>뜨숲 알림 — 방향 고르기(작업용)</title>
+<style>
+:root{--fs:1}
+*{box-sizing:border-box;margin:0}
+body{font-family:Roboto,"Noto Sans KR",-apple-system,"Apple SD Gothic Neo",sans-serif;background:#EDE6E3;color:#3B2A36;padding:20px;width:1500px}
+h2{font-size:15px;margin:18px 0 8px}
+.set{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;margin-bottom:8px}
+.it small{display:block;font-size:11px;margin:0 0 4px 4px;color:#6B5762}
+.lt{--card:#FFFFFF;--shade:#E6E7EB;--hdr:#6B6B6E;--chip:#0000000F;--act:#2B2B2E;--ink:#3B2A36;--sub:#7A6470;--on:#2A7550;--off:#7A6470;--trk:#3B2A361F;--bar:#C24D6B;--rim:#3B2A3633}
+.dk{--card:#252525;--shade:#0B0B0C;--hdr:#A8A8AC;--chip:#FFFFFF1A;--act:#F1F1F3;--ink:#F7ECF1;--sub:#D0BCC9;--on:#8FD6A8;--off:#AD9CA7;--trk:#FFFFFF33;--bar:#F08CA3;--rim:#FFFFFF4D}
+.shade{background:var(--shade);padding:10px 16px}
+.card{border-radius:26px;background:var(--card);padding:13px 20px 14px}
+.card.big{padding-bottom:8px}
+.hdr{display:flex;align-items:center;height:20px;margin-bottom:9px;font-size:calc(13px*var(--fs));color:var(--hdr);white-space:nowrap}
+.hdr .ico{flex:0 0 18px;height:18px;border-radius:50%;background:#C24D6B;display:grid;place-items:center;margin-right:7px}
+.hdr .exp{margin-left:auto;flex:0 0 22px;height:22px;border-radius:50%;background:var(--chip);display:grid;place-items:center}
+.acts{display:flex;gap:30px;margin-top:10px;height:36px;align-items:center;font-size:calc(14px*var(--fs));font-weight:600;color:var(--act);white-space:nowrap}
+svg{display:block}
+/* ── 우리 칸 ── */
+.cv{display:flex;flex-direction:column;white-space:nowrap;line-height:1.172;font-variant-numeric:tabular-nums;color:var(--ink)}
+.row{display:flex;align-items:baseline}
+.t{flex:0 0 auto}.w1{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.b{font-weight:700}.m{font-weight:500}
+.on{color:var(--on)}.off{color:var(--off)}.sub{color:var(--sub)}
+.mk{flex:0 0 18px;width:18px;height:18px;align-self:center}
+.bar{height:6px;border-radius:3px;background:var(--trk);overflow:hidden}
+.bar i{display:block;height:6px;border-radius:3px;background:var(--bar)}
+.info{display:flex;align-items:center}
+.info .ic{flex:0 0 18px;height:18px;margin-right:6px;display:grid;place-items:center}
+.sq{zoom:.25}
+</style></head><body>
+<div id="out"></div>
+<script>
+const sp=n=>`calc(${n}px*var(--fs))`;
+const P={ball:'M12,3.5a8.5,8.5 0,1 1,-0.01 0zM5,9.5q7,-4 13,-1M4,14q8,-5 16,0M8,19q4,-4 10,-3',
+ rest:'M12,3.5a8.5,8.5 0,1 1,-0.01 0zM9.6,8.6v6.8M14.4,8.6v6.8',
+ flag:'M6.5,20.5V4M6.5,5h10.5l-2.6,3.4 2.6,3.4H6.5'};
+const line=(d,c,s,w=2,v=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 ${v} ${v}"><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const dot=(s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 18 18"><circle cx="9" cy="9" r="8.5" fill="var(--on)" opacity=".22"/><circle cx="9" cy="9" r="5.25" fill="var(--on)"/></svg>`;
+const pau=(s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 18 18"><path d="M5.9,4.2v9.6M12.1,4.2v9.6" stroke="var(--off)" stroke-width="3.4" stroke-linecap="round" fill="none"/></svg>`;
+const yarn=(col,s=16)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="${col}"/><path d="M3.2,9.6q8,-5.2 17,-1.4M2.4,15q9,-5.6 19.2,-0.6" fill="none" stroke="#401A2840" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="11.25" fill="none" stroke="var(--rim)" stroke-width="1.5"/></svg>`;
+function rowsHtml(o){return `${o.pre?`<span class="t sub" style="font-size:${sp(13)};margin-right:3px">${o.pre}</span>`:''}<span class="t b" style="font-size:20px">${o.rows}</span><span class="t b sub" style="font-size:${sp(13)};margin-left:1px">${o.unit}</span>`}
+function hero(o,V,opt={}){
+ const st=o.on?'on':'off', word=o.on?'뜨는 중':'쉬는 중', mk=o.on?dot:pau, cw=(o.on||!opt.thin)?'b':'', did=o.on?'':'떴어요';
+ if(V==='A')return `<div class="row"><span class="mk" style="margin-right:6px">${mk()}</span><span class="t ${cw} ${st}" style="font-size:26px">${o.time}</span><span class="w1 ${st}" style="margin-left:5px;font-size:${sp(13)}">${did}</span>${rowsHtml(o)}</div>
+  <div class="row" style="margin-top:-4px"><span class="t b ${st}" style="margin-left:24px;font-size:${sp(13)}">${word}</span><span class="w1" style="text-align:right;margin-left:10px;font-size:${sp(13)}">${o.left||''}</span></div>`;
+ if(V==='B')return `<div class="row"><span class="t ${cw} ${st}" style="font-size:26px">${o.time}</span><span class="w1 ${st}" style="margin-left:5px;font-size:${sp(13)}">${did}</span>${rowsHtml(o)}</div>
+  <div class="row" style="margin-top:-4px"><span class="mk" style="flex-basis:13px;width:13px;height:13px;margin-right:5px">${mk(13)}</span><span class="t b ${st}" style="font-size:${sp(13)}">${word}</span><span class="w1" style="text-align:right;margin-left:10px;font-size:${sp(13)}">${o.left||''}</span></div>`;
+ if(V==='C')return `<div class="row" style="align-items:center;height:44px"><span class="mk" style="margin-right:6px">${mk()}</span><span class="t ${cw} ${st}" style="font-size:28px">${o.time}</span><span class="t b ${st}" style="margin-left:8px;font-size:${sp(13)}">${word}</span>
+  <div class="w1" style="margin-left:10px;display:flex;flex-direction:column;align-items:flex-end"><div class="row">${rowsHtml(o)}</div><div style="font-size:${sp(13)};max-width:100%;overflow:hidden;text-overflow:ellipsis">${o.left||''}</div></div></div>`;
+ if(V==='D')return `<div class="row" style="align-items:flex-start"><div class="t" style="display:flex;flex-direction:column"><div class="row" style="align-items:center"><span class="mk" style="flex-basis:13px;width:13px;height:13px;margin-right:5px">${mk(13)}</span><span class="t b ${st}" style="font-size:13px">${word}</span></div><div class="row"><span class="t ${cw} ${st}" style="font-size:24px">${o.time}</span><span class="t ${st}" style="margin-left:5px;font-size:${sp(13)}">${did}</span></div></div>
+  <div class="w1" style="margin-left:10px;display:flex;flex-direction:column;align-items:flex-end"><div class="row">${rowsHtml(o)}</div><div style="font-size:${sp(13)};max-width:100%;overflow:hidden;text-overflow:ellipsis">${o.left||''}</div></div></div>`;
+}
+function content(o,big,V,opt={}){
+ const ind=opt.bar0?0:24;
+ return `<div class="cv">${hero(o,V,opt)}${big?`
+  ${o.goal!=null?`<div class="bar" style="margin:9px 0 0 ${ind}px"><i style="clip-path:inset(0 ${100-o.goal}% 0 0)"></i></div>`:''}
+  ${o.next?`<div class="info" style="margin-top:9px"><span class="ic">${line(P.flag,'var(--sub)',16,1.8)}</span><span class="w1" style="font-size:${sp(13)}">${o.next}</span></div>`:''}
+  <div class="info" style="margin-top:${o.next?4:9}px"><span class="ic">${yarn(o.yarn)}</span><span class="w1 sub" style="font-size:${sp(13)}">${o.name}</span></div>`:''}</div>`}
+function card(o,big,W,V,opt={}){
+ return `<div class="shade" style="width:${W}px"><div class="card ${big?'big':''}">
+  <div class="hdr"><span class="ico">${line(o.on?P.ball:P.rest,'#fff',12,2.2)}</span><span>뜨숲</span><span class="exp">${line(big?'M7,14l5,-5 5,5':'M7,10l5,5 5,-5','var(--hdr)',16,2)}</span></div>
+  ${content(o,big,V,opt)}
+  ${big?`<div class="acts"><span>${o.add}</span><span>${o.on?'쉬기':'다시 뜨기'}</span></div>`:''}
+ </div></div>`}
+const K={on:true,time:'00:14',rows:'23',unit:'단째',left:'32단 남았어요',goal:42,next:'30단에 2코 줄이기',name:'겨울 목도리',yarn:'#C24D6B',add:'한 단'};
+const R={...K,on:false,time:'42:10'};
+const X={...K,time:'10:05:33',rows:'1204',left:'716단 남았어요',goal:63,name:'할머니께 드릴 알록달록 꽈배기 무늬 겨울 목도리',yarn:'#4B3A66'};
+const XR={...X,on:false};
+let h='';
+const names={A:'A. 시간 옆에 표시(매달린 점), 아래에 낱말',B:'B. 시간 왼쪽 끝, 아래 줄에 표시+낱말',C:'C. 한 줄(표시·시간·낱말)',D:'D. 낱말 위, 시간 아래'};
+for(const V of ['A','B','C','D']){
+ h+=`<h2>${names[V]}</h2>`;
+ for(const m of ['lt','dk']){
+  h+=`<div class="set ${m}">`+[[K,0],[R,0],[X,0],[XR,0]].map(([o,b])=>`<div class="it">${card(o,b,360,V)}</div>`).join('')+`</div>`;
+  h+=`<div class="set ${m}">`+[[K,1],[R,1],[X,1],[XR,1]].map(([o,b])=>`<div class="it">${card(o,b,360,V)}</div>`).join('')+`</div>`;
+ }
+ h+=`<div class="set sq">`+['lt','dk'].map(m=>`<div class="${m}" style="display:flex;gap:12px">`+[[K,0],[R,0],[K,1],[R,1]].map(([o,b])=>card(o,b,360,V)).join('')+`</div>`).join('')+`</div>`;
+}
+h+=`<h2>A 갈래: 쉬는 시간 보통 굵기 / 막대를 왼쪽 끝부터 / 1.3배</h2>`;
+for(const m of ['lt','dk']){
+ h+=`<div class="set ${m}">`+[`<div class="it"><small>쉬는 시간 보통 굵기</small>${card(R,0,360,'A',{thin:1})}</div>`,`<div class="it"><small>쉬는 시간 보통 굵기</small>${card(R,1,360,'A',{thin:1})}</div>`,`<div class="it"><small>막대 왼쪽 끝부터</small>${card(K,1,360,'A',{bar0:1})}</div>`,`<div class="it" style="--fs:1.3"><small>1.3배</small>${card(XR,1,360,'A')}</div>`].join('')+`</div>`;
+}
+out.innerHTML=h;
+</script></body></html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>뜨숲 홈 화면 — 시간과 상태가 한눈에 (전후 비교)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--f:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;padding:28px 28px 60px;background:#F3ECE9;color:#3B2A36;font:15px/1.6 var(--f);word-break:keep-all}
+h1{font:700 26px/1.3 var(--f);margin:0 0 4px}
+h2{font:700 19px/1.3 var(--f);margin:46px 0 6px}
+.lead,.note{max-width:1180px;margin:0 0 18px;color:#6B5661}
+.note b,.lead b{color:#3B2A36}
+.row{display:flex;flex-wrap:wrap;gap:24px 22px;align-items:flex-start}
+figure{margin:0}
+figcaption{font:700 14px/1.4 var(--f);margin:0 0 8px;max-width:360px}
+figcaption small{display:block;font:400 12.5px/1.45 var(--f);color:#7F6874}
+figcaption i{font-style:normal;display:inline-block;padding:1px 8px;border-radius:9px;margin-right:6px;font-size:12px;background:#D9CFCB;color:#4B3A45}
+figcaption i.n{background:#2F7D55;color:#fff}
+.ph{position:relative;overflow:hidden;border-radius:26px;box-shadow:0 0 0 2px #CDBFBA;background:#fff}
+.ph img{display:block;width:100%;height:auto}
+/* 확대 조각: 그림을 2배로 보여 준다 */
+.zm{position:relative;overflow:hidden;border-radius:14px;box-shadow:0 0 0 2px #CDBFBA}
+.zm img{position:absolute;max-width:none}
+.mini{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.mini figure figcaption{font-size:11.5px;margin-bottom:4px;max-width:90px;font-weight:600}
+.mini .ph{border-radius:7px;box-shadow:0 0 0 1px #CDBFBA}
+table{border-collapse:collapse;margin:6px 0 0;font-size:14px}
+td,th{border:1px solid #DDD0CB;padding:6px 10px;text-align:left;vertical-align:top;background:#fff}
+th{background:#F8F1EE}
+</style>
+</head>
+<body>
+<script>
+const F=(src,w,t,d,nw)=>`<figure><figcaption><i class="${nw?'n':''}">${nw?'고친 것':'지금'}</i>${t}<small>${d||''}&nbsp;</small></figcaption><div class="ph" style="width:${w}px"><img src="shots/${src}.png" alt=""></div></figure>`,
+/* Z: 화면 그림의 (x,y)부터 w×h 조각을 z배로 */
+Z=(src,vw,x,y,w,h,t,nw,z=2)=>`<figure><figcaption><i class="${nw?'n':''}">${nw?'고친 것':'지금'}</i>${t}<small>&nbsp;</small></figcaption><div class="zm" style="width:${w*z}px;height:${h*z}px"><img src="shots/${src}.png" alt="" style="width:${vw*z}px;left:${-x*z}px;top:${-y*z}px"></div></figure>`,
+M=(src,t)=>`<figure><figcaption>${t}</figcaption><div class="ph" style="width:90px"><img src="shots/${src}.png" alt=""></div></figure>`;
+document.body.innerHTML=`<h1>뜨숲 홈 화면: 타이머 단추</h1>
+<p class="lead">오른쪽 타이머 단추만 바꿨다. 실제 앱(localhost:8935)에 CSS와 단추 글을 끼워 찍은 그림이다.</p>
+<h2>1. 밝은 모드 360×740</h2>
+<div class="row">${F('now_360x740_l_off',360,'쉬는 중')}${F('new_360x740_l_off',360,'쉬는 중','',1)}${F('now_360x740_l_on',360,'뜨는 중')}${F('new_360x740_l_on',360,'뜨는 중','',1)}</div>
+<h2>2. 어두운 모드 360×740</h2>
+<div class="row">${F('now_360x740_n_off',360,'쉬는 중')}${F('new_360x740_n_off',360,'쉬는 중','',1)}${F('now_360x740_n_on',360,'뜨는 중')}${F('new_360x740_n_on',360,'뜨는 중','',1)}</div>
+<h2>3. 단추 줄 확대 (2배)</h2>
+<div class="row">${Z('now_360x740_l_off',360,180,528,180,140,'쉬는 중',0)}${Z('new_360x740_l_off',360,180,528,180,140,'쉬는 중',1)}${Z('now_360x740_l_on',360,180,528,180,140,'뜨는 중',0)}${Z('new_360x740_l_on',360,180,528,180,140,'뜨는 중',1)}</div>
+<div class="row" style="margin-top:22px">${Z('new_360x740_l_h1',360,180,528,180,140,'1:15:21',1)}${Z('new_360x740_l_h10',360,180,528,180,140,'10시간 넘음 (tm l)',1)}${Z('new_360x740_l_first',360,180,528,180,140,'오늘 아직 안 잼',1)}${Z('new_360x740_g_on',360,180,528,180,140,'같이 있기',1)}</div>
+<h2>4. 낮은 화면 360×560 · 좁은 폭 320×568</h2>
+<div class="row">${F('new_360x560_l_on',360,'360×560 뜨는 중','',1)}${F('new_360x560_l_h10off',360,'360×560 쉬는 중','',1)}${F('new_320x568_l_h1',320,'320×568 뜨는 중','',1)}${F('new_320x568_l_off',320,'320×568 쉬는 중','',1)}</div>
+<h2>5. 영어·일본어 길이 (320 폭, 타이머 단추만 바꿔 끼움)</h2>
+<div class="row">${Z('new_320_en_off',320,0,0,320,123,'영어',1,1.1)}${Z('new_320_en_on',320,0,0,320,123,'영어',1,1.1)}${Z('new_320_ja_off',320,0,0,320,123,'일본어',1,1.1)}${Z('new_320_ja_on',320,0,0,320,123,'일본어',1,1.1)}</div>
+<h2>6. 25% 크기</h2>
+<div class="mini">${M('now_360x740_l_off','지금 쉬는 중')}${M('now_360x740_l_on','지금 뜨는 중')}${M('new_360x740_l_off','고침 쉬는 중')}${M('new_360x740_l_on','고침 뜨는 중')}${M('new_360x740_n_off','고침 쉬는 중')}${M('new_360x740_n_on','고침 뜨는 중')}</div>`;
+</script>
+</body>
+</html>

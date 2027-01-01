@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>뜨숲 홈 화면 — 시간과 상태가 한눈에 (전후 비교)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--f:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;padding:28px 28px 60px;background:#F3ECE9;color:#3B2A36;font:15px/1.6 var(--f);word-break:keep-all}
+h1{font:700 26px/1.3 var(--f);margin:0 0 4px}
+h2{font:700 19px/1.3 var(--f);margin:46px 0 6px}
+.lead,.note{max-width:1180px;margin:0 0 18px;color:#6B5661}
+.note b,.lead b{color:#3B2A36}
+.row{display:flex;flex-wrap:wrap;gap:24px 22px;align-items:flex-start}
+figure{margin:0}
+figcaption{font:700 14px/1.4 var(--f);margin:0 0 8px;max-width:360px}
+figcaption small{display:block;font:400 12.5px/1.45 var(--f);color:#7F6874}
+figcaption i{font-style:normal;display:inline-block;padding:1px 8px;border-radius:9px;margin-right:6px;font-size:12px;background:#D9CFCB;color:#4B3A45}
+figcaption i.n{background:#2F7D55;color:#fff}
+.ph{position:relative;overflow:hidden;border-radius:26px;box-shadow:0 0 0 2px #CDBFBA;background:#fff}
+.ph img{display:block;width:100%;height:auto}
+/* 확대 조각: 그림을 2배로 보여 준다 */
+.zm{position:relative;overflow:hidden;border-radius:14px;box-shadow:0 0 0 2px #CDBFBA}
+.zm img{position:absolute;max-width:none}
+.mini{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
+.mini figure figcaption{font-size:11.5px;margin-bottom:4px;max-width:90px;font-weight:600}
+.mini .ph{border-radius:7px;box-shadow:0 0 0 1px #CDBFBA}
+table{border-collapse:collapse;margin:6px 0 0;font-size:14px}
+td,th{border:1px solid #DDD0CB;padding:6px 10px;text-align:left;vertical-align:top;background:#fff}
+th{background:#F8F1EE}
+</style>
+</head>
+<body>
+<script>
+const F=(src,w,t,d,nw)=>`<figure><figcaption><i class="${nw?'n':''}">${nw?'고친 것':'지금'}</i>${t}<small>${d||''}&nbsp;</small></figcaption><div class="ph" style="width:${w}px"><img src="shots/${src}.png" alt=""></div></figure>`,
+/* Z: 화면 그림의 (x,y)부터 w×h 조각을 z배로 */
+Z=(src,vw,x,y,w,h,t,nw,z=2)=>`<figure><figcaption><i class="${nw?'n':''}">${nw?'고친 것':'지금'}</i>${t}<small>&nbsp;</small></figcaption><div class="zm" style="width:${w*z}px;height:${h*z}px"><img src="shots/${src}.png" alt="" style="width:${vw*z}px;left:${-x*z}px;top:${-y*z}px"></div></figure>`,
+M=(src,t)=>`<figure><figcaption>${t}</figcaption><div class="ph" style="width:90px"><img src="shots/${src}.png" alt=""></div></figure>`;
+document.body.innerHTML=`<h1>뜨숲 홈 화면 — 시간과 상태가 한눈에</h1>
+<p class="lead">카드와 아래 탭은 그대로 두고 <b>오른쪽 타이머 단추만</b> 고쳤다. 뜨는 중에는 동그라미가 초록으로 차고 <b>● 뜨는 중</b> 딱지가 붙으며, 이름표 자리에 지난 시간이 굵은 28px 숫자로 나온다. 쉬는 중에는 흰 동그라미와 <b>‖ 쉬는 중</b> 딱지, "뜨기 시작" 이름표. 자리 옮김은 0px(단추 줄 높이와 다른 단추 위치가 그대로)이고 새 애니메이션은 없다. 그림은 모두 실제 앱(localhost:8935)에 CSS와 단추 글을 끼워 찍은 것이다.</p>
+
+<h2>1. 밝은 모드 360×740 — 지금과 고친 것</h2>
+<div class="row">${F('now_360x740_l_off',360,'쉬는 중','▷ 와 "뜨기 시작"뿐')}${F('now_360x740_l_on',360,'뜨는 중','시간이 12.5px, 멈춤 막대와 "쉬기"만 보여 멈춘 것처럼 읽힌다')}${F('new_360x740_l_off',360,'쉬는 중','회색 ‖ 쉬는 중 딱지',1)}${F('new_360x740_l_on',360,'뜨는 중','초록 동그라미 + ● 뜨는 중 + 0:42:10 (28px 굵게)',1)}</div>
+
+<h2>2. 단추 줄 확대 (2배)</h2>
+<div class="row">${Z('now_360x740_l_off',360,180,528,180,140,'쉬는 중',0)}${Z('new_360x740_l_off',360,180,528,180,140,'쉬는 중',1)}${Z('now_360x740_l_on',360,180,528,180,140,'뜨는 중',0)}${Z('new_360x740_l_on',360,180,528,180,140,'뜨는 중',1)}</div>
+
+<h2>3. 밤 모드 360×740</h2>
+<div class="row">${F('now_360x740_n_off',360,'쉬는 중','')}${F('now_360x740_n_on',360,'뜨는 중','')}${F('new_360x740_n_off',360,'쉬는 중','딱지 글자 #D9C7D2',1)}${F('new_360x740_n_on',360,'뜨는 중','동그라미 #378F61, 딱지 글자 #8FD6A8, 시간은 밝은 글자색',1)}</div>
+<div class="row" style="margin-top:22px">${Z('now_360x740_n_off',360,180,528,180,140,'밤 · 쉬는 중',0)}${Z('new_360x740_n_off',360,180,528,180,140,'밤 · 쉬는 중',1)}${Z('now_360x740_n_on',360,180,528,180,140,'밤 · 뜨는 중',0)}${Z('new_360x740_n_on',360,180,528,180,140,'밤 · 뜨는 중',1)}</div>
+
+<h2>4. 작은 폰 320×568</h2>
+<div class="row">${F('now_320x568_l_on',320,'뜨는 중','')}${F('new_320x568_l_off',320,'쉬는 중','딱지 높이 18px, 카드와 3px 띄움',1)}${F('new_320x568_l_on',320,'뜨는 중','시간 25px',1)}${F('new_320x568_n_on',320,'밤 · 뜨는 중','',1)}</div>
+<div class="row" style="margin-top:22px">${Z('new_320x568_l_h10',320,0,380,320,123,'10시간 넘음 (tm 에 l 을 붙여 21px)',1,1.5)}${Z('new_320_en_off',320,0,0,320,123,'영어 · 쉬는 중',1,1.5)}${Z('new_320_en_on',320,0,0,320,123,'영어 · 뜨는 중',1,1.5)}</div>
+<div class="row" style="margin-top:22px">${Z('new_320_ja_off',320,0,0,320,123,'일본어 · 쉬는 중',1,1.5)}${Z('new_320_ja_on',320,0,0,320,123,'일본어 · 뜨는 중 (가장 긴 딱지, 오른쪽 여백 8px)',1,1.5)}</div>
+
+<h2>5. 큰 폰 412×915</h2>
+<div class="row">${F('now_412x915_l_on',412,'뜨는 중','')}${F('new_412x915_l_off',412,'쉬는 중','',1)}${F('new_412x915_l_on',412,'뜨는 중','시간 32px',1)}</div>
+
+<h2>6. 같이 있기(여럿) · 10시간 넘음</h2>
+<div class="row">${F('now_360x740_g_on',360,'같이 있기 · 뜨는 중','"집 중" 글자가 없는 화면')}${F('new_360x740_g_on',360,'같이 있기 · 뜨는 중','단추만으로 상태가 갈린다',1)}${F('new_360x740_l_h10',360,'10시간 넘음','12:05:33 (24px)',1)}</div>
+
+<h2>7. 25% 크기로 줄여 보기</h2>
+<p class="note">이만큼 줄여도 고친 쪽은 <b>초록 동그라미</b>와 <b>큰 숫자</b>가 있고 없고로 상태가 갈리고, 시간이 읽힌다.</p>
+<div class="mini">${M('now_360x740_l_off','지금 · 쉬는 중')}${M('now_360x740_l_on','지금 · 뜨는 중')}${M('new_360x740_l_off','고친 것 · 쉬는 중')}${M('new_360x740_l_on','고친 것 · 뜨는 중')}${M('new_360x740_n_off','밤 · 쉬는 중')}${M('new_360x740_n_on','밤 · 뜨는 중')}${M('new_360x740_g_on','같이 있기 · 뜨는 중')}</div>
+
+<h2>8. 무엇이 어떻게 바뀌나</h2>
+<table>
+<tr><th>곳</th><th>지금</th><th>고친 것</th></tr>
+<tr><td>타이머 단추 · 쉬는 중</td><td>흰 동그라미 ▷ + "뜨기 시작"</td><td>그대로 + 동그라미 위 가장자리에 회색 딱지 <b>‖ 쉬는 중</b></td></tr>
+<tr><td>타이머 단추 · 뜨는 중</td><td>흰 동그라미 ‖ + "쉬기 0:42:10" (12.5px)</td><td>초록 동그라미(흰 ‖) + 흰 딱지 <b>● 뜨는 중</b> + 이름표 자리에 <b>0:42:10</b> (굵기 800, 360폭 28px)</td></tr>
+<tr><td>방 안 딱지 "나 …" (혼자 있기)</td><td>쉬는 중: 작품에 들인 시간 / 뜨는 중: 0:42:10 (같은 시간이 두 곳)</td><td>늘 작품에 들인 시간(뜨는 중에는 이번 것까지 더해 "나 2시간 52분")</td></tr>
+<tr><td>"집 중" 글자 · 페이스 띠 · 카드 · 탭</td><td colspan="2">그대로</td></tr>
+</table>`;
+</script>
+</body>
+</html>

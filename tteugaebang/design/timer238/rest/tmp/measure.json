@@ -1,0 +1,4704 @@
+{
+ "360x740_off": {
+  "vw": 360,
+  "vh": 740,
+  "sy": 0,
+  "docH": 741,
+  "G": {
+   "k": 0.9230769230769231,
+   "E": 240.91666666666663,
+   "H": 675,
+   "T": 63.916666666666664
+  },
+  "solo": true,
+  "timer": false,
+  "night": false,
+  "room": [
+   0,
+   0,
+   360,
+   675
+  ],
+  "cv": [
+   0,
+   0,
+   360,
+   675
+  ],
+  "now": [
+   0,
+   285,
+   360,
+   379
+  ],
+  "card": [
+   24,
+   285,
+   312,
+   238
+  ],
+  "pcv": [
+   24,
+   483,
+   312,
+   40
+  ],
+  "acts": [
+   12,
+   533,
+   336,
+   131
+  ],
+  "tabs": [
+   0,
+   675,
+   360,
+   65
+  ],
+  "talk": [
+   12,
+   10,
+   149.9,
+   44
+  ],
+  "gear": [
+   304,
+   10,
+   44,
+   44
+  ],
+  "dpl": null,
+  "btn": [
+   {
+    "a": "pattern",
+    "r": [
+     33,
+     547,
+     64,
+     95
+    ],
+    "i": [
+     33,
+     547,
+     64,
+     64
+    ],
+    "span": [
+     33.9,
+     616,
+     62.1,
+     26
+    ],
+    "ball": null,
+    "txt": "도안 넣기"
+   },
+   {
+    "a": "inc",
+    "r": [
+     134,
+     533,
+     92,
+     131
+    ],
+    "i": null,
+    "span": [
+     150.3,
+     634,
+     59.4,
+     30
+    ],
+    "ball": [
+     134,
+     533,
+     92,
+     92
+    ],
+    "txt": "한 단"
+   },
+   {
+    "a": "timer",
+    "r": [
+     263,
+     547,
+     64,
+     95
+    ],
+    "i": [
+     263,
+     547,
+     64,
+     64
+    ],
+    "span": [
+     263.9,
+     616,
+     62.1,
+     26
+    ],
+    "ball": null,
+    "txt": "뜨기 시작"
+   }
+  ],
+  "st": {
+   "acts": {
+    "grid-template-columns": "106px 124px 106px",
+    "margin": "10px -12px 0px",
+    "align-items": "start",
+    "justify-items": "center"
+   },
+   "b": {
+    "margin": "14px 0px 0px",
+    "gap": "5px",
+    "font": "600 13px \"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "color": "rgb(59, 42, 54)",
+    "display": "grid",
+    "justify-items": "center",
+    "min-width": "0px"
+   },
+   "i": {
+    "width": "64px",
+    "height": "64px",
+    "background-color": "rgb(255, 255, 255)",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "border-radius": "50%"
+   },
+   "isvg": {
+    "width": "29px",
+    "height": "29px",
+    "stroke": "rgb(200, 80, 110)",
+    "stroke-width": "2.6px"
+   },
+   "span": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "12.5px",
+    "font-weight": "700",
+    "line-height": "20px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "3px 8px",
+    "border-radius": "13px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "tm": null,
+   "yspan": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "15px",
+    "font-weight": "700",
+    "line-height": "22px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "4px 15px",
+    "border-radius": "15px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "ybsvg": {
+    "width": "92px",
+    "height": "92px",
+    "box-shadow": "rgb(255, 255, 255) 0px 0px 0px 4px, rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "background-color": "rgb(255, 255, 255)",
+    "border-radius": "50%"
+   },
+   "yb": {
+    "gap": "9px",
+    "margin": "0px",
+    "display": "grid"
+   },
+   "pcv": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "15px",
+    "font-weight": "400",
+    "line-height": "22.5px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(248, 238, 235)",
+    "padding": "0px 16px 0px 14px",
+    "border-radius": "0px 0px 24px 24px",
+    "box-shadow": "none",
+    "margin": "2px -16px 0px",
+    "gap": "normal",
+    "letter-spacing": "normal",
+    "height": "40px"
+   },
+   "pcem": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px",
+    "color": "rgb(127, 104, 116)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "3px 0px 0px 8px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "pcn": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "600",
+    "line-height": "20px",
+    "color": "rgb(127, 104, 116)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "3px 0px 0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "card": {
+    "background-color": "rgb(255, 255, 255)",
+    "border-radius": "24px",
+    "height": "238px",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "padding": "14px 16px 0px"
+   },
+   "num": {
+    "font-family": "Jua, sans-serif",
+    "font-size": "78px",
+    "font-weight": "400",
+    "line-height": "78px",
+    "color": "rgb(200, 80, 110)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "4px",
+    "letter-spacing": "normal"
+   },
+   "numb": {
+    "font-family": "Jua, sans-serif",
+    "font-size": "78px",
+    "font-weight": "400",
+    "line-height": "62px",
+    "color": "rgb(200, 80, 110)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "nm": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "17px",
+    "font-weight": "700",
+    "line-height": "21.25px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "1px 0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "4px",
+    "letter-spacing": "-0.34px"
+   },
+   "mark": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "16px",
+    "color": "rgb(127, 104, 116)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px 3px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px 0px 0px -3px",
+    "gap": "normal",
+    "letter-spacing": "-0.15px"
+   },
+   "hdb": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "600",
+    "line-height": "normal",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(248, 238, 235)",
+    "padding": "0px 10px",
+    "border-radius": "15px",
+    "box-shadow": "none",
+    "margin": "0px 0px 0px auto",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "home": {
+    "background-color": "rgb(248, 217, 206)"
+   },
+   "body": {
+    "background-color": "rgb(255, 248, 246)",
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif"
+   },
+   "tabs": {
+    "background-color": "rgb(255, 255, 255)",
+    "height": "65px",
+    "border-top": "1px solid rgb(240, 228, 224)"
+   },
+   "talk": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "600",
+    "line-height": "normal",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "0px 15px",
+    "border-radius": "22px",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "talki": {
+    "background-color": "rgb(76, 176, 113)",
+    "width": "7px"
+   },
+   "root": {
+    "--hc": "#fff",
+    "--hi": "#3B2A36",
+    "--hs": "#7F6874",
+    "--hn": "#C8506E",
+    "--hh": "#DDB0A6",
+    "--hb": "#F8D9CE",
+    "--sd": "0 1px 2px #3b2a3614,0 4px 14px #3b2a3614",
+    "--soft": "#F8EEEB",
+    "--sub": "#7F6874",
+    "--ink": "#3B2A36",
+    "--card": "#fff",
+    "--line": "#F0E4E0",
+    "--berry": "#B93E5D",
+    "--main": "#C8506E",
+    "--green": "#5F7A45",
+    "--f": "\"Pretendard Variable\",Pretendard,-apple-system,\"Apple SD Gothic Neo\",\"Noto Sans KR\",sans-serif",
+    "--j": "Jua,sans-serif",
+    "--st": "0px",
+    "--sb": "0px",
+    "--grp": "#fff",
+    "--dbg": "#FBF5F2"
+   }
+  }
+ },
+ "360x740_on": {
+  "vw": 360,
+  "vh": 740,
+  "sy": 0,
+  "docH": 741,
+  "G": {
+   "k": 0.9230769230769231,
+   "E": 240.91666666666663,
+   "H": 675,
+   "T": 63.916666666666664
+  },
+  "solo": true,
+  "timer": true,
+  "night": false,
+  "room": [
+   0,
+   0,
+   360,
+   675
+  ],
+  "cv": [
+   0,
+   0,
+   360,
+   675
+  ],
+  "now": [
+   0,
+   285,
+   360,
+   379
+  ],
+  "card": [
+   24,
+   285,
+   312,
+   238
+  ],
+  "pcv": [
+   24,
+   483,
+   312,
+   40
+  ],
+  "acts": [
+   12,
+   533,
+   336,
+   131
+  ],
+  "tabs": [
+   0,
+   675,
+   360,
+   65
+  ],
+  "talk": [
+   12,
+   10,
+   149.9,
+   44
+  ],
+  "gear": [
+   304,
+   10,
+   44,
+   44
+  ],
+  "dpl": null,
+  "btn": [
+   {
+    "a": "pattern",
+    "r": [
+     33,
+     547,
+     64,
+     95
+    ],
+    "i": [
+     33,
+     547,
+     64,
+     64
+    ],
+    "span": [
+     33.9,
+     616,
+     62.1,
+     26
+    ],
+    "ball": null,
+    "txt": "도안 넣기"
+   },
+   {
+    "a": "inc",
+    "r": [
+     134,
+     533,
+     92,
+     131
+    ],
+    "i": null,
+    "span": [
+     150.3,
+     634,
+     59.4,
+     30
+    ],
+    "ball": [
+     134,
+     533,
+     92,
+     92
+    ],
+    "txt": "한 단"
+   },
+   {
+    "a": "timer",
+    "r": [
+     250.8,
+     547,
+     88.5,
+     95
+    ],
+    "i": [
+     263,
+     547,
+     64,
+     64
+    ],
+    "span": [
+     250.8,
+     616,
+     88.5,
+     26
+    ],
+    "ball": null,
+    "txt": "쉬기 0:00:01"
+   }
+  ],
+  "st": {
+   "acts": {
+    "grid-template-columns": "106px 124px 106px",
+    "margin": "10px -12px 0px",
+    "align-items": "start",
+    "justify-items": "center"
+   },
+   "b": {
+    "margin": "14px 0px 0px",
+    "gap": "5px",
+    "font": "600 13px \"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "color": "rgb(59, 42, 54)",
+    "display": "grid",
+    "justify-items": "center",
+    "min-width": "0px"
+   },
+   "i": {
+    "width": "64px",
+    "height": "64px",
+    "background-color": "rgb(255, 255, 255)",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "border-radius": "50%"
+   },
+   "isvg": {
+    "width": "29px",
+    "height": "29px",
+    "stroke": "rgb(200, 80, 110)",
+    "stroke-width": "2.6px"
+   },
+   "span": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "12.5px",
+    "font-weight": "700",
+    "line-height": "20px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "3px 8px",
+    "border-radius": "13px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "tm": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "12.5px",
+    "font-weight": "700",
+    "line-height": "20px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "yspan": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "15px",
+    "font-weight": "700",
+    "line-height": "22px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "4px 15px",
+    "border-radius": "15px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "ybsvg": {
+    "width": "92px",
+    "height": "92px",
+    "box-shadow": "rgb(255, 255, 255) 0px 0px 0px 4px, rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "background-color": "rgb(255, 255, 255)",
+    "border-radius": "50%"
+   },
+   "yb": {
+    "gap": "9px",
+    "margin": "0px",
+    "display": "grid"
+   },
+   "pcv": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "15px",
+    "font-weight": "400",
+    "line-height": "22.5px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(252, 221, 227)",
+    "padding": "0px 16px 0px 14px",
+    "border-radius": "0px 0px 24px 24px",
+    "box-shadow": "none",
+    "margin": "2px -16px 0px",
+    "gap": "normal",
+    "letter-spacing": "normal",
+    "height": "40px"
+   },
+   "pcem": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "700",
+    "line-height": "18px",
+    "color": "rgb(169, 53, 83)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "3px 0px 0px 8px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "pcn": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "600",
+    "line-height": "20px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "3px 0px 0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "card": {
+    "background-color": "rgb(255, 255, 255)",
+    "border-radius": "24px",
+    "height": "238px",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "padding": "14px 16px 0px"
+   },
+   "num": {
+    "font-family": "Jua, sans-serif",
+    "font-size": "78px",
+    "font-weight": "400",
+    "line-height": "78px",
+    "color": "rgb(200, 80, 110)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "4px",
+    "letter-spacing": "normal"
+   },
+   "numb": {
+    "font-family": "Jua, sans-serif",
+    "font-size": "78px",
+    "font-weight": "400",
+    "line-height": "62px",
+    "color": "rgb(200, 80, 110)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "nm": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "17px",
+    "font-weight": "700",
+    "line-height": "21.25px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "1px 0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "4px",
+    "letter-spacing": "-0.34px"
+   },
+   "mark": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "16px",
+    "color": "rgb(127, 104, 116)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px 3px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px 0px 0px -3px",
+    "gap": "normal",
+    "letter-spacing": "-0.15px"
+   },
+   "hdb": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "600",
+    "line-height": "normal",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(248, 238, 235)",
+    "padding": "0px 10px",
+    "border-radius": "15px",
+    "box-shadow": "none",
+    "margin": "0px 0px 0px auto",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "home": {
+    "background-color": "rgb(248, 217, 206)"
+   },
+   "body": {
+    "background-color": "rgb(255, 248, 246)",
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif"
+   },
+   "tabs": {
+    "background-color": "rgb(255, 255, 255)",
+    "height": "65px",
+    "border-top": "1px solid rgb(240, 228, 224)"
+   },
+   "talk": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "600",
+    "line-height": "normal",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "0px 15px",
+    "border-radius": "22px",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "talki": {
+    "background-color": "rgb(76, 176, 113)",
+    "width": "7px"
+   },
+   "root": {
+    "--hc": "#fff",
+    "--hi": "#3B2A36",
+    "--hs": "#7F6874",
+    "--hn": "#C8506E",
+    "--hh": "#DDB0A6",
+    "--hb": "#F8D9CE",
+    "--sd": "0 1px 2px #3b2a3614,0 4px 14px #3b2a3614",
+    "--soft": "#F8EEEB",
+    "--sub": "#7F6874",
+    "--ink": "#3B2A36",
+    "--card": "#fff",
+    "--line": "#F0E4E0",
+    "--berry": "#B93E5D",
+    "--main": "#C8506E",
+    "--green": "#5F7A45",
+    "--f": "\"Pretendard Variable\",Pretendard,-apple-system,\"Apple SD Gothic Neo\",\"Noto Sans KR\",sans-serif",
+    "--j": "Jua,sans-serif",
+    "--st": "0px",
+    "--sb": "0px",
+    "--grp": "#fff",
+    "--dbg": "#FBF5F2"
+   }
+  }
+ },
+ "320x568_off": {
+  "vw": 320,
+  "vh": 568,
+  "sy": 0,
+  "docH": 571,
+  "G": {
+   "k": 0.8205128205128205,
+   "E": 150,
+   "H": 505,
+   "T": 71.90625
+  },
+  "solo": true,
+  "timer": false,
+  "night": false,
+  "room": [
+   0,
+   0,
+   320,
+   505
+  ],
+  "cv": [
+   0,
+   0,
+   320,
+   505
+  ],
+  "now": [
+   0,
+   179,
+   320,
+   319
+  ],
+  "card": [
+   24,
+   179,
+   272,
+   214
+  ],
+  "pcv": [
+   24,
+   359,
+   272,
+   34
+  ],
+  "acts": [
+   12,
+   399,
+   296,
+   99
+  ],
+  "tabs": [
+   0,
+   503,
+   320,
+   65
+  ],
+  "talk": [
+   12,
+   10,
+   81.7,
+   44
+  ],
+  "gear": [
+   264,
+   10,
+   44,
+   44
+  ],
+  "dpl": null,
+  "btn": [
+   {
+    "a": "pattern",
+    "r": [
+     23.9,
+     403,
+     62.1,
+     84
+    ],
+    "i": [
+     28,
+     403,
+     54,
+     54
+    ],
+    "span": [
+     23.9,
+     461,
+     62.1,
+     26
+    ],
+    "ball": null,
+    "txt": "도안 넣기"
+   },
+   {
+    "a": "inc",
+    "r": [
+     129,
+     399,
+     62,
+     99
+    ],
+    "i": null,
+    "span": [
+     130.3,
+     468,
+     59.4,
+     30
+    ],
+    "ball": [
+     129,
+     399,
+     62,
+     62
+    ],
+    "txt": "한 단"
+   },
+   {
+    "a": "timer",
+    "r": [
+     233.9,
+     403,
+     62.1,
+     84
+    ],
+    "i": [
+     238,
+     403,
+     54,
+     54
+    ],
+    "span": [
+     233.9,
+     461,
+     62.1,
+     26
+    ],
+    "ball": null,
+    "txt": "뜨기 시작"
+   }
+  ],
+  "st": {
+   "acts": {
+    "grid-template-columns": "86px 124px 86px",
+    "margin": "6px -12px 0px",
+    "align-items": "start",
+    "justify-items": "center"
+   },
+   "b": {
+    "margin": "4px 0px 0px",
+    "gap": "4px",
+    "font": "600 13px \"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "color": "rgb(59, 42, 54)",
+    "display": "grid",
+    "justify-items": "center",
+    "min-width": "0px"
+   },
+   "i": {
+    "width": "54px",
+    "height": "54px",
+    "background-color": "rgb(255, 255, 255)",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "border-radius": "50%"
+   },
+   "isvg": {
+    "width": "29px",
+    "height": "29px",
+    "stroke": "rgb(200, 80, 110)",
+    "stroke-width": "2.6px"
+   },
+   "span": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "12.5px",
+    "font-weight": "700",
+    "line-height": "20px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "3px 8px",
+    "border-radius": "13px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "tm": null,
+   "yspan": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "15px",
+    "font-weight": "700",
+    "line-height": "22px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "4px 15px",
+    "border-radius": "15px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "ybsvg": {
+    "width": "62px",
+    "height": "62px",
+    "box-shadow": "rgb(255, 255, 255) 0px 0px 0px 4px, rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "background-color": "rgb(255, 255, 255)",
+    "border-radius": "50%"
+   },
+   "yb": {
+    "gap": "7px",
+    "margin": "0px",
+    "display": "grid"
+   },
+   "pcv": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "15px",
+    "font-weight": "400",
+    "line-height": "22.5px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(248, 238, 235)",
+    "padding": "0px 12px 0px 10px",
+    "border-radius": "0px 0px 24px 24px",
+    "box-shadow": "none",
+    "margin": "0px -16px",
+    "gap": "normal",
+    "letter-spacing": "normal",
+    "height": "34px"
+   },
+   "pcem": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px",
+    "color": "rgb(127, 104, 116)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "3px 0px 0px 4px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "pcn": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "600",
+    "line-height": "20px",
+    "color": "rgb(127, 104, 116)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "3px 0px 0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "card": {
+    "background-color": "rgb(255, 255, 255)",
+    "border-radius": "24px",
+    "height": "214px",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "padding": "14px 16px 0px"
+   },
+   "num": {
+    "font-family": "Jua, sans-serif",
+    "font-size": "66px",
+    "font-weight": "400",
+    "line-height": "62.7px",
+    "color": "rgb(200, 80, 110)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "4px",
+    "letter-spacing": "normal"
+   },
+   "numb": {
+    "font-family": "Jua, sans-serif",
+    "font-size": "66px",
+    "font-weight": "400",
+    "line-height": "62px",
+    "color": "rgb(200, 80, 110)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "nm": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "17px",
+    "font-weight": "700",
+    "line-height": "21.25px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "1px 0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "4px",
+    "letter-spacing": "-0.34px"
+   },
+   "mark": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "16px",
+    "color": "rgb(127, 104, 116)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px 3px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px 0px 0px -3px",
+    "gap": "normal",
+    "letter-spacing": "-0.15px"
+   },
+   "hdb": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "600",
+    "line-height": "normal",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(248, 238, 235)",
+    "padding": "0px 10px",
+    "border-radius": "15px",
+    "box-shadow": "none",
+    "margin": "0px 0px 0px auto",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "home": {
+    "background-color": "rgb(248, 217, 206)"
+   },
+   "body": {
+    "background-color": "rgb(255, 248, 246)",
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif"
+   },
+   "tabs": {
+    "background-color": "rgb(255, 255, 255)",
+    "height": "65px",
+    "border-top": "1px solid rgb(240, 228, 224)"
+   },
+   "talk": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "600",
+    "line-height": "normal",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "0px 15px",
+    "border-radius": "22px",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "talki": {
+    "background-color": "rgb(76, 176, 113)",
+    "width": "7px"
+   },
+   "root": {
+    "--hc": "#fff",
+    "--hi": "#3B2A36",
+    "--hs": "#7F6874",
+    "--hn": "#C8506E",
+    "--hh": "#DDB0A6",
+    "--hb": "#F8D9CE",
+    "--sd": "0 1px 2px #3b2a3614,0 4px 14px #3b2a3614",
+    "--soft": "#F8EEEB",
+    "--sub": "#7F6874",
+    "--ink": "#3B2A36",
+    "--card": "#fff",
+    "--line": "#F0E4E0",
+    "--berry": "#B93E5D",
+    "--main": "#C8506E",
+    "--green": "#5F7A45",
+    "--f": "\"Pretendard Variable\",Pretendard,-apple-system,\"Apple SD Gothic Neo\",\"Noto Sans KR\",sans-serif",
+    "--j": "Jua,sans-serif",
+    "--st": "0px",
+    "--sb": "0px",
+    "--grp": "#fff",
+    "--dbg": "#FBF5F2"
+   }
+  }
+ },
+ "320x568_on": {
+  "vw": 320,
+  "vh": 568,
+  "sy": 0,
+  "docH": 571,
+  "G": {
+   "k": 0.8205128205128205,
+   "E": 150,
+   "H": 505,
+   "T": 71.90625
+  },
+  "solo": true,
+  "timer": true,
+  "night": false,
+  "room": [
+   0,
+   0,
+   320,
+   505
+  ],
+  "cv": [
+   0,
+   0,
+   320,
+   505
+  ],
+  "now": [
+   0,
+   179,
+   320,
+   319
+  ],
+  "card": [
+   24,
+   179,
+   272,
+   214
+  ],
+  "pcv": [
+   24,
+   359,
+   272,
+   34
+  ],
+  "acts": [
+   12,
+   399,
+   296,
+   99
+  ],
+  "tabs": [
+   0,
+   503,
+   320,
+   65
+  ],
+  "talk": [
+   12,
+   10,
+   81.7,
+   44
+  ],
+  "gear": [
+   264,
+   10,
+   44,
+   44
+  ],
+  "dpl": null,
+  "btn": [
+   {
+    "a": "pattern",
+    "r": [
+     23.9,
+     403,
+     62.1,
+     84
+    ],
+    "i": [
+     28,
+     403,
+     54,
+     54
+    ],
+    "span": [
+     23.9,
+     461,
+     62.1,
+     26
+    ],
+    "ball": null,
+    "txt": "도안 넣기"
+   },
+   {
+    "a": "inc",
+    "r": [
+     129,
+     399,
+     62,
+     99
+    ],
+    "i": null,
+    "span": [
+     130.3,
+     468,
+     59.4,
+     30
+    ],
+    "ball": [
+     129,
+     399,
+     62,
+     62
+    ],
+    "txt": "한 단"
+   },
+   {
+    "a": "timer",
+    "r": [
+     220.8,
+     403,
+     88.5,
+     84
+    ],
+    "i": [
+     238,
+     403,
+     54,
+     54
+    ],
+    "span": [
+     220.8,
+     461,
+     88.5,
+     26
+    ],
+    "ball": null,
+    "txt": "쉬기 0:00:01"
+   }
+  ],
+  "st": {
+   "acts": {
+    "grid-template-columns": "86px 124px 86px",
+    "margin": "6px -12px 0px",
+    "align-items": "start",
+    "justify-items": "center"
+   },
+   "b": {
+    "margin": "4px 0px 0px",
+    "gap": "4px",
+    "font": "600 13px \"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "color": "rgb(59, 42, 54)",
+    "display": "grid",
+    "justify-items": "center",
+    "min-width": "0px"
+   },
+   "i": {
+    "width": "54px",
+    "height": "54px",
+    "background-color": "rgb(255, 255, 255)",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "border-radius": "50%"
+   },
+   "isvg": {
+    "width": "29px",
+    "height": "29px",
+    "stroke": "rgb(200, 80, 110)",
+    "stroke-width": "2.6px"
+   },
+   "span": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "12.5px",
+    "font-weight": "700",
+    "line-height": "20px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "3px 8px",
+    "border-radius": "13px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "tm": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "12.5px",
+    "font-weight": "700",
+    "line-height": "20px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "yspan": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "15px",
+    "font-weight": "700",
+    "line-height": "22px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "4px 15px",
+    "border-radius": "15px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "ybsvg": {
+    "width": "62px",
+    "height": "62px",
+    "box-shadow": "rgb(255, 255, 255) 0px 0px 0px 4px, rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "background-color": "rgb(255, 255, 255)",
+    "border-radius": "50%"
+   },
+   "yb": {
+    "gap": "7px",
+    "margin": "0px",
+    "display": "grid"
+   },
+   "pcv": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "15px",
+    "font-weight": "400",
+    "line-height": "22.5px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(252, 221, 227)",
+    "padding": "0px 12px 0px 10px",
+    "border-radius": "0px 0px 24px 24px",
+    "box-shadow": "none",
+    "margin": "0px -16px",
+    "gap": "normal",
+    "letter-spacing": "normal",
+    "height": "34px"
+   },
+   "pcem": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "700",
+    "line-height": "18px",
+    "color": "rgb(169, 53, 83)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "3px 0px 0px 4px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "pcn": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "600",
+    "line-height": "20px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "3px 0px 0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "card": {
+    "background-color": "rgb(255, 255, 255)",
+    "border-radius": "24px",
+    "height": "214px",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "padding": "14px 16px 0px"
+   },
+   "num": {
+    "font-family": "Jua, sans-serif",
+    "font-size": "66px",
+    "font-weight": "400",
+    "line-height": "62.7px",
+    "color": "rgb(200, 80, 110)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "4px",
+    "letter-spacing": "normal"
+   },
+   "numb": {
+    "font-family": "Jua, sans-serif",
+    "font-size": "66px",
+    "font-weight": "400",
+    "line-height": "62px",
+    "color": "rgb(200, 80, 110)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "nm": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "17px",
+    "font-weight": "700",
+    "line-height": "21.25px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "1px 0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "4px",
+    "letter-spacing": "-0.34px"
+   },
+   "mark": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "16px",
+    "color": "rgb(127, 104, 116)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px 3px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px 0px 0px -3px",
+    "gap": "normal",
+    "letter-spacing": "-0.15px"
+   },
+   "hdb": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "600",
+    "line-height": "normal",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(248, 238, 235)",
+    "padding": "0px 10px",
+    "border-radius": "15px",
+    "box-shadow": "none",
+    "margin": "0px 0px 0px auto",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "home": {
+    "background-color": "rgb(248, 217, 206)"
+   },
+   "body": {
+    "background-color": "rgb(255, 248, 246)",
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif"
+   },
+   "tabs": {
+    "background-color": "rgb(255, 255, 255)",
+    "height": "65px",
+    "border-top": "1px solid rgb(240, 228, 224)"
+   },
+   "talk": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "600",
+    "line-height": "normal",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "0px 15px",
+    "border-radius": "22px",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "talki": {
+    "background-color": "rgb(76, 176, 113)",
+    "width": "7px"
+   },
+   "root": {
+    "--hc": "#fff",
+    "--hi": "#3B2A36",
+    "--hs": "#7F6874",
+    "--hn": "#C8506E",
+    "--hh": "#DDB0A6",
+    "--hb": "#F8D9CE",
+    "--sd": "0 1px 2px #3b2a3614,0 4px 14px #3b2a3614",
+    "--soft": "#F8EEEB",
+    "--sub": "#7F6874",
+    "--ink": "#3B2A36",
+    "--card": "#fff",
+    "--line": "#F0E4E0",
+    "--berry": "#B93E5D",
+    "--main": "#C8506E",
+    "--green": "#5F7A45",
+    "--f": "\"Pretendard Variable\",Pretendard,-apple-system,\"Apple SD Gothic Neo\",\"Noto Sans KR\",sans-serif",
+    "--j": "Jua,sans-serif",
+    "--st": "0px",
+    "--sb": "0px",
+    "--grp": "#fff",
+    "--dbg": "#FBF5F2"
+   }
+  }
+ },
+ "412x915_off": {
+  "vw": 412,
+  "vh": 915,
+  "sy": 0,
+  "docH": 916,
+  "G": {
+   "k": 1.0564102564102564,
+   "E": 367.33009708737865,
+   "H": 850,
+   "T": 55.849514563106794
+  },
+  "solo": true,
+  "timer": false,
+  "night": false,
+  "room": [
+   0,
+   0,
+   412,
+   850
+  ],
+  "cv": [
+   0,
+   0,
+   412,
+   850
+  ],
+  "now": [
+   0,
+   460,
+   412,
+   379
+  ],
+  "card": [
+   24,
+   460,
+   364,
+   238
+  ],
+  "pcv": [
+   24,
+   658,
+   364,
+   40
+  ],
+  "acts": [
+   12,
+   708,
+   388,
+   131
+  ],
+  "tabs": [
+   0,
+   850,
+   412,
+   65
+  ],
+  "talk": [
+   12,
+   10,
+   149.9,
+   44
+  ],
+  "gear": [
+   356,
+   10,
+   44,
+   44
+  ],
+  "dpl": null,
+  "btn": [
+   {
+    "a": "pattern",
+    "r": [
+     43,
+     722,
+     70,
+     95
+    ],
+    "i": [
+     46,
+     722,
+     64,
+     64
+    ],
+    "span": [
+     43,
+     791,
+     70,
+     26
+    ],
+    "ball": null,
+    "txt": "도안 넣기"
+   },
+   {
+    "a": "inc",
+    "r": [
+     160,
+     708,
+     92,
+     131
+    ],
+    "i": null,
+    "span": [
+     176.3,
+     809,
+     59.4,
+     30
+    ],
+    "ball": [
+     160,
+     708,
+     92,
+     92
+    ],
+    "txt": "한 단"
+   },
+   {
+    "a": "timer",
+    "r": [
+     299,
+     722,
+     70,
+     95
+    ],
+    "i": [
+     302,
+     722,
+     64,
+     64
+    ],
+    "span": [
+     299,
+     791,
+     70,
+     26
+    ],
+    "ball": null,
+    "txt": "뜨기 시작"
+   }
+  ],
+  "st": {
+   "acts": {
+    "grid-template-columns": "132px 124px 132px",
+    "margin": "10px -12px 0px",
+    "align-items": "start",
+    "justify-items": "center"
+   },
+   "b": {
+    "margin": "14px 0px 0px",
+    "gap": "5px",
+    "font": "600 13px \"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "color": "rgb(59, 42, 54)",
+    "display": "grid",
+    "justify-items": "center",
+    "min-width": "0px"
+   },
+   "i": {
+    "width": "64px",
+    "height": "64px",
+    "background-color": "rgb(255, 255, 255)",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "border-radius": "50%"
+   },
+   "isvg": {
+    "width": "29px",
+    "height": "29px",
+    "stroke": "rgb(200, 80, 110)",
+    "stroke-width": "2.6px"
+   },
+   "span": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "700",
+    "line-height": "20px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "3px 11px",
+    "border-radius": "13px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "tm": null,
+   "yspan": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "15px",
+    "font-weight": "700",
+    "line-height": "22px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "4px 15px",
+    "border-radius": "15px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "ybsvg": {
+    "width": "92px",
+    "height": "92px",
+    "box-shadow": "rgb(255, 255, 255) 0px 0px 0px 4px, rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "background-color": "rgb(255, 255, 255)",
+    "border-radius": "50%"
+   },
+   "yb": {
+    "gap": "9px",
+    "margin": "0px",
+    "display": "grid"
+   },
+   "pcv": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "15px",
+    "font-weight": "400",
+    "line-height": "22.5px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(248, 238, 235)",
+    "padding": "0px 16px 0px 14px",
+    "border-radius": "0px 0px 24px 24px",
+    "box-shadow": "none",
+    "margin": "2px -16px 0px",
+    "gap": "normal",
+    "letter-spacing": "normal",
+    "height": "40px"
+   },
+   "pcem": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px",
+    "color": "rgb(127, 104, 116)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "3px 0px 0px 8px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "pcn": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "600",
+    "line-height": "20px",
+    "color": "rgb(127, 104, 116)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "3px 0px 0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "card": {
+    "background-color": "rgb(255, 255, 255)",
+    "border-radius": "24px",
+    "height": "238px",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "padding": "14px 16px 0px"
+   },
+   "num": {
+    "font-family": "Jua, sans-serif",
+    "font-size": "78px",
+    "font-weight": "400",
+    "line-height": "78px",
+    "color": "rgb(200, 80, 110)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "4px",
+    "letter-spacing": "normal"
+   },
+   "numb": {
+    "font-family": "Jua, sans-serif",
+    "font-size": "78px",
+    "font-weight": "400",
+    "line-height": "62px",
+    "color": "rgb(200, 80, 110)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "nm": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "17px",
+    "font-weight": "700",
+    "line-height": "21.25px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "1px 0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "4px",
+    "letter-spacing": "-0.34px"
+   },
+   "mark": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "16px",
+    "color": "rgb(127, 104, 116)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px 3px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px 0px 0px -3px",
+    "gap": "normal",
+    "letter-spacing": "-0.15px"
+   },
+   "hdb": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "600",
+    "line-height": "normal",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(248, 238, 235)",
+    "padding": "0px 13px",
+    "border-radius": "15px",
+    "box-shadow": "none",
+    "margin": "0px 0px 0px auto",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "home": {
+    "background-color": "rgb(248, 217, 206)"
+   },
+   "body": {
+    "background-color": "rgb(255, 248, 246)",
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif"
+   },
+   "tabs": {
+    "background-color": "rgb(255, 255, 255)",
+    "height": "65px",
+    "border-top": "1px solid rgb(240, 228, 224)"
+   },
+   "talk": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "600",
+    "line-height": "normal",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "0px 15px",
+    "border-radius": "22px",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "talki": {
+    "background-color": "rgb(76, 176, 113)",
+    "width": "7px"
+   },
+   "root": {
+    "--hc": "#fff",
+    "--hi": "#3B2A36",
+    "--hs": "#7F6874",
+    "--hn": "#C8506E",
+    "--hh": "#DDB0A6",
+    "--hb": "#F8D9CE",
+    "--sd": "0 1px 2px #3b2a3614,0 4px 14px #3b2a3614",
+    "--soft": "#F8EEEB",
+    "--sub": "#7F6874",
+    "--ink": "#3B2A36",
+    "--card": "#fff",
+    "--line": "#F0E4E0",
+    "--berry": "#B93E5D",
+    "--main": "#C8506E",
+    "--green": "#5F7A45",
+    "--f": "\"Pretendard Variable\",Pretendard,-apple-system,\"Apple SD Gothic Neo\",\"Noto Sans KR\",sans-serif",
+    "--j": "Jua,sans-serif",
+    "--st": "0px",
+    "--sb": "0px",
+    "--grp": "#fff",
+    "--dbg": "#FBF5F2"
+   }
+  }
+ },
+ "412x915_on": {
+  "vw": 412,
+  "vh": 915,
+  "sy": 0,
+  "docH": 916,
+  "G": {
+   "k": 1.0564102564102564,
+   "E": 367.33009708737865,
+   "H": 850,
+   "T": 55.849514563106794
+  },
+  "solo": true,
+  "timer": true,
+  "night": false,
+  "room": [
+   0,
+   0,
+   412,
+   850
+  ],
+  "cv": [
+   0,
+   0,
+   412,
+   850
+  ],
+  "now": [
+   0,
+   460,
+   412,
+   379
+  ],
+  "card": [
+   24,
+   460,
+   364,
+   238
+  ],
+  "pcv": [
+   24,
+   658,
+   364,
+   40
+  ],
+  "acts": [
+   12,
+   708,
+   388,
+   131
+  ],
+  "tabs": [
+   0,
+   850,
+   412,
+   65
+  ],
+  "talk": [
+   12,
+   10,
+   149.9,
+   44
+  ],
+  "gear": [
+   356,
+   10,
+   44,
+   44
+  ],
+  "dpl": null,
+  "btn": [
+   {
+    "a": "pattern",
+    "r": [
+     43,
+     722,
+     70,
+     95
+    ],
+    "i": [
+     46,
+     722,
+     64,
+     64
+    ],
+    "span": [
+     43,
+     791,
+     70,
+     26
+    ],
+    "ball": null,
+    "txt": "도안 넣기"
+   },
+   {
+    "a": "inc",
+    "r": [
+     160,
+     708,
+     92,
+     131
+    ],
+    "i": null,
+    "span": [
+     176.3,
+     809,
+     59.4,
+     30
+    ],
+    "ball": [
+     160,
+     708,
+     92,
+     92
+    ],
+    "txt": "한 단"
+   },
+   {
+    "a": "timer",
+    "r": [
+     285.3,
+     722,
+     97.4,
+     95
+    ],
+    "i": [
+     302,
+     722,
+     64,
+     64
+    ],
+    "span": [
+     285.3,
+     791,
+     97.4,
+     26
+    ],
+    "ball": null,
+    "txt": "쉬기 0:00:01"
+   }
+  ],
+  "st": {
+   "acts": {
+    "grid-template-columns": "132px 124px 132px",
+    "margin": "10px -12px 0px",
+    "align-items": "start",
+    "justify-items": "center"
+   },
+   "b": {
+    "margin": "14px 0px 0px",
+    "gap": "5px",
+    "font": "600 13px \"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "color": "rgb(59, 42, 54)",
+    "display": "grid",
+    "justify-items": "center",
+    "min-width": "0px"
+   },
+   "i": {
+    "width": "64px",
+    "height": "64px",
+    "background-color": "rgb(255, 255, 255)",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "border-radius": "50%"
+   },
+   "isvg": {
+    "width": "29px",
+    "height": "29px",
+    "stroke": "rgb(200, 80, 110)",
+    "stroke-width": "2.6px"
+   },
+   "span": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "700",
+    "line-height": "20px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "3px 11px",
+    "border-radius": "13px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "tm": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "700",
+    "line-height": "20px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "yspan": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "15px",
+    "font-weight": "700",
+    "line-height": "22px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "4px 15px",
+    "border-radius": "15px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "ybsvg": {
+    "width": "92px",
+    "height": "92px",
+    "box-shadow": "rgb(255, 255, 255) 0px 0px 0px 4px, rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "background-color": "rgb(255, 255, 255)",
+    "border-radius": "50%"
+   },
+   "yb": {
+    "gap": "9px",
+    "margin": "0px",
+    "display": "grid"
+   },
+   "pcv": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "15px",
+    "font-weight": "400",
+    "line-height": "22.5px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(252, 221, 227)",
+    "padding": "0px 16px 0px 14px",
+    "border-radius": "0px 0px 24px 24px",
+    "box-shadow": "none",
+    "margin": "2px -16px 0px",
+    "gap": "normal",
+    "letter-spacing": "normal",
+    "height": "40px"
+   },
+   "pcem": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "700",
+    "line-height": "18px",
+    "color": "rgb(169, 53, 83)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "3px 0px 0px 8px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "pcn": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "600",
+    "line-height": "20px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "3px 0px 0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "card": {
+    "background-color": "rgb(255, 255, 255)",
+    "border-radius": "24px",
+    "height": "238px",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "padding": "14px 16px 0px"
+   },
+   "num": {
+    "font-family": "Jua, sans-serif",
+    "font-size": "78px",
+    "font-weight": "400",
+    "line-height": "78px",
+    "color": "rgb(200, 80, 110)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "4px",
+    "letter-spacing": "normal"
+   },
+   "numb": {
+    "font-family": "Jua, sans-serif",
+    "font-size": "78px",
+    "font-weight": "400",
+    "line-height": "62px",
+    "color": "rgb(200, 80, 110)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "nm": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "17px",
+    "font-weight": "700",
+    "line-height": "21.25px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "1px 0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "4px",
+    "letter-spacing": "-0.34px"
+   },
+   "mark": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "16px",
+    "color": "rgb(127, 104, 116)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px 3px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px 0px 0px -3px",
+    "gap": "normal",
+    "letter-spacing": "-0.15px"
+   },
+   "hdb": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "600",
+    "line-height": "normal",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(248, 238, 235)",
+    "padding": "0px 13px",
+    "border-radius": "15px",
+    "box-shadow": "none",
+    "margin": "0px 0px 0px auto",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "home": {
+    "background-color": "rgb(248, 217, 206)"
+   },
+   "body": {
+    "background-color": "rgb(255, 248, 246)",
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif"
+   },
+   "tabs": {
+    "background-color": "rgb(255, 255, 255)",
+    "height": "65px",
+    "border-top": "1px solid rgb(240, 228, 224)"
+   },
+   "talk": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "600",
+    "line-height": "normal",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "0px 15px",
+    "border-radius": "22px",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "talki": {
+    "background-color": "rgb(76, 176, 113)",
+    "width": "7px"
+   },
+   "root": {
+    "--hc": "#fff",
+    "--hi": "#3B2A36",
+    "--hs": "#7F6874",
+    "--hn": "#C8506E",
+    "--hh": "#DDB0A6",
+    "--hb": "#F8D9CE",
+    "--sd": "0 1px 2px #3b2a3614,0 4px 14px #3b2a3614",
+    "--soft": "#F8EEEB",
+    "--sub": "#7F6874",
+    "--ink": "#3B2A36",
+    "--card": "#fff",
+    "--line": "#F0E4E0",
+    "--berry": "#B93E5D",
+    "--main": "#C8506E",
+    "--green": "#5F7A45",
+    "--f": "\"Pretendard Variable\",Pretendard,-apple-system,\"Apple SD Gothic Neo\",\"Noto Sans KR\",sans-serif",
+    "--j": "Jua,sans-serif",
+    "--st": "0px",
+    "--sb": "0px",
+    "--grp": "#fff",
+    "--dbg": "#FBF5F2"
+   }
+  }
+ },
+ "night_off": {
+  "vw": 360,
+  "vh": 740,
+  "sy": 0,
+  "docH": 741,
+  "G": {
+   "k": 0.9230769230769231,
+   "E": 240.91666666666663,
+   "H": 675,
+   "T": 63.916666666666664
+  },
+  "solo": true,
+  "timer": false,
+  "night": true,
+  "room": [
+   0,
+   0,
+   360,
+   675
+  ],
+  "cv": [
+   0,
+   0,
+   360,
+   675
+  ],
+  "now": [
+   0,
+   285,
+   360,
+   379
+  ],
+  "card": [
+   24,
+   285,
+   312,
+   238
+  ],
+  "pcv": [
+   24,
+   483,
+   312,
+   40
+  ],
+  "acts": [
+   12,
+   533,
+   336,
+   131
+  ],
+  "tabs": [
+   0,
+   675,
+   360,
+   65
+  ],
+  "talk": [
+   12,
+   10,
+   149.9,
+   44
+  ],
+  "gear": [
+   304,
+   10,
+   44,
+   44
+  ],
+  "dpl": null,
+  "btn": [
+   {
+    "a": "pattern",
+    "r": [
+     33,
+     547,
+     64,
+     95
+    ],
+    "i": [
+     33,
+     547,
+     64,
+     64
+    ],
+    "span": [
+     33.9,
+     616,
+     62.1,
+     26
+    ],
+    "ball": null,
+    "txt": "도안 넣기"
+   },
+   {
+    "a": "inc",
+    "r": [
+     134,
+     533,
+     92,
+     131
+    ],
+    "i": null,
+    "span": [
+     150.3,
+     634,
+     59.4,
+     30
+    ],
+    "ball": [
+     134,
+     533,
+     92,
+     92
+    ],
+    "txt": "한 단"
+   },
+   {
+    "a": "timer",
+    "r": [
+     263,
+     547,
+     64,
+     95
+    ],
+    "i": [
+     263,
+     547,
+     64,
+     64
+    ],
+    "span": [
+     263.9,
+     616,
+     62.1,
+     26
+    ],
+    "ball": null,
+    "txt": "뜨기 시작"
+   }
+  ],
+  "st": {
+   "acts": {
+    "grid-template-columns": "106px 124px 106px",
+    "margin": "10px -12px 0px",
+    "align-items": "start",
+    "justify-items": "center"
+   },
+   "b": {
+    "margin": "14px 0px 0px",
+    "gap": "5px",
+    "font": "600 13px \"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "color": "rgb(247, 236, 241)",
+    "display": "grid",
+    "justify-items": "center",
+    "min-width": "0px"
+   },
+   "i": {
+    "width": "64px",
+    "height": "64px",
+    "background-color": "rgb(64, 48, 76)",
+    "box-shadow": "rgba(0, 0, 0, 0.333) 0px 1px 2px 0px, rgba(0, 0, 0, 0.333) 0px 4px 14px 0px",
+    "border-radius": "50%"
+   },
+   "isvg": {
+    "width": "29px",
+    "height": "29px",
+    "stroke": "rgb(255, 241, 244)",
+    "stroke-width": "2.6px"
+   },
+   "span": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "12.5px",
+    "font-weight": "700",
+    "line-height": "20px",
+    "color": "rgb(247, 236, 241)",
+    "background-color": "rgb(64, 48, 76)",
+    "padding": "3px 8px",
+    "border-radius": "13px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "tm": null,
+   "yspan": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "15px",
+    "font-weight": "700",
+    "line-height": "22px",
+    "color": "rgb(247, 236, 241)",
+    "background-color": "rgb(64, 48, 76)",
+    "padding": "4px 15px",
+    "border-radius": "15px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "ybsvg": {
+    "width": "92px",
+    "height": "92px",
+    "box-shadow": "none",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "50%"
+   },
+   "yb": {
+    "gap": "9px",
+    "margin": "0px",
+    "display": "grid"
+   },
+   "pcv": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "15px",
+    "font-weight": "400",
+    "line-height": "22.5px",
+    "color": "rgb(247, 236, 241)",
+    "background-color": "rgb(81, 64, 93)",
+    "padding": "0px 16px 0px 14px",
+    "border-radius": "0px 0px 24px 24px",
+    "box-shadow": "none",
+    "margin": "2px -16px 0px",
+    "gap": "normal",
+    "letter-spacing": "normal",
+    "height": "40px"
+   },
+   "pcem": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px",
+    "color": "rgb(240, 230, 236)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "3px 0px 0px 8px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "pcn": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "600",
+    "line-height": "20px",
+    "color": "rgb(240, 230, 236)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "3px 0px 0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "card": {
+    "background-color": "rgb(64, 48, 76)",
+    "border-radius": "24px",
+    "height": "238px",
+    "box-shadow": "rgba(0, 0, 0, 0.333) 0px 1px 2px 0px, rgba(0, 0, 0, 0.333) 0px 4px 14px 0px",
+    "padding": "14px 16px 0px"
+   },
+   "num": {
+    "font-family": "Jua, sans-serif",
+    "font-size": "78px",
+    "font-weight": "400",
+    "line-height": "78px",
+    "color": "rgb(255, 241, 244)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "4px",
+    "letter-spacing": "normal"
+   },
+   "numb": {
+    "font-family": "Jua, sans-serif",
+    "font-size": "78px",
+    "font-weight": "400",
+    "line-height": "62px",
+    "color": "rgb(255, 241, 244)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "nm": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "17px",
+    "font-weight": "700",
+    "line-height": "21.25px",
+    "color": "rgb(247, 236, 241)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "1px 0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "4px",
+    "letter-spacing": "-0.34px"
+   },
+   "mark": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "16px",
+    "color": "rgb(240, 230, 236)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px 3px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px 0px 0px -3px",
+    "gap": "normal",
+    "letter-spacing": "-0.15px"
+   },
+   "hdb": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "600",
+    "line-height": "normal",
+    "color": "rgb(247, 236, 241)",
+    "background-color": "rgb(81, 64, 93)",
+    "padding": "0px 10px",
+    "border-radius": "15px",
+    "box-shadow": "none",
+    "margin": "0px 0px 0px auto",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "home": {
+    "background-color": "rgb(84, 58, 91)"
+   },
+   "body": {
+    "background-color": "rgb(39, 28, 47)",
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif"
+   },
+   "tabs": {
+    "background-color": "rgb(53, 39, 63)",
+    "height": "65px",
+    "border-top": "1px solid rgb(84, 66, 95)"
+   },
+   "talk": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "600",
+    "line-height": "normal",
+    "color": "rgb(247, 236, 241)",
+    "background-color": "rgb(64, 48, 76)",
+    "padding": "0px 15px",
+    "border-radius": "22px",
+    "box-shadow": "rgba(0, 0, 0, 0.333) 0px 1px 2px 0px, rgba(0, 0, 0, 0.333) 0px 4px 14px 0px",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "talki": {
+    "background-color": "rgb(76, 176, 113)",
+    "width": "7px"
+   },
+   "root": {
+    "--hc": "#40304C",
+    "--hi": "#F7ECF1",
+    "--hs": "#F0E6EC",
+    "--hn": "#FFF1F4",
+    "--hh": "#1F1326",
+    "--hb": "#543A5B",
+    "--sd": "0 1px 2px #0005,0 4px 14px #0005",
+    "--soft": "#51405D",
+    "--sub": "#EADFE6",
+    "--ink": "#F7ECF1",
+    "--card": "#35273F",
+    "--line": "#54425F",
+    "--berry": "#FFE6EC",
+    "--main": "#C8506E",
+    "--green": "#B9CF9A",
+    "--f": "\"Pretendard Variable\",Pretendard,-apple-system,\"Apple SD Gothic Neo\",\"Noto Sans KR\",sans-serif",
+    "--j": "Jua,sans-serif",
+    "--st": "0px",
+    "--sb": "0px",
+    "--grp": "#3E2F4B",
+    "--dbg": "#281C31"
+   }
+  }
+ },
+ "night_on": {
+  "vw": 360,
+  "vh": 740,
+  "sy": 0,
+  "docH": 741,
+  "G": {
+   "k": 0.9230769230769231,
+   "E": 240.91666666666663,
+   "H": 675,
+   "T": 63.916666666666664
+  },
+  "solo": true,
+  "timer": true,
+  "night": true,
+  "room": [
+   0,
+   0,
+   360,
+   675
+  ],
+  "cv": [
+   0,
+   0,
+   360,
+   675
+  ],
+  "now": [
+   0,
+   285,
+   360,
+   379
+  ],
+  "card": [
+   24,
+   285,
+   312,
+   238
+  ],
+  "pcv": [
+   24,
+   483,
+   312,
+   40
+  ],
+  "acts": [
+   12,
+   533,
+   336,
+   131
+  ],
+  "tabs": [
+   0,
+   675,
+   360,
+   65
+  ],
+  "talk": [
+   12,
+   10,
+   149.9,
+   44
+  ],
+  "gear": [
+   304,
+   10,
+   44,
+   44
+  ],
+  "dpl": null,
+  "btn": [
+   {
+    "a": "pattern",
+    "r": [
+     33,
+     547,
+     64,
+     95
+    ],
+    "i": [
+     33,
+     547,
+     64,
+     64
+    ],
+    "span": [
+     33.9,
+     616,
+     62.1,
+     26
+    ],
+    "ball": null,
+    "txt": "도안 넣기"
+   },
+   {
+    "a": "inc",
+    "r": [
+     134,
+     533,
+     92,
+     131
+    ],
+    "i": null,
+    "span": [
+     150.3,
+     634,
+     59.4,
+     30
+    ],
+    "ball": [
+     134,
+     533,
+     92,
+     92
+    ],
+    "txt": "한 단"
+   },
+   {
+    "a": "timer",
+    "r": [
+     250.8,
+     547,
+     88.5,
+     95
+    ],
+    "i": [
+     263,
+     547,
+     64,
+     64
+    ],
+    "span": [
+     250.8,
+     616,
+     88.5,
+     26
+    ],
+    "ball": null,
+    "txt": "쉬기 0:00:01"
+   }
+  ],
+  "st": {
+   "acts": {
+    "grid-template-columns": "106px 124px 106px",
+    "margin": "10px -12px 0px",
+    "align-items": "start",
+    "justify-items": "center"
+   },
+   "b": {
+    "margin": "14px 0px 0px",
+    "gap": "5px",
+    "font": "600 13px \"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "color": "rgb(247, 236, 241)",
+    "display": "grid",
+    "justify-items": "center",
+    "min-width": "0px"
+   },
+   "i": {
+    "width": "64px",
+    "height": "64px",
+    "background-color": "rgb(64, 48, 76)",
+    "box-shadow": "rgba(0, 0, 0, 0.333) 0px 1px 2px 0px, rgba(0, 0, 0, 0.333) 0px 4px 14px 0px",
+    "border-radius": "50%"
+   },
+   "isvg": {
+    "width": "29px",
+    "height": "29px",
+    "stroke": "rgb(255, 241, 244)",
+    "stroke-width": "2.6px"
+   },
+   "span": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "12.5px",
+    "font-weight": "700",
+    "line-height": "20px",
+    "color": "rgb(247, 236, 241)",
+    "background-color": "rgb(64, 48, 76)",
+    "padding": "3px 8px",
+    "border-radius": "13px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "tm": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "12.5px",
+    "font-weight": "700",
+    "line-height": "20px",
+    "color": "rgb(247, 236, 241)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "yspan": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "15px",
+    "font-weight": "700",
+    "line-height": "22px",
+    "color": "rgb(247, 236, 241)",
+    "background-color": "rgb(64, 48, 76)",
+    "padding": "4px 15px",
+    "border-radius": "15px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "ybsvg": {
+    "width": "92px",
+    "height": "92px",
+    "box-shadow": "none",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "border-radius": "50%"
+   },
+   "yb": {
+    "gap": "9px",
+    "margin": "0px",
+    "display": "grid"
+   },
+   "pcv": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "15px",
+    "font-weight": "400",
+    "line-height": "22.5px",
+    "color": "rgb(247, 236, 241)",
+    "background-color": "rgb(106, 58, 85)",
+    "padding": "0px 16px 0px 14px",
+    "border-radius": "0px 0px 24px 24px",
+    "box-shadow": "none",
+    "margin": "2px -16px 0px",
+    "gap": "normal",
+    "letter-spacing": "normal",
+    "height": "40px"
+   },
+   "pcem": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "700",
+    "line-height": "18px",
+    "color": "rgb(255, 211, 220)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "3px 0px 0px 8px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "pcn": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "600",
+    "line-height": "20px",
+    "color": "rgb(247, 236, 241)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "3px 0px 0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "card": {
+    "background-color": "rgb(64, 48, 76)",
+    "border-radius": "24px",
+    "height": "238px",
+    "box-shadow": "rgba(0, 0, 0, 0.333) 0px 1px 2px 0px, rgba(0, 0, 0, 0.333) 0px 4px 14px 0px",
+    "padding": "14px 16px 0px"
+   },
+   "num": {
+    "font-family": "Jua, sans-serif",
+    "font-size": "78px",
+    "font-weight": "400",
+    "line-height": "78px",
+    "color": "rgb(255, 241, 244)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "4px",
+    "letter-spacing": "normal"
+   },
+   "numb": {
+    "font-family": "Jua, sans-serif",
+    "font-size": "78px",
+    "font-weight": "400",
+    "line-height": "62px",
+    "color": "rgb(255, 241, 244)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "nm": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "17px",
+    "font-weight": "700",
+    "line-height": "21.25px",
+    "color": "rgb(247, 236, 241)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "1px 0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "4px",
+    "letter-spacing": "-0.34px"
+   },
+   "mark": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "16px",
+    "color": "rgb(240, 230, 236)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px 3px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px 0px 0px -3px",
+    "gap": "normal",
+    "letter-spacing": "-0.15px"
+   },
+   "hdb": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "600",
+    "line-height": "normal",
+    "color": "rgb(247, 236, 241)",
+    "background-color": "rgb(81, 64, 93)",
+    "padding": "0px 10px",
+    "border-radius": "15px",
+    "box-shadow": "none",
+    "margin": "0px 0px 0px auto",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "home": {
+    "background-color": "rgb(84, 58, 91)"
+   },
+   "body": {
+    "background-color": "rgb(39, 28, 47)",
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif"
+   },
+   "tabs": {
+    "background-color": "rgb(53, 39, 63)",
+    "height": "65px",
+    "border-top": "1px solid rgb(84, 66, 95)"
+   },
+   "talk": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "600",
+    "line-height": "normal",
+    "color": "rgb(247, 236, 241)",
+    "background-color": "rgb(64, 48, 76)",
+    "padding": "0px 15px",
+    "border-radius": "22px",
+    "box-shadow": "rgba(0, 0, 0, 0.333) 0px 1px 2px 0px, rgba(0, 0, 0, 0.333) 0px 4px 14px 0px",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "talki": {
+    "background-color": "rgb(76, 176, 113)",
+    "width": "7px"
+   },
+   "root": {
+    "--hc": "#40304C",
+    "--hi": "#F7ECF1",
+    "--hs": "#F0E6EC",
+    "--hn": "#FFF1F4",
+    "--hh": "#1F1326",
+    "--hb": "#543A5B",
+    "--sd": "0 1px 2px #0005,0 4px 14px #0005",
+    "--soft": "#51405D",
+    "--sub": "#EADFE6",
+    "--ink": "#F7ECF1",
+    "--card": "#35273F",
+    "--line": "#54425F",
+    "--berry": "#FFE6EC",
+    "--main": "#C8506E",
+    "--green": "#B9CF9A",
+    "--f": "\"Pretendard Variable\",Pretendard,-apple-system,\"Apple SD Gothic Neo\",\"Noto Sans KR\",sans-serif",
+    "--j": "Jua,sans-serif",
+    "--st": "0px",
+    "--sb": "0px",
+    "--grp": "#3E2F4B",
+    "--dbg": "#281C31"
+   }
+  }
+ },
+ "group_off": {
+  "vw": 360,
+  "vh": 740,
+  "sy": 0,
+  "docH": 741,
+  "G": {
+   "k": 0.9230769230769231,
+   "E": 240.91666666666663,
+   "H": 675,
+   "T": 63.916666666666664
+  },
+  "solo": false,
+  "timer": false,
+  "night": false,
+  "room": [
+   0,
+   0,
+   360,
+   675
+  ],
+  "cv": [
+   0,
+   0,
+   360,
+   675
+  ],
+  "now": [
+   0,
+   285,
+   360,
+   379
+  ],
+  "card": [
+   24,
+   285,
+   312,
+   238
+  ],
+  "pcv": [
+   24,
+   483,
+   312,
+   40
+  ],
+  "acts": [
+   12,
+   533,
+   336,
+   131
+  ],
+  "tabs": [
+   0,
+   675,
+   360,
+   65
+  ],
+  "talk": [
+   12,
+   10,
+   93.8,
+   44
+  ],
+  "gear": [
+   304,
+   10,
+   44,
+   44
+  ],
+  "dpl": null,
+  "btn": [
+   {
+    "a": "pattern",
+    "r": [
+     33,
+     547,
+     64,
+     95
+    ],
+    "i": [
+     33,
+     547,
+     64,
+     64
+    ],
+    "span": [
+     33.9,
+     616,
+     62.1,
+     26
+    ],
+    "ball": null,
+    "txt": "도안 넣기"
+   },
+   {
+    "a": "inc",
+    "r": [
+     134,
+     533,
+     92,
+     131
+    ],
+    "i": null,
+    "span": [
+     150.3,
+     634,
+     59.4,
+     30
+    ],
+    "ball": [
+     134,
+     533,
+     92,
+     92
+    ],
+    "txt": "한 단"
+   },
+   {
+    "a": "timer",
+    "r": [
+     263,
+     547,
+     64,
+     95
+    ],
+    "i": [
+     263,
+     547,
+     64,
+     64
+    ],
+    "span": [
+     263.9,
+     616,
+     62.1,
+     26
+    ],
+    "ball": null,
+    "txt": "뜨기 시작"
+   }
+  ],
+  "st": {
+   "acts": {
+    "grid-template-columns": "106px 124px 106px",
+    "margin": "10px -12px 0px",
+    "align-items": "start",
+    "justify-items": "center"
+   },
+   "b": {
+    "margin": "14px 0px 0px",
+    "gap": "5px",
+    "font": "600 13px \"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "color": "rgb(59, 42, 54)",
+    "display": "grid",
+    "justify-items": "center",
+    "min-width": "0px"
+   },
+   "i": {
+    "width": "64px",
+    "height": "64px",
+    "background-color": "rgb(255, 255, 255)",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "border-radius": "50%"
+   },
+   "isvg": {
+    "width": "29px",
+    "height": "29px",
+    "stroke": "rgb(200, 80, 110)",
+    "stroke-width": "2.6px"
+   },
+   "span": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "12.5px",
+    "font-weight": "700",
+    "line-height": "20px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "3px 8px",
+    "border-radius": "13px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "tm": null,
+   "yspan": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "15px",
+    "font-weight": "700",
+    "line-height": "22px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "4px 15px",
+    "border-radius": "15px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "ybsvg": {
+    "width": "92px",
+    "height": "92px",
+    "box-shadow": "rgb(255, 255, 255) 0px 0px 0px 4px, rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "background-color": "rgb(255, 255, 255)",
+    "border-radius": "50%"
+   },
+   "yb": {
+    "gap": "9px",
+    "margin": "0px",
+    "display": "grid"
+   },
+   "pcv": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "15px",
+    "font-weight": "400",
+    "line-height": "22.5px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(248, 238, 235)",
+    "padding": "0px 16px 0px 14px",
+    "border-radius": "0px 0px 24px 24px",
+    "box-shadow": "none",
+    "margin": "2px -16px 0px",
+    "gap": "normal",
+    "letter-spacing": "normal",
+    "height": "40px"
+   },
+   "pcem": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px",
+    "color": "rgb(127, 104, 116)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "3px 0px 0px 8px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "pcn": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "600",
+    "line-height": "20px",
+    "color": "rgb(127, 104, 116)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "3px 0px 0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "card": {
+    "background-color": "rgb(255, 255, 255)",
+    "border-radius": "24px",
+    "height": "238px",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "padding": "14px 16px 0px"
+   },
+   "num": {
+    "font-family": "Jua, sans-serif",
+    "font-size": "78px",
+    "font-weight": "400",
+    "line-height": "78px",
+    "color": "rgb(200, 80, 110)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "4px",
+    "letter-spacing": "normal"
+   },
+   "numb": {
+    "font-family": "Jua, sans-serif",
+    "font-size": "78px",
+    "font-weight": "400",
+    "line-height": "62px",
+    "color": "rgb(200, 80, 110)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "nm": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "17px",
+    "font-weight": "700",
+    "line-height": "21.25px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "1px 0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "4px",
+    "letter-spacing": "-0.34px"
+   },
+   "mark": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "16px",
+    "color": "rgb(127, 104, 116)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px 3px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px 0px 0px -3px",
+    "gap": "normal",
+    "letter-spacing": "-0.15px"
+   },
+   "hdb": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "600",
+    "line-height": "normal",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(248, 238, 235)",
+    "padding": "0px 10px",
+    "border-radius": "15px",
+    "box-shadow": "none",
+    "margin": "0px 0px 0px auto",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "home": {
+    "background-color": "rgb(248, 217, 206)"
+   },
+   "body": {
+    "background-color": "rgb(255, 248, 246)",
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif"
+   },
+   "tabs": {
+    "background-color": "rgb(255, 255, 255)",
+    "height": "65px",
+    "border-top": "1px solid rgb(240, 228, 224)"
+   },
+   "talk": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "600",
+    "line-height": "normal",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "0px 15px",
+    "border-radius": "22px",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "talki": null,
+   "root": {
+    "--hc": "#fff",
+    "--hi": "#3B2A36",
+    "--hs": "#7F6874",
+    "--hn": "#C8506E",
+    "--hh": "#DDB0A6",
+    "--hb": "#F8D9CE",
+    "--sd": "0 1px 2px #3b2a3614,0 4px 14px #3b2a3614",
+    "--soft": "#F8EEEB",
+    "--sub": "#7F6874",
+    "--ink": "#3B2A36",
+    "--card": "#fff",
+    "--line": "#F0E4E0",
+    "--berry": "#B93E5D",
+    "--main": "#C8506E",
+    "--green": "#5F7A45",
+    "--f": "\"Pretendard Variable\",Pretendard,-apple-system,\"Apple SD Gothic Neo\",\"Noto Sans KR\",sans-serif",
+    "--j": "Jua,sans-serif",
+    "--st": "0px",
+    "--sb": "0px",
+    "--grp": "#fff",
+    "--dbg": "#FBF5F2"
+   }
+  }
+ },
+ "group_on": {
+  "vw": 360,
+  "vh": 740,
+  "sy": 0,
+  "docH": 741,
+  "G": {
+   "k": 0.9230769230769231,
+   "E": 240.91666666666663,
+   "H": 675,
+   "T": 63.916666666666664
+  },
+  "solo": false,
+  "timer": true,
+  "night": false,
+  "room": [
+   0,
+   0,
+   360,
+   675
+  ],
+  "cv": [
+   0,
+   0,
+   360,
+   675
+  ],
+  "now": [
+   0,
+   285,
+   360,
+   379
+  ],
+  "card": [
+   24,
+   285,
+   312,
+   238
+  ],
+  "pcv": [
+   24,
+   483,
+   312,
+   40
+  ],
+  "acts": [
+   12,
+   533,
+   336,
+   131
+  ],
+  "tabs": [
+   0,
+   675,
+   360,
+   65
+  ],
+  "talk": [
+   12,
+   10,
+   93.8,
+   44
+  ],
+  "gear": [
+   304,
+   10,
+   44,
+   44
+  ],
+  "dpl": null,
+  "btn": [
+   {
+    "a": "pattern",
+    "r": [
+     33,
+     547,
+     64,
+     95
+    ],
+    "i": [
+     33,
+     547,
+     64,
+     64
+    ],
+    "span": [
+     33.9,
+     616,
+     62.1,
+     26
+    ],
+    "ball": null,
+    "txt": "도안 넣기"
+   },
+   {
+    "a": "inc",
+    "r": [
+     134,
+     533,
+     92,
+     131
+    ],
+    "i": null,
+    "span": [
+     150.3,
+     634,
+     59.4,
+     30
+    ],
+    "ball": [
+     134,
+     533,
+     92,
+     92
+    ],
+    "txt": "한 단"
+   },
+   {
+    "a": "timer",
+    "r": [
+     250.8,
+     547,
+     88.5,
+     95
+    ],
+    "i": [
+     263,
+     547,
+     64,
+     64
+    ],
+    "span": [
+     250.8,
+     616,
+     88.5,
+     26
+    ],
+    "ball": null,
+    "txt": "쉬기 0:00:01"
+   }
+  ],
+  "st": {
+   "acts": {
+    "grid-template-columns": "106px 124px 106px",
+    "margin": "10px -12px 0px",
+    "align-items": "start",
+    "justify-items": "center"
+   },
+   "b": {
+    "margin": "14px 0px 0px",
+    "gap": "5px",
+    "font": "600 13px \"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "color": "rgb(59, 42, 54)",
+    "display": "grid",
+    "justify-items": "center",
+    "min-width": "0px"
+   },
+   "i": {
+    "width": "64px",
+    "height": "64px",
+    "background-color": "rgb(255, 255, 255)",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "border-radius": "50%"
+   },
+   "isvg": {
+    "width": "29px",
+    "height": "29px",
+    "stroke": "rgb(200, 80, 110)",
+    "stroke-width": "2.6px"
+   },
+   "span": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "12.5px",
+    "font-weight": "700",
+    "line-height": "20px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "3px 8px",
+    "border-radius": "13px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "tm": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "12.5px",
+    "font-weight": "700",
+    "line-height": "20px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "yspan": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "15px",
+    "font-weight": "700",
+    "line-height": "22px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "4px 15px",
+    "border-radius": "15px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "ybsvg": {
+    "width": "92px",
+    "height": "92px",
+    "box-shadow": "rgb(255, 255, 255) 0px 0px 0px 4px, rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "background-color": "rgb(255, 255, 255)",
+    "border-radius": "50%"
+   },
+   "yb": {
+    "gap": "9px",
+    "margin": "0px",
+    "display": "grid"
+   },
+   "pcv": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "15px",
+    "font-weight": "400",
+    "line-height": "22.5px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(252, 221, 227)",
+    "padding": "0px 16px 0px 14px",
+    "border-radius": "0px 0px 24px 24px",
+    "box-shadow": "none",
+    "margin": "2px -16px 0px",
+    "gap": "normal",
+    "letter-spacing": "normal",
+    "height": "40px"
+   },
+   "pcem": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "700",
+    "line-height": "18px",
+    "color": "rgb(169, 53, 83)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "3px 0px 0px 8px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "pcn": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "600",
+    "line-height": "20px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "3px 0px 0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "card": {
+    "background-color": "rgb(255, 255, 255)",
+    "border-radius": "24px",
+    "height": "238px",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "padding": "14px 16px 0px"
+   },
+   "num": {
+    "font-family": "Jua, sans-serif",
+    "font-size": "78px",
+    "font-weight": "400",
+    "line-height": "78px",
+    "color": "rgb(200, 80, 110)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "4px",
+    "letter-spacing": "normal"
+   },
+   "numb": {
+    "font-family": "Jua, sans-serif",
+    "font-size": "78px",
+    "font-weight": "400",
+    "line-height": "62px",
+    "color": "rgb(200, 80, 110)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "nm": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "17px",
+    "font-weight": "700",
+    "line-height": "21.25px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "1px 0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "4px",
+    "letter-spacing": "-0.34px"
+   },
+   "mark": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "16px",
+    "color": "rgb(127, 104, 116)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px 3px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px 0px 0px -3px",
+    "gap": "normal",
+    "letter-spacing": "-0.15px"
+   },
+   "hdb": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "600",
+    "line-height": "normal",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(248, 238, 235)",
+    "padding": "0px 10px",
+    "border-radius": "15px",
+    "box-shadow": "none",
+    "margin": "0px 0px 0px auto",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "home": {
+    "background-color": "rgb(248, 217, 206)"
+   },
+   "body": {
+    "background-color": "rgb(255, 248, 246)",
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif"
+   },
+   "tabs": {
+    "background-color": "rgb(255, 255, 255)",
+    "height": "65px",
+    "border-top": "1px solid rgb(240, 228, 224)"
+   },
+   "talk": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "600",
+    "line-height": "normal",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "0px 15px",
+    "border-radius": "22px",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "talki": null,
+   "root": {
+    "--hc": "#fff",
+    "--hi": "#3B2A36",
+    "--hs": "#7F6874",
+    "--hn": "#C8506E",
+    "--hh": "#DDB0A6",
+    "--hb": "#F8D9CE",
+    "--sd": "0 1px 2px #3b2a3614,0 4px 14px #3b2a3614",
+    "--soft": "#F8EEEB",
+    "--sub": "#7F6874",
+    "--ink": "#3B2A36",
+    "--card": "#fff",
+    "--line": "#F0E4E0",
+    "--berry": "#B93E5D",
+    "--main": "#C8506E",
+    "--green": "#5F7A45",
+    "--f": "\"Pretendard Variable\",Pretendard,-apple-system,\"Apple SD Gothic Neo\",\"Noto Sans KR\",sans-serif",
+    "--j": "Jua,sans-serif",
+    "--st": "0px",
+    "--sb": "0px",
+    "--grp": "#fff",
+    "--dbg": "#FBF5F2"
+   }
+  }
+ },
+ "scarf_off": {
+  "vw": 360,
+  "vh": 740,
+  "sy": 0,
+  "docH": 741,
+  "G": {
+   "k": 0.9230769230769231,
+   "E": 240.91666666666663,
+   "H": 675,
+   "T": 63.916666666666664
+  },
+  "solo": true,
+  "timer": false,
+  "night": false,
+  "room": [
+   0,
+   0,
+   360,
+   675
+  ],
+  "cv": [
+   0,
+   0,
+   360,
+   675
+  ],
+  "now": [
+   0,
+   285,
+   360,
+   379
+  ],
+  "card": [
+   24,
+   285,
+   312,
+   238
+  ],
+  "pcv": [
+   24,
+   483,
+   312,
+   40
+  ],
+  "acts": [
+   12,
+   533,
+   336,
+   131
+  ],
+  "tabs": [
+   0,
+   675,
+   360,
+   65
+  ],
+  "talk": [
+   12,
+   10,
+   149.9,
+   44
+  ],
+  "gear": [
+   304,
+   10,
+   44,
+   44
+  ],
+  "dpl": [
+   38,
+   272,
+   119.4,
+   26
+  ],
+  "btn": [
+   {
+    "a": "pattern",
+    "r": [
+     33,
+     547,
+     64,
+     95
+    ],
+    "i": [
+     33,
+     547,
+     64,
+     64
+    ],
+    "span": [
+     33.9,
+     616,
+     62.1,
+     26
+    ],
+    "ball": null,
+    "txt": "도안 넣기"
+   },
+   {
+    "a": "inc",
+    "r": [
+     134,
+     533,
+     92,
+     131
+    ],
+    "i": null,
+    "span": [
+     150.3,
+     634,
+     59.4,
+     30
+    ],
+    "ball": [
+     134,
+     533,
+     92,
+     92
+    ],
+    "txt": "한 단"
+   },
+   {
+    "a": "timer",
+    "r": [
+     263,
+     547,
+     64,
+     95
+    ],
+    "i": [
+     263,
+     547,
+     64,
+     64
+    ],
+    "span": [
+     263.9,
+     616,
+     62.1,
+     26
+    ],
+    "ball": null,
+    "txt": "뜨기 시작"
+   }
+  ],
+  "st": {
+   "acts": {
+    "grid-template-columns": "106px 124px 106px",
+    "margin": "10px -12px 0px",
+    "align-items": "start",
+    "justify-items": "center"
+   },
+   "b": {
+    "margin": "14px 0px 0px",
+    "gap": "5px",
+    "font": "600 13px \"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "color": "rgb(59, 42, 54)",
+    "display": "grid",
+    "justify-items": "center",
+    "min-width": "0px"
+   },
+   "i": {
+    "width": "64px",
+    "height": "64px",
+    "background-color": "rgb(255, 255, 255)",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "border-radius": "50%"
+   },
+   "isvg": {
+    "width": "29px",
+    "height": "29px",
+    "stroke": "rgb(200, 80, 110)",
+    "stroke-width": "2.6px"
+   },
+   "span": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "12.5px",
+    "font-weight": "700",
+    "line-height": "20px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "3px 8px",
+    "border-radius": "13px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "tm": null,
+   "yspan": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "15px",
+    "font-weight": "700",
+    "line-height": "22px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "4px 15px",
+    "border-radius": "15px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "ybsvg": {
+    "width": "92px",
+    "height": "92px",
+    "box-shadow": "rgb(255, 255, 255) 0px 0px 0px 4px, rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "background-color": "rgb(255, 255, 255)",
+    "border-radius": "50%"
+   },
+   "yb": {
+    "gap": "9px",
+    "margin": "0px",
+    "display": "grid"
+   },
+   "pcv": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "15px",
+    "font-weight": "400",
+    "line-height": "22.5px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(248, 238, 235)",
+    "padding": "0px 16px 0px 14px",
+    "border-radius": "0px 0px 24px 24px",
+    "box-shadow": "none",
+    "margin": "2px -16px 0px",
+    "gap": "normal",
+    "letter-spacing": "normal",
+    "height": "40px"
+   },
+   "pcem": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "500",
+    "line-height": "18px",
+    "color": "rgb(127, 104, 116)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "3px 0px 0px 8px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "pcn": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "600",
+    "line-height": "20px",
+    "color": "rgb(127, 104, 116)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "3px 0px 0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "card": {
+    "background-color": "rgb(255, 255, 255)",
+    "border-radius": "24px",
+    "height": "238px",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "padding": "14px 16px 0px"
+   },
+   "num": {
+    "font-family": "Jua, sans-serif",
+    "font-size": "78px",
+    "font-weight": "400",
+    "line-height": "78px",
+    "color": "rgb(200, 80, 110)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "4px",
+    "letter-spacing": "normal"
+   },
+   "numb": {
+    "font-family": "Jua, sans-serif",
+    "font-size": "78px",
+    "font-weight": "400",
+    "line-height": "62px",
+    "color": "rgb(200, 80, 110)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "nm": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "17px",
+    "font-weight": "700",
+    "line-height": "21.25px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "1px 0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "4px",
+    "letter-spacing": "-0.34px"
+   },
+   "mark": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "700",
+    "line-height": "16px",
+    "color": "rgb(200, 80, 110)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px 3px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px 0px 0px -3px",
+    "gap": "normal",
+    "letter-spacing": "-0.15px"
+   },
+   "hdb": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "600",
+    "line-height": "normal",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(248, 238, 235)",
+    "padding": "0px 10px",
+    "border-radius": "15px",
+    "box-shadow": "none",
+    "margin": "0px 0px 0px auto",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "home": {
+    "background-color": "rgb(248, 217, 206)"
+   },
+   "body": {
+    "background-color": "rgb(255, 248, 246)",
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif"
+   },
+   "tabs": {
+    "background-color": "rgb(255, 255, 255)",
+    "height": "65px",
+    "border-top": "1px solid rgb(240, 228, 224)"
+   },
+   "talk": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "600",
+    "line-height": "normal",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "0px 15px",
+    "border-radius": "22px",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "talki": {
+    "background-color": "rgb(76, 176, 113)",
+    "width": "7px"
+   },
+   "root": {
+    "--hc": "#fff",
+    "--hi": "#3B2A36",
+    "--hs": "#7F6874",
+    "--hn": "#C8506E",
+    "--hh": "#DDB0A6",
+    "--hb": "#F8D9CE",
+    "--sd": "0 1px 2px #3b2a3614,0 4px 14px #3b2a3614",
+    "--soft": "#F8EEEB",
+    "--sub": "#7F6874",
+    "--ink": "#3B2A36",
+    "--card": "#fff",
+    "--line": "#F0E4E0",
+    "--berry": "#B93E5D",
+    "--main": "#C8506E",
+    "--green": "#5F7A45",
+    "--f": "\"Pretendard Variable\",Pretendard,-apple-system,\"Apple SD Gothic Neo\",\"Noto Sans KR\",sans-serif",
+    "--j": "Jua,sans-serif",
+    "--st": "0px",
+    "--sb": "0px",
+    "--grp": "#fff",
+    "--dbg": "#FBF5F2"
+   }
+  }
+ },
+ "scarf_on": {
+  "vw": 360,
+  "vh": 740,
+  "sy": 0,
+  "docH": 741,
+  "G": {
+   "k": 0.9230769230769231,
+   "E": 240.91666666666663,
+   "H": 675,
+   "T": 63.916666666666664
+  },
+  "solo": true,
+  "timer": true,
+  "night": false,
+  "room": [
+   0,
+   0,
+   360,
+   675
+  ],
+  "cv": [
+   0,
+   0,
+   360,
+   675
+  ],
+  "now": [
+   0,
+   285,
+   360,
+   379
+  ],
+  "card": [
+   24,
+   285,
+   312,
+   238
+  ],
+  "pcv": [
+   24,
+   483,
+   312,
+   40
+  ],
+  "acts": [
+   12,
+   533,
+   336,
+   131
+  ],
+  "tabs": [
+   0,
+   675,
+   360,
+   65
+  ],
+  "talk": [
+   12,
+   10,
+   149.9,
+   44
+  ],
+  "gear": [
+   304,
+   10,
+   44,
+   44
+  ],
+  "dpl": [
+   38,
+   272,
+   119.4,
+   26
+  ],
+  "btn": [
+   {
+    "a": "pattern",
+    "r": [
+     33,
+     547,
+     64,
+     95
+    ],
+    "i": [
+     33,
+     547,
+     64,
+     64
+    ],
+    "span": [
+     33.9,
+     616,
+     62.1,
+     26
+    ],
+    "ball": null,
+    "txt": "도안 넣기"
+   },
+   {
+    "a": "inc",
+    "r": [
+     134,
+     533,
+     92,
+     131
+    ],
+    "i": null,
+    "span": [
+     150.3,
+     634,
+     59.4,
+     30
+    ],
+    "ball": [
+     134,
+     533,
+     92,
+     92
+    ],
+    "txt": "한 단"
+   },
+   {
+    "a": "timer",
+    "r": [
+     250.8,
+     547,
+     88.5,
+     95
+    ],
+    "i": [
+     263,
+     547,
+     64,
+     64
+    ],
+    "span": [
+     250.8,
+     616,
+     88.5,
+     26
+    ],
+    "ball": null,
+    "txt": "쉬기 0:00:01"
+   }
+  ],
+  "st": {
+   "acts": {
+    "grid-template-columns": "106px 124px 106px",
+    "margin": "10px -12px 0px",
+    "align-items": "start",
+    "justify-items": "center"
+   },
+   "b": {
+    "margin": "14px 0px 0px",
+    "gap": "5px",
+    "font": "600 13px \"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "color": "rgb(59, 42, 54)",
+    "display": "grid",
+    "justify-items": "center",
+    "min-width": "0px"
+   },
+   "i": {
+    "width": "64px",
+    "height": "64px",
+    "background-color": "rgb(255, 255, 255)",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "border-radius": "50%"
+   },
+   "isvg": {
+    "width": "29px",
+    "height": "29px",
+    "stroke": "rgb(200, 80, 110)",
+    "stroke-width": "2.6px"
+   },
+   "span": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "12.5px",
+    "font-weight": "700",
+    "line-height": "20px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "3px 8px",
+    "border-radius": "13px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "tm": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "12.5px",
+    "font-weight": "700",
+    "line-height": "20px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "yspan": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "15px",
+    "font-weight": "700",
+    "line-height": "22px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "4px 15px",
+    "border-radius": "15px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "ybsvg": {
+    "width": "92px",
+    "height": "92px",
+    "box-shadow": "rgb(255, 255, 255) 0px 0px 0px 4px, rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "background-color": "rgb(255, 255, 255)",
+    "border-radius": "50%"
+   },
+   "yb": {
+    "gap": "9px",
+    "margin": "0px",
+    "display": "grid"
+   },
+   "pcv": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "15px",
+    "font-weight": "400",
+    "line-height": "22.5px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(252, 221, 227)",
+    "padding": "0px 16px 0px 14px",
+    "border-radius": "0px 0px 24px 24px",
+    "box-shadow": "none",
+    "margin": "2px -16px 0px",
+    "gap": "normal",
+    "letter-spacing": "normal",
+    "height": "40px"
+   },
+   "pcem": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "700",
+    "line-height": "18px",
+    "color": "rgb(169, 53, 83)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "3px 0px 0px 8px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "pcn": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "600",
+    "line-height": "20px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "3px 0px 0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "card": {
+    "background-color": "rgb(255, 255, 255)",
+    "border-radius": "24px",
+    "height": "238px",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "padding": "14px 16px 0px"
+   },
+   "num": {
+    "font-family": "Jua, sans-serif",
+    "font-size": "78px",
+    "font-weight": "400",
+    "line-height": "78px",
+    "color": "rgb(200, 80, 110)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "4px",
+    "letter-spacing": "normal"
+   },
+   "numb": {
+    "font-family": "Jua, sans-serif",
+    "font-size": "78px",
+    "font-weight": "400",
+    "line-height": "62px",
+    "color": "rgb(200, 80, 110)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "nm": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "17px",
+    "font-weight": "700",
+    "line-height": "21.25px",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "1px 0px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px",
+    "gap": "4px",
+    "letter-spacing": "-0.34px"
+   },
+   "mark": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "700",
+    "line-height": "16px",
+    "color": "rgb(200, 80, 110)",
+    "background-color": "rgba(0, 0, 0, 0)",
+    "padding": "0px 3px",
+    "border-radius": "0px",
+    "box-shadow": "none",
+    "margin": "0px 0px 0px -3px",
+    "gap": "normal",
+    "letter-spacing": "-0.15px"
+   },
+   "hdb": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "13px",
+    "font-weight": "600",
+    "line-height": "normal",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(248, 238, 235)",
+    "padding": "0px 10px",
+    "border-radius": "15px",
+    "box-shadow": "none",
+    "margin": "0px 0px 0px auto",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "home": {
+    "background-color": "rgb(248, 217, 206)"
+   },
+   "body": {
+    "background-color": "rgb(255, 248, 246)",
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif"
+   },
+   "tabs": {
+    "background-color": "rgb(255, 255, 255)",
+    "height": "65px",
+    "border-top": "1px solid rgb(240, 228, 224)"
+   },
+   "talk": {
+    "font-family": "\"Pretendard Variable\", Pretendard, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", sans-serif",
+    "font-size": "14px",
+    "font-weight": "600",
+    "line-height": "normal",
+    "color": "rgb(59, 42, 54)",
+    "background-color": "rgb(255, 255, 255)",
+    "padding": "0px 15px",
+    "border-radius": "22px",
+    "box-shadow": "rgba(59, 42, 54, 0.08) 0px 1px 2px 0px, rgba(59, 42, 54, 0.08) 0px 4px 14px 0px",
+    "margin": "0px",
+    "gap": "normal",
+    "letter-spacing": "normal"
+   },
+   "talki": {
+    "background-color": "rgb(76, 176, 113)",
+    "width": "7px"
+   },
+   "root": {
+    "--hc": "#fff",
+    "--hi": "#3B2A36",
+    "--hs": "#7F6874",
+    "--hn": "#C8506E",
+    "--hh": "#DDB0A6",
+    "--hb": "#F8D9CE",
+    "--sd": "0 1px 2px #3b2a3614,0 4px 14px #3b2a3614",
+    "--soft": "#F8EEEB",
+    "--sub": "#7F6874",
+    "--ink": "#3B2A36",
+    "--card": "#fff",
+    "--line": "#F0E4E0",
+    "--berry": "#B93E5D",
+    "--main": "#C8506E",
+    "--green": "#5F7A45",
+    "--f": "\"Pretendard Variable\",Pretendard,-apple-system,\"Apple SD Gothic Neo\",\"Noto Sans KR\",sans-serif",
+    "--j": "Jua,sans-serif",
+    "--st": "0px",
+    "--sb": "0px",
+    "--grp": "#fff",
+    "--dbg": "#FBF5F2"
+   }
+  }
+ }
+}

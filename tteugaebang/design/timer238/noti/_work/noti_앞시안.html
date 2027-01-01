@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>뜨숲 '뜨는 중' 알림 시안</title>
+<style>
+/* 1dp = 1px, 1sp = 1px × --fs(폰 글자 배율).
+   우리 칸(.cv)은 안드로이드 알림(RemoteViews)에서 되는 것만 흉내 낸다:
+   LinearLayout(가로·세로·무게), TextView, Chronometer(글자), ImageView(단색 벡터), 가로 ProgressBar.
+   카드·머리줄·화살표·글자 단추(.card .hdr .acts)는 폰이 그리는 것을 비슷하게 흉내 낸 것이다. */
+:root{--fs:1}
+*{box-sizing:border-box;margin:0}
+body{font-family:Roboto,"Noto Sans KR",-apple-system,"Apple SD Gothic Neo",sans-serif;background:#EFE9E6;color:#3B2A36;padding:28px;width:1644px;line-height:1.5}
+h1{font-size:22px;line-height:1.3}h2{font-size:16px;margin:38px 0 4px}
+.lead{font-size:13px;color:#6B5762;max-width:1180px}.lead b{color:#3B2A36}
+svg{display:block}
+
+/* ── 색: 이름은 spec.md 의 색 표와 같다 ── */
+.lt{--card:#FFFFFF;--shade:#E6E7EB;--sys:#6B6B6E;--chip:#0000000F;--act:#2B2B2E;--skel:#0000001A;
+ --ink:#3B2A36;--sub:#7A6470;--on:#2A7550;--off:#7A6470;--trk:#3B2A361F;--bar:#C24D6B;--rim:#3B2A3633}
+.dk{--card:#252525;--shade:#0B0B0C;--sys:#A8A8AC;--chip:#FFFFFF1A;--act:#F1F1F3;--skel:#FFFFFF24;
+ --ink:#F7ECF1;--sub:#D0BCC9;--on:#8FD6A8;--off:#AD9CA7;--trk:#FFFFFF33;--bar:#F08CA3;--rim:#FFFFFF4D}
+
+/* ── 폰이 그리는 것(흉내) ── */
+.shade{background:var(--shade);padding:8px 16px}
+.card{border-radius:26px;background:var(--card);padding:13px 24px 14px}
+.card.big{padding-bottom:6px}
+.hdr{display:flex;align-items:center;height:calc(20px*var(--fs));margin-bottom:8px;font-size:calc(13px*var(--fs));color:var(--sys);white-space:nowrap;line-height:1.2}
+.hdr .ico{flex:0 0 18px;height:18px;border-radius:50%;background:#C24D6B;display:grid;place-items:center;margin-right:6px}
+.hdr .exp{margin-left:auto;flex:0 0 22px;height:22px;border-radius:50%;background:var(--chip);display:grid;place-items:center}
+.acts{display:flex;gap:28px;margin-top:8px;height:calc(38px*var(--fs));align-items:center;font-size:calc(14px*var(--fs));font-weight:600;color:var(--act);white-space:nowrap}
+
+/* ── 우리 칸 ── */
+.cv{display:flex;flex-direction:column;white-space:nowrap;line-height:1.172;font-variant-numeric:tabular-nums;color:var(--ink)}
+.row{display:flex;align-items:baseline}                       /* LinearLayout 가로, 글자 밑줄 맞춤 */
+.t{flex:0 0 auto}                                             /* wrap_content: 줄어들지 않는다 */
+.w1{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis} /* 폭 0 / 무게 1, ellipsize end */
+.sq1{flex:0 1000 auto;min-width:0;overflow:hidden;text-overflow:ellipsis} /* 맨 뒤 wrap_content: 자리가 모자라면 이것부터 줄어든다 */
+.b{font-weight:700}
+.on{color:var(--on)}.off{color:var(--off)}.sub{color:var(--sub)}
+.mk{flex:0 0 18px;width:18px;height:18px;align-self:center;margin-right:6px}
+.clock{font-size:26px}.clock.on{font-weight:700}.clock.off{font-weight:400}
+.rows{font-size:20px;font-weight:700}
+.bar{height:6px;border-radius:3px;background:var(--trk);overflow:hidden;margin:8px 0 0 24px}
+.bar i{display:block;height:6px;border-radius:3px;background:var(--bar)}
+.info{display:flex;align-items:center}
+.info .ic{flex:0 0 18px;height:18px;margin-right:6px;display:grid;place-items:center}
+
+/* ── 시안 종이 ── */
+.mx{display:grid;grid-template-columns:360px 412px 360px 412px;gap:4px 12px;align-items:start;margin-top:10px}
+.colh{font-size:12px;font-weight:700;color:#6B5762;padding-left:4px}
+.rowh{grid-column:1/-1;font-size:13px;margin-top:16px;padding-left:4px}.rowh b{margin-right:8px}.rowh span{color:#6B5762}
+.cap{font-size:11px;color:#6B5762;padding:3px 4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cap em{font-style:normal;color:#B3261E;font-weight:700}
+.flex{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-top:10px}
+.tag{font-size:11px;color:#6B5762;padding:0 4px 3px}
+.show .cv{outline:1.5px dashed #C24D6B;outline-offset:4px}
+.leg{font-size:13px;max-width:330px}.leg li{margin:0 0 6px 18px}.leg i{font-style:normal;color:#6B5762}
+.sb{display:flex;align-items:center;gap:6px;height:30px;padding:0 22px;background:var(--shade);color:var(--act);font-size:13px;font-weight:600}
+.skel{border-radius:26px;background:var(--card);padding:14px 24px 16px}
+.skel u{display:block;height:9px;border-radius:5px;background:var(--skel);margin-top:9px}
+.sq{zoom:.25}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px;border:1px solid #0000001F}
+.pcs{display:flex;gap:22px;align-items:flex-end;flex-wrap:wrap;margin-top:10px}
+.pc{font-size:11px;color:#6B5762;text-align:center}.pc>div{display:grid;place-items:center;border-radius:12px;margin-bottom:5px}
+</style></head><body>
+<h1>뜨숲 '뜨는 중' 알림 시안</h1>
+<p class="lead">알림 창을 내린 1초 안에 <b>① 뜨는 중인지 쉬는 중인지 ② 얼마나 떴는지 ③ 지금 몇 단째고 몇 단 남았는지</b>가 들어오게.
+ 1dp = 1px 로 그렸다. <b>둥근 카드·머리줄(작은 아이콘 + 뜨숲)·펼침 화살표·아래 글자 단추는 폰(One UI)이 그리는 것을 비슷하게 흉내 낸 것</b>이라 실제 폰과 글꼴·색·여백이 다르다.
+ 우리가 그리는 곳은 그 사이 <b>내용 칸</b>뿐이다(맨 위 그림의 장미색 점선 안). 글꼴은 맥의 것이라 폰에서는 글자 폭이 조금 다르고, 시계는 멈춘 그림이다.
+ 카드마다 아래에 내용 칸 높이와 말줄임(…)된 것을 재서 적었다.</p>
+<div id="out"></div>
+<script>
+// ── 그림 조각 (spec.md 의 path 와 같다) ──
+const P={ball:'M12,3.5a8.5,8.5 0,1 1,-0.01 0zM5,9.5q7,-4 13,-1M4,14q8,-5 16,0M8,19q4,-4 10,-3',          // ic_stat (지금 것)
+ rest:'M12,3.5a8.5,8.5 0,1 1,-0.01 0zM9.5,8.5v7M14.5,8.5v7',                                           // ic_stat_rest
+ flag:'M6.5,20.5V4M6.5,5h10.5l-2.6,3.4 2.6,3.4H6.5',                                                  // n_flag
+ strands:'M3.2,9.6q8,-5.2 17,-1.4M2.4,15q9,-5.6 19.2,-0.6'};                                          // n_strands
+const line=(d,c,s,w=2,v=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 ${v} ${v}"><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const dot=(s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 18 18"><path d="M9,0.5a8.5,8.5 0,1 1,-0.01 0z" fill="var(--on)" fill-opacity=".22"/><path d="M9,3.75a5.25,5.25 0,1 1,-0.01 0z" fill="var(--on)"/></svg>`;   // n_dot
+const pau=(s=18)=>`<svg width="${s}" height="${s}" viewBox="0 0 18 18"><path d="M5.9,4.2v9.6M12.1,4.2v9.6" stroke="var(--off)" stroke-width="3.4" stroke-linecap="round" fill="none"/></svg>`;                                   // n_pause
+const yarn=(col,s=16)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="${col}"/><path d="${P.strands}" fill="none" stroke="#401A2840" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="11.25" fill="none" stroke="var(--rim)" stroke-width="1.5"/></svg>`;
+const T={ko:{app:'뜨숲',on:'뜨는 중',off:'쉬는 중',did:'떴어요',pause:'쉬기',resume:'다시 뜨기'},
+ en:{app:'Knitwood',on:'Knitting',off:'On a break',did:'knitted',pause:'Pause',resume:'Resume'}};
+
+// ── 우리 칸: big 이 0 이면 접힌 칸(n_small), 1 이면 펼친 칸(n_big) ──
+function cv(o,big){
+ const t=T[o.lang||'ko'],st=o.on?'on':'off';
+ const S=n=>big?`calc(${n}px*var(--fs))`:`${n}px`;     // 접힌 칸은 dp 로 고정, 펼친 칸의 낱말은 sp
+ const did=o.on||o.noDid?'':t.did;                      // 쉬는 중에만. 자리가 모자랄 규칙이면 비운다(spec)
+ return `<div class="cv" data-big="${big}">
+ <div class="row">
+  <span class="mk">${o.on?dot():pau()}</span>
+  <span class="t must clock ${st}" data-n="시간">${o.time}</span>
+  <span class="w1 el ${st}" data-n="떴어요" style="margin-left:5px;font-size:${S(14)}">${did}</span>
+  ${o.pre?`<span class="t sub" style="margin-right:3px;font-size:${S(14)}">${o.pre}</span>`:''}
+  <span class="t rows must" data-n="단수">${o.rows}</span>
+  <span class="sq1 el b sub" data-n="단위" style="margin-left:1px;font-size:${S(14)}">${o.unit}</span>
+ </div>
+ <div class="row" style="margin-top:-4px">
+  <span class="t must b ${st}" data-n="상태" style="margin-left:24px;font-size:${S(14)}">${o.on?t.on:t.off}</span>
+  <span class="w1 el" data-n="남은 단" style="margin-left:10px;text-align:right;font-size:${S(14)}">${o.left||''}</span>
+ </div>${big?`
+ ${o.goal!=null?`<div class="bar"><i style="clip-path:inset(0 ${100-o.goal}% 0 0)"></i></div>`:''}
+ ${o.next?`<div class="info" style="margin-top:8px"><span class="ic">${line(P.flag,'var(--sub)',16,1.8)}</span><span class="w1 el" data-n="다음 표시" style="font-size:${S(14)}">${o.next}</span></div>`:''}
+ <div class="info" style="margin-top:${o.next?6:8}px"><span class="ic">${yarn(o.yarn)}</span><span class="w1 el sub" data-n="이름" style="font-size:${S(14)}">${o.name}</span></div>`:''}
+ </div>`}
+// ── 폰이 그리는 카드(흉내) ──
+function card(o,big){
+ const t=T[o.lang||'ko'];
+ return `<div class="card ${big?'big':''}">
+ <div class="hdr"><span class="ico">${line(o.on?P.ball:P.rest,'#fff',12,2.2)}</span><span>${t.app}</span><span class="exp">${line(big?'M7,14l5,-5 5,5':'M7,10l5,5 5,-5','var(--sys)',16,2)}</span></div>
+ ${cv(o,big)}
+ ${big?`<div class="acts"><span>${o.add}</span><span>${o.on?t.pause:t.resume}</span></div>`:''}
+ </div>`}
+const shade=(o,big,W,extra='')=>`<div class="shade" style="width:${W}px;${extra}">${card(o,big)}</div>`;
+const cell=(o,big,W,m,fs=1)=>`<div class="cell ${m}" style="--fs:${fs}">${shade(o,big,W)}<div class="cap"></div></div>`;
+
+// ── 자료 ──
+const K={on:true,time:'00:14',pre:'현재',rows:'23',unit:'단째',left:'32단 남았어요',goal:42,next:'30단에 2코 줄이기',name:'겨울 목도리',yarn:'#C24D6B',add:'한 단'};
+const R={...K,on:false,time:'42:10'};
+const LONG='할머니께 드릴 알록달록 꽈배기 무늬 겨울 목도리';
+const X={...K,time:'10:05:33',rows:'1204',left:'716단 남았어요',goal:63,next:'1210단에 무늬 바꾸기',yarn:'#4B3A66'};
+const rows=[
+ ['① 뜨는 중 · 접힘','목표 있음',K,0],
+ ['② 뜨는 중 · 펼침','목표 있음 + 다음 표시 있음',K,1],
+ ['③ 뜨는 중 · 펼침','목표 없음, 다음 표시 없음: 남은 단·막대·다음 줄이 없어진다',{...K,left:'',goal:null,next:''},1],
+ ['④ 쉬는 중 · 접힘','알림은 남고, 방금 뜬 시간이 멈춰 보인다',R,0],
+ ['④ 쉬는 중 · 펼침','단추가 [한 단] [다시 뜨기] 로',R,1],
+ ['⑤ 궂은 경우 · 이름이 아주 김','이름은 펼친 칸 맨 아래 줄에서만 말줄임',{...K,name:LONG,yarn:'#7FB3D9'},1],
+ ['⑤ 10시간 넘음 + 단수 네 자리 · 접힘','뜨는 중',X,0],
+ ['⑤ 10시간 넘음 + 단수 네 자리 · 접힘','쉬는 중: 시간이 8글자라 “떴어요”는 비운다(규칙)',{...X,on:false,noDid:1},0],
+ ['⑤ 10시간 넘음 + 단수 네 자리 + 긴 이름 · 펼침','쉬는 중',{...X,on:false,noDid:1,name:LONG},1],
+ ['⑤ cm 로 재는 작품 · 펼침','단추는 [+1cm]',{...K,time:'1:02:34',rows:'23.5',unit:'cm',left:'6.5cm 남았어요',goal:78,next:'25cm에 코 막기 시작',name:'여름 가방',yarn:'#F2C25B',add:'+1cm'},1],
+ ['⑤ 아직 0단 · 접힘','',{...K,time:'00:03',pre:'아직',rows:'0',unit:'단',left:'55단 남았어요',goal:0},0],
+ ['⑤ 아직 0단 · 펼침','쉬는 중',{...R,time:'03:20',pre:'아직',rows:'0',unit:'단',left:'55단 남았어요',goal:0},1],
+ ['⑤ 글자 1.3배 · 접힘','우리 칸은 dp 라 그대로, 폰이 그리는 머리줄만 커진다',K,0,1.3],
+ ['⑤ 글자 1.3배 · 펼침','낱말이 1.3배(시간·단수 숫자는 그대로). 높이 110dp 를 조금 넘는다',K,1,1.3],
+ ['⑤ 글자 1.3배 · 펼침 · 쉬는 중','1시간 안이라 “떴어요”가 보인다',R,1,1.3],
+ ['⑤ 글자 1.3배 + 전부 겹침 · 펼침','쉬는 중, 10시간 넘음, 네 자리, 긴 이름, 긴 다음 표시',{...X,on:false,noDid:1,name:LONG,next:'1210단에 무늬 바꾸고 양쪽에서 2코씩 줄이기'},1,1.3],
+ ['그 밖 · 목표를 다 채움 · 펼침','',{...K,time:'38:02',rows:'55',left:'다 떴어요!',goal:100,next:''},1],
+ ['그 밖 · 영어 · 펼침','낱말이 길어져도 같은 틀',{on:true,lang:'en',time:'1:02:34',pre:'',rows:'120',unit:' rows done',left:'35 rows to go',goal:77,next:'Row 124: decrease 2 sts',name:'Grandma’s cable scarf',yarn:'#7FB3D9',add:'+1 row'},1],
+];
+const cols=[['lt',360,'밝은 모드 · 360dp 폰 (내용 칸 280dp)'],['lt',412,'밝은 모드 · 412dp 폰 (내용 칸 332dp)'],['dk',360,'어두운 모드 · 360dp 폰'],['dk',412,'어두운 모드 · 412dp 폰']];
+
+let h='';
+// 1. 한눈에
+h+=`<h2>한눈에: 두 상태</h2><p class="lead">장미색 점선 안이 우리가 그리는 내용 칸. 색을 빼도(흑백 화면) 모양·굵기·낱말로 갈린다.</p>
+<div class="flex show">
+ <div class="lt">${shade(K,1,360)}</div>
+ <ul class="leg"><li><b>뜨는 중</b> <i>— 초록 점, <b>굵은</b> 초록 시간(1초마다 흐름), 그 아래 “뜨는 중”. 단추는 [쉬기]</i></li><li><b>쉬는 중</b> <i>— 회색 멈춤 막대, <b>가는</b> 회색 시간(멈춤) + “떴어요”, 그 아래 “쉬는 중”. 단추는 [다시 뜨기]</i></li><li><i>오른쪽은 두 상태에서 같다: 지금 단수(둘째로 큰 글자), 그 아래 남은 단.</i></li><li><i>왼쪽 세로줄에 표시·깃발·실뭉치가 한 줄로 서고, 글자는 모두 24dp 에서 시작한다.</i></li></ul>
+ <div class="lt">${shade(R,1,360)}</div>
+ <div class="dk">${shade(K,0,360)}${shade(R,0,360)}</div>
+</div>`;
+// 2. 알림 창에서
+const skel=(a,b)=>`<div class="shade" style="width:360px"><div class="skel"><u style="width:${a}px;margin-top:0"></u><u style="width:${b}px"></u><u style="width:${b-70}px"></u></div></div>`;
+const phone=(m,o,big)=>`<div class="${m}"><div class="tag" style="padding-top:0">${m==='lt'?'밝은':'어두운'} 모드 · ${o.on?'뜨는 중':'쉬는 중'} · ${big?'펼침':'접힘'}</div>
+ <div class="sb" style="width:360px"><span>10:39</span>${line(o.on?P.ball:P.rest,'var(--act)',17,2)}<span style="margin-left:auto;font-weight:400">74%</span></div>
+ ${skel(70,230)}${shade(o,big,360)}${skel(90,200)}</div>`;
+h+=`<h2>알림 창에서 보면 (흉내)</h2><p class="lead">위아래 회색 카드는 다른 앱 알림 자리. 맨 위 상태 줄의 작은 아이콘도 쉬는 중에는 실뭉치 안이 멈춤 막대로 바뀐다(ic_stat_rest).</p>
+<div class="flex" id="ctx">${phone('lt',K,0)+phone('lt',R,0)+phone('dk',K,0)+phone('dk',R,0)}</div>`;
+// 3. 상태 모두
+h+=`<h2>상태 모두</h2><div class="mx">${cols.map(c=>`<div class="colh">${c[2]}</div>`).join('')}`;
+for(const [t,n,o,big,fs] of rows) h+=`<div class="rowh"><b>${t}</b><span>${n}</span></div>`+cols.map(([m,W])=>cell(o,big,W,m,fs||1)).join('');
+h+=`</div>`;
+// 4. 바탕색
+const bg=(m,c,txt,o,ex='')=>`<div class="${m}" style="--card:${c}"><div class="tag">${txt}</div>${shade(o,0,360,ex)}</div>`;
+h+=`<h2>카드 바탕색이 달라질 때</h2><p class="lead">카드 색은 폰 것이라 끝값에서 모두 본다. 마지막 둘은 잠금화면처럼 반투명한 카드를 배경 그림 위에 올린 것(대비를 계산할 수 없는 경우).</p>
+<div class="flex">${bg('lt','#FFFFFF','밝은 #FFFFFF',K)+bg('lt','#F7F7F7','밝은 #F7F7F7',R)+bg('dk','#1C1C1E','어두운 #1C1C1E',K)+bg('dk','#2A2A2A','어두운 #2A2A2A',R)}</div>
+<div class="flex">${bg('lt','#FFFFFFB8','반투명 밝은 카드',K,'background:linear-gradient(120deg,#9EC5E8,#F3C6D3 55%,#F6E3B4)')+bg('lt','#FFFFFFB8','반투명 밝은 카드',R,'background:linear-gradient(120deg,#9EC5E8,#F3C6D3 55%,#F6E3B4)')+bg('dk','#101012B0','반투명 어두운 카드',K,'background:linear-gradient(120deg,#31456E,#6B3F63 55%,#8A6A3A)')+bg('dk','#101012B0','반투명 어두운 카드',R,'background:linear-gradient(120deg,#31456E,#6B3F63 55%,#8A6A3A)')}</div>`;
+// 5. 25%
+const mini=m=>`<div class="${m}" style="display:flex;gap:10px;align-items:flex-start">${[[K,0],[R,0],[K,1],[R,1]].map(([o,b])=>shade(o,b,360)).join('')}</div>`;
+h+=`<h2>25% 크기로 줄여 보기</h2><p class="lead">왼쪽부터 뜨는 중 접힘 · 쉬는 중 접힘 · 뜨는 중 펼침 · 쉬는 중 펼침. 줄여도 왼쪽 위 시간이 가장 큰 덩어리이고, 굵은 초록과 가는 회색으로 상태가 갈리는지 본다.</p>
+<div class="flex"><div class="sq">${mini('lt')}</div><div class="sq">${mini('dk')}</div></div>`;
+// 6. 그림 조각
+const tile=(m,inner,txt,s=72)=>`<div class="pc ${m}"><div style="width:${s}px;height:${s}px;background:var(--card)">${inner}</div>${txt}</div>`;
+h+=`<h2>그림 조각 (4배로 키움)</h2><div class="pcs">
+${tile('lt',dot(72),'n_dot 18dp')+tile('dk',dot(72),'n_dot')+tile('lt',pau(72),'n_pause 18dp')+tile('dk',pau(72),'n_pause')}
+${tile('lt',line(P.flag,'var(--sub)',64,1.8),'n_flag 16dp')+tile('dk',line(P.flag,'var(--sub)',64,1.8),'n_flag')}
+${tile('lt',yarn('#C24D6B',64),'실뭉치 16dp')+tile('lt',yarn('#FFF1DC',64),'밝은 실 색')+tile('dk',yarn('#4B3A66',64),'어두운 실 색')}
+${tile('dk',line(P.ball,'#fff',60,2),'ic_stat (지금 것)')+tile('dk',line(P.rest,'#fff',60,2),'ic_stat_rest')}
+<div class="pc dk"><div style="width:150px;height:72px;background:#000;display:flex;gap:18px;justify-content:center;align-items:center">${line(P.ball,'#fff',18,2)}${line(P.rest,'#fff',18,2)}</div>상태 줄 크기(18dp)</div>
+</div>`;
+out.innerHTML=h;
+
+// ── 재기: 내용 칸 높이, 말줄임된 것, 잘리면 안 되는 것 ──
+window.REPORT={bad:[],cells:[]};
+document.querySelectorAll('.cell').forEach((c,i)=>{
+ const v=c.querySelector('.cv'),r=v.getBoundingClientRect(),big=v.dataset.big==='1',fs=parseFloat(c.style.getPropertyValue('--fs'))||1;
+ const cut=[...v.querySelectorAll('.el')].filter(e=>e.scrollWidth>e.clientWidth+.5&&e.textContent).map(e=>e.dataset.n);
+ const bad=[...v.querySelectorAll('.must')].filter(e=>{const b=e.getBoundingClientRect();return b.right>r.right+.5||b.left<r.left-.5||e.scrollWidth>e.clientWidth+.5}).map(e=>e.dataset.n);
+ const hgt=Math.round(r.height*10)/10,lim=big?110:44,over=hgt>lim+.05;
+ const row=rows[Math.floor(i/4)],col=cols[i%4];
+ c.querySelector('.cap').innerHTML=`내용 칸 ${Math.round(r.width)}×${over&&fs===1?`<em>${hgt}</em>`:hgt}dp${over&&fs>1?` (${lim} 넘음)`:''} · ${cut.length?'말줄임: '+cut.join(', '):'말줄임 없음'}${bad.length?` · <em>잘림: ${bad.join(', ')}</em>`:''}`;
+ REPORT.cells.push([row[0]+(row[4]?'':'' ),col[0]+col[1],hgt,cut.join('/')]);
+ if(bad.length||(over&&fs===1)||cut.includes('단위'))REPORT.bad.push([row[0],col[0]+col[1],hgt,bad.join('/'),cut.join('/')]);
+});
+</script></body></html>

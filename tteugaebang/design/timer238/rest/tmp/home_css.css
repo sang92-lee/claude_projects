@@ -1,0 +1,21 @@
+/* ---------- 타이머 단추: 상태 딱지 + 누를 일 + 큰 시간 ---------- */
+.acts>button.tb{position:relative}
+/* 상태 딱지: 동그라미 위 가장자리에 걸친다. 뜨는 중 = 초록 점, 쉬는 중 = 회색 막대 둘 */
+.acts>button.tb>.ts{position:absolute;left:50%;top:-12px;transform:translateX(-50%);z-index:1;display:flex;align-items:center;gap:5px;height:22px;padding:0 9px 0 8px;border-radius:11px;background:var(--hc);box-shadow:var(--sd);font:700 13px/22px var(--f);white-space:nowrap;color:#7A6470}
+.acts>button.tb>.ts svg{flex:none;width:10px;height:10px;fill:currentColor}
+.acts>button.tb.on>.ts{color:#2F7D55}
+:root.night .acts>button.tb>.ts{color:#D0BCC9}
+:root.night .acts>button.tb.on>.ts{color:#8FD6A8}
+/* 뜨는 중: 동그라미가 초록으로 차고 안에 "쉬기"라고 적는다(막대 그림은 쉬는 중에만 쓴다) */
+.acts>button.tb.on>i{background:#2F7D55;color:#fff;font:700 18px/1 var(--f);font-style:normal;padding-top:6px}
+:root.night .acts>button.tb.on>i{background:#2F7D55}
+.acts>button.tb.on>i>.bk{display:none!important}
+/* 이름표 자리의 큰 시간 */
+.acts>button.tb>.tm{font:800 min(7.8vw,32px)/26px "Pretendard Variable",Pretendard,var(--f);letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-feature-settings:"tnum","case";white-space:nowrap;color:#7A6470}
+.acts>button.tb.on>.tm{color:var(--hi)}
+:root.night .acts>button.tb:not(.on)>.tm{color:#D0BCC9}
+.acts>button.tb>.tm.l{font-size:min(6.6vw,27px)}
+:root:lang(ja) .acts>button.tb>.ts{font-size:12px}
+@media(max-height:700px){.acts>button.tb>.ts{top:-8px;height:19px;font-size:12px;line-height:19px}.acts>button.tb.on>i{font-size:16px}}
+/* 아주 낮은 화면(360×560 등): 시간이 아래 탭에 가리지 않게 동그라미를 줄인다 */
+@media(max-height:590px) and (min-width:340px){.acts>button.tb{gap:1px}.acts>button.tb>i{width:40px;height:40px}.acts>button.tb>i svg{width:20px;height:20px}.acts>button.tb.on>i{font-size:14px;padding-top:7px}.acts>button.tb>.tm{line-height:24px}}

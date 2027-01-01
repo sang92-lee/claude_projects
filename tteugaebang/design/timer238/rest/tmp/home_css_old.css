@@ -1,0 +1,16 @@
+/* ---------- 타이머 단추: 상태 딱지 + 큰 시간 ---------- */
+.acts>button.tb{position:relative}
+/* 상태 딱지: 동그라미 위 가장자리에 걸친다. 쉬는 중 = 회색 멈춤 막대, 뜨는 중 = 초록 점 */
+.acts>button.tb>.ts{position:absolute;left:50%;top:-9px;transform:translateX(-50%);z-index:1;display:flex;align-items:center;gap:4px;height:20px;padding:0 8px 0 7px;border-radius:10px;background:var(--hc);box-shadow:var(--sd);font:700 11.5px/20px var(--f);white-space:nowrap;color:#6B5661}
+.acts>button.tb>.ts svg{flex:none;width:9px;height:9px;fill:currentColor}
+.acts>button.tb.on>.ts{color:#2F7D55}
+:root.night .acts>button.tb>.ts{color:#D9C7D2}
+:root.night .acts>button.tb.on>.ts{color:#8FD6A8}
+/* 뜨는 중: 동그라미가 초록으로 차고, 그 아래 이름표 자리에 큰 시간 */
+.acts>button.tb.on>i{background:#2F7D55}
+.acts>button.tb.on>i svg{stroke:#fff}
+:root.night .acts>button.tb.on>i{background:#378F61}
+.acts>button.tb.on>i>.bk{display:none!important}
+.acts>button.tb>.tm{font:800 min(7.8vw,32px)/26px "Pretendard Variable",Pretendard,var(--f);letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-feature-settings:"tnum","case";white-space:nowrap}
+.acts>button.tb>.tm.l{font-size:min(6.6vw,27px)}
+@media(max-height:700px){.acts>button.tb>.ts{top:-7px;height:18px;font-size:11px;line-height:18px}}

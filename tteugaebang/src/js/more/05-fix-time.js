@@ -227,8 +227,28 @@ const ndHits=(q,L)=>{
 // 사진 칸. 사진이 바뀌면 이 줄만 갈아 끼운다: $('#sheet .ndph').outerHTML=ndPhRow(주소)
 const ndPhRow=ph=>`<div class="ndl1 ndph"><span>사진</span>${ph?`<img src="${esc(ph)}" alt="바늘 사진"><button type="button" class="ndb" data-a="ndPh">바꾸기</button><button type="button" class="ndb" data-a="ndPhX">지우기</button>`:'<button type="button" class="ndb" data-a="ndPh" data-id="cam">찍기</button><button type="button" class="ndb" data-a="ndPh">고르기</button>'}</div>`;
 
+// 굵기 목록. 표에 없는 굵기(3.25mm 같은 것)는 제자리에 끼운다
+const NDS=[.5,.6,.75,.9,1,1.25,1.5,1.75,2,2.1,2.25,2.3,2.4,2.5,2.7,2.75,3,3.25,3.3,3.5,3.6,3.75,3.9,4,4.2,4.5,4.8,5,5.5,6,6.5,7,8,9,10,12,15,20],
+ndMm=v=>[...new Set([...NDS,...(+v>0?[+v]:[])])].sort((a,b)=>a-b).map(m=>`<option value="${m}" ${+m==+v?'selected':''}>${m}mm</option>`).join('')+'<option value="x">직접 적기</option>',
+// 직접 적기를 고르면 그 옆에 숫자 칸이 생긴다
+ndMx=()=>{const q=$('#nd_mm');$('#nd_mx')?.remove();if(q.value=='x'){q.insertAdjacentHTML('afterend','<input id="nd_mx" inputmode="decimal" maxlength="5" autocomplete="off" placeholder="2.25" aria-label="굵기 (mm)">');$('#nd_mx').focus()}},
+ndMv=()=>{const v=$('#nd_mm').value;if(v!='x')return v;const n=Math.round(parseFloat($('#nd_mx').value.replace(',','.'))*100)/100;return n>=.3&&n<=30?String(n):''};
+// 사진에서 읽기: 눌러야만 보낸다. 큰 사진은 창이 떠 있는 동안만 들고 있는다
+let ndBig=null;
+const ndAi=m=>`<div class="ndai">${m?`<p class="ndm1" role="status">${m}</p>`:`<button type="button" class="btn wd" data-a="ndRead">사진에서 이름과 굵기 읽기</button><p class="muted">누르면 이 사진이 클로드를 만든 Anthropic으로 보내져요. 최대 30일 보관할 수 있어요.</p>`}</div>`,
+ndAiPut=m=>{$('#sheet .ndai')?.remove();if(m!=null)$('#sheet .ndph')?.insertAdjacentHTML('afterend',ndAi(m))},
+// 읽은 이름("ChiaoGoo Red Lace")을 모델 목록의 이름으로. 목록에 없으면 읽은 그대로
+ndName=s=>{
+ const z=q=>q.toLowerCase().replace(/[^a-z0-9]/g,''),v=z(s);
+ let b='',n=0;
+ for(const m of NDM){
+  const[a,...w]=m[2].split(' ').filter(q=>/^[a-z]{3,}$/.test(q)),k=w.filter(q=>v.includes(q)).length;
+  if(a&&v.includes(a)&&(!w.length||k)&&1+k>n)b=m[0],n=1+k
+ }
+ return b||s
+};
 // 창 안의 글. sheet(ndForm(n,NDM,id)) 로 쓴다
-const ndForm=(n,L,id)=>`<h2>${id?'바늘 고치기':'바늘 넣기'}</h2><div class="ndf" data-id="${id||''}"><div class="ndm"><label for="nd_md">어떤 바늘이에요? <small>안 골라도 돼요</small></label><div class="ndmi"><input id="nd_md" maxlength="30" value="${esc(n.md||'')}" placeholder="튤립 에티모" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button type="button" class="ndx" data-a="ndMd" data-id="" aria-label="이름 지우기">×</button></div><div class="ndms" hidden></div></div><div class="ezt" role="tablist" aria-label="바늘 종류">${Object.entries(NDK).map(([k,v])=>`<button type="button" role="tab" data-a="ndK" data-id="${k}" aria-selected="${k==n.t}">${ndIc(k)}${v}</button>`).join('')}</div><label class="ndl1"><span>굵기</span><select id="nd_mm">${NDL.map(r=>`<option value="${r[0]}" ${r[0]==n.mm?'selected':''}>${r[0]}mm</option>`).join('')}</select></label><p class="ndop">여기부터는 안 적어도 돼요</p><div class="ndl2"><label class="ndl1"><span>길이</span><input id="nd_len" maxlength="12" value="${esc(n.len||'')}" placeholder="80cm" autocomplete="off"></label><label class="ndl1"><span>메모</span><input id="nd_note" maxlength="30" value="${esc(n.note||'')}" placeholder="대나무, 두 벌" autocomplete="off"></label></div><div class="ndl1"><span>색</span><div class="ndc">${NDC.map(([c,nm])=>`<button type="button" data-a="ndC" data-id="${c}" aria-pressed="${c==ndCo(n)}" aria-label="${nm}" style="background:${c}"></button>`).join('')}</div></div>${ndPhRow(n.ph)}</div><button class="btn main wd" data-a="ndSave">저장</button>${id?'<button class="btn wd" data-a="ndDel">목록에서 빼기</button>':''}`;
+const ndForm=(n,L,id)=>`<h2>${id?'바늘 고치기':'바늘 넣기'}</h2><div class="ndf" data-id="${id||''}"><div class="ndm"><label for="nd_md">어떤 바늘이에요? <small>안 골라도 돼요</small></label><div class="ndmi"><input id="nd_md" maxlength="30" value="${esc(n.md||'')}" placeholder="튤립 에티모" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button type="button" class="ndx" data-a="ndMd" data-id="" aria-label="이름 지우기">×</button></div><div class="ndms" hidden></div></div><div class="ezt" role="tablist" aria-label="바늘 종류">${Object.entries(NDK).map(([k,v])=>`<button type="button" role="tab" data-a="ndK" data-id="${k}" aria-selected="${k==n.t}">${ndIc(k)}${v}</button>`).join('')}</div><label class="ndl1"><span>굵기</span><select id="nd_mm">${ndMm(n.mm)}</select></label><p class="ndop">여기부터는 안 적어도 돼요</p><div class="ndl2"><label class="ndl1"><span>길이</span><input id="nd_len" maxlength="12" value="${esc(n.len||'')}" placeholder="80cm" autocomplete="off"></label><label class="ndl1"><span>메모</span><input id="nd_note" maxlength="30" value="${esc(n.note||'')}" placeholder="대나무, 두 벌" autocomplete="off"></label></div><div class="ndl1"><span>색</span><div class="ndc">${NDC.map(([c,nm])=>`<button type="button" data-a="ndC" data-id="${c}" aria-pressed="${c==ndCo(n)}" aria-label="${nm}" style="background:${c}"></button>`).join('')}</div></div>${ndPhRow(n.ph)}</div><button class="btn main wd" data-a="ndSave">저장</button>${id?'<button class="btn wd" data-a="ndDel">목록에서 빼기</button>':''}`;
 
 // 목록 펴기·접기
 const ndOpen=(on,L)=>{const i=$('#nd_md'),b=$('#sheet .ndms');if(!b)return;b.hidden=!on;if(on){b.innerHTML=ndHits(i.value,L);b.scrollTop=0}};
@@ -257,27 +277,51 @@ const ndRow=n=>{
 ndRows=L=>`<div class="ndls nd1">${L.map(ndRow).join('')}</div>`;
 function ndSheet(id){
  const n=(S.ndl||[]).find(q=>q.id==id)||{t:'k',mm:'4'};
+ ndBig=null;
  smk('nd',()=>ndSheet(id));
  sheet(ndForm(n,NDM,id))
 }
 ndWire(NDM);
+document.addEventListener('change',e=>{if(e.target.id=='nd_mm')ndMx()});
 Object.assign(A,{
  ndEd(id){ndSheet(id)},
  ndK(k){ndTab(k)},
  ndMd(i,e,el){ndPut(el,NDM)},
- // 사진 한 장: 작게 줄여서 바늘에 붙인다. 굵기를 읽어 주지는 않는다
+ // 사진 한 장: 작게 줄여서 바늘에 붙인다. 글자를 읽는 건 단추를 눌렀을 때만
  async ndPh(k){
   const[f]=await ask('image/*',0,k=='cam');if(!f)return;
   const{b}=await shrink(f,220),u=await new Promise(r=>{const q=new FileReader();q.onload=()=>r(q.result);q.readAsDataURL(b)}),w=$('#sheet .ndph');
-  if(w)w.outerHTML=ndPhRow(u)
+  if(!w||!w.isConnected)return;
+  w.outerHTML=ndPhRow(u);
+  ndAiPut(null);
+  ndBig=f;
+  if(S.fk&&!aiOn)try{aiOn=(await api('yarn')).on}catch(e){}
+  if(aiOn&&S.fk&&ndBig==f)ndAiPut('')
  },
- ndPhX(){const w=$('#sheet .ndph');if(w)w.outerHTML=ndPhRow('')},
+ async ndRead(){
+  const f=ndBig,x=$('#sheet .ndf');
+  if(!f||!x)return;
+  ndAiPut('사진에서 글자를 읽고 있어요');
+  let r=null,er='';
+  try{let b;for(const k of[1200,900,600]){b=(await shrink(f,k)).b;if(b.size<680000)break}r=(await api('needle',b,1,80000)).nd}catch(e){er=e.message}
+  // 그사이 창을 닫았거나 사진을 바꿨다
+  if(ndBig!=f||!x.isConnected)return;
+  if(!r)return ndAiPut({many:'오늘 읽을 수 있는 사진을 다 읽었어요. 직접 골라 주세요',net:'숲에 연결이 안 돼요. 인터넷을 확인해 주세요'}[er]||'지금은 사진을 못 읽었어요. 직접 골라 주세요');
+  const g=[],i=$('#nd_md'),l=$('#nd_len');
+  if(r.n){g.push('이름');if(!i.value.trim())i.value=ndName(r.n)}
+  if(r.t){g.push('종류');ndTab(r.t)}
+  if(r.mm){g.push('굵기');$('#nd_mm').innerHTML=ndMm(r.mm);ndMx()}
+  if(r.cm){g.push('길이');if(!l.value.trim())l.value=r.cm+'cm'}
+  ndAiPut(!g.length?'글자를 못 읽었어요. 굵기가 적힌 쪽을 가까이 찍어 주세요':r.mm?`${g.join(', ')}: 읽은 대로 골랐어요. 맞는지 봐 주세요`:`${g.join(', ')}: 읽은 대로 골랐어요. 굵기는 안 보여서 직접 골라 주세요`)
+ },
+ ndPhX(){ndBig=null;ndAiPut(null);const w=$('#sheet .ndph');if(w)w.outerHTML=ndPhRow('')},
  ndSave(){
+  if(!ndMv()){toast('굵기를 숫자로 적어 주세요. 예: 2.25');return $('#nd_mx').focus()}
   const f=$('#sheet .ndf'),
   id=f.dataset.id,
   o={
    t:f.querySelector('[aria-selected=true]').dataset.id,
-   mm:$('#nd_mm').value,
+   mm:ndMv(),
    len:$('#nd_len').value.trim(),
    note:$('#nd_note').value.trim(),
    md:$('#nd_md').value.trim(),

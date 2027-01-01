@@ -260,7 +260,7 @@ document.addEventListener('submit',e=>{
  const d=Object.fromEntries(new FormData(f)),
  id=f.dataset.id,
  n=x=>Math.max(0,Math.floor(+x||0)),
- gg=x=>Math.min(99,Math.max(0,Math.round((+x||0)*10)/10));
+ gg=x=>Math.min(999,Math.max(0,Math.round((+x||0)*10)/10));
  if(k=='p'){
   let p=P(id);
   const kd=pv('kind')||'etc',nw=!p,fs=dft;
@@ -299,6 +299,7 @@ document.addEventListener('submit',e=>{
    nd:ndKeep(pv('nd'),pv('needle')),
    note:d.note,
    size:(d.size||'').trim(),
+   co:Math.min(99999,n(d.co)),
    gs:gg(d.gs),
    gr:gg(d.gr),
    due:/^\d{4}-\d\d-\d\d$/.test(d.due||'')?d.due:'',

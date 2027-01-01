@@ -1740,6 +1740,115 @@ function edWay(){
  const i=ED.i,f=i<10?0:10,n=i<10?10:4;
  return`<nav class="edy" aria-label="つながるレッスン">${EDU.slice(f,f+n).map((e,x)=>`${x?`<i${EDN[e.i]==1?' class="on"':''}></i>`:''}<button data-a="edGo" data-id="${f+x}" aria-label="${f+x+1}. ${e.t}"${f+x==i?' aria-current="step"':S.edu?.[e.i]?' class="ok"':''}>${f+x+1}</button>`).join('')}</nav><p class="edz">${EDM[EDN[EDU[i].i]||0]}</p>`
 }
+/* ---------- 코코 정보원: 물건별 정보 모음 ----------
+   자료를 받아 화면 글만 돌려준다. 서버 부르기, 저장, 전역 상태 없음. 자료 모양은 spec.md */
+const NFK=['道具・毛糸','編むコツ','お店','洗濯・保管'],
+// 갈래마다 쓰기 창의 말: 이름 칸, 이름 예, 좋은 점 칸, 좋은 점 예, 아쉬운 점 칸, 아쉬운 점 예
+NFW=[
+ ['名前','例: チャオグー','いいところ','例: コードがねじれなくて​楽です','気になるところ','例: 針先がとがっています'],
+ ['タイトル','例: 段数を​間違えない方法','やり方','例: 10段ごとに​マーカーを​つけます','気をつけること','例: マーカーは​外しやすいものを​使います'],
+ ['名前','例: 看板の​名前','いいところ','例: 毛糸を​さわって​選べます','気になるところ','例: 週末は​混みます'],
+ ['タイトル','例: ウールセーターの​洗い方','やり方','例: 水につけてから、​押して​水を​切ります','気をつけること','例: しぼると​伸びてしまいます']
+],
+nfE=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m]),
+// 갈래 그림: 칭호 그림(ttlIc)과 같은 선과 색
+nfIc=k=>{
+ const O='#6B4636',s=(d,w=2,c=O)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,f=(d,c)=>`<path d="${d}" fill="${c}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`;
+ return`<svg viewBox="0 0 32 32" aria-hidden="true">${[
+  // 물건: 바늘 두 자루가 꽂힌 실뭉치
+  ()=>s('M6 4L20 24M26 4L12 24',4.8)+s('M6 4L20 24M26 4L12 24',2,'#E6BE8E')+`<circle cx="6" cy="4" r="2.600" fill="#F2C25B" stroke="${O}" stroke-width="1.700"/><circle cx="26" cy="4" r="2.600" fill="#F2C25B" stroke="${O}" stroke-width="1.700"/><circle cx="16" cy="19.500" r="9.500" fill="#C4A8DA" stroke="${O}" stroke-width="2"/>`+s('M8.500 17Q15 10.500 22.500 14.500M8 22Q15 14.500 25 19M12.500 27.500Q14.500 21 24.500 23',1.7),
+  // 뜨는 요령: 반짝 켜진 전구
+  ()=>s('M16 1.800V3.500M4 6L5.500 7.200M28 6L26.500 7.200M2.500 15H4.300M29.500 15H27.700',2)+f('M12 23Q12 20.500 9.700 18.500A8.300 8.300 0 1 1 22.300 18.500Q20 20.500 20 23Z','#F2C25B')+f('M12 23H20V26.500Q20 29.500 16 29.500T12 26.500Z','#FFF1DC')+s('M13.500 14.500L16 17L18.500 14.500M16 17V22',1.6),
+  // 파는 곳: 차양 달린 가게
+  ()=>f('M6 14H26V28H6Z','#FFF1DC')+f('M6 5H26L29 13Q27 17 23.500 14.500Q20 17.500 16 14.500Q12 17.500 8.500 14.500Q5 17 3 13Z','#EE93A6')+f('M17.500 19.500H23V28H17.500Z','#E6BE8E')+`<circle cx="11.700" cy="22.500" r="3" fill="#9CC4DE" stroke="${O}" stroke-width="1.700"/>`,
+  // 빨래·보관: 물 담긴 대야와 비눗방울
+  ()=>`<circle cx="10" cy="7.500" r="3.700" fill="#FFFDF6" stroke="${O}" stroke-width="1.800"/><circle cx="19" cy="4.800" r="2.600" fill="#FFFDF6" stroke="${O}" stroke-width="1.700"/><circle cx="23.500" cy="10.300" r="2.300" fill="#FFFDF6" stroke="${O}" stroke-width="1.600"/>`+f('M5 16H27L24.500 28H7.500Z','#9CC4DE')+f('M3 14H29V18.500H3Z','#D3E7F2')+s('M10.500 23.500Q13.200 21.500 16 23.500T21.500 23.500',1.7)
+ ][k]()}</svg>`
+},
+nfSq=s=>String(s||'').normalize('NFC').toLowerCase().replace(/[\s·.,_\-]/g,''),
+// 같은 이름인지 볼 때: 빈칸·점·크고 작은 글자는 무시한다. 파는 곳은 어디인지까지 같아야 같은 가게
+nfKey=q=>q.k+'|'+nfSq(q.nm)+(q.k==2?'|'+nfSq(q.ar):''),
+/* 정보들을 물건으로 묶는다. 정보 목록 l 은 새것 먼저. 카드 순서는 새 정보가 들어온 차례(순위 아님)
+   대표 한 줄은 도움이 많이 된 것, 같으면 새것 */
+nfGroup=l=>{
+ const M=new Map();
+ for(const q of l){const i=nfKey(q);M.has(i)?M.get(i).l.push(q):M.set(i,{i,k:q.k,nm:q.nm,ar:q.ar||'',l:[q]})}
+ return[...M.values()].map(g=>({...g,top:g.l.reduce((a,q)=>q.th>a.th?q:a),ph:g.l.find(q=>q.ph)}))
+},
+// 탭(k: '' 또는 0~3)과 찾는 말로 거른다. 이름, 동네, 좋은 점, 아쉬운 점에서 찾는다
+nfFind=(G,k,s)=>{const w=nfSq(s);return G.filter(g=>(k===''||g.k==k)&&(!w||nfSq(g.nm+g.ar).includes(w)||g.l.some(q=>nfSq(q.x).includes(w)||nfSq(q.y).includes(w))))},
+
+/* ---------- 첫 화면 ---------- */
+nfCard=(g,c)=>`<button type="button" class="nfc" data-a="nfOne" data-id="${nfE(g.i)}"><span class="nfi k${g.k}">${g.ph&&c.ph?`<img src="${nfE(c.ph(g.ph))}" alt="" loading="lazy">`:nfIc(g.k)}</span><span class="nft"><b>${nfE(g.nm)}</b>${g.ar?`<small>${nfE(g.ar)}</small>`:''}<span class="nfx">${nfE(g.top.x)}</span><small>情報 ${g.l.length}件</small></span></button>`,
+nfAskL=()=>`<button type="button" class="nfq" data-a="nfAsk"><span>編んでいて​困ったら、<b>ココの​教室</b>の​絵で​探してみましょう</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>`,
+// 목록 부분만(#nfl 안). 찾기 칸에 글자를 칠 때는 이것만 다시 그린다
+nfRows=(G,o,c={})=>{
+ const l=nfFind(G,o.k,o.s);
+ return l.length?l.map(g=>nfCard(g,c)).join('')+(o.more?'<button type="button" class="btn wd nfm" data-a="nfMore">もっと見る</button>':''):nfEmpty(o,c)
+},
+// o={k:탭,s:찾는 말,more:더 있음}
+nfList=(G,o,c={})=>`<h2>ココの情報局</h2><p class="muted nfp">やってみた​人が​教える、​編み物の​情報です。</p><div class="ezt nftb" role="tablist" aria-label="種類">${['',0,1,2,3].map(k=>`<button type="button" role="tab" data-a="nfTab" data-id="${k}" aria-selected="${k===o.k}">${k===''?'すべて':NFK[k]}</button>`).join('')}</div><label class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.500 15.500L21 21"/></svg><input id="nfs" type="search" enterkeyhint="search" maxlength="30" value="${nfE(o.s)}" placeholder="道具、コツ、お店を探す" aria-label="情報を探す" autocomplete="off"></label><div id="nfl">${nfRows(G,o,c)}</div>${nfAskL()}<div class="nfft"><button type="button" class="btn main wd" data-a="nfNew">情報を書く</button></div>`,
+
+/* ---------- 빈 화면 ---------- */
+nfEmpty=(o,c={})=>{
+ const s=String(o.s||'').trim(),
+ [h,p]=s?[`「${nfE(s)}」の​情報は​まだありません`,'名前を​短くして​探してみてください。']:{
+  '':['まだ​情報が​ありません','使ってよかったものや​見つけた​コツを、​最初の​情報として​書いてください。'],
+  0:['道具や​毛糸の​情報を​待っています','使ってよかった​針や​毛糸、​道具は​ありますか？'],
+  1:['編むコツを​待っています','知ってから​編み物が​楽になった​方法は​ありますか？'],
+  2:['お店の​情報を​待っています','毛糸や​針を​買いに、​また​行きたい​お店は​ありますか？'],
+  3:['洗濯・保管の​方法を​待っています','編んだ​服を​上手に​洗ったり、​長く​保管する​方法は​ありますか？']
+ }[o.k];
+ return`<div class="nfe"><span class="nfco">${s||o.k===''?c.coco||'':nfIc(o.k)}</span><b>${h}</b><p>${p}</p></div>`
+},
+
+/* ---------- 물건 화면: 그 물건의 정보 줄들 ---------- */
+// c.rp: 내가 이미 신고한 줄 번호 Set
+nfRow=(q,c={})=>`<article class="nfr" data-i="${nfE(q.i)}"><p class="nfg"><i>${NFW[q.k][2]}</i>${nfE(q.x)}</p>${q.y?`<p class="nfg no"><i>${NFW[q.k][4]}</i>${nfE(q.y)}</p>`:''}${q.ph&&c.ph?`<img class="nfph" src="${nfE(c.ph(q))}" alt="${nfE(q.nm)}の写真" loading="lazy">`:''}${q.cc?'<div class="nfw"><small>よく​知られている​話を、​ココがまとめました</small></div></article>':`<div class="nfw"><b>${nfE(q.n)}</b>${q.tt&&c.tag?c.tag(q.tt):''}${c.ago?`<small>${c.ago(q.t)}</small>`:''}</div><div class="nfb">${q.my?`<span class="nfth">役に​立った ${q.th}</span>`:`<button type="button" class="btn" data-a="nfTh" data-id="${nfE(q.i)}" aria-pressed="${!!q.ty}">役に​立った ${q.th}</button>`}${q.my?`<button type="button" class="nfz" data-a="nfDel" data-id="${nfE(q.i)}">消す</button>`:c.rp?.has(q.i)?'<button type="button" class="nfz" disabled>通報しました</button>':`<button type="button" class="nfz" data-a="nfRep" data-id="${nfE(q.i)}">通報</button>`}</div></article>`}`,
+nfItem=(g,c={})=>`<button type="button" class="lkb" data-a="nfBack">一覧へ</button><div class="nfh"><span class="nfi k${g.k}">${nfIc(g.k)}</span><div><small>${NFK[g.k]}${g.ar?`, ${nfE(g.ar)}`:''}</small><h2>${nfE(g.nm)}</h2></div></div>${g.l.map(q=>nfRow(q,c)).join('')}<button type="button" class="btn wd nfm" data-a="nfNew" data-id="${nfE(g.i)}">${['この​道具の​情報を​足す','このコツに足す','この​お店の​情報を​足す','この方法に足す'][g.k]}</button>`,
+
+/* ---------- 쓰기 창 ---------- */
+// f={k,nm,ar,x,y}. 갈래를 바꾸면 #nff 안만 다시 그린다(적은 글은 f 로 넘겨 그대로 둔다)
+nfField=(id,t,ph,v,m,o,rows)=>`<div class="nfd"><label class="fl" for="${id}"><span>${t}${o?' <em>なくても​OK</em>':''}</span>${rows?`<small id="${id}c">${String(v||'').length}/${m}</small>`:''}</label>${rows?`<textarea id="${id}" class="bta" maxlength="${m}" rows="${rows}" placeholder="${ph}">${nfE(v)}</textarea>`:`<input id="${id}" class="bta" maxlength="${m}" value="${nfE(v)}" placeholder="${ph}" autocomplete="off">`}<p class="nfer" id="${id}e" role="alert" hidden></p></div>`,
+nfFields=f=>{const w=NFW[f.k];return nfField('nfnm',w[0],w[1],f.nm,30)+'<div id="nfsg"></div>'+(f.k==2?nfField('nfar','どこにある？','例: 東京 日暮里、​オンライン',f.ar,20):'')+nfField('nfx',w[2],w[3],f.x,120,0,2)+nfField('nfy',w[4],w[5],f.y,120,1,2)},
+// 이름을 치는 동안 이미 있는 이름을 보여 준다(같은 물건이 둘로 갈라지지 않게). 누르면 그 이름이 들어간다
+nfSug=(G,k,s)=>{const w=nfSq(s),l=w?G.filter(g=>g.k==k&&nfSq(g.nm).includes(w)&&g.nm!=s).slice(0,3):[];return l.length?`<div class="nfsg"><small>もうある​名前です</small>${l.map(g=>`<button type="button" data-a="nfPick" data-id="${nfE(g.i)}">${nfE(g.nm)}${g.ar?`<small>${nfE(g.ar)}</small>`:''}</button>`).join('')}</div>`:''},
+nfWrite=(f,c={})=>`<h2>情報を書く</h2><div class="nfks" role="radiogroup" aria-label="種類">${NFK.map((t,k)=>`<button type="button" role="radio" data-a="nfKd" data-id="${k}" aria-checked="${k==f.k}">${nfIc(k)}<span>${t}</span></button>`).join('')}</div><div id="nff">${nfFields(f)}</div><div class="fl"><span>写真 <em>なくても​OK</em></span></div><button type="button" class="phk sm" data-a="nfPh">${c.phi||''}写真を​つける</button><p class="nt">自分で​使ったもの、​行った​場所だけ書いてください。​のせる​前に​ココが​確認します。</p><button type="button" class="btn main wd" data-a="nfPut">投稿する</button>`,
+/* 올리기 전 살펴보기. 괜찮으면 null, 아니면 [칸 id, 알릴 말]
+   묻는 글은 막힌 단으로 보낸다. 마지막 판단은 서버가 같은 규칙으로 다시 한다 */
+nfCheck=f=>{
+ const t=s=>String(s||'').trim(),q=/[?？]|(나요|인가요|한가요|은가요|을까요|할까요|될까요|알려\s*주세요|추천해?\s*주세요|도와\s*주세요|궁금해요)[\s.!~ㅠㅜ]*$/;
+ if(t(f.nm).length<2)return['nfnm',f.k%2?'タイトルを​書いてください':'名前を​書いてください'];
+ if(f.k==2&&!t(f.ar))return['nfar','どこにあるか​書いてください。​ネットの​お店なら​「オンライン」と​書きます'];
+ if(t(f.x).length<5)return['nfx',f.k%2?'やり方を​もう​少しだけ書いてください':'よかったところを​もう​少しだけ書いてください'];
+ for(const[i,v]of[['nfnm',f.nm],['nfx',f.x],['nfy',f.y]])if(q.test(t(v)))return[i,'質問のようです。​ここは​使ってみたことを​教える​場所です'];
+ return null
+},
+
+/* ---------- 칭호 안내: 아직 중급 뜨개인이 아닐 때 ---------- */
+// p={edu,eduN,day,row,next}. day 는 들른 날을 모두 합친 수. c.big: 크게 그린 증표 글(ttlHd('mid')), c.ic: 칭호 그림 함수(ttlIc)
+nfGate=(p,c={})=>{
+ const N=n=>Number(n).toLocaleString('en-US'),
+ L=[['eduall','レッスンを​全部終える',p.edu,p.eduN,(n,m)=>`いま${n}個、​全部で​${m}個`],['steady','来た​日が​合わせて​15日',p.day,15,n=>`お休みしても​続きから​数えます。​いま${n}日`],['r1000','編んだ​段が​合わせて​1,000段',p.row,1000,n=>`いま${n}段`]].map(q=>[...q,Math.min(1,q[2]/q[3]||0)]),
+ best=Math.max(...L.map(q=>q[5]));
+ return`<h2>情報を書く</h2><div class="nfbg"><span class="nftg"><i>${c.big||''}</i><b>中級ニッター</b></span><p>この​称号を​もらうと、​情報を​書けます。</p></div><h3 class="nfg1">3つのうち1つで​OKです</h3><ul class="nfgl">${L.map(([k,t,n,m,w,r])=>`<li><span class="nfgi">${c.ic?c.ic(k):''}</span><div><p><b>${t}</b>${best>0&&r==best?'<em>もうすぐ</em>':''}</p><i class="nfbar" aria-hidden="true">${n>0?`<i style="width:${(r*100).toFixed(1)}%"></i>`:''}</i><small>${w(N(Math.min(n,m)),N(m))}</small></div></li>`).join('')}</ul><button type="button" class="btn main wd" data-a="nfEdu">${p.edu<p.eduN&&p.next?`<small>次の​レッスン: ${nfE(p.next)}</small>`:''}${p.edu?'レッスンを​続ける':'最初の​レッスンを​する'}</button><button type="button" class="btn wd" data-a="nfBack">情報を見に行く</button>`
+};
+// 코코가 정리한 기본 정보(서버에 없음). 사람이 적은 정보 뒤에 붙는다. 파는 곳은 사람이 가 본 곳만 받으려고 비워 둔다
+const NFB=[[0,'竹針','すべりにくいので​目が​抜けにくいです。​初めての​人や、​つるつるした​毛糸に​向いています。','細いものは、​強く​力を​かけると​折れることが​あります。'],
+[0,'金属の針','毛糸がよくすべるので​速く​編めて、​細くても​丈夫です。','つるつるした​毛糸だと、​目が​抜けやすいです。'],
+[0,'輪針','丸い​帽子も、​平らな​マフラーも​編めます。​重い​編み地は​コードが​支えてくれます。','輪に​編むときは、​作品のまわりより短い​針を​選びます。'],
+[0,'ウールの毛糸','よく​伸びて​元に​戻るので​編みやすく、​あたたかいです。','洗濯機で​洗うと​縮むことが​あります。​先に​ラベルの​洗濯表示を​見ます。'],
+[0,'コットンの糸','涼しくて​模様がはっきり出ます。​夏服やふきんに​向いています。','ほとんど伸びないので、​最初はかたく​感じるかもしれません。'],
+[0,'アクリルの毛糸','値段が​手ごろで​洗いやすいので、​練習に​向いています。','長く​使うと​毛玉ができることが​あります。'],
+[1,'たくさん​作り目するときの​数え方','20目ごとに​マーカーを​1つかけます。​あとは​マーカーの​間だけ数えれば​OKです。','1段目を​編むときに、​マーカーを​外しながらもう​一度数えます。'],
+[1,'間違えても​少しだけほどく​方法','正しく​編めた​段の​目に、​別の​色の​糸を​通しておきます。​間違えたら、​そこまでほどけば​大丈夫です。','通した​糸を​一緒に​編まないようにします。'],
+[1,'丸まった​コードの​伸ばし方','コードだけを​お湯に​数秒つけて、​まっすぐ伸ばしたまま冷まします。','長くつけると​コードが​傷みます。​木の​針はぬらさず、​やけどに​気を​つけます。'],
+[1,'サイズが​合う​ゲージの​測り方','10cmより大きめに​編み、​完成品と​同じ方法で​洗って​乾かしてから​測ります。','端の​目はゆるいので、​真ん​中を​測ります。'],
+[1,'色むらを​防ぐ方法','ラベルの​ロット番号が​同じ毛糸を、​必要な​分だけ一度に​買います。','番号が​違うときは、​2つの​毛糸を​2段ずつ交互に​編みます。'],
+[1,'初めての​毛糸の​選び方','明るい​色で、​なめらかで、​少し太めの​毛糸を​選びます。​目がよく​見えます。','黒い​毛糸や​毛足の​長い​毛糸は、​目が​見えにくいです。'],
+[3,'ウールニットの​洗い方','水に​ウール用洗剤を​とかして​10分ほどつけ、​押して​水を​切ります。','しぼったり強くこすったりしません。​伸びたり縮んだりすることが​あります。'],
+[3,'ニットの干し方','乾いた​タオルで​巻いて​水気を​取り、​形を​整えて​平らに​干します。','ぬれたまま吊るすと、​重みで​肩が​伸びます。'],
+[3,'ニットの​長期保管','きれいに​洗って​中まで​乾かし、​たたんで​涼しく​乾いた​場所に​置きます。','ハンガーに​長くかけておくと​伸びます。']].map(([k,nm,x,y],i)=>({i:'c'+i,k,nm,ar:'',x,y,n:'ココ',w:'',th:0,t:0,cc:1}));
 // 장면이 늘어도 멈춘 그림을 찾아 번호를 센다
 const stmNo=e=>{const w=STM[e.i],n=(NEWT[e.x||'bchdfg'[e.k]]||[]).findIndex(s=>s[1]==w[1]);return(n<0?w[0]:n)+1};
 // 배우던 수업: 하다 만 수업, 없으면 마친 수업 다음. 시작한 적이 없으면 -1
@@ -1822,75 +1931,105 @@ Object.assign(A,{
   if(gift)setTimeout(()=>toast(`部屋に​置ける​新しい​家具: ${gift}`),2600)
  }
 });
-/* ---------- 코코 정보원: 묻고 알려주는 게시판 ---------- */
-const BDK=['聞きたい','教えます','糸と針'],BD={k:'',l:[],q:null,f:null};
+/* ---------- 코코 정보원: 해 본 사람이 알려 주는 뜨개 정보. 읽기는 누구나, 적기는 중급 뜨개인만 ---------- */
+// q 지금 신고·고마워요를 누르는 글(퀴즈도 쓴다)
+const BD={q:null},NF={k:'',s:'',l:null,n:20,g:'',f:null,b:null,own:0};
 const bdErr=(x,el)=>{
  if(el)el.disabled=false;
  const m=x.message;
- toast(cocoNo(m,x.n,x.d)||(m=='slow'&&x.d?'問題は​1日5つまで​出せます。​明日また​出してください':m=='slow'?'少し待ってからもう​一度お願いします':m=='none'?'削除された​投稿です':m=='full'?'返信がいっぱいです':'うまくいきませんでした。​インターネットを​確認してください'))
+ toast(cocoNo(m,x.n,x.d)||(m=='slow'&&x.d?'問題は​1日5つまで​出せます。​明日また​出してください':m=='slow'?'少し待ってからもう​一度お願いします':m=='ttl'?'「中級ニッター」の​称号があると​書けます':m=='ask'?'質問のようです。​ここは​使ってみたことを​教える​場所です':m=='none'?'削除された​投稿です':m=='full'?'返信がいっぱいです':'うまくいきませんでした。​インターネットを​確認してください'))
 };
-const bdRow=q=>`<button class="bdr" data-a="bdOne" data-id="${q.i}"><span class="bdk k${q.k}">${BDK[q.k]}</span><p>${esc(q.x)}</p>${q.ph?`<img src="${API}boardph?i=${q.i}" alt="" loading="lazy">`:''}<small>${esc(q.n)}、​${agoT(q.t)}<i>返信 ${q.cn}</i><i>ありがとう ${q.th}</i>${fkB(q)}</small></button>`;
-async function bdSheet(more){
- const top=`<h2>ココの情報局</h2><div class="ezt" role="tablist">${['',0,1,2].map(k=>`<button type="button" role="tab" data-a="bdTab" data-id="${k}" aria-selected="${k===BD.k}">${k===''?'すべて':BDK[k]}</button>`).join('')}</div><button class="btn main wd" data-a="bdNew">書く</button>`;
- if(!more)smk('bd',()=>bdSheet()),sheet(top+'<div id="bdl"><p class="muted">読み込み中です</p></div>');
- const k=BD.k;
- try{
-  const r=await api(`board?k=${k}${more?'&b='+BD.l.at(-1).t:''}`);
-  if(BD.k!==k||!$('#bdl'))return;
-  BD.l=more?[...BD.l,...r.l]:r.l;
-  const l=BD.l.filter(q=>!tkNo(q.w));
-  $('#bdl').innerHTML=l.length?l.map(bdRow).join('')+(r.more?'<button class="btn wd" data-a="bdMore">もっと見る</button>':''):'<div class="bde"><b>まだ​投稿が​ありません</b><p>編んでいて​困ったこと、​使ってよかった​毛糸、​見つけた​コツを、​最初の​投稿に​書いてみてください。</p></div>'
- }catch(x){
-  if(more)return bdErr(x);
-  const e=$('#bdl');
-  if(e)e.innerHTML='<p class="muted">投稿を​読み込めませんでした。</p><button class="btn wd" data-a="bd">もう​一度読み込む</button>'
+
+const nfC=()=>({ph:q=>`${API}boardph?i=${q.i}`,ago:agoT,tag:k=>TTL[k]?ttlTag(k):'',ic:ttlIc,big:ttlHd('mid'),coco:coS(),phi:PHI,rp:new Set([...RPD].filter(k=>k[0]=='b').map(k=>k.slice(1)))}),
+nfG=()=>nfGroup([...(NF.l||[]).filter(q=>!tkNo(q.w)),...NFB]),
+nfO=()=>({k:NF.k,s:NF.s}),
+// 많아지면 스무 개씩 보여 준다
+nfL=()=>{const G=nfG(),n=nfFind(G,NF.k,NF.s).length,h=nfRows(G,nfO(),nfC());if(n<=NF.n)return h;const e=document.createElement('div');e.innerHTML=h;[...e.children].slice(NF.n).forEach(q=>q.remove());return e.innerHTML+'<button type="button" class="btn wd nfm" data-a="nfMore">もっと見る</button>'},
+nfDraw=()=>{const e=$('#nfl');if(e)e.innerHTML=nfL()},
+nfMid=()=>NF.own||!!ttlS().got.mid||TTLOK.mid();
+async function bdSheet(keep){
+ if(!keep)NF.n=20;
+ smk('bd',()=>bdSheet(1)),sheet(nfList([],nfO(),nfC()));
+ $('#nfl').innerHTML=NF.l?nfL():'<p class="muted">読み込み中です</p>';
+ $('#nfs').oninput=e=>{NF.s=e.target.value;NF.n=20;if(NF.l)nfDraw()};
+ if(keep&&NF.l)return;
+ try{const r=await api('board?f=1');NF.l=r.l;NF.own=r.own;nfDraw()}catch(x){
+  const e=$('#nfl');
+  if(e&&!NF.l)e.innerHTML='<p class="muted">情報を​読み込めませんでした。</p><button class="btn wd" data-a="bd">もう​一度読み込む</button>'
  }
 }
-function bdPage(){
- const q=BD.q,no=S.town;
- smk('bdp',bdPage),sheet(`<h2>${BDK[q.k]}</h2><p class="muted">${esc(q.n)}, ${agoT(q.t)}</p><p class="bdx">${esc(q.x)}</p>${q.ph?`<img class="bdp" src="${API}boardph?i=${q.i}" alt="投稿の写真">`:''}${fkP(q,FKH)}<div class="row">${q.my?'':`<button class="btn" data-a="bdTh" aria-pressed="${q.ty}">ありがとう ${q.th}</button>`}${RPD.has('b'+q.i)?'<button class="btn" disabled>通報しました</button>':`<button class="btn" data-a="${q.my?'bdDel':'bdRep'}">${q.my?'消す':'通報する'}</button>`}</div><h3>返信 ${q.c.length}件</h3>${q.c.filter(c=>!tkNo(c.w)).map(c=>`<div class="bdc"><small>${esc(c.n)}, ${agoT(c.t)}${RPD.has('b'+c.i)?'':`<button data-a="${c.my?'bdDel':'bdRep'}" data-id="${c.i}">${c.my?'消す':'通報'}</button>`}</small><p>${esc(c.x)}</p></div>`).join('')}${no?`<label class="f">返信<textarea id="bdt" maxlength="300" rows="3" oninput="BD.dr=[BD.q.i,this.value]">${BD.dr?.[0]==q.i?esc(BD.dr[1]):''}</textarea></label><button class="btn main wd" data-a="bdRe" style="margin-bottom:8px">返信する</button>`:'<p class="muted">家を​建てると​返信できます。</p>'}<button class="btn wd" data-a="bd">一覧へ</button>`)
+function nfPage(){
+ const g=nfG().find(g=>g.i==NF.g);
+ if(!g)return bdSheet(1);
+ smk('nfi',nfPage),sheet(nfItem(g,nfC()))
+}
+function nfGateS(){
+ const e=EDU.find(e=>!S.edu?.[e.i]);
+ sheet(nfGate({edu:EDU.filter(e=>S.edu?.[e.i]).length,eduN:EDU.length,day:uqDays(),row:ttlRows(),next:e?.t||''},nfC()))
+}
+// 쓰기 창에 적은 것을 모아 둔다(갈래를 바꿔도, 안 올라가도 그대로)
+const nfTake=()=>{for(const[k,i]of[['nm','nfnm'],['ar','nfar'],['x','nfx'],['y','nfy']]){const e=$('#'+i);if(e)NF.f[k]=e.value}return NF.f};
+function nfForm(){
+ sheet(nfWrite(NF.f,nfC()));
+ if(NF.b)phOn($('#sheet [data-a=nfPh]'),NF.b);
+ $('#nff').oninput=e=>{
+  const t=e.target,q=t.closest('.nfd'),c=$('#'+t.id+'c');
+  q.classList.remove('bad');
+  q.querySelector('.nfer').hidden=true;
+  if(c)c.textContent=`${t.value.length}/${t.maxLength}`;
+  if(t.id=='nfnm')$('#nfsg').innerHTML=nfSug(nfG(),NF.f.k,t.value)
+ }
 }
 Object.assign(A,{
  async qpMore(q,e,el){if(el.disabled)return;el.disabled=true;await qpLoad(1)},
  bd(){bdSheet()},
- bdTab(k){BD.k=k===''||k==null?'':+k;bdSheet()},
- async bdMore(q,e,el){if(el.disabled)return;el.disabled=true;await bdSheet(1);el.disabled=false},
- async bdOne(i){const k=shK;try{const q=await api('board?i='+i);if(!$('#sheet').open||shK!=k)return;BD.q=q;bdPage()}catch(x){bdErr(x)}},
- bdNew(){
+ nfTab(k){NF.k=k===''||k==null?'':+k;NF.n=20;document.querySelectorAll('.nftb button').forEach(b=>b.setAttribute('aria-selected',b.dataset.id===String(NF.k)));if(NF.l)nfDraw()},
+ nfMore(){NF.n+=20;nfDraw()},
+ nfOne(i){NF.g=i;nfPage()},
+ nfBack(){bdSheet(1)},
+ nfAsk(){spkOff();eduSheet()},
+ nfEdu(){const i=EDU.findIndex(e=>!S.edu?.[e.i]);i<0?eduSheet():A.edGo(i)},
+ nfNew(i){
   if(!S.town)return joinSheet();
-  BD.f=null;
-  const k=BD.k===''?0:BD.k;
-  sheet(`<h2>書く</h2><div class="ezt bdq" role="radiogroup" aria-label="投稿の種類">${BDK.map((t,i)=>`<button type="button" role="radio" data-a="bdKd" data-id="${i}" aria-checked="${i==k}" aria-selected="${i==k}">${t}</button>`).join('')}</div><div class="fl">内容<small id="bdc">0/600</small></div><textarea id="bdt" class="bta" maxlength="600" rows="6" aria-label="内容"></textarea><button class="phk sm" data-a="bdPh">${PHI}写真を​つける</button><p class="nt">載せる​前に​ココが​文章を​確認します。​あみもりのみんなが​見られます。​買った​編み図や​本の​写真は​載せないで​ください。</p><button class="btn main wd" data-a="bdPut">投稿する</button>`)
+  if(!nfMid())return nfGateS();
+  const g=i&&nfG().find(g=>g.i==i);
+  if(g||!NF.f)NF.f={k:g?g.k:NF.k===''?0:NF.k,nm:g?g.nm:'',ar:g?g.ar:'',x:'',y:''},NF.b=null;
+  nfForm()
  },
- bdKd(k){
-  for(const b of document.querySelectorAll('.bdq button')){b.setAttribute('aria-checked',b.dataset.id==k);b.setAttribute('aria-selected',b.dataset.id==k)}
- },
- async bdPh(q,e,el){
+ nfKd(k){const f=nfTake();f.k=+k;document.querySelectorAll('.nfks button').forEach(b=>b.setAttribute('aria-checked',b.dataset.id==k));$('#nff').innerHTML=nfFields(f)},
+ nfPick(i){const g=nfG().find(g=>g.i==i);if(!g)return;$('#nfnm').value=g.nm;if($('#nfar'))$('#nfar').value=g.ar;$('#nfsg').innerHTML=''},
+ async nfPh(q,e,el){
   const f=(await ask('image/*'))[0];
   if(!f)return;
-  try{let b;for(const m of[1000,800,600,420]){b=(await shrink(f,m)).b;if(b.size<150000)break}BD.f=b;phOn(el,b)}catch(x){toast('この​写真は​開けませんでした')}
+  try{let b;for(const m of[1000,800,600,420]){b=(await shrink(f,m)).b;if(b.size<150000)break}NF.b=b;phOn(el,b)}catch(x){toast('この​写真は​開けませんでした')}
  },
- async bdPut(q,e,el){
-  const x=$('#bdt').value.trim();
-  if(!x)return $('#bdt').focus();
+ async nfPut(q,e,el){
+  const f=nfTake(),no=nfCheck(f);
+  if(no){const t=$('#'+no[0]),m=$('#'+no[0]+'e');m.textContent=no[1];m.hidden=false;t.closest('.nfd').classList.add('bad');t.focus();return hap('no')}
   el.disabled=true;
-  const f=BD.f;
   try{
-   const r=await api('board',{op:'new',k:+$('.bdq [aria-checked=true]').dataset.id,x});
+   const r=await api('board',{op:'info',mid:nfMid()?1:0,k:f.k,nm:f.nm,ar:f.ar,x:f.x,y:f.y});
    let bad=0;
-   if(f)try{await api('boardph?i='+r.i,f,1);r.ph=1}catch(x){bad=1}BD.f=null;
-   BD.q=r;
-   BD.k='';
+   if(NF.b)try{await api('boardph?i='+r.i,NF.b,1);r.ph=1}catch(x){bad=1}
+   NF.f=NF.b=null;
+   NF.l=[r,...NF.l||[]];
+   NF.g=nfKey(r);
    hap('ok');
    toast(bad?'投稿しましたが、​写真はのせられませんでした':'投稿しました');
-   bdPage()
+   nfPage()
   }catch(x){bdErr(x,el)}
  },
- async bdRe(q,e,el){
-  const x=$('#bdt').value.trim();
-  if(!x)return $('#bdt').focus();
+ async nfTh(i,e,el){
+  if(!S.town)return joinSheet();
+  const q=NF.l.find(q=>q.i==i);
+  if(!q)return;
   el.disabled=true;
-  try{BD.q=await api('board',{op:'re',i:BD.q.i,x});BD.dr=null;$('#bdt').value='';hap('ok');bdPage()}catch(x){bdErr(x,el)}
+  try{Object.assign(q,await api('board',{op:'th',i}));el.textContent=`役に​立った ${q.th}`;el.setAttribute('aria-pressed',q.ty);el.disabled=false;hap('tick')}catch(x){bdErr(x,el)}
+ },
+ nfRep(i){const q=NF.l.find(q=>q.i==i);if(q)rpSheet('b'+i,q.n,q.x,r=>api('board',{op:'rep',i,...r}))},
+ async nfDel(i,e,el){
+  if(!twice(el,'もう一度'))return;
+  try{await api('board',{op:'del',i});NF.l=NF.l.filter(q=>q.i!=i);toast('削除しました');nfPage()}catch(x){bdErr(x,el)}
  },
  async bdTh(q,e,el){
   if(!S.town)return joinSheet();
@@ -1904,11 +2043,7 @@ Object.assign(A,{
    hap('tick')
   }catch(x){bdErr(x,el)}
  },
- async bdDel(c,e,el){
-  if(!twice(el,'もう一度'))return;
-  try{await api('board',{op:'del',i:BD.q.i,...c?{c}:{}});if(c){BD.q.c=BD.q.c.filter(v=>v.i!=c);bdPage()}else{toast('削除しました');bdSheet()}}catch(x){bdErr(x,el)}
- },
- bdRep(c){const q=BD.q,v=c?q.c.find(v=>v.i==c):q;if(v)rpSheet('b'+v.i,v.n,v.x,r=>api('board',{op:'rep',i:q.i,...c?{c}:{},...r}))}
+ bdRep(c){const q=BD.q;if(q)rpSheet('b'+q.i,q.n,q.x,r=>api('board',{op:'rep',i:q.i,...r}))}
 });
 /* ---------- 세어 보기 퀴즈: 사람이 자기 뜨개 사진을 올리면 다른 사람이 세어서 맞힌다. 코코가 낸 그림 문제도 여섯 개 있다.
    틀려도 잃는 것은 없다. 맞힌 문제가 여섯 개면 드문 보물(황금 단수링)이 나타난다 ---------- */

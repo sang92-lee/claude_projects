@@ -17,7 +17,7 @@ function ptSheet(id){
  const l=p.parts||[],u=U(p),sg=PT[ptKind(kindOf(p))].filter(n=>!l.some(q=>q.n==n));
  smk('pt',()=>P(id)?ptSheet(id):close()),sheet(`<h2>Count by part</h2><p>${l.length?'Choose the part you\'re knitting, and each row you tap counts toward both the part and the whole.':'When you knit in parts, like fronts and sleeves, each one gets its own count. The total keeps going up too.'}</p>
  ${l.length?`<div class="grp ptl">${l.map(q=>`<div class="gr pt${q.id==p.part?' on':''}"><button class="ptn" data-a="ptPick" data-id="${q.id}" data-p="${id}" aria-pressed="${q.id==p.part}"><i></i><span><b>${esc(q.n)}</b><small>${q.g?q.v>=q.g?'All done':`${r1(q.g-q.v)}${u} to go`:q.id==p.part?'Knitting now':'Tap to count this part'}</small></span></button><button class="pts" data-a="ptAdd" data-id="${q.id}" data-p="${id}" data-d="-1" aria-label="Remove one from ${esc(q.n)}">−</button><button class="ptv" data-a="ptEd" data-id="${q.id}" data-p="${id}" aria-label="Edit ${esc(q.n)}">${q.v}${q.g?`<small>/${q.g}</small>`:''}</button><button class="pts" data-a="ptAdd" data-id="${q.id}" data-p="${id}" data-d="1" aria-label="Add one to ${esc(q.n)}">+</button></div>`).join('')}</div>${p.part?`<button type="button" class="lkp" data-a="ptPick" data-id="" data-p="${id}">Just count the whole thing</button>`:''}`:''}
- <h3>Add a part</h3>${sg.length?`<div class="pick">${sg.map(n=>`<button type="button" data-a="ptNew" data-id="${id}" data-n="${n}">${n}</button>`).join('')}</div>`:''}<form data-mf="pt" data-id="${id}"><div class="mrow m2"><label class="f">Type my own<input name="n" maxlength="14" required placeholder="Pocket"></label><button class="btn">Add</button></div></form>`)
+ <h3>Add a part</h3>${sg.length?`<div class="pick">${sg.map(n=>`<button type="button" data-a="ptNew" data-id="${id}" data-n="${n}">${n}</button>`).join('')}</div>`:''}<form data-mf="pt" data-id="${id}"><div class="mrow m2"><label class="f">Type it in<input name="n" maxlength="14" required placeholder="Pocket"></label><button class="btn">Add</button></div></form>`)
 }
 function ptMake(p,n){const q={id:uid(),n,v:0,g:0};(p.parts||=[]).push(q);if(!ptNow(p))p.part=q.id;save();panel();hap('ok');ptSheet(p.id)}
 // 단이 오르내릴 때 지금 부위도 같이
@@ -280,7 +280,7 @@ Object.assign(A,{
 setTimeout(binClean,5000);
 
 // 내 바늘: 가진 바늘을 적어 둔다. 같은 바늘을 또 사지 않게
-const NDK={k:'Needles',r:'Circular',c:'Crochet hook'};
+const NDK={k:'Needles',r:'Circular needles',c:'Crochet hook'};
 const ndBox=()=>{
  const L=(S.ndl||[]).slice().sort((a,b)=>'krc'.indexOf(a.t)-'krc'.indexOf(b.t)||a.mm-b.mm);
  return`${ndJar(L)}${L.length?`<p class="muted ptx">${L.length} needles. Tap one to edit it.</p>`:''}${L.length?ndRows(L):'<p class="muted ndp0">List the needles you own so you don\'t buy the same one twice.</p>'}`
@@ -330,8 +330,28 @@ const ndHits=(q,L)=>{
 // 사진 칸. 사진이 바뀌면 이 줄만 갈아 끼운다: $('#sheet .ndph').outerHTML=ndPhRow(주소)
 const ndPhRow=ph=>`<div class="ndl1 ndph"><span>Photo</span>${ph?`<img src="${esc(ph)}" alt="Needle photo"><button type="button" class="ndb" data-a="ndPh">Replace</button><button type="button" class="ndb" data-a="ndPhX">Delete</button>`:'<button type="button" class="ndb" data-a="ndPh" data-id="cam">Take</button><button type="button" class="ndb" data-a="ndPh">Choose</button>'}</div>`;
 
+// 굵기 목록. 표에 없는 굵기(3.25mm 같은 것)는 제자리에 끼운다
+const NDS=[.5,.6,.75,.9,1,1.25,1.5,1.75,2,2.1,2.25,2.3,2.4,2.5,2.7,2.75,3,3.25,3.3,3.5,3.6,3.75,3.9,4,4.2,4.5,4.8,5,5.5,6,6.5,7,8,9,10,12,15,20],
+ndMm=v=>[...new Set([...NDS,...(+v>0?[+v]:[])])].sort((a,b)=>a-b).map(m=>`<option value="${m}" ${+m==+v?'selected':''}>${m}mm</option>`).join('')+'<option value="x">Type it in</option>',
+// 직접 적기를 고르면 그 옆에 숫자 칸이 생긴다
+ndMx=()=>{const q=$('#nd_mm');$('#nd_mx')?.remove();if(q.value=='x'){q.insertAdjacentHTML('afterend','<input id="nd_mx" inputmode="decimal" maxlength="5" autocomplete="off" placeholder="2.25" aria-label="Size (mm)">');$('#nd_mx').focus()}},
+ndMv=()=>{const v=$('#nd_mm').value;if(v!='x')return v;const n=Math.round(parseFloat($('#nd_mx').value.replace(',','.'))*100)/100;return n>=.3&&n<=30?String(n):''};
+// 사진에서 읽기: 눌러야만 보낸다. 큰 사진은 창이 떠 있는 동안만 들고 있는다
+let ndBig=null;
+const ndAi=m=>`<div class="ndai">${m?`<p class="ndm1" role="status">${m}</p>`:`<button type="button" class="btn wd" data-a="ndRead">Read name and size from photo</button><p class="muted">Tapping sends this photo to Anthropic, the maker of Claude. They may keep it for up to 30 days.</p>`}</div>`,
+ndAiPut=m=>{$('#sheet .ndai')?.remove();if(m!=null)$('#sheet .ndph')?.insertAdjacentHTML('afterend',ndAi(m))},
+// 읽은 이름("ChiaoGoo Red Lace")을 모델 목록의 이름으로. 목록에 없으면 읽은 그대로
+ndName=s=>{
+ const z=q=>q.toLowerCase().replace(/[^a-z0-9]/g,''),v=z(s);
+ let b='',n=0;
+ for(const m of NDM){
+  const[a,...w]=m[2].split(' ').filter(q=>/^[a-z]{3,}$/.test(q)),k=w.filter(q=>v.includes(q)).length;
+  if(a&&v.includes(a)&&(!w.length||k)&&1+k>n)b=m[0],n=1+k
+ }
+ return b||s
+};
 // 창 안의 글. sheet(ndForm(n,NDM,id)) 로 쓴다
-const ndForm=(n,L,id)=>`<h2>${id?'Edit needle':'Add a needle'}</h2><div class="ndf" data-id="${id||''}"><div class="ndm"><label for="nd_md">Which needle is it? <small>Optional</small></label><div class="ndmi"><input id="nd_md" maxlength="30" value="${esc(n.md||'')}" placeholder="Tulip Etimo" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button type="button" class="ndx" data-a="ndMd" data-id="" aria-label="Clear name">×</button></div><div class="ndms" hidden></div></div><div class="ezt" role="tablist" aria-label="Needle type">${Object.entries(NDK).map(([k,v])=>`<button type="button" role="tab" data-a="ndK" data-id="${k}" aria-selected="${k==n.t}">${ndIc(k)}${v}</button>`).join('')}</div><label class="ndl1"><span>Thickness</span><select id="nd_mm">${NDL.map(r=>`<option value="${r[0]}" ${r[0]==n.mm?'selected':''}>${r[0]}mm</option>`).join('')}</select></label><p class="ndop">Everything below is optional</p><div class="ndl2"><label class="ndl1"><span>Length</span><input id="nd_len" maxlength="12" value="${esc(n.len||'')}" placeholder="80cm" autocomplete="off"></label><label class="ndl1"><span>Notes</span><input id="nd_note" maxlength="30" value="${esc(n.note||'')}" placeholder="Bamboo, two sets" autocomplete="off"></label></div><div class="ndl1"><span>Color</span><div class="ndc">${NDC.map(([c,nm])=>`<button type="button" data-a="ndC" data-id="${c}" aria-pressed="${c==ndCo(n)}" aria-label="${nm}" style="background:${c}"></button>`).join('')}</div></div>${ndPhRow(n.ph)}</div><button class="btn main wd" data-a="ndSave">Save</button>${id?'<button class="btn wd" data-a="ndDel">Remove from list</button>':''}`;
+const ndForm=(n,L,id)=>`<h2>${id?'Edit needle':'Add a needle'}</h2><div class="ndf" data-id="${id||''}"><div class="ndm"><label for="nd_md">Which needle is it? <small>Optional</small></label><div class="ndmi"><input id="nd_md" maxlength="30" value="${esc(n.md||'')}" placeholder="Tulip Etimo" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button type="button" class="ndx" data-a="ndMd" data-id="" aria-label="Clear name">×</button></div><div class="ndms" hidden></div></div><div class="ezt" role="tablist" aria-label="Needle type">${Object.entries(NDK).map(([k,v])=>`<button type="button" role="tab" data-a="ndK" data-id="${k}" aria-selected="${k==n.t}">${ndIc(k)}${v}</button>`).join('')}</div><label class="ndl1"><span>Thickness</span><select id="nd_mm">${ndMm(n.mm)}</select></label><p class="ndop">Everything below is optional</p><div class="ndl2"><label class="ndl1"><span>Length</span><input id="nd_len" maxlength="12" value="${esc(n.len||'')}" placeholder="80cm" autocomplete="off"></label><label class="ndl1"><span>Notes</span><input id="nd_note" maxlength="30" value="${esc(n.note||'')}" placeholder="Bamboo, two sets" autocomplete="off"></label></div><div class="ndl1"><span>Color</span><div class="ndc">${NDC.map(([c,nm])=>`<button type="button" data-a="ndC" data-id="${c}" aria-pressed="${c==ndCo(n)}" aria-label="${nm}" style="background:${c}"></button>`).join('')}</div></div>${ndPhRow(n.ph)}</div><button class="btn main wd" data-a="ndSave">Save</button>${id?'<button class="btn wd" data-a="ndDel">Remove from list</button>':''}`;
 
 // 목록 펴기·접기
 const ndOpen=(on,L)=>{const i=$('#nd_md'),b=$('#sheet .ndms');if(!b)return;b.hidden=!on;if(on){b.innerHTML=ndHits(i.value,L);b.scrollTop=0}};
@@ -360,27 +380,51 @@ const ndRow=n=>{
 ndRows=L=>`<div class="ndls nd1">${L.map(ndRow).join('')}</div>`;
 function ndSheet(id){
  const n=(S.ndl||[]).find(q=>q.id==id)||{t:'k',mm:'4'};
+ ndBig=null;
  smk('nd',()=>ndSheet(id));
  sheet(ndForm(n,NDM,id))
 }
 ndWire(NDM);
+document.addEventListener('change',e=>{if(e.target.id=='nd_mm')ndMx()});
 Object.assign(A,{
  ndEd(id){ndSheet(id)},
  ndK(k){ndTab(k)},
  ndMd(i,e,el){ndPut(el,NDM)},
- // 사진 한 장: 작게 줄여서 바늘에 붙인다. 굵기를 읽어 주지는 않는다
+ // 사진 한 장: 작게 줄여서 바늘에 붙인다. 글자를 읽는 건 단추를 눌렀을 때만
  async ndPh(k){
   const[f]=await ask('image/*',0,k=='cam');if(!f)return;
   const{b}=await shrink(f,220),u=await new Promise(r=>{const q=new FileReader();q.onload=()=>r(q.result);q.readAsDataURL(b)}),w=$('#sheet .ndph');
-  if(w)w.outerHTML=ndPhRow(u)
+  if(!w||!w.isConnected)return;
+  w.outerHTML=ndPhRow(u);
+  ndAiPut(null);
+  ndBig=f;
+  if(S.fk&&!aiOn)try{aiOn=(await api('yarn')).on}catch(e){}
+  if(aiOn&&S.fk&&ndBig==f)ndAiPut('')
  },
- ndPhX(){const w=$('#sheet .ndph');if(w)w.outerHTML=ndPhRow('')},
+ async ndRead(){
+  const f=ndBig,x=$('#sheet .ndf');
+  if(!f||!x)return;
+  ndAiPut('Reading the photo');
+  let r=null,er='';
+  try{let b;for(const k of[1200,900,600]){b=(await shrink(f,k)).b;if(b.size<680000)break}r=(await api('needle',b,1,80000)).nd}catch(e){er=e.message}
+  // 그사이 창을 닫았거나 사진을 바꿨다
+  if(ndBig!=f||!x.isConnected)return;
+  if(!r)return ndAiPut({many:'That’s all the photos for today. Please choose by hand',net:'Can\'t reach the forest. Please check your internet'}[er]||'Couldn’t read the photo just now. Please choose by hand');
+  const g=[],i=$('#nd_md'),l=$('#nd_len');
+  if(r.n){g.push('Name');if(!i.value.trim())i.value=ndName(r.n)}
+  if(r.t){g.push('Type');ndTab(r.t)}
+  if(r.mm){g.push('Thickness');$('#nd_mm').innerHTML=ndMm(r.mm);ndMx()}
+  if(r.cm){g.push('Length');if(!l.value.trim())l.value=r.cm+'cm'}
+  ndAiPut(!g.length?'No text could be read. Try a close photo of the side with the size':r.mm?`Read from the photo: ${g.join(', ')}. Please check it`:`Read from the photo: ${g.join(', ')}. The size wasn’t visible, so please choose it`)
+ },
+ ndPhX(){ndBig=null;ndAiPut(null);const w=$('#sheet .ndph');if(w)w.outerHTML=ndPhRow('')},
  ndSave(){
+  if(!ndMv()){toast('Enter the size as a number, like 2.25');return $('#nd_mx').focus()}
   const f=$('#sheet .ndf'),
   id=f.dataset.id,
   o={
    t:f.querySelector('[aria-selected=true]').dataset.id,
-   mm:$('#nd_mm').value,
+   mm:ndMv(),
    len:$('#nd_len').value.trim(),
    note:$('#nd_note').value.trim(),
    md:$('#nd_md').value.trim(),

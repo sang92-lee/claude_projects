@@ -2763,6 +2763,7 @@ const TTL={
  steady:{n:'꾸준 뜨개인',h:'뜬 날이 모두 30일이 되면 받아요'},
  r100:{n:'백 단 뜨개인',h:'모두 100단을 뜨면 받아요'},
  r1000:{n:'천 단 장인',h:'모두 1,000단을 뜨면 받아요',t:1},
+ mid:{n:'중급 뜨개인',h:'수업을 모두 끝내거나, 들른 날이 모두 15일이 되거나, 모두 1,000단을 뜨면 받아요',t:1},
  r10000:{n:'만 단 전설',h:'모두 10,000단을 뜨면 받아요',t:2},
  owl:{n:'밤뜨개 올빼미',h:'밤 11시 넘어 뜬 날이 열 번이면 받아요'},
  dawn:{n:'새벽 뜨개인',h:'아침 7시 전에 뜬 날이 열 번이면 받아요'},
@@ -2819,6 +2820,7 @@ ttlIc=k=>{
  return`<svg viewBox="0 0 32 32" aria-hidden="true">${({
   new:()=>s('M16 27V15')+f('M16 16Q6 17 5 8Q15 6 16 16Z','#A9CF8B')+f('M16 14Q17 5 27 6Q26 16 16 14Z','#C5E0A8')+s('M9 27H23'),
   first:()=>s('M4 22L28 13',5)+'<path d="M4 22L28 13" stroke="#E6BE8E" stroke-width="2" stroke-linecap="round"/>'+'<path d="M12 27C10 12 13 7 17 8C21 9 20 18 18 26" fill="none" stroke="#6B4636" stroke-width="6" stroke-linecap="round"/><path d="M12 27C10 12 13 7 17 8C21 9 20 18 18 26" fill="none" stroke="#EE93A6" stroke-width="3" stroke-linecap="round"/>',
+  mid:()=>s('M3.500 28L22 4',4.6)+'<path d="M3.500 28L22 4" stroke="#E6BE8E" stroke-width="1.800" stroke-linecap="round"/><circle cx="22.500" cy="3.800" r="2.600" fill="#F2C25B" stroke="#6B4636" stroke-width="1.800"/>'+s('M19 27.500Q24.500 30.500 29 26.500',1.8)+f('M22.500 12.500Q27 12 30.500 7.500L31 12.500Q28 15 24 15Z','#D9616F')+f('M22.500 13.500Q27 14 30.500 19L26.500 20.500Q25.500 17 22 15.500Z','#D9616F')+'<circle cx="14.500" cy="18" r="10.500" fill="#9CC4DE" stroke="#6B4636" stroke-width="2"/>'+'<path d="M10 10.800Q14.500 9 19 10.800M6 19.500Q6.500 24 10.500 26.500M18 26.800Q22 24.500 23 20" fill="none" stroke="#6FA3C4" stroke-width="1.300" stroke-linecap="round"/>'+f('M4.800 13.400Q14.500 10 24.200 13.400L24.900 17Q14.500 13.500 4.100 17Z','#D9616F')+s('M8.900 18.300L12 19.300M20.100 18.300L17 19.300',1.7)+e(10.9,21.600,18.1)+s('M13.200 24.900Q14.500 23.900 15.800 24.900',1.5),
   steady:()=>f('M6 8H26V27H6Z','#FFFDF6')+f('M6 8H26V13H6Z','#EE93A6')+s('M11 5V10M21 5V10')+s('M11 20L15 23.500L21 17',2.4),
   r100:()=>v(12,'#EE93A6')+v(21,'#FBD0D8'),
   r1000:()=>v(8,'#EE93A6')+v(16,'#FFF1DC')+v(24,'#EE93A6'),
@@ -3000,7 +3002,7 @@ const TTLG=[
  ['단수',['first','r100','r500','r1000','r5000','r10000','day1','day100','frog','frog10']],
  ['뜬 날과 시간',['steady','d7','d100','d365','long1','long3','owl','dawn']],
  ['바늘과 작품',['hook','ndl','both','done','done10','goal','octo','rest3','kinds','parts','yarn','yarn50']],
- ['페이스와 수업',['pace','pace30','fast','zap','turtle','edu1','eduall','quiz']],
+ ['페이스와 수업',['pace','pace30','fast','zap','turtle','edu1','eduall','mid','quiz']],
  ['마을과 친구',['new','doo','pal','pal1','pal5','coco','coco30','dex10','tree']],
  ['특별한 날',['xmas','ny','back']]
 ],
@@ -3027,6 +3029,7 @@ TTLOK={
  steady:()=>Object.values(S.days||{}).filter(d=>d.rows>0).length>=30,
  r100:()=>ttlRows()>=100,
  r1000:()=>ttlRows()>=1000,
+ mid:()=>TTLOK.eduall()||uqDays()>=15||ttlRows()>=1000,
  r10000:()=>ttlRows()>=10000,
  owl:()=>ttlS().owl.length>=10,
  dawn:()=>ttlS().dawn.length>=10,

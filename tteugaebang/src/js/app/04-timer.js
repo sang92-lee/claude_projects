@@ -15,7 +15,7 @@ function pcAdd(p,s,d){
  if(!p||U(p)=='cm'||!(d>=1)||s<60)return 0;
  const v=Math.round(s/d);
  if(v<3||v>3600)return 0;
- (p.pc||=[]).push([Date.now(),v,Math.round(d)]);
+ (p.pc||=[]).push([Date.now(),v,Math.round(d),...p.co?[p.co]:[]]);
  p.pc=p.pc.slice(-80);
  delete p.pq;
  return v

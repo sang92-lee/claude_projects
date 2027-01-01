@@ -1,0 +1,90 @@
+/* 코코 정보원: 물건별 정보 모음. 색은 앱 토큰만, 움직임 없음 */
+.nfp{margin:-4px 0 14px}
+#sheet .nftb{flex-wrap:wrap;margin-bottom:10px}
+#sheet .nftb button{flex:1 1 auto;min-width:44px;padding:0 7px;white-space:nowrap}
+.nfc{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;margin:0 0 10px;padding:14px;border:0;border-radius:var(--nw1);background:var(--grp);color:var(--ink);font-family:var(--f)}
+.nfc:nth-child(even){border-radius:var(--nw2)}
+.nfi{flex:none;display:grid;place-items:center;width:56px;height:56px;border-radius:17px 15px 18px 14px;background:var(--warm);overflow:hidden}
+.nfi.k0{background:var(--chip)}.nfi.k2{background:var(--rose)}.nfi.k3{background:var(--soft)}
+.nfi svg{width:38px;height:38px}.nfi img{width:100%;height:100%;object-fit:cover}
+.nft{flex:1;min-width:0;display:block}
+.nft b{display:block;font:700 16.5px/23px var(--f);overflow-wrap:anywhere}
+.nft small{display:block;font:500 13px/19px var(--f);color:var(--sub);overflow-wrap:anywhere}
+.nfx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:3px 0 5px;font:500 15px/22px var(--f);overflow-wrap:anywhere}
+/* 정보 적기는 목록이 길어도 늘 아래에 보인다 */
+.nfft{position:sticky;bottom:0;z-index:2;margin:0 -20px calc(-24px - var(--sb));padding:8px 20px calc(14px + var(--sb));background:var(--dbg,var(--card))}
+.btn.nfm{margin-top:4px}
+.nfq{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:48px;padding:8px 4px;color:var(--sub);font:500 14px/20px var(--f);text-align:center}
+.nfq b{color:var(--berry);font-weight:700}
+.nfq svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.nfe{padding:22px 12px 26px;text-align:center}
+.nfe b{display:block;font:700 17px/25px var(--f);overflow-wrap:anywhere}
+.nfe p{margin:5px auto 0;max-width:300px;font-size:15px;line-height:1.55;color:var(--sub);text-wrap:balance}
+.nfco{display:block;margin-bottom:8px}.nfco svg,.nfco canvas{width:76px;height:83px}
+/* 물건 화면 */
+.nfh{display:flex;align-items:center;gap:14px;margin:4px 0 16px}
+.nfh>div{min-width:0}#sheet .nfh h2{margin:0;padding:0;overflow-wrap:anywhere}
+.nfh small{font:500 13.5px/20px var(--f);color:var(--sub);overflow-wrap:anywhere}
+.nfr{margin:0 0 12px;padding:16px 16px 10px;border-radius:var(--nw1);background:var(--grp)}
+.nfr:nth-of-type(even){border-radius:var(--nw2)}
+.nfg{margin:0;font:500 16px/25px var(--f);overflow-wrap:anywhere}
+.nfg+.nfg{margin-top:12px}
+.nfg i{display:block;font:700 13px/20px var(--f);color:var(--green)}
+.nfg.no i{color:var(--berry)}
+.nfph{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:14px;margin-top:12px}
+.nfw{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:14px 0 8px;font-size:14px;line-height:20px}
+.nfw>b{font-weight:600;overflow-wrap:anywhere}.nfw small{color:var(--sub);font-size:13px}
+.nfw .ttl{--td:24px;font-size:12.5px;margin-top:5px}
+.nfb{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nfb .btn{min-height:44px;padding:0 16px;font-size:14.5px;border-radius:22px}
+.nfth{font:600 14.5px/44px var(--f);color:var(--sub)}
+.nfz{min-width:56px;min-height:44px;padding:0 8px;color:var(--sub);font:500 14px var(--f)}
+.nfz:disabled{opacity:.7}
+/* 쓰기 창 */
+.nfks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 6px}
+.nfks button{display:flex;align-items:center;gap:9px;min-width:0;min-height:54px;padding:7px 12px;border-radius:var(--nw1);background:var(--grp);color:var(--ink);font:600 15px/20px var(--f);text-align:left}
+.nfks button:nth-child(even){border-radius:var(--nw2)}
+.nfks span{min-width:0;overflow-wrap:anywhere}
+.nfks svg{flex:none;width:30px;height:30px}
+.nfks button[aria-checked=true]{background:var(--rose);box-shadow:inset 0 0 0 2px var(--main);font-weight:700}
+.nfd .bta,:root.night .nfd .bta{border:1.5px solid transparent;background:var(--grp);color:var(--ink);line-height:1.5}
+.nfd input.bta{min-height:50px;padding:0 14px}
+.nfd .bta:focus{outline:0;border-color:var(--main)}
+.nfd .bta::placeholder{color:var(--sub);opacity:.85}
+.nfd.bad .bta,:root.night .nfd.bad .bta{border-color:var(--berry)}
+#sheet .fl em{margin-left:4px;font:500 13px var(--f);color:var(--sub)}
+.nfer{margin:6px 2px 0;font:600 14px/20px var(--f);color:var(--berry)}
+.nfsg{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.nfsg>small{width:100%;margin-left:2px;font-size:13px;color:var(--sub)}
+.nfsg button{min-height:44px;max-width:100%;padding:6px 14px;border-radius:22px;background:var(--chip);color:var(--chi);font:600 14.5px/20px var(--f);overflow-wrap:anywhere}
+.nfsg button small{margin-left:6px;font-weight:500}
+/* 칭호 안내 */
+.nfbg{text-align:center;padding:12px 0 2px}
+.nfbg p{margin:14px 0 0;font-size:15.5px;line-height:1.5}
+.nftg{position:relative;display:inline-block;max-width:100%;height:72px;margin-top:20px;color:#4B3345;font:700 20px/26px var(--f);text-align:left;transform:rotate(-2deg)}
+.nftg>i{position:absolute;z-index:1;left:-7.7px;top:-28.3px;width:113px;height:103px}
+.nftg>i>svg,.nftg>i>canvas{display:block;width:100%;height:100%}
+.nftg>b{position:relative;z-index:0;display:flex;align-items:center;box-sizing:border-box;height:72px;padding:0 24px 0 112px;background:#B4667A;border-radius:0 8px 8px 0;clip-path:polygon(21.6px 0,100% 0,100% 100%,21.6px 100%,0 70%,0 30%)}
+.nftg>b:before{content:"";position:absolute;z-index:-1;inset:2px;background:#FBD9DF;border-radius:0 6px 6px 0;clip-path:polygon(20.6px 0,100% 0,100% 100%,20.6px 100%,0 70%,0 30%)}
+#sheet .nfg1{margin:20px 0 10px;text-align:center;font-size:18px;line-height:26px;color:var(--berry)}
+.nfgl{list-style:none;margin:0 0 16px;padding:0}
+.nfgl li{display:flex;align-items:center;gap:12px;margin:0 0 8px;padding:12px 14px;border-radius:var(--nw1);background:var(--grp)}
+.nfgl li:nth-child(even){border-radius:var(--nw2)}
+.nfgl li>div{flex:1;min-width:0}
+.nfgl p{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 8px;margin:0;font:700 15.5px/22px var(--f)}
+.nfgl em{padding:1px 9px;border-radius:11px;background:var(--warm);color:var(--ink);font:600 12.5px/20px var(--f)}
+.nfgl small{display:block;font:500 13.5px/19px var(--f);color:var(--sub);font-variant-numeric:tabular-nums}
+.nfgi{flex:none;box-sizing:border-box;width:44px;height:44px;padding:6px;border-radius:50%;background:#FFFDF6}
+.nfgi svg,.nfgi canvas{display:block;width:100%;height:100%}
+.nfbar{display:block;height:9px;margin:6px 0 4px;border-radius:5px;background:var(--trk);overflow:hidden}
+.nfbar i{display:block;height:100%;min-width:9px;border-radius:5px;background:var(--main)}
+@media(max-width:340px){.nfks button{padding:7px 9px;gap:7px;font-size:14px}.nfks svg{width:26px;height:26px}.nftg{font-size:18px}.nftg>b{padding-right:16px}}
+/* 어두운 화면: 그림 선이 묻히지 않게 밝은 천 위에 올린다 */
+:root.night .nfi,:root.night .nfks svg{background:#FFF4E0}
+:root.night .nfks svg{padding:3px;border-radius:10px}
+/* 밤에는 앱이 단추 바탕에 캔버스(.bk)를 깔아 안쪽 그림자가 가려지므로 바깥선으로 두른다 */
+:root.night #sheet .nfb .btn[aria-pressed=true]{color:#FFD9E1;box-shadow:none;outline:2px solid #FF9DB3;outline-offset:-2px}
+/* 눕힌 화면은 낮아서 단추를 붙여 두지 않는다 */
+@media(max-height:480px){.nfft{position:static}.nfbg{padding-top:0}}
+/* 작은 폰에서 탭 다섯이 한 줄에 서게 */
+@media(max-width:340px){:root[lang=ko] #sheet .nftb{gap:2px}:root[lang=ko] #sheet .nftb button{padding:0 2px}}

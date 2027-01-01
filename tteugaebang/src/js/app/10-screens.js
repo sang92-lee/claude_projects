@@ -81,6 +81,7 @@ dueTxt=p=>{
 pInfo=p=>{
  const l=[
   p.size&&['사이즈',esc(p.size)],
+  p.co&&['전체 코 수',`${p.co}코`],
   (p.gs||p.gr)&&['게이지',[p.gs&&`${p.gs}코`,p.gr&&`${p.gr}단`].filter(Boolean).join(' ')],
   p.due&&['마감일',dueTxt(p),'du'],
   p.who&&['누구에게',esc(p.who)],

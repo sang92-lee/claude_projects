@@ -352,7 +352,7 @@ document.addEventListener('submit',e=>{
 let tmLp=0;
 function tmLoop(){
  let d=500;
- try{if(S.timer){const r=running(),v=clock(r);for(const e of document.querySelectorAll('.tm'))if(e.textContent!=v)e.textContent=v;d=Math.min(1008,Math.max(16,1008-Math.floor(r*1000)%1000))}}
+ try{if(S.timer){const r=running(),v=clock(r);for(const e of(RS||document).querySelectorAll('.tm'))if(e.textContent!=v){e.textContent=v;if(r>=36e3)e.classList.add('l')}d=Math.min(1008,Math.max(16,1008-Math.floor(r*1000)%1000))}}
  finally{tmLp=document.hidden?0:setTimeout(tmLoop,d)}
 }
 tmLp=setTimeout(tmLoop,100);
@@ -361,29 +361,30 @@ document.addEventListener('visibilitychange',tmKick);
 setInterval(()=>{
  const t=S.timer;
  if(!t)return;
+ rsTick();
  {
   const h=Math.floor(running()/1800);
   if(t.hf==null)t.hf=h;
-  else if(h>t.hf){t.hf=h;save();if(!document.hidden){hap('ten');hearts();toast(`집중 ${h*30}분째… ${focT(h)}`)}else tmNote(0,h*30)}
+  else if(h>t.hf){t.hf=h;save();if(!document.hidden){hap('ten');if(!RS)hearts();toast(`집중 ${h*30}분째… ${focT(h)}`)}else tmNote(0,h*30)}
  }
  if(S.opt.brk&&Date.now()-(t.brk||t.start)>S.opt.brk*6e4&&!document.hidden){t.brk=Date.now();save();hap([60,90,60]);toast('손목 한번 쉬어 가요. 어깨도 쭉!')}
  // 뜨는 중인데 한동안 단을 안 적었으면 먼저 물어본다
  const from=Math.max(t.start,t.last||0,t.asked||0),gap=S.opt.ask*6e4;
- if(gap&&Date.now()-from>gap&&!document.hidden&&!$('#sheet').open&&cur()?.id==t.pid){
+ if(gap&&Date.now()-from>gap&&!document.hidden&&!RS&&Date.now()-rsAt>2500&&!$('#sheet').open&&cur()?.id==t.pid){
   t.asked=Date.now();
   save();
   hap([60,90,60,90,60]);
   const cm=U(cur())=='cm';
-  rowsSheet(cm?'몇 cm 떴어요?':'몇 단 떴어요?',`${S.opt.ask}분 동안 적은 ${cm?'길이가':'단이'} 없어요. 지금까지 뜬 만큼 적어둘까요? 시간은 계속 재고 있어요.`)
+  rowsSheet(cm?'몇 cm 떴어요?':'몇 단 떴어요?',`${S.opt.ask}분 동안 적은 ${cm?'길이가':'단이'} 없어요. 지금까지 뜬 만큼 적어둘까요? 시간은 계속 재고 있어요.`,0,awBtn())
  }
 },1000);
 setInterval(()=>{
- if(document.hidden)return;
+ if(document.hidden||RS)return;
  if(tab=='home'&&!view&&!solo()&&sk()!=seatKey){const was=(seatKey||'').split(',');room();gsay(guests().find(g=>!was.includes(g.name)),'저 왔어요, 여기 앉아도 되죠?');return}
  if(Math.random()<.7)gsay(near(),pickOne(LINES),1)
 },11000);
-setInterval(()=>{if(tab=='home'&&!view&&!document.hidden)room()},6e4);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){flush();if(S.timer)tmNote()}else{comeback();if(tab=='home'&&!view)room();if(tab=='cal'&&!view&&calT!=dk())A.tab('cal')}});
+setInterval(()=>{if(tab=='home'&&!view&&!document.hidden&&!RS)room()},6e4);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){rsOff();if(S.timer)S.timer.hid=Date.now();flush();if(S.timer)tmNote()}else{comeback();if(tab=='home'&&!view)room();if(tab=='cal'&&!view&&calT!=dk())A.tab('cal')}});
 addEventListener('pagehide',()=>{flush();try{sessionStorage.setItem('tteu-at',JSON.stringify([tab,scrollY,Date.now()]))}catch(e){}});
 const BK=[
  ['.card,.acts i,.acts span,.talk,.alone,.pen,.gear,.note,.inst,.tw1,.fb:not(.pri),.cbar,.rb,.emo button,.bub,.peek p','--hc'],

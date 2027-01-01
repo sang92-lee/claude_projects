@@ -272,8 +272,9 @@ document.addEventListener('submit',e=>{
 });
 // 안드로이드 앱(위젯이 되는 판) 받기
 Object.assign(A,{
+ async apkCp(){const u=location.origin+'/get/tteusup.apk';try{await navigator.clipboard.writeText(u);toast('アドレスをコピーしました。ブラウザのアドレス欄に貼り付けてください')}catch(e){prompt('',u)}},
  apk(){
-  sheet(`<h2>Androidアプリを入手</h2><p>ホーム画面のウィジェット、声で数える、画面オフで数える、アラームが使えるアプリです。Androidではこのアプリひとつで大丈夫です。</p><div class="grp"><div class="gr"><b>${window.TteuNative?"":"1. "}ダウンロードしたファイルをタップしてインストールします</b><small>スマホに「提供元不明のアプリ」と聞かれたら、このブラウザだけ許可してください。</small></div>${window.TteuNative?"":`<div class="gr"><b>2. アプリでログインします</b><small>${S.acct?`${esc(S.acct)}のアカウントでログインすると、いまの記録がそのまま移ります。`:'先にここでアカウントを作っておくと、いまの記録がそのまま移ります。'}</small></div><div class="gr"><b>3. 設定からウィジェットを置きます</b><small>アプリを開かなくても、ホーム画面で一段書けます。</small></div>`}</div>${window.TteuNative?`<p class="muted">押すとスマホのブラウザが開いて、そこでダウンロードします。ファイルを押すと、今のアプリの上に入ります。記録はそのままです。</p><a class="btn main wd" href="/get/tteusup.apk">アプリのファイルを入手（1.8MB）</a>`:'<a class="btn main wd" href="tteusup.apk" download>アプリのファイルを入手（1.8MB）</a>'}`)
+  sheet(`<h2>Androidアプリを入手</h2><p>ホーム画面のウィジェット、声で数える、画面オフで数える、アラームが使えるアプリです。Androidではこのアプリひとつで大丈夫です。</p><div class="grp"><div class="gr"><b>${window.TteuNative?"":"1. "}ダウンロードしたファイルをタップしてインストールします</b><small>スマホに「提供元不明のアプリ」と聞かれたら、このブラウザだけ許可してください。</small></div>${window.TteuNative?"":`<div class="gr"><b>2. アプリでログインします</b><small>${S.acct?`${esc(S.acct)}のアカウントでログインすると、いまの記録がそのまま移ります。`:'先にここでアカウントを作っておくと、いまの記録がそのまま移ります。'}</small></div><div class="gr"><b>3. 設定からウィジェットを置きます</b><small>アプリを開かなくても、ホーム画面で一段書けます。</small></div>`}</div>${window.TteuNative?`<p class="muted">押すとスマホのブラウザが開いて、そこでダウンロードします。ファイルを押すと、今のアプリの上に入ります。記録はそのままです。</p><a class="btn main wd" href="/get/tteusup.apk">アプリのファイルを入手（1.8MB）</a><p class="muted">ダウンロードできないときは、アドレスをコピーしてChromeなどのアドレス欄に貼り付けてください。</p><button type="button" class="btn wd" data-a="apkCp">ダウンロードのアドレスをコピー</button>`:'<a class="btn main wd" href="tteusup.apk" download>アプリのファイルを入手（1.8MB）</a>'}`)
  }
 });
 setTimeout(binClean,5000);

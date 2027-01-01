@@ -298,10 +298,12 @@ function pcShow(p,s,d,v){
  pcZt=setTimeout(pcHide,8000);
  setTimeout(()=>addEventListener('pointerdown',pcHide,{once:true}),400)
 }
-function commit(end=Date.now()){if(!S.timer)return 0;const tot=bank(end);okTime(end);S.timer=null;S.rst=end;if(!BC)wake(0);tmNote();twSoon();window.mdOff?.();return tot}
+function commit(end=Date.now()){if(!S.timer)return 0;const tot=bank(end);okTime(end);htKeep(tot,end);S.lst={p:S.timer.pid,s:tot,t:end};S.timer=null;S.rst=end;rsOff();if(!BC)wake(0);tmNote();twSoon();window.mdOff?.();return tot}
 const running=()=>S.timer?(Date.now()-S.timer.start)/1000:0;
 // 화면 켜 두기는 하나만 잡는다. 겹쳐 잡으면 놓아도 화면이 안 꺼진다
 let lock,wkOn=0;
+// 쉬는 화면(21-rest.js)이 쓰는 값. 앞쪽 파일에서도 읽어서 여기 둔다. RS 쉬는 화면 조각, rsAt 마지막으로 만지거나 단을 센 때, rsFree 화면을 놓아 줬는지, rsWn 놓기 전에 알렸는지
+let RS=null,rsAt=Date.now(),rsFree=0,rsWn=0;
 async function wake(on){
  if(on&&typeof mdOn=='function'&&mdOn()&&!VO.on)on=0;
  wkOn=on;
@@ -316,6 +318,8 @@ async function wake(on){
 }
 // 앱 밖에서도 폰 맨 위 알림에 '뜨는 중'이 남는다. 지난 시간은 폰이 시작 시각으로 센다
 let tmA=0;
+// 알림에 적는 지금 단수. 남은 단수와 헷갈리지 않게 이름표를 붙인다: "현재 23단째", cm면 "현재 23cm", 아직 0이면 "아직 0단"
+const tmAt=p=>{const r=Math.round(p.rows*10)/10,u=U(p);return r<=0?`まだ${r}${u}`:u=='cm'?`いま${r}cm`:`いま${r}${u}め`};
 async function tmNote(ask,mn){
  const id=++tmA;
  try{
@@ -331,7 +335,7 @@ async function tmNote(ask,mn){
   await g.showNotification(mn?`集中${mn}分目…`:`${p.name}を編んでいます`,{
    tag:'tm',
    renotify:!!mn,
-   body:ap?`${wh}に編みはじめました`:`${wh}から編んでいます。${Math.round(p.rows*10)/10}${U(p)}`,
+   body:ap?`${wh}に編みはじめました`:`${wh}から編んでいます。${tmAt(p)}`,
    icon:'icon-192.png',
    timestamp:t.start,
    silent:!mn,
@@ -373,6 +377,9 @@ function stop(){
 function comeback(){
  const t=S.timer;
  if(!t)return;
+ rsSeen();
+ // 앱을 30분 넘게 나가 있다 돌아왔으면 그 길이를 적어 둔다. "몇 단 떴어요?" 창이 "앱을 나가 있던 N분 빼기"를 보여 준다
+ if(t.hid){const a=t.hid;delete t.hid;if(Date.now()-a>=18e5)t.aw=[a,Date.now()]}
  wake(1);
  if(Date.now()-t.last>12*3600e3)sheet(`<h2>まだ編んでいますか？</h2><p>タイマーが${hm(running())}動いています。最後に段を数えたのは${hm((Date.now()-t.last)/1000)}前です。</p><div class="row"><button class="btn" data-a="keep">ずっと編んでました</button><button class="btn main" data-a="trim">最後の段までにする</button></div><button type="button" class="lkp" data-i="clock" data-a="secS" data-id="${t.pid}">自分で時間を直します</button>`)
 }
@@ -498,7 +505,7 @@ alHold=()=>!acAnd&&typeof AL!='undefined'&&!!AL.l?.some(a=>a.on);
 // 알람 가락은 2.7초치 음을 미리 걸어 둔다(alTune 이 끝나는 때를 alE 에 적는다). 그 음이 다 울리기 전에 소리 장치를 쉬게 하면
 // 남은 음이 얼어 있다가 다음 소리가 날 때 튀어나오므로, 그때까지는 쉬게 하지 않는다(끄기를 누른 직후·앱을 내려놓은 직후 포함)
 const alBusy=()=>typeof alE!='undefined'&&performance.now()<alE;
-const acRest=()=>document.hidden&&!(typeof alR!='undefined'&&alR)&&!alBusy()&&!alHold()&&!(typeof MD!='undefined'&&MD.on)&&!(typeof VO!='undefined'&&VO.on);
+const acRest=()=>document.hidden&&!(typeof alL!='undefined'&&alL)&&!alBusy()&&!alHold()&&!(typeof MD!='undefined'&&MD.on)&&!(typeof VO!='undefined'&&VO.on);
 const ac=()=>{AC||=new(window.AudioContext||webkitAudioContext)();if(AC.state!='running'&&!acRest())AC.resume();return AC};
 // 앱이 안 보이면 배경 소리와 음악을 멈춘다. 폰이 쉬고 덜 뜨거워진다. 돌아오면 아래 acBack 이 잇는다
 document.addEventListener('visibilitychange',()=>{if(AC&&AC.state=='running'&&acRest())AC.suspend().catch(()=>{})});
@@ -604,6 +611,7 @@ mkSel=p=>p.parts?.length?`<label class="f mkp">どの段数で数えますか<se
 function bump(p,d){
  if(!p||p.rows+d<0)return;
  p.lt=Date.now();
+ rsSeen();
  ttlMark(d);
  if(!S.timer&&!sentOn)twSoon();
  const was=p.rows;
@@ -1067,7 +1075,7 @@ setInterval(()=>{
  if(AC?.state!='running')return;
  // 앱이 안 보이는 동안 쉬어도 되게 바뀌었으면(화면 끄고 세기가 끝남 등) 그때 쉰다
  if(acRest())return void AC.suspend().catch(()=>{});
- if(sndQ||play.mus||play.amb||play.clk||performance.now()-Math.max(fxL,tkL)<9e3||typeof VO!='undefined'&&VO.on||alR||alBusy()||alHold())return;
+ if(sndQ||play.mus||play.amb||play.clk||performance.now()-Math.max(fxL,tkL)<9e3||typeof VO!='undefined'&&VO.on||alL||alBusy()||alHold())return;
  AC.suspend().catch(()=>{})
 },5e3);
 /* ---------- 방 ---------- */
@@ -1365,7 +1373,7 @@ const edT=()=>bkMe?.[0]=='edu'?+([...document.querySelectorAll('.edk button')].f
 const obOn=()=>typeof obx!='undefined'&&!!obx&&!!obx.s&&!!$('#onb');
 const layers=()=>hG()+!!$('#ring')?.open+obOn()+!!$('.chb')+($('#cp').open?1:0)+(tab=='town'&&T.camp!=null)+!!view+($('#sheet').open?1+bkUp.length+edT():0)+(typeof BC!='undefined'&&!!BC);
 function nav(){
- $('#app').inert=!!view||typeof BC!='undefined'&&!!BC;
+ $('#app').inert=!!view||typeof BC!='undefined'&&!!BC||!!RS;
  clearTimeout(hWait);
  if(hBusy)return;
  const n=layers();
@@ -1767,7 +1775,7 @@ function draw(){
 }
 // 뜨기 화면이 보일 때만 1초에 25번 그린다. 다른 화면에서는 폰을 쉬게 1초마다 살피기만 한다(깨우는 건 rmKick)(예전에는 어느 화면에서나 1초에 25번 깼다)
 let rmLp=0;
-function rmLoop(){const on=tab=='home'&&!view&&!document.hidden&&!calm.matches&&!$('#sheet').open,a=performance.now();try{if(on){draw();pcHand()}}finally{rmLp=document.hidden?0:setTimeout(rmLoop,on?Math.max(10,40-(performance.now()-a)):1000)}}
+function rmLoop(){const on=tab=='home'&&!view&&!document.hidden&&!calm.matches&&!$('#sheet').open&&!RS,a=performance.now();try{if(on){draw();pcHand()}}finally{rmLp=document.hidden?0:setTimeout(rmLoop,on?Math.max(10,40-(performance.now()-a)):1000)}}
 rmLp=setTimeout(rmLoop,40);
 // 쉬던 고리를 바로 깨운다: 뜨기 화면으로 돌아왔을 때, 창을 닫았을 때, 앱으로 돌아왔을 때
 const rmKick=()=>{clearTimeout(rmLp);rmLp=setTimeout(rmLoop,0)};
@@ -1850,12 +1858,14 @@ function panel(){
   p.goal?(p.rows<p.goal?`あと${r1(p.goal-p.rows)}${U(p)}です`:'編めました！'):'',
   p.rep>1?`模様${p.rows?Math.ceil(p.rows/p.rep):1}回目 ${p.rows?(p.rows-1)%p.rep+1:0}/${p.rep}`:''
  ].filter(Boolean).join(', ');
- if(!el.querySelector('.count')||el.dataset.k!=[p.id,p.name,p.kind,p.unit,p.pic,y+mixOf(p),!!run,p.pages?.length,p.hs,p.due&&p.status!='done'?p.due+dk():''].join()){
-  el.dataset.k=[p.id,p.name,p.kind,p.unit,p.pic,y+mixOf(p),!!run,p.pages?.length,p.hs,p.due&&p.status!='done'?p.due+dk():''].join();
+ // 쉬는 중: 방금 쉰 작품이면 마지막으로 잰 시간을 멈춘 채 한 시간 보여 준다(폰 위쪽 알림과 같은 시간)
+ const lst=!S.timer&&S.lst?.p==p.id&&Date.now()-S.lst.t<36e5?Math.round(S.lst.s):0,tmB=s=>`<b class="tm${s>=36e3?' l':''}">${clock(s)}</b>`;
+ if(!el.querySelector('.count')||el.dataset.k!=[p.id,p.name,p.kind,p.unit,p.pic,y+mixOf(p),!!run,p.pages?.length,p.hs,p.due&&p.status!='done'?p.due+dk():'',lst].join()){
+  el.dataset.k=[p.id,p.name,p.kind,p.unit,p.pic,y+mixOf(p),!!run,p.pages?.length,p.hs,p.due&&p.status!='done'?p.due+dk():'',lst].join();
   el.innerHTML=`<div class="card hm">${p.due&&p.status!='done'?`<button class="dpl${dueN(p)<=3?' hot':''}" data-a="openP" data-id="${p.id}">${DUS}${dueS(p)}</button>`:''}<div class="ha"><button class="pc" data-a="openP" data-id="${p.id}" aria-label="完成イメージを大きく見る">${wkCv(p)}</button><div class="hb"><button class="nm" data-a="pickP" aria-label="${esc(p.name)}、作品を変える"><span>${esc(p.name)}</span><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3"/></svg></button><div class="mk"></div></div><button class="yc" data-a="yc" aria-label="毛糸の色を変える"><svg viewBox="-20 -20 40 40">${ball(y,16,mixOf(p).map(hex),{s:1})}</svg><small>毛糸の色</small></button><button class="cn r" data-a="openP" data-id="${p.id}">くわしく</button></div>
  <div class="hc"><button class="rd2" data-a="dec" aria-label="1段減らす">−1</button><button class="num" data-a="rows" aria-live="polite" aria-label="ここまで編んだ分、押すとまとめて書けます"><b></b><small>${un1(p.rows,U(p))}</small></button><button class="rd2" data-a="shoot" aria-label="写真で数える"><svg viewBox="0 0 24 24"><path d="M4 8h3.500l1.500-2.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.300"/></svg></button></div>
  <div class="hd"><span class="pg"><i></i></span><button class="ptc" data-a="ptS" data-id="${p.id}" hidden></button><button class="gls" data-a="goalS" hidden>目標</button><button data-a="bcOpen">らくに数える</button>${typeof hpCo=='function'&&hpCo(p)?`<button data-a="hpRow">${p.hs?'できました！':'困った？'}</button>`:`<button data-a="rows">${U(p)=='cm'?'長さを書く':'まとめて書く'}</button>`}</div></div>
- <div class="acts"><button data-a="pattern" data-id="${p.id}"><i><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9.5 8h5M9.5 12h5"/></svg></i><span>${p.pages?.length?'編み図':'編み図を入れる'}</span></button><button class="yb" data-a="inc" aria-label="ひとつ足す">${Y(p.yarn)?.img&&!p.shot?`<canvas class="ybig" data-y="${p.yarn}"></canvas>`:`<svg viewBox="-20 -20 40 40">${ball(y,17.4,mixOf(p).map(hex),{w:1.6})}</svg>`}<span>${U(p)=='cm'?'1cm':'1段'}</span><em class="fst" hidden>${U(p)=='cm'?'1cm編んだら':'編んだら'}ポン！</em></button><button data-a="timer"><i>${run?'<svg viewBox="0 0 24 24"><path d="M8.5 5v14M15.5 5v14"/></svg>':'<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>'}</i><span>${run?`休む <span class="tm">${clock(running())}</span>`:'はじめる'}</span></button></div>`;
+ <div class="acts"><button data-a="pattern" data-id="${p.id}"><i><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9.5 8h5M9.5 12h5"/></svg></i><span>${p.pages?.length?'編み図':'編み図を入れる'}</span></button><button class="yb" data-a="inc" aria-label="ひとつ足す">${Y(p.yarn)?.img&&!p.shot?`<canvas class="ybig" data-y="${p.yarn}"></canvas>`:`<svg viewBox="-20 -20 40 40">${ball(y,17.4,mixOf(p).map(hex),{w:1.6})}</svg>`}<span>${U(p)=='cm'?'1cm':'1段'}</span><em class="fst" hidden>${U(p)=='cm'?'1cm編んだら':'編んだら'}ポン！</em></button>${run?`<button class="tb on" data-a="timer"><i>${'休む'}</i><span class="ts"><svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.4"/></svg>編んでいます</span>${tmB(running())}</button>`:`<button class="tb" data-a="timer"${lst?` aria-label="${'はじめる'}"`:''}><i><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></i><span class="ts"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.6.5h2.5v9H1.6zM5.9.5h2.5v9H5.9z"/></svg>お休み中</span>${lst?tmB(lst):'<span>はじめる</span>'}</button>`}</div>`;
   paint(el);
   ybigs()
  }
@@ -2133,9 +2143,9 @@ const VCR=()=>gon('voc','意見を送る'+(vcNew()?` <i class="nwn" aria-hidden=
 function settings(){
  const o=S.opt;
  smk('set',settings),sheet(`<h2>アカウントと設定</h2>${nwNew()||vcTx()?`<div class="grp">${nwNew()?NWR():''}${vcTx()?VCR():''}</div>`:''}<div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'お客さん')}</b><small>${S.acct?`${esc(S.acct)}のアカウントでログインしています`:'まだログインしていません'}</small></span></div>${S.town?gon('nameS','名前を変える','あみもりでの呼び名、1回だけ'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','家のかぎを見る')+gon('twLeave','あみもりから引っ越す','家を空けて出ていきます'):''}</div>
- <h3>編んでいるあいだ</h3><div class="grp">${grw('段を書いたか聞く','編んでいる途中、しばらく段を書いていないとき',pick('opt.ask',o.ask,[[0,'オフ'],[20,'20分'],[30,'30分'],[60,'1時間']]))}${grw('手首を休めるお知らせ','画面をつけているあいだ',pick('opt.brk',o.brk,[[0,'オフ'],[20,'20分'],[40,'40分'],[60,'1時間']]))}${swr('opt.hap',o.hap!==false,'押したらトンと振動')}${S.town?swr('opt.fm',o.fm!==false,'ココの住民のメモを受け取る'):''}${gon('alSheet','アラーム','壁の時計を押しても開きます')}${gon('snd','音','音楽、環境音、針の音')}</div>
+ <h3>編んでいるあいだ</h3><div class="grp">${grw('段を書いたか聞く','編んでいる途中、しばらく段を書いていないとき',pick('opt.ask',o.ask,[[0,'オフ'],[20,'20分'],[30,'30分'],[60,'1時間']]))}${grw('手首を休めるお知らせ','画面をつけているあいだ',pick('opt.brk',o.brk,[[0,'オフ'],[20,'20分'],[40,'40分'],[60,'1時間']]))}${rsRow(o)}${swr('opt.hap',o.hap!==false,'押したらトンと振動')}${S.town?swr('opt.fm',o.fm!==false,'ココの住民のメモを受け取る'):''}${gon('alSheet','アラーム','壁の時計を押しても開きます')}${gon('snd','音','音楽、環境音、針の音')}${htRow()}</div>
  <h3>あみもりの村</h3><div class="grp">${swr('opt.mm',o.mm!==false,'小さな地図を表示')}${swr('opt.ch',o.ch!==false,'ほかの人の言葉を表示')}${S.blk?.length?gon('tkList','言葉を見ない人',`${S.blk.length}人`):''}</div>
- <h3>アプリ</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${gon('tpRe','使い方をもう一度見る','最初のときのように、タブごとに1つずつ案内します')}${gon('prv','プライバシーについて','何を保存して、だれに見えるのか')}${grw('言語 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','ホーム画面にウィジェットを置く','アプリを開かなくても一段書けます'):'':(AND?'':gon('install','ホーム画面に追加','アプリのようにすぐ開けます'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','アプリをインストール','ウィジェットと「編み中」通知が使えます'):''}<details class="gr fz"><summary>ファイルにも保存しておく</summary><p class="muted">${S.backup?`最後の保存: ${dk(S.backup)}`:'アカウントとは別に、すべての記録を1つのファイルで保存しておけます。'}</p><div class="row"><button class="btn" data-a="backup">ファイルに保存</button><button class="btn" data-a="restore">読み込む</button></div><button class="btn wd" data-a="snaps">数日前に戻す</button></details></div><p class="muted ver">${'あみもり'} 237</p>`)
+ <h3>アプリ</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${NW.own?gon('nwW','お知らせを書く','自分にだけ見えます'):''}${gon('tpRe','使い方をもう一度見る','最初のときのように、タブごとに1つずつ案内します')}${gon('prv','プライバシーについて','何を保存して、だれに見えるのか')}${grw('言語 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','ホーム画面にウィジェットを置く','アプリを開かなくても一段書けます'):'':(AND?'':gon('install','ホーム画面に追加','アプリのようにすぐ開けます'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','アプリをインストール','ウィジェットと「編み中」通知が使えます'):''}<details class="gr fz"><summary>ファイルにも保存しておく</summary><p class="muted">${S.backup?`最後の保存: ${dk(S.backup)}`:'アカウントとは別に、すべての記録を1つのファイルで保存しておけます。'}</p><div class="row"><button class="btn" data-a="backup">ファイルに保存</button><button class="btn" data-a="restore">読み込む</button></div><button class="btn wd" data-a="snaps">数日前に戻す</button></details></div><p class="muted ver">${'あみもり'} 238</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -2809,7 +2819,7 @@ document.addEventListener('submit',e=>{
 let tmLp=0;
 function tmLoop(){
  let d=500;
- try{if(S.timer){const r=running(),v=clock(r);for(const e of document.querySelectorAll('.tm'))if(e.textContent!=v)e.textContent=v;d=Math.min(1008,Math.max(16,1008-Math.floor(r*1000)%1000))}}
+ try{if(S.timer){const r=running(),v=clock(r);for(const e of(RS||document).querySelectorAll('.tm'))if(e.textContent!=v){e.textContent=v;if(r>=36e3)e.classList.add('l')}d=Math.min(1008,Math.max(16,1008-Math.floor(r*1000)%1000))}}
  finally{tmLp=document.hidden?0:setTimeout(tmLoop,d)}
 }
 tmLp=setTimeout(tmLoop,100);
@@ -2818,29 +2828,30 @@ document.addEventListener('visibilitychange',tmKick);
 setInterval(()=>{
  const t=S.timer;
  if(!t)return;
+ rsTick();
  {
   const h=Math.floor(running()/1800);
   if(t.hf==null)t.hf=h;
-  else if(h>t.hf){t.hf=h;save();if(!document.hidden){hap('ten');hearts();toast(`集中${h*30}分目… ${focT(h)}`)}else tmNote(0,h*30)}
+  else if(h>t.hf){t.hf=h;save();if(!document.hidden){hap('ten');if(!RS)hearts();toast(`集中${h*30}分目… ${focT(h)}`)}else tmNote(0,h*30)}
  }
  if(S.opt.brk&&Date.now()-(t.brk||t.start)>S.opt.brk*6e4&&!document.hidden){t.brk=Date.now();save();hap([60,90,60]);toast('手首をひと休みさせましょう。肩もぐーっと！')}
  // 뜨는 중인데 한동안 단을 안 적었으면 먼저 물어본다
  const from=Math.max(t.start,t.last||0,t.asked||0),gap=S.opt.ask*6e4;
- if(gap&&Date.now()-from>gap&&!document.hidden&&!$('#sheet').open&&cur()?.id==t.pid){
+ if(gap&&Date.now()-from>gap&&!document.hidden&&!RS&&Date.now()-rsAt>2500&&!$('#sheet').open&&cur()?.id==t.pid){
   t.asked=Date.now();
   save();
   hap([60,90,60,90,60]);
   const cm=U(cur())=='cm';
-  rowsSheet(cm?'何cm編みましたか？':'何段編みましたか？',`${S.opt.ask}分のあいだ、書いた${cm?'長さが':'段が'}ありません。ここまで編んだ分を書いておきますか？時間はそのまま計っています。`)
+  rowsSheet(cm?'何cm編みましたか？':'何段編みましたか？',`${S.opt.ask}分のあいだ、書いた${cm?'長さが':'段が'}ありません。ここまで編んだ分を書いておきますか？時間はそのまま計っています。`,0,awBtn())
  }
 },1000);
 setInterval(()=>{
- if(document.hidden)return;
+ if(document.hidden||RS)return;
  if(tab=='home'&&!view&&!solo()&&sk()!=seatKey){const was=(seatKey||'').split(',');room();gsay(guests().find(g=>!was.includes(g.name)),'来ました、ここに座ってもいいですか？');return}
  if(Math.random()<.7)gsay(near(),pickOne(LINES),1)
 },11000);
-setInterval(()=>{if(tab=='home'&&!view&&!document.hidden)room()},6e4);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){flush();if(S.timer)tmNote()}else{comeback();if(tab=='home'&&!view)room();if(tab=='cal'&&!view&&calT!=dk())A.tab('cal')}});
+setInterval(()=>{if(tab=='home'&&!view&&!document.hidden&&!RS)room()},6e4);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){rsOff();if(S.timer)S.timer.hid=Date.now();flush();if(S.timer)tmNote()}else{comeback();if(tab=='home'&&!view)room();if(tab=='cal'&&!view&&calT!=dk())A.tab('cal')}});
 addEventListener('pagehide',()=>{flush();try{sessionStorage.setItem('tteu-at',JSON.stringify([tab,scrollY,Date.now()]))}catch(e){}});
 const BK=[
  ['.card,.acts i,.acts span,.talk,.alone,.pen,.gear,.note,.inst,.tw1,.fb:not(.pri),.cbar,.rb,.emo button,.bub,.peek p','--hc'],
@@ -3050,8 +3061,14 @@ Object.assign(A,{
  async news(){
   await nwGet(1);
   const was=S.opt.nwR||0;
-  smk('news',A.news),sheet(`<h2>お知らせ</h2>${NW.l.length?`<div class="nwl">${NW.l.map(q=>`<article class="nwr${q.t>was?' new':''}"><small>${nwDay(q.t)}${q.t>was?'<span class="sr"> 新しいお知らせ</span>':''}</small><b>${esc(q.h)}</b><p>${esc(q.x)}</p>${nwLink(q)}${NW.own?`<button type="button" class="btn nwd" data-a="nwDel" data-id="${q.i}">消す</button>`:''}</article>`).join('')}</div>`:NW.er&&!NW.t?'<p class="nwe">お知らせを読み込めませんでした。インターネット接続を確認してください</p>':'<div class="bde"><b>お知らせはまだありません</b></div>'}${NW.own?`<div class="nwf"><label class="f">タイトル<input id="nwh" maxlength="40"></label><label class="f">内容<textarea id="nwx" maxlength="800" rows="4"></textarea></label><label class="f">リンク（なくてもOK）<input id="nwu" maxlength="200" inputmode="url" placeholder="https://"></label><label class="eye"><input type="checkbox" id="nwg"> アプリを開いたとき大きく表示</label><button type="button" class="btn main wd" data-a="nwAdd">お知らせを出す</button></div>`:''}<div class="grp nwv">${gon('voc','意見を送る','困ったことやほしいものを教えてください')}</div>`);
+  smk('news',A.news),sheet(`<h2>お知らせ</h2>${NW.l.length?`<div class="nwl">${NW.l.map(q=>`<article class="nwr${q.t>was?' new':''}"><small>${nwDay(q.t)}${q.t>was?'<span class="sr"> 新しいお知らせ</span>':''}</small><b>${esc(q.h)}</b><p>${esc(q.x)}</p>${nwLink(q)}</article>`).join('')}</div>`:NW.er&&!NW.t?'<p class="nwe">お知らせを読み込めませんでした。インターネット接続を確認してください</p>':'<div class="bde"><b>お知らせはまだありません</b></div>'}<div class="grp nwv">${gon('voc','意見を送る','困ったことやほしいものを教えてください')}</div>`);
   if(NW.l[0]&&NW.l[0].t>was){S.opt.nwR=NW.l[0].t;save();nwDot()}
+ },
+ // 쓰고 지우는 곳은 따로: 만든 사람의 설정에만 줄이 있다
+ async nwW(){
+  await nwGet(1);
+  if(!NW.own)return;
+  smk('nwW',A.nwW),sheet(`<h2>お知らせを書く</h2><div class="nwf"><label class="f">タイトル<input id="nwh" maxlength="40"></label><label class="f">内容<textarea id="nwx" maxlength="800" rows="4"></textarea></label><label class="f">リンク（なくてもOK）<input id="nwu" maxlength="200" inputmode="url" placeholder="https://"></label><label class="eye"><input type="checkbox" id="nwg"> アプリを開いたとき大きく表示</label><button type="button" class="btn main wd" data-a="nwAdd">お知らせを出す</button></div>${NW.l.length?`<div class="nwl">${NW.l.map(q=>`<article class="nwr"><small>${nwDay(q.t)}</small><b>${esc(q.h)}</b><button type="button" class="btn nwd" data-a="nwDel" data-id="${q.i}">消す</button></article>`).join('')}</div>`:''}`)
  },
  async nwAdd(i,e,el){
   const h=$('#nwh').value.trim(),x=$('#nwx').value.trim(),u=$('#nwu').value.trim();
@@ -3062,7 +3079,7 @@ Object.assign(A,{
   el.disabled=true;
   try{await api('news',{h,x,u,big:$('#nwg').checked?1:0});toast('お知らせを出しました');A.news()}catch(x){el.disabled=false;oops(x)}
  },
- async nwDel(i,e,el){if(!twice(el,'もう一度'))return;try{await api('news',{del:i});A.news()}catch(x){oops(x)}},
+ async nwDel(i,e,el){if(!twice(el,'もう一度'))return;try{await api('news',{del:i});A.nwW()}catch(x){oops(x)}},
  nwOk(){close()}
 });
 setTimeout(nwGet,2500);
@@ -3214,3 +3231,124 @@ fmsAt=i=>{const q=FMSC[(i-1)*2%5],a=[-8,6,-3,10,0][i%5];return i%20==0?fmsHeart(
 // 도장판 한 장. 최근 세 줄만 펼치고, 그 앞 도장은 접어 둔다
 fmsRow=(f,t,n)=>Array.from({length:t-f},(_,k)=>f+k+1).map(i=>`<i class="${i>n?'no':i%5?'on':'on sp'}">${i>n?fmsNone(i%5==0):fmsAt(i)}</i>`).join(''),
 fmsBoard=n=>{const R=(n/5|0)+1,h=Math.max(0,R-3)*5;return`<section class="fms"><h4 class="fmst">ココの住民といっしょに編んだ日<b>${n}日</b></h4>${h?`<details class="fmsd"><summary>前のスタンプ${h}個を見る</summary><div class="fmsg" aria-hidden="true">${fmsRow(0,h,n)}</div></details>`:''}<div class="fmsg" role="img" aria-label="スタンプ${n}個">${fmsRow(h,R*5,n)}</div><p class="fmsn">${n?'5マスごとに特別なスタンプが押されます。休んでもスタンプはそのままです':'いっしょに編んだ日ごとに毛糸玉がひとつ押されます'}</p></section>`};
+/* ---------- 쉬는 화면: 뜨는 중에 뜨기 화면을 3분 동안 안 만지면 어두운 정지 화면으로 바꾼다 ----------
+ 폰을 켜 둔 채 옆에 두고 뜨는 동안 방 그림이 1초에 25번 다시 그려지고 화면이 밝게 켜져 있어서 폰이 뜨거워졌다.
+ 쉬는 화면에서는 글자만 바뀐다(시간은 1초마다, 단수는 셀 때). 밑의 방 그림, CSS 움직임, 손님 말, 1분마다 방 새로 그리기는 멈춘다.
+ '한 단' 자리를 치면 세고 그대로 쉰다. 다른 곳을 만지면 뜨기 화면으로 돌아간다. 그 첫 터치는 깨우기만 한다(쉬는 화면이 0.3초 남아서 밑의 단추에 닿지 않는다).
+ 두 시간 동안 한 번도 안 만지고 단도 안 세면 화면을 잡아 두던 것을 놓는다. 5분 전에 진동과 글로 알린다. 시간은 계속 잰다. 도안을 보는 동안에는 놓지 않는다. */
+const RS_IN=18e4,RS_OUT=72e5,RS_WARN=69e5,rsTouchy=matchMedia('(pointer:coarse)'),RSXY=[[0,0],[5,-4],[-4,5],[6,3],[-6,-3],[3,6],[-3,-6],[4,-5]];
+let rsT0=0,rsSh=-1,rsK='',htT=0;
+// 쉬어도 되는 때: 뜨는 중, 손가락으로 쓰는 기기, 뜨기 화면 맨 처음, 그 작품을 보는 중, 덮은 창이 없음, 설정에서 끄지 않음
+const rsCan=()=>{const t=S.timer;return!!t&&S.opt.rs!==false&&rsTouchy.matches&&!document.hidden&&tab=='home'&&!view&&!(typeof BC!='undefined'&&BC)&&cur()?.id==t.pid&&!document.querySelector('dialog[open]')&&!obOn()&&!tpOn()&&!$('.chb')&&!$('.pcz')};
+// 만졌거나 단을 셌다
+function rsSeen(){
+ rsAt=Date.now();rsWn=0;
+ if(rsFree){rsFree=0;if(S.timer)wake(1)}
+}
+function rsDraw(){
+ const e=RS,p=cur();
+ if(!e||!p)return;
+ const k=[p.id,p.name,p.rows,p.goal,p.unit,(p.marks||[]).length].join('|');
+ if(k==rsK)return;
+ rsK=k;
+ const u=U(p),mk=(p.marks||[]).map(m=>[mkR(p,m),m.text]).filter(m=>m[0]>=p.rows&&m[0]<1e9).sort((a,b)=>a[0]-b[0])[0];
+ $('.rs-nm',e).textContent=p.name;
+ $('.rs-n',e).textContent=Math.round(p.rows*10)/10;
+ $('.rs-u',e).textContent=u;
+ $('.rs-l',e).textContent=p.goal?p.rows<p.goal?`あと${Math.round((p.goal-p.rows)*10)/10}${u}です`:'編めました！':'';
+ $('.rs-mk',e).textContent=mk?mk[0]==p.rows?`いま ${mk[1]}`:`${Math.round((mk[0]-p.rows)*10)/10}${u}後に ${mk[1]}`:'';
+ $('.rs-mk',e).classList.toggle('go',!!mk&&mk[0]==p.rows);
+ $('.rs-al',e).textContent=u=='cm'?'1cm':'1段'
+}
+// 화면 번짐 막기: 1분마다 글자 덩어리를 몇 px 옮긴다
+function rsMove(){
+ const k=Math.floor((Date.now()-rsT0)/6e4)%RSXY.length;
+ if(k==rsSh||!RS)return;
+ rsSh=k;
+ RS.style.setProperty('--rx',RSXY[k][0]+'px');
+ RS.style.setProperty('--ry',RSXY[k][1]+'px')
+}
+function rsOn(){
+ if(RS||!cur())return;
+ const e=document.createElement('div');
+ e.className='rs-ov';
+ e.setAttribute('role','dialog');
+ e.setAttribute('aria-label','暗い画面');
+ e.innerHTML=rsHtml();
+ document.body.append(e);
+ e.addEventListener('pointerdown',q=>{if(!q.target.closest('.rs-add'))rsOff()});
+ // 화면을 읽어 주는 기능(톡백)은 pointerdown 없이 click 만 보낸다: click 으로도 세거나 돌아간다
+ e.addEventListener('click',q=>{if(RS!=e)return;if(q.target.closest('.rs-add')){bump(cur(),1);rsDraw()}else rsOff()});
+ RS=e;rsT0=Date.now();rsSh=-1;rsK='';
+ document.documentElement.classList.add('rs');
+ $('#app').inert=true;
+ rsDraw();rsMove()
+}
+function rsOff(){
+ const e=RS;
+ if(!e)return;
+ RS=null;
+ rsSeen();
+ document.documentElement.classList.remove('rs');
+ e.classList.add('bye');
+ setTimeout(()=>e.remove(),320);
+ nav();
+ tmKick();
+ if(S.timer&&tab=='home'&&!view){if(Date.now()-rsT0>6e4)room();rmKick()}
+ // 처음 한 번: 왜 어두워졌는지와 끄는 곳을 알려 준다
+ if(S.timer&&!S.opt.rsT){S.opt.rsT=1;save();toast('3分さわらないと暗い画面になります。アカウントと設定で消せます')}
+}
+// 타이머가 도는 동안 1초마다
+function rsTick(){
+ htTick();
+ // 타이머를 켠 때도 만진 것으로 친다: 알림이나 위젯에서 켜도 곧바로 쉬는 화면이 되지 않는다
+ const idle=Date.now()-Math.max(rsAt,S.timer.start);
+ if(RS){if(rsCan()){rsMove();rsDraw()}else rsOff()}
+ else if(idle>=RS_IN&&rsCan())rsOn();
+ if(rsFree||document.hidden||view)return;
+ if(idle>=RS_OUT){rsFree=1;wake(0);return}
+ if(idle>=RS_WARN&&!rsWn){rsWn=1;hap([60,90,60,90,60]);toast('2時間、画面にさわっていません。5分後から画面が消えることがあります。時間はそのまま計ります')}
+}
+addEventListener('pointerdown',rsSeen,{capture:true,passive:true});
+addEventListener('keydown',e=>{if(RS&&!(e.target.closest?.('.rs-add')&&(e.key=='Enter'||e.key==' ')))rsOff();else rsSeen()},true);
+addEventListener('popstate',()=>rsOff());
+window.rsWake=()=>rsOff();
+const rsRow=o=>rsTouchy.matches?swr('opt.rs',o.rs!==false,'さわらないと暗い画面に','編んでいるあいだ3分さわらないと、時間だけ大きく見せます。スマホの仕事が減ります'):'',
+// 앱을 오래 나가 있다 돌아온 지 10분 안이면 "몇 단 떴어요?" 창에 같이 보인다
+awBtn=()=>{const a=S.timer?.aw;return a&&Date.now()-a[1]<6e5?`<button type="button" class="lkp" data-i="clock" data-a="awCut">アプリを離れていた${hm((a[1]-a[0])/1000)}を引く</button>`:''};
+/* 폰 온도(안드로이드 앱만). 뜨는 동안 화면이 보일 때 1분마다 배터리 온도를 적어서, 뜨기 화면일 때와 쉬는 화면일 때를 따로 모은다. 폰 안에만 둔다
+ t.ht = {s 시작할 때, m 가장 높았을 때, a [뜨기 화면 합, 번], r [쉬는 화면 합, 번]} */
+const htNow=()=>{try{const v=window.TteuNative?.temp?.();return v>0&&v<900?v/10:0}catch(e){return 0}},
+htRow=()=>window.TteuNative?.temp?gon('heat','スマホの温度',(v=>v?`いま${v.toFixed(1)}°`:'')(htNow())):'';
+function htTick(){
+ const n=Date.now(),t=S.timer;
+ if(!t||document.hidden||n-htT<6e4)return;
+ htT=n;
+ const v=htNow();
+ if(!v)return;
+ const h=t.ht||(t.ht={s:v,m:v,a:[0,0],r:[0,0]}),q=RS?h.r:h.a;
+ q[0]=Math.round((q[0]+v)*10)/10;
+ q[1]++;
+ if(v>h.m)h.m=v
+}
+function htKeep(tot,end){const h=S.timer?.ht;if(h&&h.a[1]+h.r[1]>=3)S.heat={at:end,sec:Math.round(tot),...h}}
+Object.assign(A,{
+ awCut(_,e,el){
+  const t=S.timer,a=t?.aw;
+  el?.remove();
+  if(!a)return;
+  const d=Math.max(0,Math.min(a[1]-a[0],Date.now()-t.start-1000));
+  t.start+=d;
+  if(t.brk<t.start)t.brk=t.start;
+  delete t.aw;
+  save();
+  tmKick();
+  toast(`${hm(d/1000)}を引きました`)
+ },
+ heat(){
+  const on=S.timer?.ht,h=on||S.heat,deg=v=>v?`${v.toFixed(1)}°`:'–',av=q=>q[1]?q[0]/q[1]:0,li=(a,b,c='')=>`<li><span>${a}${c?`<small>${c}</small>`:''}</span><b>${b}</b></li>`;
+  sheet(`<h2>スマホの温度</h2><p class="muted">スマホが知らせるバッテリーの温度です。編んでいるあいだ、画面がついているときに1分ごとに書きとめます。スマホの外には送りません。</p><ul class="grp pcl ht2">${li('いま',deg(htNow()))}${h?li(on?'今回 編みはじめたとき':'前回 編みはじめたとき',deg(h.s))+li('いちばん高かったとき',deg(h.m))+li('編む画面のときの平均',deg(av(h.a)),h.a[1]?`${h.a[1]}回はかりました`:'')+li('暗い画面のときの平均',deg(av(h.r)),h.r[1]?`${h.r[1]}回はかりました`:''):''}</ul>${h?'':'<p class="muted">一度編むと、編んでいるあいだの温度がここに出ます。</p>'}`)
+ }
+});
+// 어두운 화면 조각. 글자는 rsDraw 가 채운다. 시간(.tm)은 다른 시계와 같이 1초마다 바뀐다
+const rsHtml=()=>`<div class="rs-in"><svg class="rs-gl" viewBox="0 0 376 84" aria-hidden="true"><path d="M-6 20Q172 86 382 26"/><path d="M20.9 29.2v4M61 40.1v4M101.8 48v4M143.4 52.8v4M185.8 54.6v4M229 53.3v4M272.9 49v4M317.7 41.6v4M361.1 31.7v4"/><circle cx="20.9" cy="38.7" r="5.2"/><circle cx="61" cy="49.6" r="5.2"/><circle cx="101.8" cy="57.5" r="5.2"/><circle cx="185.8" cy="64.1" r="5.2"/><circle cx="229" cy="62.8" r="5.2"/><circle cx="272.9" cy="58.5" r="5.2"/><circle cx="317.7" cy="51.1" r="5.2"/><circle cx="361.1" cy="41.2" r="5.2"/><circle class="lit" cx="143.4" cy="62.3" r="5.6"/></svg><p class="rs-st">編んでいます</p><p class="rs-t tm${running()>=36e3?' l':''}">${clock(running())}</p><p class="rs-nm"></p><p class="rs-r"><span class="rs-n"></span><span class="rs-u"></span></p><p class="rs-l"></p><p class="rs-mk"></p><button type="button" class="rs-add" aria-label="ひとつ足す"><svg viewBox="0 0 44 44" aria-hidden="true"><path class="o" d="M41.5 25.9C41.1 28.4 40.4 30.9 39 33C37.6 35.1 35.3 37.1 33.1 38.5C30.8 39.9 28.3 40.8 25.8 41.3C23.2 41.9 20.4 42.2 18 41.6C15.6 41.1 13.1 39.6 11.1 38.1C9.1 36.7 7.2 35.2 5.7 33.1C4.2 31 2.8 28.2 2.1 25.7C1.5 23.2 1.3 20.4 1.8 18C2.4 15.5 3.7 12.9 5.3 10.9C6.8 8.9 9 7.3 11.2 6.1C13.3 4.8 15.7 3.7 18.2 3.2C20.6 2.7 23.5 2.6 25.9 3C28.3 3.4 30.7 4.4 32.9 5.7C35 7 37.1 8.8 38.6 10.9C40.1 13 41.2 15.7 41.7 18.2C42.1 20.7 42 23.5 41.5 25.9Z"/><path d="M3.4 17.6Q20 4 37 10.2M3.2 25.1Q22 11 41 19.9M6.1 32.6Q24 20 40.1 28M16.3 40.2Q16 25 24.7 16.5M25.1 40.8Q25.5 31 30.8 25.1"/><path d="M37.5 8.2C42 2.5 47.5 9.5 52.5 4.5S58 .5 60.5 3"/></svg><span class="rs-al"></span></button><p class="rs-h">画面にふれると戻ります</p></div>`;

@@ -4,6 +4,7 @@ let AL=(()=>{try{const a=JSON.parse(localStorage.getItem('tteu-al'));if(Array.is
 alR=null,
 alE=0,
 alS=0,
+alL=0,  // 지금 가락을 되풀이하는 중인가(1분). 끝나면 알람 창은 남아도 소리 장치는 놓아준다
 alQ=0;
 const alT=m=>{const h=Math.floor(m/60);return m%60?`${h<12?'오전':'오후'} ${h%12||12}시 ${m%60}분`:`${h<12?'오전':'오후'} ${h%12||12}시`},
 alM=t=>{const d=new Date(t);return d.getHours()*60+d.getMinutes()};
@@ -118,14 +119,14 @@ function alRing(a){
  nav();
  paint(d);
  backs();
- const go=n=>{if(alR!=a)return;if(n>=26)return;alTune();hap([90,70,90,70,160]);alS=setTimeout(go,2300,n+1)};
+ const go=n=>{if(alR!=a)return;if(n>=26)return void(alL=0);alL=1;alTune();hap([90,70,90,70,160]);alS=setTimeout(go,2300,n+1)};
  clearTimeout(alS);
  go(0);
  const shut=()=>navigator.serviceWorker?.getRegistration().then(async g=>{for(const n of await g?.getNotifications({tag:'al'})||[])n.close()}).catch(()=>{});
  shut();
  setTimeout(shut,4000)
 }
-function alStop(){alR=null;clearTimeout(alS);const d=$('#ring');if(d?.open)d.close();nav();if('vibrate'in navigator)navigator.vibrate(0)}
+function alStop(){alR=null;alL=0;clearTimeout(alS);const d=$('#ring');if(d?.open)d.close();nav();if('vibrate'in navigator)navigator.vibrate(0)}
 function alTick(){
  const n=Date.now();
  let f=0;

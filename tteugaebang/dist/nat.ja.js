@@ -20,6 +20,7 @@ function nvPush(){
    u:U(p),
    g:p.goal||0,
    st:t&&t.pid==p.id?t.start:0,
+   pe:t?0:S.rst||0,
    c:pcol(p),
    mk:(p.marks||[]).map(m=>[mkR(p,m),m.text]).filter(m=>m[0]<1e9&&m[0]>=p.rows-3).sort((a,b)=>a[0]-b[0]).slice(0,20),
    dn:'編めました！',
@@ -167,9 +168,9 @@ if(!window.TteuNative?.bar){
 // 예전 앱을 쓰고 있으면 새로 받는 길을 알려 준다
 const nvOld=t=>sheet(`<h2>アプリを新しくしてください</h2><p class="muted">${t}新しいアプリでできます。ダウンロードして入れると、今のアプリの上に入ります。記録はそのままです。</p><button class="btn main wd" data-a="apk">新しいアプリを入れる</button>`);
 
-// 예전 앱 파일을 쓰는 사람에게 새 위젯을 한 번만 알린다 (앱의 위젯 판 번호가 2보다 작을 때)
+// 예전 앱 파일을 쓰는 사람에게 새 앱 파일을 한 번만 알린다 (앱의 위젯 판 번호가 4보다 작을 때. 4부터 알림이 새 모양이고 쉬는 화면에서 밝기를 낮춘다)
 function nvNew(){
- if(!NV||(NV.wv?NV.wv():1)>=3||S.opt.wv>=3||!S.projects.length||$('#sheet').open)return;
- S.opt.wv=3;save();
- sheet(`<h2>ウィジェットが新しくなりました</h2><p>ホーム画面ウィジェットの称号が、糸に下げたタグになりました。新しいアプリファイルを入れると変わります。記録はそのままです。</p><div class="row"><button class="btn main" data-a="apk">新しいアプリファイルを受け取る</button></div>`)
+ if(!NV||(NV.wv?NV.wv():1)>=4||S.opt.wv>=4||!S.projects.length||$('#sheet').open)return;
+ S.opt.wv=4;save();
+ sheet(`<h2>お知らせが新しくなりました</h2><p>編んでいるあいだスマホの上に残るお知らせで、時間が大きく見えて、編んでいるのか休んでいるのかがひと目でわかります。新しいアプリファイルを入れると変わります。記録はそのままです。</p><div class="row"><button class="btn main" data-a="apk">新しいアプリファイルを受け取る</button></div>`)
 }

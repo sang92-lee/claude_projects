@@ -9,7 +9,7 @@ alHold=()=>!acAnd&&typeof AL!='undefined'&&!!AL.l?.some(a=>a.on);
 // 알람 가락은 2.7초치 음을 미리 걸어 둔다(alTune 이 끝나는 때를 alE 에 적는다). 그 음이 다 울리기 전에 소리 장치를 쉬게 하면
 // 남은 음이 얼어 있다가 다음 소리가 날 때 튀어나오므로, 그때까지는 쉬게 하지 않는다(끄기를 누른 직후·앱을 내려놓은 직후 포함)
 const alBusy=()=>typeof alE!='undefined'&&performance.now()<alE;
-const acRest=()=>document.hidden&&!(typeof alR!='undefined'&&alR)&&!alBusy()&&!alHold()&&!(typeof MD!='undefined'&&MD.on)&&!(typeof VO!='undefined'&&VO.on);
+const acRest=()=>document.hidden&&!(typeof alL!='undefined'&&alL)&&!alBusy()&&!alHold()&&!(typeof MD!='undefined'&&MD.on)&&!(typeof VO!='undefined'&&VO.on);
 const ac=()=>{AC||=new(window.AudioContext||webkitAudioContext)();if(AC.state!='running'&&!acRest())AC.resume();return AC};
 // 앱이 안 보이면 배경 소리와 음악을 멈춘다. 폰이 쉬고 덜 뜨거워진다. 돌아오면 아래 acBack 이 잇는다
 document.addEventListener('visibilitychange',()=>{if(AC&&AC.state=='running'&&acRest())AC.suspend().catch(()=>{})});
@@ -115,6 +115,7 @@ mkSel=p=>p.parts?.length?`<label class="f mkp">어느 단수로 셀까요<select
 function bump(p,d){
  if(!p||p.rows+d<0)return;
  p.lt=Date.now();
+ rsSeen();
  ttlMark(d);
  if(!S.timer&&!sentOn)twSoon();
  const was=p.rows;

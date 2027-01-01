@@ -20,6 +20,7 @@ function nvPush(){
    u:U(p),
    g:p.goal||0,
    st:t&&t.pid==p.id?t.start:0,
+   pe:t?0:S.rst||0,
    c:pcol(p),
    mk:(p.marks||[]).map(m=>[mkR(p,m),m.text]).filter(m=>m[0]<1e9&&m[0]>=p.rows-3).sort((a,b)=>a[0]-b[0]).slice(0,20),
    dn:'다 떴어요!',
@@ -167,9 +168,9 @@ if(!window.TteuNative?.bar){
 // 예전 앱을 쓰고 있으면 새로 받는 길을 알려 준다
 const nvOld=t=>sheet(`<h2>앱을 새로 받아 주세요</h2><p class="muted">${t} 새 앱에서 돼요. 받아서 설치하면 지금 앱 위에 덮어써져요. 기록은 그대로 있어요.</p><button class="btn main wd" data-a="apk">새 앱 받기</button>`);
 
-// 예전 앱 파일을 쓰는 사람에게 새 위젯을 한 번만 알린다 (앱의 위젯 판 번호가 2보다 작을 때)
+// 예전 앱 파일을 쓰는 사람에게 새 앱 파일을 한 번만 알린다 (앱의 위젯 판 번호가 4보다 작을 때. 4부터 알림이 새 모양이고 쉬는 화면에서 밝기를 낮춘다)
 function nvNew(){
- if(!NV||(NV.wv?NV.wv():1)>=3||S.opt.wv>=3||!S.projects.length||$('#sheet').open)return;
- S.opt.wv=3;save();
- sheet(`<h2>위젯이 새로워졌어요</h2><p>홈 화면 위젯의 칭호가 실에 매단 꼬리표로 바뀌었어요. 새 앱 파일을 받아 설치하면 바뀌어요. 기록은 그대로예요.</p><div class="row"><button class="btn main" data-a="apk">새 앱 파일 받기</button></div>`)
+ if(!NV||(NV.wv?NV.wv():1)>=4||S.opt.wv>=4||!S.projects.length||$('#sheet').open)return;
+ S.opt.wv=4;save();
+ sheet(`<h2>알림이 새로워졌어요</h2><p>뜨는 동안 폰 위쪽에 남는 알림에서 시간이 크게 보이고, 뜨는 중인지 쉬는 중인지 한눈에 보여요. 새 앱 파일을 받아 설치하면 바뀌어요. 기록은 그대로예요.</p><div class="row"><button class="btn main" data-a="apk">새 앱 파일 받기</button></div>`)
 }

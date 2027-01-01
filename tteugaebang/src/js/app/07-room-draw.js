@@ -293,7 +293,7 @@ const edT=()=>bkMe?.[0]=='edu'?+([...document.querySelectorAll('.edk button')].f
 const obOn=()=>typeof obx!='undefined'&&!!obx&&!!obx.s&&!!$('#onb');
 const layers=()=>hG()+!!$('#ring')?.open+obOn()+!!$('.chb')+($('#cp').open?1:0)+(tab=='town'&&T.camp!=null)+!!view+($('#sheet').open?1+bkUp.length+edT():0)+(typeof BC!='undefined'&&!!BC);
 function nav(){
- $('#app').inert=!!view||typeof BC!='undefined'&&!!BC;
+ $('#app').inert=!!view||typeof BC!='undefined'&&!!BC||!!RS;
  clearTimeout(hWait);
  if(hBusy)return;
  const n=layers();

@@ -1505,3 +1505,65 @@ form[data-f=p]>details.pmo:last-of-type{border-bottom:1px solid var(--line);marg
 .stc p .crx{font-size:15.5px;line-height:1.42}.stc p .crx.c0{font-size:17px}
 .str{padding:6px 0}.str .btn{min-height:44px;height:44px}
 }
+/* 쉬는 화면: 밑에 깔린 뜨기 화면의 CSS 움직임을 세운다(#app 안쪽만. 밖에 뜨는 알림 카드는 그대로) */
+:root.rs #app *,:root.rs #app *::before,:root.rs #app *::after{animation-play-state:paused!important}
+:root.rs #toast{z-index:90}
+.pcl.ht2 li{grid-template-columns:1fr auto}
+/* ---------- 어두운 화면 (rs-) : 여기부터 끝까지 그대로 앱에 붙인다. 애니메이션·흐림·그림자 없음 ---------- */
+.rs-ov{position:fixed;inset:0;z-index:80;overflow:hidden;background:#120D10;color:#F3E3D3;font-family:var(--f);cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;opacity:1;transition:opacity .3s ease-out}
+.rs-ov.bye{opacity:0}
+/* 번짐 막기: 보이는 것이 모두 이 안에 있다. 코드가 가끔 --rx, --ry 를 -6px~6px 사이로 바꾼다 */
+.rs-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(var(--st) + 21vw) 24px calc(var(--sb) + 20px);transform:translate(var(--rx,0px),var(--ry,0px))}
+.rs-in p{margin:0}
+/* 불 끈 방의 전구 줄. 하나만 켜져 있다 */
+.rs-gl{position:absolute;left:-8px;top:var(--st);width:calc(100% + 16px);height:auto;overflow:visible;fill:none;stroke:#5A4250;stroke-width:1.5;stroke-linecap:round;pointer-events:none}
+.rs-gl .lit{fill:#F7CE72;stroke:none}
+/* 상태 + 큰 시간 */
+.rs-st{display:flex;align-items:center;gap:9px;margin-top:auto!important;font:700 22px/28px var(--f);color:#8FD6A8}
+.rs-st:before{content:"";flex:none;width:14px;height:14px;border-radius:50%;background:currentColor}
+.rs-t{margin:8px 0 auto!important;font:800 min(22.2vw,13vh,104px)/1 "Pretendard Variable",Pretendard,var(--f);font-variant-numeric:tabular-nums;font-feature-settings:"tnum","case";letter-spacing:-.01em;white-space:nowrap}
+.rs-t.l{font-size:min(19vw,13vh,90px)}
+/* 작품 */
+.rs-nm{max-width:100%;padding-top:10px;font:600 16px/22px var(--f);color:#D9B8C9;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance;overflow-wrap:anywhere}
+.rs-r{display:flex;align-items:baseline;justify-content:center;gap:5px;white-space:nowrap;color:#FF9FB5}
+.rs-n{font:400 min(17vw,9.5vh,72px)/1.08 var(--j);font-variant-numeric:tabular-nums}
+.rs-u{font:700 24px/1 var(--f);color:#D9B8C9}
+.rs-l{font:600 18px/25px var(--f);color:#D9B8C9}
+.rs-mk{max-width:100%;margin-top:3px!important;font:700 18px/25px var(--f);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance;overflow-wrap:anywhere}
+.rs-mk.go{color:#F7CE72}
+.rs-l:empty,.rs-mk:empty{display:none}
+/* 한 단: 홈의 실뭉치 단추와 거의 같은 자리 */
+.rs-add{flex:none;display:grid;justify-items:center;gap:9px;margin-top:6px;padding:10px 30px;border:0;border-radius:28px;background:none;color:inherit;cursor:pointer;touch-action:manipulation}
+.rs-add svg{display:block;width:92px;height:92px;overflow:visible;fill:none;stroke:#CF93A8;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+.rs-add .o{fill:#21151B;stroke-width:1.3}
+.rs-al{min-width:64px;padding:0 16px;border:1.5px solid #7A566A;border-radius:17px;font:700 17px/31px var(--f);white-space:nowrap}
+.rs-add:active svg,.rs-add:active .rs-al{stroke:#FF9FB5;border-color:#FF9FB5}
+.rs-add:focus-visible{outline:3px solid #F7CE72;outline-offset:-3px}
+.rs-h{flex:none;margin-top:14px!important;font:500 13px/18px var(--f);color:#B3A3AB}
+/* 키 작은 화면 */
+@media(max-height:700px){.rs-in{padding-top:calc(var(--st) + 18vw);padding-bottom:calc(var(--sb) + 12px)}.rs-st{font-size:19px;line-height:24px}.rs-nm{padding-top:4px;font-size:15px;line-height:20px;-webkit-line-clamp:1}.rs-l,.rs-mk{font-size:16px;line-height:22px}.rs-mk{-webkit-line-clamp:1;margin-top:0!important}.rs-add{margin-top:2px;padding:6px 30px;gap:7px}.rs-add svg{width:72px;height:72px}.rs-al{font-size:16px;line-height:28px}.rs-h{margin-top:8px!important}}
+/* 가로로 눕힌 폰: 왼쪽 시간, 오른쪽 작품과 한 단 */
+@media(max-height:460px) and (orientation:landscape){.rs-gl{display:none}.rs-in{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-rows:1fr auto auto auto auto 1fr;column-gap:24px;justify-items:center;padding:14px 28px}.rs-st{grid-area:1/1/4/2;align-self:end;margin:0 0 50px!important}.rs-t,.rs-t.l{grid-area:1/1/7/2;align-self:center;font-size:min(13vw,30vh);margin:24px 0 0!important}.rs-t.l{font-size:min(11vw,30vh)}.rs-nm{grid-area:1/2;align-self:end}.rs-r{grid-area:2/2}.rs-l{grid-area:3/2}.rs-mk{grid-area:4/2}.rs-add{grid-area:5/2}.rs-h{grid-area:6/1;align-self:end}}
+@media(prefers-reduced-motion:reduce){.rs-ov{transition:none}}
+
+/* ---------- 타이머 단추: 상태 딱지 + 누를 일 + 큰 시간 ---------- */
+.acts>button.tb{position:relative}
+/* 상태 딱지: 동그라미 위 가장자리에 걸친다. 뜨는 중 = 초록 점, 쉬는 중 = 회색 막대 둘 */
+.acts>button.tb>.ts{position:absolute;left:50%;top:-12px;transform:translateX(-50%);z-index:1;display:flex;align-items:center;gap:5px;height:22px;padding:0 9px 0 8px;border-radius:11px;background:var(--hc);box-shadow:var(--sd);font:700 13px/22px var(--f);white-space:nowrap;color:#7A6470}
+.acts>button.tb>.ts svg{flex:none;width:10px;height:10px;fill:currentColor}
+.acts>button.tb.on>.ts{color:#2F7D55}
+:root.night .acts>button.tb>.ts{color:#D0BCC9}
+:root.night .acts>button.tb.on>.ts{color:#8FD6A8}
+/* 뜨는 중: 동그라미가 초록으로 차고 안에 "쉬기"라고 적는다(막대 그림은 쉬는 중에만 쓴다) */
+.acts>button.tb.on>i{background:#2F7D55;color:#fff;font:700 18px/1 var(--f);font-style:normal;padding-top:6px}
+:root.night .acts>button.tb.on>i{background:#2F7D55}
+.acts>button.tb.on>i>.bk{display:none!important}
+/* 이름표 자리의 큰 시간 */
+.acts>button.tb>.tm{font:800 min(7.8vw,32px)/26px "Pretendard Variable",Pretendard,var(--f);letter-spacing:-.02em;font-variant-numeric:tabular-nums;font-feature-settings:"tnum","case";white-space:nowrap;color:#7A6470}
+.acts>button.tb.on>.tm{color:var(--hi)}
+:root.night .acts>button.tb:not(.on)>.tm{color:#D0BCC9}
+.acts>button.tb>.tm.l{font-size:min(6.6vw,27px)}
+:root:lang(ja) .acts>button.tb>.ts{font-size:12px}
+@media(max-height:700px){.acts>button.tb>.ts{top:-8px;height:19px;font-size:12px;line-height:19px}.acts>button.tb.on>i{font-size:16px}}
+/* 아주 낮은 화면(360×560 등): 시간이 아래 탭에 가리지 않게 동그라미를 줄인다 */
+@media(max-height:590px) and (min-width:340px){.acts>button.tb{gap:1px}.acts>button.tb>i{width:40px;height:40px}.acts>button.tb>i svg{width:20px;height:20px}.acts>button.tb.on>i{font-size:14px;padding-top:7px}.acts>button.tb>.tm{line-height:24px}}

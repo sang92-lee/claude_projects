@@ -103,6 +103,6 @@ setInterval(()=>{
  if(AC?.state!='running')return;
  // 앱이 안 보이는 동안 쉬어도 되게 바뀌었으면(화면 끄고 세기가 끝남 등) 그때 쉰다
  if(acRest())return void AC.suspend().catch(()=>{});
- if(sndQ||play.mus||play.amb||play.clk||performance.now()-Math.max(fxL,tkL)<9e3||typeof VO!='undefined'&&VO.on||alR||alBusy()||alHold())return;
+ if(sndQ||play.mus||play.amb||play.clk||performance.now()-Math.max(fxL,tkL)<9e3||typeof VO!='undefined'&&VO.on||alL||alBusy()||alHold())return;
  AC.suspend().catch(()=>{})
 },5e3);

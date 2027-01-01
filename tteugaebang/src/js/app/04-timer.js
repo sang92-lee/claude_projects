@@ -73,10 +73,12 @@ function pcShow(p,s,d,v){
  pcZt=setTimeout(pcHide,8000);
  setTimeout(()=>addEventListener('pointerdown',pcHide,{once:true}),400)
 }
-function commit(end=Date.now()){if(!S.timer)return 0;const tot=bank(end);okTime(end);S.timer=null;S.rst=end;if(!BC)wake(0);tmNote();twSoon();window.mdOff?.();return tot}
+function commit(end=Date.now()){if(!S.timer)return 0;const tot=bank(end);okTime(end);htKeep(tot,end);S.lst={p:S.timer.pid,s:tot,t:end};S.timer=null;S.rst=end;rsOff();if(!BC)wake(0);tmNote();twSoon();window.mdOff?.();return tot}
 const running=()=>S.timer?(Date.now()-S.timer.start)/1000:0;
 // 화면 켜 두기는 하나만 잡는다. 겹쳐 잡으면 놓아도 화면이 안 꺼진다
 let lock,wkOn=0;
+// 쉬는 화면(21-rest.js)이 쓰는 값. 앞쪽 파일에서도 읽어서 여기 둔다. RS 쉬는 화면 조각, rsAt 마지막으로 만지거나 단을 센 때, rsFree 화면을 놓아 줬는지, rsWn 놓기 전에 알렸는지
+let RS=null,rsAt=Date.now(),rsFree=0,rsWn=0;
 async function wake(on){
  if(on&&typeof mdOn=='function'&&mdOn()&&!VO.on)on=0;
  wkOn=on;
@@ -91,6 +93,8 @@ async function wake(on){
 }
 // 앱 밖에서도 폰 맨 위 알림에 '뜨는 중'이 남는다. 지난 시간은 폰이 시작 시각으로 센다
 let tmA=0;
+// 알림에 적는 지금 단수. 남은 단수와 헷갈리지 않게 이름표를 붙인다: "현재 23단째", cm면 "현재 23cm", 아직 0이면 "아직 0단"
+const tmAt=p=>{const r=Math.round(p.rows*10)/10,u=U(p);return r<=0?`아직 ${r}${u}`:u=='cm'?`현재 ${r}cm`:`현재 ${r}${u}째`};
 async function tmNote(ask,mn){
  const id=++tmA;
  try{
@@ -106,7 +110,7 @@ async function tmNote(ask,mn){
   await g.showNotification(mn?`집중 ${mn}분째…`:`${p.name} 뜨는 중`,{
    tag:'tm',
    renotify:!!mn,
-   body:ap?`${wh}에 뜨기 시작했어요`:`${wh}부터 뜨고 있어요. ${Math.round(p.rows*10)/10}${U(p)}`,
+   body:ap?`${wh}에 뜨기 시작했어요`:`${wh}부터 뜨고 있어요. ${tmAt(p)}`,
    icon:'icon-192.png',
    timestamp:t.start,
    silent:!mn,
@@ -148,6 +152,9 @@ function stop(){
 function comeback(){
  const t=S.timer;
  if(!t)return;
+ rsSeen();
+ // 앱을 30분 넘게 나가 있다 돌아왔으면 그 길이를 적어 둔다. "몇 단 떴어요?" 창이 "앱을 나가 있던 N분 빼기"를 보여 준다
+ if(t.hid){const a=t.hid;delete t.hid;if(Date.now()-a>=18e5)t.aw=[a,Date.now()]}
  wake(1);
  if(Date.now()-t.last>12*3600e3)sheet(`<h2>아직 뜨는 중이에요?</h2><p>타이머가 ${hm(running())}째 돌고 있어요. 마지막으로 단을 센 건 ${hm((Date.now()-t.last)/1000)} 전이에요.</p><div class="row"><button class="btn" data-a="keep">계속 떴어요</button><button class="btn main" data-a="trim">마지막 단까지만</button></div><button type="button" class="lkp" data-i="clock" data-a="secS" data-id="${t.pid}">시간을 직접 고칠게요</button>`)
 }

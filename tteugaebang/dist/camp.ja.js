@@ -74,11 +74,12 @@ setInterval(()=>{if(!document.hidden&&T.camp!=null&&Date.now()-campT>24000)campP
 // 알림을 못 받는 때에는 연결이 소리 없이 죽은 때도 든다: 연결 확인(ping, LV.pg)을 보내고 8초 넘게 아무것도 안 왔으면(LV.po: 마지막으로 무엇이든 받은 때) 열려 있어도 믿지 않는다
 const campsLv=w=>!!w&&w.readyState==1&&LV.ok&&LV.sy>0&&!(LV.pg>(LV.po||0)&&Date.now()-LV.pg>8000);
 async function campsGet(lazy){
- const w=LV.ws,a=Date.now()-T.campsT;
- if(T.campsB||(lazy==1&&T.campsW===w&&campsLv(w)?a<150000:a<20000))return;
+ const w=LV.ws,a=Date.now()-T.campsT,lv=campsLv(w);
+ // 박자에 맞춰 묻는 것(lazy 2)은 5초만 지났으면 묻는다: 박자를 건너뛰면 다음 박자(45초 뒤)까지 조용히 나간 사람이 앉아 보인다
+ if(T.campsB||(lazy==1&&T.campsW===w&&lv?a<150000:a<(lazy==2?5000:20000)))return;
  T.campsB=1;
  T.campsT=Date.now();
- try{const q=await api('camps');for(const l of q.l)for(const h of l)h.t0=Date.now()-(h.tm||0)*1e3;T.camps=q;T.campsW=LV.ws===w&&campsLv(w)?w:null}catch(e){T.campsW=null}finally{T.campsB=0}
+ try{const q=await api('camps');for(const l of q.l)for(const h of l)h.t0=Date.now()-(h.tm||0)*1e3;T.camps=q;T.campsW=lv&&LV.ws===w&&campsLv(w)?w:null}catch(e){T.campsW=null}finally{T.campsB=0}
 }
 setInterval(()=>{if(typeof tab!='undefined'&&tab=='town'&&T.camp==null&&!document.hidden&&!$('#sheet').open)campsGet(1)},5000);
 function campNear(q,m){

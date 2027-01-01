@@ -86,7 +86,10 @@ const lvTick=()=>{
  const n=Date.now();
  let b=0;
  if(n-(LV.pg||0)>45000){LV.pg=n;LV.ws.send('ping');b=1}if(!LV.ok)return;
- if(b){T.wb=n;if(tab=='town'&&T.camp==null&&!$('#sheet').open)campsGet(2)}
+ // 박자 때 창이 열려 있었거나 먼저 묻던 중이면 빚(LV.cb)으로 남겼다가, 풀리는 대로 한 번 묻는다
+ if(b){T.wb=n;LV.cb=1}
+ if(tab!='town')LV.cb=0;
+ else if(LV.cb&&T.camp==null&&!T.campsB&&!$('#sheet').open){LV.cb=0;campsGet(2)}
  const on=tab=='town'&&T.camp==null&&T.me&&S.town&&!S.opt.hid;
  if(!on){if(LV.px){LV.px=null;lvSend({p:0})}if(tab=='town'&&T.me){const p=[Math.round(T.me.x),Math.round(T.me.y)];if(lvDue(p,n,b)){LV.sy=n;LV.sp=p;LV.en=0;lvSend({s:p})}}return}
  const p=[Math.round(T.me.x),Math.round(T.me.y)],s=lvDue(p,n,b);

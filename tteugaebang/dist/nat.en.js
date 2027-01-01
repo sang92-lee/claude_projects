@@ -20,6 +20,7 @@ function nvPush(){
    u:U(p),
    g:p.goal||0,
    st:t&&t.pid==p.id?t.start:0,
+   pe:t?0:S.rst||0,
    c:pcol(p),
    mk:(p.marks||[]).map(m=>[mkR(p,m),m.text]).filter(m=>m[0]<1e9&&m[0]>=p.rows-3).sort((a,b)=>a[0]-b[0]).slice(0,20),
    dn:'All done!',
@@ -167,9 +168,9 @@ if(!window.TteuNative?.bar){
 // 예전 앱을 쓰고 있으면 새로 받는 길을 알려 준다
 const nvOld=t=>sheet(`<h2>Please get the new app</h2><p class="muted">${t} Install it over the current app. Your log stays.</p><button class="btn main wd" data-a="apk">Get the new app</button>`);
 
-// 예전 앱 파일을 쓰는 사람에게 새 위젯을 한 번만 알린다 (앱의 위젯 판 번호가 2보다 작을 때)
+// 예전 앱 파일을 쓰는 사람에게 새 앱 파일을 한 번만 알린다 (앱의 위젯 판 번호가 4보다 작을 때. 4부터 알림이 새 모양이고 쉬는 화면에서 밝기를 낮춘다)
 function nvNew(){
- if(!NV||(NV.wv?NV.wv():1)>=3||S.opt.wv>=3||!S.projects.length||$('#sheet').open)return;
- S.opt.wv=3;save();
- sheet(`<h2>The widget got a new look</h2><p>The title on the home screen widget is now a tag hung on a thread. Install the new app file to see it. Your records stay.</p><div class="row"><button class="btn main" data-a="apk">Get the new app file</button></div>`)
+ if(!NV||(NV.wv?NV.wv():1)>=4||S.opt.wv>=4||!S.projects.length||$('#sheet').open)return;
+ S.opt.wv=4;save();
+ sheet(`<h2>The notification got a new look</h2><p>The notification that stays at the top of your phone while you knit now shows the time big, and you can tell at a glance whether you're knitting or on a break. Install the new app file to get it. Your records stay as they are.</p><div class="row"><button class="btn main" data-a="apk">Get the new app file</button></div>`)
 }

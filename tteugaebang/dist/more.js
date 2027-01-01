@@ -272,8 +272,9 @@ document.addEventListener('submit',e=>{
 });
 // 안드로이드 앱(위젯이 되는 판) 받기
 Object.assign(A,{
+ async apkCp(){const u=location.origin+'/get/tteusup.apk';try{await navigator.clipboard.writeText(u);toast('주소를 복사했어요. 인터넷 주소창에 붙여 넣어 주세요')}catch(e){prompt('',u)}},
  apk(){
-  sheet(`<h2>안드로이드 앱 받기</h2><p>홈 화면 위젯, 말로 세기, 화면 끄고 세기, 알람이 되는 앱이에요. 안드로이드에서는 이 앱 하나만 쓰면 돼요.</p><div class="grp"><div class="gr"><b>${window.TteuNative?"":"1. "}받은 파일을 눌러 설치해요</b><small>폰이 "출처를 알 수 없는 앱"이라고 물어보면, 이 브라우저만 허용해 주세요.</small></div>${window.TteuNative?"":`<div class="gr"><b>2. 앱에서 로그인해요</b><small>${S.acct?`${esc(S.acct)} 계정으로 로그인하면 지금 기록이 그대로 옮겨져요.`:'먼저 여기서 계정을 만들어두면 지금 기록이 그대로 옮겨져요.'}</small></div><div class="gr"><b>3. 설정에서 위젯을 놓아요</b><small>앱을 안 열고도 홈 화면에서 한 단을 적어요.</small></div>`}</div>${window.TteuNative?`<p class="muted">누르면 폰의 인터넷 창이 열리고 거기서 받아져요. 받은 파일을 눌러 설치하면 지금 앱 위에 덮어써져요. 기록은 그대로예요.</p><a class="btn main wd" href="/get/tteusup.apk">앱 파일 받기 (1.8MB)</a>`:'<a class="btn main wd" href="tteusup.apk" download>앱 파일 받기 (1.8MB)</a>'}`)
+  sheet(`<h2>안드로이드 앱 받기</h2><p>홈 화면 위젯, 말로 세기, 화면 끄고 세기, 알람이 되는 앱이에요. 안드로이드에서는 이 앱 하나만 쓰면 돼요.</p><div class="grp"><div class="gr"><b>${window.TteuNative?"":"1. "}받은 파일을 눌러 설치해요</b><small>폰이 "출처를 알 수 없는 앱"이라고 물어보면, 이 브라우저만 허용해 주세요.</small></div>${window.TteuNative?"":`<div class="gr"><b>2. 앱에서 로그인해요</b><small>${S.acct?`${esc(S.acct)} 계정으로 로그인하면 지금 기록이 그대로 옮겨져요.`:'먼저 여기서 계정을 만들어두면 지금 기록이 그대로 옮겨져요.'}</small></div><div class="gr"><b>3. 설정에서 위젯을 놓아요</b><small>앱을 안 열고도 홈 화면에서 한 단을 적어요.</small></div>`}</div>${window.TteuNative?`<p class="muted">누르면 폰의 인터넷 창이 열리고 거기서 받아져요. 받은 파일을 눌러 설치하면 지금 앱 위에 덮어써져요. 기록은 그대로예요.</p><a class="btn main wd" href="/get/tteusup.apk">앱 파일 받기 (1.8MB)</a><p class="muted">안 받아지면 주소를 복사해서 크롬이나 삼성 인터넷의 주소창에 붙여 넣어 주세요.</p><button type="button" class="btn wd" data-a="apkCp">받는 주소 복사하기</button>`:'<a class="btn main wd" href="tteusup.apk" download>앱 파일 받기 (1.8MB)</a>'}`)
  }
 });
 setTimeout(binClean,5000);

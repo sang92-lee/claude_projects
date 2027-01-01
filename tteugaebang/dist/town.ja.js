@@ -3082,7 +3082,7 @@ ttlGot=()=>Object.keys(TTL).filter(k=>ttlS().got[k]);
 let ttlNt=0,ttlRd=0,ttlTm=0,ttlPd='',ttlWt=0;
 const ttlSoon=()=>{if(ttlRd&&!ttlTm)ttlTm=setTimeout(()=>{ttlTm=0;try{ttlCheck();moChk()}catch(e){}},1500)},
 // 창이나 '편하게 세기', 도안이 떠 있으면 알림을 미루고, 다 닫으면 보여 준다
-ttlBusy=()=>document.querySelector('#sheet[open]')||(typeof BC!='undefined'&&BC)||(typeof view!='undefined'&&view),
+ttlBusy=()=>document.querySelector('#sheet[open]')||(typeof BC!='undefined'&&BC)||(typeof view!='undefined'&&view)||(typeof RS!='undefined'&&RS),
 ttlWait=()=>{clearTimeout(ttlWt);ttlWt=setTimeout(()=>{if(!ttlPd)return;if(ttlBusy())return ttlWait();const k=ttlPd;ttlPd='';if(TTL[k])ttlShow(k)},600)},
 ttlShow=(k,s)=>{
  ttlBye();document.querySelector('.ttln')?.remove();

@@ -8,15 +8,15 @@ PICS='q1.bd0f4 q2.c5fb1 q3.c7621 q4.b9dc2 q5.ac3cf q6.bddb0 ta1.f9d9b ta2.3b40e 
 F=[
  './',
  'index.html',
- 'style.css?v=237',
- 'boot.js?v=237',
- 'hello.js?v=237',
- 'load.js?v=237',
- 'roomart.js?v=237',
- ...['art','doodle','work','stash','draw','nap','town','room','tree','dex','mini','camp','live','app','more','ham','nat','coco','alarm','learn','share','help'].map(n=>n+X+'.js?v=237'),
+ 'style.css?v=238',
+ 'boot.js?v=238',
+ 'hello.js?v=238',
+ 'load.js?v=238',
+ 'roomart.js?v=238',
+ ...['art','doodle','work','stash','draw','nap','town','room','tree','dex','mini','camp','live','app','more','ham','nat','coco','alarm','learn','share','help'].map(n=>n+X+'.js?v=238'),
  'manifest'+X+'.webmanifest',
  'hello-bg.jpg?v=1','hello-h1.png?v=1','hello-h2.png?v=1','hello-h3.png?v=1','hello-h4.png?v=1','hello-h5.png?v=1','hello-h6.png?v=1','hello-h7.png?v=1','hello-k1.png?v=1','hello-k2.png?v=1','hello-k3.png?v=1','hello-k4.png?v=1','hello-k5.png?v=1','hello-k6.png?v=1','hello-k7.png?v=1','hello-s'+(X||'.ko')+'.png?v=1','hello-t'+(X||'.ko')+'.png?v=1',
- 'icon-192.png?v=237',
+ 'icon-192.png?v=238',
  'icon-192.png',
  'icon-512.png',
  'icon-mask.png',
@@ -27,7 +27,7 @@ LZ=['knit.m4a?v=a737e','fire.m4a?v=5fabc',...PICS.split(' ').map(n=>(n=n.split('
 MH={ta3:'17107',ta4:'17b53',ta5:'fe6d2',td2:'815fa',tb5:'bef29',td5b:'7f767',td3:'07ed3',th4:'f51ba',tf4:'c6aef',tg4:'96fcf',tg5:'12da4',ti2:'41948',tj1d:'25db1',tc4:'87cca',te1:'94639',tb2:'6b87b',te2a:'8df9e',te3:'d0010',te4:'36dbd',tf2a:'530dd',tf2s:'f05bb',tf3:'88e06',tq2s:'e57de',tq2a:'d35a1',tq3:'13ff7',tk7:'1d26e',tl6:'e3530',tm9:'0aa85',tm12:'47015',tm14:'0012f',tn7:'e4df4'},
 HD=/\.(webp|m4a)$/,
 // 이 판 파일들의 내용 번호. tools/build.py 가 넣는다. 받아 온 것이 이 번호와 다르면(서버가 판을 바꾸는 몇 초 사이에 옛 파일이 섞여 오면) 깔지 않고 다음에 다시 받는다
-SUM={"alarm.en.js":"8f9bba1a03","alarm.ja.js":"a28ca35002","alarm.js":"5ec15af512","app.en.js":"378c9075f6","app.ja.js":"ae69f40f08","app.js":"21790f8b64","art.en.js":"e34e4c0631","art.ja.js":"065f4295e0","art.js":"eab085a109","boot.js":"d91a04f028","camp.en.js":"5b664de813","camp.ja.js":"5e56ae0e56","camp.js":"25339f1b31","coco.en.js":"05b49e2999","coco.ja.js":"fd80b2dfb1","coco.js":"5ba9dbdd41","dex.en.js":"36ee543a70","dex.ja.js":"86d8446e07","dex.js":"ccd6f5e5ea","doodle.en.js":"2637dc46cf","doodle.ja.js":"6fb13d4f80","doodle.js":"4dc81934a6","draw.en.js":"99c666c46c","draw.ja.js":"6ebae14363","draw.js":"486c01ae8d","ham.en.js":"5c32213e11","ham.ja.js":"3d776b72b2","ham.js":"104214c989","hello.js":"364020a911","help.en.js":"98975c2e90","help.ja.js":"3c5bafffa6","help.js":"a0c4ab7cb9","learn.en.js":"9f870c199c","learn.ja.js":"82f69c7dec","learn.js":"5300add403","live.en.js":"c1afcadd9a","live.ja.js":"948fdeb63d","live.js":"7a766bbaaa","load.js":"1f4057de34","mini.en.js":"ca8102ce6e","mini.ja.js":"ca8102ce6e","mini.js":"ca8102ce6e","more.en.js":"d59f0fedb5","more.ja.js":"94073ae1ca","more.js":"fe092c4457","nap.en.js":"7c4c223f3c","nap.ja.js":"20181b6978","nap.js":"387f0b5798","nat.en.js":"71542c7d18","nat.ja.js":"fe5fb1e600","nat.js":"ea2184f96a","room.en.js":"468833326b","room.ja.js":"8418a486e0","room.js":"3e91113f8a","roomart.js":"6104c1c7b3","share.en.js":"fd6951a2b5","share.ja.js":"437ac669e3","share.js":"9363650844","stash.en.js":"3941a439f3","stash.ja.js":"ba913a2939","stash.js":"9c5c5b8ab1","style.css":"bcacb75139","town.en.js":"bcb67929e4","town.ja.js":"8c91b0ee33","town.js":"916e89ea79","tree.en.js":"ddcd0d77e3","tree.ja.js":"679c90aadc","tree.js":"7b206c618c","work.en.js":"6245450ae2","work.ja.js":"4fd926a9ad","work.js":"da3a835004"},
+SUM={"alarm.en.js":"4a046d47a9","alarm.ja.js":"f736d2e034","alarm.js":"a662c83dae","app.en.js":"5b77d1f05e","app.ja.js":"9e938e278d","app.js":"23877faedd","art.en.js":"e34e4c0631","art.ja.js":"065f4295e0","art.js":"eab085a109","boot.js":"d91a04f028","camp.en.js":"658eeb1ab8","camp.ja.js":"7a4e0bfecf","camp.js":"5aa702559e","coco.en.js":"05b49e2999","coco.ja.js":"fd80b2dfb1","coco.js":"5ba9dbdd41","dex.en.js":"36ee543a70","dex.ja.js":"86d8446e07","dex.js":"ccd6f5e5ea","doodle.en.js":"2637dc46cf","doodle.ja.js":"6fb13d4f80","doodle.js":"4dc81934a6","draw.en.js":"99c666c46c","draw.ja.js":"6ebae14363","draw.js":"486c01ae8d","ham.en.js":"5c32213e11","ham.ja.js":"3d776b72b2","ham.js":"104214c989","hello.js":"364020a911","help.en.js":"98975c2e90","help.ja.js":"3c5bafffa6","help.js":"a0c4ab7cb9","learn.en.js":"9f870c199c","learn.ja.js":"82f69c7dec","learn.js":"5300add403","live.en.js":"3a10e0b355","live.ja.js":"6cd955f608","live.js":"3cf8a8c80d","load.js":"1f4057de34","mini.en.js":"ca8102ce6e","mini.ja.js":"ca8102ce6e","mini.js":"ca8102ce6e","more.en.js":"223353af73","more.ja.js":"d414f97e94","more.js":"9b3f90764e","nap.en.js":"7c4c223f3c","nap.ja.js":"20181b6978","nap.js":"387f0b5798","nat.en.js":"f4b59e2510","nat.ja.js":"4107867a19","nat.js":"cc461217d6","room.en.js":"468833326b","room.ja.js":"8418a486e0","room.js":"3e91113f8a","roomart.js":"6104c1c7b3","share.en.js":"fd6951a2b5","share.ja.js":"437ac669e3","share.js":"9363650844","stash.en.js":"3941a439f3","stash.ja.js":"ba913a2939","stash.js":"9c5c5b8ab1","style.css":"1d2650238a","town.en.js":"0df9055838","town.ja.js":"e2a090a9e0","town.js":"a7c12a32d9","tree.en.js":"ddcd0d77e3","tree.ja.js":"679c90aadc","tree.js":"7b206c618c","work.en.js":"e07e8c5c41","work.ja.js":"cb110170a8","work.js":"cc88352b00"},
 WAIT=1000;
 const sum=async x=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',await x.clone().arrayBuffer()))].slice(0,5).map(b=>b.toString(16).padStart(2,'0')).join('');
 // 그림과 소리는 주소에 내용 번호가 붙는다. 이미 받은 것은 다시 받지 않는다
@@ -43,7 +43,7 @@ const redo=async c=>{
  }
  for(const n of Q)await c.add(n).catch(()=>{})
 };
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(async c=>{const N=[];for(const u of F)if(!ok(u)||!await c.match(u))N.push(u);const G=await Promise.all(N.map(async u=>{const x=await fetch(u,{cache:'no-cache'}),n=u.split('?')[0],k=SUM[n];if(!x.ok)throw Error(u);if(k&&await sum(x)!=k)throw Error('mix '+u);if((n=='./'||n=='index.html')&&!(await x.clone().text()).includes('load.js?v=237'))throw Error('mix '+u);return[u,x]}));for(const[u,x]of G)await c.put(u,x);await redo(c).catch(()=>{})}).then(()=>self.skipWaiting())));
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(async c=>{const N=[];for(const u of F)if(!ok(u)||!await c.match(u))N.push(u);const G=await Promise.all(N.map(async u=>{const x=await fetch(u,{cache:'no-cache'}),n=u.split('?')[0],k=SUM[n];if(!x.ok)throw Error(u);if(k&&await sum(x)!=k)throw Error('mix '+u);if((n=='./'||n=='index.html')&&!(await x.clone().text()).includes('load.js?v=238'))throw Error('mix '+u);return[u,x]}));for(const[u,x]of G)await c.put(u,x);await redo(c).catch(()=>{})}).then(()=>self.skipWaiting())));
 // 지난 판의 파일은 폰에서 지운다. 새 그림을 아직 못 받았으면 옛 그림을 남겨 둔다
 const old=async()=>{
  const c=await caches.open(C),K=new Set([...F,...LZ].map(u=>full(u).href));

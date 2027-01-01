@@ -1,7 +1,7 @@
 /* ---------- 뜨개방 벽: 내 작품들이 지금까지 뜬 만큼 걸려 있다 ---------- */
 let wallW=[];
 const wallOn=()=>G.E>=330;
-const wallAt=i=>{const y=Math.max(142,G.E-228);return[[340,y],[340,y+82],[48,G.E-136]][i]};
+const wallAt=i=>{const y=Math.max(142,G.E-228);return[[340,y],[340,y+82],[48,Math.max(G.E-136,CLK().y+72)]][i]};
 async function wallSet(){
  const c=cur(),
  l=S.projects.filter(p=>p!=c&&p.status=='ing'),

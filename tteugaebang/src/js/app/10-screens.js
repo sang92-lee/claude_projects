@@ -3,11 +3,11 @@ const IC={
  home:'<path d="M4 11l8-7 8 7v9H4zM10 20v-6h4v6"/>',
  work:'<path d="M6 4h12v13q-3 3-6 0t-6 0zM9 8l3 3 3-3M9 12l3 3 3-3"/>',
  town:'<path d="M5 17C4 9 8 6 12 6s8 3 7 11M4 17h16v3H4zM10 17v-3q2-2 4 0v3"/><circle cx="12" cy="4" r="1.8"/>',
- yarn:'<circle cx="12" cy="12" r="8"/><path d="M5 9q6-5 13-2M4 13q8-6 16-1M7 18q5-6 12-3"/>',
+ yarn:'<path d="M3.500 13h17c-.6 1.500.3 2.800.3 4.300 0 2.500-1.600 3.700-4 3.700H7.200c-2.400 0-4-1.200-4-3.700 0-1.500.9-2.800.3-4.300zM4.300 13a5.700 5.700 0 1 1 10.900 0M4.500 10.300q5-3 9.500-2.300M9.300 13q2-1.700 5.800-1.900M9 13v2.500a1.700 1.700 0 0 0 3.400 0M17.800 13l1.200-7.300"/><circle cx="19.300" cy="4" r="1.700"/>',
  cal:'<path d="M4 6h16v14H4zM4 11h16M9 3v5M15 3v5"/>'
 };
 function render(){
- $('#tabs').innerHTML=[['home','뜨기'],['work','작품'],['town','뜨숲'],['yarn','실'],['cal','달력']].map(([k,n])=>`<button data-a="tab" data-id="${k}" ${tab==k?'aria-current="page"':''}><svg viewBox="0 0 24 24">${IC[k]}</svg>${n}</button>`).join('');
+ $('#tabs').innerHTML=[['home','뜨기'],['work','작품'],['town','뜨숲'],['yarn','꾸러미'],['cal','달력']].map(([k,n])=>`<button data-a="tab" data-id="${k}" ${tab==k?'aria-current="page"':''}><svg viewBox="0 0 24 24">${IC[k]}</svg>${n}</button>`).join('');
  const v=$('#view');
  lastLen=null;
  if(tab=='home'){

@@ -56,14 +56,6 @@ function fmT(q){
   `오늘 저랑 ${n}단만 같이 뜰래요? 하늘 한 번 보고 한 코 뜨면 돼요. 못 떠도 괜찮아요.`,
   `오늘 저랑 ${n}단만 같이 뜰래요? 저는 그거면 하루가 꽉 차요. 못 떠도 괜찮아요.`][b]+(on?` (${Math.min(n,Math.max(0,fmRows()-a.r0))}/${n}단)`:'')
 }
-const fmList=()=>{
- const l=S.fm?.l||[];
- if(!l.length)return'';
- const h=`<h3 class="fmh">코코 주민이 넣고 간 쪽지</h3>${l.map(q=>`<div class="mlr fmr fk-${q.k}${q.nw?' nw':''}">${fmFace(q.b)}<b>${FMN[q.b][0]}</b><small>${mlDay(q.t)}</small>${q.nw?'<i class="mln" role="img" aria-label="새 쪽지">N</i>':''}<p>${fmT(q)}</p></div>`).join('')}${fmsBoard(S.fm.n||0)}`;
- for(const q of l)q.nw=0;
- save();
- return h
-};
 // 앱을 열 때와 마을에 들어갈 때 본다
 function fmTick(){
  if(typeof S=='undefined'||!S.town||!S.days||S.opt?.fm===false)return;

@@ -122,7 +122,7 @@ const OWN = ['gohshli29z'];  // 의견과 신고를 읽는 집(만든 사람)
 const HEX = /^#[0-9a-f]{6}$/i, ID = /^[a-z0-9]{10}$/;
 const ACC = v => /^[a-z]{1,12}$/.test(v) ? v : '';
 // 칭호: 정해 둔 이름만 받는다
-const TTS = new Set('r500 r5000 d7 d100 d365 day100 day1 long1 long3 done10 goal rest3 kinds parts yarn50 edu1 eduall mid quiz pal1 pal5 dex10 tree doo coco30 pace30 fast xmas ny back frog10 hook ndl both zap turtle new first steady r100 r1000 r10000 owl dawn done octo yarn coco pace frog pal'.split(' ')), TT = v => TTS.has(v) ? v : '';
+const TTS = new Set('to1 toh1 toh10 toh50 top5 top20 tof7 hmd pal10 pal20 pal30 r500 r5000 d7 d100 d365 day100 day1 long1 long3 done10 goal rest3 kinds parts yarn50 edu1 eduall mid quiz pal1 pal5 dex10 tree doo coco30 pace30 fast xmas ny back frog10 hook ndl both zap turtle new first steady r100 r1000 r10000 owl dawn done octo yarn coco pace frog pal'.split(' ')), TT = v => TTS.has(v) ? v : '';
 // 묻는 글인지. 앱의 nfCheck 와 같은 규칙
 const INFO_ASK = /[?？]|(나요|인가요|한가요|은가요|을까요|할까요|될까요|알려\s*주세요|추천해?\s*주세요|도와\s*주세요|궁금해요)[\s.!~ㅠㅜ]*$/;
 const DC = v => /^[0-9]{5}$/.test(v) ? v : '00000';

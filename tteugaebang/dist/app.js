@@ -235,7 +235,10 @@ function bank(end=Date.now()){
 }
 /* ---------- 뜨기 페이스: 시간을 재며 뜬 단으로 한 단에 걸린 시간을 적는다. 남과 견주지 않고 내 지난 기록만 보여 준다 ---------- */
 const pcT=v=>{const m=Math.floor(v/60),s=v%60;return m?s?`${m}분 ${s}초`:`${m}분`:`${s}초`},
-pcAvg=p=>{const l=(p.pc||[]).slice(-5),d=l.reduce((a,q)=>a+q[2],0);return d?Math.round(l.reduce((a,q)=>a+q[1]*q[2],0)/d):0};
+// 보여 줄 기록. 코 수를 적은 작품은 100코에 걸린 초로 바꾼다(그때 코 수가 넷째 값, 없으면 지금 코 수)
+pcL=p=>p.co>0?(p.pc||[]).map(q=>[q[0],Math.max(1,Math.round(q[1]*100/(q[3]||p.co))),q[2]]):p.pc||[],
+pcC=(p,v)=>v&&p.co>0?Math.max(1,Math.round(v*100/p.co)):v,
+pcAvg=p=>{const l=pcL(p).slice(-5),d=l.reduce((a,q)=>a+q[2],0);return d?Math.round(l.reduce((a,q)=>a+q[1]*q[2],0)/d):0};
 function pcAdd(p,s,d){
  if(!p||U(p)=='cm'||!(d>=1)||s<60)return 0;
  const v=Math.round(s/d);
@@ -247,17 +250,19 @@ function pcAdd(p,s,d){
 }
 // 한 주 넘게 전의 내 기록보다 빨라졌을 때만 말한다. 느려진 날은 아무 말도 안 한다
 function pcCmp(p){
- const l=p.pc||[],n=l.at(-1);
+ const l=pcL(p),n=l.at(-1);
  if(!n)return'';
  const q=l.find(x=>n[0]-x[0]>=6.5*864e5&&n[0]-x[0]<100*864e5);
  if(!q||q[1]-n[1]<Math.max(3,q[1]*.05))return'';
  const w=Math.round((n[0]-q[0])/6048e5),g=pcT(q[1]-n[1]);
+ if(p.co>0)return w<=1?`지난주보다 100코에 ${g} 빨라졌어요`:w<4?`${w}주 전보다 100코에 ${g} 빨라졌어요`:w<8?`한 달 전보다 100코에 ${g} 빨라졌어요`:`${Math.round(w/4.3)}달 전보다 100코에 ${g} 빨라졌어요`;
  return w<=1?`지난주보다 한 단에 ${g} 빨라졌어요`:w<4?`${w}주 전보다 한 단에 ${g} 빨라졌어요`:w<8?`한 달 전보다 한 단에 ${g} 빨라졌어요`:`${Math.round(w/4.3)}달 전보다 한 단에 ${g} 빨라졌어요`
 }
 // 달리기 시계처럼 2'05" 꼴. 재는 중이면 지금 페이스, 아니면 지난 기록
 const pcM=v=>`${Math.floor(v/60)}'${String(v%60).padStart(2,'0')}"`,
-pcNow=p=>{if(U(p)=='cm')return 0;const t=S.timer;if(t&&t.pid==p.id&&t.r0!=null){const d=p.rows-t.r0,s=(Date.now()-t.start)/1000;if(d>=1&&s>=60)return Math.round(s/d)}return p.pc?.at(-1)?.[1]||0};
-const pcU=()=>'/단';
+pcNow=p=>pcC(p,pcN1(p)),
+pcN1=p=>{if(U(p)=='cm')return 0;const t=S.timer;if(t&&t.pid==p.id&&t.r0!=null){const d=p.rows-t.r0,s=(Date.now()-t.start)/1000;if(d>=1&&s>=60)return Math.round(s/d)}return p.pc?.at(-1)?.[1]||0};
+const pcU=p=>p?.co>0?'/100코':'/단';
 /* ---------- 페이스 모양 ----------
    04-timer.js 의 pcT, pcM, pcAvg, pcNow, pcCmp 를 그대로 쓴다. pcRow 는 아래 것으로 바꿔 넣는다 */
 // 지금 이 작품의 페이스를 재고 있고, 보이는 숫자가 지금 것인지
@@ -391,9 +396,9 @@ const pcK=p=>{
  return n?(n.t=='c'?'c':'k'):PCKC.test(t)?'c':PCKK.test(t)?'k':''
 },
 // 종류마다 내 평균(초). 작품마다 지난 다섯 번을 단수로 무게를 줘서 모은다. 섞은 평균은 만들지 않는다
-pcKA=()=>{
+pcKA=u=>{
  const o={c:[0,0],k:[0,0]};
- for(const p of S.projects){const k=pcK(p);if(!k||U(p)=='cm')continue;for(const q of(p.pc||[]).slice(-5)){o[k][0]+=q[1]*q[2];o[k][1]+=q[2]}}
+ for(const p of S.projects){const k=pcK(p);if(!k||U(p)=='cm'||!(p.co>0)!=!u)continue;for(const q of pcL(p).slice(-5)){o[k][0]+=q[1]*q[2];o[k][1]+=q[2]}}
  return{c:o.c[1]?Math.round(o.c[0]/o.c[1]):0,k:o.k[1]?Math.round(o.k[0]/o.k[1]):0}
 };
 /* 페이스에 바늘 종류 보이기. 04-timer.js 의 pcBar, pcEnd, pcRow 를 아래 것으로 바꾼다. 나머지 pc… 는 그대로 쓴다
@@ -402,28 +407,28 @@ const pcKn=k=>k=='c'?'코바늘':'대바늘',
 // 바늘 그림과 이름. 모르면 빈 글. 그림은 바늘 창 ndIc 와 같은 선
 pcKi=k=>k?`<i class="pck"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${k=='c'?'M7 21L12 8C13.400 3.400 19 4.600 17.600 9.200':'M5 20.500L16 7.500M17.200 4.600a1.500 1.500 0 1 0 .01 0'}"/></svg>${pcKn(k)}</i>`:'',
 // 내 평균: 종류마다 한 칸. 지금 작품의 종류(k)를 돋보이게. 기록이 없는 종류는 빼고, 둘 다 없으면 빈 글
-pcKr=k=>{
- const a=pcKA(),l=['c','k'].filter(q=>a[q]);
- return l.length?`<div class="pcka"><p>내 평균</p><div>${l.map(q=>`<span${q==k?' class="on"':''}>${pcKi(q)}<b>${pcM(a[q])}<small>${pcU()}</small></b></span>`).join('')}</div></div>`:''
+pcKr=(k,p)=>{
+ const a=pcKA(p.co>0),l=['c','k'].filter(q=>a[q]);
+ return l.length?`<div class="pcka"><p>내 평균</p><div>${l.map(q=>`<span${q==k?' class="on"':''}>${pcKi(q)}<b>${pcM(a[q])}<small>${pcU(p)}</small></b></span>`).join('')}</div></div>`:''
 },
 /* 쉴 때 카드. s 뜬 초, d 뜬 단, v 페이스 */
 pcEnd=(p,s,d,v)=>{
  const c=pcCmp(p);
- return`<div class="pcz" role="status">${pcNd(pcol(p))}<button type="button" class="pcx" data-a="pcX" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button><p class="pch1">잘 떴어요, 푹 쉬어요</p><dl><div class="m"><dt>페이스${pcKi(pcK(p))}</dt><dd>${pcM(v)}<small>${pcU()}</small></dd></div><div><dt>뜬 시간</dt><dd>${hm(s)}</dd></div><div><dt>뜬 만큼</dt><dd>${r1(d)}${U(p)}</dd></div></dl>${c?`<p class="pcup">${c}</p>`:''}</div>`
+ return`<div class="pcz" role="status">${pcNd(pcol(p))}<button type="button" class="pcx" data-a="pcX" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button><p class="pch1">잘 떴어요, 푹 쉬어요</p><dl><div class="m"><dt>페이스${pcKi(pcK(p))}</dt><dd>${pcM(pcC(p,v))}<small>${pcU(p)}</small></dd></div><div><dt>뜬 시간</dt><dd>${hm(s)}</dd></div><div><dt>뜬 만큼</dt><dd>${r1(d)}${U(p)}</dd></div></dl>${c?`<p class="pcup">${c}</p>`:''}</div>`
 };
 // 모든 작품의 페이스 기록을 시간순으로. cm 로 세는 작품은 뺀다
-const pcAll=()=>S.projects.filter(p=>U(p)!='cm').flatMap(p=>(p.pc||[]).map(q=>({t:q[0],v:q[1],n:q[2],k:pcK(p),id:p.id,name:p.name}))).sort((a,b)=>a.t-b.t);
+const pcAll=u=>S.projects.filter(p=>U(p)!='cm'&&(!u||p.co>0)).flatMap(p=>(u?pcL(p):p.pc||[]).map(q=>({t:q[0],v:q[1],n:q[2],k:pcK(p),id:p.id,name:p.name}))).sort((a,b)=>a.t-b.t);
 /* 페이스를 볼 수 있는 곳. 04-timer.js 의 pcBar, pcRow 를 아래 것으로 바꾸고 pcFl, pcSheet 를 더한다
    누르면 A.pcS(id) → sheet(pcSheet(P(id))) */
 /* 뜨기 화면: 카드 맨 아래 띠. cm 작품만 없다. 아직 기록이 없으면 연하게(nw) 재는 법을 알려 준다 */
 const pcBar=p=>{
  if(U(p)=='cm')return'';
  const v=pcNow(p),on=pcOn(p),w=!v&&S.timer?.pid==p.id;
- return`<button type="button" class="pcv${on||w?' on':''}${v?'':w?' wt':' nw'}" data-a="pcS" data-id="${p.id}">${pcIc()}<span class="pcn">페이스${pcKi(pcK(p))}</span>${v?`<b>${pcM(v)}</b><small>${pcU()}</small>`:''}<em>${v?on?'재는 중':'지난 기록':w?'한 단 뜨면 나와요':'재생을 누르면 재요'}</em></button>`
+ return`<button type="button" class="pcv${on||w?' on':''}${v?'':w?' wt':' nw'}" data-a="pcS" data-id="${p.id}">${pcIc()}<span class="pcn">페이스${pcKi(pcK(p))}</span>${v?`<b>${pcM(v)}</b><small>${pcU(p)}</small>`:''}<em>${v?p.co>0?`한 단 ${pcM(pcN1(p))}`:on?'재는 중':'지난 기록':w?'한 단 뜨면 나와요':'재생을 누르면 재요'}</em></button>`
 },
 // 흐름 한 줄: 최근 세 번을 그 앞 다섯 번까지와 견준다. 느려져도 나쁘게 말하지 않는다
 pcFl=p=>{
- const l=p.pc||[],m=q=>q.reduce((a,x)=>a+x[1]*x[2],0)/q.reduce((a,x)=>a+x[2],0),c=pcCmp(p);
+ const l=pcL(p),m=q=>q.reduce((a,x)=>a+x[1]*x[2],0)/q.reduce((a,x)=>a+x[2],0),c=pcCmp(p);
  if(c)return c;
  if(l.length<4)return'몇 번 더 재면 흐름이 보여요';
  const r=m(l.slice(-3))/m(l.slice(-8,-3));
@@ -431,7 +436,7 @@ pcFl=p=>{
 },
 /* 페이스 창. sheet() 에 넣을 글 */
 pcSheet=p=>{
- const l=(p.pc||[]).slice(-10),n=l.length,k=pcK(p),on=pcOn(p),w=S.timer?.pid==p.id,v=pcNow(p),a=pcAvg(p),W=320,H=168,
+ const l=pcL(p).slice(-10),n=l.length,k=pcK(p),on=pcOn(p),w=S.timer?.pid==p.id,v=pcNow(p),a=pcAvg(p),W=320,H=168,
  q=l.map(x=>x[1]),mn=Math.min(...q,a),mx=Math.max(...q,a),r=Math.max(mx-mn,a*.25,4),m0=(mn+mx)/2,
  Y=s=>+(90+(s-m0)/r*84).toFixed(1),X=i=>+(n>1?20+i*(W-44)/(n-1):40).toFixed(1),
  day=t=>{const d=new Date(t);return dk(t)==dk()?'오늘':dayTxt(dk(t)).replace(/ [^ ]+$/,'')},
@@ -443,11 +448,11 @@ pcSheet=p=>{
  tx=(x,y,s,an,dn)=>`<text x="${x}" y="${dn||y<34?y+29:y-17}" text-anchor="${an}">${pcM(s)}</text>`,
  g=n>1?`<svg class="pcgs" viewBox="0 0 ${W} ${H}" role="img" aria-label="지난 ${n}번 페이스: ${q.map(pcM).join(', ')}"><path class="av" d="M4 ${Y(a)}H${W-4}"/><path class="y1" d="${path}"/><path class="y2" d="${path}"/>${L.slice(0,-1).map(([x,y])=>`<circle class="dt" cx="${x}" cy="${y}" r="4.600"/>`).join('')}${ball(...L[n-1])}${tx(4,L[0][1],q[0],'start')}${tx(W-4,L[n-1][1],q[n-1],'end',L[n-2][1]<L[n-1][1])}</svg><div class="pcgx"><span>${day(l[0][0])}</span><span>위로 갈수록 빨라요</span><span>${day(l[n-1][0])}</span></div>`
   :`<svg class="pcgs" viewBox="0 0 ${W} 112" aria-hidden="true"><path class="av" d="M${n?60:40} 62C110 62 120 36 170 40S250 26 292 22"/>${n?ball(40,62)+tx(40,62,q[0],'middle'):'<circle class="em" cx="24" cy="62" r="12"/>'}<circle class="em" cx="112" cy="55" r="4.600"/><circle class="em" cx="170" cy="40" r="4.600"/><circle class="em" cx="232" cy="33" r="4.600"/><circle class="em" cx="292" cy="22" r="4.600"/></svg>`;
- return`<h2>페이스</h2><p class="pcs1"><b>${esc(p.name)}</b>${pcKi(k)}</p><div class="pcg pcsg"><div class="pcgt"><span class="pcgv${v?'':' no'}">${v?pcM(v):`-'--"`}<small>${pcU()}</small></span>${v?`<span class="pcsd${on?' on':''}">${on?'재는 중':day(l[n-1][0])}</span>`:''}</div>${n?`<p class="pcfl">${pcFl(p)}</p>`:''}${g}${n>1?`<p class="pcav"><svg viewBox="0 0 22 6" aria-hidden="true"><path d="M2 3H20"/></svg>지난 ${Math.min(5,n)}번 평균 <b>${pcM(a)}</b></p>`:`<p class="pcg1">${n?'다음에 재면 여기서 실이 이어져요':w?'한 단 넘게 뜨고 쉬면 첫 점이 찍혀요':'뜨기 시작을 누르고, 한 단 넘게 뜬 뒤 쉬면 첫 점이 찍혀요'}</p>`}${pcKr(k)}${k?'':'<p class="pcnk">작품에 바늘을 적어 두면 코바늘과 대바늘 평균을 따로 보여 줘요</p>'}</div>${n?`<h3>잰 기록</h3><ul class="grp pcl">${l.slice().reverse().map(x=>`<li><span>${day(x[0])}<small>${clk(x[0])}</small></span><b>${pcM(x[1])}<small>${pcU()}</small></b><em>${r1(x[2])}${U(p)}</em></li>`).join('')}</ul>`:''}<button type="button" class="btn pcsa" data-a="pcCal">달력에서 전체 보기</button>`
+ return`<h2>페이스</h2><p class="pcs1"><b>${esc(p.name)}</b>${pcKi(k)}</p><div class="pcg pcsg"><div class="pcgt"><span class="pcgv${v?'':' no'}">${v?pcM(v):`-'--"`}<small>${pcU(p)}</small></span>${v?`<span class="pcsd${on?' on':''}">${on?'재는 중':day(l[n-1][0])}</span>`:''}</div>${v&&p.co>0?`<p class="pcfl">한 단(${p.co}코)에 ${pcT(pcN1(p))}</p>`:''}${n?`<p class="pcfl">${pcFl(p)}</p>`:''}${g}${n>1?`<p class="pcav"><svg viewBox="0 0 22 6" aria-hidden="true"><path d="M2 3H20"/></svg>지난 ${Math.min(5,n)}번 평균 <b>${pcM(a)}</b></p>`:`<p class="pcg1">${n?'다음에 재면 여기서 실이 이어져요':w?'한 단 넘게 뜨고 쉬면 첫 점이 찍혀요':'뜨기 시작을 누르고, 한 단 넘게 뜬 뒤 쉬면 첫 점이 찍혀요'}</p>`}${pcKr(k,p)}${p.co>0?'':'<p class="pcnk">작품 고치기에 전체 코 수를 적으면 100코 페이스로 보여 줘요</p>'}${k?'':'<p class="pcnk">작품에 바늘을 적어 두면 코바늘과 대바늘 평균을 따로 보여 줘요</p>'}</div>${n?`<h3>잰 기록</h3><ul class="grp pcl">${l.slice().reverse().map(x=>`<li><span>${day(x[0])}<small>${clk(x[0])}</small></span><b>${pcM(x[1])}<small>${pcU(p)}</small></b><em>${r1(x[2])}${U(p)}</em></li>`).join('')}</ul>`:''}<button type="button" class="btn pcsa" data-a="pcCal">달력에서 전체 보기</button>`
 },
 /* 작품 자세히: 전과 같고 '크게 보기'만 붙었다 */
 pcRow=p=>{
- const l=(p.pc||[]).slice(-10),n=l.length;
+ const l=pcL(p).slice(-10),n=l.length;
  if(!n||U(p)=='cm')return'';
  const v=l.at(-1)[1],a=pcAvg(p),c=pcCmp(p),W=300,H=92,q=l.map(x=>x[1]),mn=Math.min(...q,a),mx=Math.max(...q,a),r=Math.max(mx-mn,a*.25,4),m0=(mn+mx)/2,
  Y=s=>+(H/2+(s-m0)/r*56).toFixed(1),X=i=>+(n>1?16+i*(W-36)/(n-1):W/2).toFixed(1),
@@ -455,10 +460,11 @@ pcRow=p=>{
  L=l.map((x,i)=>[X(i),Y(x[1])]),
  path=L.map(([x,y],i)=>{if(!i)return`M${x} ${y}`;const[a0,b0]=L[i-1],h=(x-a0)*.42;return`C${(a0+h).toFixed(1)} ${b0} ${(x-h).toFixed(1)} ${y} ${x} ${y}`}).join(''),
  [ex,ey]=L[n-1];
- return`<div class="sec pcsc"><span>페이스</span><button type="button" data-a="pcS" data-id="${p.id}">크게 보기</button></div><div class="pcg"><div class="pcgt"><span class="pcgv">${pcM(v)}<small>${pcU()}</small></span>${n>1?`<span class="pcga"><small>지난 ${Math.min(5,n)}번 평균</small>${pcM(a)}</span>`:''}</div>${n>1?`<svg class="pcgs" viewBox="0 0 ${W} ${H}" role="img" aria-label="지난 ${n}번 페이스: ${q.map(pcM).join(', ')}"><path class="av" d="M4 ${Y(a)}H${W-4}"/><path class="y1" d="${path}"/><path class="y2" d="${path}"/>${L.slice(0,-1).map(([x,y])=>`<circle class="dt" cx="${x}" cy="${y}" r="4.200"/>`).join('')}<g transform="translate(${ex} ${ey})"><circle r="10" fill="#EE93A6" stroke="#6B3346" stroke-width="2.200"/><path d="M-7-3Q0-9 7.500-4M-8.500 2Q0-4 9 1M-4 8Q-2 3 6 4" fill="none" stroke="#B4506B" stroke-width="1.700" stroke-linecap="round"/></g></svg><div class="pcgx"><span>${day(l[0][0])}</span><span>위로 갈수록 빨라요</span><span>${day(l.at(-1)[0])}</span></div>`:'<p class="pcg1">시간을 재며 뜰 때마다 실이 한 칸씩 이어져요</p>'}${pcKr(pcK(p))}${c?`<p class="pcup">${c}</p>`:''}</div>`
+ return`<div class="sec pcsc"><span>페이스</span><button type="button" data-a="pcS" data-id="${p.id}">크게 보기</button></div><div class="pcg"><div class="pcgt"><span class="pcgv">${pcM(v)}<small>${pcU(p)}</small></span>${n>1?`<span class="pcga"><small>지난 ${Math.min(5,n)}번 평균</small>${pcM(a)}</span>`:''}</div>${n>1?`<svg class="pcgs" viewBox="0 0 ${W} ${H}" role="img" aria-label="지난 ${n}번 페이스: ${q.map(pcM).join(', ')}"><path class="av" d="M4 ${Y(a)}H${W-4}"/><path class="y1" d="${path}"/><path class="y2" d="${path}"/>${L.slice(0,-1).map(([x,y])=>`<circle class="dt" cx="${x}" cy="${y}" r="4.200"/>`).join('')}<g transform="translate(${ex} ${ey})"><circle r="10" fill="#EE93A6" stroke="#6B3346" stroke-width="2.200"/><path d="M-7-3Q0-9 7.500-4M-8.500 2Q0-4 9 1M-4 8Q-2 3 6 4" fill="none" stroke="#B4506B" stroke-width="1.700" stroke-linecap="round"/></g></svg><div class="pcgx"><span>${day(l[0][0])}</span><span>위로 갈수록 빨라요</span><span>${day(l.at(-1)[0])}</span></div>`:'<p class="pcg1">시간을 재며 뜰 때마다 실이 한 칸씩 이어져요</p>'}${pcKr(pcK(p),p)}${c?`<p class="pcup">${c}</p>`:''}</div>`
 };
 /* 달력 탭의 "내 페이스". cal() 에서 #dyl 다음, peek 앞에 ${calPace(y,m)} 로 넣는다 (m 은 0~11)
    밖에서 받는 것: pcAll() → [{t 시각, v 초/단, n 단수, k 'c'|'k'|'', id, name}] 시간순 */
+let calU=null;
 const CLPK=['c','k',''],
 // 종류마다 실 색(바깥, 안)과 점 모양. 색을 못 가려도 점 모양으로 갈린다
 CLPC={c:['#B4506B','#F2A5B5'],k:['#3F7396','#A3CBE3'],'':['#7D6A76','#CDBFC8']},
@@ -479,20 +485,20 @@ clpG=(G,xs,H,al)=>{
  return`<svg class="clpg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${al}">${clpTk(a,b).map(s=>`<path class="gl" d="M44 ${Y(s)}H${W}"/><text x="0" y="${Y(s)+4.5}">${pcM(s)}</text>`).join('')}${G.map(([k,l])=>{const P=l.map(([x,s])=>[+x.toFixed(1),Y(s)]);return clpLn(k,P)+P.map(p=>clpDt(k,...p)).join('')}).join('')}${xs.map(([x,t,on])=>`<text class="x${on?' on':''}" x="${x}" y="${H-4}" text-anchor="middle">${t}</text>`).join('')}</svg>`
 },
 calPace=(y,m)=>{
- const A=pcAll(),L=clpIn(A,y,m),pm=new Date(y,m-1,1),B=clpIn(A,pm.getFullYear(),pm.getMonth()),mo=i=>LANG=='en'?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][i]:`${i+1}월`,hd='<h2>내 페이스</h2>',
+ const A0=pcAll(),L0=clpIn(A0,y,m),has=A0.some(q=>P(q.id)?.co>0),u=has&&(calU!=null?calU:L0.every(q=>P(q.id)?.co>0)),uq=u?{co:1}:{},A=u?pcAll(1):A0,L=clpIn(A,y,m),pm=new Date(y,m-1,1),B=clpIn(A,pm.getFullYear(),pm.getMonth()),mo=i=>LANG=='en'?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][i]:`${i+1}월`,hd='<h2>내 페이스</h2>'+(has?`<div class="ezt" role="tablist">${[[1,'100코'],[0,'한 단']].map(([k,n])=>`<button type="button" role="tab" data-a="calU" data-id="${k}" aria-selected="${!!k==!!u}">${n}</button>`).join('')}</div>`:''),
  box=h=>`<section id="calp">${hd}<div class="grp clpb">${h}</div></section>`;
  if(!A.length)return box(`<svg class="pcgs" viewBox="0 0 320 88" aria-hidden="true"><path class="av" d="M40 62C110 62 120 38 170 42S250 28 292 24"/><circle class="em" cx="24" cy="62" r="11"/><circle class="em" cx="112" cy="54" r="4.600"/><circle class="em" cx="170" cy="42" r="4.600"/><circle class="em" cx="232" cy="33" r="4.600"/><circle class="em" cx="292" cy="24" r="4.600"/></svg><p class="clp0">뜨기 시작을 누르고, 한 단 넘게 뜬 뒤 쉬면 여기에 페이스가 쌓여요</p>`);
  const t0=+new Date(y,m,1),t1=+new Date(y,m+1,1),dn=new Date(y,m+1,0).getDate(),X=t=>56+(t-t0)/(t1-t0)*254,dx=d=>56+(d-.5)/dn*254,
  by=l=>CLPK.map(k=>[k,l.filter(q=>q.k==k)]).filter(g=>g[1].length),K=by(L),
  // 지난달과 견주는 말. 조금(3초나 3%) 다른 것은 비슷하다고 한다
- cmp=(k,v)=>{const o=clpAv(B.filter(q=>q.k==k)),d=o-v,w=mo(pm.getMonth());return!o?'':Math.abs(d)<Math.max(3,o*.03)?`${w}과 비슷하게 떴어요`:d>0?`${w}보다 한 단에 ${pcT(d)} 빨라졌어요`:`${w}보다 한 단에 ${pcT(-d)} 느긋해졌어요`},
+ cmp=(k,v)=>{const o=clpAv(B.filter(q=>q.k==k)),d=o-v,w=mo(pm.getMonth());return!o?'':Math.abs(d)<Math.max(3,o*.03)?`${w}과 비슷하게 떴어요`:d>0?u?`${w}보다 100코에 ${pcT(d)} 빨라졌어요`:`${w}보다 한 단에 ${pcT(d)} 빨라졌어요`:u?`${w}보다 100코에 ${pcT(-d)} 느긋해졌어요`:`${w}보다 한 단에 ${pcT(-d)} 느긋해졌어요`},
  // 여섯 달 평균
  M=[...Array(6)].map((_,i)=>{const d=new Date(y,m-5+i,1);return[d.getMonth(),clpIn(A,d.getFullYear(),d.getMonth())]}),mx=i=>66+i*47,
  mg=CLPK.map(k=>[k,M.map((q,i)=>[mx(i),clpAv(q[1].filter(z=>z.k==k))]).filter(q=>q[1])]).filter(g=>g[1].length),
  mh=M.filter(q=>q[1].length).length>1?`<h3>달마다 평균</h3>${clpG(mg,M.map((q,i)=>[mx(i),mo(q[0]),i==5]),104,'여섯 달 평균 페이스')}`:'',
  J=[...new Set(L.map(q=>q.id).reverse())].map(i=>L.filter(q=>q.id==i));
- return box((L.length?`${clpG(K.map(([k,l])=>[k,l.map(q=>[X(q.t),q.v])]),[1,10,20,dn].map(d=>[dx(d),d]),176,`${mo(m)} 페이스`)}<p class="clph">위로 갈수록 빨라요</p><ul class="clpk">${K.map(([k,l])=>{const v=clpAv(l),c=cmp(k,v);return`<li><svg viewBox="0 0 26 14" aria-hidden="true"><path d="M2 7H24" stroke="${CLPC[k][0]}" stroke-width="5.400"/><path d="M2 7H24" stroke="${CLPC[k][1]}" stroke-width="2.800"/>${clpDt(k,13,7,4.2)}</svg>${clpNm(k)}<b><i>평균</i>${pcM(v)}<small>${pcU()}</small></b>${c?`<p>${c}</p>`:''}</li>`}).join('')}</ul>`:`<p class="clp0 clp1">이 달엔 잰 기록이 없어요</p>`)+mh)
-  .replace('</div></section>',J.length?`</div><div class="grp clpj">${J.map(l=>`<button type="button" class="gr" data-a="pcS" data-id="${l[0].id}"><span><b>${esc(l[0].name)}</b><small>${l.length}번 쟀어요</small></span><strong>${pcM(clpAv(l))}<small>${pcU()}</small></strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('')}</div></section>`:'</div></section>')
+ return box((L.length?`${clpG(K.map(([k,l])=>[k,l.map(q=>[X(q.t),q.v])]),[1,10,20,dn].map(d=>[dx(d),d]),176,`${mo(m)} 페이스`)}<p class="clph">위로 갈수록 빨라요</p><ul class="clpk">${K.map(([k,l])=>{const v=clpAv(l),c=cmp(k,v);return`<li><svg viewBox="0 0 26 14" aria-hidden="true"><path d="M2 7H24" stroke="${CLPC[k][0]}" stroke-width="5.400"/><path d="M2 7H24" stroke="${CLPC[k][1]}" stroke-width="2.800"/>${clpDt(k,13,7,4.2)}</svg>${clpNm(k)}<b><i>평균</i>${pcM(v)}<small>${pcU(uq)}</small></b>${c?`<p>${c}</p>`:''}</li>`}).join('')}</ul>`:`<p class="clp0 clp1">이 달엔 잰 기록이 없어요</p>`)+mh)
+  .replace('</div></section>',J.length?`</div><div class="grp clpj">${J.map(l=>`<button type="button" class="gr" data-a="pcS" data-id="${l[0].id}"><span><b>${esc(l[0].name)}</b><small>${l.length}번 쟀어요</small></span><strong>${pcM(clpAv(l))}<small>${pcU(uq)}</small></strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`).join('')}</div></section>`:'</div></section>')
 };
 /* ---------- 단 세기 ---------- */
 let AC;
@@ -1203,14 +1209,37 @@ const sk=()=>guests().map(g=>g.name).join();
 const seatOf=w=>w=='me'?solo()?{x:196,y:0,z:soloZ()}:(m=>({...m,y:-6-(tgH()-116)*m.z}))(tgMe()):tgAt(w);
 /* 화면 크기에 맞춰 담요 끝선(E)을 정한다: 아래 카드와 버튼이 늘 한 화면에 들어오게 */
 const G={k:1,E:384,H:700,T:64};
+const landM=matchMedia('(min-width:640px) and (max-height:480px) and (orientation:landscape)');
 function fit(){
+ const r0=$('.room');
+ if(landM.matches){
+  const H=innerHeight-($('#tabs').offsetHeight||66),W=Math.round(Math.max(304,Math.min(400,document.documentElement.clientWidth*.44)));
+  G.k=W/390;G.H=H;G.E=H/G.k-62;
+  if(r0){r0.style.height=H+'px';r0.style.setProperty('--rw',W+'px');const b=r0.querySelector('.gear');if(b)G.T=(b.offsetTop+b.offsetHeight+5)/G.k}
+  return
+ }
+ r0?.style.removeProperty('--rw');
  const W=Math.min(document.documentElement.clientWidth,480);
  G.k=W/390;
- const need=70*G.k+(innerHeight<=600?306:346)+(document.querySelector('.now .pcv')?(innerHeight<=700?18:42):0),H=Math.min(innerHeight,1000)-($('#tabs').offsetHeight||66);
- G.E=Math.max(innerHeight<=600?150:204,Math.min(430,(H-need)/G.k));
+ const need=70*G.k+(innerHeight<=600?309:349)+(document.querySelector('.now .pcv')?(innerHeight<=700?18:42):0),H=Math.min(innerHeight,1000)-($('#tabs').offsetHeight||66);
+ G.E=Math.max(innerHeight<=590?W>339?122:147:innerHeight<=600?150:200,Math.min(430,(H-need)/G.k));
  G.H=Math.round(Math.max(H,G.E*G.k+need));
  const r=$('.room');
  if(r){r.style.height=G.H+'px';r.style.setProperty('--top',Math.round((G.E+68)*G.k)+'px');const b=r.querySelector('.gear');if(b)G.T=(b.offsetTop+b.offsetHeight+5)/G.k}
+}
+// 구운 내 그림에서 머리 꼭대기와 오른쪽 끝(그림 단위). 그림마다 한 번만 잰다
+const artM=new WeakMap();
+function artBox(a){
+ let r=artM.get(a);
+ if(r)return r;
+ const c=document.createElement('canvas'),w=c.width=66,h=c.height=97,x=c.getContext('2d',{willReadFrequently:true});
+ x.drawImage(a,0,0,a.width/3,a.height,0,0,w,h);
+ const d=x.getImageData(0,0,w,h).data;
+ let t=h,R=0;
+ for(let y=0;y<h;y++)for(let i=0;i<w;i++)if(d[(y*w+i)*4+3]>40){if(y<t)t=y;if(i>R)R=i}
+ r={top:BOX[1]+t*2,right:BOX[0]+R*2};
+ artM.set(a,r);
+ return r
 }
 function say(who,txt){
  const r=$('.room');
@@ -1228,6 +1257,17 @@ function say(who,txt){
  b.style.left=c+'px';
  b.style.top=Math.max(b.offsetHeight+(solo()?58:8),(G.E+s.y-118*s.z)*k)+'px';
  b.style.setProperty('--tx',Math.max(14,Math.min(w-14,s.x*k-c+w/2))+'px');
+ if(solo()&&meArt){
+  const m=artBox(meArt.fo),hd=(G.E-6+m.top*s.z*1.02)*k-9,up=G.T*k+2;
+  if(hd-b.offsetHeight>=up)b.style.top=hd+'px';
+  else{
+   const L=(s.x+m.right*s.z+4)*k+6;
+   b.classList.add('sd');
+   b.style.maxWidth=Math.min(170,W-8-L)+'px';
+   b.style.left=L+'px';
+   b.style.top=Math.max(up-4,(G.E-6+m.top*s.z*.95)*k)+'px'
+  }
+ }
  setTimeout(()=>b.remove(),4200)
 }
 function hearts(w='me'){
@@ -1524,7 +1564,9 @@ function fallDraw(x,k,t,nt){
  x.restore()
 }
 // 벽시계
-const CLK=()=>({x:48,y:G.E-268+50,r:29});
+// 선반 높이: 위쪽 단추 줄에 가리지 않게 내린다. 벽이 낮아 시계까지 둘 자리가 없으면 예전 자리(화면 위쪽 밖)에 둔다
+const shfY=()=>{const a=G.E-268,b=Math.max(a,G.T+30);return b+67>G.E-40?a:b};
+const CLK=()=>({x:48,y:Math.max(G.E-218,shfY()+38),r:29});
 // 벽시계: 초침이 1초에 한 번 움직이므로 1초에 한 번만 새로 그리고, 그 사이 장면에는 그려 둔 것을 붙인다
 let CKC=null;
 function clockDraw(x,k){
@@ -1595,8 +1637,8 @@ async function room(){
  HAND=wp;
  const q=Math.min(3,G.k*dpr()),
  h=Math.ceil(G.E+60),
- o={room:{...S.room,sky:skyNow()},hour,stash:S.yarns.filter(here).map(y=>hex(y.color)),frames:fr,E:G.E,h},
- key=JSON.stringify([o.room,hour,o.stash,done.map(d=>d.photos.at(-1)),q,G.E]);
+ o={room:{...S.room,sky:skyNow()},hour,stash:S.yarns.filter(here).map(y=>hex(y.color)),frames:fr,E:G.E,h,sy:Math.round(shfY()),gy:Math.round(Math.max(0,G.T-60))},
+ key=JSON.stringify([o.room,hour,o.stash,done.map(d=>d.photos.at(-1)),q,G.E,o.sy,o.gy]);
  if(key!=bgKey){const b=await bake(nest(o),390*q,h*q);if(my!=roomN)return;bg=b;bgKey=key}
  const g=guests(),
  f=await Promise.all(g.map(async g=>({
@@ -1901,19 +1943,140 @@ function panel(){
  works(el);
  $('.mk',el).innerHTML=!now&&ttOn(p)?fvTtb(p):now?`<span class="mark go">지금 ${esc(now.text)}</span>`:nx?`<span class="mark">${r1(nx.row-p.rows)}${U(p)} 뒤에 ${esc(nx.text)}</span>`:`<span class="mark soft">${[sideOf(p)&&`다음 단은 ${sideOf(p)}`,sub].filter(Boolean).join(', ')||'자유롭게 뜨는 중이에요'}</span>`
  {const c=$('.card.hm',el),o=$('.pcv',el),h=pcBar(p);if(c&&(!o!=!h||o&&(o.dataset.id!=p.id||(o.className.match(/ (wt|nw)$/)?.[1]||'')!=(h.match(/ (wt|nw)" data-a/)?.[1]||'')))){o?.remove();if(h)c.insertAdjacentHTML('beforeend',h);fit();draw();calm.matches||pcHand(1)}else pcTick()}
+ stcPanel(el,p)
 }
 
 setInterval(()=>{if(tab=='home'&&!view&&!document.hidden)pcTick()},5000);
+/* ---------- 코 세기: 첫 단을 뜰 때만 ----------
+ 작품에 적히는 것: p.co 전체 코 수(0 이면 안 적음), p.cn 센 코, p.cz 1 이면 세는 중, -1 이면 세다가 끔
+ 1단이 되면 어디서 셌든 저절로 단 화면으로 돌아간다 (사용자: 1단부터는 코 세기 없어도 된다) */
+let stcEd='';   // 카드 안에서 숫자를 적는 중: 't' 전체 코 수, 'n' 센 코
+const stcMax=9999,
+stcOn=p=>!!p&&p.cz>0&&!p.rows&&U(p)!='cm',
+stcCan=p=>!!p&&!p.rows&&!stcOn(p)&&U(p)!='cm',
+stcN=p=>p.rows?0:p.cn||0,
+stcSet=(p,n,on=1)=>{p.cn=n;p.cz=on},
+stcLeft=p=>p.co?Math.max(0,p.co-stcN(p)):1e9,
+stcFull=p=>!!p.co&&stcN(p)>=p.co;
+// 더하거나 뺀다. 전체 코 수를 넘지 않는다. 화면을 만졌으니 쉬는 화면과 뜨기 시간도 함께 알린다
+function stcAdd(d){
+ const p=cur();
+ if(!stcOn(p))return;
+ const a=stcN(p),b=Math.max(0,d>0?Math.min(stcMax,a+Math.min(d,stcLeft(p))):a+d);
+ if(b==a){if(d>0&&stcFull(p))stcNudge();return}
+ stcSet(p,b);
+ p.lt=Date.now();
+ rsSeen();
+ if(S.timer)S.timer.last=Date.now();
+ hap(d<0?'back':stcFull(p)?'mark':Math.floor(b/10)>Math.floor(a/10)?'ten':'row');
+ tick(d>0);
+ save();
+ panel()
+}
+// 다 셌는데 실뭉치를 또 누르면 세지 않고 눌러야 할 단추를 한 번 짚어 준다
+function stcNudge(){
+ const b=$('.stc-ok');
+ if(!b||calm.matches)return;
+ b.classList.remove('hey');
+ void b.offsetWidth;
+ b.classList.add('hey')
+}
+const stcA={
+ stcGo(){const p=cur();if(!stcCan(p))return;stcSet(p,stcN(p));stcEd='';save();panel()},
+ // 단만 세기: 언제든 한 번에 끈다. 센 코는 남는다
+ stcBack(){const p=cur();if(!p)return;stcSet(p,stcN(p),-1);stcEd='';save();panel()},
+ stcPlus:n=>stcAdd(+n),
+ // 1단 했어요, 그냥 1단 세기. 센 코는 남겨 둬서 −1 로 돌아오면 이어 셀 수 있다
+ stcDone(){const p=cur();if(!stcOn(p))return;stcSet(p,stcN(p),-1);stcEd='';bump(p,1)},
+ stcEdit(k){stcEd=k;panel();const i=$('.stc-f input');i?.focus();i?.select()},
+ stcNo(){stcEd='';panel()}
+};
+document.addEventListener('submit',e=>{
+ if(!e.target.matches('.stc-f'))return;
+ e.preventDefault();
+ const p=cur(),n=Math.min(stcMax,Math.max(0,Math.floor(+e.target.n.value||0)));
+ if(!p)return;
+ if(stcEd=='t')p.co=n;else stcSet(p,n);
+ stcEd='';
+ save();
+ panel()
+});
+/* 바늘 그림: 막 뜬 코는 하나씩 보이고, 열 코가 되면 촘촘히 모이면서 표시 고리가 하나 걸린다. 50코마다 고리 색이 다르다.
+ 고리는 27개까지 보인다. 더 많으면 앞쪽 50코씩 접는다 */
+const stcBar=(n,co,y)=>{
+ const D=Math.floor(n/10),l=n%10,s=6.6,x0=17,K='#5A3346',f=v=>v.toFixed(1);
+ let N=co?Math.ceil(co/10):Math.max(10,Math.ceil((D+1)/5)*5),off=0;
+ if(N>27){off=Math.max(0,Math.ceil((D-26)/5)*5);N=27}
+ const d=D-off,full=co&&n>=co&&!l,g=Math.min(24,full?246/Math.max(1,d):(246-s*10)/Math.max(1,N-1));
+ const at=[],ring=[];
+ for(let i=0;i<d;i++){const a=x0+i*g,w=(g-4.5)/3;for(let j=0;j<3;j++)at.push(a+w*(j+.5));ring.push([a+g-2.2,(i+off+1)%5==0])}
+ for(let i=0;i<l;i++)at.push(x0+d*g+s*(i+.5)+1);
+ const e=l?x0+d*g+l*s+2:x0+d*g-3,
+ bk=at.map(x=>`M${f(x+1)} 6Q${f(x+2.6)} 12 ${f(x+1.8)} 20`).join(''),
+ fr=at.map(x=>`M${f(x-1.8)} 20Q${f(x-2.4)} 9 ${f(x)} 6.300Q${f(x+.9)} 5.300 ${f(x+1.5)} 7`).join(''),
+ P=(q,c,w)=>`<path d="${q}" stroke="${c}" stroke-width="${w}"/>`,
+ rg=b=>ring.map(([x,v])=>{const q=`M${f(x)} 3.500Q${f(x+(b?3.2:-3.4))} 12 ${f(x)} 22`;return P(q,K,3.6)+P(q,v?'#F4708C':'#FFD25E',2)}).join('');
+ return`<svg viewBox="0 0 280 32" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round">${n?P(bk,K,3.2)+P(bk,y,1.7):''}${rg(1)}<path d="M9 10H262L275 12.500L262 15H9Z" fill="#EBC795" stroke="${K}" stroke-width="1.700"/><circle cx="7" cy="12.500" r="5" fill="#E8758F" stroke="${K}" stroke-width="1.700"/>${n?`<path d="M${f(e-3)} 23Q${f(e+5)} 23 ${f(e+8)} 31" stroke="${K}" stroke-width="3.600"/><path d="M${f(e-3)} 23Q${f(e+5)} 23 ${f(e+8)} 32" stroke="${y}" stroke-width="2"/><rect x="${x0-1}" y="19.500" width="${f(Math.max(5,e-x0+1))}" height="7" rx="3" fill="${y}" stroke="${K}" stroke-width="1.500"/>${P(fr,K,3.4)}${P(fr,y,1.9)}`:''}${rg(0)}</g></svg>`
+};
+const stcPen='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 19.500l1-4.500L16 4.500l3.500 3.500L9 18.500z"/></svg>';
+// panel() 맨 끝에서 부른다
+function stcPanel(el,p){
+ const c=$('.card.hm',el),hc=c&&$('.hc',c),on=stcOn(p),can=stcCan(p),yb=$('.acts .yb span',el);
+ if(!c)return;
+ const was=c.classList.contains('stcin');
+ c.classList.toggle('stcin',on);
+ c.classList.toggle('stc0',can);
+ c.parentNode.classList.toggle('stcw',on);
+ let go=$('.stc-go',hc);
+ if(!can)go?.remove();
+ else{
+  if(!go){hc.insertAdjacentHTML('afterbegin','<button class="stc-p stc-go" data-a="stcGo"></button>');go=$('.stc-go',hc)}
+  go.innerHTML=stcN(p)?`${stcN(p)}코부터<br>이어 세기`:'코부터<br>세기'
+ }
+ const dec=$('[data-a=dec]',hc);
+ if(!on){
+  if(was){c.querySelectorAll('.stc-n,.stc-f,.stc-d,.stc-s,.stc-o').forEach(e=>e.remove());c.classList.remove('stced');dec.textContent='−1';dec.setAttribute('aria-label','한 단 빼기');yb.textContent='한 단'}
+  return
+ }
+ const n=stcN(p),left=stcLeft(p),full=stcFull(p);
+ if(!$('.stc-n',c)){
+  // 세는 동안에는 단 숫자를 숨기고 그 자리에 코를 크게 보인다
+  $('.num',hc).insertAdjacentHTML('afterend','<button class="stc-n" data-a="stcEdit" data-id="n" aria-live="polite" aria-label="지금까지 센 코, 눌러서 적기"><b></b><small></small></button>');
+  hc.insertAdjacentHTML('beforeend','<button class="rd2 stc-o" data-a="stcBack">단만<br>세기</button>');
+  hc.insertAdjacentHTML('afterend','<div class="stc-d"><button data-a="stcPlus" data-id="5">+5코</button><button data-a="stcPlus" data-id="10"></button><button class="stc-x" data-a="stcDone"></button><button class="stc-ok" data-a="stcDone">1단 했어요</button></div><div class="stc-s"></div>')
+ }
+ // 숫자 적는 칸: 창을 띄우지 않고 숫자 자리에서 바로 적는다
+ const f=$('.stc-f',c);
+ if(f?.dataset.k!=(stcEd||undefined)){
+  f?.remove();
+  if(stcEd)hc.insertAdjacentHTML('beforebegin',`<form class="stc-f" data-k="${stcEd}"><button type="button" class="rd2" data-a="stcNo" aria-label="그만두기"><svg viewBox="0 0 24 24"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></svg></button><label><span>${stcEd=='t'?'전체 코':'센 코'}</span><input name="n" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" enterkeyhint="done" value="${(stcEd=='t'?p.co:n)||''}"></label><button class="stc-sv">적기</button></form>`)
+ }
+ c.classList.toggle('stced',!!stcEd);
+ const q=$('.stc-n',c),t=$('[data-id="10"]',c),x=$('.stc-x',c);
+ q.dataset.l=Math.max(String(n).length,String(p.co||'').length);
+ q.firstChild.textContent=n;
+ q.lastChild.textContent=p.co?`/${p.co}코`:'코';
+ dec.textContent='−1코';
+ dec.setAttribute('aria-label','한 코 빼기');
+ dec.disabled=!n;
+ x.textContent=n&&!p.co?'1단 했어요':'그냥 1단 세기';
+ $('.stc-d',c).classList.toggle('full',full);
+ $('[data-id="5"]',c).disabled=left<5;
+ t.textContent=left<10?`남은 ${left}코`:'+10코';
+ yb.textContent=full?'다 셌어요':'한 코';
+ $('.mk',c).innerHTML=`<button class="mark stc-t" data-a="stcEdit" data-id="t"><span>${!p.co?'전체 코 수 적기':n>p.co?`${p.co}코보다 ${n-p.co}코 많아요`:full?`${p.co}코 다 셌어요`:n?`${left}코 남았어요`:`전체 ${p.co}코`}</span>${stcPen}</button>`;
+ $('.stc-s',c).innerHTML=n?stcBar(n,p.co,pcol(p)):'<p>10코마다 표시 고리가 하나 걸려요</p>'
+}
 /* ---------- 화면 ---------- */
 const IC={
  home:'<path d="M4 11l8-7 8 7v9H4zM10 20v-6h4v6"/>',
  work:'<path d="M6 4h12v13q-3 3-6 0t-6 0zM9 8l3 3 3-3M9 12l3 3 3-3"/>',
  town:'<path d="M5 17C4 9 8 6 12 6s8 3 7 11M4 17h16v3H4zM10 17v-3q2-2 4 0v3"/><circle cx="12" cy="4" r="1.8"/>',
- yarn:'<circle cx="12" cy="12" r="8"/><path d="M5 9q6-5 13-2M4 13q8-6 16-1M7 18q5-6 12-3"/>',
+ yarn:'<path d="M3.500 13h17c-.6 1.500.3 2.800.3 4.300 0 2.500-1.600 3.700-4 3.700H7.200c-2.400 0-4-1.200-4-3.700 0-1.500.9-2.800.3-4.300zM4.300 13a5.700 5.700 0 1 1 10.900 0M4.500 10.300q5-3 9.500-2.300M9.300 13q2-1.700 5.800-1.900M9 13v2.500a1.700 1.700 0 0 0 3.400 0M17.800 13l1.200-7.300"/><circle cx="19.300" cy="4" r="1.700"/>',
  cal:'<path d="M4 6h16v14H4zM4 11h16M9 3v5M15 3v5"/>'
 };
 function render(){
- $('#tabs').innerHTML=[['home','뜨기'],['work','작품'],['town','뜨숲'],['yarn','실'],['cal','달력']].map(([k,n])=>`<button data-a="tab" data-id="${k}" ${tab==k?'aria-current="page"':''}><svg viewBox="0 0 24 24">${IC[k]}</svg>${n}</button>`).join('');
+ $('#tabs').innerHTML=[['home','뜨기'],['work','작품'],['town','뜨숲'],['yarn','꾸러미'],['cal','달력']].map(([k,n])=>`<button data-a="tab" data-id="${k}" ${tab==k?'aria-current="page"':''}><svg viewBox="0 0 24 24">${IC[k]}</svg>${n}</button>`).join('');
  const v=$('#view');
  lastLen=null;
  if(tab=='home'){
@@ -2146,7 +2309,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>계정과 설정</h2>${nwNew()||vcTx()?`<div class="grp">${nwNew()?NWR():''}${vcTx()?VCR():''}</div>`:''}<div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'손님')}</b><small>${S.acct?`${esc(S.acct)} 계정으로 로그인했어요`:'아직 로그인하지 않았어요'}</small></span></div>${S.town?gon('nameS','이름 바꾸기','뜨숲에서 부르는 이름, 한 번만'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','집 열쇠 보기')+gon('twLeave','뜨숲에서 이사 가기','집을 비우고 나가요'):''}</div>
  <h3>뜨는 동안</h3><div class="grp">${grw('단 적었는지 물어보기','뜨는 중에 한동안 단을 안 적으면',pick('opt.ask',o.ask,[[0,'끄기'],[20,'20분'],[30,'30분'],[60,'1시간']]))}${grw('손목 쉬기 알림','화면을 켜둔 동안',pick('opt.brk',o.brk,[[0,'끄기'],[20,'20분'],[40,'40분'],[60,'1시간']]))}${rsRow(o)}${swr('opt.hap',o.hap!==false,'누를 때 톡 진동')}${S.town?swr('opt.fm',o.fm!==false,'코코 주민 쪽지 받기'):''}${gon('alSheet','알람','벽시계를 눌러도 열려요')}${gon('snd','소리','음악, 배경 소리, 바늘 소리')}${htRow()}</div>
  <h3>뜨숲 마을</h3><div class="grp">${swr('opt.mm',o.mm!==false,'작은 지도 보이기')}${swr('opt.ch',o.ch!==false,'다른 사람 말 보이기')}${S.blk?.length?gon('tkList','말을 안 보는 사람',`${S.blk.length}명`):''}</div>
- <h3>앱</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${NW.own?gon('nwW','공지 쓰기','나에게만 보여요'):''}${gon('tpRe','사용법 다시 보기','탭을 처음 누를 때처럼 하나씩 알려 드려요')}${gon('prv','개인정보 안내','무엇을 저장하고 누구에게 보이는지')}${grw('언어 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','홈 화면에 위젯 놓기','앱을 안 열고도 한 단을 적어요'):'':(AND?'':gon('install','홈 화면에 설치하기','앱처럼 바로 열려요'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','앱 설치하기','위젯과 뜨는 중 알림이 돼요'):''}<details class="gr fz"><summary>파일로 따로 저장하기</summary><p class="muted">${S.backup?`마지막 저장: ${dk(S.backup)}`:'계정과 별도로, 모든 기록을 파일 하나로 받아둘 수 있어요.'}</p><div class="row"><button class="btn" data-a="backup">파일로 저장</button><button class="btn" data-a="restore">불러오기</button></div><button class="btn wd" data-a="snaps">며칠 전으로 되돌리기</button></details></div><p class="muted ver">${'뜨숲'} 240</p>`)
+ <h3>앱</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${NW.own?gon('nwW','공지 쓰기','나에게만 보여요'):''}${gon('tpRe','사용법 다시 보기','탭을 처음 누를 때처럼 하나씩 알려 드려요')}${gon('prv','개인정보 안내','무엇을 저장하고 누구에게 보이는지')}${grw('언어 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','홈 화면에 위젯 놓기','앱을 안 열고도 한 단을 적어요'):'':(AND?'':gon('install','홈 화면에 설치하기','앱처럼 바로 열려요'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','앱 설치하기','위젯과 뜨는 중 알림이 돼요'):''}<details class="gr fz"><summary>파일로 따로 저장하기</summary><p class="muted">${S.backup?`마지막 저장: ${dk(S.backup)}`:'계정과 별도로, 모든 기록을 파일 하나로 받아둘 수 있어요.'}</p><div class="row"><button class="btn" data-a="backup">파일로 저장</button><button class="btn" data-a="restore">불러오기</button></div><button class="btn wd" data-a="snaps">며칠 전으로 되돌리기</button></details></div><p class="muted ver">${'뜨숲'} 241</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -2502,8 +2665,9 @@ const A={
   render();
   scrollTo(0,same?0:tabY[id]||0);
  },
- inc:()=>bump(view?P(view.id):cur(),1),
- dec:()=>bump(view?P(view.id):cur(),-1),
+ ...stcA,
+ inc:()=>tab=='home'&&!view&&stcOn(cur())?stcAdd(1):bump(view?P(view.id):cur(),1),
+ dec:()=>tab=='home'&&!view&&stcOn(cur())?stcAdd(-1):bump(view?P(view.id):cur(),-1),
  // 두 번 톡톡 눌러도 켜자마자 꺼지거나, 쉬자마자 다시 켜지지 않게
  timer(){const n=performance.now();if(n-tmTap<700)return;tmTap=n;if(S.timer)return stop();start(cur())},
  keep(){if(S.timer){S.timer.last=Date.now();save()}close()},
@@ -2717,7 +2881,7 @@ const A={
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-a]');
  if(!el||e.target.closest('label')==sw0&&sw0)return;
- if(!/^(inc|dec|poke)$/.test(el.dataset.a)&&el.tagName=='BUTTON')hap();
+ if(!/^(inc|dec|poke|stcPlus)$/.test(el.dataset.a)&&el.tagName=='BUTTON')hap();
  const f=A[el.dataset.a];
  if(f)new Promise(r=>r(f(el.dataset.id,e,el))).catch(e=>full(e)||toast(e?.ph?'이 사진은 열지 못했어요':'잘 안 됐어요. 한 번만 다시 해볼까요?'))
 });
@@ -3144,14 +3308,6 @@ function fmT(q){
   `오늘 저랑 ${n}단만 같이 뜰래요? 하늘 한 번 보고 한 코 뜨면 돼요. 못 떠도 괜찮아요.`,
   `오늘 저랑 ${n}단만 같이 뜰래요? 저는 그거면 하루가 꽉 차요. 못 떠도 괜찮아요.`][b]+(on?` (${Math.min(n,Math.max(0,fmRows()-a.r0))}/${n}단)`:'')
 }
-const fmList=()=>{
- const l=S.fm?.l||[];
- if(!l.length)return'';
- const h=`<h3 class="fmh">코코 주민이 넣고 간 쪽지</h3>${l.map(q=>`<div class="mlr fmr fk-${q.k}${q.nw?' nw':''}">${fmFace(q.b)}<b>${FMN[q.b][0]}</b><small>${mlDay(q.t)}</small>${q.nw?'<i class="mln" role="img" aria-label="새 쪽지">N</i>':''}<p>${fmT(q)}</p></div>`).join('')}${fmsBoard(S.fm.n||0)}`;
- for(const q of l)q.nw=0;
- save();
- return h
-};
 // 앱을 열 때와 마을에 들어갈 때 본다
 function fmTick(){
  if(typeof S=='undefined'||!S.town||!S.days||S.opt?.fm===false)return;
@@ -3232,7 +3388,7 @@ fmsNone=(s=0)=>`<svg class="fmsi" viewBox="0 0 64 64" aria-hidden="true"><circle
 fmsAt=i=>{const q=FMSC[(i-1)*2%5],a=[-8,6,-3,10,0][i%5];return i%20==0?fmsHeart(...FMSC[0]):i%10==0?fmsFace(((i/10-1)/2|0)%FMN.length):i%5==0?fmsBow(...FMSC[1]):fmsBall(...q,a)},
 // 도장판 한 장. 최근 세 줄만 펼치고, 그 앞 도장은 접어 둔다
 fmsRow=(f,t,n)=>Array.from({length:t-f},(_,k)=>f+k+1).map(i=>`<i class="${i>n?'no':i%5?'on':'on sp'}">${i>n?fmsNone(i%5==0):fmsAt(i)}</i>`).join(''),
-fmsBoard=n=>{const R=(n/5|0)+1,h=Math.max(0,R-3)*5;return`<section class="fms"><h4 class="fmst">코코 주민과 같이 뜬 날<b>${n}일</b></h4>${h?`<details class="fmsd"><summary>앞에 찍은 도장 ${h}개 보기</summary><div class="fmsg" aria-hidden="true">${fmsRow(0,h,n)}</div></details>`:''}<div class="fmsg" role="img" aria-label="도장 ${n}개">${fmsRow(h,R*5,n)}</div><p class="fmsn">${n?'다섯 칸마다 특별한 도장이 찍혀요. 쉬어도 도장은 그대로예요':'같이 뜬 날마다 실뭉치가 하나씩 찍혀요'}</p></section>`};
+fmsBoard=n=>{const R=(n/5|0)+1,h=Math.max(0,R-1)*5;return`<section class="fms"><h4 class="fmst">코코 주민과 같이 뜬 날<b>${n}일</b></h4>${h?`<details class="fmsd"><summary>앞에 찍은 도장 ${h}개 보기</summary><div class="fmsg" aria-hidden="true">${fmsRow(0,h,n)}</div></details>`:''}<div class="fmsg" role="img" aria-label="도장 ${n}개">${fmsRow(h,R*5,n)}</div><p class="fmsn">${n?'다섯 칸마다 특별한 도장이 찍혀요. 쉬어도 도장은 그대로예요':'같이 뜬 날마다 실뭉치가 하나씩 찍혀요'}</p></section>`};
 /* ---------- 쉬는 화면: 뜨는 중에 뜨기 화면을 3분 동안 안 만지면 어두운 정지 화면으로 바꾼다 ----------
  폰을 켜 둔 채 옆에 두고 뜨는 동안 방 그림이 1초에 25번 다시 그려지고 화면이 밝게 켜져 있어서 폰이 뜨거워졌다.
  쉬는 화면에서는 글자만 바뀐다(시간은 1초마다, 단수는 셀 때). 밑의 방 그림, CSS 움직임, 손님 말, 1분마다 방 새로 그리기는 멈춘다.
@@ -3241,7 +3397,7 @@ fmsBoard=n=>{const R=(n/5|0)+1,h=Math.max(0,R-3)*5;return`<section class="fms"><
 const RS_IN=18e4,RS_OUT=72e5,RS_WARN=69e5,rsTouchy=matchMedia('(pointer:coarse)'),RSXY=[[0,0],[5,-4],[-4,5],[6,3],[-6,-3],[3,6],[-3,-6],[4,-5]];
 let rsT0=0,rsSh=-1,rsK='',htT=0;
 // 쉬어도 되는 때: 뜨는 중, 손가락으로 쓰는 기기, 뜨기 화면 맨 처음, 그 작품을 보는 중, 덮은 창이 없음, 설정에서 끄지 않음
-const rsCan=()=>{const t=S.timer;return!!t&&S.opt.rs!==false&&rsTouchy.matches&&!document.hidden&&tab=='home'&&!view&&!(typeof BC!='undefined'&&BC)&&cur()?.id==t.pid&&!document.querySelector('dialog[open]')&&!obOn()&&!tpOn()&&!$('.chb')&&!$('.pcz')};
+const rsCan=()=>{const t=S.timer;return!!t&&S.opt.rs!==false&&rsTouchy.matches&&!document.hidden&&tab=='home'&&!view&&!(typeof BC!='undefined'&&BC)&&cur()?.id==t.pid&&!stcOn(cur())&&!document.querySelector('dialog[open]')&&!obOn()&&!tpOn()&&!$('.chb')&&!$('.pcz')};
 // 만졌거나 단을 셌다
 function rsSeen(){
  rsAt=Date.now();rsWn=0;

@@ -123,14 +123,37 @@ const sk=()=>guests().map(g=>g.name).join();
 const seatOf=w=>w=='me'?solo()?{x:196,y:0,z:soloZ()}:(m=>({...m,y:-6-(tgH()-116)*m.z}))(tgMe()):tgAt(w);
 /* 화면 크기에 맞춰 담요 끝선(E)을 정한다: 아래 카드와 버튼이 늘 한 화면에 들어오게 */
 const G={k:1,E:384,H:700,T:64};
+const landM=matchMedia('(min-width:640px) and (max-height:480px) and (orientation:landscape)');
 function fit(){
+ const r0=$('.room');
+ if(landM.matches){
+  const H=innerHeight-($('#tabs').offsetHeight||66),W=Math.round(Math.max(304,Math.min(400,document.documentElement.clientWidth*.44)));
+  G.k=W/390;G.H=H;G.E=H/G.k-62;
+  if(r0){r0.style.height=H+'px';r0.style.setProperty('--rw',W+'px');const b=r0.querySelector('.gear');if(b)G.T=(b.offsetTop+b.offsetHeight+5)/G.k}
+  return
+ }
+ r0?.style.removeProperty('--rw');
  const W=Math.min(document.documentElement.clientWidth,480);
  G.k=W/390;
- const need=70*G.k+(innerHeight<=600?306:346)+(document.querySelector('.now .pcv')?(innerHeight<=700?18:42):0),H=Math.min(innerHeight,1000)-($('#tabs').offsetHeight||66);
- G.E=Math.max(innerHeight<=600?150:204,Math.min(430,(H-need)/G.k));
+ const need=70*G.k+(innerHeight<=600?309:349)+(document.querySelector('.now .pcv')?(innerHeight<=700?18:42):0),H=Math.min(innerHeight,1000)-($('#tabs').offsetHeight||66);
+ G.E=Math.max(innerHeight<=590?W>339?122:147:innerHeight<=600?150:200,Math.min(430,(H-need)/G.k));
  G.H=Math.round(Math.max(H,G.E*G.k+need));
  const r=$('.room');
  if(r){r.style.height=G.H+'px';r.style.setProperty('--top',Math.round((G.E+68)*G.k)+'px');const b=r.querySelector('.gear');if(b)G.T=(b.offsetTop+b.offsetHeight+5)/G.k}
+}
+// 구운 내 그림에서 머리 꼭대기와 오른쪽 끝(그림 단위). 그림마다 한 번만 잰다
+const artM=new WeakMap();
+function artBox(a){
+ let r=artM.get(a);
+ if(r)return r;
+ const c=document.createElement('canvas'),w=c.width=66,h=c.height=97,x=c.getContext('2d',{willReadFrequently:true});
+ x.drawImage(a,0,0,a.width/3,a.height,0,0,w,h);
+ const d=x.getImageData(0,0,w,h).data;
+ let t=h,R=0;
+ for(let y=0;y<h;y++)for(let i=0;i<w;i++)if(d[(y*w+i)*4+3]>40){if(y<t)t=y;if(i>R)R=i}
+ r={top:BOX[1]+t*2,right:BOX[0]+R*2};
+ artM.set(a,r);
+ return r
 }
 function say(who,txt){
  const r=$('.room');
@@ -148,6 +171,17 @@ function say(who,txt){
  b.style.left=c+'px';
  b.style.top=Math.max(b.offsetHeight+(solo()?58:8),(G.E+s.y-118*s.z)*k)+'px';
  b.style.setProperty('--tx',Math.max(14,Math.min(w-14,s.x*k-c+w/2))+'px');
+ if(solo()&&meArt){
+  const m=artBox(meArt.fo),hd=(G.E-6+m.top*s.z*1.02)*k-9,up=G.T*k+2;
+  if(hd-b.offsetHeight>=up)b.style.top=hd+'px';
+  else{
+   const L=(s.x+m.right*s.z+4)*k+6;
+   b.classList.add('sd');
+   b.style.maxWidth=Math.min(170,W-8-L)+'px';
+   b.style.left=L+'px';
+   b.style.top=Math.max(up-4,(G.E-6+m.top*s.z*.95)*k)+'px'
+  }
+ }
  setTimeout(()=>b.remove(),4200)
 }
 function hearts(w='me'){

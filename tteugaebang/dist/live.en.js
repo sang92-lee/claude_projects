@@ -186,6 +186,7 @@ function bxMix(a,b,c){
    const i=eqJ(p[k],o[k]);
    if(i!=eqJ(q[k],o[k]))n[k]=i?q[k]:p[k]
   }
+  {const g=x=>JSON.stringify([x.cn||0,x.cz||0]),w=g(p)==g(o)?q:g(q)==g(o)?p:(q.lt||0)>(p.lt||0)?q:p;for(const k of['cn','cz'])if(w[k]==null)delete n[k];else n[k]=w[k]}
   // 한쪽이 단↔센티를 바꿨으면 단수에 딸린 칸은 바꾼 쪽 것을 통째로 쓴다. 같으면 알림, 영상 주소, 조각을 하나씩 합친다
   if(un){
    const G=['rows','unit','goal','marks','parts','cal','bq'],g=x=>JSON.stringify(G.map(k=>x[k]??0)),w=g(p)==g(o)?q:g(q)==g(o)?p:(q.rows||0)>(p.rows||0)?q:p;
@@ -252,9 +253,10 @@ function bxMix(a,b,c){
   doos:dk(a.doos,b.doos,c?.doos),
   pals:dk(a.pals,b.pals,c?.pals)
  };
+ if(a.tog||b.tog){const x=a.tog||{s:0,p:[]},y=b.tog||{s:0,p:[]},z=c?.tog;n.tog={s:c?Math.max(x.s,y.s,x.s+y.s-(z?.s||0)):Math.max(x.s,y.s),p:[...new Set([...x.p,...y.p])].slice(0,20),...(x.f||y.f?{f:1}:{})}}
  if(a.blk||b.blk)n.blk=[...(a.blk||[]),...(b.blk||[]).filter(q=>!(a.blk||[]).some(p=>p.i==q.i))].slice(-200);
  if(a.mvd||b.mvd)n.mvd=[...new Set([...(a.mvd||[]),...(b.mvd||[])])];
- for(const k of new Set([...Object.keys(a),...Object.keys(b)]))if(!/^(projects|yarns|days|dex|ho|doos|pals|blk|mvd|bin|cur|t|ndl|edu|qz|qp|hm|ok|me|rmo|rmz)$/.test(k)&&b[k]!==undefined&&(c?eqJ(a[k],c[k]):nilV(a[k])||eqJ(a[k],fresh()[k])))n[k]=b[k];
+ for(const k of new Set([...Object.keys(a),...Object.keys(b)]))if(!/^(projects|yarns|days|dex|ho|doos|pals|blk|mvd|bin|cur|t|ndl|edu|qz|qp|hm|ok|me|rmo|rmz|tog)$/.test(k)&&b[k]!==undefined&&(c?eqJ(a[k],c[k]):nilV(a[k])||eqJ(a[k],fresh()[k])))n[k]=b[k];
  // 설정과 방은 칸마다 본다
  if(c)for(const k of['opt','room'])if(a[k]&&b[k]){
   const o=c[k]||{};

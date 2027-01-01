@@ -508,6 +508,7 @@ brkAll(document.body);
 // 페이스 창. 띠, 작품 창의 크게 보기, 달력의 작품 줄에서 연다
 Object.assign(A,{
  pcS(id){const p=P(id);if(p&&U(p)!='cm')sheet(pcSheet(p))},
+ calU(k){calU=+k;render()},
  pcCal(){close();A.tab('cal');setTimeout(()=>$('#calp')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}),120)}
 });
 /* ---------- 작품 찾기, 뜰 예정 ---------- */

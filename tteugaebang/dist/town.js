@@ -2690,7 +2690,69 @@ Object.assign(WA,{
 const mbxS=f=>`<svg viewBox="-22 -56 44 60"><ellipse cx="0" cy="1" rx="13" ry="3.5" fill="#3a2033" opacity=".16"/><path data-o="1" d="M0 0Q1.5-12-.5-25" fill="none" stroke="#8A5A34" stroke-width="5" stroke-linecap="round"/><path d="M-15-24V-38a10 10 0 0 1 10-10H9a8 8 0 0 1 8 8V-24Z" fill="${f?'#E8657F':'#7FA8C9'}" stroke="#5A3650" stroke-width="2.5" stroke-linejoin="round"/><path d="M-15-38a10 10 0 0 1 20 0V-24H-15Z" fill="#FFFAF5" stroke="#5A3650" stroke-width="2.5" stroke-linejoin="round"/><path d="M-9-34H-1" stroke="#5A3650" stroke-width="2.5" stroke-linecap="round"/>${f?'<path d="M12-40V-55H21V-48H12" fill="#F5CB6B" stroke="#5A3650" stroke-width="2.2" stroke-linejoin="round"/>':''}</svg>`;
 // 빈 우편함 그림: 문이 열린 우편함과 아직 안 쓴 쪽지 한 장(점선)
 const mbxE=`<svg viewBox="0 0 200 124" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="96" cy="114" rx="62" ry="6" fill="#3a2033" stroke="none" opacity=".1"/><path d="M96 113Q98 96 95 78" stroke="#8A5A34" stroke-width="9"/><path d="M52 79Q51 60 53 47Q57 25 80 24L118 23Q141 25 142 49Q143 64 141 78Q96 82 52 79Z" fill="#7FA8C9" stroke="#5A3650" stroke-width="3.4"/><path d="M53 78Q52 60 54 47Q58 27 76 27Q93 28 95 48Q96 64 95 79Q74 80 53 78Z" fill="#4E3A52" stroke="#5A3650" stroke-width="3.4"/><path d="M53 79Q40 84 27 96Q22 101 28 103Q52 104 70 97Q88 88 95 79Z" fill="#FFFAF5" stroke="#5A3650" stroke-width="3.4"/><path d="M40 95Q52 93 62 90" stroke="#5A3650" stroke-width="3"/><path d="M131 40V20Q131 17 134 17L146 18Q149 19 148 22L147 29Q146 31 143 31L131 31" fill="#F5CB6B" stroke="#5A3650" stroke-width="3" opacity=".55"/><g transform="rotate(9 166 62)"><path d="M150 44Q166 42 182 45Q184 62 182 80Q166 82 150 80Q148 62 150 44Z" fill="#FFF9EC" stroke="#C9A58F" stroke-width="2.6" stroke-dasharray="5 6"/><path d="M157 56H175M157 64H172M157 72H166" stroke="#DCC3B1" stroke-width="2.6"/></g></svg>`;
-let MLW=null,MLL=[];
+// MLT 보는 칸(p 뜨친, c 코코 주민), MLO 펼친 쪽지, MLN 보이는 장수. 펴 보지 않은 쪽지는 S.mlu에 열쇠만 적는다(이 폰에만)
+let MLW=null,MLL=[],MLT='p',MLO='',MLN=5;
+const mlKey=q=>q.k&&q.id?q.k:q.i,
+mlUn=k=>(S.mlu||[]).includes(k),
+mlList=t=>t=='c'?S.fm?.l||[]:MLL,
+mlNews=t=>mlList(t).filter(q=>mlUn(mlKey(q))).length,
+mlSeen=()=>MLL.filter(q=>!mlUn(q.k)),
+// 첫 화면에 다 들어가는 장수. 코코 주민 칸은 아래 도장판까지 보이게 적게 둔다
+mlFit=t=>innerHeight>=620?t=='c'?3:5:t=='c'?2:innerWidth<700?3:4,
+// 봉투: 안 편 것은 하트로 봉했고, 편 것은 뚜껑이 열려 편지지가 보인다
+mlEnv=`<svg class="mli" viewBox="0 0 40 40" aria-hidden="true" stroke="#5A3650" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><g class="mlo"><path d="M4 17Q12 9 20 4Q28 9 36 17Z" fill="var(--tp)"/><path d="M9 11Q20 9.500 31 11V27H9Z" fill="#FFFAF5"/><path d="M14 16H26M14 20.500H22" fill="none" stroke="#C9A58F"/><path d="M4 17L20 27L36 17Q36.500 27 35.500 35Q20 36.500 4.500 35Q3.500 27 4 17Z" fill="var(--tp)"/></g><g class="mlc1"><path d="M4 10Q20 8.500 36 10Q37 21 35.500 32Q20 33.500 4.500 32Q3 21 4 10Z" fill="var(--tp)"/><path d="M4.500 11Q12 19 20 22.500Q28 19 35.500 11" fill="none"/><path d="M20 27C12 22 15 16.500 18.500 18Q19.500 18.500 20 19.500Q20.500 18.500 21.500 18C25 16.500 28 22 20 27Z" fill="#E8657F" stroke-width="1.800"/></g></svg>`;
+function mlRow(q){
+ const c=MLT=='c',k=mlKey(q),on=MLO==k,nw=mlUn(k),s=c?fmT(q):esc(q.s);
+ return`<div class="mlr mlc ${c?'fmc1 fk-'+q.k:q.pal?'pl':'gn'}${nw?' nw':''}${on?' op':''}"><button type="button" class="mlh" data-a="mlOp" data-id="${k}" aria-expanded="${on}">${c?fmFace(q.b):mlEnv}<span class="mlm"><b>${c?FMN[q.b][0]:esc(q.n)}</b>${nw?'<i class="mln" role="img" aria-label="새 쪽지">N</i>':''}</span><small>${mlDay(q.t)}</small><span class="mls">${s}</span></button><div class="mlb"${on?'':' hidden'}><p>${s}</p>${c?'':`<div>${q.pal?`<button class="btn mly" data-a="mlTo" data-id="${q.id}">답장 쓰기</button>`:''}<button class="btn mlx" data-a="mlDel" data-id="${k}">버리기</button></div>`}</div></div>`
+}
+// 아래 단추: 남은 쪽지 더 보기, 본 쪽지가 셋부터 한꺼번에 비우기
+const mlFoot=()=>{
+ const m=mlList(MLT).length-MLN,n=MLT=='p'?mlSeen().length:0;
+ return(m>0?`<button class="btn" data-a="mlMo">${m}장 더 보기</button>`:'')+(n>2?`<button class="btn mlx" data-a="mlClr">본 쪽지 ${n}장 비우기</button>`:'')
+};
+function mlTabs(){
+ document.querySelectorAll('#mlT button').forEach(b=>{
+  const k=b.dataset.id,n=mlNews(k);
+  b.setAttribute('aria-selected',k==MLT);
+  b.innerHTML=`${k=='p'?'뜨친 쪽지':'코코 주민 쪽지'}${n?`<i class="mln" role="img" aria-label="새 쪽지 ${n}장">${n}</i>`:''}`
+ })
+}
+function mlDraw(){
+ const e=$('#mlB');
+ if(!e)return;
+ const l=mlList(MLT);
+ mlTabs();
+ e.innerHTML=`${l.length?l.slice(0,MLN).map(mlRow).join(''):MLT=='p'?`<div class="mle">${mbxE}<p class="muted">아직 쪽지가 없어요. 뜨친 집 앞 우편함을 누르면 쪽지를 넣을 수 있어요.</p></div>`:'<p class="muted mlz">아직 쪽지가 없어요. 코코 주민이 들르면 여기에 넣고 가요.</p>'}<div class="mlf">${mlFoot()}</div>${MLT=='c'?fmsBoard(S.fm?.n||0):''}`;
+ paint(e)
+}
+const mlRead=k=>{if(mlUn(k)){S.mlu=S.mlu.filter(q=>q!=k);save()}};
+// 칸에 들어갈 때: 다섯 장부터. 한 장뿐이면 펴서 보여 준다
+function mlGo(t){
+ MLT=t;MLO='';MLN=mlFit(t);
+ const l=mlList(t);
+ if(l.length==1)mlRead(MLO=mlKey(l[0]));
+}
+const mlShow=()=>{smk('mlb',()=>mailBox(1));sheet('<h2>우편함</h2><p class="muted sbt">나만 볼 수 있는 쪽지예요</p><div class="ezt" id="mlT" role="tablist"><button type="button" role="tab" data-a="mlTab" data-id="p"></button><button type="button" role="tab" data-a="mlTab" data-id="c"></button></div><div id="mlB"></div>');mlDraw()};
+// bk: 답장 쓰기에서 뒤로 온 것. 보던 칸과 펼친 쪽지를 그대로 보여 준다
+async function mailBox(bk){
+ if(bk===1){const y=shY.get('우편함');mlShow();if(y)$('#sheet').scrollTop=y[0];return}
+ smk('mlb',()=>mailBox(1));
+ sheet('<h2>우편함</h2><p class="muted">쪽지를 꺼내고 있어요</p>');
+ const k=shK;
+ let r;
+ try{r=await api('mail',{})}catch(e){if(shK==k)close();return oops(e)}
+ if(!$('#sheet').open||shK!=k)return;
+ fmTick();
+ T.ml=0;
+ const B=new Set((S.blk||[]).map(q=>q.i)),F=S.fm?.l||[],o=new Set(S.mlu||[]);
+ MLL=r.l.filter(q=>!B.has(q.id));
+ // 서버는 우편함을 열면 모두 본 것으로 친다. 펴 보지 않은 것은 여기서 기억한다
+ S.mlu=[...MLL,...F].filter(q=>q.nw||o.has(mlKey(q))).map(mlKey);
+ for(const q of F)q.nw=0;
+ save();
+ mlGo(mlNews('p')?'p':mlNews('c')?'c':MLL.length||!F.length?'p':'c');
+ mlShow()
+}
 const mailAt=async h=>{
  if(!S.town)return joinSheet();
  fx('box');
@@ -2702,18 +2764,6 @@ const mailAt=async h=>{
  house(h.id)
 },
 mlDay=t=>new Date(t).toLocaleDateString(LANG=='ko'?'ko-KR':LANG=='ja'?'ja-JP':'en-US',{month:'short',day:'numeric'});
-async function mailBox(){
- smk('mlb',mailBox);
- sheet('<h2>우편함</h2><p class="muted">쪽지를 꺼내고 있어요</p>');
- const k=shK;
- let r;
- try{r=await api('mail',{})}catch(e){if(shK==k)close();return oops(e)}
- if(!$('#sheet').open||shK!=k)return;
- T.ml=0;
- const B=new Set((S.blk||[]).map(q=>q.i));
- MLL=r.l.filter(q=>!B.has(q.id));
- fmTick(),smk('mlb',mailBox),sheet(`<h2>우편함</h2><p class="muted">뜨친과 코코 주민이 넣고 간 쪽지예요. 나만 볼 수 있어요.</p>${MLL.length?MLL.map(q=>`<div class="mlr ${q.pal?'pl':'gn'}${q.nw?' nw':''}"><b>${esc(q.n)}</b><small>${mlDay(q.t)}</small>${q.nw?'<i class="mln" role="img" aria-label="새 쪽지">N</i>':''}<p>${esc(q.s)}</p><div>${q.pal?`<button class="btn mly" data-a="mlTo" data-id="${q.id}">답장 쓰기</button>`:''}<button class="btn mlx" data-a="mlDel" data-id="${q.k}">버리기</button></div></div>`).join(''):S.fm?.l?.length?'':`<div class="mle">${mbxE}<p class="muted">아직 쪽지가 없어요. 뜨친 집 앞 우편함을 누르면 쪽지를 넣을 수 있어요.</p></div>`}${fmList()}`)
-}
 function mailWrite(id,n){
  MLW={id,n};
  smk('mlw',()=>mailWrite(id,n));
@@ -2723,10 +2773,55 @@ Object.assign(WA,{
  mlBox(){fx('box');mailBox()},
  mlW(){mailWrite(HS.id,HS.n)},
  mlTo(id){const q=MLL.find(q=>q.id==id);if(q)mailWrite(id,q.n)},
+ mlTab(t){if(t==MLT)return;mlGo(t);mlDraw();$('#sheet').scrollTop=0},
+ mlOp(k,e,el){
+  const d=$('#sheet'),r=el.closest('.mlr'),y=el.getBoundingClientRect().top,on=MLO!=k,nw=mlUn(k),
+  set=(q,v)=>{q.classList.toggle('op',v);q.querySelector('.mlh').setAttribute('aria-expanded',v);q.querySelector('.mlb').hidden=!v};
+  d.querySelectorAll('.mlc.op').forEach(q=>set(q,false));
+  MLO=on?k:'';
+  if(on){
+   set(r,true);
+   if(nw){mlRead(k);r.classList.remove('nw');r.querySelector('.mln')?.remove();mlTabs();$('#mlB .mlf').innerHTML=mlFoot()}
+  }
+  hap('tick');
+  // 위의 쪽지가 접혀도 누른 줄은 손가락 밑에 그대로. 펼친 글이 아래로 넘치면 그만큼만 올린다
+  const u=el.getBoundingClientRect().top-y;
+  if(Math.abs(u)>24)d.scrollTop+=u;
+  const D=d.getBoundingClientRect(),R=r.getBoundingClientRect(),v=R.bottom+14-D.bottom;
+  if(on&&v>0)d.scrollTop+=Math.min(v,R.top-D.top-16)
+ },
+ mlMo(){const n=MLN;MLN+=10;mlDraw();$('#mlB').querySelectorAll('.mlh')[n]?.focus({preventScroll:true})},
  async mlDel(k,e,el){
   if(!twice(el,'한 번 더'))return;
   el.disabled=true;
-  try{await api('mail',{op:'del',k});el.closest('.mlr').remove();hap('tick')}catch(x){el.disabled=false;oops(x)}
+  try{
+   const i=MLL.findIndex(q=>q.k==k);
+   await api('mail',{op:'del',k});
+   MLL=MLL.filter(q=>q.k!=k);
+   if(MLO==k)MLO='';
+   mlDraw();
+   hap('tick');
+   const b=document.querySelectorAll('#mlB .mlh');
+   b[Math.min(i,b.length-1)]?.focus({preventScroll:true})
+  }catch(x){el.disabled=false;oops(x)}
+ },
+ // 본 쪽지 비우기. 펴 보지 않은 쪽지는 남는다. 서버가 한 장씩 지우므로 차례로 부르고, 끊기면 지운 데까지만 줄어든다
+ async mlClr(q,e,el){
+  const l=mlSeen();
+  if(!twice(el,`한 번 더 누르면 ${l.length}장이 사라져요`))return;
+  clearTimeout(el.twT);
+  el.disabled=true;
+  el.textContent='비우고 있어요';
+  let er;
+  for(const q of l){
+   try{await api('mail',{op:'del',k:q.k})}catch(x){er=x;break}
+   MLL=MLL.filter(w=>w.k!=q.k);
+   if(MLO==q.k)MLO=''
+  }
+  mlDraw();
+  if(er)return oops(er);
+  hap('ok');
+  toast('본 쪽지를 비웠어요')
  },
  async mlSend(q,e,el){
   const s=$('#sheet .mlt').value.trim();
@@ -2757,6 +2852,35 @@ function qzBoard(x,d,t){
 /* ---------- 칭호 증표 ----------
    실에 매단 꼬리표 모양. 왼쪽 구멍에 실 고리를 꿰었고, 그 옆에 칭호 그림을 수놓은 동그란 천을 붙였다. 지도에서는 이름표 바로 아래에 매달린다. t는 천 색: 0 크림, 1 분홍(천 단), 2 노랑(만 단). 순위가 아니라 실 색이 다른 것뿐이다
    n 이름과 h 얻는 법은 예시 글이니 정한 글로 바꿔 쓰면 된다 */
+const tgIC=(O,s,f,e)=>{
+ const c=(x,y,r,q,w=2)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${q}" stroke="${O}" stroke-width="${w}"/>`,
+ l=(d,q,W=5,w=2)=>s(d,W)+`<path d="${d}" fill="none" stroke="${q}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ return{
+  // 걸상에 나란히 앉은 새싹 실뭉치와 방울 실뭉치
+  to1:()=>s('M8 25V29M13 25V29M20.500 25V28M24.500 25V28',2.4)+s('M10.500 6V3.500')+f('M10.500 4Q6 5 5 1.500Q9.500 .500 10.500 4Z','#A9CF8B')+f('M10.500 4Q11.500 .500 16 1.500Q15 5 10.500 4Z','#A9CF8B')+c(10.5,13.5,7.8,'#C4A8DA')+c(23,16.2,5.9,'#FBE3A6')+c(23,9,2.1,'#EE93A6',1.7)+e(8,13,13)+s('M9.300 16Q10.500 17.200 11.700 16',1.4)+e(21,16,25)+s('M22 18.300Q23 19.200 24 18.300',1.4)+f('M4 20.500H28Q30.500 20.500 30.500 23T28 25.500H4Q1.500 25.500 1.500 23T4 20.500Z','#E6BE8E'),
+  // 띠지를 두른 실 한 타래와 말풍선
+  toh1:()=>f('M7 16Q16 14 25 16Q30.500 17 30.500 22.500T25 29Q16 31 7 29Q1.500 28 1.500 22.500T7 16Z','#9CC4DE')+s('M5 20Q7.500 18.800 10 19M4.500 24.500Q7 23.300 10 23.500M22 19Q24.500 18.800 27 20M22 23.500Q25 23.300 27.500 24.500',1.6)+f('M10.500 15H21.500V30H10.500Z','#FFF1DC')+f('M16 26Q11.800 23.300 13.200 21.200Q14.700 19.700 16 21.600Q17.300 19.700 18.800 21.200Q20.200 23.300 16 26Z','#EE93A6').replace('stroke-width="2"','stroke-width="1.500"')+f('M10 1.500H24Q27 1.500 27 4.500V7.500Q27 10.500 24 10.500H19L15 13.500V10.500H10Q7 10.500 7 7.500V4.500Q7 1.500 10 1.500Z','#FFFDF6')+[12.5,17,21.5].map(x=>`<circle cx="${x}" cy="6" r="1.400" fill="${O}"/>`).join(''),
+  // 귀퉁이마다 술이 달린 폭신한 방석
+  toh10:()=>s('M6 8L2.500 5M6 8L4.500 3.500M26 8L29.500 5M26 8L27.500 3.500M6 25L2.500 28M6 25L4.500 29.500M26 25L29.500 28M26 25L27.500 29.500',1.8)+f('M5.500 7.500Q16 3.500 26.500 7.500Q30 16.500 26.500 25.500Q16 29.500 5.500 25.500Q2 16.500 5.500 7.500Z','#A9CF8B')+s('M9.500 11L12.500 13.500M22.500 11L19.500 13.500M9.500 22L12.500 19.500M22.500 22L19.500 19.500',1.7)+f('M16 20.500Q10.500 17 12.500 14.300Q14.500 12.300 16 14.800Q17.500 12.300 19.500 14.300Q21.500 17 16 20.500Z','#EE93A6'),
+  // 천막 밖으로 쏙 나온 양말 두 짝
+  toh50:()=>s('M16 5L13.500 2.500M16 5L18.500 2.500')+f('M16 4.500L30 27H2Z','#F4A08C')+f('M16 10L25 27H7Z','#FBE3A6')+[-1,1].map(d=>`<g transform="translate(${16+d*4.6} 23.500) rotate(${d*24})">${f('M-3.700 1Q-3.700 -6.500 0 -6.500T3.700 1Q3.700 6 0 6T-3.700 1Z','#9CC4DE')+f('M-3.500 -2Q-3.300 -6.500 0 -6.500T3.500 -2Q0 -.300 -3.500 -2Z','#EE93A6')}</g>`).join(''),
+  // 손가락마다 색이 다른 장갑
+  top5:()=>l('M9.500 18L5.800 10.500','#9CC4DE',6.4,2.800)+l('M12.500 17L11 5.800','#A9CF8B',6.4,2.800)+l('M16.300 17L16.800 4.500','#F2C25B',6.4,2.800)+l('M19.500 17L22.500 6.500','#F4A08C',6.4,2.800)+l('M20 21L27.500 15','#C4A8DA',6.4,2.800)+f('M8 15.500Q14.500 13 21.500 15.500L22 24H9Z','#FFF1DC')+f('M8 23H22.500V29H8Z','#EE93A6')+s('M12 24V28M15.300 24V28M18.600 24V28',1.4),
+  // 발볼이 아주 넓은 양말
+  top20:()=>f('M6 8H16V13Q29.500 12 30 20.500Q30 28 19 28H12Q4 28 4.500 20.500Q6 16 6 8Z','#A9CF8B')+f('M23 13.500Q29.700 15 30 20.500Q29.700 25.500 24 27.300Q20 20 23 13.500Z','#F2C25B')+f('M5 3.500H17V9H5Z','#FFFDF6')+s('M9 4.500V8M13 4.500V8',1.4)+e(11,19.5,16.5)+s('M12.400 22.500Q13.800 23.800 15.200 22.500',1.4),
+  // 모닥불에 빙 둘러앉은 일곱
+  tof7:()=>['#EE93A6','#F2C25B','#9CC4DE','#A9CF8B','#C4A8DA','#F4A08C','#FFF1DC'].map((q,i)=>{const a=(i/7*2-.5)*Math.PI;return c((16+11.3*Math.cos(a)).toFixed(1),(16.3+11.3*Math.sin(a)).toFixed(1),3.700,q,1.8)}).join('')+f('M16 9.800Q21.500 14.500 20.800 18.500Q20 22.300 16 22.300T11.200 18.500Q11 16 13 14.500Q13.500 16 14.500 16Q14.300 12.500 16 9.800Z','#D9616F')+'<path d="M16 16.200Q18.500 18.500 17.900 20Q17.300 21.200 16 21.200T14.100 20Q13.700 18.500 16 16.200Z" fill="#FBE3A6"/>',
+  // 두 색 실로 묶은 리본 매듭
+  hmd:()=>l('M15 15Q12 21 6 27','#A9CF8B',5.4,2.200)+l('M17 15Q20 21 26 27','#F4A08C',5.4,2.200)+l('M14 13Q4 3 3.800 10.500T14 14','#F4A08C',5.4,2.200)+l('M18 13Q28 3 28.200 10.500T18 14','#A9CF8B',5.4,2.200)+f('M12.500 10.500Q16 8.800 19.500 10.500V16.500Q16 18.200 12.500 16.500Z','#F2C25B'),
+  // 알림이 쏟아지는 전화기
+  pal10:()=>f('M7 3.500H19Q21.500 3.500 21.500 6V26Q21.500 28.500 19 28.500H7Q4.500 28.500 4.500 26V6Q4.500 3.500 7 3.500Z','#C4A8DA')+f('M7.500 7.500H18.500V23.500H7.500Z','#FFFDF6')+s('M12 26H14',1.5)+s('M10.500 19.500H15',1.6)+f('M14.500 5.500H27.500Q30 5.500 30 8V11Q30 13.500 27.500 13.500H18L14.500 16V13.500Q12 13.500 12 11V8Q12 5.500 14.500 5.500Z','#FBE3A6')+s('M16 9.500H26',1.7)+f('M17.500 17H27.500Q30 17 30 19.500V21.500Q30 24 27.500 24V26.500L24 24H17.500Q15 24 15 21.500V19.500Q15 17 17.500 17Z','#EE93A6')+s('M19 20.500H26',1.7),
+  // 실 국수를 말아 낸 잔칫상 그릇
+  pal20:()=>s('M21 12L27 2M25 13L30.500 4',2.2)+s('M8 8Q6 6 8 4T8 1.500M14 7Q12 5 14 3',1.6)+f('M5 15Q5 9.500 10 10.500Q13 7.500 17 10Q22 8 24 11.500Q28 12 27 16Z','#FFF1DC')+s('M8 14.500Q9 11.500 12 13.500M13.500 14.500Q15.500 11 18.500 13.500M20 14.500Q22 12 24 14',1.5)+f('M2.500 15.500H29.500Q29 24 21.500 26.500V29H10.500V26.500Q3 24 2.500 15.500Z','#D9616F')+'<path d="M7 20.300q2.250 3 4.500 0t4.500 0t4.500 0t4.500 0" fill="none" stroke="#FFFDF6" stroke-width="1.800" stroke-linecap="round"/>',
+  // 지붕에 실뭉치를 실은 버스
+  pal30:()=>c(9.5,6.5,3.6,'#EE93A6',1.8)+c(16.5,5.5,3.9,'#A9CF8B',1.8)+c(23,7,3.2,'#C4A8DA',1.8)+f('M5 9H25Q29 9 29.500 14L30.500 20V26H1.500V12.500Q1.500 9 5 9Z','#F2C25B')+f('M4.500 12H15.500V19H4.500ZM18.500 12H26L27.500 19H18.500Z','#D3E7F2')+c(9,26,3.3,'#FFFDF6')+c(23.5,26,3.3,'#FFFDF6')
+ }
+};
+
 const TTL={
  new:{n:'뜨내기',h:'뜨숲에 이사 오면 받아요'},
  first:{n:'첫 코 뗀 사람',h:'첫 단을 적으면 받아요'},
@@ -2764,6 +2888,17 @@ const TTL={
  r100:{n:'백 단 뜨개인',h:'모두 100단을 뜨면 받아요'},
  r1000:{n:'천 단 장인',h:'모두 1,000단을 뜨면 받아요',t:1},
  mid:{n:'중급 뜨개인',h:'수업을 모두 끝내거나, 들른 날이 모두 15일이 되거나, 모두 1,000단을 뜨면 받아요',t:1},
+ to1:{n:'옆자리 데뷔',h:'모임터나 뜨숲에서 다른 사람과 처음 같이 뜨면 받아요'},
+ toh1:{n:'수다 한 타래',h:'사람들과 같이 뜬 시간이 모두 1시간이 되면 받아요'},
+ toh10:{n:'내 방석 있음',h:'사람들과 같이 뜬 시간이 모두 10시간이 되면 받아요'},
+ toh50:{n:'거의 여기 삼',h:'사람들과 같이 뜬 시간이 모두 50시간이 되면 받아요',t:1},
+ top5:{n:'오색 손가락',h:'같이 떠 본 사람이 모두 다섯 명이 되면 받아요'},
+ top20:{n:'발 넓은 양말',h:'같이 떠 본 사람이 모두 스무 명이 되면 받아요',t:1},
+ tof7:{n:'옹기종기 일곱',h:'모임터가 일곱 명으로 가득 찼을 때 같이 뜨면 받아요'},
+ hmd:{n:'매듭까지 같이',h:'함뜨 방에 이어 둔 작품을 끝까지 완성하면 받아요'},
+ pal10:{n:'단톡방 시끌',h:'뜨친이 열 명이면 받아요'},
+ pal20:{n:'오늘도 잔칫집',h:'뜨친이 스무 명이면 받아요',t:1},
+ pal30:{n:'관광버스 대절',h:'뜨친이 서른 명이면 받아요',t:2},
  r10000:{n:'만 단 전설',h:'모두 10,000단을 뜨면 받아요',t:2},
  owl:{n:'밤뜨개 올빼미',h:'밤 11시 넘어 뜬 날이 열 번이면 받아요'},
  dawn:{n:'새벽 뜨개인',h:'아침 7시 전에 뜬 날이 열 번이면 받아요'},
@@ -2811,13 +2946,13 @@ const TTL={
  turtle:{n:'느긋한 거북이',h:'천천히 꾸준히 뜨면 받아요'}
 },
 TTLC=[['#FFF4E0','#B98F6B','#D9788C'],['#FBD9DF','#B4667A','#FFFAF0'],['#FBE09A','#A87B2C','#FFFAF0']],
-// 고르는 창과 알림에 쓰는 작은 그림. viewBox 0 0 32 32
 ttlIc=k=>{
  const O='#6B4636',s=(d,w=2)=>`<path d="${d}" fill="none" stroke="${O}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,f=(d,c)=>`<path d="${d}" fill="${c}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`,
  b=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${O}" stroke-width="2"/>`+s(`M${x-r*.8} ${y-r*.15}Q${x} ${y-r*.75} ${x+r*.8} ${y-r*.3}M${x-r*.5} ${y+r*.7}Q${x-r*.2} ${y} ${x+r*.75} ${y+r*.2}`,1.6),
  e=(a,y,c)=>`<circle cx="${a}" cy="${y}" r="1.5" fill="${O}"/><circle cx="${c}" cy="${y}" r="1.5" fill="${O}"/>`,
  v=(y,c)=>[8,16,24].map(x=>f(`M${x} ${y+6}L${x-4} ${y}L${x-4} ${y-4}L${x} ${y+1}L${x+4} ${y-4}L${x+4} ${y}Z`,c)).join('');
  return`<svg viewBox="0 0 32 32" aria-hidden="true">${({
+  ...tgIC(O,s,f,e),
   new:()=>s('M16 27V15')+f('M16 16Q6 17 5 8Q15 6 16 16Z','#A9CF8B')+f('M16 14Q17 5 27 6Q26 16 16 14Z','#C5E0A8')+s('M9 27H23'),
   first:()=>s('M4 22L28 13',5)+'<path d="M4 22L28 13" stroke="#E6BE8E" stroke-width="2" stroke-linecap="round"/>'+'<path d="M12 27C10 12 13 7 17 8C21 9 20 18 18 26" fill="none" stroke="#6B4636" stroke-width="6" stroke-linecap="round"/><path d="M12 27C10 12 13 7 17 8C21 9 20 18 18 26" fill="none" stroke="#EE93A6" stroke-width="3" stroke-linecap="round"/>',
   mid:()=>s('M3.500 28L22 4',4.6)+'<path d="M3.500 28L22 4" stroke="#E6BE8E" stroke-width="1.800" stroke-linecap="round"/><circle cx="22.500" cy="3.800" r="2.600" fill="#F2C25B" stroke="#6B4636" stroke-width="1.800"/>'+s('M19 27.500Q24.500 30.500 29 26.500',1.8)+f('M22.500 12.500Q27 12 30.500 7.500L31 12.500Q28 15 24 15Z','#D9616F')+f('M22.500 13.500Q27 14 30.500 19L26.500 20.500Q25.500 17 22 15.500Z','#D9616F')+'<circle cx="14.500" cy="18" r="10.500" fill="#9CC4DE" stroke="#6B4636" stroke-width="2"/>'+'<path d="M10 10.800Q14.500 9 19 10.800M6 19.500Q6.500 24 10.500 26.500M18 26.800Q22 24.500 23 20" fill="none" stroke="#6FA3C4" stroke-width="1.300" stroke-linecap="round"/>'+f('M4.800 13.400Q14.500 10 24.200 13.400L24.900 17Q14.500 13.500 4.100 17Z','#D9616F')+s('M8.900 18.300L12 19.300M20.100 18.300L17 19.300',1.7)+e(10.9,21.600,18.1)+s('M13.200 24.900Q14.500 23.900 15.800 24.900',1.5),
@@ -3003,7 +3138,8 @@ const TTLG=[
  ['뜬 날과 시간',['steady','d7','d100','d365','long1','long3','owl','dawn']],
  ['바늘과 작품',['hook','ndl','both','done','done10','goal','octo','rest3','kinds','parts','yarn','yarn50']],
  ['페이스와 수업',['pace','pace30','fast','zap','turtle','edu1','eduall','mid','quiz']],
- ['마을과 친구',['new','doo','pal','pal1','pal5','coco','coco30','dex10','tree']],
+ ['마을과 친구',['new','doo','pal','pal1','pal5','pal10','pal20','pal30','coco','coco30','dex10','tree']],
+ ['다 같이',['to1','toh1','toh10','toh50','top5','top20','tof7','hmd']],
  ['특별한 날',['xmas','ny','back']]
 ],
 ttlPick=(me,on,got,G=TTLG)=>{
@@ -3060,6 +3196,17 @@ TTLOK={
  quiz:()=>typeof QZ!='undefined'&&QZ.length>0&&QZ.every((_,i)=>S.qz?.[i]),
  pal1:()=>(S.pn||0)>=1,
  pal5:()=>(S.pn||0)>=5,
+ pal10:()=>(S.pn||0)>=10,
+ pal20:()=>(S.pn||0)>=20,
+ pal30:()=>(S.pn||0)>=30,
+ to1:()=>(S.tog?.p||[]).length>=1,
+ top5:()=>(S.tog?.p||[]).length>=5,
+ top20:()=>(S.tog?.p||[]).length>=20,
+ toh1:()=>(S.tog?.s||0)>=3600,
+ toh10:()=>(S.tog?.s||0)>=36e3,
+ toh50:()=>(S.tog?.s||0)>=18e4,
+ tof7:()=>!!S.tog?.f,
+ hmd:()=>Object.values(S.hm||{}).some(i=>P(i)?.status=='done'),
  dex10:()=>Object.keys(S.dex||{}).length>=10,
  tree:()=>!!S.trd,
  doo:()=>(S.doos||[]).length>0,
@@ -3144,3 +3291,23 @@ async function ttlPng(key){
  x.fillText(q.n,(1.5+w/2+9.5)*k,(3.5+15.5/2+.6)*k);
  return c.toDataURL('image/png').split(',')[1]
 }
+
+/* 함께 뜬 시간: 뜨기 시간을 재는 동안 진짜 사람(코코 주민은 빼고)이 곁에 있으면 30초마다 더한다. S.tog = {s 초, p 같이 뜬 사람 집 번호(스물까지), f 가득 찬 모임터}
+   모임터는 옆에서 뜨는 중인 사람, 뜨숲은 화면 안에 보이는 사람, 방에 놀러 가면 그 방에 있는 사람. 앱이 안 보이는 동안은 세지 않는다 */
+const togReal=i=>!!i&&i!=S.town?.id&&!/^coco/.test(i),
+togL=()=>T.camp!=null?(T.pp||[]).filter(h=>h.on).map(h=>h.i||h.id).filter(togReal)
+ :typeof SQ!='undefined'&&SQ?.in?[...SQ.pp.keys()].filter(togReal)
+ :T.me?[...LV.m.values()].filter(o=>Math.abs(o.x-T.me.x)<240&&Math.abs(o.y-T.me.y)<380).map(o=>o.i).filter(togReal):[],
+togTick=(s=30)=>{
+ if(document.hidden||!S.timer||!S.town||tab!='town')return;
+ const l=togL();
+ if(!l.length)return;
+ const o=S.tog||={s:0,p:[]},a=o.s,n=o.p.length;
+ o.s+=s;
+ for(const i of l)if(o.p.length<20&&!o.p.includes(i))o.p.push(i);
+ const f=!o.f&&T.camp!=null&&T.pp.length>=6;
+ if(f)o.f=1;
+ // 다른 저장에 묻어가고, 새 사람을 만났거나 5분이 찼을 때만 따로 저장한다
+ if(f||o.p.length>n||Math.floor(a/300)!=Math.floor(o.s/300))save()
+};
+setInterval(togTick,30000,30);

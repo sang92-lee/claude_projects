@@ -51,3 +51,42 @@
 .cmo canvas{display:block;width:36px;height:36px;opacity:.45}
 .cmo.on{border-style:solid;background:var(--card)}.cmo.on canvas{opacity:1}
 .mot{grid-template-columns:repeat(3,minmax(0,1fr))}.mot button{padding-top:18px}.mot button>i{width:66%}.mot .mnow{border-color:var(--main)}
+
+/* 우편함을 짧게: 접힌 봉투 한 줄, 누르면 편지지. src/page/style.css/18-notes.css 끝에 붙인다 */
+#sheet .mlr.mlc{--tp:#F3B7C3;display:block;margin:0 2px 8px;padding:0;transform:none}
+#sheet .mlr.mlc.gn{--tp:#D8CBBD}
+.mlr.mlc:not(.op):before{display:none}
+.mlr.mlc.nw,:root.night .mlr.mlc.nw{box-shadow:0 0 0 1.5px var(--nte),2px 3px 0 var(--nts)}
+.mlh{display:grid;grid-template-columns:38px minmax(0,1fr) auto;column-gap:10px;align-items:center;width:100%;min-height:56px;padding:6px 14px 6px 10px;border:0;border-radius:inherit;background:none;color:inherit;text-align:left;cursor:pointer}
+.mlh>:first-child{grid-row:1/3}
+.mli{display:block;width:36px;height:36px}
+.mli .mlc1,.mlc.nw .mli .mlo{display:none}.mlc.nw .mli .mlc1{display:block}
+#sheet .mlh .fmf{width:38px;height:38px;margin:0;border-radius:50%;background:var(--card);outline:1.5px dashed var(--ntk);outline-offset:0}
+:root.night #sheet .mlh .fmf{background:#E9D9C6}
+.mlm{display:flex;align-items:center;gap:6px;min-width:0}
+.mlm b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mlc:not(.nw) .mlm b{font-weight:600}
+.mlr .mlm .mln,#mlT .mln{position:static;float:none;flex:none;display:inline-block;width:auto;min-width:18px;height:18px;margin:0;padding:0 5px;box-sizing:border-box;border-radius:9px;font:800 11px/18px var(--f);box-shadow:none;transform:none;background:var(--main);color:#FFFDF8;text-align:center}
+#mlT .mln{margin-left:5px;vertical-align:1px}
+.mlr .mlh small{margin:0;justify-self:end}
+.mls{grid-column:2;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 14px/20px var(--f);color:var(--sub)}
+.mlc.nw .mls{color:var(--ink)}
+.mlh:after{content:"";justify-self:end;width:7px;height:7px;margin:-4px 2px 0 0;border:solid var(--ntk);border-width:0 2px 2px 0;transform:rotate(45deg)}
+/* 펼친 쪽지: 종이테이프로 붙인 편지지 */
+#sheet .mlr.mlc.op{margin:16px 2px 14px;transform:rotate(-.3deg)}
+#sheet #mlB>.mlc.op:first-child{margin-top:20px}
+.mlc.op .mls{display:none}
+.mlc.op .mlh{grid-template-columns:38px minmax(0,1fr) auto auto;min-height:52px;padding-top:12px}
+.mlc.op .mlh>:first-child{grid-row:1}
+.mlc.op .mlh:after{margin-top:4px;transform:rotate(225deg)}
+.mlc.op .mlm b{white-space:normal;overflow-wrap:anywhere}
+#sheet .mlr .mlb{display:block;margin:0;padding:0 16px 12px}#sheet .mlr .mlb[hidden]{display:none}
+.mlr .mlb p{margin:2px 0 0}
+.mlr .mlb div{margin-top:10px}
+/* 아래 단추: 더 보기와 비우기를 한 줄에 */
+.mlf{display:flex;flex-wrap:wrap;gap:4px 8px;margin:2px 2px 0}.mlf:empty{display:none}
+.mlf .btn{flex:1 1 auto;min-height:44px}
+.mlf .mlx,:root.night .mlf .btn.mlx{padding:0 10px;background:none;color:var(--sub);font-weight:600;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--ntk)}
+.mlz{margin:12px 2px}
+/* 눕힌 폰: 두 줄로 나란히. 펼친 쪽지는 한 줄을 다 쓴다 */
+@media(min-width:700px) and (max-height:480px){#mlB{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px;align-items:start}#mlB>:not(.mlc),#mlB>.op{grid-column:1/-1}#mlB .mle svg{width:120px}#sheet:has(#mlT) .sbt{display:none}}

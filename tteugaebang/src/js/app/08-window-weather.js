@@ -64,7 +64,9 @@ function fallDraw(x,k,t,nt){
  x.restore()
 }
 // 벽시계
-const CLK=()=>({x:48,y:G.E-268+50,r:29});
+// 선반 높이: 위쪽 단추 줄에 가리지 않게 내린다. 벽이 낮아 시계까지 둘 자리가 없으면 예전 자리(화면 위쪽 밖)에 둔다
+const shfY=()=>{const a=G.E-268,b=Math.max(a,G.T+30);return b+67>G.E-40?a:b};
+const CLK=()=>({x:48,y:Math.max(G.E-218,shfY()+38),r:29});
 // 벽시계: 초침이 1초에 한 번 움직이므로 1초에 한 번만 새로 그리고, 그 사이 장면에는 그려 둔 것을 붙인다
 let CKC=null;
 function clockDraw(x,k){
@@ -135,8 +137,8 @@ async function room(){
  HAND=wp;
  const q=Math.min(3,G.k*dpr()),
  h=Math.ceil(G.E+60),
- o={room:{...S.room,sky:skyNow()},hour,stash:S.yarns.filter(here).map(y=>hex(y.color)),frames:fr,E:G.E,h},
- key=JSON.stringify([o.room,hour,o.stash,done.map(d=>d.photos.at(-1)),q,G.E]);
+ o={room:{...S.room,sky:skyNow()},hour,stash:S.yarns.filter(here).map(y=>hex(y.color)),frames:fr,E:G.E,h,sy:Math.round(shfY()),gy:Math.round(Math.max(0,G.T-60))},
+ key=JSON.stringify([o.room,hour,o.stash,done.map(d=>d.photos.at(-1)),q,G.E,o.sy,o.gy]);
  if(key!=bgKey){const b=await bake(nest(o),390*q,h*q);if(my!=roomN)return;bg=b;bgKey=key}
  const g=guests(),
  f=await Promise.all(g.map(async g=>({

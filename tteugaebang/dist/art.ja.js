@@ -243,7 +243,7 @@ function tgAt(i){
 // 내 키(그림 속 높이)가 작은 아이일수록 조금 크게 앉는다
 const tgH=()=>{const P=dPic(S.me.kind);return P?{deol:128,doto:163,somae:112,namu:163,dochi:152,jatu:118,neurin:133}[P.f.slice(2)]:150},
 tgMe=()=>({x:196,y:-6,z:tgLow()?Math.max(.42,Math.min(.62,(tgV()-4)/tgH())):Math.min(.78,94/tgH())*tgF(),r:0});
-function nest({room,hour,stash,frames,E,h}){
+function nest({room,hour,stash,frames,E,h,sy=E-268,gy=0}){
  const k=sky(hour,room.sky),nt=k.n,eve=hour>=17&&!nt,base=WALLS[room.wall]||WALLS['살구'];
  const top=nt?'#332D57':eve?'#D98E86':mix(base,'#FFFFFF',.25),
  bot=nt?'#8A5C78':eve?'#F6C79C':base,
@@ -262,14 +262,14 @@ function nest({room,hour,stash,frames,E,h}){
   const u=i/13,x=-10+410*u,y=u<.51?58+(1-(1-u/.512)**2)*28-(u/.512)**2*2:84-((u-.512)/.488)*24+Math.sin((u-.512)/.488*Math.PI)*-4;
   return`${nt||eve?`<circle cx="${x.toFixed(0)}" cy="${(y+6).toFixed(0)}" r="19" fill="url(#gl)"/>`:''}<circle cx="${x.toFixed(0)}" cy="${(y+6).toFixed(0)}" r="5" fill="${['#FFE39A','#F9BFA8','#FFF4CC','#F5B5BE'][i%4]}"/>`
  }).join('');
- const sh=stash.length?stash:['#E59AA0','#F0C878','#A9C09A'],sy=E-268;
+ const sh=stash.length?stash:['#E59AA0','#F0C878','#A9C09A'];
  return`<svg viewBox="0 0 390 ${h}"><defs>${k.s}<linearGradient id="wl" x2="0" y2="1"><stop stop-color="${top}"/><stop offset="1" stop-color="${bot}"/></linearGradient><radialGradient id="gl"><stop stop-color="#FFDF9C" stop-opacity=".8"/><stop offset="1" stop-color="#FFDF9C" stop-opacity="0"/></radialGradient></defs><rect width="390" height="${h}" fill="url(#wl)"/>
  ${nt?'':`<path d="${Array.from({length:14},(_,i)=>`M${14+i*28} 0V${E+20}`).join('')}" stroke="${mix(bot,'#8a4a3a',.14)}" stroke-width="1.4" opacity=".35"/>`}
  <path d="M105 ${t+158}V${t+80}Q105 ${t} 195 ${t}T285 ${t+80}V${t+158}Z" fill="${wn}"/><path data-bb="115 ${t+10} 160 148" d="M115 ${t+158}V${t+82}Q115 ${t+10} 195 ${t+10}T275 ${t+82}V${t+158}Z" fill="url(#sk)"/>
  ${!dry?'':nt?`<circle cx="228" cy="${t+54}" r="15" fill="#FFF0C2"/>${[[140,60],[158,92],[180,48],[206,104],[248,96],[134,112]].map(q=>`<circle cx="${q[0]}" cy="${t+q[1]}" r="1.5" fill="#FFF4D0"/>`).join('')}`:`<circle cx="230" cy="${t+(eve?96:52)}" r="15" fill="#FFF0B8"/><path d="M132 ${t+82}q5-11 15-7q8-10 17 0q11-1 11 7Z" fill="#fff" opacity=".9"/>`}${dry&&wt!='few'?'':(wt=='few'?[[206,74,1.2],[150,60,1.1]]:[[140,62,1.4],[190,46,1.7],[232,74,1.4],[168,86,1.5],[136,94,1.25]]).map(([x,y,z],i)=>`<path transform="translate(${x} ${t+y}) scale(${z})" d="M-14 8q4-11 13-7q8-10 17 0q11-1 11 7Z" fill="${nt?['#5E6B8C','#6C7A9C'][i%2]:wt=='few'?'#fff':['#D9E1E3','#EDF1F1'][i%2]}" opacity=".95"/>`).join('')}<path d="M115 ${t+158}V${t+136}Q150 ${t+112} 195 ${t+132}T275 ${t+126}V${t+158}Z" fill="${nt?'#3A4668':eve?'#B98A76':'#A9C28E'}"/>${wt=='snow'?`<path d="M115 ${t+158}V${t+140}Q150 ${t+116} 195 ${t+136}T275 ${t+130}V${t+158}Z" fill="${nt?'#C9D2EA':'#fff'}"/>`:''}${[[146,136,.3,'#F09A9F'],[244,138,.24,'#8FBAD6']].map(([x,y,z,c])=>`<g transform="translate(${x} ${t+y}) scale(${z})">${hutS(c,nt||eve).replace(/<\/?svg[^>]*>/g,'')}</g>`).join('')/*hutIn*/}${wt=='fog'?`<path d="M115 ${t+158}V${t+60}H275V${t+158}Z" fill="${nt?'#8C97B5':'#fff'}" opacity=".55"/>`:''}${fall}
  <path d="M195 ${t+8}V${t+158}M112 ${t+88}H278" stroke="${wn}" stroke-width="6"/><rect x="92" y="${t+154}" width="206" height="12" rx="6" fill="${nt?'#9A7AA0':'#FFF8EC'}"/>
  <rect x="10" y="${sy}" width="78" height="6" rx="3" fill="${W}"/>${sh.slice(0,8).map((c,i)=>`<g transform="translate(${i<5?18+i*15.5:26+(i-5)*15.5} ${i<5?sy-8:sy-20})">${ball(c,8,[],{s:1})}</g>`).join('')}
- ${bulbs}<circle cx="195" cy="${E-60}" r="230" fill="url(#gl)" opacity="${nt?.38:.35}"/></svg>`
+ <g transform="translate(0 ${gy})">${bulbs}</g><circle cx="195" cy="${E-60}" r="230" fill="url(#gl)" opacity="${nt?.38:.35}"/></svg>`
 }
 const pawOf=(k,c,s)=>{
  if(isD(k)){const m=picM(k);return`<svg viewBox="-15 -13 30 26"><g transform="${m?`scale(${m[2]}) `:''}translate(-21 31)">${dHand(1,m?m[1]:dFill(k))}</g></svg>`}

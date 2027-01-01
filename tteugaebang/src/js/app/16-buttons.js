@@ -34,8 +34,9 @@ const A={
   render();
   scrollTo(0,same?0:tabY[id]||0);
  },
- inc:()=>bump(view?P(view.id):cur(),1),
- dec:()=>bump(view?P(view.id):cur(),-1),
+ ...stcA,
+ inc:()=>tab=='home'&&!view&&stcOn(cur())?stcAdd(1):bump(view?P(view.id):cur(),1),
+ dec:()=>tab=='home'&&!view&&stcOn(cur())?stcAdd(-1):bump(view?P(view.id):cur(),-1),
  // 두 번 톡톡 눌러도 켜자마자 꺼지거나, 쉬자마자 다시 켜지지 않게
  timer(){const n=performance.now();if(n-tmTap<700)return;tmTap=n;if(S.timer)return stop();start(cur())},
  keep(){if(S.timer){S.timer.last=Date.now();save()}close()},
@@ -249,7 +250,7 @@ const A={
 document.addEventListener('click',e=>{
  const el=e.target.closest('[data-a]');
  if(!el||e.target.closest('label')==sw0&&sw0)return;
- if(!/^(inc|dec|poke)$/.test(el.dataset.a)&&el.tagName=='BUTTON')hap();
+ if(!/^(inc|dec|poke|stcPlus)$/.test(el.dataset.a)&&el.tagName=='BUTTON')hap();
  const f=A[el.dataset.a];
  if(f)new Promise(r=>r(f(el.dataset.id,e,el))).catch(e=>full(e)||toast(e?.ph?'이 사진은 열지 못했어요':'잘 안 됐어요. 한 번만 다시 해볼까요?'))
 });

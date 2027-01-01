@@ -12,6 +12,7 @@ const A={
  },
  close:shX,
  install:instSheet,
+ ...IIAct,
  async doinst(){
   const e=window.installEv;
   if(!e)return instSheet();
@@ -35,6 +36,7 @@ const A={
   scrollTo(0,same?0:tabY[id]||0);
  },
  ...stcA,
+ ...dkA,
  inc:()=>tab=='home'&&!view&&stcOn(cur())?stcAdd(1):bump(view?P(view.id):cur(),1),
  dec:()=>tab=='home'&&!view&&stcOn(cur())?stcAdd(-1):bump(view?P(view.id):cur(),-1),
  // 두 번 톡톡 눌러도 켜자마자 꺼지거나, 쉬자마자 다시 켜지지 않게
@@ -212,7 +214,7 @@ const A={
   hap('tick')
  },
  pattern:id=>openV(id),
- closeV(){save();view=null;$('#app').inert=false;$('#viewer').hidden=true;$('#viewer').innerHTML='';document.body.style.overflow='';render();$('.acts [data-a=pattern]')?.focus({preventScroll:true})},
+ closeV(){save();view=null;$('#app').inert=false;$('#viewer').hidden=true;$('#viewer').innerHTML='';document.body.style.overflow='';render();$('.dock [data-a=pattern]')?.focus({preventScroll:true})},
  tool(id){view.tool=id;vdraw()},
  undo(){const h=view.hist.pop();if(!h)return;strokes[h[0]]=h[2];put('kv','st:'+h[0],h[2]);ink(h[1])},
  zoom(id){const a=$('.vs'),h=a.clientHeight/2,m=a.scrollTop+h,c=a.clientWidth/2,x=a.scrollLeft+c,o=view.z;view.z=Math.max(1,Math.min(3,o+ +id*.5));P(view.id).zoom=view.z;vdraw();const b=$('.vs');b.scrollTop=m*view.z/o-h;b.scrollLeft=x*view.z/o-c},
@@ -389,16 +391,16 @@ setInterval(()=>{if(tab=='home'&&!view&&!document.hidden&&!RS)room()},6e4);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){rsOff();if(S.timer)S.timer.hid=Date.now();flush();if(S.timer)tmNote()}else{comeback();if(tab=='home'&&!view)room();if(tab=='cal'&&!view&&calT!=dk())A.tab('cal')}});
 addEventListener('pagehide',()=>{flush();try{sessionStorage.setItem('tteu-at',JSON.stringify([tab,scrollY,Date.now()]))}catch(e){}});
 const BK=[
- ['.card,.acts i,.acts span,.talk,.alone,.pen,.gear,.note,.inst,.tw1,.fb:not(.pri),.cbar,.rb,.emo button,.bub,.peek p','--hc'],
+ ['.card,.dock,.acts .yb span,.acts span,.talk,.alone,.pen,.gear,.note,.inst,.tw1,.fb:not(.pri),.cbar,.rb,.emo button,.bub,.peek p','--hc'],
  ['.btn.main,.mlr .mly,.fb.pri,.twe,.pl1,.dtl .btn[aria-pressed=true]','--main'],
  ['.ggb','--ggb'],
  [
-  '.dun,.fast button,.rd2,.hm .pg,.hm .hd button,.tg,.pm:not(.pl1),.page .btn:not(.main),.ms button,.stp button,.sh .btn:not(.main):not(.ggb):not(.mlx):not([data-a=dTool][aria-pressed=true]),.x',
+  '.dst,.sdb>i:not(.nwn),.acts .tb i,.dun,.fast button,.rd2,.hm .pg,.hm .hd button,.tg,.pm:not(.pl1),.page .btn:not(.main),.ms button,.stp button,.sh .btn:not(.main):not(.ggb):not(.mlx):not([data-a=dTool][aria-pressed=true]),.x',
   '--soft'
  ],
  ['#tabs,.yarn','--card'],
  ['.sh','--dbg'],
- ['.item,.grp,.st3>*,.sum>*,.cal,.ml,.pick:not(.seg)>button:not(.sw):not([aria-pressed=true]),.photos button:not([data-a=addPhoto])','--grp'],
+ ['.item,.grp,.st3>*,.sum>*,.cal,.ml,.pick:not(.seg)>button:not(.sw):not([aria-pressed=true]),.photos button:not([data-a=addPhoto]),.slg button','--grp'],
  ['.pick.seg,.ezt','--trk'],
  ['.pick.seg [aria-pressed=true],.ezt [aria-selected=true]','--thm'],
  ['.ggo,.swr[aria-checked=true]>i','--main'],

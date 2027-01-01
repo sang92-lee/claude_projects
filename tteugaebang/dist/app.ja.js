@@ -1211,21 +1211,16 @@ const seatOf=w=>w=='me'?solo()?{x:196,y:0,z:soloZ()}:(m=>({...m,y:-6-(tgH()-116)
 const G={k:1,E:384,H:700,T:64};
 const landM=matchMedia('(min-width:640px) and (max-height:480px) and (orientation:landscape)');
 function fit(){
- const r0=$('.room');
- if(landM.matches){
-  const H=innerHeight-($('#tabs').offsetHeight||66),W=Math.round(Math.max(304,Math.min(400,document.documentElement.clientWidth*.44)));
-  G.k=W/390;G.H=H;G.E=H/G.k-62;
-  if(r0){r0.style.height=H+'px';r0.style.setProperty('--rw',W+'px');const b=r0.querySelector('.gear');if(b)G.T=(b.offsetTop+b.offsetHeight+5)/G.k}
-  return
- }
- r0?.style.removeProperty('--rw');
- const W=Math.min(document.documentElement.clientWidth,480);
- G.k=W/390;
- const need=70*G.k+(innerHeight<=600?309:349)+(document.querySelector('.now .pcv')?(innerHeight<=700?18:42):0),H=Math.min(innerHeight,1000)-($('#tabs').offsetHeight||66);
- G.E=Math.max(innerHeight<=590?W>339?122:147:innerHeight<=600?150:200,Math.min(430,(H-need)/G.k));
- G.H=Math.round(Math.max(H,G.E*G.k+need));
- const r=$('.room');
- if(r){r.style.height=G.H+'px';r.style.setProperty('--top',Math.round((G.E+68)*G.k)+'px');const b=r.querySelector('.gear');if(b)G.T=(b.offsetTop+b.offsetHeight+5)/G.k}
+ const r=$('.room'),L=landM.matches,cw=document.documentElement.clientWidth,W=L?Math.round(Math.max(304,Math.min(400,cw*.44))):Math.min(cw,480),H=Math.min(innerHeight,L?999:1000)-($('#tabs').offsetHeight||66),d=dkH();
+ G.k=W/390;G.H=H;
+ // 담요 끝선: 판 위로 이름표와 늘어진 편물이 들어갈 64 를 남긴다
+ G.E=L?H/G.k-62:Math.max(150,Math.min(430,(H-d)/G.k-64));
+ if(!r)return;
+ r.style.height=H+'px';
+ r.style.setProperty('--dh',d+'px');
+ L?r.style.setProperty('--rw',W+'px'):r.style.removeProperty('--rw');
+ const b=r.querySelector('.talk');
+ G.T=((b?.offsetHeight?b.offsetTop+b.offsetHeight:54)+5)/G.k
 }
 // 구운 내 그림에서 머리 꼭대기와 오른쪽 끝(그림 단위). 그림마다 한 번만 잰다
 const artM=new WeakMap();
@@ -1888,7 +1883,9 @@ function panel(){
  const p=cur();
  if(!p){
   el.dataset.k='';
-  el.innerHTML=`<div class="card nw0">${S.projects.length&&S.projects.every(q=>q.status=='done')?'<h2>次は​何を​編みましょうか？</h2><p>完成した​作品は​「作品」タブに​残っています。<br>新しく​編むものを​選んで​ください。</p><button class="btn main" data-a="editP">新しい​作品を​選ぶ</button>':edNow()>=0&&!S.projects.length?`<h2>前の​続きから<br>始めますか？</h2><p>${edNowT(edNow())}</p><button class="btn main" data-a="edGo" data-id="${edNow()}">続きから習う</button>`:`<h2>何から​編みましょうか？</h2><p>いま編んでいるものを​選んで​ください。<br>一段編むたびに、​ここでも​いっしょに​伸びていきます。</p><button class="btn main" data-a="${S.projects.length?'pickP">作品を​選ぶ':'editP">最初の​作品を​選ぶ'}</button>`}${S.projects.length?'':edNow()>=0?'<button class="btn newb" data-a="editP">編んでいる​作品を​書く</button>':'<button class="btn newb" data-a="edu">はじめてなので、​習いたいです</button>'}</div>`;
+  el.innerHTML=`<div class="card nw0">${S.projects.length&&S.projects.every(q=>q.status=='done')?'<h2>次は​何を​編みましょうか？</h2><p>完成した​作品は​「作品」タブに​残っています。<br>新しく​編むものを​選んで​ください。</p><button class="btn main" data-a="editP">新しい​作品を​選ぶ</button>':edNow()>=0&&!S.projects.length?`<h2>前の​続きから<br>始めますか？</h2><p>${edNowT(edNow())}</p><button class="btn main" data-a="edGo" data-id="${edNow()}">続きから習う</button>`:`<h2>何から​編みましょうか？</h2><p>いま編んでいるものを​選んで​ください。<br>一段編むたびに、​ここでも​いっしょに​伸びていきます。</p><button class="btn main" data-a="${S.projects.length?'pickP">作品を​選ぶ':'editP">最初の​作品を​選ぶ'}</button>`}${S.projects.length?'':edNow()>=0?'<button class="btn newb" data-a="editP">編んでいる​作品を​書く</button>':'<button class="btn newb" data-a="edu">はじめてなので、​習いたいです</button>'}</div>${dkMo}`;
+  nwDot();
+  if(el.classList.contains('hx')){el.classList.remove('hx');fit()}
   return
  }
  const MK=(p.marks||[]).map(m=>({text:m.text,row:mkR(p,m)})).filter(m=>m.row<1e9),
@@ -1901,45 +1898,18 @@ function panel(){
   p.rep>1?`模様${p.rows?Math.ceil(p.rows/p.rep):1}回目 ${p.rows?(p.rows-1)%p.rep+1:0}/${p.rep}`:''
  ].filter(Boolean).join(', ');
  // 쉬는 중: 방금 쉰 작품이면 마지막으로 잰 시간을 멈춘 채 한 시간 보여 준다(폰 위쪽 알림과 같은 시간)
- const lst=!S.timer&&S.lst?.p==p.id&&Date.now()-S.lst.t<36e5?Math.round(S.lst.s):0,tmB=s=>`<b class="tm${s>=36e3?' l':''}">${clock(s)}</b>`;
+ const lst=!S.timer&&S.lst?.p==p.id&&Date.now()-S.lst.t<36e5?Math.round(S.lst.s):0;
  if(!el.querySelector('.count')||el.dataset.k!=[p.id,p.name,p.kind,p.unit,p.pic,y+mixOf(p),!!run,p.pages?.length,p.hs,p.due&&p.status!='done'?p.due+dk():'',lst].join()){
   el.dataset.k=[p.id,p.name,p.kind,p.unit,p.pic,y+mixOf(p),!!run,p.pages?.length,p.hs,p.due&&p.status!='done'?p.due+dk():'',lst].join();
-  el.innerHTML=`<div class="card hm">${p.due&&p.status!='done'?`<button class="dpl${dueN(p)<=3?' hot':''}" data-a="openP" data-id="${p.id}">${DUS}${dueS(p)}</button>`:''}<div class="ha"><button class="pc" data-a="openP" data-id="${p.id}" aria-label="完成イメージを大きく見る">${wkCv(p)}</button><div class="hb"><button class="nm" data-a="pickP" aria-label="${esc(p.name)}、作品を変える"><span>${esc(p.name)}</span><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3"/></svg></button><div class="mk"></div></div><button class="yc" data-a="yc" aria-label="毛糸の色を変える"><svg viewBox="-20 -20 40 40">${ball(y,16,mixOf(p).map(hex),{s:1})}</svg><small>糸の色</small></button><button class="cn r" data-a="openP" data-id="${p.id}">くわしく</button></div>
- <div class="hc"><button class="rd2" data-a="dec" aria-label="1段減らす">−1</button><button class="num" data-a="rows" aria-live="polite" aria-label="ここまで編んだ分、押すとまとめて書けます"><b></b><small>${un1(p.rows,U(p))}</small></button><button class="rd2" data-a="shoot" aria-label="写真で数える"><svg viewBox="0 0 24 24"><path d="M4 8h3.500l1.500-2.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.300"/></svg></button></div>
- <div class="hd"><span class="pg"><i></i></span><button class="ptc" data-a="ptS" data-id="${p.id}" hidden></button><button class="gls" data-a="goalS" hidden>目標</button><button data-a="bcOpen">らくに数える</button>${typeof hpCo=='function'&&hpCo(p)?`<button data-a="hpRow">${p.hs?'できました！':'困った？'}</button>`:`<button data-a="rows">${U(p)=='cm'?'長さを書く':'まとめて書く'}</button>`}</div></div>
- <div class="acts"><button data-a="pattern" data-id="${p.id}"><i><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9.5 8h5M9.5 12h5"/></svg></i><span>${p.pages?.length?'編み図':'編み図を入れる'}</span></button><button class="yb" data-a="inc" aria-label="ひとつ足す">${Y(p.yarn)?.img&&!p.shot?`<canvas class="ybig" data-y="${p.yarn}"></canvas>`:`<svg viewBox="-20 -20 40 40">${ball(y,17.4,mixOf(p).map(hex),{w:1.6})}</svg>`}<span>${U(p)=='cm'?'1cm':'1段'}</span><em class="fst" hidden>${U(p)=='cm'?'1cm編んだら':'編んだら'}ポン！</em></button>${run?`<button class="tb on" data-a="timer"><i>${'休む'}</i><span class="ts"><svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.4"/></svg>編んでいます</span>${tmB(running())}</button>`:`<button class="tb" data-a="timer"${lst?` aria-label="${'はじめる'}"`:''}><i><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></i><span class="ts"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.6.5h2.5v9H1.6zM5.9.5h2.5v9H5.9z"/></svg>お休み中</span>${lst?tmB(lst):'<span>はじめる</span>'}</button>`}</div>`;
+  el.innerHTML=dkHtml(p,y,run,lst);
+  nwDot();
   paint(el);
   ybigs()
  }
  const nb=$('.num b',el);
  nb.textContent=p.rows;
  $('[data-a=dec]',el).disabled=!p.rows;
- {
-  const f=$('.fst',el),b=$('[data-a=bcOpen]',el),m=typeof mdOn=='function'&&mdOn();
-  f.hidden=!!(S.opt.fst||p.rows||S.projects.some(q=>q.rows));
-  b.hidden=!f.hidden&&!m;
-  b.textContent=m?'画面オフ中':'らくに数える';
-  b.setAttribute('aria-pressed',m)
- }
- // 32.5처럼 글자가 길면 줄이고, 작품 이름이 두 줄이면 메모와 겹치지 않게 조금 줄인다
- const nl=String(p.rows).length;
- nb.parentNode.style.fontSize=p.rows>999||nl>5?'44px':nl>2?'56px':$('.nm',el)?.offsetHeight>34||$('.mark',el)?.offsetHeight>22?'60px':'';
- {
-  const f=p.goal?Math.min(1,p.rows/p.goal):0,q=$('.pg',el);
-  q.hidden=!p.goal;
-  const pn=ptNow(p),pc=$('.ptc',el);
-  pc.hidden=!pn;
-  if(pn)pc.innerHTML=ptTx(p,pn);
-  $('.gls',el).hidden=!!p.goal||!!pn;
-  q.style.setProperty('--w',Math.max(f?4:0,f*100)+'%');
-  q.style.setProperty('--y',y);
-  const b=q.firstElementChild;
-  let c=b.querySelector('canvas');
-  if(!c){c=document.createElement('canvas');c.className='bk';c.width=c.height=2;b.append(c)}
-  const x=c.getContext('2d');
-  x.fillStyle=y;
-  x.fillRect(0,0,2,2)
- }
+ dkTune(el,p,y);
  works(el);
  $('.mk',el).innerHTML=!now&&ttOn(p)?fvTtb(p):now?`<span class="mark go">いま ${esc(now.text)}</span>`:nx?`<span class="mark">${r1(nx.row-p.rows)}${U(p)}後に ${esc(nx.text)}</span>`:`<span class="mark soft">${[sideOf(p)&&`次の段は${sideOf(p)}`,sub].filter(Boolean).join(', ')||'自由に​編んでいます'}</span>`
  {const c=$('.card.hm',el),o=$('.pcv',el),h=pcBar(p);if(c&&(!o!=!h||o&&(o.dataset.id!=p.id||(o.className.match(/ (wt|nw)$/)?.[1]||'')!=(h.match(/ (wt|nw)" data-a/)?.[1]||'')))){o?.remove();if(h)c.insertAdjacentHTML('beforeend',h);fit();draw();calm.matches||pcHand(1)}else pcTick()}
@@ -2067,6 +2037,67 @@ function stcPanel(el,p){
  $('.mk',c).innerHTML=`<button class="mark stc-t" data-a="stcEdit" data-id="t"><span>${!p.co?'全部の​目数を​書く':n>p.co?`${p.co}目より${n-p.co}目多い`:full?`${p.co}目 数えた`:n?`あと${left}目`:`全部で${p.co}目`}</span>${stcPen}</button>`;
  $('.stc-s',c).innerHTML=n?stcBar(n,p.co,pcol(p)):'<p>10目ごとに​目印がつきます</p>'
 }
+/* ---------- 뜨기 첫 화면: 방 한 장 + 아래 판 하나 ----------
+ 새 파일: src/js/app/09c-dock.js (09b 뒤). panel() 이 dkHtml 로 판을 만들고, 단이 바뀔 때마다 dkTune 으로 맞춘다.
+ 판에 늘 있는 것: 상태와 시간, 페이스, 단수, 도안, 더 보기, 작품 이름, −1, 한 단, 시작/쉬기. 나머지는 더 보기 안 */
+const DKI={
+ pat:'<path d="M6 3h12v18H6zM9.500 8h5M9.500 12h5"/>',
+ more:'<path d="M5.500 12h.1M12 12h.1M18.500 12h.1" stroke-width="3.600"/>',
+ goal:'<path d="M6 21V4M6 5h11l-2.500 4 2.500 4H6"/>',
+ tap:'<path d="M9 11V5.500a1.800 1.800 0 013.600 0V11l4.400 1.200q2 .6 1.700 2.600L18 20h-7l-4.500-5.500q-.6-1.600 1-1.900L9 13.500"/>',
+ many:'<path d="M4 7h9M4 12h9M4 17h6M17.500 11v8M13.500 15h8"/>',
+ cam:'<path d="M4 8h3.500l1.500-2.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.300"/>',
+ info:'<circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.600v.1" stroke-width="2.200"/>',
+ two:'<circle cx="8.500" cy="9" r="3.200"/><circle cx="16.500" cy="10" r="2.600"/><path d="M2.500 19q0-6 6-6t6 6M16 14.500q5-.5 5.500 4.500"/>',
+ one:'<circle cx="12" cy="9" r="3.500"/><path d="M5 20q0-7 7-7t7 7"/>',
+ pen:'<path d="M4.500 19.500l1-4.500L16 4.500l3.500 3.500L9 18.500zM13.500 7l3.500 3.500"/>',
+ snd:'<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>',
+ set:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.300"/><circle cx="9" cy="17" r="2.300"/>'
+},
+dkI=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${DKI[k]}</svg>`,
+dkN='<i class="nwn" role="img" aria-label="新しいお知らせ" hidden>N</i>',
+dkMo=`<button class="sdb mo" data-a="dkMo"><i>${dkI('more')}</i><span>もっと見る</span>${dkN}</button>`,
+// 판의 높이. 아래 dock.css 의 세 크기(--b --n --m)와 짝이다. 한 줄 더 보일 것이 있으면(조각, 막혔어요, 화면 끄고 세는 중, 첫 안내) 34 커진다
+dkH=()=>(innerHeight<=600?240:innerHeight<=700?262:310)+($('.now.hx')?34:0);
+// 상태 줄과 카드와 맨 아래 단추 셋
+function dkHtml(p,y,run,lst){
+ const cm=U(p)=='cm',tm=s=>`<b class="tm${s>=36e3?' l':''}">${clock(s)}</b>`;
+ return`<div class="dst${run?' on':''}"><span class="ts">${run?'<svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.4"/></svg>編んでいます':'<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.6.5h2.5v9H1.6zM5.9.5h2.5v9H5.9z"/></svg>お休み中'}</span>${run?tm(running()):lst?tm(lst):''}</div>
+ <div class="card hm"><div class="hc"><button class="sdb pt" data-a="pattern" data-id="${p.id}"><i>${dkI('pat')}</i><span>${p.pages?.length?'編み図':'編み図を入れる'}</span></button><button class="rd2" data-a="dec" aria-label="1段減らす">−1</button><button class="num" data-a="rows" aria-live="polite" aria-label="ここまで編んだ分、押すとまとめて書けます"><b></b><small>${un1(p.rows,U(p))}</small></button>${dkMo}</div>
+ <div class="ha"><div class="hb">${p.due&&p.status!='done'?`<button class="dpl${dueN(p)<=3?' hot':''}" data-a="openP" data-id="${p.id}">${DUS}${dueS(p)}</button>`:''}<button class="nm" data-a="pickP" aria-label="${esc(p.name)}、作品を変える"><span>${esc(p.name)}</span><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3"/></svg></button><div class="mk"></div></div></div>
+ <div class="hd"><span class="pg"><i></i></span><button class="ptc" data-a="ptS" data-id="${p.id}" hidden></button><button class="mdc" data-a="bcOpen" aria-pressed="true" hidden>画面オフ中</button>${hpCo(p)?`<button data-a="hpRow">${p.hs?'できました！':'困った？'}</button>`:''}</div></div>
+ <div class="acts"><button class="yb" data-a="inc" aria-label="ひとつ足す">${Y(p.yarn)?.img&&!p.shot?`<canvas class="ybig" data-y="${p.yarn}"></canvas>`:`<svg viewBox="-20 -20 40 40">${ball(y,17.4,mixOf(p).map(hex),{w:1.6})}</svg>`}<span>${cm?'1cm':'1段'}</span><em class="fst" hidden>${cm?'1cm編んだら':'編んだら'}ポン！</em></button>${run?`<button class="tb on" data-a="timer"><i>${'休む'}</i></button>`:`<button class="tb" data-a="timer"><i><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></i><span>はじめる</span></button>`}</div>`
+}
+// 단이나 목표가 바뀔 때마다: 글자 크기, 목표 막대, 그때만 나오는 단추
+function dkTune(el,p,y){
+ const g=p.goal?Math.min(1,p.rows/p.goal):0,q=$('.pg',el),b=q.firstElementChild,pn=ptNow(p),pc=$('.ptc',el),md=mdOn(),f=$('.fst',el);
+ $('.num',el).dataset.l=Math.min(6,String(p.rows).length);
+ f.hidden=!!(S.opt.fst||p.rows||S.projects.some(q=>q.rows));
+ q.hidden=!p.goal;
+ q.style.setProperty('--w',Math.max(g?4:0,g*100)+'%');
+ q.style.setProperty('--y',y);
+ let c=b.querySelector('canvas');
+ if(!c){c=document.createElement('canvas');c.className='bk';c.width=c.height=2;b.append(c)}
+ const x=c.getContext('2d');
+ x.fillStyle=y;
+ x.fillRect(0,0,2,2);
+ pc.hidden=!pn;
+ if(pn)pc.innerHTML=ptTx(p,pn);
+ $('.mdc',el).hidden=!md;
+ const x1=!stcOn(p)&&!!(pn||md||hpCo(p)||!f.hidden);
+ if(el.classList.contains('hx')!=x1){el.classList.toggle('hx',x1);fit();draw();roomSoon()}
+}
+/* 더 보기: 누르면 바로 그 창이 열리고, 뒤로 가면 여기로 돌아온다 */
+const dkA={
+ dkMo(){
+  const p=cur(),b=(a,i,t,id='',s='')=>`<button data-a="${a}"${id?` data-id="${id}"`:''}><i>${DKI[i]?dkI(i):i}</i><span>${t}</span>${s?`<small>${s}</small>`:''}${a=='set'?dkN:''}</button>`;
+  smk('dkMo',A.dkMo);
+  sheet(`<h2>もっと見る</h2>${p?`<div class="slg three">${b('rows','many',U(p)=='cm'?'長さを書く':'まとめて書く')+b('goalS','goal','目標','',p.goal?p.goal+U(p):'')+b('bcOpen','tap','らくに数える')+b('shoot','cam','写真で数える')+b('yc',`<svg viewBox="-20 -20 40 40" class="yw">${ball(pcol(p),16,mixOf(p).map(hex),{s:1})}</svg>`,'糸の色')+b('openP','info','くわしく',p.id)}</div>`:''}<div class="slg">${b('snd','snd','音')+b('deco','pen','かざる','me')+b('dkSo',solo()?'two':'one',solo()?'みんなと':'ひとりで')+b('set','set','アカウントと​設定')}</div>`);
+  paint($('#sheet'));
+  nwDot()
+ },
+ dkSo(){close();A.solo()}
+};
 /* ---------- 화면 ---------- */
 const IC={
  home:'<path d="M4 11l8-7 8 7v9H4zM10 20v-6h4v6"/>',
@@ -2080,7 +2111,7 @@ function render(){
  const v=$('#view');
  lastLen=null;
  if(tab=='home'){
-  v.innerHTML=`<div class="home"><div class="room"><canvas data-a="poke" role="img" aria-label="もぞっこたちが大きなブランケットをいっしょにかけて編みものをしています"></canvas><button class="talk" data-a="chat"></button><button class="gear" data-a="set" aria-label="アカウントと設定"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.3"/><circle cx="9" cy="17" r="2.3"/></svg><i class="nwn" role="img" aria-label="新しいお知らせ" hidden>N</i></button><button class="note" data-a="snd" aria-label="編みながら聞く音"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button><button class="pen" data-a="deco" data-id="me" aria-label="かざる"><svg viewBox="0 0 24 24"><path d="M4.500 19.500l1-4.500L16 4.500l3.500 3.500L9 18.500zM13.500 7l3.500 3.500"/></svg></button><button class="alone" data-a="solo">みんなと</button><div class="inst" hidden></div><section class="now"></section></div></div>`;
+  v.innerHTML=`<div class="home"><div class="room"><canvas data-a="poke" role="img" aria-label="もぞっこたちが大きなブランケットをいっしょにかけて編みものをしています"></canvas><button class="talk" data-a="chat"></button><div class="inst" hidden></div><section class="now dock"></section></div></div>`;
   fit();
   draw();
   rmKick();
@@ -2221,11 +2252,106 @@ DOTS='<svg viewBox="0 0 24 24"><path d="M12 5v.1M12 12v.1M12 19v.1" stroke-width
 function instSheet(){
  if(AND&&!window.TteuNative)return A.apk();
  if(window.installEv)return sheet(`<h2>アプリとして​追加しますか？</h2><p>押すと​スマホが​もう​一度確認します。<b>インストール</b>を​選ぶと​ホーム画面に​追加されます。</p><button class="btn main" style="width:100%" data-a="doinst">いま追加する</button>`);
- if(IOS)return sheet(`<h2>iPhoneに​追加する</h2><ol class="steps"><li>Safariの​下にある​共有ボタンを​押します${SHARE}</li><li>下に​スクロールして​「ホーム画面に​追加」を​選びます${PLUS}</li><li>右上の​「追加」を​押します</li></ol><p class="muted">iPhoneは​ボタンひとつで​追加できないので、​自分で​操作する​必要が​あります。​追加したあとは、​ホーム画面の​アイコンから​開いて​記録してください。​共有ボタンに​この​メニューがないときは、​Safariで​開いてください。</p>`);
+ if(IOS)return iosInst();
  if(AND)return sheet(`<h2>Androidに​追加する</h2><p>いま開いている​画面からは​直接追加できません。​Chromeで​開くと​インストールボタンが​出ます。</p><a class="btn main" style="display:grid;place-items:center;text-decoration:none" href="intent://${location.host}${location.pathname}?install=1#Intent;scheme=https;package=com.android.chrome;end">Chromeで​開く</a><div class="sec">Chromeでも​ボタンが​出ないときは</div><ol class="steps"><li>右上の​点3つを​押します${DOTS}</li><li>「ホーム画面に​追加」か​「アプリを​インストール」を​選びます${PLUS}</li></ol>`);
  sheet(`<h2>パソコンに​追加する</h2><p>Chromeの​アドレスバー右側の​インストールアイコンを​押すか、​スマホで​この​アドレスを​開いて​追加してください。</p>`)
 }
 addEventListener('appinstalled',()=>{window.installEv=null;noInst=true;inst();close();toast('追加しました！​ホーム画面から​開いてみてください')});
+/* ---------- 아이폰 설치 안내 ----------
+   누르는 동작 하나에 그림 하나. 마지막 창은 위쪽에 붙어서, 폰 메뉴가 아래를 덮어도 순서가 보인다.
+   길: n 점 셋(iOS 26) / o 아래 공유 단추(그 전) / c 위쪽 공유 단추(크롬) / e 자리를 모르는 브라우저와 아이패드 / a 사파리로 옮기기 */
+const IIA=/KAKAOTALK/i.test(UA)?'k':/Instagram/i.test(UA)?'i':/NAVER\(inapp/i.test(UA)?'n':/FBA[NV]|\bLine\//.test(UA)?'f':'',
+iiGuess=()=>IIA?'a':/CriOS/.test(UA)?'c':/EdgiOS|FxiOS|Whale|DuckDuckGo|OPiOS|OPT\/|GSA\//.test(UA)||!/iPhone|iPod/.test(UA)?'e':+(/Version\/(\d+)/.exec(UA)||[])[1]>=26?'n':'o',
+IIW={n:['dot','menu','up','row','add','home'],o:['low','up','row','add','home'],c:['top','up','row','add','home'],e:['any','up','row','add','home'],a:['copy','saf','hold','paste']};
+let ii={k:'',s:0,lg:0};
+/* 그림: 폰은 쓰는 부분만 크게. 눌러야 할 곳은 노란 칠과 빨간 동그라미 */
+const iiC=(p,z,w,c,s=3,a=.5)=>crInk(p,z,w,c,rnd(s),a,2.6),
+iiR=(x,y,w,h,r)=>{const P=[],A=(X,Y,t)=>{for(let i=0;i<=5;i++){const q=(t+i/5)*Math.PI/2;P.push([X+Math.cos(q)*r,Y+Math.sin(q)*r])}},L=(x0,y0,x1,y1)=>{const n=Math.max(1,Math.round(Math.hypot(x1-x0,y1-y0)/9));for(let i=1;i<n;i++)P.push([x0+(x1-x0)*i/n,y0+(y1-y0)*i/n])};
+ A(x+w-r,y+h-r,0);L(x+w-r,y+h,x+r,y+h);A(x+r,y+h-r,1);L(x,y+h-r,x,y+r);A(x+r,y+r,2);L(x+r,y,x+w-r,y);A(x+w-r,y+r,3);L(x+w,y+r,x+w,y+h-r);return P},
+iiB=(x,y,w,h,r,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`,
+iiT=(x,y,t,s=13,c='#3B2A36',o='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${c}" ${o}>${t}</text>`,
+iiS=(x,y,k=1,c='#3B2A36')=>`<path transform="translate(${x-12*k} ${y-12*k}) scale(${k})" d="M12 14.500V3M8 6.800l4-4 4 4M8 10H5.500v10.500h13V10H16" fill="none" stroke="${c}" stroke-width="2"/>`,
+iiO=(x,y,a,b,s=5)=>iiC(crRing(x,y,a,b,22),true,4.2,'#D2335C',s,.9),
+iiV=(x,y,l,d=1,s=8)=>iiC([[x,y],[x+2,y+l*.5*d],[x,y+l*d]],false,5,'#D2335C',s)+iiC([[x-9,y+(l-10)*d],[x,y+l*d],[x+9,y+(l-10)*d]],false,5,'#D2335C',s+1),
+iiI=(x,y,w)=>`<image href="icon-192.png" x="${x}" y="${y}" width="${w}" height="${w}" clip-path="inset(0 round ${w*.23}px)"/>`,
+/* 폰 아래쪽 u=0, 위쪽 u=1. 안에 i를 그린다 */
+iiP=(u,i,bg='#EEF4DE')=>{const y=u?14:-60;
+ return iiB(40,y,240,272,34,'#F3DDE2')+iiB(49,y+9,222,254,26,bg)+`<clipPath id="iic${u}"><rect x="49" y="${y+9}" width="222" height="254" rx="26"/></clipPath><g clip-path="url(#iic${u})">${i}</g>`+iiC(iiR(40,y,240,272,34),true,3.4,'#A07688',2,.6)},
+iiG=(y=-20,h=150)=>iiI(132,y+34,56)+iiB(70,y+108,180,10,5,'#D3E3B6')+iiB(96,y+126,128,10,5,'#D3E3B6'),
+/* 공유 창 */
+iiW=(i,y=46)=>iiB(49,y,222,220,20,'#FFFDFB')+iiB(146,y+7,28,4,2,'#DCCDD3')+i,
+iiL=(y,f='#F4EBE8')=>iiB(62,y,196,34,11,f),
+iiD=(y,w)=>iiB(74,y+13,w,8,4,'#DCCDD3')+iiB(230,y+9,16,16,5,'#DCCDD3'),
+IIP={
+ dot:()=>iiP(0,iiG()+iiB(60,148,32,32,16,'#fff')+`<path d="M79 157l-7 7 7 7" fill="none" stroke="#B5A0AA" stroke-width="2.400"/>`+iiB(99,148,122,32,16,'#fff')+iiT(160,168.500,'アドレスバー',12.5,'#8A7480','text-anchor="middle"')+iiB(228,148,32,32,16,'#FFE58A')+[237,244,251].map(x=>`<circle cx="${x}" cy="164" r="2.300" fill="#3B2A36"/>`).join(''))+iiO(244,164,25,24)+iiV(244,92,38),
+ menu:()=>iiP(0,iiG()+iiB(118,18,146,166,18,'#FFFDFB')+iiB(126,26,130,36,11,'#FFE58A')+iiS(144,44,.85)+iiT(162,49,'共有',14.5)+[74,106,138].map((y,i)=>iiB(136,y,16,16,5,'#E6D9DD')+iiB(162,y+4,[72,54,64][i],8,4,'#E6D9DD')).join(''))+iiO(190,44,76,25),
+ low:()=>iiP(0,iiG(-34)+iiB(49,118,222,86,0,'#FFFDFB')+iiB(49,170,222,33,26,'#FFFDFB')+iiB(62,124,196,26,10,'#F1E6E6')+iiT(76,141.500,'アドレスバー',12,'#8A7480')+'<path d="M75 168l-6 7 6 7M110 168l6 7-6 7M194 169c5-2 8-1 10 1 2-2 5-3 10-1v13c-5-2-8-1-10 1-2-2-5-3-10-1z" fill="none" stroke="#B5A0AA" stroke-width="2.200"/>'+iiB(236,168,14,14,4,'#B5A0AA')+iiB(239,171,8,8,2,'#FFFDFB')+iiB(145,160,30,30,10,'#FFE58A')+iiS(160,174.500,.95))+iiO(160,175,25,23)+iiV(160,100,42),
+ top:()=>iiP(1,iiG(84)+iiB(49,23,222,60,26,'#FFFDFB')+iiB(49,50,222,38,0,'#FFFDFB')+iiB(60,48,196,32,16,'#F1E6E6')+iiT(76,68.500,'アドレスバー',12.5,'#8A7480')+iiB(224,49,30,30,15,'#FFE58A')+iiS(239,63.500,.9))+iiO(239,64,25,24)+iiV(239,142,42,-1),
+ any:()=>iiC(iiR(112,58,96,96,26),true,3.4,'#A07688',2,.6).replace(/^/,iiB(112,58,96,96,26,'#FFE58A'))+iiS(160,106,2.7)+iiO(160,106,74,70),
+ up:()=>iiP(0,iiW([78,116,154].map((x,i)=>`<circle cx="${x+4}" cy="76" r="14" fill="${['#F8D5DC','#DCE8C6','#F6E3B8'][i]}"/>`).join('')+`<circle cx="196" cy="76" r="14" fill="#D9E3EE"/><circle cx="234" cy="76" r="14" fill="#EADCF0"/>`+[100,139,178].map((y,i)=>iiL(y)+iiD(y,[86,62,76][i])).join('')))+iiV(160,182,90,-1),
+ row:()=>iiP(0,iiW([62,145].map((y,i)=>iiL(y)+iiD(y,[86,62][i])).join('')+iiL(101,'#FFE58A')+iiT(74,122.500,'ホーム画面に​追加',13.5)+iiB(229.500,109.500,17,17,5,'#3B2A36')+iiB(231.500,111.500,13,13,3.500,'#FFE58A')+'<path d="M238 114.500v7M234.500 118h7" stroke="#3B2A36" stroke-width="2"/>'))+iiO(160,118,108,27),
+ add:()=>iiP(1,iiW(iiT(147,62,'ホーム画面に​追加',12,'#3B2A36','text-anchor="middle"')+iiB(62,54,18,8,4,'#DCCDD3')+iiB(218,42,42,30,11,'#FFE58A')+iiT(239,62,'追加',13.5,'#3B2A36','text-anchor="middle"')+iiL(90).replace('height="34"','height="54"')+iiI(70,97,40)+iiT(122,122,'あみもり',14)+(ii.k=='n'?iiL(154).replace('height="34"','height="40"')+iiT(72,178.500,'ウェブアプリとして​開く',12.5)+iiB(216,163,34,21,10.5,'#6DB36B')+'<circle cx="239.500" cy="173.500" r="8.500" fill="#fff"/>':''),23))+iiO(239,57,29,24)+iiV(239,136,48,-1),
+ home:()=>iiP(1,[[66,0],[118,1],[170,2],[222,3],[66,4]].map(([x,i])=>iiB(x,i>3?104:44,34,34,9,['#F8D5DC','#F6E3B8','#D9E3EE','#EADCF0','#F6E3B8','#D9E3EE'][i%6])).join('')+iiI(164,98,46)+iiT(187,162,'あみもり',13.5,'#3B2A36','text-anchor="middle"'),'#DDEBC2')+iiO(187,131,50,56),
+ copy:()=>iiC(iiR(50,78,220,76,20),true,3.4,'#A07688',2,.6).replace(/^/,iiB(50,78,220,76,20,'#FFFDFB'))+iiB(64,98,36,36,11,'#FFE58A')+'<path d="M79.500 118.500l5-5M79 113l-3 3a5 5 0 0 0 7 7l3-3M85 119l3-3a5 5 0 0 0-7-7l-3 3" fill="none" stroke="#3B2A36" stroke-width="2" transform="translate(0 0)"/>'+iiT(112,113,'あみもり',14)+iiT(112,131,location.host.replace(/^www\./,'').slice(0,22),11.5,'#8A7480'),
+ saf:()=>iiP(0,[66,118,222].map((x,i)=>iiB(x,20,34,34,9,['#F8D5DC','#F6E3B8','#EADCF0'][i])).join('')+iiB(59,128,202,58,20,'#F7FAEE')+[70,218].map((x,i)=>iiB(x,140,34,34,9,['#D9E3EE','#F8D5DC'][i])).join('')+iiB(138,135,44,44,12,'#FFFDFB')+'<circle cx="160" cy="157" r="17" fill="#8DBBDD"/><path d="M169 148l-6 12-6-6z" fill="#D2335C"/><path d="M151 166l6-12 6 6z" fill="#fff"/>','#DDEBC2')+iiO(160,157,33,31)+iiV(160,68,48),
+ hold:()=>iiP(0,iiG(-34)+iiB(62,144,196,36,18,'#FFE58A')+iiT(160,167,'アドレスバー',13.5,'#3B2A36','text-anchor="middle"'))+iiO(160,162,108,28)+iiV(160,82,42),
+ paste:()=>iiP(0,iiG(-34)+iiB(62,144,196,36,18,'#fff')+iiT(160,167,'アドレスバー',13.5,'#8A7480','text-anchor="middle"')+iiB(84,84,152,40,14,'#FFE58A')+iiT(160,109,'ペースト',14.5,'#3B2A36','text-anchor="middle"'))+iiO(160,104,90,29)
+},
+/* 작은 그림은 눌러야 할 곳만 가까이 */
+IIZ={dot:'132 84 148 112',menu:'112 4 166 125',low:'110 124 100 75',top:'146 14 150 113',any:'72 24 176 164',up:'70 72 180 135',row:'46 46 228 172',add:'204 30 72 54',home:'104 68 166 125'},
+iiX=(k,z)=>`<svg viewBox="${z?IIZ[k]:k=='copy'?'30 40 260 152':'20 0 280 224'}" aria-hidden="true">${IIP[k]()}</svg>`,
+/* 그림마다 [할 일, 덧붙이는 말, 작은 그림 아래 말] */
+IIM={
+ dot:()=>['アドレスバーの​右の​点3つを​押します','画面のいちばん​下に​あります。','点3つ'],
+ menu:()=>['「共有」を​押します','上向きの​矢印がついています。','共有'],
+ low:()=>['下のまん​中の​共有ボタンを​押します','見えないときは、​画面を​少し動かしてください。','共有ボタン'],
+ top:()=>['アドレスバーの​右の​共有を​押します','四角から​矢印が​上に​出ている​形です。','共有ボタン'],
+ any:()=>['この​形の​共有ボタンを​押します','アドレスバーの​近くに​あります。','共有ボタン'],
+ up:()=>['開いた​画面を​上に​動かします','押すボタンは​下のほうに​あります。','上に動かす'],
+ row:()=>['「ホーム画面に​追加」を​押します',ii.k=='c'||ii.k=='e'?'<button type="button" class="lk" data-a="iiGo" data-id="a">ないときは​Safariで​開く</button>':'ないときは、​一番下の​「アクションを​編集」で​出せます。','ホームに'],
+ add:()=>['右上の​「追加」を​押します',ii.k=='n'?'「ウェブアプリとして​開く」は​オンのままで。':'「ウェブアプリとして​開く」があれば​オンに。','追加'],
+ home:()=>['ホーム画面からあみもりを​開きます',S.acct?'最初に​一度ログインすると​記録が​続きます。':'これからは​この​アイコンで​開いてください。','開く'],
+ copy:()=>['まず​リンクを​コピーします',{k:'カカオトークの​中では​追加できません。',i:'Instagramの​中では​追加できません。',n:'NAVERアプリの​中では​追加できません。'}[IIA]||'Safariからも​追加できます。'],
+ saf:()=>['ホーム画面から​Safariを​開きます','青い​コンパスの​形です。'],
+ hold:()=>['アドレスバーを​長押しします','ボタンが​出るまで​押し続けます。'],
+ paste:()=>['「ペースト」を​押します','あみもりが​開くと、​続きの​手順が​出ます。']
+},
+iiUrl=()=>location.origin+location.pathname+'?install=1';
+function iiDraw(){
+ const W=IIW[ii.k],n=W.length,a=ii.k=='a',s=ii.s,k=W[s],h=a?'Safariで​開く':'iPhoneに​追加する',dif=a?'':'<button type="button" class="lk" data-a="iiDif">画面が違います</button>';
+ smk('ii',iiDraw);
+ if(!k)return sheet(`<h2>では、​やってみましょう</h2><p class="muted iig">この​画面を​開いたまま、​ひとつずつ押してください。</p><ol class="iit">${W.map((q,i)=>`<li>${iiX(q,1)}<span><b>${i+1}</b>${IIM[q]()[2]}</span></li>`).join('')}</ol><div class="iil">${dif}<button type="button" class="lk" data-a="iiTo" data-id="0">最初から見る</button></div>`);
+ const[t,m]=IIM[k](),
+ rec=k=='copy'&&!S.acct&&!bxEmpty(S)?'<p class="muted iin">アカウントがあれば、​ここの​記録が​Safariでも​続きます。</p><div class="iil iir"><button type="button" class="lk" data-a="acNew">アカウントを​作る</button></div>':'';
+ sheet(`<h2>${h}</h2><div class="stb" role="img" aria-label="${n}段階のうち${s+1}段階目"><i><b style="width:${(s+1)/n*100}%"></b></i><span aria-hidden="true">${s+1}/${n}</span></div>${a||s?'':'<p class="muted iin">App Storeの​アプリではなく、​ウィジェットは​ありません。​ホーム画面からすぐ開けます。</p>'}<div class="iip${a||s?'':' ii0'}">${iiX(k)}</div><div class="iim" tabindex="-1"><b>${t}</b><p>${m}</p></div>${rec}<div class="row iib">${s?`<button type="button" class="btn" data-a="iiTo" data-id="${s-1}">前へ</button>`:''}${k=='copy'?'<button type="button" class="btn main" data-a="iiCp">リンクをコピー</button>':k=='paste'?'<button type="button" class="btn main" data-a="close">わかりました</button>':`<button type="button" class="btn main" data-a="iiTo" data-id="${s+1}">次へ</button>`}</div>${a?s||IIA!='k'?'<div class="iil"></div>':`<div class="iil"><a class="lk" href="kakaotalk://web/openExternal?url=${encodeURIComponent(iiUrl())}">すぐブラウザで​開く</a></div>`:`<div class="iil">${dif}</div>`}`)
+}
+function iosInst(){
+ if(isApp())return;
+ ii={k:iiGuess(),s:0,lg:ii.lg};
+ // 기록이 있는데 계정이 없으면 계정부터. 한 번 지나가면 다시 막지 않는다
+ if(ii.k!='a'&&!S.acct&&!bxEmpty(S)&&!ii.lg){
+  smk('iiLg',iosInst);
+  return sheet('<h2>記録を​引きつぎますか？</h2><p class="iig">追加した​アプリで​ログインすると、​いまの​記録が​そのまま続きます。​先に​ここで​アカウントを​作ってください。</p><button type="button" class="btn main wd" data-a="acNew">アカウントを​作る</button><button type="button" class="btn wd" data-a="acIn">ログイン</button><div class="iil"><button type="button" class="lk" data-a="iiSk">先に手順を見る</button></div>')
+ }
+ iiDraw()
+}
+const IIAct={
+ iiSk(){ii.lg=1;iosInst()},
+ iiTo(n){ii.s=+n;iiDraw();$('#sheet .iim')?.focus({preventScroll:true})},
+ iiGo(k){ii.k=k;ii.s=0;iiDraw()},
+ iiDif(){smk('iiDif',IIAct.iiDif);sheet(`<h2>どの​画面に​近いですか？</h2><div class="iid">${[['n','dot','下に点3つ'],['o','low','下に共有ボタン'],['c','top','上に共有ボタン'],['e','any','別の場所にある']].map(([k,p,t])=>`<button type="button" data-a="iiGo" data-id="${k}">${iiX(p,1)}<b>${t}</b></button>`).join('')}</div><div class="iil"><button type="button" class="lk" data-a="iiGo" data-id="a">ないときは​Safariで​開く</button></div>`)},
+ async iiCp(){
+  const u=iiUrl();
+  try{await navigator.clipboard.writeText(u)}catch(e){
+   // 복사를 막아 둔 창: 주소를 보여 주고 직접 고르게 한다
+   if(!$('#iiu'))$('#sheet .iib').insertAdjacentHTML('beforebegin',`<input id="iiu" readonly value="${esc(u)}" aria-label="あみもりのリンク">`);
+   const i=$('#iiu');i.focus();i.select();i.setSelectionRange(0,999);
+   let ok=0;try{ok=document.execCommand('copy')}catch(e){}
+   if(!ok){$('#sheet .iib .main').dataset.a='iiTo';$('#sheet .iib .main').dataset.id=1;$('#sheet .iib .main').textContent='次へ';return toast('リンクを​長押しして​コピーしてください')}
+  }
+  toast('リンクを​コピーしました');IIAct.iiTo(1)
+ }
+};
 /* ---------- 작품 ---------- */
 // 짧은 말 네 개까지는 폭이 같은 한 줄로, 나머지는 칸으로
 const isSeg=(n,o)=>n!='yarn'&&o.length>1&&o.length<5&&o.every(([,l,c])=>!c&&(LANG=='en'?l.length*o.length<43:l.length<8)&&!l.includes('<'));
@@ -2309,7 +2435,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>アカウントと​設定</h2>${nwNew()||vcTx()?`<div class="grp">${nwNew()?NWR():''}${vcTx()?VCR():''}</div>`:''}<div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'お客さん')}</b><small>${S.acct?`${esc(S.acct)}の​アカウントで​ログインしています`:'まだ​ログインしていません'}</small></span></div>${S.town?gon('nameS','名前を変える','あみもりでの​呼び名、​1回だけ'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','家のかぎを見る')+gon('twLeave','あみもりから​引っ越す','家を​空けて出ていきます'):''}</div>
  <h3>編んでいるあいだ</h3><div class="grp">${grw('段を​書いたか​聞く','編んでいる​途中、​しばらく​段を​書いていないとき',pick('opt.ask',o.ask,[[0,'オフ'],[20,'20分'],[30,'30分'],[60,'1時間']]))}${grw('手首を​休める​お知らせ','画面を​つけているあいだ',pick('opt.brk',o.brk,[[0,'オフ'],[20,'20分'],[40,'40分'],[60,'1時間']]))}${rsRow(o)}${swr('opt.hap',o.hap!==false,'押したら​トンと​振動')}${S.town?swr('opt.fm',o.fm!==false,'ココの​住民の​メモを​受け取る'):''}${gon('alSheet','アラーム','壁の​時計を​押しても​開きます')}${gon('snd','音','音楽、​環境音、​針の音')}${htRow()}</div>
  <h3>あみもりの村</h3><div class="grp">${swr('opt.mm',o.mm!==false,'小さな​地図を​表示')}${swr('opt.ch',o.ch!==false,'ほかの​人の​言葉を​表示')}${S.blk?.length?gon('tkList','言葉を見ない人',`${S.blk.length}人`):''}</div>
- <h3>アプリ</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${NW.own?gon('nwW','お知らせを書く','自分にだけ見えます'):''}${gon('tpRe','使い方を​もう​一度見る','最初のときのように、​タブごとに​1つずつ案内します')}${gon('prv','プライバシーについて','何を​保存して、​だれに​見えるのか')}${grw('言語 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','ホーム画面に​ウィジェットを​置く','アプリを​開かなくても​一段書けます'):'':(AND?'':gon('install','ホーム画面に​追加','アプリのように​すぐ開けます'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','アプリを​インストール','ウィジェットと​「編み中」通知が​使えます'):''}<details class="gr fz"><summary>ファイルにも​保存しておく</summary><p class="muted">${S.backup?`最後の​保存: ${dk(S.backup)}`:'アカウントとは​別に、​すべての​記録を​1つの​ファイルで​保存しておけます。'}</p><div class="row"><button class="btn" data-a="backup">ファイルに保存</button><button class="btn" data-a="restore">読み込む</button></div><button class="btn wd" data-a="snaps">数日前に戻す</button></details></div><p class="muted ver">${'あみもり'} 241</p>`)
+ <h3>アプリ</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${NW.own?gon('nwW','お知らせを書く','自分にだけ見えます'):''}${gon('tpRe','使い方を​もう​一度見る','最初のときのように、​タブごとに​1つずつ案内します')}${gon('prv','プライバシーについて','何を​保存して、​だれに​見えるのか')}${grw('言語 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','ホーム画面に​ウィジェットを​置く','アプリを​開かなくても​一段書けます'):'':(AND?'':gon('install','ホーム画面に​追加','アプリのように​すぐ開けます'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','アプリを​インストール','ウィジェットと​「編み中」通知が​使えます'):''}<details class="gr fz"><summary>ファイルにも​保存しておく</summary><p class="muted">${S.backup?`最後の​保存: ${dk(S.backup)}`:'アカウントとは​別に、​すべての​記録を​1つの​ファイルで​保存しておけます。'}</p><div class="row"><button class="btn" data-a="backup">ファイルに保存</button><button class="btn" data-a="restore">読み込む</button></div><button class="btn wd" data-a="snaps">数日前に戻す</button></details></div><p class="muted ver">${'あみもり'} 242</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -2643,6 +2769,7 @@ const A={
  },
  close:shX,
  install:instSheet,
+ ...IIAct,
  async doinst(){
   const e=window.installEv;
   if(!e)return instSheet();
@@ -2666,6 +2793,7 @@ const A={
   scrollTo(0,same?0:tabY[id]||0);
  },
  ...stcA,
+ ...dkA,
  inc:()=>tab=='home'&&!view&&stcOn(cur())?stcAdd(1):bump(view?P(view.id):cur(),1),
  dec:()=>tab=='home'&&!view&&stcOn(cur())?stcAdd(-1):bump(view?P(view.id):cur(),-1),
  // 두 번 톡톡 눌러도 켜자마자 꺼지거나, 쉬자마자 다시 켜지지 않게
@@ -2843,7 +2971,7 @@ const A={
   hap('tick')
  },
  pattern:id=>openV(id),
- closeV(){save();view=null;$('#app').inert=false;$('#viewer').hidden=true;$('#viewer').innerHTML='';document.body.style.overflow='';render();$('.acts [data-a=pattern]')?.focus({preventScroll:true})},
+ closeV(){save();view=null;$('#app').inert=false;$('#viewer').hidden=true;$('#viewer').innerHTML='';document.body.style.overflow='';render();$('.dock [data-a=pattern]')?.focus({preventScroll:true})},
  tool(id){view.tool=id;vdraw()},
  undo(){const h=view.hist.pop();if(!h)return;strokes[h[0]]=h[2];put('kv','st:'+h[0],h[2]);ink(h[1])},
  zoom(id){const a=$('.vs'),h=a.clientHeight/2,m=a.scrollTop+h,c=a.clientWidth/2,x=a.scrollLeft+c,o=view.z;view.z=Math.max(1,Math.min(3,o+ +id*.5));P(view.id).zoom=view.z;vdraw();const b=$('.vs');b.scrollTop=m*view.z/o-h;b.scrollLeft=x*view.z/o-c},
@@ -3020,16 +3148,16 @@ setInterval(()=>{if(tab=='home'&&!view&&!document.hidden&&!RS)room()},6e4);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){rsOff();if(S.timer)S.timer.hid=Date.now();flush();if(S.timer)tmNote()}else{comeback();if(tab=='home'&&!view)room();if(tab=='cal'&&!view&&calT!=dk())A.tab('cal')}});
 addEventListener('pagehide',()=>{flush();try{sessionStorage.setItem('tteu-at',JSON.stringify([tab,scrollY,Date.now()]))}catch(e){}});
 const BK=[
- ['.card,.acts i,.acts span,.talk,.alone,.pen,.gear,.note,.inst,.tw1,.fb:not(.pri),.cbar,.rb,.emo button,.bub,.peek p','--hc'],
+ ['.card,.dock,.acts .yb span,.acts span,.talk,.alone,.pen,.gear,.note,.inst,.tw1,.fb:not(.pri),.cbar,.rb,.emo button,.bub,.peek p','--hc'],
  ['.btn.main,.mlr .mly,.fb.pri,.twe,.pl1,.dtl .btn[aria-pressed=true]','--main'],
  ['.ggb','--ggb'],
  [
-  '.dun,.fast button,.rd2,.hm .pg,.hm .hd button,.tg,.pm:not(.pl1),.page .btn:not(.main),.ms button,.stp button,.sh .btn:not(.main):not(.ggb):not(.mlx):not([data-a=dTool][aria-pressed=true]),.x',
+  '.dst,.sdb>i:not(.nwn),.acts .tb i,.dun,.fast button,.rd2,.hm .pg,.hm .hd button,.tg,.pm:not(.pl1),.page .btn:not(.main),.ms button,.stp button,.sh .btn:not(.main):not(.ggb):not(.mlx):not([data-a=dTool][aria-pressed=true]),.x',
   '--soft'
  ],
  ['#tabs,.yarn','--card'],
  ['.sh','--dbg'],
- ['.item,.grp,.st3>*,.sum>*,.cal,.ml,.pick:not(.seg)>button:not(.sw):not([aria-pressed=true]),.photos button:not([data-a=addPhoto])','--grp'],
+ ['.item,.grp,.st3>*,.sum>*,.cal,.ml,.pick:not(.seg)>button:not(.sw):not([aria-pressed=true]),.photos button:not([data-a=addPhoto]),.slg button','--grp'],
  ['.pick.seg,.ezt','--trk'],
  ['.pick.seg [aria-pressed=true],.ezt [aria-selected=true]','--thm'],
  ['.ggo,.swr[aria-checked=true]>i','--main'],
@@ -3113,7 +3241,7 @@ function dueS(p){
 }
 /* ---------- 탭마다 처음 눌렀을 때: 큰 단추를 하나씩 짚어 준다. 톡 누르면 다음, 한 번 보면 다시 안 뜬다 ---------- */
 const TPS={
- home:[['.yb','1段編めましたか？','毛糸玉を​押すと​段数が​増えます'],['[data-a=timer]','時間もはかります','押すと​編んだ​時間がたまります'],['.talk[data-a=twOut]','みんなで編もう','ここから​村に​行けます']],
+ home:[['.yb','1段編めましたか？','毛糸玉を​押すと​段数が​増えます'],['[data-a=timer]','時間もはかります','押すと​編んだ​時間がたまります'],['.talk[data-a=twOut]','みんなで編もう','ここから​村に​行けます'],['.mo','ほかはここ','目標、​写真、​毛糸の​色、​かざる、​音、​設定が​あります']],
  work:[['.head .main','新しい​作品は​ここから','何を​編むか​選んで​記録します'],['#wkl .item','編んでいる作品','押すと​写真や​編み図、​メモが​見られます'],['[data-a=edu],.page [data-a=edGo]','編み方を習う','絵を​見ながら、​ひとつずつまねします']],
  town:[['.twj','歩いてみよう','丸を​動かすと、​その​方向に​歩きます'],['.mm','森の地図','押すとほかの​森に​行けます'],['.fb.pri','わが家','ここで​部屋を​飾って​作品を​かけます'],['[data-a=coS]','ココ','困ったら​私に​聞いてね']],
  yarn:[['.head .main','糸を​撮って​入れます','写真の​毛糸玉がかごに​入ります'],['[data-a=ysTab]:nth-of-type(2)','針もあります','持っている​針を​書いておくと、​同じ物を​買わずにすみます']],
@@ -3126,6 +3254,7 @@ const tpSeen=k=>S.opt.t1s?.[k]||[];
 const tpL=()=>(TPS[tab]||[]).map((s,i)=>[...s,i]).filter(([q,,,i])=>{if(tpSeen(tab).includes(i))return 0;const e=document.querySelector('#view '+q),r=e?.getBoundingClientRect();return r&&r.width&&r.bottom>20});
 function tpGo(){
  clearTimeout(tpT);
+ if(tab=='home'&&S.opt.t1?.home&&!tpSeen('home').includes(3)){(S.opt.t1s||={}).home=[0,1,2];S.opt.t1.home=0}
  if(S.opt.t1?.[tab]||tpOn())return;
  const k=tab;
  tpT=setTimeout(()=>{
@@ -3200,7 +3329,7 @@ const nwNew=()=>NW.l.some(q=>q.t>(S.opt.nwR||0)),
 vcNew=()=>NW.own?(NW.v||[]).filter(t=>t>(S.opt.vcR||0)).length:0,
 vcFull=()=>{const s=NW.own&&NW.s;return s?Math.round(100*Math.max(s.u[0]/1e5,s.b/s.m)):0},
 vcTx=()=>{const n=vcNew(),f=vcFull();return f>=70?(NW.s.u[0]/1e5>NW.s.b/NW.s.m?`今日の​サーバーの​仕事を​${f}%使いました`:`写真の​場所が​${f}%うまりました`):n?`新しい​意見が​${n}件来ました`:''},
-nwDot=()=>{const o=typeof S!='undefined'&&S.opt,n=o&&nwNew(),v=o&&!n?vcNew()||(vcFull()>=70?'!':0):0;for(const e of document.querySelectorAll('.gear .nwn')){e.hidden=!n&&!v;e.textContent=v||'N';e.setAttribute('aria-label',v?vcTx():'新しいお知らせ')}},
+nwDot=()=>{const o=typeof S!='undefined'&&S.opt,n=o&&nwNew(),v=o&&!n?vcNew()||(vcFull()>=70?'!':0):0;for(const e of document.querySelectorAll('.gear .nwn,.mo .nwn,.slg .nwn')){e.hidden=!n&&!v;e.textContent=v||'N';e.setAttribute('aria-label',v?vcTx():'新しいお知らせ')}},
 nwDay=t=>new Date(t).toLocaleDateString(LANG=='ko'?'ko-KR':LANG),
 nwLink=q=>q.u?`<a class="btn nwu" href="${esc(q.u)}" target="_blank" rel="noopener">開く</a>`:'';
 async function nwGet(f){

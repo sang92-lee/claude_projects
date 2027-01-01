@@ -5,7 +5,7 @@ const nwNew=()=>NW.l.some(q=>q.t>(S.opt.nwR||0)),
 vcNew=()=>NW.own?(NW.v||[]).filter(t=>t>(S.opt.vcR||0)).length:0,
 vcFull=()=>{const s=NW.own&&NW.s;return s?Math.round(100*Math.max(s.u[0]/1e5,s.b/s.m)):0},
 vcTx=()=>{const n=vcNew(),f=vcFull();return f>=70?(NW.s.u[0]/1e5>NW.s.b/NW.s.m?`오늘 서버가 할 수 있는 일의 ${f}%를 썼어요`:`사진 자리가 ${f}% 찼어요`):n?`새 의견이 ${n}개 왔어요`:''},
-nwDot=()=>{const o=typeof S!='undefined'&&S.opt,n=o&&nwNew(),v=o&&!n?vcNew()||(vcFull()>=70?'!':0):0;for(const e of document.querySelectorAll('.gear .nwn')){e.hidden=!n&&!v;e.textContent=v||'N';e.setAttribute('aria-label',v?vcTx():'새 공지')}},
+nwDot=()=>{const o=typeof S!='undefined'&&S.opt,n=o&&nwNew(),v=o&&!n?vcNew()||(vcFull()>=70?'!':0):0;for(const e of document.querySelectorAll('.gear .nwn,.mo .nwn,.slg .nwn')){e.hidden=!n&&!v;e.textContent=v||'N';e.setAttribute('aria-label',v?vcTx():'새 공지')}},
 nwDay=t=>new Date(t).toLocaleDateString(LANG=='ko'?'ko-KR':LANG),
 nwLink=q=>q.u?`<a class="btn nwu" href="${esc(q.u)}" target="_blank" rel="noopener">열어 보기</a>`:'';
 async function nwGet(f){

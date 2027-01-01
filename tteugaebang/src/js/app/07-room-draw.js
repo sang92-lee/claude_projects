@@ -125,21 +125,16 @@ const seatOf=w=>w=='me'?solo()?{x:196,y:0,z:soloZ()}:(m=>({...m,y:-6-(tgH()-116)
 const G={k:1,E:384,H:700,T:64};
 const landM=matchMedia('(min-width:640px) and (max-height:480px) and (orientation:landscape)');
 function fit(){
- const r0=$('.room');
- if(landM.matches){
-  const H=innerHeight-($('#tabs').offsetHeight||66),W=Math.round(Math.max(304,Math.min(400,document.documentElement.clientWidth*.44)));
-  G.k=W/390;G.H=H;G.E=H/G.k-62;
-  if(r0){r0.style.height=H+'px';r0.style.setProperty('--rw',W+'px');const b=r0.querySelector('.gear');if(b)G.T=(b.offsetTop+b.offsetHeight+5)/G.k}
-  return
- }
- r0?.style.removeProperty('--rw');
- const W=Math.min(document.documentElement.clientWidth,480);
- G.k=W/390;
- const need=70*G.k+(innerHeight<=600?309:349)+(document.querySelector('.now .pcv')?(innerHeight<=700?18:42):0),H=Math.min(innerHeight,1000)-($('#tabs').offsetHeight||66);
- G.E=Math.max(innerHeight<=590?W>339?122:147:innerHeight<=600?150:200,Math.min(430,(H-need)/G.k));
- G.H=Math.round(Math.max(H,G.E*G.k+need));
- const r=$('.room');
- if(r){r.style.height=G.H+'px';r.style.setProperty('--top',Math.round((G.E+68)*G.k)+'px');const b=r.querySelector('.gear');if(b)G.T=(b.offsetTop+b.offsetHeight+5)/G.k}
+ const r=$('.room'),L=landM.matches,cw=document.documentElement.clientWidth,W=L?Math.round(Math.max(304,Math.min(400,cw*.44))):Math.min(cw,480),H=Math.min(innerHeight,L?999:1000)-($('#tabs').offsetHeight||66),d=dkH();
+ G.k=W/390;G.H=H;
+ // 담요 끝선: 판 위로 이름표와 늘어진 편물이 들어갈 64 를 남긴다
+ G.E=L?H/G.k-62:Math.max(150,Math.min(430,(H-d)/G.k-64));
+ if(!r)return;
+ r.style.height=H+'px';
+ r.style.setProperty('--dh',d+'px');
+ L?r.style.setProperty('--rw',W+'px'):r.style.removeProperty('--rw');
+ const b=r.querySelector('.talk');
+ G.T=((b?.offsetHeight?b.offsetTop+b.offsetHeight:54)+5)/G.k
 }
 // 구운 내 그림에서 머리 꼭대기와 오른쪽 끝(그림 단위). 그림마다 한 번만 잰다
 const artM=new WeakMap();

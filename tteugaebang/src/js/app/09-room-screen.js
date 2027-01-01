@@ -183,7 +183,9 @@ function panel(){
  const p=cur();
  if(!p){
   el.dataset.k='';
-  el.innerHTML=`<div class="card nw0">${S.projects.length&&S.projects.every(q=>q.status=='done')?'<h2>다음엔 무엇을 떠볼까요?</h2><p>다 뜬 작품은 작품 탭에 그대로 있어요.<br>새로 뜰 것을 골라주세요.</p><button class="btn main" data-a="editP">새 작품 고르기</button>':edNow()>=0&&!S.projects.length?`<h2>배우던 곳부터<br>이어 갈까요?</h2><p>${edNowT(edNow())}</p><button class="btn main" data-a="edGo" data-id="${edNow()}">이어서 배우기</button>`:`<h2>무엇부터 떠볼까요?</h2><p>지금 뜨고 있는 걸 골라주세요.<br>한 단 뜰 때마다 여기서도 같이 길어져요.</p><button class="btn main" data-a="${S.projects.length?'pickP">작품 고르기':'editP">첫 작품 고르기'}</button>`}${S.projects.length?'':edNow()>=0?'<button class="btn newb" data-a="editP">뜨고 있는 작품 적기</button>':'<button class="btn newb" data-a="edu">뜨개가 처음이에요, 배울래요</button>'}</div>`;
+  el.innerHTML=`<div class="card nw0">${S.projects.length&&S.projects.every(q=>q.status=='done')?'<h2>다음엔 무엇을 떠볼까요?</h2><p>다 뜬 작품은 작품 탭에 그대로 있어요.<br>새로 뜰 것을 골라주세요.</p><button class="btn main" data-a="editP">새 작품 고르기</button>':edNow()>=0&&!S.projects.length?`<h2>배우던 곳부터<br>이어 갈까요?</h2><p>${edNowT(edNow())}</p><button class="btn main" data-a="edGo" data-id="${edNow()}">이어서 배우기</button>`:`<h2>무엇부터 떠볼까요?</h2><p>지금 뜨고 있는 걸 골라주세요.<br>한 단 뜰 때마다 여기서도 같이 길어져요.</p><button class="btn main" data-a="${S.projects.length?'pickP">작품 고르기':'editP">첫 작품 고르기'}</button>`}${S.projects.length?'':edNow()>=0?'<button class="btn newb" data-a="editP">뜨고 있는 작품 적기</button>':'<button class="btn newb" data-a="edu">뜨개가 처음이에요, 배울래요</button>'}</div>${dkMo}`;
+  nwDot();
+  if(el.classList.contains('hx')){el.classList.remove('hx');fit()}
   return
  }
  const MK=(p.marks||[]).map(m=>({text:m.text,row:mkR(p,m)})).filter(m=>m.row<1e9),
@@ -196,45 +198,18 @@ function panel(){
   p.rep>1?`무늬 ${p.rows?Math.ceil(p.rows/p.rep):1}번째 ${p.rows?(p.rows-1)%p.rep+1:0}/${p.rep}`:''
  ].filter(Boolean).join(', ');
  // 쉬는 중: 방금 쉰 작품이면 마지막으로 잰 시간을 멈춘 채 한 시간 보여 준다(폰 위쪽 알림과 같은 시간)
- const lst=!S.timer&&S.lst?.p==p.id&&Date.now()-S.lst.t<36e5?Math.round(S.lst.s):0,tmB=s=>`<b class="tm${s>=36e3?' l':''}">${clock(s)}</b>`;
+ const lst=!S.timer&&S.lst?.p==p.id&&Date.now()-S.lst.t<36e5?Math.round(S.lst.s):0;
  if(!el.querySelector('.count')||el.dataset.k!=[p.id,p.name,p.kind,p.unit,p.pic,y+mixOf(p),!!run,p.pages?.length,p.hs,p.due&&p.status!='done'?p.due+dk():'',lst].join()){
   el.dataset.k=[p.id,p.name,p.kind,p.unit,p.pic,y+mixOf(p),!!run,p.pages?.length,p.hs,p.due&&p.status!='done'?p.due+dk():'',lst].join();
-  el.innerHTML=`<div class="card hm">${p.due&&p.status!='done'?`<button class="dpl${dueN(p)<=3?' hot':''}" data-a="openP" data-id="${p.id}">${DUS}${dueS(p)}</button>`:''}<div class="ha"><button class="pc" data-a="openP" data-id="${p.id}" aria-label="완성 그림 크게 보기">${wkCv(p)}</button><div class="hb"><button class="nm" data-a="pickP" aria-label="${esc(p.name)}, 작품 바꾸기"><span>${esc(p.name)}</span><svg viewBox="0 0 12 12"><path d="M3 4.5l3 3 3-3"/></svg></button><div class="mk"></div></div><button class="yc" data-a="yc" aria-label="실 색 바꾸기"><svg viewBox="-20 -20 40 40">${ball(y,16,mixOf(p).map(hex),{s:1})}</svg><small>실 색</small></button><button class="cn r" data-a="openP" data-id="${p.id}">자세히</button></div>
- <div class="hc"><button class="rd2" data-a="dec" aria-label="한 단 빼기">−1</button><button class="num" data-a="rows" aria-live="polite" aria-label="지금까지 뜬 만큼, 눌러서 몰아 적기"><b></b><small>${un1(p.rows,U(p))}</small></button><button class="rd2" data-a="shoot" aria-label="사진으로 세기"><svg viewBox="0 0 24 24"><path d="M4 8h3.500l1.500-2.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.300"/></svg></button></div>
- <div class="hd"><span class="pg"><i></i></span><button class="ptc" data-a="ptS" data-id="${p.id}" hidden></button><button class="gls" data-a="goalS" hidden>목표 정하기</button><button data-a="bcOpen">편하게 세기</button>${typeof hpCo=='function'&&hpCo(p)?`<button data-a="hpRow">${p.hs?'넘겼어요!':'막혔어요?'}</button>`:`<button data-a="rows">${U(p)=='cm'?'길이 적기':'몰아서 적기'}</button>`}</div></div>
- <div class="acts"><button data-a="pattern" data-id="${p.id}"><i><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9.5 8h5M9.5 12h5"/></svg></i><span>${p.pages?.length?'도안':'도안 넣기'}</span></button><button class="yb" data-a="inc" aria-label="하나 더하기">${Y(p.yarn)?.img&&!p.shot?`<canvas class="ybig" data-y="${p.yarn}"></canvas>`:`<svg viewBox="-20 -20 40 40">${ball(y,17.4,mixOf(p).map(hex),{w:1.6})}</svg>`}<span>${U(p)=='cm'?'1cm':'한 단'}</span><em class="fst" hidden>${U(p)=='cm'?'1cm 떴으면':'한 단 떴으면'} 톡!</em></button>${run?`<button class="tb on" data-a="timer"><i>${'쉬기'}</i><span class="ts"><svg viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="4.4"/></svg>뜨는 중</span>${tmB(running())}</button>`:`<button class="tb" data-a="timer"${lst?` aria-label="${'뜨기 시작'}"`:''}><i><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></i><span class="ts"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.6.5h2.5v9H1.6zM5.9.5h2.5v9H5.9z"/></svg>쉬는 중</span>${lst?tmB(lst):'<span>뜨기 시작</span>'}</button>`}</div>`;
+  el.innerHTML=dkHtml(p,y,run,lst);
+  nwDot();
   paint(el);
   ybigs()
  }
  const nb=$('.num b',el);
  nb.textContent=p.rows;
  $('[data-a=dec]',el).disabled=!p.rows;
- {
-  const f=$('.fst',el),b=$('[data-a=bcOpen]',el),m=typeof mdOn=='function'&&mdOn();
-  f.hidden=!!(S.opt.fst||p.rows||S.projects.some(q=>q.rows));
-  b.hidden=!f.hidden&&!m;
-  b.textContent=m?'화면 끄고 세는 중':'편하게 세기';
-  b.setAttribute('aria-pressed',m)
- }
- // 32.5처럼 글자가 길면 줄이고, 작품 이름이 두 줄이면 메모와 겹치지 않게 조금 줄인다
- const nl=String(p.rows).length;
- nb.parentNode.style.fontSize=p.rows>999||nl>5?'44px':nl>2?'56px':$('.nm',el)?.offsetHeight>34||$('.mark',el)?.offsetHeight>22?'60px':'';
- {
-  const f=p.goal?Math.min(1,p.rows/p.goal):0,q=$('.pg',el);
-  q.hidden=!p.goal;
-  const pn=ptNow(p),pc=$('.ptc',el);
-  pc.hidden=!pn;
-  if(pn)pc.innerHTML=ptTx(p,pn);
-  $('.gls',el).hidden=!!p.goal||!!pn;
-  q.style.setProperty('--w',Math.max(f?4:0,f*100)+'%');
-  q.style.setProperty('--y',y);
-  const b=q.firstElementChild;
-  let c=b.querySelector('canvas');
-  if(!c){c=document.createElement('canvas');c.className='bk';c.width=c.height=2;b.append(c)}
-  const x=c.getContext('2d');
-  x.fillStyle=y;
-  x.fillRect(0,0,2,2)
- }
+ dkTune(el,p,y);
  works(el);
  $('.mk',el).innerHTML=!now&&ttOn(p)?fvTtb(p):now?`<span class="mark go">지금 ${esc(now.text)}</span>`:nx?`<span class="mark">${r1(nx.row-p.rows)}${U(p)} 뒤에 ${esc(nx.text)}</span>`:`<span class="mark soft">${[sideOf(p)&&`다음 단은 ${sideOf(p)}`,sub].filter(Boolean).join(', ')||'자유롭게 뜨는 중이에요'}</span>`
  {const c=$('.card.hm',el),o=$('.pcv',el),h=pcBar(p);if(c&&(!o!=!h||o&&(o.dataset.id!=p.id||(o.className.match(/ (wt|nw)$/)?.[1]||'')!=(h.match(/ (wt|nw)" data-a/)?.[1]||'')))){o?.remove();if(h)c.insertAdjacentHTML('beforeend',h);fit();draw();calm.matches||pcHand(1)}else pcTick()}

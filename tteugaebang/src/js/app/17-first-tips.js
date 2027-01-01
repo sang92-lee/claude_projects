@@ -1,6 +1,6 @@
 /* ---------- 탭마다 처음 눌렀을 때: 큰 단추를 하나씩 짚어 준다. 톡 누르면 다음, 한 번 보면 다시 안 뜬다 ---------- */
 const TPS={
- home:[['.yb','한 단 떴나요?','실뭉치를 누르면 단수가 올라가요'],['[data-a=timer]','시간도 재요','누르면 뜬 시간이 쌓여요'],['.talk[data-a=twOut]','다 같이 떠요','여기로 가면 뜨숲 마을이 나와요']],
+ home:[['.yb','한 단 떴나요?','실뭉치를 누르면 단수가 올라가요'],['[data-a=timer]','시간도 재요','누르면 뜬 시간이 쌓여요'],['.talk[data-a=twOut]','다 같이 떠요','여기로 가면 뜨숲 마을이 나와요'],['.mo','나머지는 여기','목표, 사진, 실 색, 꾸미기, 소리, 설정이 모여 있어요']],
  work:[['.head .main','새 작품은 여기서','무엇을 뜨는지 골라 적어요'],['#wkl .item','뜨던 작품','누르면 사진과 도안, 메모를 볼 수 있어요'],['[data-a=edu],.page [data-a=edGo]','뜨개 배우기','그림을 보며 한 동작씩 따라 해요']],
  town:[['.twj','걸어 다녀요','동그라미를 끌면 그쪽으로 걸어요'],['.mm','숲 지도','누르면 다른 숲으로 가 볼 수 있어요'],['.fb.pri','내 집','여기로 가면 방을 꾸미고 작품을 걸어요'],['[data-a=coS]','코코','막히면 저한테 물어보세요']],
  yarn:[['.head .main','실을 찍어 넣어요','사진 속 실뭉치가 바구니에 담겨요'],['[data-a=ysTab]:nth-of-type(2)','바늘도 있어요','가진 바늘을 적어 두면 또 안 사도 돼요']],
@@ -13,6 +13,7 @@ const tpSeen=k=>S.opt.t1s?.[k]||[];
 const tpL=()=>(TPS[tab]||[]).map((s,i)=>[...s,i]).filter(([q,,,i])=>{if(tpSeen(tab).includes(i))return 0;const e=document.querySelector('#view '+q),r=e?.getBoundingClientRect();return r&&r.width&&r.bottom>20});
 function tpGo(){
  clearTimeout(tpT);
+ if(tab=='home'&&S.opt.t1?.home&&!tpSeen('home').includes(3)){(S.opt.t1s||={}).home=[0,1,2];S.opt.t1.home=0}
  if(S.opt.t1?.[tab]||tpOn())return;
  const k=tab;
  tpT=setTimeout(()=>{

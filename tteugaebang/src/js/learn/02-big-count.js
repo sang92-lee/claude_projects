@@ -30,7 +30,7 @@ const rowSay=p=>{
  const m=(p.marks||[]).filter(m=>m.row==p.rows).map(m=>m.text).join(', ');
  spk(`${Math.round(p.rows*10)/10}${U(p)}${m?', '+m:p.goal==p.rows?', 다 떴어요!':''}`)
 };
-function bcOff(){if(!BC)return;voOff();clearInterval(BC.iv);BC.remove();BC=null;spkOff();if(!S.timer)wake(0);render();nav();$('[data-a=bcOpen]')?.focus({preventScroll:true})}
+function bcOff(){if(!BC)return;voOff();clearInterval(BC.iv);BC.remove();BC=null;spkOff();if(!S.timer)wake(0);render();nav();$('.dock .mo')?.focus({preventScroll:true})}
 Object.assign(A,{
  bcOpen(){
   if(!cur()||BC)return;

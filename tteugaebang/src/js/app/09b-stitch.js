@@ -1,9 +1,9 @@
 /* ---------- 코 세기: 첫 단을 뜰 때만 ----------
- 작품에 적히는 것: p.co 전체 코 수(0 이면 안 적음), p.cn 센 코, p.cz 1 이면 세는 중, -1 이면 세다가 끔
+ 작품에 적히는 것: p.co 전체 코 수(0 이면 안 적음), p.cn 센 코, p.cz 가 -2 면 더 보기에서 단만 세기를 고른 것. 그 밖에는(예전 판이 적은 -1 도) 0단에서 늘 코를 센다
  1단이 되면 어디서 셌든 저절로 단 화면으로 돌아간다 (사용자: 1단부터는 코 세기 없어도 된다) */
 let stcEd='';   // 카드 안에서 숫자를 적는 중: 't' 전체 코 수, 'n' 센 코
 const stcMax=9999,
-stcOn=p=>!!p&&p.cz>0&&!p.rows&&U(p)!='cm',
+stcOn=p=>!!p&&!(p.cz<-1)&&!p.rows&&U(p)!='cm',
 stcCan=p=>!!p&&!p.rows&&!stcOn(p)&&U(p)!='cm',
 stcN=p=>p.rows?0:p.cn||0,
 stcSet=(p,n,on=1)=>{p.cn=n;p.cz=on},
@@ -33,12 +33,12 @@ function stcNudge(){
  b.classList.add('hey')
 }
 const stcA={
- stcGo(){const p=cur();if(!stcCan(p))return;stcSet(p,stcN(p));stcEd='';save();panel()},
+ stcGo(){const p=cur();if(!stcCan(p))return;stcSet(p,stcN(p));stcEd='';save();if($('#sheet').open)close();panel()},
  // 단만 세기: 언제든 한 번에 끈다. 센 코는 남는다
- stcBack(){const p=cur();if(!p)return;stcSet(p,stcN(p),-1);stcEd='';save();if($('#sheet').open)close();panel()},
+ stcBack(){const p=cur();if(!p)return;stcSet(p,stcN(p),-2);stcEd='';save();if($('#sheet').open)close();panel()},
  stcPlus:n=>stcAdd(+n),
  // 1단 했어요, 그냥 1단 세기. 센 코는 남겨 둬서 −1 로 돌아오면 이어 셀 수 있다
- stcDone(){const p=cur();if(!stcOn(p))return;stcSet(p,stcN(p),-1);stcEd='';bump(p,1)},
+ stcDone(){const p=cur();if(!stcOn(p))return;stcEd='';bump(p,1)},
  stcEdit(k){stcEd=k;panel();const i=$('.stc-f input');i?.focus();i?.select()},
  stcNo(){stcEd='';panel()}
 };
@@ -72,18 +72,11 @@ const stcBar=(n,co,y)=>{
 const stcPen='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 19.500l1-4.500L16 4.500l3.500 3.500L9 18.500z"/></svg>';
 // panel() 맨 끝에서 부른다
 function stcPanel(el,p){
- const c=$('.card.hm',el),hc=c&&$('.hc',c),on=stcOn(p),can=stcCan(p),yb=$('.acts .yb span',el);
+ const c=$('.card.hm',el),hc=c&&$('.hc',c),on=stcOn(p),yb=$('.acts .yb span',el);
  if(!c)return;
  const was=c.classList.contains('stcin');
  c.classList.toggle('stcin',on);
- c.classList.toggle('stc0',can);
  c.parentNode.classList.toggle('stcw',on);
- let go=$('.stc-go',hc);
- if(!can)go?.remove();
- else{
-  if(!go){hc.insertAdjacentHTML('afterbegin','<button class="stc-p stc-go" data-a="stcGo"></button>');go=$('.stc-go',hc)}
-  go.innerHTML=stcN(p)?`${stcN(p)}코부터<br>이어 세기`:'코부터<br>세기'
- }
  const dec=$('[data-a=dec]',hc);
  if(!on){
   if(was){c.querySelectorAll('.stc-n,.stc-f,.stc-d,.stc-s,.stc-o').forEach(e=>e.remove());c.classList.remove('stced');dec.textContent='−1';dec.setAttribute('aria-label','한 단 빼기');yb.textContent='한 단'}
@@ -115,5 +108,5 @@ function stcPanel(el,p){
  t.textContent=left<10?`남은 ${left}코`:'+10코';
  yb.textContent=full?'다 셌어요':'한 코';
  $('.mk',c).innerHTML=`<button class="mark stc-t" data-a="stcEdit" data-id="t"><span>${!p.co?'전체 코 수 적기':n>p.co?`${p.co}코보다 ${n-p.co}코 많아요`:full?`${p.co}코 다 셌어요`:n?`${left}코 남았어요`:`전체 ${p.co}코`}</span>${stcPen}</button>`;
- $('.stc-s',c).innerHTML=n?stcBar(n,p.co,pcol(p)):'<p>10코마다 표시 고리가 하나 걸려요</p>'
+ {const s=$('.stc-s',c);s.classList.toggle('z',!n);s.innerHTML=n?stcBar(n,p.co,pcol(p)):'<p>10코마다 고리가 걸려요</p>';if(!n)s.prepend($('.ha .nm',c).cloneNode(true))}
 }

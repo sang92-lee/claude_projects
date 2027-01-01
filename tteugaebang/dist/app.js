@@ -1636,6 +1636,7 @@ const wxTxt=()=>{
 async function room(){
  const el=$('.room');
  if(!el&&!$('#sheet #pv'))return;
+ if(el)el.dataset.sky=skyHour()==22?'n':'d';
  const my=++roomN,p=cur(),hour=skyHour(),done=S.projects.filter(p=>p.status=='done'&&p.photos?.length).slice(-2).reverse(),fr=[];
  fit();
  const ww=await wallSet().catch(()=>[]);
@@ -1931,11 +1932,11 @@ function panel(){
 
 setInterval(()=>{if(tab=='home'&&!view&&!document.hidden)pcTick()},5000);
 /* ---------- 코 세기: 첫 단을 뜰 때만 ----------
- 작품에 적히는 것: p.co 전체 코 수(0 이면 안 적음), p.cn 센 코, p.cz 1 이면 세는 중, -1 이면 세다가 끔
+ 작품에 적히는 것: p.co 전체 코 수(0 이면 안 적음), p.cn 센 코, p.cz 가 -2 면 더 보기에서 단만 세기를 고른 것. 그 밖에는(예전 판이 적은 -1 도) 0단에서 늘 코를 센다
  1단이 되면 어디서 셌든 저절로 단 화면으로 돌아간다 (사용자: 1단부터는 코 세기 없어도 된다) */
 let stcEd='';   // 카드 안에서 숫자를 적는 중: 't' 전체 코 수, 'n' 센 코
 const stcMax=9999,
-stcOn=p=>!!p&&p.cz>0&&!p.rows&&U(p)!='cm',
+stcOn=p=>!!p&&!(p.cz<-1)&&!p.rows&&U(p)!='cm',
 stcCan=p=>!!p&&!p.rows&&!stcOn(p)&&U(p)!='cm',
 stcN=p=>p.rows?0:p.cn||0,
 stcSet=(p,n,on=1)=>{p.cn=n;p.cz=on},
@@ -1965,12 +1966,12 @@ function stcNudge(){
  b.classList.add('hey')
 }
 const stcA={
- stcGo(){const p=cur();if(!stcCan(p))return;stcSet(p,stcN(p));stcEd='';save();panel()},
+ stcGo(){const p=cur();if(!stcCan(p))return;stcSet(p,stcN(p));stcEd='';save();if($('#sheet').open)close();panel()},
  // 단만 세기: 언제든 한 번에 끈다. 센 코는 남는다
- stcBack(){const p=cur();if(!p)return;stcSet(p,stcN(p),-1);stcEd='';save();if($('#sheet').open)close();panel()},
+ stcBack(){const p=cur();if(!p)return;stcSet(p,stcN(p),-2);stcEd='';save();if($('#sheet').open)close();panel()},
  stcPlus:n=>stcAdd(+n),
  // 1단 했어요, 그냥 1단 세기. 센 코는 남겨 둬서 −1 로 돌아오면 이어 셀 수 있다
- stcDone(){const p=cur();if(!stcOn(p))return;stcSet(p,stcN(p),-1);stcEd='';bump(p,1)},
+ stcDone(){const p=cur();if(!stcOn(p))return;stcEd='';bump(p,1)},
  stcEdit(k){stcEd=k;panel();const i=$('.stc-f input');i?.focus();i?.select()},
  stcNo(){stcEd='';panel()}
 };
@@ -2004,18 +2005,11 @@ const stcBar=(n,co,y)=>{
 const stcPen='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 19.500l1-4.500L16 4.500l3.500 3.500L9 18.500z"/></svg>';
 // panel() 맨 끝에서 부른다
 function stcPanel(el,p){
- const c=$('.card.hm',el),hc=c&&$('.hc',c),on=stcOn(p),can=stcCan(p),yb=$('.acts .yb span',el);
+ const c=$('.card.hm',el),hc=c&&$('.hc',c),on=stcOn(p),yb=$('.acts .yb span',el);
  if(!c)return;
  const was=c.classList.contains('stcin');
  c.classList.toggle('stcin',on);
- c.classList.toggle('stc0',can);
  c.parentNode.classList.toggle('stcw',on);
- let go=$('.stc-go',hc);
- if(!can)go?.remove();
- else{
-  if(!go){hc.insertAdjacentHTML('afterbegin','<button class="stc-p stc-go" data-a="stcGo"></button>');go=$('.stc-go',hc)}
-  go.innerHTML=stcN(p)?`${stcN(p)}코부터<br>이어 세기`:'코부터<br>세기'
- }
  const dec=$('[data-a=dec]',hc);
  if(!on){
   if(was){c.querySelectorAll('.stc-n,.stc-f,.stc-d,.stc-s,.stc-o').forEach(e=>e.remove());c.classList.remove('stced');dec.textContent='−1';dec.setAttribute('aria-label','한 단 빼기');yb.textContent='한 단'}
@@ -2047,7 +2041,7 @@ function stcPanel(el,p){
  t.textContent=left<10?`남은 ${left}코`:'+10코';
  yb.textContent=full?'다 셌어요':'한 코';
  $('.mk',c).innerHTML=`<button class="mark stc-t" data-a="stcEdit" data-id="t"><span>${!p.co?'전체 코 수 적기':n>p.co?`${p.co}코보다 ${n-p.co}코 많아요`:full?`${p.co}코 다 셌어요`:n?`${left}코 남았어요`:`전체 ${p.co}코`}</span>${stcPen}</button>`;
- $('.stc-s',c).innerHTML=n?stcBar(n,p.co,pcol(p)):'<p>10코마다 표시 고리가 하나 걸려요</p>'
+ {const s=$('.stc-s',c);s.classList.toggle('z',!n);s.innerHTML=n?stcBar(n,p.co,pcol(p)):'<p>10코마다 고리가 걸려요</p>';if(!n)s.prepend($('.ha .nm',c).cloneNode(true))}
 }
 /* ---------- 뜨기 첫 화면: 방 한 장 + 아래 판 하나 ----------
  새 파일: src/js/app/09c-dock.js (09b 뒤). panel() 이 dkHtml 로 판을 만들고, 단이 바뀔 때마다 dkTune 으로 맞춘다.
@@ -2104,7 +2098,7 @@ const dkA={
  dkMo(){
   const p=cur(),b=(a,i,t,id='',s='')=>`<button data-a="${a}"${id?` data-id="${id}"`:''}><i>${DKI[i]?dkI(i):i}</i><span>${t}</span>${s?`<small>${s}</small>`:''}${a=='set'?dkN:''}</button>`;
   smk('dkMo',A.dkMo);
-  sheet(`<h2>더 보기</h2>${p?`<div class="slg three">${b('rows','many',U(p)=='cm'?'길이 적기':'몰아서 적기')+b('goalS','goal','목표 정하기','',p.goal?p.goal+U(p):'')+(stcOn(p)?b('stcBack','tap','단만 세기'):b('bcOpen','tap','편하게 세기'))+b('shoot','cam','사진으로 세기')+b('yc',`<svg viewBox="-20 -20 40 40" class="yw">${ball(pcol(p),16,mixOf(p).map(hex),{s:1})}</svg>`,'실 색')+b('openP','info','자세히',p.id)}</div>`:''}<button class="slst" data-a="set">${dkI('set')}<span>계정과 설정</span>${dkN}</button>`);
+  sheet(`<h2>더 보기</h2>${p?`<div class="slg three">${b('rows','many',U(p)=='cm'?'길이 적기':'몰아서 적기')+b('goalS','goal','목표 정하기','',p.goal?p.goal+U(p):'')+(stcOn(p)?b('stcBack','tap','단만 세기'):stcCan(p)?b('stcGo','tap','코부터 세기','',stcN(p)?stcN(p)+'코':''):b('bcOpen','tap','편하게 세기'))+b('shoot','cam','사진으로 세기')+b('yc',`<svg viewBox="-20 -20 40 40" class="yw">${ball(pcol(p),16,mixOf(p).map(hex),{s:1})}</svg>`,'실 색')+b('openP','info','자세히',p.id)}</div>`:''}<button class="slst" data-a="set">${dkI('set')}<span>계정과 설정</span>${dkN}</button>`);
   paint($('#sheet'));
   nwDot()
  }
@@ -2447,7 +2441,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>계정과 설정</h2>${nwNew()||vcTx()?`<div class="grp">${nwNew()?NWR():''}${vcTx()?VCR():''}</div>`:''}<div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'손님')}</b><small>${S.acct?`${esc(S.acct)} 계정으로 로그인했어요`:'아직 로그인하지 않았어요'}</small></span></div>${S.town?gon('nameS','이름 바꾸기','뜨숲에서 부르는 이름, 한 번만'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','집 열쇠 보기')+gon('twLeave','뜨숲에서 이사 가기','집을 비우고 나가요'):''}</div>
  <h3>뜨는 동안</h3><div class="grp">${grw('단 적었는지 물어보기','뜨는 중에 한동안 단을 안 적으면',pick('opt.ask',o.ask,[[0,'끄기'],[20,'20분'],[30,'30분'],[60,'1시간']]))}${grw('손목 쉬기 알림','화면을 켜둔 동안',pick('opt.brk',o.brk,[[0,'끄기'],[20,'20분'],[40,'40분'],[60,'1시간']]))}${rsRow(o)}${swr('opt.hap',o.hap!==false,'누를 때 톡 진동')}${S.town?swr('opt.fm',o.fm!==false,'코코 주민 쪽지 받기'):''}${gon('alSheet','알람','벽시계를 눌러도 열려요')}${gon('snd','소리','음악, 배경 소리, 바늘 소리')}${htRow()}</div>
  <h3>뜨숲 마을</h3><div class="grp">${swr('opt.mm',o.mm!==false,'작은 지도 보이기')}${swr('opt.ch',o.ch!==false,'다른 사람 말 보이기')}${S.blk?.length?gon('tkList','말을 안 보는 사람',`${S.blk.length}명`):''}</div>
- <h3>앱</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${NW.own?gon('nwW','공지 쓰기','나에게만 보여요'):''}${gon('tpRe','사용법 다시 보기','탭을 처음 누를 때처럼 하나씩 알려 드려요')}${gon('prv','개인정보 안내','무엇을 저장하고 누구에게 보이는지')}${grw('언어 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','홈 화면에 위젯 놓기','앱을 안 열고도 한 단을 적어요'):'':(AND?'':gon('install','홈 화면에 설치하기','앱처럼 바로 열려요'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','앱 설치하기','위젯과 뜨는 중 알림이 돼요'):''}<details class="gr fz"><summary>파일로 따로 저장하기</summary><p class="muted">${S.backup?`마지막 저장: ${dk(S.backup)}`:'계정과 별도로, 모든 기록을 파일 하나로 받아둘 수 있어요.'}</p><div class="row"><button class="btn" data-a="backup">파일로 저장</button><button class="btn" data-a="restore">불러오기</button></div><button class="btn wd" data-a="snaps">며칠 전으로 되돌리기</button></details></div><p class="muted ver">${'뜨숲'} 244</p>`)
+ <h3>앱</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${NW.own?gon('nwW','공지 쓰기','나에게만 보여요'):''}${gon('tpRe','사용법 다시 보기','탭을 처음 누를 때처럼 하나씩 알려 드려요')}${gon('prv','개인정보 안내','무엇을 저장하고 누구에게 보이는지')}${grw('언어 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','홈 화면에 위젯 놓기','앱을 안 열고도 한 단을 적어요'):'':(AND?'':gon('install','홈 화면에 설치하기','앱처럼 바로 열려요'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','앱 설치하기','위젯과 뜨는 중 알림이 돼요'):''}<details class="gr fz"><summary>파일로 따로 저장하기</summary><p class="muted">${S.backup?`마지막 저장: ${dk(S.backup)}`:'계정과 별도로, 모든 기록을 파일 하나로 받아둘 수 있어요.'}</p><div class="row"><button class="btn" data-a="backup">파일로 저장</button><button class="btn" data-a="restore">불러오기</button></div><button class="btn wd" data-a="snaps">며칠 전으로 되돌리기</button></details></div><p class="muted ver">${'뜨숲'} 245</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -3309,6 +3303,7 @@ function tpDraw(e,L,i){
  let[q,h,t]=L[i];
  const o=document.querySelector('#view '+q);
  if(o&&q=='.fb.pri'&&!o.querySelector('.dot')){h='이사 오기';t='누르면 내 집이 생겨요'}
+ if(q=='.yb'&&stcOn(cur())){h='첫 단은 코부터 세요';t='한 코 뜰 때마다 톡 눌러요. 안 세려면 위의 ‘그냥 1단 세기’를 눌러요'}
  if(!o)return tpEnd();
  const pg=tab!='home'&&tab!='town';
  let r=o.getBoundingClientRect();

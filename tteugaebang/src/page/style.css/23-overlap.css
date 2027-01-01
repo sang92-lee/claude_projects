@@ -178,8 +178,6 @@
 .slst{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:48px;margin:4px 0 0;color:var(--sub);font:600 14px/20px var(--f)}
 .slst svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .slst .nwn{margin:0}
-.home .room :is(.talk,.rbt button,.inst){background:color-mix(in srgb,var(--hc) 82%,transparent);box-shadow:none}
-.home .room .talk small{color:var(--hi)}
 /* 목표 막대와 실뭉치 사이를 띄운다 */
 @media(min-height:701px) and (orientation:portrait){.home .dock .acts{bottom:4px}.home .dock .acts .yb{gap:4px}}
 @media(max-height:600px) and (orientation:portrait){.home .dock .acts .yb{gap:3px}}
@@ -187,3 +185,10 @@
 @media(orientation:portrait){.town:not(.chat) .twe{bottom:clamp(150px,31vh,270px)}.town .twe{max-width:calc(50% - 40px);padding:7px 16px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:19px}}
 @media(max-height:700px){:root[lang=ja] .home .dock .stc-go{font-size:10px}}
 :root[lang=ja] .home .dock .stc-go{letter-spacing:-.08em}
+.home .dock .stc-s.z{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:4px}.home .dock .stc-s.z .nm{position:relative;flex:0 1 auto;min-width:0}.home .dock .stc-s.z p{flex:0 1 auto;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home .dock .stc-s.z .nm svg{width:13px;height:13px;flex:none}
+@media(max-height:700px){.home .dock .stc-s.z{margin-top:1px;height:19px}.home .dock .stc-s.z .nm{padding:0;font-size:14.5px;line-height:18px}.home .dock .stc-s.z p{font-size:12px}}
+@media(max-height:600px) and (orientation:portrait){.home .dock .stc-s.z{display:none}}
+/* 첫 화면 위 단추: 아래 '쉬는 중' 띠와 같은 색, 아이콘은 아래 단추와 같은 분홍 */
+.home .room{--tb:#F3E4E0;--tt:#3B2A36;--ti:#B93E5D}.home .room[data-sky=n]{--tb:#D9C3CB;--ti:#96264A}:root.night .home .room{--tb:var(--hc);--tt:var(--hi);--ti:var(--hn)}
+.home .room :is(.talk,.rbt button,.inst){background:var(--tb);box-shadow:none}.home .room :is(.talk,.talk small,.rbt button,.inst button,.inst .nx.nx){color:var(--tt)}.home .room .rbt svg{color:var(--ti);stroke-width:2.1}

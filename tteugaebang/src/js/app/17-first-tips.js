@@ -55,6 +55,7 @@ function tpDraw(e,L,i){
  let[q,h,t]=L[i];
  const o=document.querySelector('#view '+q);
  if(o&&q=='.fb.pri'&&!o.querySelector('.dot')){h='이사 오기';t='누르면 내 집이 생겨요'}
+ if(q=='.yb'&&stcOn(cur())){h='첫 단은 코부터 세요';t='한 코 뜰 때마다 톡 눌러요. 안 세려면 위의 ‘그냥 1단 세기’를 눌러요'}
  if(!o)return tpEnd();
  const pg=tab!='home'&&tab!='town';
  let r=o.getBoundingClientRect();

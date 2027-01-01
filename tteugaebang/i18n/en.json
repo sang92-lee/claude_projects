@@ -4070,8 +4070,6 @@
 "그냥 1단 세기": "Just add 1 row",
 "/{0}코": "/{0} sts",
 "한 코 빼기": "Take off 1 stitch",
-"코부터<br>세기": "Count<br>stitches",
-"{0}코부터<br>이어 세기": "Resume<br>at {0}",
 "남은 {0}코": "Last {0} sts",
 "다 셌어요": "Done",
 "전체 코 수 적기": "Add total stitches",
@@ -4079,7 +4077,6 @@
 "전체 {0}코": "{0} sts in all",
 "{0}코 다 셌어요": "{0} sts done",
 "{0}코보다 {1}코 많아요": "{1} more than {0}",
-"10코마다 표시 고리가 하나 걸려요": "You get a marker every 10 stitches",
 "지금까지 센 코, 눌러서 적기": "Stitches so far, tap to type",
 "<b>더 적기</b>": "<b>More</b>",
 "가로세로 10cm 안에 들어가는 코와 단이에요. 몰라도 돼요.": "Stitches and rows in a 10cm square. You can skip this.",
@@ -4206,5 +4203,10 @@
 "받아 두면 꾸미기에서 이 꼬물이를 골라 뜰 수 있어요.": "Keep it and you can pick this Wiggly under Decorate.",
 "받아 두기": "Keep",
 "전에 받은 그림 (누르면 다시 볼 수 있어요)": "Received earlier (tap to open)",
-"{0}, 꾸미기에서 고를 수 있어요": "You can now pick {0} under Decorate"
+"{0}, 꾸미기에서 고를 수 있어요": "You can now pick {0} under Decorate",
+"코부터 세기": "Count stitches",
+"10코마다 고리가 걸려요": "A marker every 10 stitches",
+"첫 단은 코부터 세요": "Count the first row by stitches",
+"한 코 뜰 때마다 톡 눌러요. 안 세려면 위의 ‘그냥 1단 세기’를 눌러요": "Tap once for each stitch. To skip it, tap “Just add 1 row” above",
+"다 뜨면 ‘1단 했어요’를 눌러 주세요": "When the row is done, tap “Row done”"
 }

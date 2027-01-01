@@ -1636,6 +1636,7 @@ const wxTxt=()=>{
 async function room(){
  const el=$('.room');
  if(!el&&!$('#sheet #pv'))return;
+ if(el)el.dataset.sky=skyHour()==22?'n':'d';
  const my=++roomN,p=cur(),hour=skyHour(),done=S.projects.filter(p=>p.status=='done'&&p.photos?.length).slice(-2).reverse(),fr=[];
  fit();
  const ww=await wallSet().catch(()=>[]);
@@ -1931,11 +1932,11 @@ function panel(){
 
 setInterval(()=>{if(tab=='home'&&!view&&!document.hidden)pcTick()},5000);
 /* ---------- 코 세기: 첫 단을 뜰 때만 ----------
- 작품에 적히는 것: p.co 전체 코 수(0 이면 안 적음), p.cn 센 코, p.cz 1 이면 세는 중, -1 이면 세다가 끔
+ 작품에 적히는 것: p.co 전체 코 수(0 이면 안 적음), p.cn 센 코, p.cz 가 -2 면 더 보기에서 단만 세기를 고른 것. 그 밖에는(예전 판이 적은 -1 도) 0단에서 늘 코를 센다
  1단이 되면 어디서 셌든 저절로 단 화면으로 돌아간다 (사용자: 1단부터는 코 세기 없어도 된다) */
 let stcEd='';   // 카드 안에서 숫자를 적는 중: 't' 전체 코 수, 'n' 센 코
 const stcMax=9999,
-stcOn=p=>!!p&&p.cz>0&&!p.rows&&U(p)!='cm',
+stcOn=p=>!!p&&!(p.cz<-1)&&!p.rows&&U(p)!='cm',
 stcCan=p=>!!p&&!p.rows&&!stcOn(p)&&U(p)!='cm',
 stcN=p=>p.rows?0:p.cn||0,
 stcSet=(p,n,on=1)=>{p.cn=n;p.cz=on},
@@ -1965,12 +1966,12 @@ function stcNudge(){
  b.classList.add('hey')
 }
 const stcA={
- stcGo(){const p=cur();if(!stcCan(p))return;stcSet(p,stcN(p));stcEd='';save();panel()},
+ stcGo(){const p=cur();if(!stcCan(p))return;stcSet(p,stcN(p));stcEd='';save();if($('#sheet').open)close();panel()},
  // 단만 세기: 언제든 한 번에 끈다. 센 코는 남는다
- stcBack(){const p=cur();if(!p)return;stcSet(p,stcN(p),-1);stcEd='';save();if($('#sheet').open)close();panel()},
+ stcBack(){const p=cur();if(!p)return;stcSet(p,stcN(p),-2);stcEd='';save();if($('#sheet').open)close();panel()},
  stcPlus:n=>stcAdd(+n),
  // 1단 했어요, 그냥 1단 세기. 센 코는 남겨 둬서 −1 로 돌아오면 이어 셀 수 있다
- stcDone(){const p=cur();if(!stcOn(p))return;stcSet(p,stcN(p),-1);stcEd='';bump(p,1)},
+ stcDone(){const p=cur();if(!stcOn(p))return;stcEd='';bump(p,1)},
  stcEdit(k){stcEd=k;panel();const i=$('.stc-f input');i?.focus();i?.select()},
  stcNo(){stcEd='';panel()}
 };
@@ -2004,18 +2005,11 @@ const stcBar=(n,co,y)=>{
 const stcPen='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 19.500l1-4.500L16 4.500l3.500 3.500L9 18.500z"/></svg>';
 // panel() 맨 끝에서 부른다
 function stcPanel(el,p){
- const c=$('.card.hm',el),hc=c&&$('.hc',c),on=stcOn(p),can=stcCan(p),yb=$('.acts .yb span',el);
+ const c=$('.card.hm',el),hc=c&&$('.hc',c),on=stcOn(p),yb=$('.acts .yb span',el);
  if(!c)return;
  const was=c.classList.contains('stcin');
  c.classList.toggle('stcin',on);
- c.classList.toggle('stc0',can);
  c.parentNode.classList.toggle('stcw',on);
- let go=$('.stc-go',hc);
- if(!can)go?.remove();
- else{
-  if(!go){hc.insertAdjacentHTML('afterbegin','<button class="stc-p stc-go" data-a="stcGo"></button>');go=$('.stc-go',hc)}
-  go.innerHTML=stcN(p)?`${stcN(p)}目から<br>続ける`:'目から<br>数える'
- }
  const dec=$('[data-a=dec]',hc);
  if(!on){
   if(was){c.querySelectorAll('.stc-n,.stc-f,.stc-d,.stc-s,.stc-o').forEach(e=>e.remove());c.classList.remove('stced');dec.textContent='−1';dec.setAttribute('aria-label','1段減らす');yb.textContent='1段'}
@@ -2047,7 +2041,7 @@ function stcPanel(el,p){
  t.textContent=left<10?`残り${left}目`:'+10目';
  yb.textContent=full?'完了':'1目';
  $('.mk',c).innerHTML=`<button class="mark stc-t" data-a="stcEdit" data-id="t"><span>${!p.co?'全部の​目数を​書く':n>p.co?`${p.co}目より${n-p.co}目多い`:full?`${p.co}目 数えた`:n?`あと${left}目`:`全部で${p.co}目`}</span>${stcPen}</button>`;
- $('.stc-s',c).innerHTML=n?stcBar(n,p.co,pcol(p)):'<p>10目ごとに​目印がつきます</p>'
+ {const s=$('.stc-s',c);s.classList.toggle('z',!n);s.innerHTML=n?stcBar(n,p.co,pcol(p)):'<p>10目ごとに​目印がつきます</p>';if(!n)s.prepend($('.ha .nm',c).cloneNode(true))}
 }
 /* ---------- 뜨기 첫 화면: 방 한 장 + 아래 판 하나 ----------
  새 파일: src/js/app/09c-dock.js (09b 뒤). panel() 이 dkHtml 로 판을 만들고, 단이 바뀔 때마다 dkTune 으로 맞춘다.
@@ -2104,7 +2098,7 @@ const dkA={
  dkMo(){
   const p=cur(),b=(a,i,t,id='',s='')=>`<button data-a="${a}"${id?` data-id="${id}"`:''}><i>${DKI[i]?dkI(i):i}</i><span>${t}</span>${s?`<small>${s}</small>`:''}${a=='set'?dkN:''}</button>`;
   smk('dkMo',A.dkMo);
-  sheet(`<h2>もっと見る</h2>${p?`<div class="slg three">${b('rows','many',U(p)=='cm'?'長さを書く':'まとめて書く')+b('goalS','goal','目標','',p.goal?p.goal+U(p):'')+(stcOn(p)?b('stcBack','tap','段だけ数える'):b('bcOpen','tap','らくに数える'))+b('shoot','cam','写真で数える')+b('yc',`<svg viewBox="-20 -20 40 40" class="yw">${ball(pcol(p),16,mixOf(p).map(hex),{s:1})}</svg>`,'糸の色')+b('openP','info','くわしく',p.id)}</div>`:''}<button class="slst" data-a="set">${dkI('set')}<span>アカウントと​設定</span>${dkN}</button>`);
+  sheet(`<h2>もっと見る</h2>${p?`<div class="slg three">${b('rows','many',U(p)=='cm'?'長さを書く':'まとめて書く')+b('goalS','goal','目標','',p.goal?p.goal+U(p):'')+(stcOn(p)?b('stcBack','tap','段だけ数える'):stcCan(p)?b('stcGo','tap','目から数える','',stcN(p)?stcN(p)+'目':''):b('bcOpen','tap','らくに数える'))+b('shoot','cam','写真で数える')+b('yc',`<svg viewBox="-20 -20 40 40" class="yw">${ball(pcol(p),16,mixOf(p).map(hex),{s:1})}</svg>`,'糸の色')+b('openP','info','くわしく',p.id)}</div>`:''}<button class="slst" data-a="set">${dkI('set')}<span>アカウントと​設定</span>${dkN}</button>`);
   paint($('#sheet'));
   nwDot()
  }
@@ -2447,7 +2441,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>アカウントと​設定</h2>${nwNew()||vcTx()?`<div class="grp">${nwNew()?NWR():''}${vcTx()?VCR():''}</div>`:''}<div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'お客さん')}</b><small>${S.acct?`${esc(S.acct)}の​アカウントで​ログインしています`:'まだ​ログインしていません'}</small></span></div>${S.town?gon('nameS','名前を変える','あみもりでの​呼び名、​1回だけ'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','家のかぎを見る')+gon('twLeave','あみもりから​引っ越す','家を​空けて出ていきます'):''}</div>
  <h3>編んでいるあいだ</h3><div class="grp">${grw('段を​書いたか​聞く','編んでいる​途中、​しばらく​段を​書いていないとき',pick('opt.ask',o.ask,[[0,'オフ'],[20,'20分'],[30,'30分'],[60,'1時間']]))}${grw('手首を​休める​お知らせ','画面を​つけているあいだ',pick('opt.brk',o.brk,[[0,'オフ'],[20,'20分'],[40,'40分'],[60,'1時間']]))}${rsRow(o)}${swr('opt.hap',o.hap!==false,'押したら​トンと​振動')}${S.town?swr('opt.fm',o.fm!==false,'ココの​住民の​メモを​受け取る'):''}${gon('alSheet','アラーム','壁の​時計を​押しても​開きます')}${gon('snd','音','音楽、​環境音、​針の音')}${htRow()}</div>
  <h3>あみもりの村</h3><div class="grp">${swr('opt.mm',o.mm!==false,'小さな​地図を​表示')}${swr('opt.ch',o.ch!==false,'ほかの​人の​言葉を​表示')}${S.blk?.length?gon('tkList','言葉を見ない人',`${S.blk.length}人`):''}</div>
- <h3>アプリ</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${NW.own?gon('nwW','お知らせを書く','自分にだけ見えます'):''}${gon('tpRe','使い方を​もう​一度見る','最初のときのように、​タブごとに​1つずつ案内します')}${gon('prv','プライバシーについて','何を​保存して、​だれに​見えるのか')}${grw('言語 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','ホーム画面に​ウィジェットを​置く','アプリを​開かなくても​一段書けます'):'':(AND?'':gon('install','ホーム画面に​追加','アプリのように​すぐ開けます'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','アプリを​インストール','ウィジェットと​「編み中」通知が​使えます'):''}<details class="gr fz"><summary>ファイルにも​保存しておく</summary><p class="muted">${S.backup?`最後の​保存: ${dk(S.backup)}`:'アカウントとは​別に、​すべての​記録を​1つの​ファイルで​保存しておけます。'}</p><div class="row"><button class="btn" data-a="backup">ファイルに保存</button><button class="btn" data-a="restore">読み込む</button></div><button class="btn wd" data-a="snaps">数日前に戻す</button></details></div><p class="muted ver">${'あみもり'} 244</p>`)
+ <h3>アプリ</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${NW.own?gon('nwW','お知らせを書く','自分にだけ見えます'):''}${gon('tpRe','使い方を​もう​一度見る','最初のときのように、​タブごとに​1つずつ案内します')}${gon('prv','プライバシーについて','何を​保存して、​だれに​見えるのか')}${grw('言語 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','ホーム画面に​ウィジェットを​置く','アプリを​開かなくても​一段書けます'):'':(AND?'':gon('install','ホーム画面に​追加','アプリのように​すぐ開けます'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','アプリを​インストール','ウィジェットと​「編み中」通知が​使えます'):''}<details class="gr fz"><summary>ファイルにも​保存しておく</summary><p class="muted">${S.backup?`最後の​保存: ${dk(S.backup)}`:'アカウントとは​別に、​すべての​記録を​1つの​ファイルで​保存しておけます。'}</p><div class="row"><button class="btn" data-a="backup">ファイルに保存</button><button class="btn" data-a="restore">読み込む</button></div><button class="btn wd" data-a="snaps">数日前に戻す</button></details></div><p class="muted ver">${'あみもり'} 245</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -3309,6 +3303,7 @@ function tpDraw(e,L,i){
  let[q,h,t]=L[i];
  const o=document.querySelector('#view '+q);
  if(o&&q=='.fb.pri'&&!o.querySelector('.dot')){h='引っ越し';t='押すと​自分の​家が​できます'}
+ if(q=='.yb'&&stcOn(cur())){h='はじめの​段は​目から​数えます';t='1目編むたびに​タップ。​数えないときは​上の​「1段だけ数える」を​押します'}
  if(!o)return tpEnd();
  const pg=tab!='home'&&tab!='town';
  let r=o.getBoundingClientRect();

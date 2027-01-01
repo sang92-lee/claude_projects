@@ -558,7 +558,7 @@ Object.assign(A,{
  planS,
  ttS:ttSheet,
  ttSm:ttSmall,
- ttGo(){close();tab='home';render();toast('When you finish it, tap the yarn ball in the middle')},
+ ttGo(){close();tab='home';render();toast(stcOn(cur())?'When the row is done, tap “Row done”':'When you finish it, tap the yarn ball in the middle')},
  ttWt(){
   const p=cur();
   if(!p)return;

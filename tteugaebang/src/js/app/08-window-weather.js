@@ -128,6 +128,7 @@ const wxTxt=()=>{
 async function room(){
  const el=$('.room');
  if(!el&&!$('#sheet #pv'))return;
+ if(el)el.dataset.sky=skyHour()==22?'n':'d';
  const my=++roomN,p=cur(),hour=skyHour(),done=S.projects.filter(p=>p.status=='done'&&p.photos?.length).slice(-2).reverse(),fr=[];
  fit();
  const ww=await wallSet().catch(()=>[]);

@@ -1636,6 +1636,7 @@ const wxTxt=()=>{
 async function room(){
  const el=$('.room');
  if(!el&&!$('#sheet #pv'))return;
+ if(el)el.dataset.sky=skyHour()==22?'n':'d';
  const my=++roomN,p=cur(),hour=skyHour(),done=S.projects.filter(p=>p.status=='done'&&p.photos?.length).slice(-2).reverse(),fr=[];
  fit();
  const ww=await wallSet().catch(()=>[]);
@@ -1931,11 +1932,11 @@ function panel(){
 
 setInterval(()=>{if(tab=='home'&&!view&&!document.hidden)pcTick()},5000);
 /* ---------- 코 세기: 첫 단을 뜰 때만 ----------
- 작품에 적히는 것: p.co 전체 코 수(0 이면 안 적음), p.cn 센 코, p.cz 1 이면 세는 중, -1 이면 세다가 끔
+ 작품에 적히는 것: p.co 전체 코 수(0 이면 안 적음), p.cn 센 코, p.cz 가 -2 면 더 보기에서 단만 세기를 고른 것. 그 밖에는(예전 판이 적은 -1 도) 0단에서 늘 코를 센다
  1단이 되면 어디서 셌든 저절로 단 화면으로 돌아간다 (사용자: 1단부터는 코 세기 없어도 된다) */
 let stcEd='';   // 카드 안에서 숫자를 적는 중: 't' 전체 코 수, 'n' 센 코
 const stcMax=9999,
-stcOn=p=>!!p&&p.cz>0&&!p.rows&&U(p)!='cm',
+stcOn=p=>!!p&&!(p.cz<-1)&&!p.rows&&U(p)!='cm',
 stcCan=p=>!!p&&!p.rows&&!stcOn(p)&&U(p)!='cm',
 stcN=p=>p.rows?0:p.cn||0,
 stcSet=(p,n,on=1)=>{p.cn=n;p.cz=on},
@@ -1965,12 +1966,12 @@ function stcNudge(){
  b.classList.add('hey')
 }
 const stcA={
- stcGo(){const p=cur();if(!stcCan(p))return;stcSet(p,stcN(p));stcEd='';save();panel()},
+ stcGo(){const p=cur();if(!stcCan(p))return;stcSet(p,stcN(p));stcEd='';save();if($('#sheet').open)close();panel()},
  // 단만 세기: 언제든 한 번에 끈다. 센 코는 남는다
- stcBack(){const p=cur();if(!p)return;stcSet(p,stcN(p),-1);stcEd='';save();if($('#sheet').open)close();panel()},
+ stcBack(){const p=cur();if(!p)return;stcSet(p,stcN(p),-2);stcEd='';save();if($('#sheet').open)close();panel()},
  stcPlus:n=>stcAdd(+n),
  // 1단 했어요, 그냥 1단 세기. 센 코는 남겨 둬서 −1 로 돌아오면 이어 셀 수 있다
- stcDone(){const p=cur();if(!stcOn(p))return;stcSet(p,stcN(p),-1);stcEd='';bump(p,1)},
+ stcDone(){const p=cur();if(!stcOn(p))return;stcEd='';bump(p,1)},
  stcEdit(k){stcEd=k;panel();const i=$('.stc-f input');i?.focus();i?.select()},
  stcNo(){stcEd='';panel()}
 };
@@ -2004,18 +2005,11 @@ const stcBar=(n,co,y)=>{
 const stcPen='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 19.500l1-4.500L16 4.500l3.500 3.500L9 18.500z"/></svg>';
 // panel() 맨 끝에서 부른다
 function stcPanel(el,p){
- const c=$('.card.hm',el),hc=c&&$('.hc',c),on=stcOn(p),can=stcCan(p),yb=$('.acts .yb span',el);
+ const c=$('.card.hm',el),hc=c&&$('.hc',c),on=stcOn(p),yb=$('.acts .yb span',el);
  if(!c)return;
  const was=c.classList.contains('stcin');
  c.classList.toggle('stcin',on);
- c.classList.toggle('stc0',can);
  c.parentNode.classList.toggle('stcw',on);
- let go=$('.stc-go',hc);
- if(!can)go?.remove();
- else{
-  if(!go){hc.insertAdjacentHTML('afterbegin','<button class="stc-p stc-go" data-a="stcGo"></button>');go=$('.stc-go',hc)}
-  go.innerHTML=stcN(p)?`Resume<br>at ${stcN(p)}`:'Count<br>stitches'
- }
  const dec=$('[data-a=dec]',hc);
  if(!on){
   if(was){c.querySelectorAll('.stc-n,.stc-f,.stc-d,.stc-s,.stc-o').forEach(e=>e.remove());c.classList.remove('stced');dec.textContent='−1';dec.setAttribute('aria-label','Remove one row');yb.textContent='1 row'}
@@ -2047,7 +2041,7 @@ function stcPanel(el,p){
  t.textContent=left<10?`Last ${left} sts`:'+10 sts';
  yb.textContent=full?'Done':'1 stitch';
  $('.mk',c).innerHTML=`<button class="mark stc-t" data-a="stcEdit" data-id="t"><span>${!p.co?'Add total stitches':n>p.co?`${n-p.co} more than ${p.co}`:full?`${p.co} sts done`:n?`${left} sts to go`:`${p.co} sts in all`}</span>${stcPen}</button>`;
- $('.stc-s',c).innerHTML=n?stcBar(n,p.co,pcol(p)):'<p>You get a marker every 10 stitches</p>'
+ {const s=$('.stc-s',c);s.classList.toggle('z',!n);s.innerHTML=n?stcBar(n,p.co,pcol(p)):'<p>A marker every 10 stitches</p>';if(!n)s.prepend($('.ha .nm',c).cloneNode(true))}
 }
 /* ---------- 뜨기 첫 화면: 방 한 장 + 아래 판 하나 ----------
  새 파일: src/js/app/09c-dock.js (09b 뒤). panel() 이 dkHtml 로 판을 만들고, 단이 바뀔 때마다 dkTune 으로 맞춘다.
@@ -2104,7 +2098,7 @@ const dkA={
  dkMo(){
   const p=cur(),b=(a,i,t,id='',s='')=>`<button data-a="${a}"${id?` data-id="${id}"`:''}><i>${DKI[i]?dkI(i):i}</i><span>${t}</span>${s?`<small>${s}</small>`:''}${a=='set'?dkN:''}</button>`;
   smk('dkMo',A.dkMo);
-  sheet(`<h2>See more</h2>${p?`<div class="slg three">${b('rows','many',U(p)=='cm'?'Add length':'Add several')+b('goalS','goal','Set a goal','',p.goal?p.goal+U(p):'')+(stcOn(p)?b('stcBack','tap','Rows only'):b('bcOpen','tap','Easy count'))+b('shoot','cam','Count by photo')+b('yc',`<svg viewBox="-20 -20 40 40" class="yw">${ball(pcol(p),16,mixOf(p).map(hex),{s:1})}</svg>`,'Color')+b('openP','info','Details',p.id)}</div>`:''}<button class="slst" data-a="set">${dkI('set')}<span>Account and settings</span>${dkN}</button>`);
+  sheet(`<h2>See more</h2>${p?`<div class="slg three">${b('rows','many',U(p)=='cm'?'Add length':'Add several')+b('goalS','goal','Set a goal','',p.goal?p.goal+U(p):'')+(stcOn(p)?b('stcBack','tap','Rows only'):stcCan(p)?b('stcGo','tap','Count stitches','',stcN(p)?stcN(p)+' sts':''):b('bcOpen','tap','Easy count'))+b('shoot','cam','Count by photo')+b('yc',`<svg viewBox="-20 -20 40 40" class="yw">${ball(pcol(p),16,mixOf(p).map(hex),{s:1})}</svg>`,'Color')+b('openP','info','Details',p.id)}</div>`:''}<button class="slst" data-a="set">${dkI('set')}<span>Account and settings</span>${dkN}</button>`);
   paint($('#sheet'));
   nwDot()
  }
@@ -2447,7 +2441,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>Account and settings</h2>${nwNew()||vcTx()?`<div class="grp">${nwNew()?NWR():''}${vcTx()?VCR():''}</div>`:''}<div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'Guest')}</b><small>${S.acct?`Logged in as ${esc(S.acct)}`:'Not logged in yet'}</small></span></div>${S.town?gon('nameS','Change name','Your name in Knitwood, one change only'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','See home key')+gon('twLeave','Move out of Knitwood','Leave your house and move out'):''}</div>
  <h3>While knitting</h3><div class="grp">${grw('Ask if I logged my rows','When no rows are added for a while',pick('opt.ask',o.ask,[[0,'Off'],[20,'20 min'],[30,'30 min'],[60,'1 hour']]))}${grw('Wrist break reminder','While the screen is on',pick('opt.brk',o.brk,[[0,'Off'],[20,'20 min'],[40,'40 min'],[60,'1 hour']]))}${rsRow(o)}${swr('opt.hap',o.hap!==false,'Buzz on tap')}${S.town?swr('opt.fm',o.fm!==false,'Get notes from Coco residents'):''}${gon('alSheet','Alarm','You can also tap the wall clock')}${gon('snd','Sound','Music, background, needles')}${htRow()}</div>
  <h3>Knitwood village</h3><div class="grp">${swr('opt.mm',o.mm!==false,'Show mini map')}${swr('opt.ch',o.ch!==false,'Show what others say')}${S.blk?.length?gon('tkList','People you muted',`${S.blk.length} here`):''}</div>
- <h3>App</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${NW.own?gon('nwW','Write a notice','Only you can see this'):''}${gon('tpRe','Show the tips again','Shows each tab\'s tips one by one again')}${gon('prv','Privacy','What we save and who can see it')}${grw('Language','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','Put a widget on the home screen','Count a row without opening the app'):'':(AND?'':gon('install','Install on home screen','Opens right away, like an app'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','Install the app','Widgets and a knitting timer notification'):''}<details class="gr fz"><summary>Save separately as a file</summary><p class="muted">${S.backup?`Last saved: ${dk(S.backup)}`:'Apart from your account, you can also save all your records as a single file.'}</p><div class="row"><button class="btn" data-a="backup">Save as file</button><button class="btn" data-a="restore">Load</button></div><button class="btn wd" data-a="snaps">Go back a few days</button></details></div><p class="muted ver">${'Knitwood'} 244</p>`)
+ <h3>App</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${NW.own?gon('nwW','Write a notice','Only you can see this'):''}${gon('tpRe','Show the tips again','Shows each tab\'s tips one by one again')}${gon('prv','Privacy','What we save and who can see it')}${grw('Language','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','Put a widget on the home screen','Count a row without opening the app'):'':(AND?'':gon('install','Install on home screen','Opens right away, like an app'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','Install the app','Widgets and a knitting timer notification'):''}<details class="gr fz"><summary>Save separately as a file</summary><p class="muted">${S.backup?`Last saved: ${dk(S.backup)}`:'Apart from your account, you can also save all your records as a single file.'}</p><div class="row"><button class="btn" data-a="backup">Save as file</button><button class="btn" data-a="restore">Load</button></div><button class="btn wd" data-a="snaps">Go back a few days</button></details></div><p class="muted ver">${'Knitwood'} 245</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -3309,6 +3303,7 @@ function tpDraw(e,L,i){
  let[q,h,t]=L[i];
  const o=document.querySelector('#view '+q);
  if(o&&q=='.fb.pri'&&!o.querySelector('.dot')){h='Move in';t='Tap to get your own house'}
+ if(q=='.yb'&&stcOn(cur())){h='Count the first row by stitches';t='Tap once for each stitch. To skip it, tap “Just add 1 row” above'}
  if(!o)return tpEnd();
  const pg=tab!='home'&&tab!='town';
  let r=o.getBoundingClientRect();

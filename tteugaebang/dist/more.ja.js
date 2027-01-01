@@ -558,7 +558,7 @@ Object.assign(A,{
  planS,
  ttS:ttSheet,
  ttSm:ttSmall,
- ttGo(){close();tab='home';render();toast('編めたら、​真ん​中の​毛糸玉を​ポンと​押してください')},
+ ttGo(){close();tab='home';render();toast(stcOn(cur())?'編み終わったら​「1段できた」を​押してください':'編めたら、​真ん​中の​毛糸玉を​ポンと​押してください')},
  ttWt(){
   const p=cur();
   if(!p)return;

@@ -558,7 +558,7 @@ Object.assign(A,{
  planS,
  ttS:ttSheet,
  ttSm:ttSmall,
- ttGo(){close();tab='home';render();toast('다 뜨면 가운데 실뭉치를 톡 눌러 주세요')},
+ ttGo(){close();tab='home';render();toast(stcOn(cur())?'다 뜨면 ‘1단 했어요’를 눌러 주세요':'다 뜨면 가운데 실뭉치를 톡 눌러 주세요')},
  ttWt(){
   const p=cur();
   if(!p)return;

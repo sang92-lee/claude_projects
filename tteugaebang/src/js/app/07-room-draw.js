@@ -388,11 +388,14 @@ async function paint(root){
  for(const s of root.querySelectorAll('svg[viewBox^="-"]')){
   const r=s.getBoundingClientRect();
   if(!r.width)continue;
+  // 긴 폰에서는 단추 줄이 커져 있다(zoom). 커진 크기를 그대로 적으면 한 번 더 커지므로 원래 크기로 되돌려 적는다
+  let z=1;
+  for(let e=s;e&&e.nodeType==1;e=e.parentElement)z*=+getComputedStyle(e).zoom||1;
   try{
    const c=await bake(s.outerHTML.replace(/\sxmlns="[^"]*"/,''),r.width*dpr(),r.height*dpr());
    c.className=s.getAttribute('class')||'';
-   c.style.width=r.width+'px';
-   c.style.height=r.height+'px';
+   c.style.width=r.width/z+'px';
+   c.style.height=r.height/z+'px';
    c.setAttribute('aria-hidden','true');
    s.replaceWith(c)
   }catch(e){s.style.visibility='visible'}

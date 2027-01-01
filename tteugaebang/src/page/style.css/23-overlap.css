@@ -72,14 +72,14 @@
 .home .dock .acts{position:absolute;left:0;right:0;bottom:8px;margin:0;padding:0 14px;display:grid;grid-template-columns:1fr 124px 1fr;align-items:start;pointer-events:none}
 .home .dock .acts>button{pointer-events:auto;margin:0}
 .home .dock .acts .yb{grid-column:2;gap:7px}
-.home .dock .acts .tb.tb{grid-column:3;margin-top:12px;gap:5px;min-width:72px}
-.home .dock .acts .tb>i{width:68px;height:68px;background:var(--soft);box-shadow:none}
+.home .dock .acts .tb.tb{grid-column:3;margin-top:15.5px;gap:5px;min-width:72px}
+.home .dock .acts .tb>i{width:61px;height:61px;background:var(--soft);box-shadow:none}
 .home .dock .acts .tb.on>i{background:#2F7D55;color:#fff;font:700 19px/1 var(--f);font-style:normal;padding:0}
 .home .dock .acts>button>span{background:none;box-shadow:none}
 .home .dock .acts .tb>span{padding:0 4px;white-space:nowrap}
 .home .dock.stcw .acts .yb span{background:#C24D6B}
-.home .dock .hc>[data-a=dec],.home .dock .stc-go{position:absolute;left:calc(14px + (100% - 152px)/4 - 30px);bottom:61px;width:60px;height:60px;border-radius:50%;margin:0;font-size:19px}
-.home .dock .stc-go{width:72px;left:calc(14px + (100% - 152px)/4 - 36px);border-radius:24px;font-size:13px}
+.home .dock .hc>[data-a=dec],.home .dock .stc-go{position:absolute;left:calc(14px + (100% - 152px)/4 - 30.5px);bottom:53.5px;width:61px;height:61px;border-radius:50%;margin:0;font-size:19px}
+.home .dock .stc-go{font-size:11.5px;line-height:15px;letter-spacing:-.05em;padding:0 1px}
 .home .dock .acts .fst{bottom:calc(100% + 1px)}
 /* 코 세는 중: 이름 줄과 막대 자리에 +5코 줄과 바늘 */
 .home .dock .stcin .hc{height:calc(var(--n) - 20px)}
@@ -103,9 +103,9 @@
 .sdb{padding-top:2px;gap:2px}.sdb i:not(.nwn){width:40px;height:40px}
 .home .dock .num.num{font-size:72px!important}.home .dock .num[data-l="3"]{font-size:62px!important}
 .home .dock .acts{bottom:5px;grid-template-columns:1fr 96px 1fr}.home .dock .acts .yb{gap:5px}
-.home .dock .acts .tb.tb{margin-top:4px;gap:3px}.home .dock .acts .tb>i{width:56px;height:56px}.home .dock .acts .tb.on>i{font-size:17px}
-.home .dock .hc>[data-a=dec]{left:calc(14px + (100% - 124px)/4 - 27px);bottom:46px;width:54px;height:54px;font-size:18px}
-.home .dock .stc-go{left:calc(14px + (100% - 124px)/4 - 34px);bottom:50px;width:68px;height:46px;font-size:12.5px;line-height:16px}
+.home .dock .acts .tb.tb{margin-top:5px;gap:3px}.home .dock .acts .tb>i{width:52px;height:52px}.home .dock .acts .tb.on>i{font-size:17px}
+.home .dock .hc>[data-a=dec]{left:calc(14px + (100% - 124px)/4 - 26px);bottom:45px;width:52px;height:52px;font-size:18px}
+.home .dock .stc-go{left:calc(14px + (100% - 124px)/4 - 26px);bottom:45px;width:52px;height:52px;font-size:11px;line-height:13px;letter-spacing:-.07em}
 .home .dock .stcin .hc,.home .dock .stcin .stc-n{height:54px}.home .dock .stcin .stc-n b{line-height:54px}
 .home .dock .stcin .stc-s{height:22px}.dock .stc-s svg{height:21px}
 }
@@ -115,7 +115,7 @@
 .sdb i:not(.nwn){width:36px;height:36px}.sdb{gap:1px}
 .home .dock .num.num{font-size:62px!important}.home .dock .num[data-l="3"]{font-size:54px!important}.home .dock .num[data-l="4"]{font-size:44px!important}
 .home .dock .acts{bottom:3px}
-.home .dock .hc>[data-a=dec]{bottom:44px}.home .dock .stc-go{bottom:48px}
+.home .dock .hc>[data-a=dec],.home .dock .stc-go{bottom:41px}
 .home .dock .stcin .hc,.home .dock .stcin .stc-n{height:46px}.home .dock .stcin .stc-n b{line-height:46px}
 .home .dock .card.nw0{padding:0 20px;justify-content:flex-start;padding-top:12px}.home .dock .card.nw0 h2{padding:0 50px;font-size:18px;line-height:24px}.home .dock .card.nw0 p{margin:4px 0 9px;padding:0 50px;font-size:13.5px;line-height:19px}
 /* 낮은 폰: 바늘 그림은 접고, 메모는 한 줄 */
@@ -143,7 +143,7 @@
 .home .talk{left:calc(10px + env(safe-area-inset-left))}
 .home .dock{--b:46px;--n:70px;--m:32px;left:var(--rw,320px);top:0;height:auto;border-radius:0;padding-right:env(safe-area-inset-right)}
 .home .dock.hx{--n:58px;--m:28px}
-.home .dock .acts{bottom:8px}.home .dock .hc>[data-a=dec]{bottom:49px}.home .dock .stc-go{bottom:53px}
+.home .dock .acts{bottom:8px}.home .dock .hc>[data-a=dec],.home .dock .stc-go{bottom:48px}
 }
 /* 더 보기 창 */
 .slg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 8px}
@@ -160,7 +160,7 @@
 @media(max-height:480px) and (orientation:landscape){.slg button{min-height:70px;padding:7px 3px;gap:3px;border-radius:16px}.slg,.slg.three{gap:6px;margin-bottom:6px}}
 
 /* 긴 폰: 남는 높이만큼 아래 단추 셋을 키운다 */
-@media(min-height:701px) and (orientation:portrait){.home .dock .acts,.home .dock .hc>[data-a=dec]{zoom:calc(1 + var(--ex,0)*.0036)}}
+@media(min-height:701px) and (orientation:portrait){.home .dock .acts,.home .dock .hc>[data-a=dec],.home .dock .stc-go{zoom:calc(1 + var(--ex,0)*.0036)}}
 /* 뜨는 중에는 왼쪽에 시간이 길게 나온다: 종류 이름은 눌러서 여는 창에서 본다 */
 .dock .dst.on+.card .pcv .pcn .pck.pck{display:none}
 @media(orientation:portrait) and (max-width:430px){:root:is([lang=en],[lang=ja]) .dock .dst.on+.card .pcv:not(.nw) .pci{display:none}:root:is([lang=en],[lang=ja]) .dst.on{gap:7px}:root:is([lang=en],[lang=ja]) .dst.on .ts{font-size:14px;gap:6px}:root:is([lang=en],[lang=ja]) .dst.on .tm{font-size:22px}}
@@ -180,3 +180,10 @@
 .slst .nwn{margin:0}
 .home .room :is(.talk,.rbt button,.inst){background:color-mix(in srgb,var(--hc) 82%,transparent);box-shadow:none}
 .home .room .talk small{color:var(--hi)}
+/* 목표 막대와 실뭉치 사이를 띄운다 */
+@media(min-height:701px) and (orientation:portrait){.home .dock .acts{bottom:4px}.home .dock .acts .yb{gap:4px}}
+@media(max-height:600px) and (orientation:portrait){.home .dock .acts .yb{gap:3px}}
+/* 뜨숲의 앉기·들어가기 단추: 오른쪽 엄지 자리. 누워 있는 화면은 낮아서 그대로 */
+@media(orientation:portrait){.town:not(.chat) .twe{bottom:clamp(150px,31vh,270px)}.town .twe{max-width:calc(50% - 40px);padding:7px 16px;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:19px}}
+@media(max-height:700px){:root[lang=ja] .home .dock .stc-go{font-size:10px}}
+:root[lang=ja] .home .dock .stc-go{letter-spacing:-.08em}

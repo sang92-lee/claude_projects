@@ -591,7 +591,7 @@ const dRead=t=>{
 let got=null;
 function dHello(g){
  got=g;
- sheet(`<div style="text-align:center"><h2 style="padding:0 40px">${esc(g.n)} came to visit</h2><svg viewBox="-68 -162 136 178" width="190" style="margin:auto;display:block">${doodle(g.k,{yarn:'#8FB3CC',len:20})}</svg><p class="muted">Welcome them in and they'll join your blanket friends and knit with you.</p><button class="btn main" style="width:100%" data-a="dTake">Knit together</button></div>`)
+ sheet(`<div style="text-align:center"><h2 style="padding:0 40px">${esc(g.n)} came to visit</h2><svg viewBox="-68 -162 136 178" width="190" style="margin:auto;display:block">${doodle(g.k,{yarn:'#8FB3CC',len:20})}</svg><p class="muted">Keep it and you can pick this Wiggly under Decorate.</p><button class="btn main" style="width:100%" data-a="dTake">Keep</button></div>`)
 }
 function dHash(){
  const g=dRead(location.hash);
@@ -679,22 +679,22 @@ Object.assign(WA,{
   dCopy(u)
  },
  dGet(){
-  sheet(`<h2>Get a friend's drawing</h2><p class="muted">Paste the link your friend sent you here. If you installed the app on your home screen, this is the way to get it.</p><textarea id="dpaste" rows="4" style="width:100%;font-size:16px" aria-label="Link from your friend"></textarea><button class="btn main" style="width:100%;margin-top:12px" data-a="dPaste">Get</button>${S.pals.length?`<p class="pl" style="margin-top:20px">Visiting friends (tap to send home)</p><div class="pick">${S.pals.map((d,i)=>`<button type="button" class="cr" data-a="dBye" data-id="${i}">${dFace(d.k)}${esc(d.n)}</button>`).join('')}</div>`:''}`)
+  sheet(`<h2>Get a friend's drawing</h2><p class="muted">Paste the link your friend sent you here. If you installed the app on your home screen, this is the way to get it.</p><textarea id="dpaste" rows="4" style="width:100%;font-size:16px" aria-label="Link from your friend"></textarea><button class="btn main" style="width:100%;margin-top:12px" data-a="dPaste">Get</button>${S.pals.length?`<p class="pl" style="margin-top:20px">Received earlier (tap to open)</p><div class="pick">${S.pals.map((d,i)=>`<button type="button" class="cr" data-a="dOld" data-id="${i}">${dFace(d.k)}${esc(d.n)}</button>`).join('')}</div>`:''}`)
  },
  dPaste(){const g=dRead($('#dpaste').value);g?dHello(g):toast('That\'s not a Knitwood drawing link')},
  dTake(){
   if(!got)return;
+  const has=S.doos.some(d=>d.k==got.k);
+  if(!has&&S.doos.length>23)return toast('You can keep up to 24 drawings. Please delete one you don\'t use');
   S.pals=S.pals.filter(d=>d.k!=got.k);
-  S.pals.unshift(got);
-  S.pals=S.pals.slice(0,12);
-  if(!S.room.crowd)S.room.crowd=4;
+  if(!has)S.doos.push({k:got.k,n:got.n});
   save();
   close();
   render();
-  toast(`${got.n} has settled in`);
+  toast(`You can now pick ${got.n} under Decorate`);
   got=null
  },
- dBye(i,e,el){if(!twice(el,'Tap again'))return;S.pals.splice(+i,1);save();render();A.dGet()}
+ dOld(i){const d=S.pals[+i];if(d)dHello(d)}
 });
 /* ---------- 쉽게 만들기: 몸, 얼굴, 장식을 골라 붙인다 ---------- */
 // 얼굴은 두 눈 사이 가운데가 0,0이고 눈은 좌우 15만큼 떨어져 있다. [종류, 색, 굵기, 점들]

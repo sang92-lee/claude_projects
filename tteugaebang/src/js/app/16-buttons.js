@@ -182,7 +182,8 @@ const A={
   el.setAttribute('aria-checked',v);
   save();
   hap(v?'ok':'tick');
-  if(b=='clk')sound();
+  if(b=='clk'){sndPv=v;sound()}
+  if(b=='sr')sound();
   if(b=='loud')aud();
   if(b=='tick'&&v)tick(1);if(b=='fx'&&v)fx('pick')
  },
@@ -197,7 +198,7 @@ const A={
   else if(/^\d+$/.test(v))v=+v;
   S[a][b]=v;
   save();
-  if(a=='opt'){if(b=='mus'||b=='amb'||b=='clk')sound();if(b=='solo')render();return}
+  if(a=='opt'){if(b=='mus'||b=='amb'||b=='clk'){if(v!='none'&&!S.timer&&!S.opt.sr){S.opt.sr=true;save();$('[data-a=sw][data-id="opt.sr"]')?.setAttribute('aria-checked','true')}sound()}if(b=='solo')render();return}
   const s=$('#sheet').scrollTop;
   render();
   if(tab!='home'||view)room();

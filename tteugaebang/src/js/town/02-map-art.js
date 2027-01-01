@@ -182,6 +182,7 @@ async function wood(f,force){
   T.last=Math.max(8,r.last);
   T.err=0;
   T.woods.set(f,{at:Date.now(),m:new Map(r.l.map(h=>[h.s,h])),lw:s&&woodLv()===s?s:null});
+  for(const h of r.l)h.lv?LV.aw.add(h.id):LV.m.has(h.id)||LV.aw.delete(h.id);
   if(S.town?.f==f)nbSee(r.l);
   if(T.woods.size>14)T.woods.delete(T.woods.keys().next().value);
   if(S.town){twDot(r.gift);palN(r.rq);palCnt(r.fn);T.ml=(r.ml||0)+fmNew()}

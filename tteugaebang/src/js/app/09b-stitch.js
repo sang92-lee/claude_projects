@@ -35,7 +35,7 @@ function stcNudge(){
 const stcA={
  stcGo(){const p=cur();if(!stcCan(p))return;stcSet(p,stcN(p));stcEd='';save();panel()},
  // 단만 세기: 언제든 한 번에 끈다. 센 코는 남는다
- stcBack(){const p=cur();if(!p)return;stcSet(p,stcN(p),-1);stcEd='';save();panel()},
+ stcBack(){const p=cur();if(!p)return;stcSet(p,stcN(p),-1);stcEd='';save();if($('#sheet').open)close();panel()},
  stcPlus:n=>stcAdd(+n),
  // 1단 했어요, 그냥 1단 세기. 센 코는 남겨 둬서 −1 로 돌아오면 이어 셀 수 있다
  stcDone(){const p=cur();if(!stcOn(p))return;stcSet(p,stcN(p),-1);stcEd='';bump(p,1)},
@@ -93,7 +93,6 @@ function stcPanel(el,p){
  if(!$('.stc-n',c)){
   // 세는 동안에는 단 숫자를 숨기고 그 자리에 코를 크게 보인다
   $('.num',hc).insertAdjacentHTML('afterend','<button class="stc-n" data-a="stcEdit" data-id="n" aria-live="polite" aria-label="지금까지 센 코, 눌러서 적기"><b></b><small></small></button>');
-  hc.insertAdjacentHTML('beforeend','<button class="rd2 stc-o" data-a="stcBack">단만<br>세기</button>');
   hc.insertAdjacentHTML('afterend','<div class="stc-d"><button data-a="stcPlus" data-id="5">+5코</button><button data-a="stcPlus" data-id="10"></button><button class="stc-x" data-a="stcDone"></button><button class="stc-ok" data-a="stcDone">1단 했어요</button></div><div class="stc-s"></div>')
  }
  // 숫자 적는 칸: 창을 띄우지 않고 숫자 자리에서 바로 적는다

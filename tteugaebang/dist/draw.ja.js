@@ -591,7 +591,7 @@ const dRead=t=>{
 let got=null;
 function dHello(g){
  got=g;
- sheet(`<div style="text-align:center"><h2 style="padding:0 40px">${esc(g.n)}が​遊びに​来ました</h2><svg viewBox="-68 -162 136 178" width="190" style="margin:auto;display:block">${doodle(g.k,{yarn:'#8FB3CC',len:20})}</svg><p class="muted">迎えると、​ブランケット仲間の​席に​来ていっしょに​編みます。</p><button class="btn main" style="width:100%" data-a="dTake">いっしょに編む</button></div>`)
+ sheet(`<div style="text-align:center"><h2 style="padding:0 40px">${esc(g.n)}が​遊びに​来ました</h2><svg viewBox="-68 -162 136 178" width="190" style="margin:auto;display:block">${doodle(g.k,{yarn:'#8FB3CC',len:20})}</svg><p class="muted">受け取ると、​「かざる」で​この​もぞっこを​選べます。</p><button class="btn main" style="width:100%" data-a="dTake">受け取る</button></div>`)
 }
 function dHash(){
  const g=dRead(location.hash);
@@ -679,22 +679,22 @@ Object.assign(WA,{
   dCopy(u)
  },
  dGet(){
-  sheet(`<h2>友だちの​絵を​受け取る</h2><p class="muted">友だちが​送ってくれた​リンクを​ここに​貼りつけてください。​ホーム画面に​追加した​アプリでは、​この​方法で​受け取ります。</p><textarea id="dpaste" rows="4" style="width:100%;font-size:16px" aria-label="友だちが送ったリンク"></textarea><button class="btn main" style="width:100%;margin-top:12px" data-a="dPaste">受け取る</button>${S.pals.length?`<p class="pl" style="margin-top:20px">遊びに​来た​友だち​（押すと​お見送り）</p><div class="pick">${S.pals.map((d,i)=>`<button type="button" class="cr" data-a="dBye" data-id="${i}">${dFace(d.k)}${esc(d.n)}</button>`).join('')}</div>`:''}`)
+  sheet(`<h2>友だちの​絵を​受け取る</h2><p class="muted">友だちが​送ってくれた​リンクを​ここに​貼りつけてください。​ホーム画面に​追加した​アプリでは、​この​方法で​受け取ります。</p><textarea id="dpaste" rows="4" style="width:100%;font-size:16px" aria-label="友だちが送ったリンク"></textarea><button class="btn main" style="width:100%;margin-top:12px" data-a="dPaste">受け取る</button>${S.pals.length?`<p class="pl" style="margin-top:20px">前に​受け取った​絵（押すと​開きます）</p><div class="pick">${S.pals.map((d,i)=>`<button type="button" class="cr" data-a="dOld" data-id="${i}">${dFace(d.k)}${esc(d.n)}</button>`).join('')}</div>`:''}`)
  },
  dPaste(){const g=dRead($('#dpaste').value);g?dHello(g):toast('あみもりの​絵の​リンクでは​ありません')},
  dTake(){
   if(!got)return;
+  const has=S.doos.some(d=>d.k==got.k);
+  if(!has&&S.doos.length>23)return toast('絵は​24枚まで​入れておけます。​使わない​絵を​1枚消してください');
   S.pals=S.pals.filter(d=>d.k!=got.k);
-  S.pals.unshift(got);
-  S.pals=S.pals.slice(0,12);
-  if(!S.room.crowd)S.room.crowd=4;
+  if(!has)S.doos.push({k:got.k,n:got.n});
   save();
   close();
   render();
-  toast(`${got.n}が​席に​着きました`);
+  toast(`${got.n}を​「かざる」で​選べます`);
   got=null
  },
- dBye(i,e,el){if(!twice(el,'もう一度'))return;S.pals.splice(+i,1);save();render();A.dGet()}
+ dOld(i){const d=S.pals[+i];if(d)dHello(d)}
 });
 /* ---------- 쉽게 만들기: 몸, 얼굴, 장식을 골라 붙인다 ---------- */
 // 얼굴은 두 눈 사이 가운데가 0,0이고 눈은 좌우 15만큼 떨어져 있다. [종류, 색, 굵기, 점들]

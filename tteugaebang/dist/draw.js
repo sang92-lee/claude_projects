@@ -591,7 +591,7 @@ const dRead=t=>{
 let got=null;
 function dHello(g){
  got=g;
- sheet(`<div style="text-align:center"><h2 style="padding:0 40px">${esc(g.n)} 놀러 왔어요</h2><svg viewBox="-68 -162 136 178" width="190" style="margin:auto;display:block">${doodle(g.k,{yarn:'#8FB3CC',len:20})}</svg><p class="muted">받아주면 담요 친구들 자리에 와서 같이 떠요.</p><button class="btn main" style="width:100%" data-a="dTake">같이 뜨기</button></div>`)
+ sheet(`<div style="text-align:center"><h2 style="padding:0 40px">${esc(g.n)} 놀러 왔어요</h2><svg viewBox="-68 -162 136 178" width="190" style="margin:auto;display:block">${doodle(g.k,{yarn:'#8FB3CC',len:20})}</svg><p class="muted">받아 두면 꾸미기에서 이 꼬물이를 골라 뜰 수 있어요.</p><button class="btn main" style="width:100%" data-a="dTake">받아 두기</button></div>`)
 }
 function dHash(){
  const g=dRead(location.hash);
@@ -679,22 +679,22 @@ Object.assign(WA,{
   dCopy(u)
  },
  dGet(){
-  sheet(`<h2>친구 그림 받기</h2><p class="muted">친구가 보낸 링크를 여기에 붙여넣어 주세요. 홈 화면에 설치한 앱에서는 이렇게 받아야 해요.</p><textarea id="dpaste" rows="4" style="width:100%;font-size:16px" aria-label="친구가 보낸 링크"></textarea><button class="btn main" style="width:100%;margin-top:12px" data-a="dPaste">받기</button>${S.pals.length?`<p class="pl" style="margin-top:20px">놀러 온 친구들 (누르면 돌려보내요)</p><div class="pick">${S.pals.map((d,i)=>`<button type="button" class="cr" data-a="dBye" data-id="${i}">${dFace(d.k)}${esc(d.n)}</button>`).join('')}</div>`:''}`)
+  sheet(`<h2>친구 그림 받기</h2><p class="muted">친구가 보낸 링크를 여기에 붙여넣어 주세요. 홈 화면에 설치한 앱에서는 이렇게 받아야 해요.</p><textarea id="dpaste" rows="4" style="width:100%;font-size:16px" aria-label="친구가 보낸 링크"></textarea><button class="btn main" style="width:100%;margin-top:12px" data-a="dPaste">받기</button>${S.pals.length?`<p class="pl" style="margin-top:20px">전에 받은 그림 (누르면 다시 볼 수 있어요)</p><div class="pick">${S.pals.map((d,i)=>`<button type="button" class="cr" data-a="dOld" data-id="${i}">${dFace(d.k)}${esc(d.n)}</button>`).join('')}</div>`:''}`)
  },
  dPaste(){const g=dRead($('#dpaste').value);g?dHello(g):toast('뜨숲 그림 링크가 아니에요')},
  dTake(){
   if(!got)return;
+  const has=S.doos.some(d=>d.k==got.k);
+  if(!has&&S.doos.length>23)return toast('그림은 스물네 개까지 넣어 둘 수 있어요. 안 쓰는 그림을 하나 지워 주세요');
   S.pals=S.pals.filter(d=>d.k!=got.k);
-  S.pals.unshift(got);
-  S.pals=S.pals.slice(0,12);
-  if(!S.room.crowd)S.room.crowd=4;
+  if(!has)S.doos.push({k:got.k,n:got.n});
   save();
   close();
   render();
-  toast(`${got.n} 자리를 잡았어요`);
+  toast(`${got.n}, 꾸미기에서 고를 수 있어요`);
   got=null
  },
- dBye(i,e,el){if(!twice(el,'한 번 더'))return;S.pals.splice(+i,1);save();render();A.dGet()}
+ dOld(i){const d=S.pals[+i];if(d)dHello(d)}
 });
 /* ---------- 쉽게 만들기: 몸, 얼굴, 장식을 골라 붙인다 ---------- */
 // 얼굴은 두 눈 사이 가운데가 0,0이고 눈은 좌우 15만큼 떨어져 있다. [종류, 색, 굵기, 점들]

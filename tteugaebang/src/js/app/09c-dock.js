@@ -53,9 +53,8 @@ const dkA={
  dkMo(){
   const p=cur(),b=(a,i,t,id='',s='')=>`<button data-a="${a}"${id?` data-id="${id}"`:''}><i>${DKI[i]?dkI(i):i}</i><span>${t}</span>${s?`<small>${s}</small>`:''}${a=='set'?dkN:''}</button>`;
   smk('dkMo',A.dkMo);
-  sheet(`<h2>더 보기</h2>${p?`<div class="slg three">${b('rows','many',U(p)=='cm'?'길이 적기':'몰아서 적기')+b('goalS','goal','목표 정하기','',p.goal?p.goal+U(p):'')+b('bcOpen','tap','편하게 세기')+b('shoot','cam','사진으로 세기')+b('yc',`<svg viewBox="-20 -20 40 40" class="yw">${ball(pcol(p),16,mixOf(p).map(hex),{s:1})}</svg>`,'실 색')+b('openP','info','자세히',p.id)}</div>`:''}<div class="slg">${b('snd','snd','소리')+b('deco','pen','꾸미기','me')+b('dkSo',solo()?'two':'one',solo()?'같이 있기':'혼자 있기')+b('set','set','계정과 설정')}</div>`);
+  sheet(`<h2>더 보기</h2>${p?`<div class="slg three">${b('rows','many',U(p)=='cm'?'길이 적기':'몰아서 적기')+b('goalS','goal','목표 정하기','',p.goal?p.goal+U(p):'')+(stcOn(p)?b('stcBack','tap','단만 세기'):b('bcOpen','tap','편하게 세기'))+b('shoot','cam','사진으로 세기')+b('yc',`<svg viewBox="-20 -20 40 40" class="yw">${ball(pcol(p),16,mixOf(p).map(hex),{s:1})}</svg>`,'실 색')+b('openP','info','자세히',p.id)}</div>`:''}<button class="slst" data-a="set">${dkI('set')}<span>계정과 설정</span>${dkN}</button>`);
   paint($('#sheet'));
   nwDot()
- },
- dkSo(){close();A.solo()}
+ }
 };

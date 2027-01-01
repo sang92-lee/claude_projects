@@ -1085,7 +1085,9 @@ export class Forest {
   if (typeof d.k === 'string') { this.count(); ws.send(JSON.stringify({me: a.id})); }
   if ('p' in d && a.id && !a.r) {
     if (a.p) this.tell({p: [a.id, ...a.p]}, b => near(b.p || b.s, a.p), ws);
-   if (was && (!a.p || !near(was, a.p))) this.tell({b: a.id}, null, ws);
+   // aw: 눈에서만 사라졌고 숲에는 있다(멀리 걷는 중). 집 옆에 쉬는 모습을 세우지 않게 알려 준다
+   if (was && (!a.p || !near(was, a.p))) this.tell(a.p ? {b: a.id, aw: 1} : {b: a.id}, null, ws);
+   if (!was && a.p) this.tell({aw: a.id}, b => (b.p || b.s) && !near(b.p || b.s, a.p), ws);
   }
   const s = xy(d.s);
   if (s) {
@@ -1116,7 +1118,7 @@ export class Forest {
   say = o => { try { ws.send(JSON.stringify(o)); } catch (e) {} },
   bit = (x, o) => [o.id, o.n, o.k, o.c, o.cl, o.ac, ...x, (o.w && o.w[0] && o.w[0].c) || '', o.w && o.w[0] && /코바늘/.test(o.w[0].nd || '') ? 1 : 0];
   if ('r' in d) {
-   if (a.r) { this.tell({ro: a.id}, same(a.r), ws); a.r = null; a.rp = null; }
+   if (a.r) { this.tell({ro: a.id}, same(a.r), ws); a.r = null; a.rp = null; if (a.aw) { a.aw = 0; a.al = Date.now(); } }
    const T = typeof d.r === 'string' && this.H.get(d.r);
    if (!T) { ws.serializeAttachment(a); return; }
    if (!h || h.hid || T.hid || !(T.id === h.id || this.link(h, T) === 1)) { ws.serializeAttachment(a); return say({rx: 'no'}); }
@@ -1127,11 +1129,12 @@ export class Forest {
    }
    if (l.length >= 6) { ws.serializeAttachment(a); return say({rx: 'full'}); }
    const was = a.p;
+   a.aw = was || Date.now() - (a.al || 0) < 5e3 ? 1 : 0;
    a.r = T.id;
    a.rp = [160, 205];
    a.p = null;
    ws.serializeAttachment(a);
-   if (was) this.tell({b: h.id}, null, ws);
+   if (was) this.tell({b: h.id, aw: 1}, null, ws);
    say({rl: l, rid: T.id});
    this.tell({ri: bit(a.rp, h)}, same(T.id), ws);
    return;
@@ -1413,7 +1416,7 @@ export class Forest {
  webSocketError(ws) { this.bye(ws); }
  bye(ws) {
    const a = ws.deserializeAttachment();
-  try { ws.close(1000); } catch (e) {} if (a?.id && a.p) this.tell({b: a.id}, null, ws);
+  try { ws.close(1000); } catch (e) {} if (a?.id && (a.p || a.r)) this.tell({b: a.id}, null, ws);
   if (a?.id && a.r) this.tell({ro: a.id}, b => b.r === a.r, ws);
   this.count(ws);
  }
@@ -1522,8 +1525,9 @@ export class Forest {
    return out({all: this.H.size - bot, bot, on, f: [...m].sort((x, y) => x[0] - y[0]).slice(0, 400).map(([f, q]) => [f, ...q])});
   }
   if (G && p === 'wood') {
-   const f = num(u.searchParams.get('f'), 99999) || me?.f || 1, l = [];
-   for (const h of this.H.values()) if (h.f === f && this.open(h, me?.id)) l.push(this.card(h, t));
+   const f = num(u.searchParams.get('f'), 99999) || me?.f || 1, l = [], lv = new Set();
+   for (const w of this.socks()) { const b = w.deserializeAttachment(); if (b?.id && (b.p || b.r && b.aw)) lv.add(b.id); }
+   for (const h of this.H.values()) if (h.f === f && this.open(h, me?.id)) l.push(lv.has(h.id) ? {...this.card(h, t), lv: 1} : this.card(h, t));
    return out({
     f,
     l: l.sort((x, y) => x.s - y.s),

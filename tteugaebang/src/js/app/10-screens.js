@@ -11,7 +11,7 @@ function render(){
  const v=$('#view');
  lastLen=null;
  if(tab=='home'){
-  v.innerHTML=`<div class="home"><div class="room"><canvas data-a="poke" role="img" aria-label="꼬물이들이 큰 담요 하나를 같이 덮고 뜨개질을 하고 있다"></canvas><button class="talk" data-a="chat"></button><div class="inst" hidden></div><section class="now dock"></section></div></div>`;
+  v.innerHTML=`<div class="home"><div class="room"><canvas data-a="poke" role="img" aria-label="꼬물이들이 큰 담요 하나를 같이 덮고 뜨개질을 하고 있다"></canvas><button class="talk" data-a="chat"></button><div class="inst" hidden></div><div class="rbt"><button data-a="deco" data-id="me">${dkI('pen')}<span>꾸미기</span></button><button data-a="snd" aria-label="소리">${dkI('snd')}</button></div><section class="now dock"></section></div></div>`;
   fit();
   draw();
   rmKick();

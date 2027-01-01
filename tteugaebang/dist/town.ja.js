@@ -688,6 +688,7 @@ async function wood(f,force){
   T.last=Math.max(8,r.last);
   T.err=0;
   T.woods.set(f,{at:Date.now(),m:new Map(r.l.map(h=>[h.s,h])),lw:s&&woodLv()===s?s:null});
+  for(const h of r.l)h.lv?LV.aw.add(h.id):LV.m.has(h.id)||LV.aw.delete(h.id);
   if(S.town?.f==f)nbSee(r.l);
   if(T.woods.size>14)T.woods.delete(T.woods.keys().next().value);
   if(S.town){twDot(r.gift);palN(r.rq);palCnt(r.fn);T.ml=(r.ml||0)+fmNew()}
@@ -1536,7 +1537,7 @@ function twDraw(now){
    if(h.bot)lab.push(['ココの住民',l.x,l.y-4,10.5,'#F9DB92','#5A3650']);
    else if(nbIs(h))lab.push(['新しい​ご近所さん',l.x,l.y-4,10.5,'#F9DB92','#5A3650']);
    if(lit){const q=HDW[ho]||HDW[0];glow.push([l.x+q[0]*.94,l.y+q[1]*.94,50])}
-   if(!me&&!h.rest&&!LV.m.has(h.id)&&!T.camps.l.some(q=>q.some(v=>v.i==h.id))&&!(T.camp!=null&&T.pp?.some(v=>v.id==h.id))){
+   if(!me&&!h.rest&&!LV.m.has(h.id)&&!LV.aw.has(h.id)&&!T.camps.l.some(q=>q.some(v=>v.i==h.id))&&!(T.camp!=null&&T.pp?.some(v=>v.id==h.id))){
     const d=stand(f,s),
     ph=s*1.9+f,
     nz=napOf(s*7+f,!!on),

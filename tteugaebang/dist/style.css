@@ -1849,7 +1849,7 @@ form[data-f=p]>details.pmo:last-of-type{border-bottom:1px solid var(--line);marg
 .bub.sd{transform:none}
 .bub.sd:after{left:0;top:16px;bottom:auto}
 /* 판: --b 상태 줄, --n 단수 줄, --m 이름 줄 */
-.home .dock{--b:48px;--n:80px;--m:34px;--w:64px;top:auto;bottom:0;height:var(--dh,310px);box-sizing:border-box;padding:0;background:var(--hc);color:var(--hi);border-radius:28px 28px 0 0;overflow:hidden;pointer-events:auto}
+.home .dock{--b:calc(48px + var(--ex,0)*.1px);--n:calc(80px + var(--ex,0)*.2px);--m:calc(34px + var(--ex,0)*.1px);--w:64px;top:auto;bottom:0;height:var(--dh,310px);box-sizing:border-box;padding:0;background:var(--hc);color:var(--hi);border-radius:28px 28px 0 0;overflow:hidden;pointer-events:auto}
 /* 지금 뜨는 중인지 쉬는 중인지: 줄 전체가 초록이면 재는 중 */
 .dst{position:absolute;left:0;right:0;top:0;height:var(--b);box-sizing:border-box;display:flex;align-items:center;gap:10px;padding:0 18px;background:#F3E4E0;color:#6A525E;white-space:nowrap}
 .dst.on{background:#2F7D55;color:#fff}
@@ -1865,7 +1865,7 @@ form[data-f=p]>details.pmo:last-of-type{border-bottom:1px solid var(--line);marg
 .home .dock .pcv.pcv.pcv{position:absolute;right:0;top:calc(0px - var(--b));width:auto;height:var(--b);margin:0;padding:0 18px 0 6px;background:none;border-radius:0;display:grid;grid-template-columns:auto auto auto;align-content:center;align-items:baseline;justify-content:end;color:#6A525E}
 .dock .pcv.pcv:before{display:none}.dock .pcv.pcv:after{inset:0}.dock .pcv>.bk{display:none!important}
 .dock .pcv .pci{grid-row:1/3;align-self:center;width:26px;height:26px;margin:0 7px 0 0}
-.dock .pcv .pcn.pcn{grid-column:2/4;display:flex;gap:4px;margin:0;font:600 12px/15px var(--f);color:inherit}
+.dock .pcv .pcn.pcn{grid-column:2/4;display:flex;flex-direction:row;align-items:center;justify-content:flex-end;gap:4px;white-space:nowrap;margin:0;font:600 12px/15px var(--f);color:inherit}
 .dock .pcv .pcn .pck.pck{margin:0;font:600 12px/15px var(--f);color:inherit;background:none;padding:0}
 .dock .pcv b.pcv b,.home .dock .pcv b{margin:0;font-size:20px;line-height:22px;color:inherit}
 .home .dock .pcv small{margin:0 0 0 1px;font-size:12px;color:inherit}
@@ -1921,8 +1921,7 @@ form[data-f=p]>details.pmo:last-of-type{border-bottom:1px solid var(--line);marg
 .home .dock .acts .fst{bottom:calc(100% + 1px)}
 /* 코 세는 중: 이름 줄과 막대 자리에 +5코 줄과 바늘 */
 .home .dock .stcin .hc{height:calc(var(--n) - 20px)}
-.home .dock .stcin .sdb.mo{display:none}
-.home .dock .stcin .sdb.pt{height:52px;top:2px}.home .dock .stcin .sdb.pt span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.home .dock .stcin .sdb{height:52px;top:2px}.home .dock .stcin .sdb span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .home .dock .stcin .stc-n{flex:none;height:calc(var(--n) - 20px)}.home .dock .stcin .stc-n b{line-height:calc(var(--n) - 20px)}
 .home .dock .stcin .hc>[data-a=dec]{font-size:16px}
 .home .dock .stc-o{position:absolute;right:16px;top:8px;width:54px;height:44px;border-radius:22px}
@@ -1960,7 +1959,7 @@ form[data-f=p]>details.pmo:last-of-type{border-bottom:1px solid var(--line);marg
 /* 낮은 폰: 바늘 그림은 접고, 메모는 한 줄 */
 .home .dock .stcin .stc-s{display:none}
 .home .dock .mk .mark.go{-webkit-line-clamp:1}
-.home .dock .stcin .sdb.pt{height:44px;top:0}.home .dock .stc-o{top:1px}.home .dock .stcin .stc-d{margin-top:2px}
+.home .dock .stcin .sdb{height:44px;top:0}.home .dock .stcin .stc-d{margin-top:2px}
 .home .dock .mk .mark.mark{max-height:16px;overflow:hidden}
 .home .dock .dpl{line-height:20px;min-height:0;height:24px;padding-top:0;padding-bottom:0}
 }
@@ -1997,6 +1996,28 @@ form[data-f=p]>details.pmo:last-of-type{border-bottom:1px solid var(--line);marg
 .slg small{margin-top:-4px;font:600 12.5px/15px var(--f);color:var(--sub)}
 .slg .nwn{position:absolute;top:8px;right:calc(50% - 26px);margin:0}
 @media(max-height:480px) and (orientation:landscape){.slg button{min-height:70px;padding:7px 3px;gap:3px;border-radius:16px}.slg,.slg.three{gap:6px;margin-bottom:6px}}
+
+/* 긴 폰: 남는 높이만큼 아래 단추 셋을 키운다 */
+@media(min-height:701px) and (orientation:portrait){.home .dock .acts,.home .dock .hc>[data-a=dec]{zoom:calc(1 + var(--ex,0)*.0036)}}
+/* 뜨는 중에는 왼쪽에 시간이 길게 나온다: 종류 이름은 눌러서 여는 창에서 본다 */
+.dock .dst.on+.card .pcv .pcn .pck.pck{display:none}
+@media(orientation:portrait) and (max-width:430px){:root:is([lang=en],[lang=ja]) .dock .dst.on+.card .pcv:not(.nw) .pci{display:none}:root:is([lang=en],[lang=ja]) .dst.on{gap:7px}:root:is([lang=en],[lang=ja]) .dst.on .ts{font-size:14px;gap:6px}:root:is([lang=en],[lang=ja]) .dst.on .tm{font-size:22px}}
+@media(max-width:345px){:root:is([lang=en],[lang=ja]) .dst.on .ts{font-size:12px;gap:4px}:root:is([lang=en],[lang=ja]) .dst.on .tm{font-size:19px}}
+/* 방 오른쪽 위: 꾸미기, 소리 */
+.rbt{position:absolute;right:calc(100% - var(--rw,100%) + 10px);top:calc(10px + var(--st,0px));display:flex;gap:8px}
+.rbt button{min-width:44px;height:44px;border-radius:22px;padding:0 11px;display:flex;align-items:center;justify-content:center;gap:5px;background:var(--hc);color:var(--hi);box-shadow:var(--sd);font:600 14px var(--f);white-space:nowrap}
+.rbt button:has(span){padding:0 14px 0 11px}
+.rbt svg{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rbt button:active{transform:scale(.97)}
+.home .room .inst:not([hidden])~.rbt{top:calc(62px + var(--st,0px))}
+@media(max-width:345px){.home .room .inst:not([hidden])~.rbt{top:calc(110px + var(--st,0px))}}
+@media(max-width:400px){:root[lang=ja] .home .room .inst:not([hidden])~.rbt{top:calc(110px + var(--st,0px))}}
+@media(min-width:640px) and (max-height:480px) and (orientation:landscape){:root:is([lang=en],[lang=ja]) .home .room .inst:not([hidden])~.rbt{top:calc(110px + var(--st,0px))}}
+.slst{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:48px;margin:4px 0 0;color:var(--sub);font:600 14px/20px var(--f)}
+.slst svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.slst .nwn{margin:0}
+.home .room :is(.talk,.rbt button,.inst){background:color-mix(in srgb,var(--hc) 82%,transparent);box-shadow:none}
+.home .room .talk small{color:var(--hi)}
 /* 아이폰 설치 안내 */
 .iip{display:grid;place-items:center;border-radius:20px;background:var(--trk);overflow:hidden}
 .iip svg{display:block;width:100%;height:clamp(176px,calc(100dvh - 380px),300px)}

@@ -842,7 +842,12 @@ function sndMk(c,f,v){
  }).catch(()=>{sndW=0;return f(c,v)}).finally(()=>{w?.terminate();URL.revokeObjectURL(u)})
 }
 let mst,play={},sndN=0,sndQ=0;
-const sndOn=()=>!!S.timer||!!$('#sheet').open&&!!$('#snds');
+// opt.sr: 쉴 때도 음악과 배경을 낸다. 소리를 고르면 켜진다. sndPv: 쉬는 중에 바늘 소리를 켜 보면 창이 열린 동안만 들려준다
+let sndPv=0;
+const sndPk=()=>!!sndPv&&!!$('#sheet').open&&!!$('#snds');
+const sndOn=()=>!!S.timer||!!S.opt.sr||sndPk();
+// 앱을 새로 켠 뒤에는 화면을 한 번 눌러야 소리를 낼 수 있다
+addEventListener('pointerup',()=>{if(S.opt.sr&&!S.timer)sound()},{once:true});
 const setVol=()=>{if(mst)mst.gain.setTargetAtTime((S.opt.vol??60)/60,ac().currentTime,.05)};
 // 음악 한 겹, 배경 한 겹을 따로 튼다. 바뀔 때는 부드럽게 겹쳐 넘어간다
 // 진짜 녹음 (freesound, CC0). 앞뒤를 겹쳐 이어서 끊김 없이 돈다
@@ -867,9 +872,9 @@ async function sound(){
  const my=++sndN,
  on=sndOn()&&!(typeof dvOff!='undefined'&&dvOff),
  want={
-  mus:on?S.opt.mus||'piano':'none',
-  amb:typeof dvOff!='undefined'&&dvOff?'none':tab=='town'&&(T.camp!=null||T.amb)?(S.opt.cq?'none':campNow()):on?ambNow():'none',
-  clk:on&&S.opt.clk!==false?'knit':'none'
+  mus:on&&(S.timer||S.opt.sr)?S.opt.mus||'piano':'none',
+  amb:typeof dvOff!='undefined'&&dvOff?'none':tab=='town'&&(T.camp!=null||T.amb)?(S.opt.cq?'none':campNow()):on&&(S.timer||S.opt.sr)?ambNow():'none',
+  clk:on&&(S.timer||sndPk())&&S.opt.clk!==false?'knit':'none'
  };
  sndQ=want.mus!='none'||want.amb!='none'||want.clk!='none';
  aud();
@@ -954,7 +959,7 @@ let ckLp=0;
 function ckLoop(){
  let on=0;
  try{
- on=recBad&&S.opt.clk!==false&&!document.hidden&&sndOn();
+ on=recBad&&S.opt.clk!==false&&!document.hidden&&(S.timer||sndPk());
  if(on){
  if(!mst){const c=AC;if(!c)return;mst=c.createGain();mst.gain.value=(S.opt.vol??60)/60;mst.connect(c.destination)}
  const u=stitch(performance.now()/1000,!!S.timer).u;
@@ -971,11 +976,12 @@ function sndSheet(){
  const o=S.opt;
  // 처음 상태를 적어 둔다. 음악이나 배경을 바꿔도 효과음 스위치가 따라 바뀌지 않게
  o.fx??=fxOn();
+ sndPv=0;
  ac();
- sheet(`<div id="snds"><h2>소리</h2><p class="muted sbt">고르면 바로 들려요. 음악과 배경, 바늘 소리는 뜨는 동안에만 나와요.</p><div class="grp">${grw('음악','',pick('opt.mus',o.mus||'piano',[['none','없음'],['piano','피아노'],['box','오르골']]))}${grw('배경 소리','',pick('opt.amb',o.amb||'auto',[['auto','날씨대로'],['rain','빗소리'],['fire','장작불'],['none','없음']]))}</div><div class="grp">${swr('opt.clk',o.clk!==false,'뜨개바늘 소리','사각사각 은은하게')}${swr('opt.tick',o.tick,'단 셀 때 톡 소리')}${swr('opt.fx',fxOn(),'작은 효과음','문, 발소리, 줍는 소리, 쪽지 소리')}</div><div class="grp"><label class="gr vol"><b>소리 크기</b><input type="range" min="5" max="120" value="${o.vol??60}" data-vol="1"></label>${navigator.audioSession?swr('opt.loud',o.loud,'무음 모드에서도 듣기','켜면 다른 앱에서 듣던 소리는 멈춰요'):''}</div><button class="btn main wd" data-a="close">좋아요</button></div>`);
+ sheet(`<div id="snds"><h2>소리</h2><p class="muted sbt">고르면 바로 나오고, 창을 닫아도 계속 나와요.</p><div class="grp">${grw('음악','',pick('opt.mus',o.mus||'piano',[['none','없음'],['piano','피아노'],['box','오르골']]))}${grw('배경 소리','',pick('opt.amb',o.amb||'auto',[['auto','날씨대로'],['rain','빗소리'],['fire','장작불'],['none','없음']]))}${swr('opt.sr',!!o.sr,'쉴 때도 나오기','끄면 뜨는 동안에만 나와요')}</div><div class="grp">${swr('opt.clk',o.clk!==false,'뜨개바늘 소리','뜨는 동안 사각사각 은은하게')}${swr('opt.tick',o.tick,'단 셀 때 톡 소리')}${swr('opt.fx',fxOn(),'작은 효과음','문, 발소리, 줍는 소리, 쪽지 소리')}</div><div class="grp"><label class="gr vol"><b>소리 크기</b><input type="range" min="5" max="120" value="${o.vol??60}" data-vol="1"></label>${navigator.audioSession?swr('opt.loud',o.loud,'무음 모드에서도 듣기','켜면 다른 앱에서 듣던 소리는 멈춰요'):''}</div><button class="btn main wd" data-a="close">좋아요</button></div>`);
  sound()
 }
-$('#sheet').addEventListener('close',()=>sound());
+$('#sheet').addEventListener('close',()=>{sndPv=0;sound()});
 /* ---------- 작은 효과음: 문, 발소리, 줍기, 쪽지, 가구. 음원 없이 직접 만든다 ---------- */
 // 음악, 배경, 바늘 소리를 다 꺼 두고 조용히 쓰던 사람에게는 처음부터 꺼져 있다
 const fxOn=()=>!!(S.opt.fx??!(S.opt.mus=='none'&&S.opt.amb=='none'&&S.opt.clk===false));
@@ -1211,16 +1217,20 @@ const seatOf=w=>w=='me'?solo()?{x:196,y:0,z:soloZ()}:(m=>({...m,y:-6-(tgH()-116)
 const G={k:1,E:384,H:700,T:64};
 const landM=matchMedia('(min-width:640px) and (max-height:480px) and (orientation:landscape)');
 function fit(){
- const r=$('.room'),L=landM.matches,cw=document.documentElement.clientWidth,W=L?Math.round(Math.max(304,Math.min(400,cw*.44))):Math.min(cw,480),H=Math.min(innerHeight,L?999:1000)-($('#tabs').offsetHeight||66),d=dkH();
+ const r=$('.room'),L=landM.matches,cw=document.documentElement.clientWidth,W=L?Math.round(Math.max(304,Math.min(400,cw*.44))):Math.min(cw,480),H=Math.min(innerHeight,L?999:1000)-($('#tabs').offsetHeight||66),dh=dkH();
  G.k=W/390;G.H=H;
+ // 긴 폰에서 남는 높이(56 까지)는 방을 비워 두지 않고 판에 준다: 방은 그만큼 올라가고 판의 단추가 커진다
+ const ex=L||innerHeight<=700?0:Math.round(Math.max(0,Math.min(56,H-dh-456*G.k))),d=dh+ex;
  // 담요 끝선: 판 위로 이름표와 늘어진 편물이 들어갈 64 를 남긴다
  G.E=L?H/G.k-62:Math.max(150,Math.min(430,(H-d)/G.k-64));
  if(!r)return;
  r.style.height=H+'px';
  r.style.setProperty('--dh',d+'px');
+ r.style.setProperty('--ex',ex);
  L?r.style.setProperty('--rw',W+'px'):r.style.removeProperty('--rw');
  const b=r.querySelector('.talk');
- G.T=((b?.offsetHeight?b.offsetTop+b.offsetHeight:54)+5)/G.k
+ G.T=((b?.offsetHeight?b.offsetTop+b.offsetHeight:54)+5)/G.k;
+ wallFit()
 }
 // 구운 내 그림에서 머리 꼭대기와 오른쪽 끝(그림 단위). 그림마다 한 번만 잰다
 const artM=new WeakMap();
@@ -1522,7 +1532,7 @@ let skK='';
 setInterval(()=>{
  if(document.hidden)return;
  weather();
- if(T.camp==null&&S.timer&&play.amb&&play.amb.id!=ambNow())sound();
+ if(T.camp==null&&(S.timer||S.opt.sr)&&play.amb&&play.amb.id!=ambNow())sound();
  const k=skyHour()+skyNow();
  if(skK&&k!=skK&&tab=='home'&&!view)room();
  skK=k
@@ -1954,7 +1964,7 @@ function stcNudge(){
 const stcA={
  stcGo(){const p=cur();if(!stcCan(p))return;stcSet(p,stcN(p));stcEd='';save();panel()},
  // 단만 세기: 언제든 한 번에 끈다. 센 코는 남는다
- stcBack(){const p=cur();if(!p)return;stcSet(p,stcN(p),-1);stcEd='';save();panel()},
+ stcBack(){const p=cur();if(!p)return;stcSet(p,stcN(p),-1);stcEd='';save();if($('#sheet').open)close();panel()},
  stcPlus:n=>stcAdd(+n),
  // 1단 했어요, 그냥 1단 세기. 센 코는 남겨 둬서 −1 로 돌아오면 이어 셀 수 있다
  stcDone(){const p=cur();if(!stcOn(p))return;stcSet(p,stcN(p),-1);stcEd='';bump(p,1)},
@@ -2012,7 +2022,6 @@ function stcPanel(el,p){
  if(!$('.stc-n',c)){
   // 세는 동안에는 단 숫자를 숨기고 그 자리에 코를 크게 보인다
   $('.num',hc).insertAdjacentHTML('afterend','<button class="stc-n" data-a="stcEdit" data-id="n" aria-live="polite" aria-label="지금까지 센 코, 눌러서 적기"><b></b><small></small></button>');
-  hc.insertAdjacentHTML('beforeend','<button class="rd2 stc-o" data-a="stcBack">단만<br>세기</button>');
   hc.insertAdjacentHTML('afterend','<div class="stc-d"><button data-a="stcPlus" data-id="5">+5코</button><button data-a="stcPlus" data-id="10"></button><button class="stc-x" data-a="stcDone"></button><button class="stc-ok" data-a="stcDone">1단 했어요</button></div><div class="stc-s"></div>')
  }
  // 숫자 적는 칸: 창을 띄우지 않고 숫자 자리에서 바로 적는다
@@ -2092,11 +2101,10 @@ const dkA={
  dkMo(){
   const p=cur(),b=(a,i,t,id='',s='')=>`<button data-a="${a}"${id?` data-id="${id}"`:''}><i>${DKI[i]?dkI(i):i}</i><span>${t}</span>${s?`<small>${s}</small>`:''}${a=='set'?dkN:''}</button>`;
   smk('dkMo',A.dkMo);
-  sheet(`<h2>더 보기</h2>${p?`<div class="slg three">${b('rows','many',U(p)=='cm'?'길이 적기':'몰아서 적기')+b('goalS','goal','목표 정하기','',p.goal?p.goal+U(p):'')+b('bcOpen','tap','편하게 세기')+b('shoot','cam','사진으로 세기')+b('yc',`<svg viewBox="-20 -20 40 40" class="yw">${ball(pcol(p),16,mixOf(p).map(hex),{s:1})}</svg>`,'실 색')+b('openP','info','자세히',p.id)}</div>`:''}<div class="slg">${b('snd','snd','소리')+b('deco','pen','꾸미기','me')+b('dkSo',solo()?'two':'one',solo()?'같이 있기':'혼자 있기')+b('set','set','계정과 설정')}</div>`);
+  sheet(`<h2>더 보기</h2>${p?`<div class="slg three">${b('rows','many',U(p)=='cm'?'길이 적기':'몰아서 적기')+b('goalS','goal','목표 정하기','',p.goal?p.goal+U(p):'')+(stcOn(p)?b('stcBack','tap','단만 세기'):b('bcOpen','tap','편하게 세기'))+b('shoot','cam','사진으로 세기')+b('yc',`<svg viewBox="-20 -20 40 40" class="yw">${ball(pcol(p),16,mixOf(p).map(hex),{s:1})}</svg>`,'실 색')+b('openP','info','자세히',p.id)}</div>`:''}<button class="slst" data-a="set">${dkI('set')}<span>계정과 설정</span>${dkN}</button>`);
   paint($('#sheet'));
   nwDot()
- },
- dkSo(){close();A.solo()}
+ }
 };
 /* ---------- 화면 ---------- */
 const IC={
@@ -2111,7 +2119,7 @@ function render(){
  const v=$('#view');
  lastLen=null;
  if(tab=='home'){
-  v.innerHTML=`<div class="home"><div class="room"><canvas data-a="poke" role="img" aria-label="꼬물이들이 큰 담요 하나를 같이 덮고 뜨개질을 하고 있다"></canvas><button class="talk" data-a="chat"></button><div class="inst" hidden></div><section class="now dock"></section></div></div>`;
+  v.innerHTML=`<div class="home"><div class="room"><canvas data-a="poke" role="img" aria-label="꼬물이들이 큰 담요 하나를 같이 덮고 뜨개질을 하고 있다"></canvas><button class="talk" data-a="chat"></button><div class="inst" hidden></div><div class="rbt"><button data-a="deco" data-id="me">${dkI('pen')}<span>꾸미기</span></button><button data-a="snd" aria-label="소리">${dkI('snd')}</button></div><section class="now dock"></section></div></div>`;
   fit();
   draw();
   rmKick();
@@ -2243,7 +2251,8 @@ function inst(){
  if(!e)return;
  const nv=!!window.TteuNative||/TteusupApp/.test(UA),mv=AND&&isApp()&&!nv&&!noInst,i=!isApp()&&!noInst,l=!S.acct;
  e.hidden=!i&&!l&&!mv;
- e.innerHTML=(l?'<button class="lg" data-a="acIn">로그인</button>':'')+(mv?'<button data-a="apk">위젯 되는 앱으로 옮기기</button><button class="nx" data-a="noinst" aria-label="설치 안내 닫기">×</button>':i?`<button data-a="${AND?'apk':'install'}">앱으로 설치</button><button class="nx" data-a="noinst" aria-label="설치 안내 닫기">×</button>`:'')
+ e.innerHTML=(l?'<button class="lg" data-a="acIn">로그인</button>':'')+(mv?'<button data-a="apk">위젯 되는 앱으로 옮기기</button><button class="nx" data-a="noinst" aria-label="설치 안내 닫기">×</button>':i?`<button data-a="${AND?'apk':'install'}">앱으로 설치</button><button class="nx" data-a="noinst" aria-label="설치 안내 닫기">×</button>`:'');
+ if(wallFit())draw()
 }
 window.onInstallReady=()=>{inst();if(/[?&]install/.test(location.search)&&!isApp())instSheet()};
 const SHARE='<svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>',
@@ -2405,7 +2414,7 @@ function decoS(t){
  if(t=='me'||t=='room')dcT=t;
  const r=S.room;
  sheet(`<div class="dhd"><h2>꾸미기</h2><div class="pv"><canvas id="pv" role="img" aria-label="지금 꾸민 모습"></canvas><button class="x" data-a="close" aria-label="닫기">×</button></div>${dcTabs(dcT)}</div>${dcT=='me'?`${dRow()}${isD(S.me.kind)?'':`<p class="pl">털 색</p>${pick('me.color',S.me.color,FURS.map((c,i)=>[c,['크림','회색','갈색','까망','하양','주황'][i],'sw']))}<p class="pl">스웨터</p>${pick('me.cloth',S.me.cloth,CLOTHS.map((c,i)=>[c,['하늘','장미','풀빛','버터','라벤더','우유'][i],'sw']))}<p class="pl">크기</p><div class="szs">${SZ.map(([k,n,lo,hi])=>`<label><span>${n}</span><input type="range" min="${lo}" max="${hi}" step="1" value="${S.me.sz?.[k]||CUTE[S.me.kind]?.[k]||100}" data-sz="${k}"></label>`).join('')}<div class="lkw"><button type="button" class="lkp" data-i="dice" data-a="szR">귀여운 크기 뽑기</button><button type="button" class="lkp" data-i="undo" data-a="sz0">처음 크기로</button></div></div>
- <p class="pl">꾸밈</p>${pick('me.acc',S.me.acc,Object.entries(ACCS))}`}`:`<p class="pl">벽 색 (낮에 보여요)</p>${pick('room.wall',r.wall,Object.keys(WALLS).map((k,i)=>[k,WALLN[i]||k]))}<p class="pl">창밖</p>${pick('room.sky',r.sky,[['auto','지금 날씨'],['clear','맑음'],['rain','비'],['snow',LANG=='en'?'Snow':LANG=='ja'?'雪':'눈']])}${r.sky=='auto'?`<p class="pl">어디 날씨로 할까요? (날씨 자료: Open-Meteo)</p><div class="pick">${[...CITY.map(c=>c[0]),'내 위치'].map(n=>`<button data-a="city" data-v="${n}" aria-pressed="${loc().n==n}">${n}</button>`).join('')}</div>`:''}<p class="pl">담요 친구들 (지금은 앱 속 친구들이에요)</p>${pick('room.crowd',r.crowd,[[0,'나 혼자'],[4,'조금'],[9,'적당히'],[13,'북적북적']])}
+ <p class="pl">꾸밈</p>${pick('me.acc',S.me.acc,Object.entries(ACCS))}`}`:`<p class="pl">벽 색 (낮에 보여요)</p>${pick('room.wall',r.wall,Object.keys(WALLS).map((k,i)=>[k,WALLN[i]||k]))}<p class="pl">창밖</p>${pick('room.sky',r.sky,[['auto','지금 날씨'],['clear','맑음'],['rain','비'],['snow',LANG=='en'?'Snow':LANG=='ja'?'雪':'눈']])}${r.sky=='auto'?`<p class="pl">어디 날씨로 할까요? (날씨 자료: Open-Meteo)</p><div class="pick">${[...CITY.map(c=>c[0]),'내 위치'].map(n=>`<button data-a="city" data-v="${n}" aria-pressed="${loc().n==n}">${n}</button>`).join('')}</div>`:''}
  ${[['garland','꼬마전구']].map(([k,n])=>`<p class="pl">${n}</p>${pick('room.'+k,r[k],[[true,'두기'],[false,'치우기']])}`).join('')}`}<div class="dcend"><button class="btn main" data-a="close">다 꾸몄어요</button></div>`);
  drawPv();
  pvKick();
@@ -2435,7 +2444,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>계정과 설정</h2>${nwNew()||vcTx()?`<div class="grp">${nwNew()?NWR():''}${vcTx()?VCR():''}</div>`:''}<div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'손님')}</b><small>${S.acct?`${esc(S.acct)} 계정으로 로그인했어요`:'아직 로그인하지 않았어요'}</small></span></div>${S.town?gon('nameS','이름 바꾸기','뜨숲에서 부르는 이름, 한 번만'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','집 열쇠 보기')+gon('twLeave','뜨숲에서 이사 가기','집을 비우고 나가요'):''}</div>
  <h3>뜨는 동안</h3><div class="grp">${grw('단 적었는지 물어보기','뜨는 중에 한동안 단을 안 적으면',pick('opt.ask',o.ask,[[0,'끄기'],[20,'20분'],[30,'30분'],[60,'1시간']]))}${grw('손목 쉬기 알림','화면을 켜둔 동안',pick('opt.brk',o.brk,[[0,'끄기'],[20,'20분'],[40,'40분'],[60,'1시간']]))}${rsRow(o)}${swr('opt.hap',o.hap!==false,'누를 때 톡 진동')}${S.town?swr('opt.fm',o.fm!==false,'코코 주민 쪽지 받기'):''}${gon('alSheet','알람','벽시계를 눌러도 열려요')}${gon('snd','소리','음악, 배경 소리, 바늘 소리')}${htRow()}</div>
  <h3>뜨숲 마을</h3><div class="grp">${swr('opt.mm',o.mm!==false,'작은 지도 보이기')}${swr('opt.ch',o.ch!==false,'다른 사람 말 보이기')}${S.blk?.length?gon('tkList','말을 안 보는 사람',`${S.blk.length}명`):''}</div>
- <h3>앱</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${NW.own?gon('nwW','공지 쓰기','나에게만 보여요'):''}${gon('tpRe','사용법 다시 보기','탭을 처음 누를 때처럼 하나씩 알려 드려요')}${gon('prv','개인정보 안내','무엇을 저장하고 누구에게 보이는지')}${grw('언어 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','홈 화면에 위젯 놓기','앱을 안 열고도 한 단을 적어요'):'':(AND?'':gon('install','홈 화면에 설치하기','앱처럼 바로 열려요'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','앱 설치하기','위젯과 뜨는 중 알림이 돼요'):''}<details class="gr fz"><summary>파일로 따로 저장하기</summary><p class="muted">${S.backup?`마지막 저장: ${dk(S.backup)}`:'계정과 별도로, 모든 기록을 파일 하나로 받아둘 수 있어요.'}</p><div class="row"><button class="btn" data-a="backup">파일로 저장</button><button class="btn" data-a="restore">불러오기</button></div><button class="btn wd" data-a="snaps">며칠 전으로 되돌리기</button></details></div><p class="muted ver">${'뜨숲'} 242</p>`)
+ <h3>앱</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${NW.own?gon('nwW','공지 쓰기','나에게만 보여요'):''}${gon('tpRe','사용법 다시 보기','탭을 처음 누를 때처럼 하나씩 알려 드려요')}${gon('prv','개인정보 안내','무엇을 저장하고 누구에게 보이는지')}${grw('언어 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','홈 화면에 위젯 놓기','앱을 안 열고도 한 단을 적어요'):'':(AND?'':gon('install','홈 화면에 설치하기','앱처럼 바로 열려요'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','앱 설치하기','위젯과 뜨는 중 알림이 돼요'):''}<details class="gr fz"><summary>파일로 따로 저장하기</summary><p class="muted">${S.backup?`마지막 저장: ${dk(S.backup)}`:'계정과 별도로, 모든 기록을 파일 하나로 받아둘 수 있어요.'}</p><div class="row"><button class="btn" data-a="backup">파일로 저장</button><button class="btn" data-a="restore">불러오기</button></div><button class="btn wd" data-a="snaps">며칠 전으로 되돌리기</button></details></div><p class="muted ver">${'뜨숲'} 243</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -2939,7 +2948,8 @@ const A={
   el.setAttribute('aria-checked',v);
   save();
   hap(v?'ok':'tick');
-  if(b=='clk')sound();
+  if(b=='clk'){sndPv=v;sound()}
+  if(b=='sr')sound();
   if(b=='loud')aud();
   if(b=='tick'&&v)tick(1);if(b=='fx'&&v)fx('pick')
  },
@@ -2954,7 +2964,7 @@ const A={
   else if(/^\d+$/.test(v))v=+v;
   S[a][b]=v;
   save();
-  if(a=='opt'){if(b=='mus'||b=='amb'||b=='clk')sound();if(b=='solo')render();return}
+  if(a=='opt'){if(b=='mus'||b=='amb'||b=='clk'){if(v!='none'&&!S.timer&&!S.opt.sr){S.opt.sr=true;save();$('[data-a=sw][data-id="opt.sr"]')?.setAttribute('aria-checked','true')}sound()}if(b=='solo')render();return}
   const s=$('#sheet').scrollTop;
   render();
   if(tab!='home'||view)room();

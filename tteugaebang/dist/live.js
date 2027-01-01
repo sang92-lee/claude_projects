@@ -1,6 +1,7 @@
 'use strict';
 /* ---------- 지금 접속한 사람들: 몇 명인지 세고, 숲을 걷는 모습을 서로 본다 ---------- */
-const LV={ws:null,n:0,m:new Map(),id:'',t:0,wait:0,px:null,sy:0};
+// aw: 지금 숲에 있는 사람들(집 안이나 먼 곳이라 눈에 안 보여도). 이 사람들은 집 옆에 쉬는 모습으로 세우지 않는다
+const LV={ws:null,n:0,m:new Map(),aw:new Set(),id:'',t:0,wait:0,px:null,sy:0};
 const lvUrl=()=>location.origin.replace(/^http/,'ws')+API+'live';
 function lvOpen(){
  if(LV.ws||dvOff||document.hidden||!navigator.onLine||Date.now()<LV.t)return;
@@ -9,7 +10,7 @@ function lvOpen(){
  LV.t=Date.now()+(LV.wait=Math.min(9e4,(LV.wait||3000)*2));
  w.onopen=()=>{if(LV.dv)dvAsk();LV.dv=1;twOld();T.ask={};LV.wait=0;LV.px=null;LV.sy=0;lvHi()};
  w.onmessage=e=>{if(LV.ws==w)lvGet(e.data)};
- w.onclose=w.onerror=()=>{if(LV.ws!=w)return;LV.ws=null;LV.n=0;LV.m.clear();lvShow()}
+ w.onclose=w.onerror=()=>{if(LV.ws!=w)return;LV.ws=null;LV.n=0;LV.m.clear();LV.aw.clear();lvShow()}
 }
 const lvSend=o=>{if(LV.ws?.readyState==1)LV.ws.send(JSON.stringify(o))},
 lvKey=()=>(S.town?.id||'')+'|'+(S.acct||''),
@@ -43,7 +44,7 @@ function lvGet(s){
  if(d.me!=null){LV.ok=d.me==(S.town?.id||'');LV.px=null;LV.sy=0;if(LV.ok)tkFlush()}
  if(d.n!=null){LV.n=d.n;lvShow()}if(d.l){const on=new Set(d.l.map(q=>q[0]));for(const i of LV.m.keys())if(!on.has(i))LV.m.delete(i);d.l.forEach(lvPut)}
  if(d.p)lvPut(d.p);
- if(d.b)LV.m.delete(d.b);
+ if(d.b){LV.m.delete(d.b);d.aw?LV.aw.add(d.b):LV.aw.delete(d.b)}else if(d.aw)LV.aw.add(d.aw);
  if(d.u){
   if($('#twl.pals')){clearTimeout(LV.pt);LV.pt=setTimeout(palsDraw,300)}
   const f=d.f,w=T.woods.get(f),o=LV.m.get(d.u);
@@ -57,6 +58,7 @@ function lvGet(s){
 }
 function lvPut([i,x,y]){
  if(i==S.town?.id)return;
+ LV.aw.add(i);
  let o=LV.m.get(i);
  if(!o){o={i,x,y,h:null,at:Date.now()};LV.m.set(i,o);api('house?id='+i).then(h=>o.h=h,()=>{})}else if(Date.now()-o.at>6e5){o.at=Date.now();api('house?id='+i).then(h=>o.h=h,()=>{})}
  o.tx=x;
@@ -99,7 +101,7 @@ const lvTick=()=>{
  if(s){LV.sy=n;LV.sp=p;LV.en=0;o.s=p}lvSend(o)
 },lvRun=()=>{if(document.hidden){clearInterval(lvIv);lvIv=0}else lvIv||=setInterval(lvTick,400)};
 lvRun();
-document.addEventListener('visibilitychange',()=>{lvRun();if(document.hidden){const w=LV.ws;LV.ws=null;LV.m.clear();try{w?.close()}catch(e){}}else{LV.t=0;lvOpen()}});
+document.addEventListener('visibilitychange',()=>{lvRun();if(document.hidden){const w=LV.ws;LV.ws=null;LV.m.clear();LV.aw.clear();try{w?.close()}catch(e){}}else{LV.t=0;lvOpen()}});
 // 숲 그림에 다른 사람들을 세운다
 function lvDraw(x,I,lab,see,t,dt,now){
  for(const o of LV.m.values()){

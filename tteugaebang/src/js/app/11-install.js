@@ -10,7 +10,8 @@ function inst(){
  if(!e)return;
  const nv=!!window.TteuNative||/TteusupApp/.test(UA),mv=AND&&isApp()&&!nv&&!noInst,i=!isApp()&&!noInst,l=!S.acct;
  e.hidden=!i&&!l&&!mv;
- e.innerHTML=(l?'<button class="lg" data-a="acIn">로그인</button>':'')+(mv?'<button data-a="apk">위젯 되는 앱으로 옮기기</button><button class="nx" data-a="noinst" aria-label="설치 안내 닫기">×</button>':i?`<button data-a="${AND?'apk':'install'}">앱으로 설치</button><button class="nx" data-a="noinst" aria-label="설치 안내 닫기">×</button>`:'')
+ e.innerHTML=(l?'<button class="lg" data-a="acIn">로그인</button>':'')+(mv?'<button data-a="apk">위젯 되는 앱으로 옮기기</button><button class="nx" data-a="noinst" aria-label="설치 안내 닫기">×</button>':i?`<button data-a="${AND?'apk':'install'}">앱으로 설치</button><button class="nx" data-a="noinst" aria-label="설치 안내 닫기">×</button>`:'');
+ if(wallFit())draw()
 }
 window.onInstallReady=()=>{inst();if(/[?&]install/.test(location.search)&&!isApp())instSheet()};
 const SHARE='<svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>',

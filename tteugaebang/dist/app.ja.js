@@ -842,7 +842,12 @@ function sndMk(c,f,v){
  }).catch(()=>{sndW=0;return f(c,v)}).finally(()=>{w?.terminate();URL.revokeObjectURL(u)})
 }
 let mst,play={},sndN=0,sndQ=0;
-const sndOn=()=>!!S.timer||!!$('#sheet').open&&!!$('#snds');
+// opt.sr: 쉴 때도 음악과 배경을 낸다. 소리를 고르면 켜진다. sndPv: 쉬는 중에 바늘 소리를 켜 보면 창이 열린 동안만 들려준다
+let sndPv=0;
+const sndPk=()=>!!sndPv&&!!$('#sheet').open&&!!$('#snds');
+const sndOn=()=>!!S.timer||!!S.opt.sr||sndPk();
+// 앱을 새로 켠 뒤에는 화면을 한 번 눌러야 소리를 낼 수 있다
+addEventListener('pointerup',()=>{if(S.opt.sr&&!S.timer)sound()},{once:true});
 const setVol=()=>{if(mst)mst.gain.setTargetAtTime((S.opt.vol??60)/60,ac().currentTime,.05)};
 // 음악 한 겹, 배경 한 겹을 따로 튼다. 바뀔 때는 부드럽게 겹쳐 넘어간다
 // 진짜 녹음 (freesound, CC0). 앞뒤를 겹쳐 이어서 끊김 없이 돈다
@@ -867,9 +872,9 @@ async function sound(){
  const my=++sndN,
  on=sndOn()&&!(typeof dvOff!='undefined'&&dvOff),
  want={
-  mus:on?S.opt.mus||'piano':'none',
-  amb:typeof dvOff!='undefined'&&dvOff?'none':tab=='town'&&(T.camp!=null||T.amb)?(S.opt.cq?'none':campNow()):on?ambNow():'none',
-  clk:on&&S.opt.clk!==false?'knit':'none'
+  mus:on&&(S.timer||S.opt.sr)?S.opt.mus||'piano':'none',
+  amb:typeof dvOff!='undefined'&&dvOff?'none':tab=='town'&&(T.camp!=null||T.amb)?(S.opt.cq?'none':campNow()):on&&(S.timer||S.opt.sr)?ambNow():'none',
+  clk:on&&(S.timer||sndPk())&&S.opt.clk!==false?'knit':'none'
  };
  sndQ=want.mus!='none'||want.amb!='none'||want.clk!='none';
  aud();
@@ -954,7 +959,7 @@ let ckLp=0;
 function ckLoop(){
  let on=0;
  try{
- on=recBad&&S.opt.clk!==false&&!document.hidden&&sndOn();
+ on=recBad&&S.opt.clk!==false&&!document.hidden&&(S.timer||sndPk());
  if(on){
  if(!mst){const c=AC;if(!c)return;mst=c.createGain();mst.gain.value=(S.opt.vol??60)/60;mst.connect(c.destination)}
  const u=stitch(performance.now()/1000,!!S.timer).u;
@@ -971,11 +976,12 @@ function sndSheet(){
  const o=S.opt;
  // 처음 상태를 적어 둔다. 음악이나 배경을 바꿔도 효과음 스위치가 따라 바뀌지 않게
  o.fx??=fxOn();
+ sndPv=0;
  ac();
- sheet(`<div id="snds"><h2>音</h2><p class="muted sbt">選ぶと​すぐ聞けます。​音楽、​環境音、​編み針の​音は、​編んでいるあいだだけ流れます。</p><div class="grp">${grw('音楽','',pick('opt.mus',o.mus||'piano',[['none','なし'],['piano','ピアノ'],['box','オルゴール']]))}${grw('環境音','',pick('opt.amb',o.amb||'auto',[['auto','天気'],['rain','雨の音'],['fire','薪の火'],['none','なし']]))}</div><div class="grp">${swr('opt.clk',o.clk!==false,'編み針の音','さくさく、​ひかえめに')}${swr('opt.tick',o.tick,'段を​数えたら​トンと​鳴らす')}${swr('opt.fx',fxOn(),'小さな効果音','ドア、​足音、​拾う​音、​メモの音')}</div><div class="grp"><label class="gr vol"><b>音量</b><input type="range" min="5" max="120" value="${o.vol??60}" data-vol="1"></label>${navigator.audioSession?swr('opt.loud',o.loud,'消音モードでも​聞く','オンにすると​他の​アプリの​音は​止まります'):''}</div><button class="btn main wd" data-a="close">OK</button></div>`);
+ sheet(`<div id="snds"><h2>音</h2><p class="muted sbt">選ぶと​すぐ流れて、​閉じても​そのまま続きます。</p><div class="grp">${grw('音楽','',pick('opt.mus',o.mus||'piano',[['none','なし'],['piano','ピアノ'],['box','オルゴール']]))}${grw('環境音','',pick('opt.amb',o.amb||'auto',[['auto','天気'],['rain','雨の音'],['fire','薪の火'],['none','なし']]))}${swr('opt.sr',!!o.sr,'休憩中も流す','オフにすると​編んでいる​間だけ流れます')}</div><div class="grp">${swr('opt.clk',o.clk!==false,'編み針の音','編んでいる​間だけ、​やさしい音')}${swr('opt.tick',o.tick,'段を​数えたら​トンと​鳴らす')}${swr('opt.fx',fxOn(),'小さな効果音','ドア、​足音、​拾う​音、​メモの音')}</div><div class="grp"><label class="gr vol"><b>音量</b><input type="range" min="5" max="120" value="${o.vol??60}" data-vol="1"></label>${navigator.audioSession?swr('opt.loud',o.loud,'消音モードでも​聞く','オンにすると​他の​アプリの​音は​止まります'):''}</div><button class="btn main wd" data-a="close">OK</button></div>`);
  sound()
 }
-$('#sheet').addEventListener('close',()=>sound());
+$('#sheet').addEventListener('close',()=>{sndPv=0;sound()});
 /* ---------- 작은 효과음: 문, 발소리, 줍기, 쪽지, 가구. 음원 없이 직접 만든다 ---------- */
 // 음악, 배경, 바늘 소리를 다 꺼 두고 조용히 쓰던 사람에게는 처음부터 꺼져 있다
 const fxOn=()=>!!(S.opt.fx??!(S.opt.mus=='none'&&S.opt.amb=='none'&&S.opt.clk===false));
@@ -1211,16 +1217,20 @@ const seatOf=w=>w=='me'?solo()?{x:196,y:0,z:soloZ()}:(m=>({...m,y:-6-(tgH()-116)
 const G={k:1,E:384,H:700,T:64};
 const landM=matchMedia('(min-width:640px) and (max-height:480px) and (orientation:landscape)');
 function fit(){
- const r=$('.room'),L=landM.matches,cw=document.documentElement.clientWidth,W=L?Math.round(Math.max(304,Math.min(400,cw*.44))):Math.min(cw,480),H=Math.min(innerHeight,L?999:1000)-($('#tabs').offsetHeight||66),d=dkH();
+ const r=$('.room'),L=landM.matches,cw=document.documentElement.clientWidth,W=L?Math.round(Math.max(304,Math.min(400,cw*.44))):Math.min(cw,480),H=Math.min(innerHeight,L?999:1000)-($('#tabs').offsetHeight||66),dh=dkH();
  G.k=W/390;G.H=H;
+ // 긴 폰에서 남는 높이(56 까지)는 방을 비워 두지 않고 판에 준다: 방은 그만큼 올라가고 판의 단추가 커진다
+ const ex=L||innerHeight<=700?0:Math.round(Math.max(0,Math.min(56,H-dh-456*G.k))),d=dh+ex;
  // 담요 끝선: 판 위로 이름표와 늘어진 편물이 들어갈 64 를 남긴다
  G.E=L?H/G.k-62:Math.max(150,Math.min(430,(H-d)/G.k-64));
  if(!r)return;
  r.style.height=H+'px';
  r.style.setProperty('--dh',d+'px');
+ r.style.setProperty('--ex',ex);
  L?r.style.setProperty('--rw',W+'px'):r.style.removeProperty('--rw');
  const b=r.querySelector('.talk');
- G.T=((b?.offsetHeight?b.offsetTop+b.offsetHeight:54)+5)/G.k
+ G.T=((b?.offsetHeight?b.offsetTop+b.offsetHeight:54)+5)/G.k;
+ wallFit()
 }
 // 구운 내 그림에서 머리 꼭대기와 오른쪽 끝(그림 단위). 그림마다 한 번만 잰다
 const artM=new WeakMap();
@@ -1522,7 +1532,7 @@ let skK='';
 setInterval(()=>{
  if(document.hidden)return;
  weather();
- if(T.camp==null&&S.timer&&play.amb&&play.amb.id!=ambNow())sound();
+ if(T.camp==null&&(S.timer||S.opt.sr)&&play.amb&&play.amb.id!=ambNow())sound();
  const k=skyHour()+skyNow();
  if(skK&&k!=skK&&tab=='home'&&!view)room();
  skK=k
@@ -1954,7 +1964,7 @@ function stcNudge(){
 const stcA={
  stcGo(){const p=cur();if(!stcCan(p))return;stcSet(p,stcN(p));stcEd='';save();panel()},
  // 단만 세기: 언제든 한 번에 끈다. 센 코는 남는다
- stcBack(){const p=cur();if(!p)return;stcSet(p,stcN(p),-1);stcEd='';save();panel()},
+ stcBack(){const p=cur();if(!p)return;stcSet(p,stcN(p),-1);stcEd='';save();if($('#sheet').open)close();panel()},
  stcPlus:n=>stcAdd(+n),
  // 1단 했어요, 그냥 1단 세기. 센 코는 남겨 둬서 −1 로 돌아오면 이어 셀 수 있다
  stcDone(){const p=cur();if(!stcOn(p))return;stcSet(p,stcN(p),-1);stcEd='';bump(p,1)},
@@ -2012,7 +2022,6 @@ function stcPanel(el,p){
  if(!$('.stc-n',c)){
   // 세는 동안에는 단 숫자를 숨기고 그 자리에 코를 크게 보인다
   $('.num',hc).insertAdjacentHTML('afterend','<button class="stc-n" data-a="stcEdit" data-id="n" aria-live="polite" aria-label="数えた目、押して書く"><b></b><small></small></button>');
-  hc.insertAdjacentHTML('beforeend','<button class="rd2 stc-o" data-a="stcBack">段<br>だけ</button>');
   hc.insertAdjacentHTML('afterend','<div class="stc-d"><button data-a="stcPlus" data-id="5">+5目</button><button data-a="stcPlus" data-id="10"></button><button class="stc-x" data-a="stcDone"></button><button class="stc-ok" data-a="stcDone">1段できた</button></div><div class="stc-s"></div>')
  }
  // 숫자 적는 칸: 창을 띄우지 않고 숫자 자리에서 바로 적는다
@@ -2092,11 +2101,10 @@ const dkA={
  dkMo(){
   const p=cur(),b=(a,i,t,id='',s='')=>`<button data-a="${a}"${id?` data-id="${id}"`:''}><i>${DKI[i]?dkI(i):i}</i><span>${t}</span>${s?`<small>${s}</small>`:''}${a=='set'?dkN:''}</button>`;
   smk('dkMo',A.dkMo);
-  sheet(`<h2>もっと見る</h2>${p?`<div class="slg three">${b('rows','many',U(p)=='cm'?'長さを書く':'まとめて書く')+b('goalS','goal','目標','',p.goal?p.goal+U(p):'')+b('bcOpen','tap','らくに数える')+b('shoot','cam','写真で数える')+b('yc',`<svg viewBox="-20 -20 40 40" class="yw">${ball(pcol(p),16,mixOf(p).map(hex),{s:1})}</svg>`,'糸の色')+b('openP','info','くわしく',p.id)}</div>`:''}<div class="slg">${b('snd','snd','音')+b('deco','pen','かざる','me')+b('dkSo',solo()?'two':'one',solo()?'みんなと':'ひとりで')+b('set','set','アカウントと​設定')}</div>`);
+  sheet(`<h2>もっと見る</h2>${p?`<div class="slg three">${b('rows','many',U(p)=='cm'?'長さを書く':'まとめて書く')+b('goalS','goal','目標','',p.goal?p.goal+U(p):'')+(stcOn(p)?b('stcBack','tap','段だけ数える'):b('bcOpen','tap','らくに数える'))+b('shoot','cam','写真で数える')+b('yc',`<svg viewBox="-20 -20 40 40" class="yw">${ball(pcol(p),16,mixOf(p).map(hex),{s:1})}</svg>`,'糸の色')+b('openP','info','くわしく',p.id)}</div>`:''}<button class="slst" data-a="set">${dkI('set')}<span>アカウントと​設定</span>${dkN}</button>`);
   paint($('#sheet'));
   nwDot()
- },
- dkSo(){close();A.solo()}
+ }
 };
 /* ---------- 화면 ---------- */
 const IC={
@@ -2111,7 +2119,7 @@ function render(){
  const v=$('#view');
  lastLen=null;
  if(tab=='home'){
-  v.innerHTML=`<div class="home"><div class="room"><canvas data-a="poke" role="img" aria-label="もぞっこたちが大きなブランケットをいっしょにかけて編みものをしています"></canvas><button class="talk" data-a="chat"></button><div class="inst" hidden></div><section class="now dock"></section></div></div>`;
+  v.innerHTML=`<div class="home"><div class="room"><canvas data-a="poke" role="img" aria-label="もぞっこたちが大きなブランケットをいっしょにかけて編みものをしています"></canvas><button class="talk" data-a="chat"></button><div class="inst" hidden></div><div class="rbt"><button data-a="deco" data-id="me">${dkI('pen')}<span>かざる</span></button><button data-a="snd" aria-label="音">${dkI('snd')}</button></div><section class="now dock"></section></div></div>`;
   fit();
   draw();
   rmKick();
@@ -2243,7 +2251,8 @@ function inst(){
  if(!e)return;
  const nv=!!window.TteuNative||/TteusupApp/.test(UA),mv=AND&&isApp()&&!nv&&!noInst,i=!isApp()&&!noInst,l=!S.acct;
  e.hidden=!i&&!l&&!mv;
- e.innerHTML=(l?'<button class="lg" data-a="acIn">ログイン</button>':'')+(mv?'<button data-a="apk">ウィジェットが​使える​アプリへ​移る</button><button class="nx" data-a="noinst" aria-label="追加の案内を閉じる">×</button>':i?`<button data-a="${AND?'apk':'install'}">アプリとして​追加</button><button class="nx" data-a="noinst" aria-label="追加の案内を閉じる">×</button>`:'')
+ e.innerHTML=(l?'<button class="lg" data-a="acIn">ログイン</button>':'')+(mv?'<button data-a="apk">ウィジェットが​使える​アプリへ​移る</button><button class="nx" data-a="noinst" aria-label="追加の案内を閉じる">×</button>':i?`<button data-a="${AND?'apk':'install'}">アプリとして​追加</button><button class="nx" data-a="noinst" aria-label="追加の案内を閉じる">×</button>`:'');
+ if(wallFit())draw()
 }
 window.onInstallReady=()=>{inst();if(/[?&]install/.test(location.search)&&!isApp())instSheet()};
 const SHARE='<svg viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4M7 11H5v10h14V11h-2"/></svg>',
@@ -2405,7 +2414,7 @@ function decoS(t){
  if(t=='me'||t=='room')dcT=t;
  const r=S.room;
  sheet(`<div class="dhd"><h2>かざる</h2><div class="pv"><canvas id="pv" role="img" aria-label="いまのようす"></canvas><button class="x" data-a="close" aria-label="閉じる">×</button></div>${dcTabs(dcT)}</div>${dcT=='me'?`${dRow()}${isD(S.me.kind)?'':`<p class="pl">毛の色</p>${pick('me.color',S.me.color,FURS.map((c,i)=>[c,['クリーム','グレー','茶色','くろ','白','オレンジ'][i],'sw']))}<p class="pl">セーター</p>${pick('me.cloth',S.me.cloth,CLOTHS.map((c,i)=>[c,['空色','ばら色','草色','バター','ラベンダー','ミルク'][i],'sw']))}<p class="pl">大きさ</p><div class="szs">${SZ.map(([k,n,lo,hi])=>`<label><span>${n}</span><input type="range" min="${lo}" max="${hi}" step="1" value="${S.me.sz?.[k]||CUTE[S.me.kind]?.[k]||100}" data-sz="${k}"></label>`).join('')}<div class="lkw"><button type="button" class="lkp" data-i="dice" data-a="szR">かわいい​大きさを​くじ引き</button><button type="button" class="lkp" data-i="undo" data-a="sz0">はじめの​大きさに</button></div></div>
- <p class="pl">かざり</p>${pick('me.acc',S.me.acc,Object.entries(ACCS))}`}`:`<p class="pl">壁の​色（昼に​見えます）</p>${pick('room.wall',r.wall,Object.keys(WALLS).map((k,i)=>[k,WALLN[i]||k]))}<p class="pl">窓の外</p>${pick('room.sky',r.sky,[['auto','いまの天気'],['clear','晴れ'],['rain','雨'],['snow',LANG=='en'?'Snow':LANG=='ja'?'雪':'目']])}${r.sky=='auto'?`<p class="pl">どこの​天気にしますか？​（天気データ: Open-Meteo）</p><div class="pick">${[...CITY.map(c=>c[0]),'現在地'].map(n=>`<button data-a="city" data-v="${n}" aria-pressed="${loc().n==n}">${n}</button>`).join('')}</div>`:''}<p class="pl">ブランケット仲間（いまは​アプリの​中の​友だちです）</p>${pick('room.crowd',r.crowd,[[0,'ひとり'],[4,'少し'],[9,'ほどほど'],[13,'にぎやか']])}
+ <p class="pl">かざり</p>${pick('me.acc',S.me.acc,Object.entries(ACCS))}`}`:`<p class="pl">壁の​色（昼に​見えます）</p>${pick('room.wall',r.wall,Object.keys(WALLS).map((k,i)=>[k,WALLN[i]||k]))}<p class="pl">窓の外</p>${pick('room.sky',r.sky,[['auto','いまの天気'],['clear','晴れ'],['rain','雨'],['snow',LANG=='en'?'Snow':LANG=='ja'?'雪':'目']])}${r.sky=='auto'?`<p class="pl">どこの​天気にしますか？​（天気データ: Open-Meteo）</p><div class="pick">${[...CITY.map(c=>c[0]),'現在地'].map(n=>`<button data-a="city" data-v="${n}" aria-pressed="${loc().n==n}">${n}</button>`).join('')}</div>`:''}
  ${[['garland','豆電球']].map(([k,n])=>`<p class="pl">${n}</p>${pick('room.'+k,r[k],[[true,'つける'],[false,'はずす']])}`).join('')}`}<div class="dcend"><button class="btn main" data-a="close">かざり終わり</button></div>`);
  drawPv();
  pvKick();
@@ -2435,7 +2444,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>アカウントと​設定</h2>${nwNew()||vcTx()?`<div class="grp">${nwNew()?NWR():''}${vcTx()?VCR():''}</div>`:''}<div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'お客さん')}</b><small>${S.acct?`${esc(S.acct)}の​アカウントで​ログインしています`:'まだ​ログインしていません'}</small></span></div>${S.town?gon('nameS','名前を変える','あみもりでの​呼び名、​1回だけ'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','家のかぎを見る')+gon('twLeave','あみもりから​引っ越す','家を​空けて出ていきます'):''}</div>
  <h3>編んでいるあいだ</h3><div class="grp">${grw('段を​書いたか​聞く','編んでいる​途中、​しばらく​段を​書いていないとき',pick('opt.ask',o.ask,[[0,'オフ'],[20,'20分'],[30,'30分'],[60,'1時間']]))}${grw('手首を​休める​お知らせ','画面を​つけているあいだ',pick('opt.brk',o.brk,[[0,'オフ'],[20,'20分'],[40,'40分'],[60,'1時間']]))}${rsRow(o)}${swr('opt.hap',o.hap!==false,'押したら​トンと​振動')}${S.town?swr('opt.fm',o.fm!==false,'ココの​住民の​メモを​受け取る'):''}${gon('alSheet','アラーム','壁の​時計を​押しても​開きます')}${gon('snd','音','音楽、​環境音、​針の音')}${htRow()}</div>
  <h3>あみもりの村</h3><div class="grp">${swr('opt.mm',o.mm!==false,'小さな​地図を​表示')}${swr('opt.ch',o.ch!==false,'ほかの​人の​言葉を​表示')}${S.blk?.length?gon('tkList','言葉を見ない人',`${S.blk.length}人`):''}</div>
- <h3>アプリ</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${NW.own?gon('nwW','お知らせを書く','自分にだけ見えます'):''}${gon('tpRe','使い方を​もう​一度見る','最初のときのように、​タブごとに​1つずつ案内します')}${gon('prv','プライバシーについて','何を​保存して、​だれに​見えるのか')}${grw('言語 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','ホーム画面に​ウィジェットを​置く','アプリを​開かなくても​一段書けます'):'':(AND?'':gon('install','ホーム画面に​追加','アプリのように​すぐ開けます'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','アプリを​インストール','ウィジェットと​「編み中」通知が​使えます'):''}<details class="gr fz"><summary>ファイルにも​保存しておく</summary><p class="muted">${S.backup?`最後の​保存: ${dk(S.backup)}`:'アカウントとは​別に、​すべての​記録を​1つの​ファイルで​保存しておけます。'}</p><div class="row"><button class="btn" data-a="backup">ファイルに保存</button><button class="btn" data-a="restore">読み込む</button></div><button class="btn wd" data-a="snaps">数日前に戻す</button></details></div><p class="muted ver">${'あみもり'} 242</p>`)
+ <h3>アプリ</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${NW.own?gon('nwW','お知らせを書く','自分にだけ見えます'):''}${gon('tpRe','使い方を​もう​一度見る','最初のときのように、​タブごとに​1つずつ案内します')}${gon('prv','プライバシーについて','何を​保存して、​だれに​見えるのか')}${grw('言語 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','ホーム画面に​ウィジェットを​置く','アプリを​開かなくても​一段書けます'):'':(AND?'':gon('install','ホーム画面に​追加','アプリのように​すぐ開けます'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','アプリを​インストール','ウィジェットと​「編み中」通知が​使えます'):''}<details class="gr fz"><summary>ファイルにも​保存しておく</summary><p class="muted">${S.backup?`最後の​保存: ${dk(S.backup)}`:'アカウントとは​別に、​すべての​記録を​1つの​ファイルで​保存しておけます。'}</p><div class="row"><button class="btn" data-a="backup">ファイルに保存</button><button class="btn" data-a="restore">読み込む</button></div><button class="btn wd" data-a="snaps">数日前に戻す</button></details></div><p class="muted ver">${'あみもり'} 243</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -2939,7 +2948,8 @@ const A={
   el.setAttribute('aria-checked',v);
   save();
   hap(v?'ok':'tick');
-  if(b=='clk')sound();
+  if(b=='clk'){sndPv=v;sound()}
+  if(b=='sr')sound();
   if(b=='loud')aud();
   if(b=='tick'&&v)tick(1);if(b=='fx'&&v)fx('pick')
  },
@@ -2954,7 +2964,7 @@ const A={
   else if(/^\d+$/.test(v))v=+v;
   S[a][b]=v;
   save();
-  if(a=='opt'){if(b=='mus'||b=='amb'||b=='clk')sound();if(b=='solo')render();return}
+  if(a=='opt'){if(b=='mus'||b=='amb'||b=='clk'){if(v!='none'&&!S.timer&&!S.opt.sr){S.opt.sr=true;save();$('[data-a=sw][data-id="opt.sr"]')?.setAttribute('aria-checked','true')}sound()}if(b=='solo')render();return}
   const s=$('#sheet').scrollTop;
   render();
   if(tab!='home'||view)room();

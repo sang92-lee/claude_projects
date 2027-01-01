@@ -27,7 +27,7 @@ let skK='';
 setInterval(()=>{
  if(document.hidden)return;
  weather();
- if(T.camp==null&&S.timer&&play.amb&&play.amb.id!=ambNow())sound();
+ if(T.camp==null&&(S.timer||S.opt.sr)&&play.amb&&play.amb.id!=ambNow())sound();
  const k=skyHour()+skyNow();
  if(skK&&k!=skK&&tab=='home'&&!view)room();
  skK=k

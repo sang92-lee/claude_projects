@@ -772,7 +772,8 @@ const cupA=(()=>{let v;return()=>v||(v=(()=>{
 crT=(r=>Array.from({length:128},()=>r()*2-1))(rnd(77)),
 crMv=(x,A,B,c,w,a,s)=>{const n=7,dx=B[0]-A[0],dy=B[1]-A[1],l=Math.hypot(dx,dy)||1;x.strokeStyle=c;for(const[g,o]of[[w*.86,0],[w*.62,9]]){x.lineWidth=g;x.beginPath();for(let i=0;i<=n;i++){const v=i&&i<n?crT[(s+o+i)&127]*a:0,q=i/n,X=A[0]+dx*q-dy/l*v,Y=A[1]+dy*q+dx/l*v;i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke()}},
 crKd=c=>mix(c,CRI,.88);
-const solo=()=>S.opt.solo!==false;
+// 같이 있기는 243 에서 없앴다. 뜨기 화면은 늘 나 혼자다
+const solo=()=>true;
 // 지금 내 꼬물이가 기본 일곱이면 그 아이의 자리값
 const picMe=()=>{const k=kk(S.me.kind);return isD(k)?picM(k):null};
 const soloZ=()=>Math.max(Math.min(.8,Math.max(.48,(G.E-9-G.T)/128)),Math.min(1.72,(G.E-96)/170));
@@ -1580,7 +1581,6 @@ function stitch(t,on){
  if(k=='tug'){const g=kTug(u);R=[-g*8,g*13]}else if(k=='sway'){const g=Math.sin(u*Math.PI*4)*e;R=[g*4,-Math.abs(g)*3];L=[g*4,-Math.abs(g)*3]}else if(k=='tap'){const g=Math.sin(u*Math.PI*3)**2*e;R=[-g*8,-g*2.5];L=[g*8,-g*2.5]}else if(k=='count'){const[j,h]=kHop(u);R=[(4-j*3.4)*e,(1-h*8)*e]}
  return{u:0,n,k,R,L}
 }
-WA.solo=()=>{S.opt.solo=S.opt.solo===false;save();render()};
 /* ---------- 사진 속 실 색: 비슷한 색끼리 묶어 많은 순서로. 코 사이 그늘은 빼고 밝은 쪽을 쓴다 ---------- */
 const lab=(r,g,b)=>{
  const f=v=>{v/=255;return v>.04045?((v+.055)/1.055)**2.4:v/12.92},
@@ -1688,7 +1688,10 @@ WA.noShot=id=>{P(id).shot='';P(id).shotMix=[];save();render();openP(id)};
 /* ---------- 뜨개방 벽: 내 작품들이 지금까지 뜬 만큼 걸려 있다 ---------- */
 let wallW=[];
 const wallOn=()=>G.E>=330;
-const wallAt=i=>{const y=Math.max(142,G.E-228);return[[340,y],[340,y+82],[48,Math.max(G.E-136,CLK().y+72)]][i]};
+let wallT=0;
+// 오른쪽 위 단추 아래 끝(방 단위)
+const wallFit=()=>{const e=$('.rbt'),t=e?.offsetHeight?(e.offsetTop+e.offsetHeight)/G.k:0;if(t!=wallT){wallT=t;return true}};
+const wallAt=i=>{const y=Math.max(116,G.E-256,Math.min(G.E-188,wallT+44));return[[340,y],[340,y+82],[48,Math.max(G.E-136,CLK().y+72)]][i]};
 async function wallSet(){
  const c=cur(),
  l=S.projects.filter(p=>p!=c&&p.status=='ing'),

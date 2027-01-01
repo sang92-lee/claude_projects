@@ -1,7 +1,10 @@
 /* ---------- 뜨개방 벽: 내 작품들이 지금까지 뜬 만큼 걸려 있다 ---------- */
 let wallW=[];
 const wallOn=()=>G.E>=330;
-const wallAt=i=>{const y=Math.max(142,G.E-228);return[[340,y],[340,y+82],[48,Math.max(G.E-136,CLK().y+72)]][i]};
+let wallT=0;
+// 오른쪽 위 단추 아래 끝(방 단위)
+const wallFit=()=>{const e=$('.rbt'),t=e?.offsetHeight?(e.offsetTop+e.offsetHeight)/G.k:0;if(t!=wallT){wallT=t;return true}};
+const wallAt=i=>{const y=Math.max(116,G.E-256,Math.min(G.E-188,wallT+44));return[[340,y],[340,y+82],[48,Math.max(G.E-136,CLK().y+72)]][i]};
 async function wallSet(){
  const c=cur(),
  l=S.projects.filter(p=>p!=c&&p.status=='ing'),

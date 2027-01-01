@@ -2013,7 +2013,7 @@ ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${TIC[n]}</svg>`;
 const landAt=f=>decoOf(f).find(d=>d.t=='land');
 function townTab(){
  const j=S.town;
- $('#view').innerHTML=`<div class="town"><canvas tabindex="0" role="application" aria-label="Knitwood village. Walk with the arrow keys and press Enter to go into a nearby home"></canvas><div class="twj" aria-hidden="true"><i></i></div><button class="btn main twe" data-a="twEnter" hidden></button><div class="tw1"><b>${woodN(T.f||j?.f||1)}</b><small class="lvn" ${LV.n?'':'hidden'}>${lvSay()}</small></div><button class="mm" data-a="twMap" aria-label="Open forest map"><canvas aria-hidden="true"></canvas></button><button class="gear twh" data-a="twHere" aria-hidden="true" tabindex="-1"></button><button class="cob" data-a="coS" aria-label="Ask Coco">${coS()}</button><button class="cob dxb" data-a="dxS" aria-label="Found things collection">${dxIc()}<i class="dot" ${S.dxn?'':'hidden'}></i></button><button class="cob snb" data-a="snd" aria-label="Sounds while you knit"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button><div class="twb"><button class="fb mpb" data-a="twMap">${ic("map")}Map</button><button class="fb tgo" data-a="trGo" aria-label="Go see the Coco Tree">${ic("tree")}Tree</button><button class="fb" data-a="twPals">${ic("pal")}Pals<i class="dot rqn" hidden></i></button><button class="fb fbt" data-a="tkOpen" aria-label="Talk">${ic("talk")}<i class="dot tkn" ${TK.nw?'':'hidden'}></i></button><button class="fb pri" data-a="twHome">${ic("hut")}${j?'My home<i class="dot" hidden></i>':'Move in'}</button></div></div>`;
+ $('#view').innerHTML=`<div class="town"><canvas tabindex="0" role="application" aria-label="Knitwood village. Walk with the arrow keys and press Enter to go into a nearby home"></canvas><div class="twj" aria-hidden="true"><i></i></div><button class="btn main twe" data-a="twEnter" hidden></button><div class="tw1"><b>${woodN(T.f||j?.f||1)}</b><small class="lvn" ${LV.n?'':'hidden'}>${lvSay()}</small></div><button class="mm" data-a="twMap" aria-label="Open forest map"><canvas aria-hidden="true"></canvas></button><button class="gear twh" data-a="twHere" aria-hidden="true" tabindex="-1"></button><button class="cob" data-a="coS" aria-label="Ask Coco">${coS()}</button><button class="cob dxb" data-a="dxS" aria-label="Finds book">${dxIc()}<i class="dot" ${S.dxn?'':'hidden'}></i></button><button class="cob snb" data-a="snd" aria-label="Sounds while you knit"><svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></button><div class="twb"><button class="fb mpb" data-a="twMap">${ic("map")}Map</button><button class="fb tgo" data-a="trGo" aria-label="Go see the Coco Tree">${ic("tree")}Tree</button><button class="fb" data-a="twPals">${ic("pal")}Pals<i class="dot rqn" hidden></i></button><button class="fb fbt" data-a="tkOpen" aria-label="Talk">${ic("talk")}<i class="dot tkn" ${TK.nw?'':'hidden'}></i></button><button class="fb pri" data-a="twHome">${ic("hut")}${j?'My home<i class="dot" hidden></i>':'Move in'}</button></div></div>`;
  twPad($('.town canvas'));
  $('.twe').addEventListener('pointerdown',()=>{const n=T.near2;if(n&&n[3]&&typeof n[2]=='number')doorPre(n[3])});
  $('.town [data-a=twHome]').addEventListener('pointerdown',()=>{if(S.town)doorPre(S.town)});
@@ -2804,7 +2804,7 @@ const TTL={
  back:{n:'Welcome back',h:'Knit again after a month away'},
  frog10:{n:'Bold frogger',h:'Unravel more than ten rows at once'},
  hook:{n:'Team crochet',h:'Work on a crochet project'},
- ndl:{n:'Team knitting needles',h:'Work on a knitting-needle project'},
+ ndl:{n:'Team needles',h:'Work on a knitting-needle project'},
  both:{n:'Any needle will do',h:'Work on both crochet and knitting projects'},
  zap:{n:'Lightning hands',h:'Record a pace under one minute per row'},
  turtle:{n:'Easygoing turtle',h:'Knit slowly and steadily'}
@@ -3117,7 +3117,7 @@ function ttlCheck(q){
 }
 Object.assign(WA,{
  ttlOpen(){ttlCheck();ttlPd='';smk('ttl',WA.ttlOpen);sheet(ttlPick(esc(S.town?.n||S.me.name||'Me'),ttlS().on,ttlGot()))},
- ttlSet(id){const o=ttlS();if(id&&!o.got[id])return;o.on=id||'';o.set=1;save();ttlBye();if(typeof twSoon=='function')twSoon();WA.ttlOpen();toast(id?'Title on':'Title off')}
+ ttlSet(id){const o=ttlS();if(id&&!o.got[id])return;o.on=id||'';o.set=1;save();ttlBye();if(typeof twSoon=='function')twSoon();WA.ttlOpen();toast(id?'Title is on':'Title off')}
 });
 // 마을 정보는 조금 늦게 올 수 있어 몇 번 본다
 for(const t of[2500,9000,30000])setTimeout(()=>{try{if(typeof S=='object'&&S){ttlCheck(!ttlRd);if(ttlRd)moChk();ttlRd=1}}catch(e){}},t);

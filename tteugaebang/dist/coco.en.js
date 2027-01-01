@@ -337,7 +337,7 @@ const COQ=[
 ];
 const COT=['Show me around the village','How do I learn crochet?','I\'m stuck on a row','I dropped a stitch','What size needles should I use?','How to decrease','Where is the campfire circle?','What is a knit-along?'];
 function coFind(s){
- const q=s.toLowerCase().replace(/[\s?!.,~]/g,''),e=COQ.find(e=>e[0].toLowerCase().replace(/[\s?!.,~]/g,'')==q);
+ const q=s.toLowerCase().replace(/[\s\u200b?!.,~]/g,''),e=COQ.find(e=>e[0].toLowerCase().replace(/[\s\u200b?!.,~]/g,'')==q);
  if(e)return e;
  let b=null,n=0;
  for(const e of COQ){let v=0;for(const r of e[1])for(const m of q.matchAll(new RegExp(r.source,'g')))v+=m[0].length;if(v>n){n=v;b=e}}

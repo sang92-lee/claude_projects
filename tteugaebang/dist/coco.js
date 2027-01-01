@@ -337,7 +337,7 @@ const COQ=[
 ];
 const COT=['마을 구경시켜 줘','코바늘은 어떻게 배워요?','뜨다가 막혔어요','코가 빠졌어요','바늘은 몇 mm로 해요?','코 줄이기','모임터는 어디예요?','함께 뜨기는 뭐예요?'];
 function coFind(s){
- const q=s.toLowerCase().replace(/[\s?!.,~]/g,''),e=COQ.find(e=>e[0].toLowerCase().replace(/[\s?!.,~]/g,'')==q);
+ const q=s.toLowerCase().replace(/[\s\u200b?!.,~]/g,''),e=COQ.find(e=>e[0].toLowerCase().replace(/[\s\u200b?!.,~]/g,'')==q);
  if(e)return e;
  let b=null,n=0;
  for(const e of COQ){let v=0;for(const r of e[1])for(const m of q.matchAll(new RegExp(r.source,'g')))v+=m[0].length;if(v>n){n=v;b=e}}

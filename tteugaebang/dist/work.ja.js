@@ -205,13 +205,13 @@ function editP(id){
  // 새 작품: 이름과 종류만 위에 두고 나머지는 접어 둔다(고칠 때는 예전처럼 다 펼쳐 둔다). 맨 아래 단추는 늘 보이게 붙어 다닌다
  const nw=!id,
  sec=(t,h)=>nw?`<details class="pmo"><summary>${t}</summary>${h}</details>`:h,
- hCol=`<p class="pl">毛糸の色 <small>3色まで混ぜられます</small></p>${S.yarns.length?pick('yarn',p.yarn||'',[['','下の色で'],...S.yarns.filter(y=>here(y)||y.id==p.yarn).map(y=>[y.id,`<svg class="yb0" viewBox="-15 -15 30 30">${ball(hex(y.color),13,[],{s:1})}</svg>${esc(y.name)}`])]):''}<div class="cols">${pick('col','',cl.map(c=>[c,'毛糸の色 '+c,'sw']))}${colBtn(col,1)}</div><p class="pl">似合う色 <small>押すと混ざります</small></p><div id="rc"></div><p class="pl">毛糸の質感</p>${pick('fz',p.fz?1:0,[[0,'なめらか'],[1,'もこもこ']])}`,
- hGoal=`${id?'':`<p class="pl">編み図</p><button type="button" class="btn pat" data-a="pickPat">写真やPDFを入れる</button><p class="muted" id="rd" style="margin:6px 0 18px">PDFを入れると、種類、長さ、針を読みとってうめてみます。あとで入れても大丈夫です。</p>`}
- <p class="pl">どこまで編みますか？</p>${pick('unit',p.unit||'row',[['row','段数で'],['cm','長さで']])}${id&&p.rows?`<div class="unw" id="unw" hidden data-u="${p.unit||'row'}" data-r="${p.rows}" data-g="${+p.gr||0}"><label class="f"><span></span><input name="nrow" type="number" inputmode="decimal" step="any" min="0" max="99999"></label></div>`:''}<div id="gp">${goalPick(k,p.goal,p.unit)}</div>${step('goal',p.goal,10)}
+ hCol=`<p class="pl">毛糸の色 <small>3色まで​混ぜられます</small></p>${S.yarns.length?pick('yarn',p.yarn||'',[['','下の色で'],...S.yarns.filter(y=>here(y)||y.id==p.yarn).map(y=>[y.id,`<svg class="yb0" viewBox="-15 -15 30 30">${ball(hex(y.color),13,[],{s:1})}</svg>${esc(y.name)}`])]):''}<div class="cols">${pick('col','',cl.map(c=>[c,'毛糸の色 '+c,'sw']))}${colBtn(col,1)}</div><p class="pl">似合う色 <small>押すと​混ざります</small></p><div id="rc"></div><p class="pl">毛糸の質感</p>${pick('fz',p.fz?1:0,[[0,'なめらか'],[1,'もこもこ']])}`,
+ hGoal=`${id?'':`<p class="pl">編み図</p><button type="button" class="btn pat" data-a="pickPat">写真や​PDFを​入れる</button><p class="muted" id="rd" style="margin:6px 0 18px">PDFを​入れると、​種類、​長さ、​針を​読みとってうめてみます。​あとで​入れても​大丈夫です。</p>`}
+ <p class="pl">どこまで​編みますか？</p>${pick('unit',p.unit||'row',[['row','段数で'],['cm','長さで']])}${id&&p.rows?`<div class="unw" id="unw" hidden data-u="${p.unit||'row'}" data-r="${p.rows}" data-g="${+p.gr||0}"><label class="f"><span></span><input name="nrow" type="number" inputmode="decimal" step="any" min="0" max="99999"></label></div>`:''}<div id="gp">${goalPick(k,p.goal,p.unit)}</div>${step('goal',p.goal,10)}
  <p class="pl">針</p>${ndPickP(p)}${pick('ntype',nt,[['棒針','棒針'],['かぎ針','かぎ針']])}<div id="np">${needPick(nt,p.needle||'')}</div>`;
- sheet(`<h2>${id?'作品を直す':'何を編みますか？'}</h2><form data-f="p" data-id="${id||''}" data-ym="${p.ymix?1:''}"${nw?' class="pnw"':''}><label class="f">名前<input name="name" maxlength="40" value="${esc(id?p.name:'')}"${nw?` placeholder="${esc(autoName(k))}" enterkeyhint="done" autocomplete="off"`:''}></label>${pick('kind',k,Object.keys(WORKS).map((q,i)=>[q,workSvg(q,YP[i%6])+WORKS[q][0],'wkb']))}
- ${nw?sec('毛糸の色を選ぶ',hCol)+sec('編み図・目標・針を決める',hGoal):hGoal+hCol}
- <details ${id?'open':'class="pmo"'}><summary>サイズや締め切りも書く</summary><p class="pl">模様は何段ごとにくり返しますか？</p>${pick('rep',p.rep||0,[...new Set([0,2,4,6,8,10,12,p.rep||0])].sort((a,b)=>a-b).map(n=>[n,n?n+'段':'なし']))}<label class="f">サイズ<input name="size" maxlength="30" value="${esc(p.size||'')}" placeholder="M、胸囲96cm"></label><div class="fl2"><span>ゲージ <small>10cm四方の中に</small></span><label><input name="gs" type="number" inputmode="decimal" step="any" min="0" max="99" value="${p.gs||''}" placeholder="22" aria-label="ゲージの目数"><b>目</b></label><label><input name="gr" type="number" inputmode="decimal" step="any" min="0" max="99" value="${p.gr||''}" placeholder="30" aria-label="ゲージの段数"><b>段</b></label></div><div class="fl3"><label class="f">締め切り<input name="due" type="date" min="2020-01-01" max="2099-12-31" value="${esc(p.due||'')}"></label><label class="f">だれに<input name="who" maxlength="20" value="${esc(p.who||'')}" placeholder="妹"></label></div><label class="f">メモ<textarea name="note" maxlength="3000" placeholder="Mサイズ、かっこ内の2番目の数字">${esc(p.note)}</textarea></label></details>
+ sheet(`<h2>${id?'作品を直す':'何を​編みますか？'}</h2><form data-f="p" data-id="${id||''}" data-ym="${p.ymix?1:''}"${nw?' class="pnw"':''}><label class="f">名前<input name="name" maxlength="40" value="${esc(id?p.name:'')}"${nw?` placeholder="${esc(autoName(k))}" enterkeyhint="done" autocomplete="off"`:''}></label>${pick('kind',k,Object.keys(WORKS).map((q,i)=>[q,workSvg(q,YP[i%6])+WORKS[q][0],'wkb']))}
+ ${nw?sec('毛糸の色を選ぶ',hCol)+sec('編み図・目標・針を​決める',hGoal):hGoal+hCol}
+ <details ${id?'open':'class="pmo"'}><summary>サイズや​締め切りも​書く</summary><p class="pl">模様は​何段ごとにくり返しますか？</p>${pick('rep',p.rep||0,[...new Set([0,2,4,6,8,10,12,p.rep||0])].sort((a,b)=>a-b).map(n=>[n,n?n+'段':'なし']))}<label class="f">サイズ<input name="size" maxlength="30" value="${esc(p.size||'')}" placeholder="M、胸囲96cm"></label><div class="fl2"><span>ゲージ <small>10cm四方の​中に</small></span><label><input name="gs" type="number" inputmode="decimal" step="any" min="0" max="99" value="${p.gs||''}" placeholder="22" aria-label="ゲージの目数"><b>目</b></label><label><input name="gr" type="number" inputmode="decimal" step="any" min="0" max="99" value="${p.gr||''}" placeholder="30" aria-label="ゲージの段数"><b>段</b></label></div><div class="fl3"><label class="f">締め切り<input name="due" type="date" min="2020-01-01" max="2099-12-31" value="${esc(p.due||'')}"></label><label class="f">だれに<input name="who" maxlength="20" value="${esc(p.who||'')}" placeholder="妹"></label></div><label class="f">メモ<textarea name="note" maxlength="3000" placeholder="Mサイズ、かっこ内の2番目の数字">${esc(p.note)}</textarea></label></details>
  <div class="pgo"><button class="btn main" style="width:100%">${id?'保存':'編みに行く'}</button></div></form>`);
  pgoFit();
  mixShow()
@@ -284,7 +284,7 @@ const unAsk=f=>{
  f.dataset.un=u;
  e.hidden=!ch;
  f.nrow.value=ch?u=='cm'?Math.round(r/k*10)/10:Math.round(r*k):'';
- e.querySelector('span').textContent=u=='cm'?`今まで${r}段編みました。測ると何cmですか？`:`今まで${r}cm編みました。数えると何段ですか？`
+ e.querySelector('span').textContent=u=='cm'?`今まで​${r}段編みました。​測ると​何cmですか？`:`今まで​${r}cm編みました。​数えると​何段ですか？`
 };
 const syncGoal=f=>f.querySelectorAll('[data-n="goal"] button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v==(+f.goal.value||0)));
 // 뜨는 중에 실 색만 얼른 바꾸기
@@ -296,7 +296,7 @@ function ycSheet(){
  ys=S.yarns.filter(y=>here(y)||y.id==p.yarn),
  yn=p.shot||!Y(p.yarn)?'':p.yarn,
  cl=[...new Set([...mixSel,...YCOL])];
- sheet(`<h2>毛糸の色を変える</h2><form data-f="yc" data-id="${p.id}" data-y0="${p.yarn||''}" data-ym="${p.ymix?1:''}">${ys.length?`<p class="pl">わたしの毛糸</p>${pick('yarn',yn,[['','下の色で'],...ys.map(y=>[y.id,`<svg class="yb0" viewBox="-15 -15 30 30">${ball(hex(y.color),13,[],{s:1})}</svg>${esc(y.name)}`])])}`:''}<p class="pl">色 <small>3色まで混ぜられます</small></p><div class="cols">${pick('col','',cl.map(c=>[c,'毛糸の色 '+c,'sw']))}${colBtn(col,1)}</div><p class="pl">似合う色 <small>押すと混ざります</small></p><div id="rc"></div><button class="btn main stk" style="width:100%">この色で編む</button></form>`);
+ sheet(`<h2>毛糸の​色を​変える</h2><form data-f="yc" data-id="${p.id}" data-y0="${p.yarn||''}" data-ym="${p.ymix?1:''}">${ys.length?`<p class="pl">わたしの毛糸</p>${pick('yarn',yn,[['','下の色で'],...ys.map(y=>[y.id,`<svg class="yb0" viewBox="-15 -15 30 30">${ball(hex(y.color),13,[],{s:1})}</svg>${esc(y.name)}`])])}`:''}<p class="pl">色 <small>3色まで​混ぜられます</small></p><div class="cols">${pick('col','',cl.map(c=>[c,'毛糸の色 '+c,'sw']))}${colBtn(col,1)}</div><p class="pl">似合う色 <small>押すと​混ざります</small></p><div id="rc"></div><button class="btn main stk" style="width:100%">この色で編む</button></form>`);
  mixShow()
 }
 /* ---------- 몰아서 적기 ---------- */
@@ -306,8 +306,8 @@ function rowsSheet(ttl,sub='',tc,ex=''){
  const p=cur();
  if(!p)return;
  const cm=U(p)=='cm';
- if(cm&&!sub)sub='作り目から針のすぐ下までを測ります。';
- sheet(`<h2>${ttl||(cm?'いま何cmですか？':'何段まで編みましたか？')}</h2>${sub?`<p class="muted" style="margin-top:-8px">${sub}</p>`:''}${tc?`<button type="button" class="lkp" data-i="clock" data-a="secS" data-id="${tc}" data-r="1">つけっぱなしの時間を引く</button>`:''}${ex}<form data-f="r" data-id="${p.id}">${step('rows',p.rows,1,cm)}<div class="pick add">${(cm?[1,3,5,10]:[2,5,10,20]).map(n=>`<button type="button" data-a="stp" data-id="rows" data-d="${n}">+${n}</button>`).join('')}</div><button class="btn main" style="width:100%">ここまで編みました</button><button type="button" class="btn" style="width:100%;margin-top:10px" data-a="shoot">${cm?'写真で色を合わせる':'写真で数える'}</button></form>`)
+ if(cm&&!sub)sub='作り目から​針の​すぐ下までを​測ります。';
+ sheet(`<h2>${ttl||(cm?'いま何cmですか？':'何段まで​編みましたか？')}</h2>${sub?`<p class="muted" style="margin-top:-8px">${sub}</p>`:''}${tc?`<button type="button" class="lkp" data-i="clock" data-a="secS" data-id="${tc}" data-r="1">つけっぱなしの​時間を​引く</button>`:''}${ex}<form data-f="r" data-id="${p.id}">${step('rows',p.rows,1,cm)}<div class="pick add">${(cm?[1,3,5,10]:[2,5,10,20]).map(n=>`<button type="button" data-a="stp" data-id="rows" data-d="${n}">+${n}</button>`).join('')}</div><button class="btn main" style="width:100%">ここまで​編みました</button><button type="button" class="btn" style="width:100%;margin-top:10px" data-a="shoot">${cm?'写真で​色を​合わせる':'写真で数える'}</button></form>`)
 }
 /* ---------- 사진으로 단 세기: 폰 안에서만 계산하고 사진은 어디에도 보내지 않는다 ---------- */
 let sc=null;
@@ -315,7 +315,7 @@ async function shotIn(f){
  if(!f)return;
  const u=URL.createObjectURL(f),i=new Image();
  i.src=u;
- try{await i.decode()}catch(e){return toast('この写真は開けませんでした')}
+ try{await i.decode()}catch(e){return toast('この​写真は​開けませんでした')}
  const k=Math.min(1,2200/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');
  c.width=i.naturalWidth*k;
  c.height=i.naturalHeight*k;
@@ -336,7 +336,7 @@ async function shotIn(f){
 // 복슬복슬한 실인지 짐작: 단이 되풀이되는 결이 안 보이고, 가는 털이 사방으로 뻗어 있으면
 function fluffy(src,q){return!q||q.conf<.1}
 function countUI(){
- sheet(`<h2>数えるところに四角を合わせます</h2><p class="muted" style="margin-top:-8px">上の端は針のすぐ下、下の端は作り目に合わせます。</p><canvas id="cnt"></canvas><p class="pl" style="margin-top:12px">編み方</p>${pick('cst',sc.st,[[1,'メリヤス（V字の形）'],[2,'ガーター（波の列）']])}<div class="row" style="margin-top:0"><button class="btn" data-a="cntRot">回す</button><button class="btn main" data-a="cntGo">数えてみる</button></div><div id="cres"></div>`);
+ sheet(`<h2>数えるところに​四角を​合わせます</h2><p class="muted" style="margin-top:-8px">上の​端は​針の​すぐ下、​下の​端は​作り目に​合わせます。</p><canvas id="cnt"></canvas><p class="pl" style="margin-top:12px">編み方</p>${pick('cst',sc.st,[[1,'メリヤス（V字の​形）'],[2,'ガーター（波の​列）']])}<div class="row" style="margin-top:0"><button class="btn" data-a="cntRot">回す</button><button class="btn main" data-a="cntGo">数えてみる</button></div><div id="cres"></div>`);
  cntDraw();
  const c=$('#cnt');
  let d=null;
@@ -480,7 +480,7 @@ function rowPeriod(src,box){
 }
 function cntRes(){
  const p=cur(),n=sc.n;
- $('#cres').innerHTML=`<div class="stp"><button type="button" data-a="cntAdj" data-id="-1" aria-label="ひとつ減らす">−</button><b>${n}<small>段</small></b><button type="button" data-a="cntAdj" data-id="1" aria-label="ひとつ足す">+</button></div><p class="muted" style="text-align:center">${sc.conf<.2?'よく見えなくて自信がありません。線が段と合っているか、必ず見てください。':'だいたいの数です。黄色の線が5段ごとに合っているか見て、直してください。'}</p><div class="row"><button class="btn main" data-a="cntSet">${n}段と書く</button>${p.rows?`<button class="btn" data-a="cntAdd">${p.rows}段に足す</button>`:''}</div>`
+ $('#cres').innerHTML=`<div class="stp"><button type="button" data-a="cntAdj" data-id="-1" aria-label="ひとつ減らす">−</button><b>${n}<small>段</small></b><button type="button" data-a="cntAdj" data-id="1" aria-label="ひとつ足す">+</button></div><p class="muted" style="text-align:center">${sc.conf<.2?'よく​見えなくて​自信が​ありません。​線が​段と​合っているか、​必ず​見てください。':'だいたいの​数です。​黄色の​線が​5段ごとに​合っているか​見て、​直してください。'}</p><div class="row"><button class="btn main" data-a="cntSet">${n}段と書く</button>${p.rows?`<button class="btn" data-a="cntAdd">${p.rows}段に足す</button>`:''}</div>`
 }
 // 센 단수를 적고, 그 사진은 작품 기록에 남긴다
 function cntKeep(add){const p=cur(),n=sc.n;sc=null;close();setRows(p,(add?p.rows:0)+n)}
@@ -494,11 +494,11 @@ const WA={
   const f=await ask('image/*,application/pdf',true);
   if(!f.length)return;
   dft=f;
-  el.textContent=`${f.length}個選びました。選び直す`;
+  el.textContent=`${f.length}個選びました。​選び直す`;
   el.classList.add('on');
   const pdf=f.find(x=>/pdf$/i.test(x.type||x.name)),m=$('#rd');
-  if(!pdf){m.textContent='写真の編み図は、そのまま見られるように入れておきます。';return}
-  m.textContent='編み図を読んでいます…';
+  if(!pdf){m.textContent='写真の​編み図は、​そのまま見られるように​入れておきます。';return}
+  m.textContent='編み図を​読んでいます…';
   let o={},no=0;
   try{o=patRead(await patText(pdf))}catch(e){no=e.message=='net'}if(dft!=f||!m.isConnected)return;
   const fm=el.closest('form'),tap=(n,v)=>[...fm.querySelectorAll(`[data-n="${n}"] button`)].find(b=>b.dataset.v==v)?.click(),got=[];
@@ -506,7 +506,7 @@ const WA={
   if(o.name){fm.elements.namedItem('name').value=o.name;nameAuto=false}
   if(o.goal){tap('unit',o.unit);fm.goal.value=o.goal;syncGoal(fm);got.push(o.goal+(o.unit=='cm'?'cm':'段'))}
   if(o.needle){const nt=/코바늘|crochet|かぎ針/i.test(o.needle)?'かぎ針':'棒針';tap('ntype',nt);$('#np').innerHTML=needPick(nt,o.needle);got.push(o.needle)}
-  m.textContent=got.length?`編み図から読みとりました: ${got.join(', ')}。合っているか見てください。`:no?'PDFを初めて入れるときはインターネットが必要です。つないでから、もう一度選んでください。':'文字を読みとれませんでした。下から選んでください。'
+  m.textContent=got.length?`編み図から​読みとりました: ${got.join(', ')}。​合っているか​見てください。`:no?'PDFを​初めて​入れるときは​インターネットが​必要です。​つないでから、​もう​一度選んで​ください。':'文字を​読みとれませんでした。​下から​選んで​ください。'
  },
  rows:()=>rowsSheet(),
  countGo:()=>{if(sc)countUI()},
@@ -528,7 +528,7 @@ const WA={
  cntGo(){
   sc.st=+pv('cst')||1;
   const r=rowPeriod(sc.img,sc.box);
-  if(!r||r.conf<.1){sc.n=0;$('#cres').innerHTML='<p>段がよく見えません。ふわふわの糸や暗い色の糸は写真では数えにくいです。手で数えて入力してください。</p>';cntDraw();return}
+  if(!r||r.conf<.1){sc.n=0;$('#cres').innerHTML='<p>段がよく​見えません。​ふわふわの​糸や​暗い​色の​糸は​写真では​数えにくいです。​手で​数えて​入力してください。</p>';cntDraw();return}
   sc.n=Math.max(1,Math.round(r.n))*sc.st;
   sc.conf=r.conf;
   sc.edges=r.edges;
@@ -541,7 +541,7 @@ const WA={
  cntAdd:()=>cntKeep(1),
  shoot(){
   const c=U(cur())=='cm';
-  sheet(`<h2>いまの姿を撮る</h2><p>撮ると、毛糸の色と質感がそのまま変わります。${c?'':' メリヤスやガーターのように段がはっきりしていれば、段数も数えます。'}</p><div class="row"><button class="btn main" data-a="shotCam">写真を撮る</button><button class="btn" data-a="shotAlb">アルバムから</button></div><p class="muted">編み地がまんなかに大きく写るように、明るいところで撮るとよく合います。${S.acct?'写真は自分のアカウントにも保存されます。自分で見せないかぎり、見られるのは自分だけです。':'写真はスマホの外に出ません。'}</p>`)
+  sheet(`<h2>いまの姿を撮る</h2><p>撮ると、​毛糸の​色と​質感が​そのまま変わります。​${c?'':' メリヤスや​ガーターのように​段がはっきりしていれば、​段数も​数えます。'}</p><div class="row"><button class="btn main" data-a="shotCam">写真を撮る</button><button class="btn" data-a="shotAlb">アルバムから</button></div><p class="muted">編み地がまんなかに​大きく​写るように、​明るいところで​撮るとよく​合います。​${S.acct?'写真は​自分の​アカウントにも​保存されます。​自分で​見せないかぎり、​見られるのは​自分だけです。':'写真は​スマホの​外に​出ません。'}</p>`)
  },
  async goalPic(id){
   const f=(await ask('image/*'))[0];
@@ -562,21 +562,21 @@ let rdP=null;
 const rowsAgain=(id,n)=>()=>{rdP=null;if(cur()?.id!=id)return close();rowsSheet();const i=$('#sheet form[data-f=r]')?.elements.namedItem('rows');if(i)i.value=n};
 // 물음에 답하지 않고 닫아 버렸을 때: 오늘 뜬 것인지 묻던 숫자는 넣지 않았다고 알려 준다. ($ 는 뒤에 오는 묶음에 있어서 여기서는 못 쓴다)
 // 닫힘 알림은 한 박자 늦게 온다: 적던 창이 닫히고 물음 창이 이미 떠 있을 때 오는 알림은 앞 창의 것이니 넘긴다
-document.querySelector('#sheet').addEventListener('close',()=>{if(document.querySelector('#sheet').open)return;const q=rdP;rdP=null;if(q&&q[2])toast('いま入れた数字は保存していません')});
+document.querySelector('#sheet').addEventListener('close',()=>{if(document.querySelector('#sheet').open)return;const q=rdP;rdP=null;if(q&&q[2])toast('いま入れた​数字は​保存していません')});
 // 갓 만든 작품에 한꺼번에 넣은 단: 전에 떠 둔 것이면 오늘 기록·보물에 넣지 않고 작품 단수만 맞춘다
-WA.rowOld=()=>{const q=rdP;rdP=null;close();const p=q&&P(q[0]);if(!p)return;p.rows=q[1];p.lt=Date.now();save();render();toast(`${q[1]}${U(p)}から続けます。今日の記録には入れていません`)};
+WA.rowOld=()=>{const q=rdP;rdP=null;close();const p=q&&P(q[0]);if(!p)return;p.rows=q[1];p.lt=Date.now();save();render();toast(`${q[1]}${U(p)}から​続けます。​今日の​記録には​入れていません`)};
 WA.rowNow=()=>{const q=rdP;rdP=null;close();if(q&&P(q[0]))setRows(P(q[0]),q[1],1)};
 WA.rowDn=()=>{const q=rdP;rdP=null;close();if(q&&P(q[0]))setRows(P(q[0]),q[1],1)};
 function setRows(p,n,sure){
  const d=r1(n-p.rows),u=U(p);
  if(!d)return toast(`${n}${u}のままです`);
- if(d<=-3&&!sure){rdP=[p.id,n];sheet(`<h2>${n}${u}に減らしますか？</h2><p>今は${p.rows}${u}です。${r1(-d)}${u}減ります。</p><div class="row"><button class="btn" data-a="close">そのままにする</button><button class="btn main" data-a="rowDn">減らす</button></div>`.replace('段に','段に'));bkUp=[['rws',rowsAgain(p.id,n)]];return nav()}
- if(!sure&&!p.rows&&d>=10&&!S.timer&&!p.pq&&!p.sec&&p.created&&Date.now()-p.created<864e5&&!(day(dk()).w||{})[p.id]?.r){rdP=[p.id,n,1];sheet(`<h2>今日編んだ分ですか？</h2><p>前に編んであった分なら、今日の記録には入れません。</p><div class="row"><button class="btn" data-a="rowNow">今日編みました</button><button class="btn main" data-a="rowOld">前に編んだ分です</button></div>`);bkUp=[['rws',rowsAgain(p.id,n)]];return nav()}
+ if(d<=-3&&!sure){rdP=[p.id,n];sheet(`<h2>${n}${u}に​減らしますか？</h2><p>今は​${p.rows}${u}です。​${r1(-d)}${u}減ります。</p><div class="row"><button class="btn" data-a="close">そのままにする</button><button class="btn main" data-a="rowDn">減らす</button></div>`.replace('段に','段に'));bkUp=[['rws',rowsAgain(p.id,n)]];return nav()}
+ if(!sure&&!p.rows&&d>=10&&!S.timer&&!p.pq&&!p.sec&&p.created&&Date.now()-p.created<864e5&&!(day(dk()).w||{})[p.id]?.r){rdP=[p.id,n,1];sheet(`<h2>今日編んだ​分ですか？</h2><p>前に​編んであった​分なら、​今日の​記録には​入れません。</p><div class="row"><button class="btn" data-a="rowNow">今日編みました</button><button class="btn main" data-a="rowOld">前に​編んだ​分です</button></div>`);bkUp=[['rws',rowsAgain(p.id,n)]];return nav()}
  bump(p,d);
  const pq=p.pq,pc=d>0&&pq&&Date.now()-pq.t<9e5?pcAdd(p,pq.s,d):0;
  if(pc){save();return pcShow(p,pq.s,d,pc)}
  const c=u=='cm'?3:1,k=Math.round((d*c-okL)/c*10)/10;
- toast(d>0?okL>0?k>0?`${d}${u}足しました。今${n}${u}！宝物と部屋の家具には${k}${u}だけ数えました`:`${d}${u}足しました。今${n}${u}！今回は記録にだけ残しました`:`${d}${u}足しました。いま${n}${u}！`:`${n}${u}に直しました`.replace('段に','段に'))
+ toast(d>0?okL>0?k>0?`${d}${u}足しました。​今${n}${u}！​宝物と​部屋の​家具には​${k}${u}だけ数えました`:`${d}${u}足しました。​今${n}${u}！​今回は​記録にだけ残しました`:`${d}${u}足しました。​いま${n}${u}！`:`${n}${u}に​直しました`.replace('段に','段に'))
 }
 /* ---------- PDF 도안에서 종류, 길이, 바늘을 읽는다 (글자가 들어 있는 PDF만) ---------- */
 const pdfOpen=async f=>(await pdfjs()).getDocument({data:await f.arrayBuffer(),isEvalSupported:false,cMapUrl:CDN+'cmaps/',cMapPacked:true}).promise;
@@ -1129,7 +1129,7 @@ setInterval(()=>{
  if(n<=STR.n||document.hidden||tab!='home'||view||$('#sheet').open)return;
  STR.n=n;
  strGo();
- say('me',pickOne(['たくさん編みましたね。一緒にのびをしませんか？','肩をぐーっと！ひと休みしましょう','手も休ませてあげましょう。ストレッチです']))
+ say('me',pickOne(['たくさん​編みましたね。​一緒にのびを​しませんか？','肩を​ぐーっと！​ひと​休みしましょう','手も​休ませてあげましょう。​ストレッチです']))
 },5000);
 const kHk=()=>/코바늘|crochet|かぎ針/i.test(cur()?.needle||''),
 kNow=(t,on)=>performance.now()<STR.e&&t?{k:STR.k,u:1-(STR.e-performance.now())/STR.d,n:0,st:false}:kHk()?kAt(HQ,t/(on?1.45:1.9)):kAt(NQ,t/(on?.95:1.2)),
@@ -1229,7 +1229,7 @@ function cupGo(){
  STR.k='cup';
  STR.d=9200;
  STR.e=performance.now()+9200;
- say('me',pickOne(['コーヒーのいい香り','あったかくて好き','ひと口飲んでから編みます','ずずっ、これこれ']))
+ say('me',pickOne(['コーヒーのいい​香り','あったかくて​好き','ひと口飲んでから​編みます','ずずっ、​これこれ']))
 }
 const eyeY=(()=>{
  let K,V;
@@ -1546,7 +1546,7 @@ async function dye(p,src,box,ask=true){
 function dyeSheet(p){
  mixSel=colsOf(p).map(c=>c.toUpperCase());
  const l=[...new Set([...found.map(o=>o.c),...mixSel])];
- sheet(`<h2>写真どおりに変えました</h2><p class="muted" style="margin-top:-8px">写真から見つけた毛糸の色です。ちがうときは押して直してください。3色まで混ぜられます。</p><form data-f="d" data-id="${p.id}">${pick('col','',l.map(c=>[c,'毛糸の色 '+c,'sw big']))}<input type="hidden" name="color"><p class="pl">毛糸の質感</p>${pick('fz',p.fz?1:0,[[0,'なめらか'],[1,'もこもこ']])}<button class="btn main" style="width:100%">OK</button>${sc&&U(p)!='cm'?`<button type="button" class="btn" style="width:100%;margin-top:10px" data-a="dyeCount">${sc.clear?'段も数えてみる':'段を数えてみる（よく見えないかもしれません）'}</button>`:''}</form>`);
+ sheet(`<h2>写真どおりに​変えました</h2><p class="muted" style="margin-top:-8px">写真から​見つけた​毛糸の​色です。​ちがうときは​押して​直してください。​3色まで​混ぜられます。</p><form data-f="d" data-id="${p.id}">${pick('col','',l.map(c=>[c,'毛糸の色 '+c,'sw big']))}<input type="hidden" name="color"><p class="pl">毛糸の質感</p>${pick('fz',p.fz?1:0,[[0,'なめらか'],[1,'もこもこ']])}<button class="btn main" style="width:100%">OK</button>${sc&&U(p)!='cm'?`<button type="button" class="btn" style="width:100%;margin-top:10px" data-a="dyeCount">${sc.clear?'段も数えてみる':'段を​数えてみる​（よく​見えないかもしれません）'}</button>`:''}</form>`);
  mixShow()
 }
 const dyeKeep=p=>{p.shot=mixSel[0];p.shotMix=mixSel.slice(1);p.fz=pv('fz')=='1';save()};
@@ -1626,7 +1626,7 @@ function wallDraw(x,k){
 const wallHit=(x,y)=>solo()?wallW.findIndex((q,i)=>{const[X,Y]=wallAt(i);return wallOn()&&Math.abs(x-X)<32&&Math.abs(y-Y)<40}):-1;
 /* ---------- 색 고르기: 사진에서 콕 집거나, 색·선명함·밝기를 밀어서 ---------- */
 const colDot=c=>`<svg viewBox="-20 -20 40 40" aria-hidden="true"><rect x="-20" y="-20" width="40" height="40" fill="${c}"/></svg>`;
-const colBtn=(c,mx)=>`<input type="hidden" name="color" value="${c}"><button type="button" class="cpb${mx?' cpm':''}" data-cp="${mx?1:0}"><i>${mx?'<svg class="cpr" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6M12.500 5.500l6 6M15 8l-9 9-2.500 3.500L7 18l9-9"/></svg>':colDot(c)}</i><span>${mx?'写真から取る、自分で作る':'選ぶ'}</span></button>`;
+const colBtn=(c,mx)=>`<input type="hidden" name="color" value="${c}"><button type="button" class="cpb${mx?' cpm':''}" data-cp="${mx?1:0}"><i>${mx?'<svg class="cpr" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6M12.500 5.500l6 6M15 8l-9 9-2.500 3.500L7 18l9-9"/></svg>':colDot(c)}</i><span>${mx?'写真から​取る、​自分で​作る':'選ぶ'}</span></button>`;
 const toHsv=h=>{
  const[r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255),M=Math.max(r,g,b),d=M-Math.min(r,g,b);
  return[d?(M==r?((g-b)/d+6)%6:M==g?(b-r)/d+2:(r-g)/d+4)*60:0,M?d/M*100:0,M*100]
@@ -1642,7 +1642,7 @@ function cpOpen(btn){
  const inp=btn.previousElementSibling,c=/^#[0-9a-f]{6}$/i.test(inp.value)?inp.value:'#C24D6B';
  CPK={inp,btn,mx:btn.dataset.cp=='1',v:toHsv(c),im:null};
  const sl=(i,n,m)=>`<label class="cps"><span>${n}</span><span class="cpt"><canvas width="180" height="8"></canvas><input type="range" min="0" max="${m}" step="1" data-i="${i}" aria-label="${n}"></span></label>`;
- $('#cp').innerHTML=`<button class="x" type="button" data-c="x" aria-label="閉じる">×</button><div class="sh"><h2>色を選ぶ</h2><div class="cpp"><canvas id="cpn" width="240" height="120"></canvas><div><b id="cph"></b><p class="muted" id="cpi">左は選んだ色、右は編みもの部屋で見える色です。</p></div></div><div class="cpi" hidden><canvas id="cpc"></canvas></div><div class="row"><button type="button" class="btn" data-c="cam">写真を撮る</button><button type="button" class="btn" data-c="alb">アルバムから</button></div>${sl(0,'色',359)}${sl(1,'あざやかさ',100)}${sl(2,'明るさ',100)}<div class="cpo"></div><label class="f">色番号<input id="cpx" maxlength="7" autocapitalize="characters" autocomplete="off" spellcheck="false"></label><button type="button" class="btn main stk" data-c="ok" style="width:100%">この色にする</button></div>`;
+ $('#cp').innerHTML=`<button class="x" type="button" data-c="x" aria-label="閉じる">×</button><div class="sh"><h2>色を選ぶ</h2><div class="cpp"><canvas id="cpn" width="240" height="120"></canvas><div><b id="cph"></b><p class="muted" id="cpi">左は​選んだ​色、​右は​編みもの​部屋で​見える​色です。</p></div></div><div class="cpi" hidden><canvas id="cpc"></canvas></div><div class="row"><button type="button" class="btn" data-c="cam">写真を撮る</button><button type="button" class="btn" data-c="alb">アルバムから</button></div>${sl(0,'色',359)}${sl(1,'あざやかさ',100)}${sl(2,'明るさ',100)}<div class="cpo"></div><label class="f">色番号<input id="cpx" maxlength="7" autocapitalize="characters" autocomplete="off" spellcheck="false"></label><button type="button" class="btn main stk" data-c="ok" style="width:100%">この色にする</button></div>`;
  $('#cp').showModal();
  $('#cp').scrollTop=0;
  cpShow();
@@ -1674,7 +1674,7 @@ async function cpPhoto(f){
  if(!f)return;
  const u=URL.createObjectURL(f),i=new Image();
  i.src=u;
- try{await i.decode()}catch(e){URL.revokeObjectURL(u);return toast('この写真は開けません')}
+ try{await i.decode()}catch(e){URL.revokeObjectURL(u);return toast('この​写真は​開けません')}
  URL.revokeObjectURL(u);
  if(!CPK)return;
  const k=Math.min(1,1100/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');
@@ -1686,7 +1686,7 @@ async function cpPhoto(f){
  q.width=c.width;
  q.height=c.height;
  $('#cp .cpi').hidden=false;
- $('#cpi').textContent='写真の中で、毛糸が明るく見えるところを指で押さえてみてください。なぞるとついてきます。';
+ $('#cpi').textContent='写真の​中で、​毛糸が​明るく​見えるところを​指で​押さえてみてください。​なぞるとついてきます。';
  cpPick(c.width/2,c.height/2)
 }
 // 손끝 언저리의 가운뎃값: 코 사이 그늘이나 반짝임에 끌려가지 않는다
@@ -1763,7 +1763,7 @@ function goalSheet(){
  const p=cur();
  if(!p)return;
  const cm=U(p)=='cm',b=cm?[20,30,50,100]:[20,50,100,200];
- sheet(`<h2>どこまで編みますか？</h2><p class="muted sbt">目標を決めると、どこまで来たか見えます。いつでも変えられます。</p><form data-f="gl">${step('goal',p.goal||'',cm?5:10)}<div class="pick add">${b.map(n=>`<button type="button" data-a="glSet" data-id="${Math.ceil(p.rows+n)}">+${n}${U(p)}</button>`).join('')}</div><button class="btn main wd">これだけ編む</button>${p.goal?'<button type="button" class="btn wd" style="margin-top:8px" data-a="glNo">目標なしで編む</button>':''}</form>`)
+ sheet(`<h2>どこまで​編みますか？</h2><p class="muted sbt">目標を​決めると、​どこまで​来たか​見えます。​いつでも​変えられます。</p><form data-f="gl">${step('goal',p.goal||'',cm?5:10)}<div class="pick add">${b.map(n=>`<button type="button" data-a="glSet" data-id="${Math.ceil(p.rows+n)}">+${n}${U(p)}</button>`).join('')}</div><button class="btn main wd">これだけ編む</button>${p.goal?'<button type="button" class="btn wd" style="margin-top:8px" data-a="glNo">目標なしで編む</button>':''}</form>`)
 }
 const goalTo=v=>{
  const p=cur();
@@ -1771,7 +1771,7 @@ const goalTo=v=>{
  save();
  close();
  render();
- if(p.goal){hap('ok');toast(p.rows<p.goal?`あと${Math.round((p.goal-p.rows)*10)/10}${U(p)}です。ゆっくり編みましょう`:'もう目標まで編めました')}
+ if(p.goal){hap('ok');toast(p.rows<p.goal?`あと​${Math.round((p.goal-p.rows)*10)/10}${U(p)}です。​ゆっくり編みましょう`:'もう​目標まで​編めました')}
 };
 document.addEventListener('submit',e=>{if(e.target.dataset?.f=='gl'){e.preventDefault();goalTo(e.target.goal.value)}},true);
 Object.assign(WA,{goalS(){goalSheet()},glSet(v){$('#sheet [name=goal]').value=v;hap('tick')},glNo(){goalTo(0)}});

@@ -63,14 +63,35 @@ def runs(t):
     add(p,len(t));return sorted(cut)
 def show(u):
     k={};return HR.sub(lambda m:'{%d}'%k.setdefault(m.group(),len(k)),u),list(k)
+# 일본어 줄바꿈: 아이폰은 문절에서 끊을 줄 모른다. 끊어도 되는 자리에 폭 없는 칸(U+200B)을 넣고, 나머지는 CSS가 안 끊는다
+ZW='\u200b';HI='[ぁ-ん]';PA='をはがにでとへもてただるのうくなよねずばらかえやいん'
+NOB='方出物目側先系屋上下' # 使い方, 思い出, 仕立て屋처럼 앞말에 붙는 글자
+WD='(?:この|その|どの|ここ|そこ|どこ|もう|まだ|また|いつ|すぐ|いっしょ|ひとつ|わたし|あみもり|もぞっこ|ください|あります|ありません|できます|なります)'
+def phrase(v):
+    if len(HR.sub('',v))<8 or '\n' in v and len(v)<12:return v
+    o='';n=len(v)
+    for i,c in enumerate(v):
+        p=v[i-1] if i else '';q=v[i-2] if i>1 else ''
+        big=re.match('[一-龠々ァ-ヴA-Za-z0-9「（\ue000-\uf8ff{]',c);hon=c in'おご' and i+1<n and re.match('[一-龠]',v[i+1])
+        cut=p=='を' and c not in'、。」）！？'
+        if p and re.match(HI,p) and not cut:
+            ok=p in PA and not(p in'おご') and not(p in'いてえ' and c in NOB) and not(p=='け' and q not in'だわ') and not(p=='え' and q not in'まさ') and not(p=='ら' and q not in'かなたく')
+            cut=ok and (big or hon) or (p in'をはがにでともへの' and ok and re.match(WD,v[i:]) and not(q=='き' and p=='の') and v[i-2:i+2] not in('となり',))
+            if p=='と' and q=='ひ' and c in'口息目':cut=False
+            if c in'「（':cut=True
+        if p and p in'、。！？' and c not in' 　、。！？」）<':cut=True
+        if cut and p!='>' and (i<n-1 or p in'、。！？'):o+=ZW
+        o+=c
+    return o
 class Tr:
-    def __init__(s,src,name,fn,en=0):s.s,s.name,s.fn,s.en=src,name,fn,en
+    def __init__(s,src,name,fn,en=0,ja=0):s.s,s.name,s.fn,s.en,s.ja=src,name,fn,en,ja and name not in('nat','share','alarm')
     def conv(s,t,q,ex):
-        o='';p=0
+        o='';p=0;tg=[m.span() for m in TAG.finditer(t) if not INL.fullmatch(m.group())] if s.ja else []
         for a,b in runs(t):
             key,hs=show(t[a:b]);v=s.fn(key,s.name,[ex.get(h,'') for h in hs]);o+=t[p:a]
             if v is None:o+=t[a:b]
             else:
+                if s.ja and not any(x<=a<y for x,y in tg):v=phrase(v)
                 v=v.replace(q,'\\'+q) if q!='`' else v.replace('`','\\`').replace('${','\\${')
                 v=re.sub(r'\{(\d+)(\|02)?\}',lambda m:hs[int(m[1])]+('\ue7ff' if m[2] else ''),v);o+=v
             p=b
@@ -141,5 +162,5 @@ if __name__=='__main__':
         L=sys.argv[3];D=json.load(open(f'{HERE}/{L}.json'));miss=set()
         def fn(k,name,ex):
             v=D.get(name+'::'+k,D.get(k));v is None and miss.add(k);return v
-        for f in files(d):open(f[:-3]+f'.{L}.js','w').write(Tr(open(f).read(),os.path.basename(f)[:-3],fn,L=='en').run())
+        for f in files(d):open(f[:-3]+f'.{L}.js','w').write(Tr(open(f).read(),os.path.basename(f)[:-3],fn,L=='en',L=='ja').run())
         print(L,'안 옮긴 글',len(miss));[print('  ',m) for m in sorted(miss)]

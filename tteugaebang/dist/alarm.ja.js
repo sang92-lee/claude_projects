@@ -45,7 +45,7 @@ const alList=()=>AL.l.length?`<h3>セットしたアラーム</h3><div class="gr
 function alSheet(){
  const d=new Date(),m=alM(d);
  sheet(`<h2>アラーム</h2><p class="muted">いまは${alT(m)}です。</p><h3>少しあとに</h3><div class="alq">${[[10,'10分'],[20,'20分'],[30,'30分'],[60,'1時間']].map(([n,t])=>`<button type="button" class="btn" data-a="alAft" data-id="${n}">${t}</button>`).join('')}</div>
- <h3>時刻を決める</h3><form data-al="1" class="alf"><div class="alt"><input type="time" name="t" required aria-label="アラームの時刻" value="${String(Math.floor((m+60)/60)%24).padStart(2,'0')}:00">${pick('alr',0,[[0,'1回だけ'],[1,'毎日']])}</div><input name="n" maxlength="16" autocomplete="off" aria-label="何のアラームか" placeholder="何のアラームか（書かなくても大丈夫）"><button class="btn main wd">アラームをセット</button></form><div id="all">${alList()}</div><p class="muted" id="alw">${alWhy()}</p>`)
+ <h3>時刻を決める</h3><form data-al="1" class="alf"><div class="alt"><input type="time" name="t" required aria-label="アラームの時刻" value="${String(Math.floor((m+60)/60)%24).padStart(2,'0')}:00">${pick('alr',0,[[0,'1回だけ'],[1,'毎日']])}</div><input name="n" maxlength="16" autocomplete="off" aria-label="何のアラームか" placeholder="何のアラーム？（なくてもOK）"><button class="btn main wd">アラームをセット</button></form><div id="all">${alList()}</div><p class="muted" id="alw">${alWhy()}</p>`)
 }
 const alUI=()=>{const e=$('#all');if(e)e.innerHTML=alList()};
 function alAdd(m,r,n,at){

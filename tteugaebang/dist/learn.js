@@ -7,7 +7,7 @@ const spk=(t,cb)=>{
   const s=window.speechSynthesis;
   if(!s||!t)return;
   s.cancel();
-  const u=new SpeechSynthesisUtterance(t);
+  const u=new SpeechSynthesisUtterance(t.replace(/\u200b/g,''));
   u.lang=LANG=='en'?'en-US':LANG=='ja'?'ja-JP':'ko-KR';
   u.rate=.95;
   spkT=performance.now()+1500+t.length*220;

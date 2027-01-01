@@ -22,7 +22,7 @@ const napMe=()=>{
   const was=NAP.at&&NAP.zz;
   NAP.at=performance.now();
   NAP.zz=0;
-  if(was&&tab=='home'&&!view&&!S.timer&&solo())setTimeout(()=>say('me',pickOne(['むにゃ… 寝てませんよ！','ふわあ、来たんですね','夢の中でも編んでました'])),250)
+  if(was&&tab=='home'&&!view&&!S.timer&&solo())setTimeout(()=>say('me',pickOne(['むにゃ… 寝てませんよ！','ふわあ、​来たんですね','夢の​中でも​編んでました'])),250)
  };
  addEventListener('pointerdown',w,true);
  addEventListener('keydown',w,true);

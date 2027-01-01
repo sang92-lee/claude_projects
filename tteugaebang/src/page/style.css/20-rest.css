@@ -60,3 +60,12 @@
 @media(max-height:700px){.acts>button.tb>.ts{top:-8px;height:19px;font-size:12px;line-height:19px}.acts>button.tb.on>i{font-size:16px}}
 /* 아주 낮은 화면(360×560 등): 시간이 아래 탭에 가리지 않게 동그라미를 줄인다 */
 @media(max-height:590px) and (min-width:340px){.acts>button.tb{gap:1px}.acts>button.tb>i{width:40px;height:40px}.acts>button.tb>i svg{width:20px;height:20px}.acts>button.tb.on>i{font-size:14px;padding-top:7px}.acts>button.tb>.tm{line-height:24px}}
+
+/* v239: 다른 말·아이폰 점검 */
+:root[lang=ja] :is(.stc p,.crl li>p>span>.crx,.wqs p,.phs i,.yls b,.stq button,.wqs summary,.rf .rfh p){word-break:keep-all;word-break:auto-phrase}
+.rf:has(.sqv.ed) .tw1{max-width:calc(100% - 172px)}.rf:has(.sqv.ed) .tw1 :is(.ttl,small){display:none}.rf:has(.sqv.ed) .tw1 h2{min-width:0;flex:0 1 auto}
+:root[lang=en] .cps>span:first-child{width:78px}:root[lang=ja] .cps>span:first-child{width:72px}
+:root[lang=ja] #sheet .pick[data-n="me.kind"] .cr{padding-left:0;padding-right:0;font-size:10.5px;line-height:1.3;font-feature-settings:'palt';letter-spacing:-.07em}
+
+:root.ptr :focus-visible:not(input,textarea,select){outline:0!important}
+:root[lang=en] .ms>label{text-transform:capitalize}

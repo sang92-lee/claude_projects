@@ -2,8 +2,8 @@
 const CAMPS=[
  {n:'たき火の広場',m:'薪がはぜる音',s:'fire',sky:['#2B2752','#6E4A78'],hill:'#3D3A5E',gr:'#5A6A50',mat:'#B98463',dark:1},
  {n:'桜の木かげ',m:'鳥の声と花びら',s:'birds',sky:['#BFE0EC','#FBE3E6'],hill:'#C9DFB0',gr:'#CFE0A8',mat:'#F7C6D0'},
- {n:'パラソルの日かげ',m:'波の音',s:'lake',sky:['#F2A98C','#FBE0B4'],hill:'#B98A86',gr:'#E3CF9C',mat:'#F3BFA4'},
- {n:'雪の降る庭',m:'やわらかな風の音',s:'snow',sky:['#8FA6C6','#DCE6EF'],hill:'#C3D2E0',gr:'#F1F5F9',mat:'#E58A7A'},
+ {n:'パラソルの​日かげ',m:'波の音',s:'lake',sky:['#F2A98C','#FBE0B4'],hill:'#B98A86',gr:'#E3CF9C',mat:'#F3BFA4'},
+ {n:'雪の降る庭',m:'やわらかな​風の音',s:'snow',sky:['#8FA6C6','#DCE6EF'],hill:'#C3D2E0',gr:'#F1F5F9',mat:'#E58A7A'},
  {n:'雨の軒下',m:'雨の音',s:'rain',sky:['#6F8396','#A9B8BA'],hill:'#7C9484',gr:'#8FA684',mat:'#C99368'},
  {n:'星の丘',m:'虫の声と星',s:'night',sky:['#15173C','#46407E'],hill:'#2A2C58',gr:'#3B5570',mat:'#8F82C4',dark:1},
  {n:'みかんの縁台',m:'火鉢のはぜる音',s:'fire',mat:FOREST.mat[0]},
@@ -86,13 +86,13 @@ function campNear(q,m){
  const a=q&&q[0]<230?Math.min(1,(230-q[0])/140):0,s=a>0?CAMPS[q[1]].s:null;
  if(s!=T.amb){T.amb=s;T.amp=a;sound()}else if(s&&Math.abs(a-T.amp)>.04){T.amp=a;ambVol()}if(!q)return;
  if(q[0]>118)T.arm=1;
- else if(T.arm&&q[0]<78){if(S.town)campIn(q[1],q[2]);else{T.arm=0;toast('引っ越してくると、ここにいっしょに座れます')}}
+ else if(T.arm&&q[0]<78){if(S.town)campIn(q[1],q[2]);else{T.arm=0;toast('引っ越してくると、​ここに​いっしょに​座れます')}}
 }
 const ambVol=()=>{const p=play.amb;if(p)p.g.gain.setTargetAtTime((p.v0||.5)*(T.camp==null&&T.amb?T.amp**1.6:1),ac().currentTime,.25)};
 function campIn(i,d){
  i=+i;
  if(S.town)fireNew();
- if(!S.town){joinSheet();return toast('家ができると広場に座れます')}
+ if(!S.town){joinSheet();return toast('家ができると​広場に​座れます')}
  close();
  hap('sit');
  d||=landAt(i+1);
@@ -140,7 +140,7 @@ function campUI(){
  if(!b)return townTab();
  if(!b.querySelector('.cbar'))tBits=['.tw1','.gear','.twb'].map(q=>b.querySelector(q).outerHTML);
  b.classList.add('sit');
- campBits(`<div class="tw1"><b>${C.n}</b><small><i></i>輪に${(T.pp?.length||0)+1}人</small></div>`,`<button class="gear" data-a="cMute" aria-label="広場の音を${S.opt.cq?'オン':'オフ'}にする"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/>${S.opt.cq?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M17 9q3 3 0 6M19.500 6.500q5 5.500 0 11"/>'}</svg></button>`,
+ campBits(`<div class="tw1"><b>${C.n}</b><small><i></i>輪に​${(T.pp?.length||0)+1}人</small></div>`,`<button class="gear" data-a="cMute" aria-label="広場の音を${S.opt.cq?'オン':'オフ'}にする"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/>${S.opt.cq?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M17 9q3 3 0 6M19.500 6.500q5 5.500 0 11"/>'}</svg></button>`,
  `<div class="twb cbar">${p?`<button class="tg${on?' on':''}" data-a="timer" aria-label="${on?'休む':'はじめる'}">${ic(on?'stop':'play')}${on?`<span class="tm">${clock(running())}</span>`:'スタート'}</button><button class="rw" data-a="pickP"><small>${esc(p.name)}</small><b>${Math.round(p.rows*10)/10}${U(p)}</b></button><button class="pm" data-a="cDec" aria-label="ひとつ減らす">${ic('minus')}</button><button class="pm pl1" data-a="cRow" aria-label="ひとつ足す">${ic('plus')}</button>`:'<button class="btn main" data-a="editP" style="flex:1">編む作品を選ぶ</button>'}</div>`);
  b.querySelector('.cside')?.remove();
  b.insertAdjacentHTML('beforeend',`<div class="cside"><div class="emo" ${T.emo?'':'hidden'}>${EMO.map((e,i)=>`<button data-a="cEmo" data-id="${i}">${e}</button>`).join('')}</div><button class="rb" data-a="tkOpen" aria-label="話す">${ic('talk')}<i class="dot tkn" ${TK.nw?'':'hidden'}></i></button><button class="rb" data-a="cSay" aria-label="ひとこと話す" aria-expanded="${!!T.emo}">${ic('smile')}</button><button class="rb" data-a="cOut" aria-label="立ち上がる">${ic('up')}</button></div>`);
@@ -464,15 +464,15 @@ function campMood(x,q,t,dt){
  x.globalAlpha=1
 }
 /* 집 열쇠: 비밀번호 대신 쓰는 계정 */
-const keyShow=()=>sheet(`<h2>わたしの家のかぎ</h2><p class="muted">スマホを変えたりアプリを入れ直したりしたとき、このかぎを入れるとわたしの家に戻れます。かぎを知っている人は家を変えられるので、自分だけで大切に持っていてください。</p><textarea id="ktx" readonly rows="2" aria-label="わたしの家のかぎ">${S.fk}</textarea><button class="btn main" style="width:100%;margin-top:12px" data-a="kCopy">かぎをコピー</button><p class="muted" style="margin-top:14px">かぎで戻るのは家ともぞっこだけです。編みものの記録も守るには、アカウントを作ってください。</p>`),
-keyAsk=()=>sheet(`<h2>家のかぎで戻る</h2><form data-tw="key"><p class="muted">前のスマホのあみもりで「わたしの家」の「家のかぎを見る」を押すと出てきます。</p><textarea name="k" rows="2" aria-label="家のかぎ" autocomplete="off" required></textarea><button class="btn main" style="width:100%;margin-top:12px">わたしの家に戻る</button></form>`);
+const keyShow=()=>sheet(`<h2>わたしの​家のかぎ</h2><p class="muted">スマホを​変えたりアプリを​入れ直したりしたとき、​このかぎを​入れると​わたしの​家に​戻れます。​かぎを​知っている​人は​家を​変えられるので、​自分だけで​大切に​持っていてください。</p><textarea id="ktx" readonly rows="2" aria-label="わたしの家のかぎ">${S.fk}</textarea><button class="btn main" style="width:100%;margin-top:12px" data-a="kCopy">かぎをコピー</button><p class="muted" style="margin-top:14px">かぎで​戻るのは​家と​もぞっこだけです。​編みものの​記録も​守るには、​アカウントを​作ってください。</p>`),
+keyAsk=()=>sheet(`<h2>家のかぎで戻る</h2><form data-tw="key"><p class="muted">前の​スマホの​あみもりで​「わたしの​家」の​「家のかぎを​見る」を​押すと​出てきます。</p><textarea name="k" rows="2" aria-label="家のかぎ" autocomplete="off" required></textarea><button class="btn main" style="width:100%;margin-top:12px">わたしの​家に​戻る</button></form>`);
 document.addEventListener('submit',async e=>{
  if(e.target.dataset?.tw!='key')return;
  e.preventDefault();
  const k=new FormData(e.target).get('k').replace(/\s/g,'').toLowerCase(),was=S.fk;
- if(!/^[0-9a-f]{48}$/.test(k))return toast('かぎが少しちがいます。最初から最後まで貼りつけてください');
+ if(!/^[0-9a-f]{48}$/.test(k))return toast('かぎが​少しちがいます。​最初から​最後まで​貼りつけてください');
  S.fk=k;
- try{const r=await api('me');S.acct='';comeHome(r)}catch(x){S.fk=was;x.message=='net'?oops(x):toast('このかぎの家が見つかりませんでした')}
+ try{const r=await api('me');S.acct='';comeHome(r)}catch(x){S.fk=was;x.message=='net'?oops(x):toast('このかぎの​家が​見つかりませんでした')}
 });
 Object.assign(WA,{
  cOut:campOut,
@@ -483,7 +483,7 @@ Object.assign(WA,{
  cRow(){if(!cur())return;const o=okS().n;A.inc();T.bump=performance.now();if(okS().n>o)fireAdd('me',1);campUI()},
  kShow:keyShow,
  kAsk:keyAsk,
- async kCopy(){try{await navigator.clipboard.writeText(S.fk);toast('コピーしました。安全なところに貼っておいてください')}catch(e){$('#ktx').select()}}
+ async kCopy(){try{await navigator.clipboard.writeText(S.fk);toast('コピーしました。​安全なところに​貼っておいてください')}catch(e){$('#ktx').select()}}
 });
 // 첫 화면 카드 그림 (디자인팀)
 // 처음 온 사람이 고르는 카드 그림 세 장. viewBox 0 0 120 100
@@ -501,8 +501,8 @@ const acKey=async(id,pw)=>{
 },
 acId=v=>String(v||'').normalize('NFC').replace(/\s+/g,'').toLowerCase();
 // 너무 쉬운 비밀번호는 받지 않는다
-const pwBad=(id,pw)=>pw.length<8?'パスワードは8文字以上にしてください':acId(pw).includes(id)&&pw.length-id.length<5?'パスワードにIDが入っています。別のものにしてください':new Set(pw).size<4||/^(?:0?123456789?0?|12345678|87654321|password\d*|qwer(?:ty|1234)\w*|asdf1234|1q2w3e4r\w*|abcd1234|a1234567\d*)$/i.test(pw)?'かんたんすぎるパスワードです。人に当てられにくいものにしてください':'';
-const pwEye='<label class="eye"><input type="checkbox" data-pw> パスワードを表示</label>';
+const pwBad=(id,pw)=>pw.length<8?'パスワードは​8文字以上にしてください':acId(pw).includes(id)&&pw.length-id.length<5?'パスワードに​IDが​入っています。​別のものにしてください':new Set(pw).size<4||/^(?:0?123456789?0?|12345678|87654321|password\d*|qwer(?:ty|1234)\w*|asdf1234|1q2w3e4r\w*|abcd1234|a1234567\d*)$/i.test(pw)?'かんたんすぎる​パスワードです。​人に​当てられにくいものにしてください':'';
+const pwEye='<label class="eye"><input type="checkbox" data-pw> パスワードを​表示</label>';
 document.addEventListener('change',e=>{
  if(e.target.matches('[data-pw]'))for(const i of e.target.form.querySelectorAll('input[name^=pw]'))i.type=e.target.checked?'text':'password'
 });
@@ -519,10 +519,10 @@ function acLost(){
  T.rq=0;
  save();
  if(typeof tab!='undefined'&&!$('#sheet').open)render();
- toast('アカウントのパスワードが変わったか、アカウントが消されたため、ログアウトしました。もう一度ログインしてください')
+ toast('アカウントの​パスワードが​変わったか、​アカウントが​消されたため、​ログアウトしました。​もう​一度ログインしてください')
 }
-const acMan=()=>sheet(`<h2>アカウント管理</h2><p class="muted">${esc(S.acct)}のアカウントでログインしています。</p><div class="grp">${bxRow(1)}${gon('acIdS','IDを変える','ログインに使う名前です')}${gon('acPw','パスワードを変える','変えると、ほかのスマホではログアウトします')}${gon('rcNew','復旧コードを新しくもらう','パスワードを忘れたときに使います')}${gon('acOut','ログアウト','先に記録を保存してからログアウトします')}</div><button type="button" class="lkp del" data-i="bin" data-a="acDel">アカウントを消す</button>`);
-const acPw=()=>sheet(`<h2>パスワードを変える</h2><form data-tw="repw"><p class="muted">変えると、ほかのスマホではすべてログアウトします。</p><input name="id" value="${esc(S.acct)}" autocomplete="username" hidden><label class="dn"><span class="pl">いまのパスワード</span><input name="pw0" type="password" maxlength="64" autocomplete="current-password" required></label><label class="dn"><span class="pl">新しいパスワード</span><input name="pw1" type="password" maxlength="64" autocomplete="new-password" placeholder="8文字以上" required></label>${pwEye}<p class="ace" role="alert"></p><button class="btn main" style="width:100%">変える</button></form>`);
+const acMan=()=>sheet(`<h2>アカウント管理</h2><p class="muted">${esc(S.acct)}の​アカウントで​ログインしています。</p><div class="grp">${bxRow(1)}${gon('acIdS','IDを変える','ログインに​使う​名前です')}${gon('acPw','パスワードを​変える','変えると、​ほかの​スマホでは​ログアウトします')}${gon('rcNew','復旧コードを​新しくもらう','パスワードを​忘れたときに​使います')}${gon('acOut','ログアウト','先に​記録を​保存してから​ログアウトします')}</div><button type="button" class="lkp del" data-i="bin" data-a="acDel">アカウントを​消す</button>`);
+const acPw=()=>sheet(`<h2>パスワードを​変える</h2><form data-tw="repw"><p class="muted">変えると、​ほかの​スマホではすべて​ログアウトします。</p><input name="id" value="${esc(S.acct)}" autocomplete="username" hidden><label class="dn"><span class="pl">いまの​パスワード</span><input name="pw0" type="password" maxlength="64" autocomplete="current-password" required></label><label class="dn"><span class="pl">新しい​パスワード</span><input name="pw1" type="password" maxlength="64" autocomplete="new-password" placeholder="8文字以上" required></label>${pwEye}<p class="ace" role="alert"></p><button class="btn main" style="width:100%">変える</button></form>`);
 document.addEventListener('submit',async e=>{
  const F=e.target;
  if(F.dataset?.tw!='repw')return;
@@ -534,7 +534,7 @@ document.addEventListener('submit',async e=>{
  b=F.querySelector('.btn'),
  x=pwBad(S.acct,n);
  if(x)return er(x);
- if(a==n)return er('いまのパスワードと同じです');
+ if(a==n)return er('いまの​パスワードと​同じです');
  er('');
  b.disabled=true;
  b.textContent='少々お待ちください';
@@ -548,21 +548,21 @@ document.addEventListener('submit',async e=>{
   LV.hi=null;
   close();
   hap('ok');
-  toast('パスワードを変えました。ほかのスマホではもう一度ログインしてください')
+  toast('パスワードを​変えました。​ほかの​スマホでは​もう​一度ログインしてください')
  }catch(q){
   b.disabled=false;
   b.textContent='変える';
-  er({login:'いまのパスワードがちがいます',slow:'何度も試したので、少しお休みが必要です。10分後にもう一度お試しください'}[q.message]||'インターネット接続を確認して、もう一度押してください')
+  er({login:'いまの​パスワードがちがいます',slow:'何度も​試したので、​少しお休みが​必要です。​10分後に​もう​一度お試しください'}[q.message]||'インターネット接続を​確認して、​もう​一度押してください')
  }
 });
-const acIdS=()=>sheet(`<h2>IDを変える</h2><form data-tw="reid"><p class="muted">ログインに使うIDです。おうちの名前とは別です。記録とあみともはそのまま残り、ほかのスマホではログアウトされます。</p><p>今のID: <b>${esc(S.acct)}</b></p><label class="dn"><span class="pl">新しいID</span><input name="id" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="日本語・英字・数字で2〜12文字" required></label><label class="dn"><span class="pl">いまのパスワード</span><input name="pw" type="password" maxlength="64" autocomplete="current-password" required></label>${pwEye}<p class="ace" role="alert"></p><button class="btn main" style="width:100%">変える</button></form>`);
+const acIdS=()=>sheet(`<h2>IDを変える</h2><form data-tw="reid"><p class="muted">ログインに​使う​IDです。​おうちの​名前とは​別です。​記録とあみともは​そのまま残り、​ほかの​スマホでは​ログアウトされます。</p><p>今の​ID: <b>${esc(S.acct)}</b></p><label class="dn"><span class="pl">新しいID</span><input name="id" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="日本語・英字・数字で2〜12文字" required></label><label class="dn"><span class="pl">いまの​パスワード</span><input name="pw" type="password" maxlength="64" autocomplete="current-password" required></label>${pwEye}<p class="ace" role="alert"></p><button class="btn main" style="width:100%">変える</button></form>`);
 document.addEventListener('submit',async e=>{
  const F=e.target;
  if(F.dataset?.tw!='reid')return;
  e.preventDefault();
  const D=new FormData(F),id=acId(D.get('id')),pw=D.get('pw')||'',er=t=>{F.querySelector('.ace').textContent=t},b=F.querySelector('.btn');
- if(!/^[0-9a-z가-힣ぁ-んァ-ヶー一-龠_]{2,12}$/.test(id))return er('IDは日本語・英字・数字で2〜12文字です');
- if(id==S.acct)return er('今のIDと同じです');
+ if(!/^[0-9a-z가-힣ぁ-んァ-ヶー一-龠_]{2,12}$/.test(id))return er('IDは​日本語・英字・数字で​2〜12文字です');
+ if(id==S.acct)return er('今の​IDと​同じです');
  er('');
  b.disabled=true;
  b.textContent='少々お待ちください';
@@ -582,20 +582,20 @@ document.addEventListener('submit',async e=>{
   LV.hi=null;
   close();
   hap('ok');
-  toast(`これからは ${id} でログインします`)
+  toast(`これからは ${id} で​ログインします`)
  }catch(q){
   b.disabled=false;
   b.textContent='変える';
   er({
-   login:'いまのパスワードがちがいます',
-   taken:'もう使われているIDです。別のIDにしてみませんか？',
-   bad:'このIDは使えません。別のIDにしてください',
-   weak:'今のパスワードに新しいIDが入っています。先にパスワードを変えてください',
-   slow:'何度も試したので、少しお休みが必要です。10分後にもう一度お試しください'
-  }[q.message]||'インターネット接続を確認して、もう一度押してください')
+   login:'いまの​パスワードがちがいます',
+   taken:'もう​使われている​IDです。​別の​IDにしてみませんか？',
+   bad:'この​IDは​使えません。​別の​IDにしてください',
+   weak:'今の​パスワードに​新しい​IDが​入っています。​先に​パスワードを​変えてください',
+   slow:'何度も​試したので、​少しお休みが​必要です。​10分後に​もう​一度お試しください'
+  }[q.message]||'インターネット接続を​確認して、​もう​一度押してください')
  }
 });
-const acOut=()=>sheet(`<h2>ログアウトしますか？</h2><p>先にいまの記録をアカウントに保存します。このスマホの記録を消しても、もう一度ログインすれば戻ります。</p><button class="btn main" style="width:100%;margin-bottom:12px" data-a="acOut2" data-id="keep">記録をスマホに残してログアウト</button><button class="btn" style="width:100%;margin-bottom:12px" data-a="acOut2" data-id="wipe">このスマホの記録も消してログアウト</button><button type="button" class="lkp" data-a="close">やめる</button>`);
+const acOut=()=>sheet(`<h2>ログアウトしますか？</h2><p>先にいまの​記録を​アカウントに​保存します。​この​スマホの​記録を​消しても、​もう​一度ログインすれば​戻ります。</p><button class="btn main" style="width:100%;margin-bottom:12px" data-a="acOut2" data-id="keep">記録を​スマホに​残して​ログアウト</button><button class="btn" style="width:100%;margin-bottom:12px" data-a="acOut2" data-id="wipe">この​スマホの​記録も​消して​ログアウト</button><button type="button" class="lkp" data-a="close">やめる</button>`);
 async function acOut2(m,e,el){
  el.disabled=true;
  el.textContent='保存しています';
@@ -609,8 +609,8 @@ async function acOut2(m,e,el){
  }catch(x){ok=0}
  if(!ok||m=='wipe'&&(BX.more||BX.full||BX.nst||!BX.at)){
   el.disabled=false;
-  el.textContent=m=='wipe'?'このスマホの記録も消してログアウト':'記録をスマホに残してログアウト';
-  return toast(!ok?'アカウントに全部は保存できませんでした。インターネットを確認してください':BX.full?'写真が多くて、アカウントに入りきりませんでした。記録をスマホに残してログアウトしてください':BX.nst?'編み図の書き込みが多くて、アカウントに入りきりませんでした。記録をスマホに残してログアウトしてください':'アカウントに全部は保存できませんでした。インターネットを確認してください')
+  el.textContent=m=='wipe'?'この​スマホの​記録も​消して​ログアウト':'記録を​スマホに​残して​ログアウト';
+  return toast(!ok?'アカウントに​全部は​保存できませんでした。​インターネットを​確認してください':BX.full?'写真が​多くて、​アカウントに​入りきりませんでした。​記録を​スマホに​残して​ログアウトしてください':BX.nst?'編み図の​書き込みが​多くて、​アカウントに​入りきりませんでした。​記録を​スマホに​残して​ログアウトしてください':'アカウントに​全部は​保存できませんでした。​インターネットを​確認してください')
  }
  if(m=='wipe'){
   for(const k of await keys('blob'))await del('blob',k);
@@ -641,9 +641,9 @@ async function acOut2(m,e,el){
  nav();
  toast('ログアウトしました')
 }
-const acDel=()=>sheet(`<h2>アカウントを消しますか？</h2><p>家と編みとも、もらったプレゼント、アカウントに保存した編みものの記録と写真がサーバーからすべて消え、元に戻せません。このスマホにある記録はそのまま残ります。</p><button class="btn bad" style="width:100%" data-a="twLeave">アカウントを消す</button><button type="button" class="lkp" data-a="close">やめる</button>`);
+const acDel=()=>sheet(`<h2>アカウントを​消しますか？</h2><p>家と​編みとも、​もらった​プレゼント、​アカウントに​保存した​編みものの​記録と​写真が​サーバーからすべて​消え、​元に​戻せません。​この​スマホにある​記録は​そのまま残ります。</p><button class="btn bad" style="width:100%" data-a="twLeave">アカウントを​消す</button><button type="button" class="lkp" data-a="close">やめる</button>`);
 Object.assign(WA,{acMan,acIdS,acPw,acOut,acOut2,acDel});
-const acSheet=(m,id='')=>sheet(`<h2>${m=='new'?S.town?'わたしの家にアカウントを作る':'アカウントを作る':'ログイン'}</h2><form data-tw="acct" data-m="${m}"><p class="muted">${m=='new'?(bxEmpty(S)?'スマホを変えても、このIDでわたしの家と記録が戻ります。':'いまの記録はそのままで、アカウントにも保存されます。スマホを変えても戻ります。'):'アカウントを作ったときのIDとパスワードを入れてください。1つのIDは1か所でしか使えないので、ここでログインするとほかの場所は終了します。'}</p><label class="dn"><span class="pl">ID</span><input name="id" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="${m=='new'?'日本語・英字・数字で2〜12文字':''}" value="${esc(id)}" required></label><label class="dn"><span class="pl">パスワード</span><input name="pw" type="password" maxlength="64" autocomplete="${m=='new'?'new':'current'}-password" placeholder="${m=='new'?'8文字以上':''}" required></label>${pwEye}<p class="ace" role="alert"></p><button class="btn main" style="width:100%">${m=='new'?'アカウントを作る':'ログイン'}</button></form>${m=='new'?'<p class="muted" style="margin-top:12px">アカウントを作ると復旧コードを表示します。パスワードを忘れたときに必要です。編みものの記録、写真、編み図もアカウントに保存され、ほかの人には見えません。 <button type="button" class="lk" data-a="prv">プライバシーについて</button></p>':''}${m=='new'?'<button type="button" class="lkp" data-a="acIn">もうアカウントがあります</button>':'<div class="grp lks"><button type="button" class="gr lkr" data-i="lock" data-a="rcAsk">パスワードを忘れました</button><button type="button" class="gr lkr" data-i="plus" data-a="acNew">アカウントがありません</button><button type="button" class="gr lkr" data-i="key" data-a="kAsk">家のかぎで戻る</button></div>'}`);
+const acSheet=(m,id='')=>sheet(`<h2>${m=='new'?S.town?'わたしの​家に​アカウントを​作る':'アカウントを​作る':'ログイン'}</h2><form data-tw="acct" data-m="${m}"><p class="muted">${m=='new'?(bxEmpty(S)?'スマホを​変えても、​この​IDで​わたしの​家と​記録が​戻ります。':'いまの​記録は​そのままで、​アカウントにも​保存されます。​スマホを​変えても​戻ります。'):'アカウントを​作ったときの​IDと​パスワードを​入れてください。​1つの​IDは​1か​所でしか​使えないので、​ここで​ログインするとほかの​場所は​終了します。'}</p><label class="dn"><span class="pl">ID</span><input name="id" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="${m=='new'?'日本語・英字・数字で​2〜12文字':''}" value="${esc(id)}" required></label><label class="dn"><span class="pl">パスワード</span><input name="pw" type="password" maxlength="64" autocomplete="${m=='new'?'new':'current'}-password" placeholder="${m=='new'?'8文字以上':''}" required></label>${pwEye}<p class="ace" role="alert"></p><button class="btn main" style="width:100%">${m=='new'?'アカウントを​作る':'ログイン'}</button></form>${m=='new'?'<p class="muted" style="margin-top:12px">アカウントを​作ると​復旧コードを​表示します。​パスワードを​忘れたときに​必要です。​編みものの​記録、​写真、​編み図も​アカウントに​保存され、​ほかの​人には​見えません。 <button type="button" class="lk" data-a="prv">プライバシーについて</button></p>':''}${m=='new'?'<button type="button" class="lkp" data-a="acIn">もう​アカウントが​あります</button>':'<div class="grp lks"><button type="button" class="gr lkr" data-i="lock" data-a="rcAsk">パスワードを​忘れました</button><button type="button" class="gr lkr" data-i="plus" data-a="acNew">アカウントが​ありません</button><button type="button" class="gr lkr" data-i="key" data-a="kAsk">家のかぎで戻る</button></div>'}`);
 // 복구 번호: 비밀번호를 잊었을 때 새로 정하는 번호. 폰에서 만들고, 서버에는 알아볼 수 없게 바꾼 값만 둔다. 한 번 쓰면 새로 나온다
 let rcAft=0;
 const RC='23456789ABCDEFGHJKMNPQRSTUVWXYZ',
@@ -657,29 +657,29 @@ async function rcMake(c){
  window.RCB=1;
  setTimeout(()=>{window.RCB=0},9000);
  try{await api('acct',{m:'rc',id:S.acct,k:await rcKey(c)})}catch(x){
-  if(x.message=='slow')return toast('少したってからもう一度押してください');
+  if(x.message=='slow')return toast('少したってからもう​一度押してください');
   // 같은 번호로 다시 보낸다. 서버에는 저장됐는데 답만 끊겼어도 번호가 어긋나지 않는다
   rcP=c;
-  return sheet('<h2>復旧番号を保存できませんでした</h2><p>インターネット接続を確認して、もう一度押してください。保存が終わるまでは、前の番号が使えないことがあります。</p><button class="btn main wd" data-a="rcAgain">もう一度</button>')
+  return sheet('<h2>復旧番号を​保存できませんでした</h2><p>インターネット接続を​確認して、​もう​一度押してください。​保存が​終わるまでは、​前の​番号が​使えないことが​あります。</p><button class="btn main wd" data-a="rcAgain">もう一度</button>')
  }
  rcP='';
- sheet(`<h2>復旧コードをメモしてください</h2><p>パスワードを忘れたら、このコードで決め直せます。<br>表示するのは今だけです。</p><p class="rcc" translate="no">${c}</p><p class="muted">画面を撮るか、紙に書いておいてください。ほかの人には教えないでください。</p><button class="btn wd" data-a="rcCp" data-id="${c}">コピー</button><button class="btn main wd" data-a="close">メモしました</button>`)
+ sheet(`<h2>復旧コードを​メモしてください</h2><p>パスワードを​忘れたら、​この​コードで​決め直せます。<br>表示するのは​今だけです。</p><p class="rcc" translate="no">${c}</p><p class="muted">画面を​撮るか、​紙に​書いておいてください。​ほかの​人には​教えないで​ください。</p><button class="btn wd" data-a="rcCp" data-id="${c}">コピー</button><button class="btn main wd" data-a="close">メモしました</button>`)
 }
-const rcNew=()=>sheet('<h2>新しい復旧コードをもらいますか？</h2><p>新しいコードをもらうと、前のコードは使えなくなります。</p><form data-tw="rcn"><label class="dn"><span class="pl">いまのパスワード</span><input name="pw0" type="password" maxlength="64" autocomplete="current-password" required></label><p class="ace" role="alert"></p><button class="btn main" style="width:100%">新しくもらう</button></form><button type="button" class="lkp" data-a="acMan">やめる</button>');
+const rcNew=()=>sheet('<h2>新しい​復旧コードを​もらいますか？</h2><p>新しい​コードを​もらうと、​前の​コードは​使えなくなります。</p><form data-tw="rcn"><label class="dn"><span class="pl">いまの​パスワード</span><input name="pw0" type="password" maxlength="64" autocomplete="current-password" required></label><p class="ace" role="alert"></p><button class="btn main" style="width:100%">新しくもらう</button></form><button type="button" class="lkp" data-a="acMan">やめる</button>');
 document.addEventListener('submit',async e=>{
  const F=e.target;
  if(F.dataset?.tw!='rcn')return;
  e.preventDefault();
- if(await acKey(S.acct,new FormData(F).get('pw0')||'')!=S.fk)return void(F.querySelector('.ace').textContent='いまのパスワードがちがいます');
+ if(await acKey(S.acct,new FormData(F).get('pw0')||'')!=S.fk)return void(F.querySelector('.ace').textContent='いまの​パスワードがちがいます');
  rcMake()
 });
-const rcAsk=()=>sheet(`<h2>パスワードを決め直す</h2><form data-tw="rcv"><p class="muted">アカウントを作ったときに受け取った復旧コードが必要です。</p><label class="dn"><span class="pl">ID</span><input name="id" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" required></label><label class="dn"><span class="pl">復旧コード</span><input name="rc" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-2345-EFGH-6789" required></label><label class="dn"><span class="pl">新しいパスワード</span><input name="pw1" type="password" maxlength="64" autocomplete="new-password" placeholder="8文字以上" required></label>${pwEye}<p class="ace" role="alert"></p><button class="btn main" style="width:100%">新しいパスワードにする</button></form><button type="button" class="lkp" data-a="acIn">ログインに戻る</button>`);
+const rcAsk=()=>sheet(`<h2>パスワードを​決め直す</h2><form data-tw="rcv"><p class="muted">アカウントを​作ったときに​受け取った​復旧コードが​必要です。</p><label class="dn"><span class="pl">ID</span><input name="id" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" required></label><label class="dn"><span class="pl">復旧コード</span><input name="rc" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-2345-EFGH-6789" required></label><label class="dn"><span class="pl">新しい​パスワード</span><input name="pw1" type="password" maxlength="64" autocomplete="new-password" placeholder="8文字以上" required></label>${pwEye}<p class="ace" role="alert"></p><button class="btn main" style="width:100%">新しい​パスワードにする</button></form><button type="button" class="lkp" data-a="acIn">ログインに戻る</button>`);
 document.addEventListener('submit',async e=>{
  const F=e.target;
  if(F.dataset?.tw!='rcv')return;
  e.preventDefault();
  const D=new FormData(F),id=acId(D.get('id')),n=D.get('pw1')||'',c=D.get('rc'),er=t=>{F.querySelector('.ace').textContent=t},b=F.querySelector('.btn'),x=pwBad(id,n);
- if(rcN(c).length!=16)return er('復旧コードは英数字16文字です');
+ if(rcN(c).length!=16)return er('復旧コードは​英数字16文字です');
  if(x)return er(x);
  er('');
  b.disabled=true;
@@ -692,19 +692,19 @@ document.addEventListener('submit',async e=>{
   rcAft=id;
   const f=$('form[data-tw=acct]');
   f.elements.pw.value=n;
-  toast('パスワードを変えました');
+  toast('パスワードを​変えました');
   f.requestSubmit()
  }catch(q){
   b.disabled=false;
   b.textContent=tx;
   const m=q.message;
   if(m!='login'&&m!='slow')rcNet=id;
-  er(m=='login'&&rcNet==id?'すでに変わっているかもしれません。ログイン画面で新しいパスワードを入れてみてください':{login:'IDか復旧コードが違います',slow:'何度も試したので、少しお休みが必要です。10分後にもう一度お試しください'}[q.message]||'インターネット接続を確認して、もう一度押してください')
+  er(m=='login'&&rcNet==id?'すでに​変わっているかもしれません。​ログイン画面で​新しい​パスワードを​入れてみてください':{login:'IDか​復旧コードが​違います',slow:'何度も​試したので、​少しお休みが​必要です。​10分後に​もう​一度お試しください'}[q.message]||'インターネット接続を​確認して、​もう​一度押してください')
  }
 });
 // 개인정보 안내: 실제로 저장하고 보내는 것만 적는다. 저장하는 것이 바뀌면 여기도 고친다
-const prv=()=>sheet(`<h2>プライバシーについて</h2><h3>このスマホにだけあるもの</h3><p>アカウントを作らなければ、編みものの記録、写真、編み図はこのスマホにだけ保存されます。</p><h3>アカウントを作ると</h3><p>編みものの記録、写真、編み図がサーバーに保存されます。ほかの利用者には見えません。パスワードはサーバーに送らず、IDと復旧コードは読み取れない形に変えた値だけを置きます。メールアドレスと電話番号は受け取りません。</p><h3>村に引っ越してくると</h3><p>ニックネーム、もぞっこ、家、かけた作品、いま編んでいるかどうかが、ほかの人に見えます。メモと投稿した文章、写真はサーバーに保存されます。村で話した言葉は保存せず、通報を確認するために最後の数言だけを少しの間覚えています。</p><h3>ほかの会社に送られるもの</h3><p>サーバーはCloudflareを使っています。写真から糸を入れると、その写真1枚をAnthropicのAIが読み取り、こちらのサーバーには写真を保存しません。窓の外の天気は、選んだ都市か、10kmほどにぼかした位置をOpen-Meteoに送って調べます。通知をオンにすると、スマホの会社の通知サーバーを通ります。</p><h3>消したいとき</h3><p>「アカウントと設定」でアカウントを削除するか引っ越すと、家と記録、写真がサーバーから消えます。広告に使ったり、売ったりしません。</p><h3>14歳未満の方へ</h3><p>先に保護者に聞いて、いっしょに使ってください。</p><p class="muted">質問は「意見を送る」からどうぞ。2026年12月30日から</p>`);
-Object.assign(WA,{prv,rcNew,rcAsk,rcAgain:()=>rcMake(rcP),async rcCp(c){try{await navigator.clipboard.writeText(c);toast('コピーしました。安全なところに貼っておいてください')}catch(e){toast('コピーできませんでした。画面を撮っておいてください')}}});
+const prv=()=>sheet(`<h2>プライバシーについて</h2><h3>この​スマホにだけあるもの</h3><p>アカウントを​作らなければ、​編みものの​記録、​写真、​編み図は​この​スマホにだけ保存されます。</p><h3>アカウントを​作ると</h3><p>編みものの​記録、​写真、​編み図が​サーバーに​保存されます。​ほかの​利用者には​見えません。​パスワードは​サーバーに​送らず、​IDと​復旧コードは​読み取れない​形に​変えた​値だけを​置きます。​メールアドレスと​電話番号は​受け取りません。</p><h3>村に​引っ越してくると</h3><p>ニックネーム、​もぞっこ、​家、​かけた​作品、​いま編んでいるかどうかが、​ほかの​人に​見えます。​メモと​投稿した​文章、​写真は​サーバーに​保存されます。​村で​話した​言葉は​保存せず、​通報を​確認するために​最後の​数言だけを​少しの​間覚えています。</p><h3>ほかの​会社に​送られるもの</h3><p>サーバーは​Cloudflareを​使っています。​写真から​糸を​入れると、​その​写真1枚を​Anthropicの​AIが​読み取り、​こちらの​サーバーには​写真を​保存しません。​窓の​外の​天気は、​選んだ​都市か、​10kmほどにぼかした​位置を​Open-Meteoに​送って​調べます。​通知を​オンにすると、​スマホの​会社の​通知サーバーを​通ります。</p><h3>消したいとき</h3><p>「アカウントと​設定」で​アカウントを​削除するか​引っ越すと、​家と​記録、​写真が​サーバーから​消えます。​広告に​使ったり、​売ったりしません。</p><h3>14歳未満の​方へ</h3><p>先に​保護者に​聞いて、​いっしょに​使ってください。</p><p class="muted">質問は​「意見を​送る」からどうぞ。​2026年12月30日から</p>`);
+Object.assign(WA,{prv,rcNew,rcAsk,rcAgain:()=>rcMake(rcP),async rcCp(c){try{await navigator.clipboard.writeText(c);toast('コピーしました。​安全なところに​貼っておいてください')}catch(e){toast('コピーできませんでした。​画面を​撮っておいてください')}}});
 Object.assign(WA,{acNew:()=>acSheet('new'),acIn:()=>acSheet('in')});
 // 서버에 있는 내 집으로 들어간다 (열쇠, 로그인 둘 다)
 function comeHome(r){
@@ -723,7 +723,7 @@ function comeHome(r){
  render();
  jump(r.f,r.s);
  onbEnd();
- toast(`${r.n}さん、おかえりなさい`)
+ toast(`${r.n}さん、​おかえりなさい`)
 }
 document.addEventListener('submit',async e=>{
  const F=e.target;
@@ -735,7 +735,7 @@ document.addEventListener('submit',async e=>{
  nw=F.dataset.m=='new',
  er=t=>{F.querySelector('.ace').textContent=t},
  b=F.querySelector('.btn');
- if(!/^[0-9a-z가-힣ぁ-んァ-ヶー一-龠_]{2,12}$/.test(id))return er('IDは日本語・英字・数字で2〜12文字です');
+ if(!/^[0-9a-z가-힣ぁ-んァ-ヶー一-龠_]{2,12}$/.test(id))return er('IDは​日本語・英字・数字で​2〜12文字です');
  if(nw&&pwBad(id,pw))return er(pwBad(id,pw));
  er('');
  b.disabled=true;
@@ -744,7 +744,7 @@ document.addEventListener('submit',async e=>{
  const was=S.fk;
  try{
   const k=await acKey(id,pw);
-  if(!nw&&S.town&&!S.acct&&!F.dataset.ok){F.dataset.ok=1;b.disabled=false;b.textContent='それでもログイン';return er('いまこのスマホの家にはアカウントがありません。ログインすると、その家には家のかぎがないと戻れません。')}
+  if(!nw&&S.town&&!S.acct&&!F.dataset.ok){F.dataset.ok=1;b.disabled=false;b.textContent='それでも​ログイン';return er('いまこの​スマホの​家には​アカウントが​ありません。​ログインすると、​その​家には​家のかぎがないと​戻れません。')}
   fkey();
   const r=await api('acct',{m:nw?'new':'in',id,k});
   S.fk=k;
@@ -753,20 +753,20 @@ document.addEventListener('submit',async e=>{
   await dvAsk(1);
   const rc=nw||rcAft===id;
   rcAft=0;
-  if(r.id&&!nw){comeHome(await api('me'));if(await bxStart()&&!bxEmpty(S))toast('記録まで全部戻りました');if(rc)rcMake();return}
+  if(r.id&&!nw){comeHome(await api('me'));if(await bxStart()&&!bxEmpty(S))toast('記録まで​全部戻りました');if(rc)rcMake();return}
   if(!nw)S.town=null;
   await bxStart();
   if(!nw){LV.hi=null;save()}close();
   if(obx&&!obx.again){obx.s=9;onbDraw();if(rc)rcMake();return}if(obx)onbEnd();
   render();
   if(rc)rcMake();
-  toast(nw?'アカウントを作りました。これでどのスマホからでも入れます':'ログインしました。さあ、家を建ててみましょう')
+  toast(nw?'アカウントを​作りました。​これで​どの​スマホからでも​入れます':'ログインしました。​さあ、​家を​建ててみましょう')
  }
  catch(x){
   if(S.fk!=was&&!S.acct)S.fk=was;
   b.disabled=false;
   b.textContent=tx;
-  er({taken:'もう使われているIDです。別のIDにしてみませんか？',login:'IDかパスワードがちがいます',slow:'何度も試したので、少しお休みが必要です。10分後にもう一度お試しください',has:'この家にはもうアカウントがあります',bad:'このIDは使えません。別のIDにしてください'}[x.message]||'インターネット接続を確認して、もう一度押してください')
+  er({taken:'もう​使われている​IDです。​別の​IDにしてみませんか？',login:'IDか​パスワードがちがいます',slow:'何度も​試したので、​少しお休みが​必要です。​10分後に​もう​一度お試しください',has:'この​家には​もう​アカウントが​あります',bad:'この​IDは​使えません。​別の​IDにしてください'}[x.message]||'インターネット接続を​確認して、​もう​一度押してください')
  }
 });
 let obx=null;
@@ -781,7 +781,7 @@ function onb(){
  if(!isD(S.me.kind))S.me.kind=DOOS[0][0];
  const e=document.createElement('section');
  e.id='onb';
- e.setAttribute('aria-label','あみもりをはじめる');
+ e.setAttribute('aria-label','あみもりを​はじめる');
  document.body.append(e);
  onbDraw()
 }
@@ -793,12 +793,12 @@ function onbDraw(){
  me=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{knit:true,yarn:'#8FB3CC',len:20})}</svg>`,
  l=[...S.doos.slice(0,1).map(d=>[d.k,d.n]),...DOOS].slice(0,8);
  e.className='s'+s;
- e.innerHTML=s==0?`<canvas class="oh" aria-hidden="true"></canvas><div class="olg" role="group" aria-label="言語 (Language)">${LANGS.map(([k,n])=>`<button data-a="lang" data-id="${k}" lang="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div><div class="ob"><p class="owh">習って、段を数えて、いっしょに編もう</p>${obx.again?'<button class="btn main" data-a="acNew">アカウントを作って記録を守る</button><button class="btn obl" data-a="acIn">ログイン</button><button class="ol" data-a="oNext">アカウントなしで続ける</button>':'<button class="btn main" data-a="oNext">はじめる</button><button class="btn obl" data-a="acIn">ログイン</button>'}${isApp()?'':'<button class="oin" data-a="install">アプリとして追加</button>'}</div>`:
- s==9?`<header><button class="obk" data-a="oBack" aria-label="後ろ"><svg viewBox="0 0 24 24"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></button></header><div class="oc ogc"><h1>あみもりへようこそ</h1><p>何から始めますか？</p><div class="ogl">${OGL.map(([k,a,b])=>`<button class="ogo" data-a="oGo" data-id="${k}"><span class="ogi">${OGO[k]}</span><span class="ogt"><b>${a}</b><small>${b}</small></span></button>`).join('')}</div><p class="ogn">ほかのものは、いつでも下のタブで見られます</p></div>`:
+ e.innerHTML=s==0?`<canvas class="oh" aria-hidden="true"></canvas><div class="olg" role="group" aria-label="言語 (Language)">${LANGS.map(([k,n])=>`<button data-a="lang" data-id="${k}" lang="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div><div class="ob"><p class="owh">習って、​段を​数えて、​いっしょに​編もう</p>${obx.again?'<button class="btn main" data-a="acNew">アカウントを​作って​記録を​守る</button><button class="btn obl" data-a="acIn">ログイン</button><button class="ol" data-a="oNext">アカウントなしで​続ける</button>':'<button class="btn main" data-a="oNext">はじめる</button><button class="btn obl" data-a="acIn">ログイン</button>'}${isApp()?'':'<button class="oin" data-a="install">アプリとして​追加</button>'}</div>`:
+ s==9?`<header><button class="obk" data-a="oBack" aria-label="後ろ"><svg viewBox="0 0 24 24"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></button></header><div class="oc ogc"><h1>あみもりへようこそ</h1><p>何から​始めますか？</p><div class="ogl">${OGL.map(([k,a,b])=>`<button class="ogo" data-a="oGo" data-id="${k}"><span class="ogi">${OGO[k]}</span><span class="ogt"><b>${a}</b><small>${b}</small></span></button>`).join('')}</div><p class="ogn">ほかのものは、​いつでも​下の​タブで​見られます</p></div>`:
  `<header><button class="obk" data-a="oBack" aria-label="後ろ"><svg viewBox="0 0 24 24"><path d="M14.500 5.500L8 12l6.500 6.500"/></svg></button><div class="odot" role="img" aria-label="3ステップ中 ${s}ステップ目">${[1,2,3].map(i=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div></header><div class="oc">${
- s==1?`<h1>あみもりで使う<br>名前をつけてください</h1><p>本名ではなくニックネームがおすすめです。あとで1回だけ変えられます。</p><input id="on" maxlength="8" autocomplete="off" enterkeyhint="next" placeholder="例）けいとだま" value="${esc(obx.n)}" aria-label="名前"><small id="onc">${obx.n.length}/8</small><p class="nmm" id="nmm" role="status"></p>`:
- s==2?`<h1>${esc(obx.n)}さんの<br>もぞっこを作りましょう</h1><p>ゆがんでも大丈夫。線はきれいに整えます。</p><div class="ome">${me()}</div><button class="btn on" data-a="oDraw">${S.doos.some(d=>d.k==S.me.kind)?'描き直す':'自分で描く'}</button><p class="opl">または、ここから選びます</p><div class="opk">${l.map(([k,n])=>`<button data-a="oPick" data-id="${esc(k)}" aria-label="${esc(n)}" aria-pressed="${k==dMap(S.me.kind)}">${dFace(k)}</button>`).join('')}</div>`:
- `<h1>住みたい<br>ぼうしの家を選びましょう</h1><p>中は引っ越したあとにかざれます。</p><div class="oho"><svg viewBox="-70 -156 140 172">${hutS(S.roof||ROOF[0],1).replace(/<\/?svg[^>]*>/g,'')}</svg>${me()}</div><div id="oroof">${ROOF.map(c=>`<button data-a="oRoof" data-id="${c}" aria-label="家の色" aria-pressed="${c==(S.roof||ROOF[0])}"><canvas width="4" height="4" data-c="${c}"></canvas></button>`).join('')}</div><p class="onote">引っ越してくると、ニックネーム、もぞっこ、かざった作品、いま編んでいるかどうかがあみもりのみんなに見えます。写真は自分でオンにするまで見えません。いつでも引っ越して出られます。</p>`}</div><div class="ob"><button class="btn main" data-a="oNext" ${s==1&&!obx.n.trim()?'disabled':''}>${s==3?'あみもりに入る':'次へ'}</button>${s==3?'<button class="ol" data-a="oAlone">まずはひとりで使ってみる</button>':''}</div>`;
+ s==1?`<h1>あみもりで​使う<br>名前を​つけてください</h1><p>本名ではなく​ニックネームがおすすめです。​あとで​1回だけ変えられます。</p><input id="on" maxlength="8" autocomplete="off" enterkeyhint="next" placeholder="例）けいとだま" value="${esc(obx.n)}" aria-label="名前"><small id="onc">${obx.n.length}/8</small><p class="nmm" id="nmm" role="status"></p>`:
+ s==2?`<h1>${esc(obx.n)}さんの<br>もぞっこを​作りましょう</h1><p>ゆがんでも​大丈夫。​線はきれいに​整えます。</p><div class="ome">${me()}</div><button class="btn on" data-a="oDraw">${S.doos.some(d=>d.k==S.me.kind)?'描き直す':'自分で描く'}</button><p class="opl">または、​ここから​選びます</p><div class="opk">${l.map(([k,n])=>`<button data-a="oPick" data-id="${esc(k)}" aria-label="${esc(n)}" aria-pressed="${k==dMap(S.me.kind)}">${dFace(k)}</button>`).join('')}</div>`:
+ `<h1>住みたい<br>ぼうしの​家を​選びましょう</h1><p>中は​引っ越したあとにかざれます。</p><div class="oho"><svg viewBox="-70 -156 140 172">${hutS(S.roof||ROOF[0],1).replace(/<\/?svg[^>]*>/g,'')}</svg>${me()}</div><div id="oroof">${ROOF.map(c=>`<button data-a="oRoof" data-id="${c}" aria-label="家の色" aria-pressed="${c==(S.roof||ROOF[0])}"><canvas width="4" height="4" data-c="${c}"></canvas></button>`).join('')}</div><p class="onote">引っ越してくると、​ニックネーム、​もぞっこ、​かざった​作品、​いま編んでいるかどうかが​あみもりのみんなに​見えます。​写真は​自分で​オンにするまで​見えません。​いつでも​引っ越して出られます。</p>`}</div><div class="ob"><button class="btn main" data-a="oNext" ${s==1&&!obx.n.trim()?'disabled':''}>${s==3?'あみもりに入る':'次へ'}</button>${s==3?'<button class="ol" data-a="oAlone">まずはひとりで​使ってみる</button>':''}</div>`;
  for(const c of e.querySelectorAll('#oroof canvas')){const x=c.getContext('2d');x.fillStyle=c.dataset.c;x.fillRect(0,0,4,4)}
  if(s==0){
   const c=e.querySelector('.oh'),i=new Image();
@@ -818,7 +818,7 @@ document.addEventListener('input',e=>{
  if(e.target.id=='on'&&obx){obx.n=e.target.value;$('#nmm').textContent='';$('#onc').textContent=obx.n.length+'/8';$('#onb [data-a=oNext]').disabled=!obx.n.trim()}
 });
 document.addEventListener('keydown',e=>{if(e.target.id=='on'&&e.key=='Enter'&&!e.isComposing&&obx?.n.trim())WA.oNext()});
-const OGL=[['learn','編みものは初めてです','絵を見ながら、ひとつずつまねします'],['knit','いま編んでいるものがあります','段を数えて、時間と糸を記録します'],['town','村でいっしょに編みたいです','もぞっこと家を作って遊びに行きます']];
+const OGL=[['learn','編みものは​初めてです','絵を​見ながら、​ひとつずつまねします'],['knit','いま編んでいるものが​あります','段を​数えて、​時間と​糸を​記録します'],['town','村で​いっしょに​編みたいです','もぞっこと​家を​作って​遊びに​行きます']];
 Object.assign(WA,{
  oBack(){obx.s=obx.s==1?9:obx.s==9?0:obx.s-1;onbDraw()},
  // 배우러 온 사람은 이름과 집을 묻지 않고 바로 첫 수업으로 간다. 마을은 나중에 뜨숲 탭에서
@@ -845,7 +845,7 @@ Object.assign(WA,{
     let r;
     try{r=await api('name?q='+encodeURIComponent(obx.n))}catch(e){}if(!obx||obx.s!=1)return;
     b.disabled=!1;
-    if(r?.bad||r?.taken){hap('no');$('#nmm').textContent=r.bad?'この名前は使えません。別の名前を書いてください':takenT(r);return $('#on').focus()}
+    if(r?.bad||r?.taken){hap('no');$('#nmm').textContent=r.bad?'この​名前は​使えません。​別の​名前を​書いてください':takenT(r);return $('#on').focus()}
     if(r?.n)obx.n=r.n
    }
    obx.s++;
@@ -869,7 +869,7 @@ function fireStep(a,b){
  const m=FRM.filter(q=>a<q&&b>=q).pop(),h=Math.floor(b/100)>Math.floor(a/100);
  if(h){FR.hop=performance.now();hap('win')}
  if(!m&&!h)return;
- toast(m==10?'みんなで10段。あたたかくなってきました':m==30?'みんなで30段。ぽかぽかしてきました':m==60?'みんなで60段。まわりが明るくなりました':`みんなで${Math.floor(b/100)*100}段。みんなでぴょん！`)
+ toast(m==10?'みんなで​10段。​あたたかくなってきました':m==30?'みんなで​30段。​ぽかぽかしてきました':m==60?'みんなで​60段。​まわりが​明るくなりました':`みんなで​${Math.floor(b/100)*100}段。​みんなでぴょん！`)
 }
 function fireAdd(id,k){
  const a=FR.at.get(id),now=performance.now();
@@ -903,7 +903,7 @@ function fireFx(x,cx,cy,t,now,lab){
  x.beginPath();
  x.ellipse(cx,cy-20,R*1.25,R*.8,0,0,7);
  x.fill();
- if(FR.n>0)lab.push([`みんなで${FR.n}段`,cx,cy-122-L*18,13.5,'#FFE9B0','#4B3345'])
+ if(FR.n>0)lab.push([`みんなで​${FR.n}段`,cx,cy-122-L*18,13.5,'#FFE9B0','#4B3345'])
 }
 function fireSp(x,cx,cy,now){
  const tx=cx,ty=cy-30;

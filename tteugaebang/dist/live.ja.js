@@ -23,18 +23,18 @@ function lvGet(s){
  if(d.dv===0)return dvKick(0);
  if(d.bx)dvPull();
  if(d.me!=null&&LV.mv){LV.mv=0;dvPull()}
- if(d.q=='ham'||d.q=='cheer'){fx('mail');toast(d.q=='ham'?`${d.w}さんが「${d.r}」に入りました`:`${d.w}さんの応援: ${CHR[d.k]?.[0]||'がんばって'}`);hap(12);HL=null;hmB=0;d.q=0}
- if(d.q=='tip'){toast(`あなたの方法が${d.w}さんの役に立ちました！`);hap('ok');hearts();d.q=0}
+ if(d.q=='ham'||d.q=='cheer'){fx('mail');toast(d.q=='ham'?`${d.w}さんが​「${d.r}」に​入りました`:`${d.w}さんの​応援: ${CHR[d.k]?.[0]||'がんばって'}`);hap(12);HL=null;hmB=0;d.q=0}
+ if(d.q=='tip'){toast(`あなたの​方法が​${d.w}さんの​役に​立ちました！`);hap('ok');hearts();d.q=0}
  if(d.q){
   if(d.q!='off')fx('mail');
-  if(d.q=='ask'){palN((T.rq||0)+1);toast(`${d.w}さんから編みとも申請が届きました`);hap(12)}else if(d.q=='pat'){palN((T.rq||0)+1);toast(`${d.w}さんが編み図を送ってくれました。編みともの画面で受け取れます`);hap(12)}else if(d.q=='yes')hap('ok'),toast(`${d.w}さんと編みともになりました`);
+  if(d.q=='ask'){palN((T.rq||0)+1);toast(`${d.w}さんから​編みとも​申請が​届きました`);hap(12)}else if(d.q=='pat'){palN((T.rq||0)+1);toast(`${d.w}さんが​編み図を​送ってくれました。​編みともの​画面で​受け取れます`);hap(12)}else if(d.q=='yes')hap('ok'),toast(`${d.w}さんと​編みともになりました`);
   else palN(Math.max(0,(T.rq||0)-1));
   if(d.q=='yes')palCnt((S.pn||0)+1);
   palsDraw();
   if(d.i&&typeof HS!='undefined'&&HS?.id==d.i&&!HS.mine&&bkMe?.[0]=='hs'&&$('#sheet').open)house(d.i)
  }
- if(d.gf){twDot(d.gf);if(d.gf>(S.town?.gs||0)){fx('mail');toast('家の前に贈り物が届きました');hap(12)}}
- if(d.ml){fx('mail');T.ml=(T.ml||0)+1;toast('ポストにメモが届きました');hap(12)}
+ if(d.gf){twDot(d.gf);if(d.gf>(S.town?.gs||0)){fx('mail');toast('家の​前に​贈り物が​届きました');hap(12)}}
+ if(d.ml){fx('mail');T.ml=(T.ml||0)+1;toast('ポストに​メモが​届きました');hap(12)}
  if(d.wc)twSync(2);
  if(d.rl||d.ri||d.rm||d.ro||d.rx)sqLive(d);
  if(d.t&&typeof SQ!='undefined'&&SQ?.in)sqSay(d.t);
@@ -67,7 +67,7 @@ function lvPut([i,x,y]){
 // 주인만 보는 숲 살림: 집이 몇 채인지, 자리가 얼마나 찼는지, 서버가 얼마나 일했는지
 const vcKeep=s=>{
  const n=v=>Math.round(v).toLocaleString(),mb=v=>n(v/1e6);
- return`<h3>森のようす</h3><div class="twr"><span><b>家</b><small>ぜんぶで${n(s.h)}軒、この1日に来た家は${n(s.d)}軒</small></span></div><div class="twr"><span><b>あずかっている写真と記録</b><small>${mb(s.b)}MB。${mb(s.m)}MBをこえると写真だけ受け取りを止めます</small></span></div><div class="twr"><span><b>今日サーバーが働いた回数</b><small>約${n(s.u[0])}回、きのうは約${n(s.u[1])}回。無料は1日100,000回までです</small></span></div>`
+ return`<h3>森のようす</h3><div class="twr"><span><b>家</b><small>ぜんぶで​${n(s.h)}軒、​この​1日に​来た​家は​${n(s.d)}軒</small></span></div><div class="twr"><span><b>あずかっている​写真と​記録</b><small>${mb(s.b)}MB。​${mb(s.m)}MBを​こえると​写真だけ受け取りを​止めます</small></span></div><div class="twr"><span><b>今日サーバーが​働いた​回数</b><small>約${n(s.u[0])}回、​きのうは​約${n(s.u[1])}回。​無料は​1日100,000回までです</small></span></div>`
 };
 const lvSay=()=>LV.n?`<i></i>いま${LV.n}人`:'';
 function lvShow(){for(const e of document.querySelectorAll('.lvn')){e.innerHTML=lvSay();e.hidden=!LV.n}}
@@ -419,7 +419,7 @@ async function dvAsk(f){
   if(!r.on){dvShow(r.tm);dvUp();return}
   const was=dvOff;
   dvHide();
-  if(r.mv){if(!was||f)toast('ここで使い始めました。ほかの場所は終了します');LV.hi=null}
+  if(r.mv){if(!was||f)toast('ここで​使い​始めました。​ほかの​場所は​終了します');LV.hi=null}
   if(was||r.mv){LV.t=0;LV.mv=1;LV.hi=null;lvOpen();dvPull();sent='';twSync(1);sound()}
  }catch(e){
   // 인터넷이 끊겼으면 막지 않는다. 다시 이어지면 그때 묻는다
@@ -464,7 +464,7 @@ function dvShow(tm,k){
  sound();
  let d=$('#dvw');
  if(!d){d=document.createElement('dialog');d.id='dvw';d.addEventListener('cancel',e=>e.preventDefault());d.addEventListener('close',()=>{if(dvOff)d.showModal()});document.body.append(d)}
- d.innerHTML=`<h2>${k?'ほかの場所で開きました':'ほかの場所で使っています'}</h2><p>${k?'1つのIDは1か所でしか使えないので、ここは終了しました。記録は消えません。':tm?'ほかの場所で編む時間を計っています。ここで使うと、ほかの場所は終了します。そこで計った時間はそのまま残ります。':'1つのIDは1か所でしか使えません。ここで使うと、ほかの場所は終了します。記録はそのまま続きます。'}</p><button class="btn main wd" data-a="dvUse">ここで使う</button>`;
+ d.innerHTML=`<h2>${k?'ほかの​場所で​開きました':'ほかの​場所で​使っています'}</h2><p>${k?'1つの​IDは​1か​所でしか​使えないので、​ここは​終了しました。​記録は​消えません。':tm?'ほかの​場所で​編む時間を​計っています。​ここで​使うと、​ほかの​場所は​終了します。​そこで​計った​時間は​そのまま残ります。':'1つの​IDは​1か​所でしか​使えません。​ここで​使うと、​ほかの​場所は​終了します。​記録は​そのまま続きます。'}</p><button class="btn main wd" data-a="dvUse">ここで使う</button>`;
  if(!d.open)d.showModal()
 }
 function dvHide(){dvOff=0;const d=$('#dvw');if(d?.open)d.close()}
@@ -477,7 +477,7 @@ function dvFill(){
  if(o)for(const e of f.elements)if(/^(name|note|size|gs|gr|due|who|brand|lot|memo|qty)$/.test(e.name)&&e.value===e.defaultValue){const v=o[e.name];e.value=e.defaultValue=v==null||v===0?'':v}
 }
 WA.dvUse=async(q,e,el)=>{
- if(!navigator.onLine){dvHide();return toast('インターネットにつながったら、もう一度確認します')}
+ if(!navigator.onLine){dvHide();return toast('インターネットにつながったら、​もう​一度確認します')}
  el.disabled=true;
  dvDraft()||close();
  for(let i=0;i<90&&dvB;i++)await new Promise(r=>setTimeout(r,150));
@@ -490,8 +490,8 @@ const bxTx=()=>{
  return BX.at?`${dk(BX.at)==dk()?'今日':`${d.getMonth()+1}月${d.getDate()}日`} ${h<12?'午前':'午後'}${h%12||12}時${d.getMinutes()}分`:''
 };
 // 저장과 계정 줄. 눌러도 줄은 그대로 두고 글자만 바꾼다 (다시 그리면 단추가 사라져 보인다)
-const bxLb=()=>bxOn()&&BX.at?['いま保存',`最後の保存 ${bxTx()}${BX.full?'。写真が多いので、一部はこのスマホだけにあります':BX.nst?'。編み図の書き込みが多いので、一部はこのスマホだけにあります':''}`]:['記録もアカウントに保存する','自分だけが見られて、ほかのスマホでログインすると戻ります'];
-const bxRow=man=>!S.acct?`<div class="gr bxr"><p class="muted">いまの記録は、このスマホのこのアプリにだけあります。アカウントを作ると、スマホを変えてもアプリを消しても戻ります。</p><button class="btn main wd" data-a="acNew">アカウントを作って記録を守る</button><button class="btn wd" data-a="acIn">アカウントがあるのでログイン</button></div>`:gon('bxNow',...bxLb()).replace('gr gon','gr gon bxr')+(man?'':gon('acMan','アカウント管理','パスワード、ログアウト'));
+const bxLb=()=>bxOn()&&BX.at?['いま保存',`最後の​保存 ${bxTx()}${BX.full?'。​写真が​多いので、​一部は​この​スマホだけに​あります':BX.nst?'。​編み図の​書き込みが​多いので、​一部は​この​スマホだけに​あります':''}`]:['記録も​アカウントに​保存する','自分だけが​見られて、​ほかの​スマホで​ログインすると​戻ります'];
+const bxRow=man=>!S.acct?`<div class="gr bxr"><p class="muted">いまの​記録は、​この​スマホの​この​アプリにだけあります。​アカウントを​作ると、​スマホを​変えても​アプリを​消しても​戻ります。</p><button class="btn main wd" data-a="acNew">アカウントを​作って​記録を​守る</button><button class="btn wd" data-a="acIn">アカウントがあるので​ログイン</button></div>`:gon('bxNow',...bxLb()).replace('gr gon','gr gon bxr')+(man?'':gon('acMan','アカウント管理','パスワード、​ログアウト'));
 WA.bxNow=async(q,e,el)=>{
  if(el.dataset.b)return;
  el.dataset.b=1;
@@ -506,7 +506,7 @@ WA.bxNow=async(q,e,el)=>{
    if(ok&&Date.now()-t0<500)await new Promise(r=>setTimeout(r,500))
   }
  }finally{delete el.dataset.b;[b.textContent,s.textContent]=bxLb()}
- if(ok){hap('ok');toast(BX.full||BX.nst?'記録は保存しました。でも一部はこのスマホだけにあるので、アプリを消さないでください':BX.more?'記録は保存しました。写真はまだ送っているところです':'保存しました。もうアプリを消しても戻ります')}
+ if(ok){hap('ok');toast(BX.full||BX.nst?'記録は​保存しました。​でも​一部は​この​スマホだけにあるので、​アプリを​消さないで​ください':BX.more?'記録は​保存しました。​写真は​まだ​送っているところです':'保存しました。​もう​アプリを​消しても​戻ります')}
 };
 
 /* ---------- 말하기: 근처에 있는 사람에게만 보인다. 서버는 저장하지 않고 전하기만 한다 ---------- */
@@ -514,7 +514,7 @@ const TK={l:[],b:new Map(),at:new Map(),nw:0,k:0,iv:0},
 tkOn=()=>S.opt.ch!==false,
 tkNo=i=>(S.blk||[]).some(q=>q.i==i),
 tkSeat=(i,X,Y)=>i&&TK.at.set(i,[X,Y,performance.now()]);
-const TKX={slow:'少しゆっくり話してください',far:'少ししてからもう一度話してください'};
+const TKX={slow:'少しゆっくり話してください',far:'少ししてからもう​一度話してください'};
 function tkGet(d){
  if(d.x){
   if(d.x=='mute')tkShut();
@@ -581,13 +581,13 @@ document.addEventListener('submit',e=>{
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&e.target.closest?.('.chb'))tkShut()});
 Object.assign(WA,{
  tkOpen(){
-  if(!S.town){joinSheet();return toast('家ができると話せます')}
-  if(S.opt.hid&&T.camp==null)return toast('今は姿を隠しています。設定で、歩く姿を見せるようにすると話せます');
+  if(!S.town){joinSheet();return toast('家ができると​話せます')}
+  if(S.opt.hid&&T.camp==null)return toast('今は​姿を​隠しています。​設定で、​歩く​姿を​見せるようにすると​話せます');
   if(!tkOn()){S.opt.ch=true;save()}if($('.chb'))return tkShut();
   TK.nw=0;
   tkDot();
   $('.town').classList.add('chat');
-  $('.town').insertAdjacentHTML('beforeend',`<form class="chb"><div class="chl" role="log"></div><div class="chi"><input maxlength="40" enterkeyhint="send" autocomplete="off" aria-label="話すこと" placeholder="近くの人に話しかける"><button class="chs">送る</button><button type="button" class="chx" data-a="tkShut" aria-label="話すを閉じる">×</button></div><small${(S.opt.tkh||0)<3?(S.opt.tkh=(S.opt.tkh||0)+1,save(),''):' hidden'}>近くの人にだけ見えて、1分後に消えます。送る前にココが確認します。</small></form>`);
+  $('.town').insertAdjacentHTML('beforeend',`<form class="chb"><div class="chl" role="log"></div><div class="chi"><input maxlength="40" enterkeyhint="send" autocomplete="off" aria-label="話すこと" placeholder="近くの人に話しかける"><button class="chs">送る</button><button type="button" class="chx" data-a="tkShut" aria-label="話すを閉じる">×</button></div><small${(S.opt.tkh||0)<3?(S.opt.tkh=(S.opt.tkh||0)+1,save(),''):' hidden'}>近くの​人にだけ見えて、​1分後に​消えます。​送る​前に​ココが​確認します。</small></form>`);
   tkLog();
   $('.chb input').focus();
   tkFit();
@@ -600,7 +600,7 @@ Object.assign(WA,{
   TK.q=q;
   smk('tkw',()=>A.tkWho(n));
   $('.chb input')?.blur();
-  sheet(`<h2>${esc(q.n)}さんの言葉</h2><p class="tkq">${esc(q.s)}</p><div class="grp">${gon('tkHouse','家を見に行く')}${gon('tkBlk','この人の言葉を見ない','設定からいつでも戻せます')}</div>${RPD.has('t'+q.k)?'<p class="muted">通報した言葉です。</p>':'<button class="btn wd" data-a="tkRep">通報する</button>'}`)
+  sheet(`<h2>${esc(q.n)}さんの​言葉</h2><p class="tkq">${esc(q.s)}</p><div class="grp">${gon('tkHouse','家を見に行く')}${gon('tkBlk','この​人の​言葉を​見ない','設定からいつでも​戻せます')}</div>${RPD.has('t'+q.k)?'<p class="muted">通報した​言葉です。</p>':'<button class="btn wd" data-a="tkRep">通報する</button>'}`)
  },
  tkHouse(){house(TK.q.i)},
  tkBlk(){
@@ -611,23 +611,23 @@ Object.assign(WA,{
   save();
   close();
   tkLog();
-  toast(`これから${n}さんの言葉は表示されません`)
+  toast(`これから​${n}さんの​言葉は​表示されません`)
  },
- tkRep(){const q=TK.q;rpSheet('t'+q.k,`${q.n}さんの言葉`,q.s,r=>api('report',{to:q.i,c:1,x:q.s,...r}))},
+ tkRep(){const q=TK.q;rpSheet('t'+q.k,`${q.n}さんの​言葉`,q.s,r=>api('report',{to:q.i,c:1,x:q.s,...r}))},
  tkList(){
   sheet(`<h2>言葉を見ない人</h2>${(S.blk||[]).map(q=>`<div class="twr"><span><b>${esc(q.n)}</b></span><button class="btn" data-a="tkUn" data-id="${q.i}">また見る</button></div>`).join('')||'<div class="bde"><b>だれもいません</b></div>'}`)
  },
  tkUn(i){S.blk=(S.blk||[]).filter(q=>q.i!=i);save();WA.tkList()},
  /* 의견 보내기 */
  async voc(){
-  sheet(`<h2>意見を送る</h2><p class="muted">困ったこと、あったらいいもの、何でもどうぞ。作った人が直接読みます。</p><label class="f">伝えたいこと<textarea id="vc" maxlength="400" rows="5"></textarea></label><button class="btn main wd" data-a="vocGo">送る</button><div id="vcl"></div>`);
+  sheet(`<h2>意見を送る</h2><p class="muted">困ったこと、​あったらいいもの、​何でもどうぞ。​作った​人が​直接読みます。</p><label class="f">伝えたいこと<textarea id="vc" maxlength="400" rows="5"></textarea></label><button class="btn main wd" data-a="vocGo">送る</button><div id="vcl"></div>`);
   if(!S.fk)return;
   try{
    const r=await api('voc');
    const e=$('#vcl');
    if(!r.own||!e)return;
    const was=S.opt.vcR||0;
-   e.innerHTML=(r.s?vcKeep(r.s):'')+`<h3>届いた意見 ${r.l.length}件</h3>${r.l.map(q=>`<div class="twr vcr"><span><b>${esc(q.n||'お客さん')}${q.k=='r'?' （通報）':''}${q.t>was?' <i class="nwn" role="img" aria-label="新しい意見">N</i>':''}</b><small>${new Date(q.t).toLocaleString()}</small><p>${esc(q.x)}</p></span><button class="btn" data-a="vocDel" data-id="${q.i}">消す</button>${q.hd?`<button class="btn" data-a="vocShow" data-id="${q.id}">この家をまた表示する</button>`:''}</div>`).join('')}`;
+   e.innerHTML=(r.s?vcKeep(r.s):'')+`<h3>届いた​意見 ${r.l.length}件</h3>${r.l.map(q=>`<div class="twr vcr"><span><b>${esc(q.n||'お客さん')}${q.k=='r'?' （通報）':''}${q.t>was?' <i class="nwn" role="img" aria-label="新しい意見">N</i>':''}</b><small>${new Date(q.t).toLocaleString()}</small><p>${esc(q.x)}</p></span><button class="btn" data-a="vocDel" data-id="${q.i}">消す</button>${q.hd?`<button class="btn" data-a="vocShow" data-id="${q.id}">この​家を​また​表示する</button>`:''}</div>`).join('')}`;
    if(r.l[0]?.t>was){S.opt.vcR=r.l[0].t;save();nwDot()}
   }catch(x){}
  },
@@ -635,7 +635,7 @@ Object.assign(WA,{
   const v=$('#vc').value.trim();
   if(!v)return $('#vc').focus();
   el.disabled=true;
-  try{await api('voc',{x:v});close();toast('受け取りました。ありがとう！');hap('ok')}catch(x){el.disabled=false;x.message=='slow'?toast('少ししてからもう一度送ってください'):oops(x)}
+  try{await api('voc',{x:v});close();toast('受け取りました。​ありがとう！');hap('ok')}catch(x){el.disabled=false;x.message=='slow'?toast('少ししてからもう​一度送ってください'):oops(x)}
  },
  async vocShow(i,e,el){if(!twice(el,'もう一度'))return;try{await api('voc',{show:i});WA.voc()}catch(x){oops(x)}},
  async vocDel(i,e,el){if(!twice(el,'もう一度'))return;try{await api('voc',{del:i});el.closest('.twr').remove()}catch(x){oops(x)}}

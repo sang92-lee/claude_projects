@@ -1236,7 +1236,7 @@ function ggOut(){
 function tmOut(){
  const e=$('#tml');
  if(!e)return;
- const q=tlQ.trim().toLowerCase().replace(/\s/g,''),l=TERM.filter(t=>!q||t.join('').toLowerCase().replace(/\s/g,'').includes(q));
+ const q=tlQ.trim().toLowerCase().replace(/[\s\u200b]/g,''),l=TERM.filter(t=>!q||t.join('').toLowerCase().replace(/[\s\u200b]/g,'').includes(q));
  e.innerHTML=l.map(t=>`<div class="tmr"><b>${t[0]}</b><em>${t[1]}</em><small>${t[3]}<br>${t[2]}</small></div>`).join('')||'<p class="muted">No terms found. Try a different word.</p>'
 }
 document.addEventListener('input',e=>{

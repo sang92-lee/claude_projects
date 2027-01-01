@@ -15,8 +15,8 @@ function ptSheet(id){
  const p=P(id);
  if(!p)return;
  const l=p.parts||[],u=U(p),sg=PT[ptKind(kindOf(p))].filter(n=>!l.some(q=>q.n==n));
- smk('pt',()=>P(id)?ptSheet(id):close()),sheet(`<h2>パーツごとに数える</h2><p>${l.length?'いま編むパーツを選んでおくと、「1段」を押したとき全体といっしょに増えます。':'前身ごろやそでのように分けて編むとき、パーツごとに別々に数えます。全体の段数もそのまま増えます。'}</p>
- ${l.length?`<div class="grp ptl">${l.map(q=>`<div class="gr pt${q.id==p.part?' on':''}"><button class="ptn" data-a="ptPick" data-id="${q.id}" data-p="${id}" aria-pressed="${q.id==p.part}"><i></i><span><b>${esc(q.n)}</b><small>${q.g?q.v>=q.g?'編めました':`あと${r1(q.g-q.v)}${u}です`:q.id==p.part?'いま編んでいます':'押すとこのパーツを数えます'}</small></span></button><button class="pts" data-a="ptAdd" data-id="${q.id}" data-p="${id}" data-d="-1" aria-label="${esc(q.n)}をひとつ減らす">−</button><button class="ptv" data-a="ptEd" data-id="${q.id}" data-p="${id}" aria-label="${esc(q.n)}を直す">${q.v}${q.g?`<small>/${q.g}</small>`:''}</button><button class="pts" data-a="ptAdd" data-id="${q.id}" data-p="${id}" data-d="1" aria-label="${esc(q.n)}をひとつ足す">+</button></div>`).join('')}</div>${p.part?`<button type="button" class="lkp" data-a="ptPick" data-id="" data-p="${id}">パーツなしで全体だけ数える</button>`:''}`:''}
+ smk('pt',()=>P(id)?ptSheet(id):close()),sheet(`<h2>パーツごとに​数える</h2><p>${l.length?'いま編むパーツを​選んでおくと、​「1段」を​押したとき全体と​いっしょに​増えます。':'前身ごろやそでのように​分けて​編むとき、​パーツごとに​別々に​数えます。​全体の​段数も​そのまま増えます。'}</p>
+ ${l.length?`<div class="grp ptl">${l.map(q=>`<div class="gr pt${q.id==p.part?' on':''}"><button class="ptn" data-a="ptPick" data-id="${q.id}" data-p="${id}" aria-pressed="${q.id==p.part}"><i></i><span><b>${esc(q.n)}</b><small>${q.g?q.v>=q.g?'編めました':`あと​${r1(q.g-q.v)}${u}です`:q.id==p.part?'いま編んでいます':'押すと​この​パーツを​数えます'}</small></span></button><button class="pts" data-a="ptAdd" data-id="${q.id}" data-p="${id}" data-d="-1" aria-label="${esc(q.n)}をひとつ減らす">−</button><button class="ptv" data-a="ptEd" data-id="${q.id}" data-p="${id}" aria-label="${esc(q.n)}を直す">${q.v}${q.g?`<small>/${q.g}</small>`:''}</button><button class="pts" data-a="ptAdd" data-id="${q.id}" data-p="${id}" data-d="1" aria-label="${esc(q.n)}をひとつ足す">+</button></div>`).join('')}</div>${p.part?`<button type="button" class="lkp" data-a="ptPick" data-id="" data-p="${id}">パーツなしで​全体だけ数える</button>`:''}`:''}
  <h3>パーツを足す</h3>${sg.length?`<div class="pick">${sg.map(n=>`<button type="button" data-a="ptNew" data-id="${id}" data-n="${n}">${n}</button>`).join('')}</div>`:''}<form data-mf="pt" data-id="${id}"><div class="mrow m2"><label class="f">自分で書く<input name="n" maxlength="14" required placeholder="ポケット"></label><button class="btn">追加</button></div></form>`)
 }
 function ptMake(p,n){const q={id:uid(),n,v:0,g:0};(p.parts||=[]).push(q);if(!ptNow(p))p.part=q.id;save();panel();hap('ok');ptSheet(p.id)}
@@ -26,7 +26,7 @@ bump=function(p,d){
  const b=p?.rows,q=ptNow(p),v=q?.v;
  if(q)q.v=Math.max(0,Math.round((q.v+d)*10)/10);
  _bump(p,d);
- if(q&&p.rows==b){q.v=v;panel()}else if(q&&d>0&&q.g&&v<q.g&&q.v>=q.g){hap('win');setTimeout(()=>toast(`${q.n}、編めました！次のパーツを選んでください`),900)}
+ if(q&&p.rows==b){q.v=v;panel()}else if(q&&d>0&&q.g&&v<q.g&&q.v>=q.g){hap('win');setTimeout(()=>toast(`${q.n}、​編めました！​次の​パーツを​選んで​ください`),900)}
 };
 /* ---------- 겉면·안면 ---------- */
 const sideOf=p=>p?.side&&U(p)=='段'?((p.rows+1)%2==(p.side==1?1:0)?'表側':'裏側'):'';
@@ -34,7 +34,7 @@ const sideOf=p=>p?.side&&U(p)=='段'?((p.rows+1)%2==(p.side==1?1:0)?'表側':'�
 const lkName=u=>{
  try{
   const h=new URL(u).hostname.replace(/^www\.|^m\./,'');
-  return/youtu/.test(h)?'YouTube動画':/blog\.naver/.test(h)?'NAVERブログ':/ravelry/.test(h)?'Ravelryの編み図':/instagram/.test(h)?'Instagram':/pinterest|pin\.it/.test(h)?'Pinterest':h
+  return/youtu/.test(h)?'YouTube動画':/blog\.naver/.test(h)?'NAVERブログ':/ravelry/.test(h)?'Ravelryの​編み図':/instagram/.test(h)?'Instagram':/pinterest|pin\.it/.test(h)?'Pinterest':h
  }catch(e){return'リンク'}
 };
 const lkUrl=u=>{
@@ -43,18 +43,18 @@ const lkUrl=u=>{
  if(!/^https?:\/\//i.test(u))u='https://'+u;
  try{const x=new URL(u);return/^https?:$/.test(x.protocol)&&/\../.test(x.hostname)?x.href.slice(0,600):''}catch(e){return''}
 };
-const ptRow=p=>`<div class="grp mrg">${mGo('ptS',p.id,'パーツごとに数える',ptNow(p)?'いま '+ptTx(p,ptNow(p)):p.parts.map(q=>esc(q.n)).join(', '))}</div>`;
-const moreTop=p=>`<div class="mrg">${p.parts?.length?'':mGo('ptS',p.id,'パーツごとに数える','前身ごろ、そでのように分けて数えるとき')}${U(p)=='段'?mGo('sideS',p.id,'表側・裏側をお知らせ',p.side?`次の段は${sideOf(p)}です`:'この段がどちら側か迷うとき'):''}</div>`;
+const ptRow=p=>`<div class="grp mrg">${mGo('ptS',p.id,'パーツごとに​数える',ptNow(p)?'いま '+ptTx(p,ptNow(p)):p.parts.map(q=>esc(q.n)).join(', '))}</div>`;
+const moreTop=p=>`<div class="mrg">${p.parts?.length?'':mGo('ptS',p.id,'パーツごとに​数える','前身ごろ、​そでのように​分けて​数えるとき')}${U(p)=='段'?mGo('sideS',p.id,'表側・裏側を​お知らせ',p.side?`次の​段は​${sideOf(p)}です`:'この​段がどちら側か​迷うとき'):''}</div>`;
 const lkRows=p=>(p.links||[]).map((l,i)=>`<div class="ml lnk"><button class="lko" data-a="lkGo" data-id="${p.id}" data-i="${i}"><b>${esc(l.t||lkName(l.u))}</b><small>${esc(l.u.replace(/^https?:\/\/(www\.)?/,'').slice(0,46))}</small></button><button data-a="lkDel" data-id="${p.id}" data-i="${i}" aria-label="${esc(l.t||lkName(l.u))}のリンクを消す">×</button></div>`).join('');
-const lkForm=p=>`<form data-mf="lk" data-id="${p.id}"><div class="mrow m2"><label class="f">アドレスを貼りつけ<input name="u" inputmode="url" autocapitalize="off" autocomplete="off" required maxlength="600" placeholder="youtube.com/…"></label><button class="btn">追加</button></div></form>`;
+const lkForm=p=>`<form data-mf="lk" data-id="${p.id}"><div class="mrow m2"><label class="f">アドレスを​貼りつけ<input name="u" inputmode="url" autocapitalize="off" autocomplete="off" required maxlength="600" placeholder="youtube.com/…"></label><button class="btn">追加</button></div></form>`;
 /* ---------- 몇 단마다 되풀이하는 메모 ---------- */
 function rmSheet(id){
  const p=P(id);
  if(!p)return;
  const u=U(p),
  f=(n,t,v,ph)=>`<label class="f">${t}<input name="${n}" type="number" inputmode="numeric" min="0" max="99999" value="${v}" placeholder="${ph}"></label>`;
- sheet(`<h2>くり返しメモ</h2><p>そでや帽子のように何${u}かごとに目数が変わるとき、一度書くだけで、そのつどひとつずつお知らせします。</p><form data-mf="rm" data-id="${id}">${mkSel(p)}<p class="pl">やること</p><div class="pick seg" data-rm="d">${[['-','目を減らす'],['+','目を増やす'],['','ほかのこと']].map(([v,t],i)=>`<button type="button" data-a="rmD" data-v="${v}" aria-pressed="${!i}">${t}</button>`).join('')}</div><input type="hidden" name="d" value="-"><label class="f" id="rmT" hidden>書くこと<input name="t" maxlength="40" placeholder="なわ編みを交差"></label>
- <div class="two">${f('s',`1回目は何${u}目に`,Math.round(ptNow(p)?ptNow(p).v:p.rows)+6,'6')}${f('e',`何${u}ごと`,6,'6')}</div><div class="two">${f('n','何回',5,'5')}<span id="rmK">${f('k','一度に何目',2,'2')}</span></div><div id="rmC">${f('c','いま何目ですか？書くと残りの目数もお知らせします','','96')}</div><p id="rmO" class="rmo" role="status"></p><button class="btn main wd">このまま入れる</button></form>`);
+ sheet(`<h2>くり返しメモ</h2><p>そでや​帽子のように​何${u}かごとに​目数が​変わるとき、​一度書くだけで、​そのつどひとつずつお知らせします。</p><form data-mf="rm" data-id="${id}">${mkSel(p)}<p class="pl">やること</p><div class="pick seg" data-rm="d">${[['-','目を減らす'],['+','目を増やす'],['','ほかのこと']].map(([v,t],i)=>`<button type="button" data-a="rmD" data-v="${v}" aria-pressed="${!i}">${t}</button>`).join('')}</div><input type="hidden" name="d" value="-"><label class="f" id="rmT" hidden>書くこと<input name="t" maxlength="40" placeholder="なわ編みを交差"></label>
+ <div class="two">${f('s',`1回目は​何${u}目に`,Math.round(ptNow(p)?ptNow(p).v:p.rows)+6,'6')}${f('e',`何${u}ごと`,6,'6')}</div><div class="two">${f('n','何回',5,'5')}<span id="rmK">${f('k','一度に何目',2,'2')}</span></div><div id="rmC">${f('c','いま何目ですか？​書くと​残りの​目数も​お知らせします','','96')}</div><p id="rmO" class="rmo" role="status"></p><button class="btn main wd">このまま入れる</button></form>`);
  rmOut()
 }
 function rmList(f){
@@ -70,7 +70,7 @@ function rmList(f){
  if(s<1||n<1||(n>1&&e<1)||!t||d&&g('k')<1)return o;
  for(let i=0;i<n;i++){
   let x=t;
-  if(d){x=`${g('k')}${t.replace('目 ','目 ')}`;if(c){c+=(d=='-'?-1:1)*g('k');if(c<1)break;x+=`、これで${c}目`}}
+  if(d){x=`${g('k')}${t.replace('目 ','目 ')}`;if(c){c+=(d=='-'?-1:1)*g('k');if(c<1)break;x+=`、​これで​${c}目`}}
   if(n>1)x+=` (${i+1}/${n})`;
   o.push({row:s+i*e,text:x.slice(0,60),...(pt?{pt}:{})})
  }
@@ -80,7 +80,7 @@ function rmOut(){
  const f=$('#sheet form[data-mf=rm]');
  if(!f)return;
  const p=P(f.dataset.id),l=rmList(f);
- $('#rmO').innerHTML=l.length?`<b>${esc(mkN(p,l[0]))}</b> ${esc(l[0].text)}${l.length>1?`<br>${l.length>2?'… ':''}<b>${esc(mkN(p,l.at(-1)))}</b> ${esc(l.at(-1).text)}`:''}`:'空欄をうめると、どうお知らせするかがここに出ます。'
+ $('#rmO').innerHTML=l.length?`<b>${esc(mkN(p,l[0]))}</b> ${esc(l[0].text)}${l.length>1?`<br>${l.length>2?'… ':''}<b>${esc(mkN(p,l.at(-1)))}</b> ${esc(l.at(-1).text)}`:''}`:'空欄を​うめると、​どう​お知らせするかが​ここに​出ます。'
 }
 document.addEventListener('input',e=>{const f=e.target.closest?.('form[data-mf=rm]');if(!f)return;if(e.target.name=='pt'){const p=P(f.dataset.id),q=p.parts.find(q=>q.id==e.target.value);f.s.value=Math.round(q?q.v:p.rows)+6}rmOut()});
 /* ---------- 지운 작품은 30일 동안 남겨둔다 ---------- */
@@ -97,9 +97,9 @@ async function binClean(){
  save();
  for(const p of o)await binDrop(p)
 }
-const binRow=()=>S.bin?.length?`<button type="button" class="lkp far" data-i="bin" data-a="binS">消した作品 ${S.bin.length}個</button>`:'';
+const binRow=()=>S.bin?.length?`<button type="button" class="lkp far" data-i="bin" data-a="binS">消した​作品 ${S.bin.length}個</button>`:'';
 function binSheet(){
- smk('bin',binSheet),sheet(`<h2>消した作品</h2><p>消した日から30日間ここにあります。そのあとは完全になくなります。</p><div class="grp">${(S.bin||[]).map(p=>`<div class="gr bnr">${workSvg(kindOf(p),hex(p.color||YCOL[0]))}<span><b>${esc(p.name)}</b><small>${fcts([p.rows+U(p),`あと${binLeft(p)}日`])}</small></span><button class="btn" data-a="binUp" data-id="${p.id}">元に戻す</button><button class="binx" data-a="binX" data-id="${p.id}" aria-label="${esc(p.name)}を完全に消す">×</button></div>`).join('')||'<div class="gr"><span>空っぽです。</span></div>'}</div>`)
+ smk('bin',binSheet),sheet(`<h2>消した作品</h2><p>消した​日から​30日間ここに​あります。​そのあとは​完全になくなります。</p><div class="grp">${(S.bin||[]).map(p=>`<div class="gr bnr">${workSvg(kindOf(p),hex(p.color||YCOL[0]))}<span><b>${esc(p.name)}</b><small>${fcts([p.rows+U(p),`あと${binLeft(p)}日`])}</small></span><button class="btn" data-a="binUp" data-id="${p.id}">元に戻す</button><button class="binx" data-a="binX" data-id="${p.id}" aria-label="${esc(p.name)}を完全に消す">×</button></div>`).join('')||'<div class="gr"><span>空っぽです。</span></div>'}</div>`)
 }
 /* ---------- 뜬 시간 고치기: 켜 둔 채 잊은 시간을 날짜별로 뺀다. 작품의 합계와 달력이 같이 바뀐다 ---------- */
 let TC=null;
@@ -132,8 +132,8 @@ function tcH(){
  b=tcMin(id,k),
  B=(d,t)=>`<button type="button" data-a="tcD" data-id="${d}" ${d<0&&!v?'disabled':''}>${t}</button>`;
  return`${w.length>1?`<p class="pl">作品</p><div class="pick one nmp">${w.map(i=>`<button type="button" data-a="tcI" data-id="${i}" aria-pressed="${i==id}">${esc(P(i).name)}</button>`).join('')}</div>`:''}<p class="pl">いつ</p><div class="pick one">${L.map(q=>`<button type="button" data-a="tcK" data-id="${q}" aria-pressed="${q==k}">${tcL(q)}</button>`).join('')}</div>
- <div class="tcv" aria-live="polite"><b>${tcM(v*60)}</b><small>${v==b?k=='old'?'日ごとの記録を始める前の時間です':'今の記録です':v<b?`${tcM(b*60)}から${tcM((b-v)*60)}引きました`:`${tcM(b*60)}に${tcM((v-b)*60)}足しました`}</small></div>
- <div class="tcb">${B(-60,'−1時間')}${B(-10,'−10分')}${B(-1,'−1分')}${B(60,'+1時間')}${B(10,'+10分')}${B(1,'+1分')}</div><button type="button" class="lkp del" data-a="tcD" data-id="0" ${v?'':'style="visibility:hidden"'}>この時間を全部引く</button><button type="button" class="btn main wd" data-a="tcOk">保存</button>`
+ <div class="tcv" aria-live="polite"><b>${tcM(v*60)}</b><small>${v==b?k=='old'?'日ごとの​記録を​始める​前の​時間です':'今の記録です':v<b?`${tcM(b*60)}から​${tcM((b-v)*60)}引きました`:`${tcM(b*60)}に​${tcM((v-b)*60)}足しました`}</small></div>
+ <div class="tcb">${B(-60,'−1時間')}${B(-10,'−10分')}${B(-1,'−1分')}${B(60,'+1時間')}${B(10,'+10分')}${B(1,'+1分')}</div><button type="button" class="lkp del" data-a="tcD" data-id="0" ${v?'':'style="visibility:hidden"'}>この​時間を​全部引く</button><button type="button" class="btn main wd" data-a="tcOk">保存</button>`
 }
 function tcR(){const e=$('#tc');if(e){e.innerHTML=tcH();dcSee()}}
 Object.assign(A,{
@@ -151,10 +151,10 @@ Object.assign(A,{
  },
  ptEd(i,e,el){
   const p=P(el.dataset.p),q=p.parts.find(q=>q.id==i);
-  sheet(`<h2>${esc(q.n)}</h2><form data-mf="pe" data-id="${p.id}" data-q="${i}"><label class="f">名前<input name="n" maxlength="14" required value="${esc(q.n)}"></label><p class="pl">ここまで編んだ${U(p)}</p>${step('v',q.v,1,U(p)=='cm')}<p class="pl">目標 <small>なければ空欄のままで</small></p>${step('g',q.g,5)}<button class="btn main wd">保存</button><button type="button" class="btn bad wd" style="margin-top:10px" data-a="ptDel" data-id="${i}" data-p="${p.id}">このパーツを消す</button></form>`)
+  sheet(`<h2>${esc(q.n)}</h2><form data-mf="pe" data-id="${p.id}" data-q="${i}"><label class="f">名前<input name="n" maxlength="14" required value="${esc(q.n)}"></label><p class="pl">ここまで​編んだ​${U(p)}</p>${step('v',q.v,1,U(p)=='cm')}<p class="pl">目標 <small>なければ​空欄のままで</small></p>${step('g',q.g,5)}<button class="btn main wd">保存</button><button type="button" class="btn bad wd" style="margin-top:10px" data-a="ptDel" data-id="${i}" data-p="${p.id}">この​パーツを​消す</button></form>`)
  },
  ptDel(i,e,el){
-  if(!el.dataset.y)return void(el.dataset.y=1,el.textContent='もう一度押すと消えます');
+  if(!el.dataset.y)return void(el.dataset.y=1,el.textContent='もう​一度押すと​消えます');
   const p=P(el.dataset.p);
   p.parts=p.parts.filter(q=>q.id!=i);
   if(p.marks)p.marks=p.marks.filter(m=>m.pt!=i);
@@ -165,7 +165,7 @@ Object.assign(A,{
  },
  sideS(id){
   const p=P(id);
-  sheet(`<h2>表側・裏側をお知らせ</h2><p>いま${p.rows}段まで編んだので、次は${p.rows+1}段目です。これから編む段はどちら側ですか？</p><div class="pick seg">${[['表側'],['裏側'],['','表示しない']].map(([v,t])=>`<button data-a="sideV" data-id="${id}" data-v="${v}" aria-pressed="${sideOf(p)==v}">${t||v}</button>`).join('')}</div><p class="muted">最初の画面の段数の上に「次の段は表側」のように出します。輪に編むときはいつも表側なので、必要ありません。</p>`)
+  sheet(`<h2>表側・裏側を​お知らせ</h2><p>いま${p.rows}段まで​編んだので、​次は​${p.rows+1}段目です。​これから​編む段はどちら側ですか？</p><div class="pick seg">${[['表側'],['裏側'],['','表示しない']].map(([v,t])=>`<button data-a="sideV" data-id="${id}" data-v="${v}" aria-pressed="${sideOf(p)==v}">${t||v}</button>`).join('')}</div><p class="muted">最初の​画面の​段数の​上に​「次の​段は​表側」のように​出します。​輪に​編むときは​いつも​表側なので、​必要ありません。</p>`)
  },
  sideV(id,e,el){const p=P(id),v=el.dataset.v;p.side=v?((p.rows+1)%2==1)==(v=='表側')?1:2:0;save();hap('ok');panel();openP(id)},
  lkGo(id,e,el){const l=P(id).links[+el.dataset.i],u=l&&lkUrl(l.u);if(u)window.open(u,'_blank','noopener,noreferrer')},
@@ -189,7 +189,7 @@ Object.assign(A,{
    f:k?'c':el?.dataset.r?'r':'p',
    w:k?dayN(k).L.filter(([i,v])=>P(i)&&v.s>=60).map(q=>q[0]):[id]
   };
-  sheet(`<h2>編んだ時間を直す</h2><p>つけっぱなしだった時間を引いてください。カレンダーの記録も一緒に変わります。</p><div id="tc">${tcH()}</div>`);dcSee()
+  sheet(`<h2>編んだ​時間を​直す</h2><p>つけっぱなしだった​時間を​引いてください。​カレンダーの​記録も​一緒に​変わります。</p><div id="tc">${tcH()}</div>`);dcSee()
  },
  tcI(id){TC.id=id;tcR()},
  tcK(k){TC.k=k;tcR()},
@@ -200,8 +200,8 @@ Object.assign(A,{
   const{id,f}=TC;
   TC=null;
   if(ch){save();twSoon();tmNote()}hap('ok');
-  if(f=='r'){render();const s=dayN(dk()).L.find(q=>q[0]==id)?.[1].s||0;rowsSheet('どのくらい編めましたか？',s>=60?`今日は${tcM(s)}編みました。`:'段数だけ書いて、ゆっくり休んでね。')}else if(f=='c'){close();render()}else openP(id);
-  toast(!ch?'時間は変わっていません':off<0?`${tcM(-off*60)}引きました`:'編んだ時間を直しました')
+  if(f=='r'){render();const s=dayN(dk()).L.find(q=>q[0]==id)?.[1].s||0;rowsSheet('どのくらい​編めましたか？',s>=60?`今日は​${tcM(s)}編みました。`:'段数だけ書いて、​ゆっくり休んでね。')}else if(f=='c'){close();render()}else openP(id);
+  toast(!ch?'時間は​変わっていません':off<0?`${tcM(-off*60)}引きました`:'編んだ​時間を​直しました')
  },
  binS:binSheet,
  async binUp(id){
@@ -215,11 +215,11 @@ Object.assign(A,{
   close();
   render();
   hap('ok');
-  toast(`${p.name}、おかえりなさい`)
+  toast(`${p.name}、​おかえりなさい`)
  },
- binX(id){const p=S.bin.find(p=>p.id==id);confirmSheet('完全に消しますか？',`${esc(p.name)}の段数、編み図、写真がすべて消え、元に戻せません。`,'binX2',id)},
+ binX(id){const p=S.bin.find(p=>p.id==id);confirmSheet('完全に​消しますか？',`${esc(p.name)}の​段数、​編み図、​写真がすべて​消え、​元に​戻せません。`,'binX2',id)},
  async binX2(id){const p=S.bin.find(p=>p.id==id);if(!p)return;S.bin=S.bin.filter(q=>q!=p);save();S.bin.length?binSheet():close();render();await binDrop(p)},
- delP(id){confirmSheet('作品を消しますか？',`${esc(P(id).name)}を片づけますか？30日以内なら、「作品」タブの一番下の「消した作品」から元に戻せます。`,'delP2',id)},
+ delP(id){confirmSheet('作品を​消しますか？',`${esc(P(id).name)}を​片づけますか？​30日以内なら、​「作品」タブの​一番下の​「消した​作品」から​元に​戻せます。`,'delP2',id)},
  async delP2(id){
   const p=P(id);
   if(!p)return;
@@ -231,7 +231,7 @@ Object.assign(A,{
   save();
   close();
   render();
-  toast('消しました。30日以内なら元に戻せます')
+  toast('消しました。​30日以内なら​元に​戻せます')
  }
 });
 // 창을 다시 그려도 보던 자리에 그대로
@@ -242,7 +242,7 @@ document.addEventListener('submit',e=>{
  e.preventDefault();
  const d=Object.fromEntries(new FormData(f)),p=P(f.dataset.id),n=x=>Math.max(0,Math.floor(+x||0));
  if(!p)return;
- if(k=='pt'&&!d.n.trim())toast('パーツの名前を入力してください');
+ if(k=='pt'&&!d.n.trim())toast('パーツの​名前を​入力してください');
  if(k=='pt'&&d.n.trim())ptMake(p,d.n.trim());
  if(k=='pe'){
   // 이 창을 여는 동안 이어폰이나 위젯으로 센 단은 그대로 둔다. 숫자를 직접 고쳤을 때만 바꾼다
@@ -251,7 +251,7 @@ document.addEventListener('submit',e=>{
   save();panel();hap('ok');ptSheet(p.id)}
  if(k=='lk'){
   const u=lkUrl(d.u);
-  if(!u)return toast('アドレスをもう一度確認してください。youtube.comのように点が必要です');
+  if(!u)return toast('アドレスを​もう​一度確認してください。​youtube.comのように​点が​必要です');
   (p.links||=[]).push({u});
   save();
   hap('ok');
@@ -259,7 +259,7 @@ document.addEventListener('submit',e=>{
  }
  if(k=='rm'){
   const l=rmList(f);
-  if(!l.length)return toast('残りの空欄もうめてください');
+  if(!l.length)return toast('残りの​空欄もうめてください');
   const gi=Date.now().toString(36);
   if(l.length>1)for(const m of l)m.g=gi;
   (p.marks||=[]).push(...l);
@@ -267,14 +267,14 @@ document.addEventListener('submit',e=>{
   panel();
   hap('ok');
   openP(p.id);
-  toast(`メモを${l.length}個入れました`)
+  toast(`メモを​${l.length}個入れました`)
  }
 });
 // 안드로이드 앱(위젯이 되는 판) 받기
 Object.assign(A,{
- async apkCp(){const u=location.origin+'/get/tteusup.apk';try{await navigator.clipboard.writeText(u);toast('アドレスをコピーしました。ブラウザのアドレス欄に貼り付けてください')}catch(e){prompt('',u)}},
+ async apkCp(){const u=location.origin+'/get/tteusup.apk';try{await navigator.clipboard.writeText(u);toast('アドレスを​コピーしました。​ブラウザの​アドレス欄に​貼り付けてください')}catch(e){prompt('',u)}},
  apk(){
-  sheet(`<h2>Androidアプリを入手</h2><p>ホーム画面のウィジェット、声で数える、画面オフで数える、アラームが使えるアプリです。Androidではこのアプリひとつで大丈夫です。</p><div class="grp"><div class="gr"><b>${window.TteuNative?"":"1. "}ダウンロードしたファイルをタップしてインストールします</b><small>スマホに「提供元不明のアプリ」と聞かれたら、このブラウザだけ許可してください。</small></div>${window.TteuNative?"":`<div class="gr"><b>2. アプリでログインします</b><small>${S.acct?`${esc(S.acct)}のアカウントでログインすると、いまの記録がそのまま移ります。`:'先にここでアカウントを作っておくと、いまの記録がそのまま移ります。'}</small></div><div class="gr"><b>3. 設定からウィジェットを置きます</b><small>アプリを開かなくても、ホーム画面で一段書けます。</small></div>`}</div>${window.TteuNative?`<p class="muted">押すとスマホのブラウザが開いて、そこでダウンロードします。ファイルを押すと、今のアプリの上に入ります。記録はそのままです。</p><a class="btn main wd" href="/get/tteusup.apk">アプリのファイルを入手（1.8MB）</a><p class="muted">ダウンロードできないときは、アドレスをコピーしてChromeなどのアドレス欄に貼り付けてください。</p><button type="button" class="btn wd" data-a="apkCp">ダウンロードのアドレスをコピー</button>`:'<a class="btn main wd" href="tteusup.apk" download>アプリのファイルを入手（1.8MB）</a>'}`)
+  sheet(`<h2>Androidアプリを​入手</h2><p>ホーム画面の​ウィジェット、​声で​数える、​画面オフで​数える、​アラームが​使える​アプリです。​Androidでは​この​アプリひとつで​大丈夫です。</p><div class="grp"><div class="gr"><b>${window.TteuNative?"":"1. "}ダウンロードした​ファイルを​タップして​インストールします</b><small>スマホに​「提供元不明の​アプリ」と​聞かれたら、​この​ブラウザだけ許可してください。</small></div>${window.TteuNative?"":`<div class="gr"><b>2. アプリで​ログインします</b><small>${S.acct?`${esc(S.acct)}の​アカウントで​ログインすると、​いまの​記録が​そのまま移ります。`:'先に​ここで​アカウントを​作っておくと、​いまの​記録が​そのまま移ります。'}</small></div><div class="gr"><b>3. 設定から​ウィジェットを​置きます</b><small>アプリを​開かなくても、​ホーム画面で​一段書けます。</small></div>`}</div>${window.TteuNative?`<p class="muted">押すと​スマホの​ブラウザが​開いて、​そこで​ダウンロードします。​ファイルを​押すと、​今の​アプリの​上に​入ります。​記録は​そのままです。</p><a class="btn main wd" href="/get/tteusup.apk">アプリの​ファイルを​入手（1.8MB）</a><p class="muted">ダウンロードできないときは、​アドレスを​コピーして​Chromeなどの​アドレス欄に​貼り付けてください。</p><button type="button" class="btn wd" data-a="apkCp">ダウンロードの​アドレスを​コピー</button>`:'<a class="btn main wd" href="tteusup.apk" download>アプリの​ファイルを​入手（1.8MB）</a>'}`)
  }
 });
 setTimeout(binClean,5000);
@@ -283,7 +283,7 @@ setTimeout(binClean,5000);
 const NDK={k:'棒針',r:'輪針',c:'かぎ針'};
 const ndBox=()=>{
  const L=(S.ndl||[]).slice().sort((a,b)=>'krc'.indexOf(a.t)-'krc'.indexOf(b.t)||a.mm-b.mm);
- return`${ndJar(L)}${L.length?`<p class="muted ptx">針は${L.length}本です。押すと直せます。</p>`:''}${L.length?ndRows(L):'<p class="muted ndp0">持っている針を書いておくと、同じ針をまた買わずにすみます。</p>'}`
+ return`${ndJar(L)}${L.length?`<p class="muted ptx">針は​${L.length}本です。​押すと​直せます。</p>`:''}${L.length?ndRows(L):'<p class="muted ndp0">持っている​針を​書いておくと、​同じ針を​また​買わずにすみます。</p>'}`
 };
 // 바늘 넣기 창: 모델 고르기(찾아 넣기) + 사진 한 장.  esc, NDK, NDL, NDC, ndCo, ndUse 는 앱에 있는 것을 그대로 쓴다
 // 모델 목록: [이름, 종류(k 대바늘·r 줄바늘·c 코바늘, 앞의 것이 기본), 같이 찾는 말]
@@ -331,7 +331,7 @@ const ndHits=(q,L)=>{
 const ndPhRow=ph=>`<div class="ndl1 ndph"><span>写真</span>${ph?`<img src="${esc(ph)}" alt="針の写真"><button type="button" class="ndb" data-a="ndPh">変える</button><button type="button" class="ndb" data-a="ndPhX">消す</button>`:'<button type="button" class="ndb" data-a="ndPh" data-id="cam">撮る</button><button type="button" class="ndb" data-a="ndPh">選ぶ</button>'}</div>`;
 
 // 창 안의 글. sheet(ndForm(n,NDM,id)) 로 쓴다
-const ndForm=(n,L,id)=>`<h2>${id?'針を直す':'針を入れる'}</h2><div class="ndf" data-id="${id||''}"><div class="ndm"><label for="nd_md">どの針ですか? <small>選ばなくても大丈夫</small></label><div class="ndmi"><input id="nd_md" maxlength="30" value="${esc(n.md||'')}" placeholder="チューリップ エティモ" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button type="button" class="ndx" data-a="ndMd" data-id="" aria-label="名前を消す">×</button></div><div class="ndms" hidden></div></div><div class="ezt" role="tablist" aria-label="針の種類">${Object.entries(NDK).map(([k,v])=>`<button type="button" role="tab" data-a="ndK" data-id="${k}" aria-selected="${k==n.t}">${ndIc(k)}${v}</button>`).join('')}</div><label class="ndl1"><span>太さ</span><select id="nd_mm">${NDL.map(r=>`<option value="${r[0]}" ${r[0]==n.mm?'selected':''}>${r[0]}mm</option>`).join('')}</select></label><p class="ndop">ここからは書かなくても大丈夫</p><div class="ndl2"><label class="ndl1"><span>長さ</span><input id="nd_len" maxlength="12" value="${esc(n.len||'')}" placeholder="80cm" autocomplete="off"></label><label class="ndl1"><span>メモ</span><input id="nd_note" maxlength="30" value="${esc(n.note||'')}" placeholder="竹、2組" autocomplete="off"></label></div><div class="ndl1"><span>色</span><div class="ndc">${NDC.map(([c,nm])=>`<button type="button" data-a="ndC" data-id="${c}" aria-pressed="${c==ndCo(n)}" aria-label="${nm}" style="background:${c}"></button>`).join('')}</div></div>${ndPhRow(n.ph)}</div><button class="btn main wd" data-a="ndSave">保存</button>${id?'<button class="btn wd" data-a="ndDel">リストから外す</button>':''}`;
+const ndForm=(n,L,id)=>`<h2>${id?'針を直す':'針を入れる'}</h2><div class="ndf" data-id="${id||''}"><div class="ndm"><label for="nd_md">どの針ですか? <small>選ばなくても​大丈夫</small></label><div class="ndmi"><input id="nd_md" maxlength="30" value="${esc(n.md||'')}" placeholder="チューリップ エティモ" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button type="button" class="ndx" data-a="ndMd" data-id="" aria-label="名前を消す">×</button></div><div class="ndms" hidden></div></div><div class="ezt" role="tablist" aria-label="針の種類">${Object.entries(NDK).map(([k,v])=>`<button type="button" role="tab" data-a="ndK" data-id="${k}" aria-selected="${k==n.t}">${ndIc(k)}${v}</button>`).join('')}</div><label class="ndl1"><span>太さ</span><select id="nd_mm">${NDL.map(r=>`<option value="${r[0]}" ${r[0]==n.mm?'selected':''}>${r[0]}mm</option>`).join('')}</select></label><p class="ndop">ここからは​書かなくても​大丈夫</p><div class="ndl2"><label class="ndl1"><span>長さ</span><input id="nd_len" maxlength="12" value="${esc(n.len||'')}" placeholder="80cm" autocomplete="off"></label><label class="ndl1"><span>メモ</span><input id="nd_note" maxlength="30" value="${esc(n.note||'')}" placeholder="竹、2組" autocomplete="off"></label></div><div class="ndl1"><span>色</span><div class="ndc">${NDC.map(([c,nm])=>`<button type="button" data-a="ndC" data-id="${c}" aria-pressed="${c==ndCo(n)}" aria-label="${nm}" style="background:${c}"></button>`).join('')}</div></div>${ndPhRow(n.ph)}</div><button class="btn main wd" data-a="ndSave">保存</button>${id?'<button class="btn wd" data-a="ndDel">リストから外す</button>':''}`;
 
 // 목록 펴기·접기
 const ndOpen=(on,L)=>{const i=$('#nd_md'),b=$('#sheet .ndms');if(!b)return;b.hidden=!on;if(on){b.innerHTML=ndHits(i.value,L);b.scrollTop=0}};
@@ -355,7 +355,7 @@ const ndWire=L=>{
 // 바늘통 아래 목록. ndBox 안의 <div class="ndls">…</div> 자리
 const ndRow=n=>{
  const u=ndUse(n),s=[n.len,n.note].filter(Boolean).map(esc).join(', '),z=`${NDK[n.t]||NDK.k} ${esc(n.mm)}mm`;
- return`<button data-a="ndEd" data-id="${n.id}"><span class="ndpc">${n.ph?`<img src="${esc(n.ph)}" alt=""><i class="ndd" style="background:${ndCo(n)}"></i>`:ndIc(n.t,ndCo(n))}</span><span class="ndt"><b>${n.md?`${esc(n.md)} · <em>${z}</em>`:z}</b>${s?`<small>${s}</small>`:''}${u?`<small class="ndu">${esc(u.name)}を編んでいます</small>`:''}</span></button>`
+ return`<button data-a="ndEd" data-id="${n.id}"><span class="ndpc">${n.ph?`<img src="${esc(n.ph)}" alt=""><i class="ndd" style="background:${ndCo(n)}"></i>`:ndIc(n.t,ndCo(n))}</span><span class="ndt"><b>${n.md?`${esc(n.md)} · <em>${z}</em>`:z}</b>${s?`<small>${s}</small>`:''}${u?`<small class="ndu">${esc(u.name)}を​編んでいます</small>`:''}</span></button>`
 },
 ndRows=L=>`<div class="ndls nd1">${L.map(ndRow).join('')}</div>`;
 function ndSheet(id){
@@ -402,7 +402,7 @@ Object.assign(A,{
   save();
   close();
   render();
-  toast('針をリストから外しました')
+  toast('針を​リストから​外しました')
  }
 });
 
@@ -432,13 +432,13 @@ ndUse=n=>S.projects.find(p=>p.nd==n.id&&p.status!='done');
 function ndPickP(p){
  const L=S.ndl||[];
  if(!L.length)return'';
- return`<p class="muted ndq">わたしの針立てから</p>${pick('nd',p.nd&&L.some(n=>n.id==p.nd)?p.nd:'',[['','選ばない'],...L.map(n=>{const u=ndUse(n);return[n.id,`<i class="ndd" style="background:${ndCo(n)}"></i>${NDK[n.t]||NDK.k} ${esc(n.mm)}mm${u&&u.id!=p.id?' <small>使用中</small>':''}`]})])}<p class="muted ndq">サイズで選ぶ</p>`
+ return`<p class="muted ndq">わたしの​針立てから</p>${pick('nd',p.nd&&L.some(n=>n.id==p.nd)?p.nd:'',[['','選ばない'],...L.map(n=>{const u=ndUse(n);return[n.id,`<i class="ndd" style="background:${ndCo(n)}"></i>${NDK[n.t]||NDK.k} ${esc(n.mm)}mm${u&&u.id!=p.id?' <small>使用中</small>':''}`]})])}<p class="muted ndq">サイズで選ぶ</p>`
 }
 
 // 실 탭 안에서 실 바구니와 바늘통을 바꿔 본다
 let ysV='y';
 const ysSeg=()=>`<div class="ezt yst" role="tablist">${[['y','毛糸'],['n','針']].map(([k,t])=>`<button type="button" role="tab" data-a="ysTab" data-id="${k}" aria-selected="${k==ysV}">${t}</button>`).join('')}</div>`,
-ndPage=()=>`<div class="page"><div class="head"><h1>針</h1><span class="hb"><button class="btn main" data-a="ndEd">針を入れる</button></span></div>${ysSeg()}${ndBox()}${peek('針も多いほど心強いですよね')}</div>`;
+ndPage=()=>`<div class="page"><div class="head"><h1>針</h1><span class="hb"><button class="btn main" data-a="ndEd">針を入れる</button></span></div>${ysSeg()}${ndBox()}${peek('針も​多いほど心強いですよね')}</div>`;
 Object.assign(A,{ysTab(k){ysV=k=='n'?'n':'y';render()}});
 
 const ndDot=p=>{const c=ndColP(p);return c?`<i class="ndd" style="background:${c}"></i>`:''};
@@ -477,7 +477,7 @@ document.addEventListener('submit',e=>{
  if(!f.dataset?.pf)return;
  e.preventDefault();
  const n=f.name_?.value||f.elements.namedItem('name').value.trim();
- if(!n)return toast('何を編むか書いてください');
+ if(!n)return toast('何を​編むか​書いてください');
  const t=f.note.value.trim(),u=(t.match(/https?:\/\/[^\s]+/g)||[]).slice(0,10);
  S.projects.unshift({
   id:uid(),
@@ -502,7 +502,7 @@ document.addEventListener('submit',e=>{
  close();
  render();
  hap('ok');
- toast('編む予定に入れました')
+ toast('編む予定に​入れました')
 });
 // 예정이던 작품은 뜨기 시작한 날부터 센다
 const planGo=p=>{if(p.status=='plan'&&!p.rows)p.created=Date.now()};
@@ -513,7 +513,7 @@ Object.assign(A,{
  planS,
  ttS:ttSheet,
  ttSm:ttSmall,
- ttGo(){close();tab='home';render();toast('編めたら、真ん中の毛糸玉をポンと押してください')},
+ ttGo(){close();tab='home';render();toast('編めたら、​真ん​中の​毛糸玉を​ポンと​押してください')},
  ttWt(){
   const p=cur();
   if(!p)return;
@@ -523,7 +523,7 @@ Object.assign(A,{
   save();
   close();
   render();
-  toast(`${p.name}をお休み中に移しました`)
+  toast(`${p.name}を​お休み中に​移しました`)
  },
  ttPk(i){
   const q=TTM[i];
@@ -555,14 +555,14 @@ Object.assign(A,{
   tab='home';
   render();
   hap('ok');
-  toast('気軽に編みましょう')
+  toast('気軽に​編みましょう')
  }
 });
 const ttBump=bump;
-bump=function(p,d){const a=d>0&&ttOn(p);ttBump(p,d);if(a){hap('win');toast('また編みましたね！うれしいです')}};
+bump=function(p,d){const a=d>0&&ttOn(p);ttBump(p,d);if(a){hap('win');toast('また​編みましたね！​うれしいです')}};
 /* ---------- 마감: 하루에 몇 단이면 되는지, 3일 전과 하루 전 아침 10시에 알림 ---------- */
 const duDay=p=>{const d=dueN(p);return p.goal>p.rows&&d>0?Math.ceil((p.goal-p.rows)/d):0};
-const duWords=(p,d)=>d==0?`${p.name}、今日が締め切りです`:d==1?`${p.name}、明日が締め切りです`:`${p.name}、締め切りまであと${d}日です`;
+const duWords=(p,d)=>d==0?`${p.name}、​今日が​締め切りです`:d==1?`${p.name}、​明日が​締め切りです`:`${p.name}、​締め切りまであと​${d}日です`;
 function dueAl(){
  const o=[],n=Date.now();
  for(const p of S.projects)if(p.due&&!p.duq&&p.status!='done')for(const d of[3,1]){
@@ -581,10 +581,10 @@ window.nvPerm=()=>{
  duId='';
  if(!id)return;
  duSync(1);
- toast(TteuNative.canNotify()?'3日前と前日の朝にお知らせします':'スマホの設定で、あみもりの通知をオンにしてください');
+ toast(TteuNative.canNotify()?'3日前と​前日の​朝に​お知らせします':'スマホの​設定で、​あみもりの​通知を​オンにしてください');
  if(P(id))openP(id)
 };
-window.nvPic=ok=>toast(ok?'写真で保存しました':'保存できませんでした。もう一度お試しください');
+window.nvPic=ok=>toast(ok?'写真で​保存しました':'保存できませんでした。​もう​一度お試しください');
 function duSync(ask){
  clearTimeout(duT);
  duT=setTimeout(()=>{
@@ -599,9 +599,9 @@ Object.assign(A,{
  async duA(id){
   const p=P(id);
   if(p?.duq){delete p.duq;save()}
-  if(duPush()){duSync(1);toast('3日前と前日の朝にお知らせします');return openP(id)}
+  if(duPush()){duSync(1);toast('3日前と​前日の​朝に​お知らせします');return openP(id)}
   if(window.TteuNative){duId=id;return TteuNative.askNotify()}
-  try{await Notification.requestPermission()}catch(e){}if(Notification.permission=='granted'){duSync(1);toast('3日前と前日の朝にお知らせします')}else toast('スマホの設定で、あみもりの通知をオンにしてください');
+  try{await Notification.requestPermission()}catch(e){}if(Notification.permission=='granted'){duSync(1);toast('3日前と​前日の​朝に​お知らせします')}else toast('スマホの​設定で、​あみもりの​通知を​オンにしてください');
   openP(id)
  },
  // 이 작품만 알림 끄기
@@ -611,7 +611,7 @@ Object.assign(A,{
   p.duq=1;
   save();
   duSync(1);
-  toast('この作品はお知らせしません');
+  toast('この​作品は​お知らせしません');
   openP(id)
  }
 });
@@ -640,7 +640,7 @@ async function fcSheet(id){
  if(!p)return;
  smk('fc',()=>P(id)?fcSheet(id):close());
  const nv=window.TteuNative,old=nv&&!nv.saveImage,sh=!nv&&!!navigator.canShare||nv?.shareImage;
- sheet(`<h2>完成カード</h2><div class="fcv" id="fcv" role="img" aria-label="${esc(p.name)} 完成カード"></div>${old?`<p class="muted">このアプリではまだ写真に保存できません。画面を撮るか、アプリファイルを新しくしてください。</p><button class="btn wd" data-a="apk">アプリファイルを新しくする</button>`:`<div class="row">${fcIos()?'':`<button class="btn${sh?'':' main'}" data-a="fcSv" data-id="${id}">写真で保存</button>`}${sh?`<button class="btn main" data-a="fcSh" data-id="${id}">${fcIos()?'保存・送る':'見せる'}</button>`:''}</div>`}<form data-fc="${id}"><label class="f">変えたところ<textarea name="fx" maxlength="120" rows="2" placeholder="袖を3cm短くしました">${esc(p.fx||'')}</textarea></label><button class="btn wd">カードに入れる</button></form>${p.photos?.length?'':`<p class="muted">写真を入れると、絵のかわりに写真が入ります。</p><button class="btn wd" data-a="addPhoto" data-id="${id}">写真を入れる</button>`}`);
+ sheet(`<h2>完成カード</h2><div class="fcv" id="fcv" role="img" aria-label="${esc(p.name)} 完成カード"></div>${old?`<p class="muted">この​アプリでは​まだ​写真に​保存できません。​画面を​撮るか、​アプリファイルを​新しくしてください。</p><button class="btn wd" data-a="apk">アプリファイルを​新しくする</button>`:`<div class="row">${fcIos()?'':`<button class="btn${sh?'':' main'}" data-a="fcSv" data-id="${id}">写真で保存</button>`}${sh?`<button class="btn main" data-a="fcSh" data-id="${id}">${fcIos()?'保存・送る':'見せる'}</button>`:''}</div>`}<form data-fc="${id}"><label class="f">変えたところ<textarea name="fx" maxlength="120" rows="2" placeholder="袖を3cm短くしました">${esc(p.fx||'')}</textarea></label><button class="btn wd">カードに入れる</button></form>${p.photos?.length?'':`<p class="muted">写真を​入れると、​絵のかわりに​写真が​入ります。</p><button class="btn wd" data-a="addPhoto" data-id="${id}">写真を入れる</button>`}`);
  fcShow(p)
 }
 async function fcShow(p){const c=await fcDraw(p),e=$('#fcv');if(!e)return;fcC=c;e.replaceChildren(c)}
@@ -669,7 +669,7 @@ Object.assign(A,{
   a.download=fcName(p);
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),9e3);
-  toast('写真で保存しました')
+  toast('写真で​保存しました')
  },
  async fcSh(id){
   const p=P(id);
@@ -677,7 +677,7 @@ Object.assign(A,{
   const f=await fcBlob();
   if(window.TteuNative?.shareImage)return TteuNative.shareImage(fcName(p),(await b64(f)).split(',')[1]);
   const q={files:[new File([f],fcName(p),{type:'image/jpeg'})]};
-  try{if(!navigator.canShare(q))throw 0;await navigator.share(q)}catch(e){if(e?.name!='AbortError')toast('このスマホでは直接送れません。カードの画面を撮ってください')}
+  try{if(!navigator.canShare(q))throw 0;await navigator.share(q)}catch(e){if(e?.name!='AbortError')toast('この​スマホでは​直接送れません。​カードの​画面を​撮ってください')}
  }
 });
 /* ---------- 완성 기록 카드: 다 뜬 편물에 실 띠지를 둘렀다. 사진은 내 방처럼 금빛 액자, 사진이 없으면 레이스 액자 ---------- */
@@ -854,7 +854,7 @@ async function fcDraw(p){
   p.rows>0&&['rows','編んだ長さ',`${Math.round(p.rows*10)/10}${U(p)}`],
   p.sec>=60&&['time','編んだ時間',hm(p.sec)]
  ].filter(Boolean);
- const mk=nm?`${nm}さんが編みました`:'編めました！',
+ const mk=nm?`${nm}さんが​編みました`:'編めました！',
  dt=n>1?`${a.getMonth()+1}月${a.getDate()}日 ~ ${b.getMonth()+1}月${b.getDate()}日`:n?`${b.getMonth()+1}月${b.getDate()}日`:'',
  ft=n?fnTxt(p):'';
  // 글꼴이 늦게 오는 폰에서도 카드에는 제 글꼴이 찍히게 잠깐 기다린다
@@ -1034,8 +1034,8 @@ const fvPlan=p=>{
  h=[...new Set((p.links||[]).map(l=>fvHost(l.u)).filter(Boolean))].slice(0,2).join(', ');
  return`<button class="item fvpl" data-a="openP" data-id="${p.id}"><span class="thumb fvgp">${p.pic?wkCv(p,'',0):fvSk(kindOf(p))}</span><div><b>${esc(p.name)}</b>${a?`<span class="muted sub">${esc(a)}</span>`:''}${p.note?`<span class="muted fvnt">${esc(p.note)}</span>`:''}${h?`<span class="muted fvlk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4M8.500 11.500L6 14a3.500 3.500 0 0 0 5 5l2.500-2.500M15.500 12.500L18 10a3.500 3.500 0 0 0-5-5l-2.500 2.500"/></svg><span>${esc(h)}</span></span>`:''}${p.due?`<i class="idu${dueN(p)>3?' far':''}">${dueTxt(p)}</i>`:''}</div>${FVV}</button>`
 };
-const fvAdd=big=>`<button class="fvad" data-a="planS"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><span><b>編む予定をメモする</b>${big?'<small>買った糸、編み図のリンク</small>':''}</span></button>`;
-const fvNone=()=>`<div class="fvno"><svg viewBox="-60 -50 120 100"><path d="M-14-32Q14-40 26-16Q34 10 10 22Q-16 30-30 8Q-38-20-14-32Z" fill="#FFF3E8" stroke="#D9A9A4" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/><path d="M-27-8Q-4-26 22-20M-31 6Q-2-12 27-6M-22 17Q2 0 24 8" fill="none" stroke="#E3BDB6" stroke-width="3" stroke-linecap="round"/><circle cx="18" cy="8" r="19" fill="#FFFFFF" fill-opacity=".72" stroke="#5A3650" stroke-width="5"/><path d="M32 22L46 37" fill="none" stroke="#5A3650" stroke-width="12" stroke-linecap="round"/><path d="M34 24L45 36" fill="none" stroke="#E9C98E" stroke-width="5" stroke-linecap="round"/><circle cx="12" cy="7" r="2.600" fill="#3A2430"/><circle cx="24" cy="7" r="2.600" fill="#3A2430"/><path d="M15 14Q18 11 21 14" fill="none" stroke="#3A2430" stroke-width="2.200" stroke-linecap="round"/></svg><p>そんな作品はありません。</p></div>`;
+const fvAdd=big=>`<button class="fvad" data-a="planS"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><span><b>編む予定を​メモする</b>${big?'<small>買った​糸、​編み図の​リンク</small>':''}</span></button>`;
+const fvNone=()=>`<div class="fvno"><svg viewBox="-60 -50 120 100"><path d="M-14-32Q14-40 26-16Q34 10 10 22Q-16 30-30 8Q-38-20-14-32Z" fill="#FFF3E8" stroke="#D9A9A4" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/><path d="M-27-8Q-4-26 22-20M-31 6Q-2-12 27-6M-22 17Q2 0 24 8" fill="none" stroke="#E3BDB6" stroke-width="3" stroke-linecap="round"/><circle cx="18" cy="8" r="19" fill="#FFFFFF" fill-opacity=".72" stroke="#5A3650" stroke-width="5"/><path d="M32 22L46 37" fill="none" stroke="#5A3650" stroke-width="12" stroke-linecap="round"/><path d="M34 24L45 36" fill="none" stroke="#E9C98E" stroke-width="5" stroke-linecap="round"/><circle cx="12" cy="7" r="2.600" fill="#3A2430"/><circle cx="24" cy="7" r="2.600" fill="#3A2430"/><path d="M15 14Q18 11 21 14" fill="none" stroke="#3A2430" stroke-width="2.200" stroke-linecap="round"/></svg><p>そんな​作品は​ありません。</p></div>`;
 function wkList(){
  const q=wkNm(wkQ),
  g=[['ing','編んでいます'],['plan','編む予定'],['wait','お休み中'],['done','完成']].map(([k,n])=>{
@@ -1047,7 +1047,7 @@ function wkList(){
 
 /* ---------- 뜰 예정 적는 창. 이름을 적으면 밑그림이 그 모양으로 바뀐다 ---------- */
 function planS(){
- sheet(`<h2>編む予定</h2><div class="fvpp fvgp" id="fvpp" aria-hidden="true">${fvSk('etc')}</div><p class="fvps">まだ編んでいない糸や編み図をメモしておきましょう。</p><form data-pf="1"><label class="f">何を編みますか？<input name="name" maxlength="40" required autocomplete="off" placeholder="赤ちゃんの帽子"></label><label class="f">メモ<textarea name="note" maxlength="1000" rows="3" placeholder="買った糸、編み図のリンク"></textarea></label><button class="btn main wd">メモする</button></form>`)
+ sheet(`<h2>編む予定</h2><div class="fvpp fvgp" id="fvpp" aria-hidden="true">${fvSk('etc')}</div><p class="fvps">まだ​編んでいない​糸や​編み図を​メモしておきましょう。</p><form data-pf="1"><label class="f">何を​編みますか？<input name="name" maxlength="40" required autocomplete="off" placeholder="赤ちゃんの帽子"></label><label class="f">メモ<textarea name="note" maxlength="1000" rows="3" placeholder="買った糸、編み図のリンク"></textarea></label><button class="btn main wd">メモする</button></form>`)
 }
 document.addEventListener('input',e=>{
  const f=e.target.form;
@@ -1081,11 +1081,11 @@ function ttSheet(){
  if(!p)return;
  smk('tt',ttSheet);
  const y=pcol(p),k=kindOf(p),n=Math.round(p.rows*10)/10;
- sheet(`<h2>おひさしぶり</h2><div class="fvhi"><svg class="bk" viewBox="0 0 350 210" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H350V210H0Z" fill="${mix(y,'#FFF6EA',.74)}"/><path d="M0 168H350V210H0Z" fill="${mix(y,'#F3DCC2',.62)}"/></svg><p class="fvbb">待っていました！</p><svg class="fvme" viewBox="-60 -166 120 184">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,sz:S.me.sz,knit:false,pose:'U',seed:5})}</svg><canvas id="fvwk" data-nd="1" role="img" aria-label="${esc(p.name)}"></canvas></div><div class="fvtx"><b>${esc(p.name)}、${n}${U(p)}まで編みました</b><p>${U(p)=='cm'?'1cmだけ':'1段だけ'}でも十分です。</p></div><button class="btn main wd" data-a="ttGo">${U(p)=='cm'?'1cmだけ編む':'1段だけ編む'}</button><div class="grp ttg">${fvOp('ttSm',workSvg('coaster',YCOL[3]),'小さなもので気分転換','すぐできるものを先に編みます')}${fvOp('ttWt',`<svg viewBox="-60 -60 120 120">${workArt(k,y,0,mixOf(p),fzOf(p))}${workFace(k,false)}</svg>`,'少しお休みさせる','お休み中に移します。いつでも戻せます')}</div>`);
+ sheet(`<h2>おひさしぶり</h2><div class="fvhi"><svg class="bk" viewBox="0 0 350 210" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H350V210H0Z" fill="${mix(y,'#FFF6EA',.74)}"/><path d="M0 168H350V210H0Z" fill="${mix(y,'#F3DCC2',.62)}"/></svg><p class="fvbb">待っていました！</p><svg class="fvme" viewBox="-60 -166 120 184">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,sz:S.me.sz,knit:false,pose:'U',seed:5})}</svg><canvas id="fvwk" data-nd="1" role="img" aria-label="${esc(p.name)}"></canvas></div><div class="fvtx"><b>${esc(p.name)}、​${n}${U(p)}まで​編みました</b><p>${U(p)=='cm'?'1cmだけ':'1段だけ'}でも​十分です。</p></div><button class="btn main wd" data-a="ttGo">${U(p)=='cm'?'1cmだけ編む':'1段だけ編む'}</button><div class="grp ttg">${fvOp('ttSm',workSvg('coaster',YCOL[3]),'小さなもので​気分転換','すぐできるものを​先に​編みます')}${fvOp('ttWt',`<svg viewBox="-60 -60 120 120">${workArt(k,y,0,mixOf(p),fzOf(p))}${workFace(k,false)}</svg>`,'少しお休みさせる','お休み中に​移します。​いつでも​戻せます')}</div>`);
  fvWake(p)
 }
 function ttSmall(){
- sheet(`<h2>小さなもので気分転換</h2><p class="fvps">選ぶとすぐ新しい作品として始まります。今の作品はそのままです。</p><div class="fvsm">${TTM.map(([k,n,t,g],i)=>`<button data-a="ttPk" data-id="${i}">${workSvg(k,YCOL[(i*3+1)%YCOL.length])}<b>${n}</b><small>${t}、${g}段くらい</small></button>`).join('')}</div>`)
+ sheet(`<h2>小さなもので​気分転換</h2><p class="fvps">選ぶと​すぐ新しい​作品として​始まります。​今の​作品は​そのままです。</p><div class="fvsm">${TTM.map(([k,n,t,g],i)=>`<button data-a="ttPk" data-id="${i}">${workSvg(k,YCOL[(i*3+1)%YCOL.length])}<b>${n}</b><small>${t}、​${g}段くらい</small></button>`).join('')}</div>`)
 }
 
 /* ---------- 마감: 하루 몫, 언제 알려 주는지 한 줄 그림으로 ---------- */
@@ -1098,6 +1098,6 @@ const duRow=p=>{
  t=new Date(p.due+'T12:00'),
  bell=on||ask,
  st=[d>3&&'3日前',d>1&&'前日'].filter(Boolean),
- s=d<2?'':on?d>3?'3日前と前日の朝10時にお知らせします':'前日の朝10時にお知らせします':ask?'':'締め切りが近いと、アプリを開いたときにお知らせします';
- return`<div class="grp dur fvdu${d<=3?' hot':''}"><div class="fvdh">${DUS}<span>${n?`<b>1日${n}${U(p)}ずつで間に合います</b>`:''}<small${n?'':' class="b"'}>${dueTxt(p)}</small></span></div>${bell&&st.length?`<ol class="fvln${on?' on':''}"><li><i class="t"></i><small>今日</small></li>${st.map(q=>`<li><i>${FVBL}</i><small>${q}</small></li>`).join('')}<li><i class="g">${DUS}</i><small>${t.getMonth()+1}月${t.getDate()}日</small></li></ol>`:''}${s?`<p class="fvds${on?' on':''}">${on?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>':''}${s}</p>`:''}${ask?`<button class="btn" data-a="duA" data-id="${p.id}">${FVBL}締め切り前に知らせる</button>`:''}${on&&d>1?`<button type="button" class="lkp" data-a="duO" data-id="${p.id}">お知らせを切る</button>`:''}</div>`
+ s=d<2?'':on?d>3?'3日前と​前日の​朝10時に​お知らせします':'前日の​朝10時に​お知らせします':ask?'':'締め切りが​近いと、​アプリを​開いたときに​お知らせします';
+ return`<div class="grp dur fvdu${d<=3?' hot':''}"><div class="fvdh">${DUS}<span>${n?`<b>1日${n}${U(p)}ずつで​間に​合います</b>`:''}<small${n?'':' class="b"'}>${dueTxt(p)}</small></span></div>${bell&&st.length?`<ol class="fvln${on?' on':''}"><li><i class="t"></i><small>今日</small></li>${st.map(q=>`<li><i>${FVBL}</i><small>${q}</small></li>`).join('')}<li><i class="g">${DUS}</i><small>${t.getMonth()+1}月${t.getDate()}日</small></li></ol>`:''}${s?`<p class="fvds${on?' on':''}">${on?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>':''}${s}</p>`:''}${ask?`<button class="btn" data-a="duA" data-id="${p.id}">${FVBL}締め切り前に​知らせる</button>`:''}${on&&d>1?`<button type="button" class="lkp" data-a="duO" data-id="${p.id}">お知らせを切る</button>`:''}</div>`
 };

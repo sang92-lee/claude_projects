@@ -249,7 +249,7 @@ function colorName(hex){
  return b
 }
 // 섞인 색과 재질까지 적은 이름
-const yarnNm=(c,mix=[],fz)=>{const a=colorName(c),b=[...new Set(mix.map(colorName))].filter(n=>n!=a);return(b.length?`${a}に${b.join(', ')}が混ざった`:a)+(fz?' もこもこ毛糸':' 毛糸')};
+const yarnNm=(c,mix=[],fz)=>{const a=colorName(c),b=[...new Set(mix.map(colorName))].filter(n=>n!=a);return(b.length?`${a}に​${b.join(', ')}が​混ざった`:a)+(fz?' もこもこ毛糸':' 毛糸')};
 const yarnTxt=y=>[
  qtyK(y)?(+y.qty>.004?qn(+y.qty)+' あります':'使いきりました'):'',
  [y.color,...(y.mix||[])].map(hex).map(colorName).filter((v,i,a)=>a.indexOf(v)==i).join(', '),
@@ -427,7 +427,7 @@ const here=y=>!y.out&&!(qtyK(y)&&+y.qty<=.004),
 yarnTab=()=>{
  if(ysV=='n')return ndPage();
  const L=S.yarns.filter(here),n=L.length,gone=S.yarns.length-n,b=L.reduce((s,y)=>s+Math.max(1,Math.ceil((+y.qty||0)-.004)),0);
- return`<div class="page"><div class="head"><h1>毛糸</h1><span class="hb"><button class="btn" data-a="editY">自分で入れる</button><button class="btn main" data-a="yarnPic">写真で</button></span></div>${ysSeg()}${n?`<div class="pile"><canvas></canvas></div><p class="muted ptx">毛糸${n}種類、${b}玉です。押すと写真とメモが見えます。</p><div class="yls">${L.map(y=>`<button data-a="editY" data-id="${y.id}"><canvas class="cz" data-cz="${y.id}"></canvas><canvas class="cy" data-cy="${y.id}"></canvas><b>${esc(y.name)}</b><small>${faint(y)?'<em>写真がぼやけています</em>':''}${[qtyK(y)?qn(+y.qty):'',esc(y.brand||'')].filter(Boolean).join(', ')||'何玉か書いておくと便利です'}</small></button>`).join('')}</div><button class="btn" style="width:100%;margin-bottom:16px" data-a="pal">似合う色のおすすめ</button>`:`<div class="empty"><svg viewBox="-34 -22 68 44"><g transform="translate(-14 4)">${ball('#AE3A5B',14)}</g><g transform="translate(15 6)">${ball('#E2AE45',12)}</g></svg><p>毛糸を1枚にまとめて撮ると<br>写真の毛糸玉がそのままかごに積まれます。</p><button class="btn main" data-a="yarnPic">写真で入れる</button></div>`}${gone?`<button type="button" class="lkp" data-a="gone">使いきった・外した毛糸${gone}種類を見る</button>`:''}${peek('毛糸は多いほど心強いですよね')}</div>`
+ return`<div class="page"><div class="head"><h1>毛糸</h1><span class="hb"><button class="btn" data-a="editY">自分で入れる</button><button class="btn main" data-a="yarnPic">写真で</button></span></div>${ysSeg()}${n?`<div class="pile"><canvas></canvas></div><p class="muted ptx">毛糸${n}種類、​${b}玉です。​押すと​写真と​メモが​見えます。</p><div class="yls">${L.map(y=>`<button data-a="editY" data-id="${y.id}"><canvas class="cz" data-cz="${y.id}"></canvas><canvas class="cy" data-cy="${y.id}"></canvas><b>${esc(y.name)}</b><small>${faint(y)?'<em>写真がぼやけています</em>':''}${[qtyK(y)?qn(+y.qty):'',esc(y.brand||'')].filter(Boolean).join(', ')||'何玉か​書いておくと​便利です'}</small></button>`).join('')}</div><button class="btn" style="width:100%;margin-bottom:16px" data-a="pal">似合う​色のおすすめ</button>`:`<div class="empty"><svg viewBox="-34 -22 68 44"><g transform="translate(-14 4)">${ball('#AE3A5B',14)}</g><g transform="translate(15 6)">${ball('#E2AE45',12)}</g></svg><p>毛糸を​1枚にまとめて​撮ると<br>写真の​毛糸玉が​そのままかごに​積まれます。</p><button class="btn main" data-a="yarnPic">写真で入れる</button></div>`}${gone?`<button type="button" class="lkp" data-a="gone">使いきった・外した​毛糸${gone}種類を​見る</button>`:''}${peek('毛糸は​多いほど心強いですよね')}</div>`
 };
 /* 앱 그림체로 그린 실뭉치: 실제 실의 색, 섞인 색, 털은 그대로 두고 사진은 자세히 볼 때만 보여준다 */
 const cyC=new Map();
@@ -646,7 +646,7 @@ async function yarnShot(f,to){
  if(!f)return;
  const u=URL.createObjectURL(f),i=new Image();
  i.src=u;
- try{await i.decode()}catch(e){return toast('この写真は開けませんでした')}
+ try{await i.decode()}catch(e){return toast('この​写真は​開けませんでした')}
  const k=Math.min(1,2600/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');
  {
   const b=photoBox(i),w=i.naturalWidth,h=i.naturalHeight;
@@ -657,7 +657,7 @@ async function yarnShot(f,to){
  URL.revokeObjectURL(u);
  let A=null,why='';
  if(useAi()){
-  sheet(`<h2>写真を見ています</h2><p class="muted sbt">Claudeが毛糸玉をひとつずつなぞっています。たいてい1分以内に終わります。</p><div class="ysw"><canvas></canvas><i></i></div><button class="btn wd" data-a="ysHere">待たずにスマホで探す</button>`);
+  sheet(`<h2>写真を​見ています</h2><p class="muted sbt">Claudeが​毛糸玉を​ひとつずつなぞっています。​たいてい​1分以内に​終わります。</p><div class="ysw"><canvas></canvas><i></i></div><button class="btn wd" data-a="ysHere">待たずに​スマホで​探す</button>`);
   const q=$('.ysw canvas'),s=Math.min(1,700/Math.max(c.width,c.height));
   q.width=c.width*s;
   q.height=c.height*s;
@@ -836,7 +836,7 @@ async function reSee(y,c,o){
  i.src=u;
  await i.decode();
  reN={id:y.id,b,o,px:pxOf(c,o.pk[0])};
- sheet(`<h2>この写真に変えますか？</h2><p class="muted sbt">名前と残りの量はそのままで、写真と色だけ変わります。</p><div class="rsee"><div><canvas></canvas><small>いま</small></div><div><canvas></canvas><small>新しい写真</small></div></div><button class="btn main wd" data-a="reOk">変える</button><button class="btn wd" style="margin-top:10px" data-a="reCam" data-id="${y.id}">撮り直す</button>`);
+ sheet(`<h2>この​写真に​変えますか？</h2><p class="muted sbt">名前と​残りの​量は​そのままで、​写真と​色だけ変わります。</p><div class="rsee"><div><canvas></canvas><small>いま</small></div><div><canvas></canvas><small>新しい写真</small></div></div><button class="btn main wd" data-a="reOk">変える</button><button class="btn wd" style="margin-top:10px" data-a="reCam" data-id="${y.id}">撮り直す</button>`);
  const[p,q]=$('#sheet').querySelectorAll('.rsee canvas'),dr=(k,m)=>{k.width=k.height=300;k.getContext('2d').drawImage(m,0,0,300,300)};
  dr(q,realYarn(i,{color:o.hex,fz:o.fz,cut:o.pk[0].poly?1:0}));
  dr(p,await yarnArt(y));
@@ -849,9 +849,9 @@ function ysUI(){
  pic=g=>g.do=='skip'&&!Y(g.old)?.img,
  n=on.filter(g=>g.do!='skip'||pic(g)).length,
  cnt=ys.g.reduce((t,g)=>t+g.pk.length,0);
- sheet(`<h2>${cnt?`毛糸玉を${cnt}個見つけました`:'毛糸が見つかりませんでした'}</h2><p class="muted" style="margin-top:-8px">${ys.why&&ys.why!='off'?({many:'今日Claudeが見られる写真の数を使いきったので、スマホで探しました。 '}[ys.why]||'Claudeから返事がなかったので、スマホで探しました。 '):''}${cnt?'合っているか見てください。玉数は大きさからの目安です。':'下のように自分で教えてください。'}</p><canvas id="ysc" role="img" aria-label="見つけた毛糸に番号をつけた写真"></canvas><p class="ysh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.500c-5 0-8 2.600-8 6s3 6 7 6" stroke-dasharray="2.500 3"/><path d="M13 20l-2-7 6 3.500-2.600.8z"/></svg><span><b>ちがっていたら、毛糸のまわりを指でぐるっと囲んでください。</b> トンと押すと入れたり外したりできます。</span></p>${cnt>1?`<button class="btn wd" style="margin:0 0 14px" data-a="ysOne">これは毛糸ひとつです</button>`:""}
- <div class="ysl">${ys.g.map((g,i)=>{const y=g.old&&Y(g.old);return`<div class="ysr ${g.on?'':'off'}"><button data-a="ysOn" data-id="${i}" aria-pressed="${g.on}" aria-label="${i+1}番 ${g.on?'外す':'入れる'}"><canvas width="180" height="180" data-g="${i}"></canvas><i>${i+1}</i></button><div><b>${esc(g.nm)||yarnNm(g.hex,g.mix,g.fz)}</b><span class="dots">${[g.hex,...g.mix].map(h=>`<svg viewBox="-5 -5 10 10"><circle r="4.6" fill="${h}"/></svg>`).join('')}</span>${!g.on?'<small>外しました。押すとまた入ります</small>':`${g.pk.length>1?`<small>同じ毛糸に見えたので${g.pk.length}玉をまとめました <button type="button" class="lk" data-a="ysCut" data-id="${i}">別々に入れる</button></small>`:''}${y?`<small>棚の「${esc(y.name)}」に似ています</small><div class="pick ysd">${[['skip',y.img?'もう入れた毛糸':'写真だけつける'],['add','玉数を足す'],['new','新しい毛糸に']].map(([v,t])=>`<button data-a="ysDo" data-id="${i}" data-v="${v}" aria-pressed="${g.do==v}">${t}</button>`).join('')}</div>`:''}`}</div>${g.on&&g.do!='skip'?`<span class="ysq"><button data-a="ysN" data-id="${i}" data-v="-1" aria-label="減らす">−</button><b>${qn(g.n)}</b><button data-a="ysN" data-id="${i}" data-v="1" aria-label="増やす">+</button></span>`:''}</div>`}).join('')}</div>${miss().length?`<p class="pl">写真にない毛糸 ${miss().length}種類（${esc(miss().slice(0,4).map(y=>y.name).join(', '))}${miss().length>4?' など':''}）</p><div class="pick" style="margin-bottom:16px">${[[true,'かごから外す'],[false,'そのままにする']].map(([v,t])=>`<button data-a="ysOut" data-v="${v}" aria-pressed="${ys.out==v}">${t}</button>`).join('')}</div>`:''}
- <button class="btn main" style="width:100%" data-a="ysSave" ${n?'':'disabled'}>${n?`${n}種類をかごに入れる`:'入れる毛糸を選んでください'}</button>`);
+ sheet(`<h2>${cnt?`毛糸玉を​${cnt}個見つけました`:'毛糸が​見つかりませんでした'}</h2><p class="muted" style="margin-top:-8px">${ys.why&&ys.why!='off'?({many:'今日Claudeが​見られる​写真の​数を​使いきったので、​スマホで​探しました。 '}[ys.why]||'Claudeから​返事がなかったので、​スマホで​探しました。 '):''}${cnt?'合っているか​見てください。​玉数は​大きさからの​目安です。':'下のように​自分で​教えてください。'}</p><canvas id="ysc" role="img" aria-label="見つけた毛糸に番号をつけた写真"></canvas><p class="ysh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.500c-5 0-8 2.600-8 6s3 6 7 6" stroke-dasharray="2.500 3"/><path d="M13 20l-2-7 6 3.500-2.600.8z"/></svg><span><b>ちがっていたら、​毛糸のまわりを​指でぐるっと​囲んで​ください。</b> トンと​押すと​入れたり外したりできます。</span></p>${cnt>1?`<button class="btn wd" style="margin:0 0 14px" data-a="ysOne">これは​毛糸ひとつです</button>`:""}
+ <div class="ysl">${ys.g.map((g,i)=>{const y=g.old&&Y(g.old);return`<div class="ysr ${g.on?'':'off'}"><button data-a="ysOn" data-id="${i}" aria-pressed="${g.on}" aria-label="${i+1}番 ${g.on?'外す':'入れる'}"><canvas width="180" height="180" data-g="${i}"></canvas><i>${i+1}</i></button><div><b>${esc(g.nm)||yarnNm(g.hex,g.mix,g.fz)}</b><span class="dots">${[g.hex,...g.mix].map(h=>`<svg viewBox="-5 -5 10 10"><circle r="4.6" fill="${h}"/></svg>`).join('')}</span>${!g.on?'<small>外しました。​押すと​また​入ります</small>':`${g.pk.length>1?`<small>同じ毛糸に​見えたので​${g.pk.length}玉を​まとめました <button type="button" class="lk" data-a="ysCut" data-id="${i}">別々に入れる</button></small>`:''}${y?`<small>棚の​「${esc(y.name)}」に​似ています</small><div class="pick ysd">${[['skip',y.img?'もう入れた毛糸':'写真だけつける'],['add','玉数を足す'],['new','新しい毛糸に']].map(([v,t])=>`<button data-a="ysDo" data-id="${i}" data-v="${v}" aria-pressed="${g.do==v}">${t}</button>`).join('')}</div>`:''}`}</div>${g.on&&g.do!='skip'?`<span class="ysq"><button data-a="ysN" data-id="${i}" data-v="-1" aria-label="減らす">−</button><b>${qn(g.n)}</b><button data-a="ysN" data-id="${i}" data-v="1" aria-label="増やす">+</button></span>`:''}</div>`}).join('')}</div>${miss().length?`<p class="pl">写真にない​毛糸 ${miss().length}種類（${esc(miss().slice(0,4).map(y=>y.name).join(', '))}${miss().length>4?' など':''}）</p><div class="pick" style="margin-bottom:16px">${[[true,'かごから外す'],[false,'そのままにする']].map(([v,t])=>`<button data-a="ysOut" data-v="${v}" aria-pressed="${ys.out==v}">${t}</button>`).join('')}</div>`:''}
+ <button class="btn main" style="width:100%" data-a="ysSave" ${n?'':'disabled'}>${n?`${n}種類を​かごに​入れる`:'入れる​毛糸を​選んで​ください'}</button>`);
  $('#sheet').scrollTop=s;
  $('#sheet').querySelectorAll('[data-g]').forEach(c=>{const g=ys.g[c.dataset.g],a=cutOf(g);c.getContext('2d').drawImage(g.pk[0].poly?realYarn(a,{color:g.hex,fz:g.fz,cut:1}):a,0,0,180,180)});
  const c=$('#ysc'),r=ys.img.height/ys.img.width,w=Math.min(c.parentNode.clientWidth-40,innerHeight*.46/r),d=dpr();
@@ -910,7 +910,7 @@ function ysUI(){
   drew=1;
   const b=c.getBoundingClientRect(),
   P=evenP(l,30).map(([X,Y])=>[Math.max(0,Math.min(1,(X-b.left)/b.width)),Math.max(0,Math.min(1,(Y-b.top)/b.height))]);
-  if(polyA(P.map(([X,Y])=>[X*b.width,Y*b.height])).a<500){toast('毛糸のまわりをぐるっと一周、囲んでください');return ysUI()}
+  if(polyA(P.map(([X,Y])=>[X*b.width,Y*b.height])).a<500){toast('毛糸のまわりを​ぐるっと​一周、​囲んで​ください');return ysUI()}
   ysPoly(P)
  };
  c.onclick=e=>{
@@ -951,7 +951,7 @@ Object.assign(WA,{
  ysOne(){const P=hullOf(ys.g,ys.img.width,ys.img.height);if(P)ysPoly(P,1)},
  ysOut(_,e,el){ys.out=el.dataset.v=='true';ysUI()},
  gone(){
-  sheet(`<h2>使いきった・外した毛糸</h2><p class="muted">押すと玉数を直して、またかごに入れられます。</p><div class="list">${S.yarns.filter(y=>!here(y)).map(y=>`<button class="item" data-a="editY" data-id="${y.id}"><canvas class="ybig" data-y="${y.id}" style="width:56px;height:56px;margin:0"></canvas><div><b>${esc(y.name)}</b><span class="muted">${y.out?'外した毛糸':'使いきった毛糸'}</span></div></button>`).join('')}</div>`);
+  sheet(`<h2>使いきった・外した​毛糸</h2><p class="muted">押すと​玉数を​直して、​またかごに​入れられます。</p><div class="list">${S.yarns.filter(y=>!here(y)).map(y=>`<button class="item" data-a="editY" data-id="${y.id}"><canvas class="ybig" data-y="${y.id}" style="width:56px;height:56px;margin:0"></canvas><div><b>${esc(y.name)}</b><span class="muted">${y.out?'外した毛糸':'使いきった毛糸'}</span></div></button>`).join('')}</div>`);
   ybigs()
  },
  ysHere(){ysWait?.skip?.()},
@@ -959,7 +959,7 @@ Object.assign(WA,{
  async reCam(id){close();yarnShot((await ask('image/*',false,true))[0],id)},
  async reAlb(id){close();yarnShot((await ask('image/*'))[0],id)},
  rePic(id){
-  sheet(`<h2>近くで撮る</h2><p>毛糸玉ひとつが画面いっぱいになるように、明るいところで撮ってください。糸の撚りや混ざった色まで見えるので、似た毛糸とまちがえません。</p><div class="row"><button class="btn main" data-a="reCam" data-id="${id}">写真を撮る</button><button class="btn" data-a="reAlb" data-id="${id}">アルバムから</button></div>`)
+  sheet(`<h2>近くで撮る</h2><p>毛糸玉ひとつが​画面いっぱいになるように、​明るいところで​撮ってください。​糸の​撚りや​混ざった​色まで​見えるので、​似た​毛糸とまちがえません。</p><div class="row"><button class="btn main" data-a="reCam" data-id="${id}">写真を撮る</button><button class="btn" data-a="reAlb" data-id="${id}">アルバムから</button></div>`)
  },
  async reOk(){
   const n=reN;
@@ -976,11 +976,11 @@ Object.assign(WA,{
   save();
   close();
   render();
-  toast('写真を変えました')
+  toast('写真を​変えました')
  },
  async yarnPic(){
   if(S.fk&&!aiOn)try{aiOn=(await api('yarn')).on}catch(e){}const ai=aiOn&&S.fk;
-  sheet(`<h2>写真で毛糸を入れる</h2><p>毛糸を撮ると、ひとつかいくつもあるかを見て、写真の姿のまま切り抜いてかごに入れます。</p>`+'<div class="row"><button class="btn main" data-a="ysCam">写真を撮る</button><button class="btn" data-a="ysAlb">アルバムから</button></div>'+(ai?`<div class="grp" style="margin-top:16px">${swr('opt.ai',S.opt.ai!==false,'Claudeがていねいに探す','重なった毛糸、小さな毛糸、毛足の長い毛糸も形どおりに切り抜きます')}</div><p class="muted">オンにすると、この写真がClaudeを作ったAnthropicに送られます。${S.acct?'Anthropicは最大30日保管することがあります。オフにすると送りません。切り抜いた毛糸の写真は自分のアカウントにも保存されます。':'あみもりのサーバーには残しませんが、Anthropicは最大30日保管することがあります。オフにすると、写真はスマホの外に出ません。'}</p>`:`<p class="muted">袋から出して、無地の床に置き、上から撮ると一番よく見つかります。${S.acct?'写真は自分のアカウントにも保存されます。自分で見せないかぎり、見られるのは自分だけです。':'写真はスマホの外に出ません。'}</p>`))
+  sheet(`<h2>写真で​毛糸を​入れる</h2><p>毛糸を​撮ると、​ひとつかいくつもあるかを​見て、​写真の​姿のまま切り抜いてかごに​入れます。</p>`+'<div class="row"><button class="btn main" data-a="ysCam">写真を撮る</button><button class="btn" data-a="ysAlb">アルバムから</button></div>'+(ai?`<div class="grp" style="margin-top:16px">${swr('opt.ai',S.opt.ai!==false,'Claudeがていねいに​探す','重なった​毛糸、​小さな​毛糸、​毛足の​長い​毛糸も​形どおりに​切り抜きます')}</div><p class="muted">オンにすると、​この​写真が​Claudeを​作った​Anthropicに​送られます。​${S.acct?'Anthropicは​最大30日保管することが​あります。​オフにすると​送りません。​切り抜いた​毛糸の​写真は​自分の​アカウントにも​保存されます。':'あみもりの​サーバーには​残しませんが、​Anthropicは​最大30日保管することが​あります。​オフにすると、​写真は​スマホの​外に​出ません。'}</p>`:`<p class="muted">袋から​出して、​無地の​床に​置き、​上から​撮ると​一番よく​見つかります。​${S.acct?'写真は​自分の​アカウントにも​保存されます。​自分で​見せないかぎり、​見られるのは​自分だけです。':'写真は​スマホの​外に​出ません。'}</p>`))
  },
  async ysCam(){yarnShot((await ask('image/*',false,true))[0])},
  async ysAlb(){yarnShot((await ask('image/*'))[0])},
@@ -1017,7 +1017,7 @@ Object.assign(WA,{
   save();
   close();
   render();
-  toast([a&&`毛糸を${a}種類入れました`,b&&`${b}種類は玉数を足しました`,k&&`${k}種類は写真をつけました`,go.length&&`${go.length}種類は外しました`].filter(Boolean).join(', '))
+  toast([a&&`毛糸を​${a}種類入れました`,b&&`${b}種類は​玉数を​足しました`,k&&`${k}種類は​写真を​つけました`,go.length&&`${go.length}種類は​外しました`].filter(Boolean).join(', '))
  }
 });
 /* ---------- 줄어드는 실 ----------
@@ -1043,8 +1043,8 @@ function useYarn(p,d){
   const a=+y.qty,t=a-(y.ov||0)-u,b=r4(Math.max(0,t));
   y.ov=r4(Math.max(0,-t));
   y.qty=String(b);
-  if(d>0&&a>0&&b<=.004)ms='この毛糸は使いきったころです。残っていたら、毛糸玉を押して直してください';
-  else if(d>0&&Math.ceil(b-.004)<Math.ceil(a-.004))ms=`1玉使いきったころです。残り${qn(b)}です`
+  if(d>0&&a>0&&b<=.004)ms='この​毛糸は​使いきったころです。​残っていたら、​毛糸玉を​押して​直してください';
+  else if(d>0&&Math.ceil(b-.004)<Math.ceil(a-.004))ms=`1玉使いきったころです。​残り${qn(b)}です`
  }
  else{
   if(p.bl==null)p.bla=1;/* 내가 적은 적 없는 어림값 */
@@ -1052,7 +1052,7 @@ function useYarn(p,d){
   let k=0;
   while(b<=.004){b+=1;k++}while(b>1.004){b-=1;k--}p.bl=r4(b);
   p.wr=(p.wr||0)+k;
-  if(k>0)ms=k>1?`毛糸を${k}玉くらい使ったころです`:'1玉くらい使ったころです。新しい玉を出しました'
+  if(k>0)ms=k>1?`毛糸を​${k}玉くらい​使ったころです`:'1玉くらい​使ったころです。​新しい​玉を​出しました'
  }
  if(ms)setTimeout(()=>toast(ms),d>1?2700:900)
 }
@@ -1061,7 +1061,7 @@ const noCal=id=>S.projects.forEach(p=>{if(p.yarn==id)delete p.cal});
 function setLeft(p,v,nw){
  const y=linkY(p),c=p.cal,used=c?c.v-(nw&&!y?0:v)+(y?0:(p.wr||0)-c.wr):0,n=c?p.rows-c.rows:0;
  let m='';
- if(used>.12&&n>=4){p.bq=Math.max(1,Math.round(n/used));m=`これからは1玉${p.bq}${U(p)}くらいで数えます`}
+ if(used>.12&&n>=4){p.bq=Math.max(1,Math.round(n/used));m=`これからは​1玉${p.bq}${U(p)}くらいで​数えます`}
  if(y){y.qty=String(r4(v));y.ov=0;S.projects.forEach(q=>{if(q!=p&&q.yarn==y.id)delete q.cal})}else{p.bl=r4(v);delete p.bla}
  p.cal={rows:p.rows,v,wr:p.wr||0};
  return m
@@ -1074,9 +1074,9 @@ function leftUI(){
  rq=+($('#sheet [data-n=lfq]')&&pv('lfq'))||rateOf(p),
  n=[...new Set([...(u=='cm'?[20,30,45,60,90]:[20,40,60,80,120]),rateOf(p)])].sort((a,b)=>a-b),
  s=$('#sheet').open?$('#sheet').scrollTop:0;
- sheet(`<h2>毛糸の残り</h2><div class="lfb"><div class="lfc"><canvas id="lfg" width="240" height="240" style="transform:scale(${ballS(lf.f)})"></canvas></div><b id="lfn">${qn(lf.w+lf.f)}</b></div><p class="muted">編んだ分だけ見当をつけて減らします。手元の毛糸玉とちがうときは合わせてください。合わせるほど、この作品に合うように覚えます。</p>
- <div class="szs"><label><span>いまの玉</span><input type="range" min="0" max="100" value="${Math.round(lf.f*100)}" data-lf="1"></label></div>${y?`<p class="pl">開けていない新しい玉</p>${`<div class="lfw"><button class="btn" data-a="lfW" data-v="-1" aria-label="1玉減らす">−</button><b>${lf.w}玉</b><button class="btn" data-a="lfW" data-v="1" aria-label="1玉足す">+</button></div>`}`:`<button class="btn" style="width:100%;margin-bottom:16px" data-a="lfNew" data-id="${p.id}">新しい玉を出しました</button>`}
- <p class="pl">1玉で何${u}編めますか？</p>${pick('lfq',rq,n.map(v=>[v,v+u]))}<p class="pl">編んだ分だけ減らす</p>${pick('opt.use',S.opt.use!==false,[[true,'オン'],[false,'オフ']])}<button class="btn main" style="width:100%" data-a="lfSave">保存</button>`);
+ sheet(`<h2>毛糸の残り</h2><div class="lfb"><div class="lfc"><canvas id="lfg" width="240" height="240" style="transform:scale(${ballS(lf.f)})"></canvas></div><b id="lfn">${qn(lf.w+lf.f)}</b></div><p class="muted">編んだ​分だけ見当を​つけて​減らします。​手元の​毛糸玉とちがうときは​合わせてください。​合わせるほど、​この​作品に​合うように​覚えます。</p>
+ <div class="szs"><label><span>いまの玉</span><input type="range" min="0" max="100" value="${Math.round(lf.f*100)}" data-lf="1"></label></div>${y?`<p class="pl">開けていない​新しい玉</p>${`<div class="lfw"><button class="btn" data-a="lfW" data-v="-1" aria-label="1玉減らす">−</button><b>${lf.w}玉</b><button class="btn" data-a="lfW" data-v="1" aria-label="1玉足す">+</button></div>`}`:`<button class="btn" style="width:100%;margin-bottom:16px" data-a="lfNew" data-id="${p.id}">新しい​玉を​出しました</button>`}
+ <p class="pl">1玉で​何${u}編めますか？</p>${pick('lfq',rq,n.map(v=>[v,v+u]))}<p class="pl">編んだ​分だけ減らす</p>${pick('opt.use',S.opt.use!==false,[[true,'オン'],[false,'オフ']])}<button class="btn main" style="width:100%" data-a="lfSave">保存</button>`);
  $('#sheet').scrollTop=s;
  yarnArt(y0(p)).then(i=>{const c=$('#lfg');if(c)c.getContext('2d').drawImage(i,0,0,240,240)})
 }
@@ -1126,7 +1126,7 @@ const knitSw=c=>{
  for(let y=0;y<9;y++)for(let x=0;x<15;x++)v+=`<path d="M${x*7-52} ${y*6-27}l3.5 5l3.5-5" stroke="${c[o[y]]}"/>`;
  return`<svg viewBox="-50 -25 100 50"><rect x="-50" y="-25" width="100" height="50" fill="${mix(c[0],'#3a1a28',.25)}"/><g fill="none" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">${v}</g></svg>`
 };
-const palHtml=(hx,act)=>`<div class="pal">${pals(hx).map(p=>`<button type="button" data-a="${act}" data-v="${p.c.join()}">${knitSw(p.c)}<b>${p.n}</b><small>${p.c.slice(1).map(colorName).join(', ')}</small>${p.own.length?`<em>わたしの毛糸${p.own.length}種類</em>`:''}</button>`).join('')}</div>`;
+const palHtml=(hx,act)=>`<div class="pal">${pals(hx).map(p=>`<button type="button" data-a="${act}" data-v="${p.c.join()}">${knitSw(p.c)}<b>${p.n}</b><small>${p.c.slice(1).map(colorName).join(', ')}</small>${p.own.length?`<em>わたしの​毛糸${p.own.length}種類</em>`:''}</button>`).join('')}</div>`;
 const palBase=()=>{const y=Y(pv('yarn'));return y?hex(y.color):mixSel[0]};
 function palShow(){const e=$('#rc');if(e){e.innerHTML=palHtml(palBase(),'palUse');paint(e)}}
 function palSet(c,yid){
@@ -1141,14 +1141,14 @@ let plB='';
 function palUI(){
  const s=$('#sheet').open?$('#sheet').scrollTop:0,y=Y(plB)||S.yarns.find(here)||S.yarns[0];
  plB=y.id;
- sheet(`<h2>似合う色</h2><p class="pl">どの毛糸で編みますか？</p>${pick('plb',plB,S.yarns.filter(here).map(y=>[y.id,`<svg class="yb0" viewBox="-15 -15 30 30">${ball(hex(y.color),13,[],{s:1})}</svg>${esc(y.name)}`]))}<p class="pl">気に入ったものを押すと、この色で新しい作品が始まります</p>${palHtml(hex(y.color),'palGo')}<p class="muted">色の輪の中で似合う位置を選んでいます。似た毛糸が棚にあれば、その毛糸の色で見せます。</p>`);
+ sheet(`<h2>似合う色</h2><p class="pl">どの​毛糸で​編みますか？</p>${pick('plb',plB,S.yarns.filter(here).map(y=>[y.id,`<svg class="yb0" viewBox="-15 -15 30 30">${ball(hex(y.color),13,[],{s:1})}</svg>${esc(y.name)}`]))}<p class="pl">気に​入ったものを​押すと、​この​色で​新しい​作品が​始まります</p>${palHtml(hex(y.color),'palGo')}<p class="muted">色の​輪の​中で​似合う​位置を​選んでいます。​似た​毛糸が​棚にあれば、​その​毛糸の​色で​見せます。</p>`);
  $('#sheet').scrollTop=s;
  dcSee()
 }
 Object.assign(WA,{
  left(id){const p=P(id),v=leftOf(p),f=fOf(v);lf={id,f,w:linkY(p)?Math.max(0,Math.round(v-f)):0,t:0};leftUI()},
  lfW(_,e,el){lf.w=Math.max(0,lf.w+ +el.dataset.v);lf.t=1;leftUI()},
- lfNew(id){const p=P(id),m=setLeft(p,1,true);save();close();render();toast(m||'新しい玉で始めます')},
+ lfNew(id){const p=P(id),m=setLeft(p,1,true);save();close();render();toast(m||'新しい​玉で​始めます')},
  lfSave(){
   const p=P(lf.id),q=+pv('lfq'),ch=q&&q!=rateOf(p);
   let m='';
@@ -1165,37 +1165,37 @@ Object.assign(WA,{
 /* ---------- 뜨개 도구: 코 계산, 뜨개 말, 바늘 크기 ---------- */
 let tlT='g',tlQ='';
 const TERM=[
- ['作り目','CO','cast on','針に最初の目を作ること'],
- ['伏せ止め','BO','bind off (cast off)','最後の目をほどけないように仕上げること'],
- ['表編み','K','knit','糸を向こう側に置き、手前から向こうへ入れて引き出します'],
- ['裏編み','P','purl','糸を手前に置き、向こうから手前へ入れて引き出します'],
- ['かけ目','YO','yarn over','針に糸を1回かけて目を増やします。透かし模様ができます'],
- ['左上2目一度','K2tog','knit 2 together','2目を一度に表編み。右に傾きます'],
- ['右上2目一度','SSK, SKP','slip slip knit','左に傾く減らし目です'],
- ['増やし目','M1, inc','make 1, increase','目と目のあいだの糸を引き上げて1目増やします'],
- ['減らし目','dec','decrease','2目を1目にまとめます'],
- ['すべり目','SL','slip','編まずに右の針へ移します'],
- ['メリヤス編み','St st','stockinette stitch','表側は表編み、裏側は裏編み'],
- ['ガーター編み','g st','garter stitch','表も裏も表編み。丸まりません'],
- ['ゴム編み','rib','ribbing','表編みと裏編みを交互に。よく伸び縮みします'],
- ['輪編み','in the rnd','in the round','輪針でつなげて、ぐるぐる編みます'],
- ['目数リング','PM, SM','place, slip marker','位置の目印になるリングをかけたり移したりします'],
- ['表側、裏側','RS, WS','right side, wrong side','見える面と内側の面'],
- ['くさり編み','ch','chain','かぎ針の始まり。糸をかけて引き出します'],
- ['引き抜き編み','sl st','slip stitch','高さを出さずにつなぐときに使います'],
- ['細編み','sc（イギリス dc）','single crochet','いちばん目のつまった、かぎ針の編み方'],
- ['中長編み','hdc（イギリス htr）','half double crochet','細編みと長編みの中間の高さ'],
- ['長編み','dc（イギリス tr）','double crochet','糸を1回かけ、2回に分けて引き抜きます'],
- ['長々編み','tr（イギリス dtr）','treble crochet','糸を2回かけ、3回に分けて引き抜きます'],
- ['わの作り目','MR','magic ring','丸く編みはじめるときに作る、引きしめられる輪'],
- ['くり返し','rep, * *','repeat','星印のあいだをくり返します']
+ ['作り目','CO','cast on','針に​最初の​目を​作ること'],
+ ['伏せ止め','BO','bind off (cast off)','最後の​目を​ほどけないように​仕上げること'],
+ ['表編み','K','knit','糸を​向こう​側に​置き、​手前から​向こうへ​入れて​引き出します'],
+ ['裏編み','P','purl','糸を​手前に​置き、​向こうから​手前へ​入れて​引き出します'],
+ ['かけ目','YO','yarn over','針に​糸を​1回かけて目を​増やします。​透かし模様が​できます'],
+ ['左上2目一度','K2tog','knit 2 together','2目を​一度に​表編み。​右に​傾きます'],
+ ['右上2目一度','SSK, SKP','slip slip knit','左に​傾く​減らし目です'],
+ ['増やし目','M1, inc','make 1, increase','目と​目のあいだの​糸を​引き上げて​1目増やします'],
+ ['減らし目','dec','decrease','2目を​1目にまとめます'],
+ ['すべり目','SL','slip','編まずに​右の​針へ​移します'],
+ ['メリヤス編み','St st','stockinette stitch','表側は​表編み、​裏側は​裏編み'],
+ ['ガーター編み','g st','garter stitch','表も​裏も​表編み。​丸まりません'],
+ ['ゴム編み','rib','ribbing','表編みと​裏編みを​交互に。​よく​伸び縮みします'],
+ ['輪編み','in the rnd','in the round','輪針でつなげて、​ぐるぐる​編みます'],
+ ['目数リング','PM, SM','place, slip marker','位置の​目印になる​リングを​かけたり移したりします'],
+ ['表側、裏側','RS, WS','right side, wrong side','見える​面と​内側の面'],
+ ['くさり編み','ch','chain','かぎ針の​始まり。​糸を​かけて​引き出します'],
+ ['引き抜き編み','sl st','slip stitch','高さを​出さずにつなぐときに​使います'],
+ ['細編み','sc（イギリス dc）','single crochet','いちばん​目のつまった、​かぎ針の​編み方'],
+ ['中長編み','hdc（イギリス htr）','half double crochet','細編みと​長編みの​中間の​高さ'],
+ ['長編み','dc（イギリス tr）','double crochet','糸を​1回かけ、​2回に​分けて​引き抜きます'],
+ ['長々編み','tr（イギリス dtr）','treble crochet','糸を​2回かけ、​3回に​分けて​引き抜きます'],
+ ['わの作り目','MR','magic ring','丸く​編みはじめるときに​作る、​引きしめられる輪'],
+ ['くり返し','rep, * *','repeat','星印のあいだを​くり返します']
 ];
 const NDL=[['2','','0','2/0号'],['2.3','','','3/0号'],['2.5','','','4/0号'],['2.75','','2',''],['3','3号','','5/0号'],['3.3','4号','3',''],['3.5','','4','6/0号'],['3.75','約5号','5',''],['4','約6号','6','7/0号'],['4.5','8号','7','7.5/0号'],['5','約10号','8','8/0号'],['5.5','約11号','9','9/0号'],['6','13号','10','10/0号'],['6.5','約15号','10.5',''],['7','ジャンボ 7mm','',''],['8','ジャンボ 8mm','11',''],['10','ジャンボ 10mm','15','']];
 const ggv=()=>S.opt.gg||(S.opt.gg={s:22,r:30,w:20,l:150,m:0}),
 ggSt=(k,n,u,d)=>`<div class="ms"><label for="gg_${k}">${n}</label><button type="button" data-a="ggS" data-id="${k},-${d}" aria-label="${n}を${d}減らす">−</button><span><input id="gg_${k}" data-gg="${k}" type="number" inputmode="decimal" min="0" max="999" step="any" value="${ggv()[k]||''}" placeholder="0"><i>${u}</i></span><button type="button" data-a="ggS" data-id="${k},${d}" aria-label="${n}を${d}足す">+</button></div>`;
 function toolSheet(){
- const tb=[['g','目数計算'],['t','編みもの用語'],['n','針のサイズ'],['c','かぎ針']];
- smk('tl',toolSheet),sheet(`<h2>編みもの道具</h2><div class="ezt" role="tablist">${tb.map(([k,n])=>`<button type="button" role="tab" data-a="tlTab" data-id="${k}" aria-selected="${k==tlT}">${n}</button>`).join('')}</div>${tlT=='g'?`<div class="grp"><div class="gr ggh"><canvas id="ggs" role="img" aria-label="10cmの編み地の絵"></canvas><span><b>わたしの編み地 10cm</b><small>編んである編み地に定規をあてて、横10cmの中の目数、縦10cmの中の段数を数えます。</small></span></div>${ggSt('s','目','目',1)}${ggSt('r','段','段',1)}</div><h3>これだけ編みたい</h3><div class="grp">${ggSt('w','幅','cm',1)}${ggSt('l','長さ','cm',5)}${ggSt('m','模様のくり返し','目',1)}</div><div class="ggf"><div id="ggo" class="ggo"></div></div>`:tlT=='t'?`<label class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.500 15.500L21 21"/></svg><input data-tq value="${esc(tlQ)}" placeholder="表編み、k2tog、減らし目" aria-label="編みもの用語を探す" autocomplete="off"></label><div id="tml" class="grp"></div>`:tlT=='c'?crTab():`<p class="muted sbt">日本の糸は、ラベルにある針の号数に合わせれば大丈夫です。海外の糸には、太さの番号(1〜6)が書いてあることがあります。</p>${nrTb(2)}<p class="muted sbt">mmが同じなら同じ太さです。号数は国やメーカーで少しずつちがうので、mmで合わせるのが一番正確です。</p><div class="grp"><table class="ndl"><thead><tr><th>mm</th><th>棒針<small>日本の号数</small></th><th>棒針<small>アメリカの号数</small></th><th>かぎ針<small>日本の号数</small></th></tr></thead><tbody>${NDL.map(r=>`<tr>${r.map((c,i)=>i?`<td>${c||'<span class="na">なし</span>'}</td>`:`<th>${c}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`}`);
+ const tb=[['g','目数計算'],['t','用語'],['n','針のサイズ'],['c','かぎ針']];
+ smk('tl',toolSheet),sheet(`<h2>編みもの道具</h2><div class="ezt" role="tablist">${tb.map(([k,n])=>`<button type="button" role="tab" data-a="tlTab" data-id="${k}" aria-selected="${k==tlT}">${n}</button>`).join('')}</div>${tlT=='g'?`<div class="grp"><div class="gr ggh"><canvas id="ggs" role="img" aria-label="10cmの編み地の絵"></canvas><span><b>わたしの​編み地 10cm</b><small>編んである​編み地に​定規を​あてて、​横10cmの​中の​目数、​縦10cmの​中の​段数を​数えます。</small></span></div>${ggSt('s','目','目',1)}${ggSt('r','段','段',1)}</div><h3>これだけ編みたい</h3><div class="grp">${ggSt('w','幅','cm',1)}${ggSt('l','長さ','cm',5)}${ggSt('m','模様のくり返し','目',1)}</div><div class="ggf"><div id="ggo" class="ggo"></div></div>`:tlT=='t'?`<label class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.500 15.500L21 21"/></svg><input data-tq value="${esc(tlQ)}" placeholder="表編み、k2tog、減らし目" aria-label="編みもの用語を探す" autocomplete="off"></label><div id="tml" class="grp"></div>`:tlT=='c'?crTab():`<p class="muted sbt">日本の​糸は、​ラベルにある​針の​号数に​合わせれば​大丈夫です。​海外の​糸には、​太さの​番号(1〜6)が​書いてあることが​あります。</p>${nrTb(2)}<p class="muted sbt">mmが​同じなら​同じ太さです。​号数は​国や​メーカーで​少しずつちがうので、​mmで​合わせるのが​一番正確です。</p><div class="grp"><table class="ndl"><thead><tr><th>mm</th><th>棒針<small>日本の号数</small></th><th>棒針<small>アメリカの号数</small></th><th>かぎ針<small>日本の号数</small></th></tr></thead><tbody>${NDL.map(r=>`<tr>${r.map((c,i)=>i?`<td>${c||'<span class="na">なし</span>'}</td>`:`<th>${c}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`}`);
  tlT=='g'?ggOut():tlT=='t'&&tmOut()
 }
 // 센 코와 단을 그대로 그린 10cm 편물
@@ -1231,13 +1231,13 @@ function ggOut(){
  const r=Math.round(g.r*g.l/10),p=cur(),c0=c;
  const m=Math.round(g.m);
  if(m>1&&c)c=Math.max(1,Math.round(c/m))*m;
- e.innerHTML=c>0&&r>0&&isFinite(c+r)?`<div><small>作り目の数</small><b>${c}<i>目</i></b></div><div><small>編む段数</small><b>${r}<i>段</i></b></div>${c!=c0?`<p>模様${m}目に合わせて、${c0}目を${c}目に変えました。幅は${Math.round(c/g.s*100)/10}cmになります。</p>`:''}${p&&p.status!='done'&&U(p)=='段'?`<button type="button" class="btn ggb" data-a="ggGoal" data-id="${r}">${esc(p.name)}の目標を${r}段に</button>`:''}`:'<p>目と段、幅と長さをうめると、すぐに計算します。</p>'
+ e.innerHTML=c>0&&r>0&&isFinite(c+r)?`<div><small>作り目の数</small><b>${c}<i>目</i></b></div><div><small>編む段数</small><b>${r}<i>段</i></b></div>${c!=c0?`<p>模様${m}目に​合わせて、​${c0}目を​${c}目に​変えました。​幅は​${Math.round(c/g.s*100)/10}cmに​なります。</p>`:''}${p&&p.status!='done'&&U(p)=='段'?`<button type="button" class="btn ggb" data-a="ggGoal" data-id="${r}">${esc(p.name)}の​目標を​${r}段に</button>`:''}`:'<p>目と​段、​幅と​長さを​うめると、​すぐに​計算します。</p>'
 }
 function tmOut(){
  const e=$('#tml');
  if(!e)return;
- const q=tlQ.trim().toLowerCase().replace(/\s/g,''),l=TERM.filter(t=>!q||t.join('').toLowerCase().replace(/\s/g,'').includes(q));
- e.innerHTML=l.map(t=>`<div class="tmr"><b>${t[0]}</b><em>${t[1]}</em><small>${t[3]}<br>${t[2]}</small></div>`).join('')||'<p class="muted">見つかりません。ほかの言葉で探してみてください。</p>'
+ const q=tlQ.trim().toLowerCase().replace(/[\s\u200b]/g,''),l=TERM.filter(t=>!q||t.join('').toLowerCase().replace(/[\s\u200b]/g,'').includes(q));
+ e.innerHTML=l.map(t=>`<div class="tmr"><b>${t[0]}</b><em>${t[1]}</em><small>${t[3]}<br>${t[2]}</small></div>`).join('')||'<p class="muted">見つかりません。​ほかの​言葉で​探してみてください。</p>'
 }
 document.addEventListener('input',e=>{
  const t=e.target;
@@ -1255,5 +1255,5 @@ Object.assign(WA,{
  },
  tools(){toolSheet()},
  tlTab(k){tlT=k;toolSheet()},
- ggGoal(r){const p=cur();if(!p)return;p.goal=+r;save();close();render();hap('ok');toast(`目標を${r}段に合わせました`)}
+ ggGoal(r){const p=cur();if(!p)return;p.goal=+r;save();close();render();hap('ok');toast(`目標を​${r}段に​合わせました`)}
 });

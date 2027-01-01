@@ -7,13 +7,13 @@ pkArc=y=>{const u=(y-300)/240;return Math.abs(u)<1?232*Math.sqrt(1-u*u):0},
 // 나무 가까이에서는 나무가 다 보이게 화면을 조금 올려다본다(0~1)
 pkLook=m=>{const u=1-Math.hypot((m.x-TX)/470,(m.y-TY-120)/470);return u<=0?0:Math.min(1,u*2.2)**2*(3-2*Math.min(1,u*2.2))};
 // 나무 이름은 중앙코코나무. 옷마다 이름이 있고, 옷이 올라올수록 말이 달라진다
-const TRN=['はじめてのお出かけ服','ぬくぬくベスト','花畑のケープ','海のしましま服','どんぐりコート','雪の花セーター','星夜のパジャマ','いちごカーディガン','落ち葉のマフラー','わたあめワンピース'],trNm=v=>TRN[v.n-1]||`${v.n}着目の服`;
+const TRN=['はじめての​お出かけ服','ぬくぬくベスト','花畑のケープ','海のしましま服','どんぐりコート','雪の花セーター','星夜のパジャマ','いちごカーディガン','落ち葉の​マフラー','わたあめワンピース'],trNm=v=>TRN[v.n-1]||`${v.n}着目の服`;
 function trSay(v){
  const f=v.r/v.g,z=napOf(3);
- if(v.d)return z=='zz'?'新しい服ですやすや…':'着終わった！ありがとう';
+ if(v.d)return z=='zz'?'新しい​服ですやすや…':'着終わった！​ありがとう';
  if(z=='zz')return'すー… あったかい…';
- if(z=='up')return'ふわあ、服がまた伸びたかな？';
- return f<=0?'まだちょっと寒いです':f<.25?'足もとがあったかい':f<.5?'ひざまで来ました':f<.75?'おなかがぬくぬく':f<.92?'胸まで来ました':'あとは首だけ！'
+ if(z=='up')return'ふわあ、​服が​また​伸びたかな？';
+ return f<=0?'まだちょっと​寒いです':f<.25?'足もとがあったかい':f<.5?'ひざまで​来ました':f<.75?'おなかがぬくぬく':f<.92?'胸まで来ました':'あとは首だけ！'
 }
 async function trGet(force){
  const n=Date.now();
@@ -27,7 +27,7 @@ const trOut=()=>{
  return n>0||S.trk==k?(S.trk=k,{kr:[k,Math.min(500,n),p?pcol(p):S.me.color],...(S.tru>0?{ku:S.tru}:{})}):S.tru>0?{ku:S.tru}:{}
 };
 let trN=-1;
-function trGave(n){const k=dk();TR.ask=0;TR.at=0;if(S.trd==k)return;S.trd=k;save();if(!$('#sheet').open)toast(`わたしが編んだ${n}段が、ココの木の服になりました`)}
+function trGave(n){const k=dk();TR.ask=0;TR.at=0;if(S.trd==k)return;S.trd=k;save();if(!$('#sheet').open)toast(`わたしが​編んだ​${n}段が、​ココの​木の​服になりました`)}
 const TRUNK='M-25 0Q-19-34-20-112H20Q19-34 25 0Q0 6-25 0Z',TRH=112;
 // 작품은 사람들 실이 이어진 줄에 매달린다: 아래 줄 다섯, 위 줄 넷
 const QL=[[-92,-130],[0,-86],[92,-130]],
@@ -57,7 +57,7 @@ function trPoms(cum,H,f){
  return POMS.map((p,i)=>pomS(...p,c[i])).join('')+`<path d="${fuzz(0,-149,37,31,26,2.600,6)}" fill="#FFF3EC" stroke="#C98F96" stroke-width="2.400" stroke-linejoin="round"/>`
 }
 // 코코가 맨 앞 가운데에 하나 걸어둔다(사람 작품이 아니라 코코 것이라고 적는다). 사람들 작품으로 자리가 다 차면 비켜 준다
-const COW={k:'sweater',c:'#F6D480',m:['#F2A9B8','#FFF6E2'],fz:0,n:'こんぺいとうセーター'},HGO=[0,1,2,3,5,6,7,8,4];
+const COW={k:'sweater',c:'#F6D480',m:['#F2A9B8','#FFF6E2'],fz:0,n:'こんぺいとう​セーター'},HGO=[0,1,2,3,5,6,7,8,4];
 let trMy=null;
 function treeSvg(v){
  const f=v?Math.min(1,v.r/v.g):0,H=TRH*f,st=v?.s||[],sum=st.reduce((a,q)=>a+q[1],0)||1,G='#8DBB82',gl=dk2(G),R=rnd(5);
@@ -115,7 +115,7 @@ seatUp=(x,y)=>seatAt(x,y)?15:0;
 function bnSit(i){
  const m=T.me,
  l=(typeof i=='string'?wbSeats(parseInt(i.slice(1))):BSEAT).filter(q=>q.i==i&&![...LV.m.values()].some(o=>Math.hypot((o.tx??o.x)-q.x,(o.ty??o.y)-q.y)<12)).sort((a,b)=>Math.hypot(a.x-m.x,a.y-m.y)-Math.hypot(b.x-m.x,b.y-m.y))[0];
- if(!l)return toast('このベンチはいっぱいです');
+ if(!l)return toast('この​ベンチはいっぱいです');
  const f=()=>{m.x=l.x;m.y=l.y;m.walk=0;hap('sit')};
  if(Math.hypot(l.x-m.x,l.y-m.y)<4)f();
  else go(l.x,l.y,f)
@@ -218,29 +218,29 @@ function pkDraw(x,{I,lab,glow,img,see,m,t}){
 }
 const trBar=v=>`<div class="trb" role="progressbar" aria-label="木の服" aria-valuemin="0" aria-valuemax="${v.g}" aria-valuenow="${Math.min(v.g,v.r)}"><i style="width:${Math.min(100,v.r/v.g*100)}%"></i></div>`;
 async function treeSheet(){
- if(!TR.v)sheet('<h2>ココの木</h2><p class="muted">木のところへ向かっています</p>');
+ if(!TR.v)sheet('<h2>ココの木</h2><p class="muted">木のところへ​向かっています</p>');
  const v=await trGet(1);
- if(!v){if($('#sheet').open)close();return toast('木を読み込めませんでした。インターネットを確認してください')}
+ if(!v){if($('#sheet').open)close();return toast('木を​読み込めませんでした。​インターネットを​確認してください')}
  const me=v.me;
- smk('tr',treeSheet),sheet(`<h2>ココの木</h2><p class="muted" style="margin-top:-8px">ひと目ひと目、みんなが編んだ毛糸がつながって服になります。</p><div class="trp"><div>${treeD(v)}${trMy==null?"":`<em style="top:${((trMy+242)/258*100).toFixed(1)}%">わたしの毛糸</em>`}</div></div>${trBar(v)}<p class="trn"><b>${trNm(v)}${v.d?' 完成！':''}</b><span>${Math.min(v.r,v.g)} / ${v.g}段</span></p>
- <p class="trm">${me?me.r?`わたしは<b>${me.r}段</b>編み足しました。${v.d?' 新しい服はもうすぐ始まります。':''}`:'まだ自分のしま模様がありません。「編む」で一段数えるだけでつきます。':'家を建てると、自分が編んだ段も木につきます。'}</p><button class="btn main wd" data-a="${me?'trPick':'twJoin'}">${me?'自分の作品をかける':'あみもりに引っ越す'}</button>
- <div class="sec">${v.hc?`かかっている作品 ${v.hc}個`:'かかっている作品'}</div><div class="trg">${v.hg.map((w,i)=>`<button data-a="trOne" data-id="${i}">${workSvg(w.k,w.c)}<b>${esc(w.n)}</b><small>${esc(w.hn)}の家</small></button>`).join('')}${v.hg.length<9?`<button data-a="trCo">${workSvg(COW.k,COW.c)}<b>${COW.n}</b><small>ココがかけました</small></button>`:''}</div>
- ${v.by.length?`<div class="sec">いっしょに編んだ人 ${v.cnt}人</div><div class="trw">${v.by.map(h=>`<button data-a="twIn" data-id="${h.id}">${esc(h.n)} <b>${h.r}段</b></button>`).join('')}</div>`:''}`)
+ smk('tr',treeSheet),sheet(`<h2>ココの木</h2><p class="muted" style="margin-top:-8px">ひと目ひと目、​みんなが​編んだ​毛糸がつながって​服に​なります。</p><div class="trp"><div>${treeD(v)}${trMy==null?"":`<em style="top:${((trMy+242)/258*100).toFixed(1)}%">わたしの​毛糸</em>`}</div></div>${trBar(v)}<p class="trn"><b>${trNm(v)}${v.d?' 完成！':''}</b><span>${Math.min(v.r,v.g)} / ${v.g}段</span></p>
+ <p class="trm">${me?me.r?`わたしは<b>${me.r}段</b>編み足しました。​${v.d?' 新しい​服は​もうすぐ始まります。':''}`:'まだ​自分のしま模様が​ありません。​「編む」で​一段数えるだけでつきます。':'家を​建てると、​自分が​編んだ​段も​木につきます。'}</p><button class="btn main wd" data-a="${me?'trPick':'twJoin'}">${me?'自分の​作品を​かける':'あみもりに​引っ越す'}</button>
+ <div class="sec">${v.hc?`かかっている​作品 ${v.hc}個`:'かかっている​作品'}</div><div class="trg">${v.hg.map((w,i)=>`<button data-a="trOne" data-id="${i}">${workSvg(w.k,w.c)}<b>${esc(w.n)}</b><small>${esc(w.hn)}の家</small></button>`).join('')}${v.hg.length<9?`<button data-a="trCo">${workSvg(COW.k,COW.c)}<b>${COW.n}</b><small>ココがかけました</small></button>`:''}</div>
+ ${v.by.length?`<div class="sec">いっしょに​編んだ​人 ${v.cnt}人</div><div class="trw">${v.by.map(h=>`<button data-a="twIn" data-id="${h.id}">${esc(h.n)} <b>${h.r}段</b></button>`).join('')}</div>`:''}`)
 }
 function trCo(){
  const on=TR.v?.me;
- sheet(`<button type="button" class="lkb" data-a="trS">ココの木へ</button><div class="wks"><svg viewBox="-60 -60 120 120">${workArt(COW.k,COW.c,0,COW.m,COW.fz)}${workFace(COW.k,true)}</svg></div><h2>${COW.n}</h2><p class="muted">ココが最初にひとつかけました。となりは、できあがった作品を待っています。</p><button class="btn main wd" data-a="${on?'trPick':'twJoin'}">${on?'自分の作品をかける':'あみもりに引っ越す'}</button>`)
+ sheet(`<button type="button" class="lkb" data-a="trS">ココの木へ</button><div class="wks"><svg viewBox="-60 -60 120 120">${workArt(COW.k,COW.c,0,COW.m,COW.fz)}${workFace(COW.k,true)}</svg></div><h2>${COW.n}</h2><p class="muted">ココが​最初に​ひとつかけました。​となりは、​できあがった​作品を​待っています。</p><button class="btn main wd" data-a="${on?'trPick':'twJoin'}">${on?'自分の​作品を​かける':'あみもりに​引っ越す'}</button>`)
 }
 function treeOne(i){
  const w=TR.v?.hg[i];
  if(!w)return;
- sheet(`<button type="button" class="lkb" data-a="trS">ココの木へ</button><div class="wks${w.ph?' two2':''}"><svg viewBox="-60 -60 120 120">${workArt(w.k,w.c,0,w.m,w.fz)}${workFace(w.k,true)}</svg>${w.ph?`<img alt="${esc(w.n)}の写真" src="${API}photo?id=${w.id}&i=${w.i}&v=${w.ph}">`:''}</div><h2>${esc(w.n)}</h2><p class="muted">${esc(w.hn)}の家の${WORKS[w.k][0]}、${w.r}${unT(w.u)}${w.y?', '+esc(w.y):''}</p><button class="btn main wd" data-a="twIn" data-id="${w.id}">${w.id==S.town?.id?'わが家':esc(w.hn)+'の家'}へ遊びに行く</button>`);
+ sheet(`<button type="button" class="lkb" data-a="trS">ココの木へ</button><div class="wks${w.ph?' two2':''}"><svg viewBox="-60 -60 120 120">${workArt(w.k,w.c,0,w.m,w.fz)}${workFace(w.k,true)}</svg>${w.ph?`<img alt="${esc(w.n)}の写真" src="${API}photo?id=${w.id}&i=${w.i}&v=${w.ph}">`:''}</div><h2>${esc(w.n)}</h2><p class="muted">${esc(w.hn)}の​家の​${WORKS[w.k][0]}、​${w.r}${unT(w.u)}${w.y?', '+esc(w.y):''}</p><button class="btn main wd" data-a="twIn" data-id="${w.id}">${w.id==S.town?.id?'わが家':esc(w.hn)+'の家'}へ​遊びに​行く</button>`);
  const m=$('.wks img');
  if(m)m.onerror=()=>m.remove()
 }
 function trPick(){
  const on=new Set(TR.v?.me?.tr||[]),l=S.projects.filter(p=>p.status=='done').reverse();
- sheet(`<button type="button" class="lkb" data-a="trS">ココの木へ</button><h2>木にかける作品</h2><p class="muted" style="margin-top:-8px">完成した作品を3個までかけられます。だれでも見られて、いつでもおろせます。</p>${l.length?l.map(p=>`<div class="twr">${workSvg(kindOf(p),pcol(p))}<span><b>${esc(p.name||WORKS[kindOf(p)][0])}</b><small>${Math.round(p.rows)}${U(p)}</small></span><button class="btn ${on.has(p.id)?'on':''}" aria-pressed="${on.has(p.id)}" data-a="trHang" data-id="${p.id}">${on.has(p.id)?'おろす':'かける'}</button></div>`).join(''):'<p class="muted">まだ完成した作品がありません。作品を「完成」に変えると、ここに出てきます。</p>'}`)
+ sheet(`<button type="button" class="lkb" data-a="trS">ココの木へ</button><h2>木にかける作品</h2><p class="muted" style="margin-top:-8px">完成した​作品を​3個までかけられます。​だれでも​見られて、​いつでもおろせます。</p>${l.length?l.map(p=>`<div class="twr">${workSvg(kindOf(p),pcol(p))}<span><b>${esc(p.name||WORKS[kindOf(p)][0])}</b><small>${Math.round(p.rows)}${U(p)}</small></span><button class="btn ${on.has(p.id)?'on':''}" aria-pressed="${on.has(p.id)}" data-a="trHang" data-id="${p.id}">${on.has(p.id)?'おろす':'かける'}</button></div>`).join(''):'<p class="muted">まだ​完成した​作品が​ありません。​作品を​「完成」に​変えると、​ここに​出てきます。</p>'}`)
 }
 Object.assign(WA,{
  trS:treeSheet,
@@ -251,17 +251,17 @@ Object.assign(WA,{
   if(!S.town)return joinSheet();
   const p=P(id);
   if(!p)return;
-  if(!TR.v){await trGet(1);if(TR.v?.me?.tr.includes(id)&&!el.closest('.twr')){toast('もう飾ってあります');return openP(id)}}
+  if(!TR.v){await trGet(1);if(TR.v?.me?.tr.includes(id)&&!el.closest('.twr')){toast('もう​飾ってあります');return openP(id)}}
   const off=TR.v?.me?.tr.includes(id),from=!!el.closest('.twr');
   el.disabled=true;
   try{
    TR.v=await api('tree',off?{op:'off',i:id}:{op:'on',w:workOut(p)});
    TR.at=Date.now();
    hap(off?6:'win');
-   toast(off?'ココの木からおろしました':'ココの木にぶらんとかけました');
+   toast(off?'ココの​木からおろしました':'ココの​木にぶらんとかけました');
    from?trPick():openP(id)
-  }catch(x){el.disabled=false;x.message=='three'?toast('3個までかけられます。ひとつおろしてからかけてください'):oops(x)}
+  }catch(x){el.disabled=false;x.message=='three'?toast('3個までかけられます。​ひとつおろしてからかけてください'):oops(x)}
  },
  trGo(){walkTo(TX,TY+112)}
 });
-const trBtn=p=>p.status=='done'&&S.town?`<button class="btn wd trh" data-a="trHang" data-id="${p.id}">${TR.v?.me?.tr.includes(p.id)?'ココの木からおろす':'ココの木にかける'}</button>`:'';
+const trBtn=p=>p.status=='done'&&S.town?`<button class="btn wd trh" data-a="trHang" data-id="${p.id}">${TR.v?.me?.tr.includes(p.id)?'ココの​木からおろす':'ココの​木にかける'}</button>`:'';

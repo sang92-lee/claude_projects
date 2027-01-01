@@ -7,11 +7,11 @@ const dFace=k=>`<svg viewBox="-68 -162 136 178">${doodle(k,{knit:false,pose:'F'}
 // 꾸미기 창 맨 위 칸
 function dRow(){
  const a=[...S.doos.map(d=>[d.k,d.n]),...DOOS],i=mine();
- return`<p class="pl">だれで編みますか？</p>${pick('me.kind',dMap(S.me.kind),a.map(([k,n])=>[k,dFace(k)+esc(n),'cr']))}${isD(S.me.kind)?`<div class="row" style="margin-top:-6px"><button type="button" class="btn" data-a="dEdit">この子を直す</button><button type="button" class="btn" data-a="dNew">新しく描く</button></div>`:'<button type="button" class="btn" style="width:100%;margin-bottom:8px" data-a="dNew">新しく描く</button>'}<div class="grp lks">${isD(S.me.kind)?'<button type="button" class="gr lkr" data-i="send" data-a="dSend">友だちに送る</button>':''}<button type="button" class="gr lkr" data-i="get" data-a="dGet">友だちの絵を受け取る</button></div>${isD(S.me.kind)&&i>=0?'<button type="button" class="lkp del" data-i="bin" data-a="dDel">この絵を消す</button>':''}`
+ return`<p class="pl">だれで​編みますか？</p>${pick('me.kind',dMap(S.me.kind),a.map(([k,n])=>[k,dFace(k)+esc(n),'cr']))}${isD(S.me.kind)?`<div class="row" style="margin-top:-6px"><button type="button" class="btn" data-a="dEdit">この子を直す</button><button type="button" class="btn" data-a="dNew">新しく描く</button></div>`:'<button type="button" class="btn" style="width:100%;margin-bottom:8px" data-a="dNew">新しく描く</button>'}<div class="grp lks">${isD(S.me.kind)?'<button type="button" class="gr lkr" data-i="send" data-a="dSend">友だちに送る</button>':''}<button type="button" class="gr lkr" data-i="get" data-a="dGet">友だちの​絵を​受け取る</button></div>${isD(S.me.kind)&&i>=0?'<button type="button" class="lkp del" data-i="bin" data-a="dDel">この絵を消す</button>':''}`
 }
 function dSheet(){
  const n=dr.n;
- sheet(`<div id="dwrap"><h2>わたしのもぞっこを描く</h2><p id="dtip" class="muted" style="margin-top:-8px"></p><div class="dpw"><button type="button" class="dun" data-a="dUndo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg><small>元に戻す</small></button><button type="button" class="dun dre" data-a="dRedo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l5 5l-5 5M20 11H10a5 5 0 0 0 0 10h3"/></svg><small>やり直す</small></button><button type="button" class="dun dzm" data-a="dZoom" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.500 15.500L21 21M7.500 10.500h6M10.500 7.500v6"/></svg><small>大きく</small></button><canvas id="dpad" role="img" aria-label="お絵かき板"></canvas><div class="dgh" id="dgh" hidden aria-hidden="true"><i></i><b></b><span></span></div></div><div class="dbot"><div id="dez"></div><div class="dtl dtools">${[['p','線'],['o','目'],['f','ぬる'],['m','動かす'],['b','体の色'],['e','消しゴム']].map(([k,t])=>`<button type="button" class="btn" data-a="dTool" data-id="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${DTI[k]}</svg>${t}</button>`).join('')}</div><div id="dsel" hidden>${[['s','小さく'],['l','大きく'],['a','左'],['d','右'],['c','もうひとつ'],['x','消す']].map(([k,t])=>`<button type="button" data-a="dSel" data-id="${k}" ${k=='a'||k=='d'?`aria-label="${t}に回す"`:''}>${t}</button>`).join('')}</div><div id="dwt" hidden><span></span>${[0,1,2].map(i=>`<button type="button" data-a="dWt" data-id="${i}" aria-label="${['細く','ふつう','太く'][i]}"><i style="--s:${[6,12,20][i]}px"></i></button>`).join('')}</div><p id="dnow" aria-live="polite"><canvas width="4" height="4" aria-hidden="true"></canvas><b></b></p><div class="dcol">${DPAL.map((c,i)=>`<button type="button" data-a="dCol" data-id="${i}" aria-label="${['墨色','白','ピンク','黄色','草色','空色','むらさき','赤','栗色','クリーム'][i]}"><canvas data-c="${c}" width="4" height="4"></canvas></button>`).join('')}</div><div id="drec" hidden></div><button type="button" class="btn dfx" data-a="dFix" aria-pressed="${!S.opt.raw}"><b>描きながらきれいに整える</b><i></i></button><div class="dtl"><button type="button" class="btn" data-a="dTidy">きれいに整える</button><button type="button" class="btn" data-a="dClear">全部消す</button></div><label class="dn"><span class="pl">名前</span><input id="dname" maxlength="8" autocomplete="off" value="${esc(n)}" placeholder="もぞっこ"></label></div><div class="dend"><button type="button" class="btn main" data-a="dSave">この子で編む</button></div></div>`);
+ sheet(`<div id="dwrap"><h2>わたしの​もぞっこを​描く</h2><p id="dtip" class="muted" style="margin-top:-8px"></p><div class="dpw"><button type="button" class="dun" data-a="dUndo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg><small>元に戻す</small></button><button type="button" class="dun dre" data-a="dRedo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l5 5l-5 5M20 11H10a5 5 0 0 0 0 10h3"/></svg><small>やり直す</small></button><button type="button" class="dun dzm" data-a="dZoom" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.500 15.500L21 21M7.500 10.500h6M10.500 7.500v6"/></svg><small>大きく</small></button><canvas id="dpad" role="img" aria-label="お絵かき板"></canvas><div class="dgh" id="dgh" hidden aria-hidden="true"><i></i><b></b><span></span></div></div><div class="dbot"><div id="dez"></div><div class="dtl dtools">${[['p','線'],['o','目'],['f','ぬる'],['m','動かす'],['b','体の色'],['e','消す']].map(([k,t])=>`<button type="button" class="btn" data-a="dTool" data-id="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${DTI[k]}</svg>${t}</button>`).join('')}</div><div id="dsel" hidden>${[['s','小さく'],['l','大きく'],['a','左'],['d','右'],['c','もうひとつ'],['x','消す']].map(([k,t])=>`<button type="button" data-a="dSel" data-id="${k}" ${k=='a'||k=='d'?`aria-label="${t}に​回す"`:''}>${t}</button>`).join('')}</div><div id="dwt" hidden><span></span>${[0,1,2].map(i=>`<button type="button" data-a="dWt" data-id="${i}" aria-label="${['細く','ふつう','太く'][i]}"><i style="--s:${[6,12,20][i]}px"></i></button>`).join('')}</div><p id="dnow" aria-live="polite"><canvas width="4" height="4" aria-hidden="true"></canvas><b></b></p><div class="dcol">${DPAL.map((c,i)=>`<button type="button" data-a="dCol" data-id="${i}" aria-label="${['墨色','白','ピンク','黄色','草色','空色','むらさき','赤','栗色','クリーム'][i]}"><canvas data-c="${c}" width="4" height="4"></canvas></button>`).join('')}</div><div id="drec" hidden></div><button type="button" class="btn dfx" data-a="dFix" aria-pressed="${!S.opt.raw}"><b>描きながらきれいに​整える</b><i></i></button><div class="dtl"><button type="button" class="btn" data-a="dTidy">きれいに整える</button><button type="button" class="btn" data-a="dClear">全部消す</button></div><label class="dn"><span class="pl">名前</span><input id="dname" maxlength="8" autocomplete="off" value="${esc(n)}" placeholder="もぞっこ"></label></div><div class="dend"><button type="button" class="btn main" data-a="dSave">この子で編む</button></div></div>`);
  for(const c of document.querySelectorAll('.dcol canvas')){const x=c.getContext('2d');x.fillStyle=c.dataset.c;x.fillRect(0,0,4,4)}
  dPad();
  dUI()
@@ -77,7 +77,7 @@ function dUI(){
  ezUI();
  const has=dr.S.length;
  $('.dbot').classList.toggle('has',!!has);
- $('#dtip').textContent=!has?'下から体を選ぶか、指ですーっと描きます。':dr.t=='f'?'色えんぴつのようにこすってぬります。囲まれたところはタップで一気にぬれます。':dr.t=='o'?'トンと押すと目ができます。長く押すとだんだん大きくなります。':dr.t=='b'?'色を押すと体の色が変わります。':dr.t=='e'?'消したいところをこすります。こすった分だけ消えます。':dr.t=='m'?(dr.sel?'なぞると動きます。2本の指で広げると大きくなり、回すと回ります。':'動かしたい目、口、かざりをトンと押します。'):'指で描きます。ぐっと長く押してから引くと、もっと太くなります。';
+ $('#dtip').textContent=!has?'下から​体を​選ぶか、​指ですーっと​描きます。':dr.t=='f'?'色えんぴつのようにこすってぬります。​囲まれたところは​タップで​一気にぬれます。':dr.t=='o'?'トンと​押すと​目が​できます。​長く​押すとだんだん​大きくなります。':dr.t=='b'?'色を​押すと​体の​色が​変わります。':dr.t=='e'?'消したいところを​こすります。​こすった​分だけ消えます。':dr.t=='m'?(dr.sel?'なぞると​動きます。​2本の​指で​広げると​大きくなり、​回すと​回ります。':'動かしたい目、​口、​かざりを​トンと​押します。'):'指で​描きます。​ぐっと​長く​押してから​引くと、​もっと​太くなります。';
  if(dr.t!='m')dr.sel=null;
  if(dr.sel?.some(i=>!dr.S[i]))dr.sel=null;
  const u=$('[data-a=dUndo]');
@@ -111,13 +111,13 @@ function dGhost(){
  if(!e)return;
  const on=!S.opt.hl&&dr.S.length>0&&WT[dr.t]&&dr.gh!=dr.t;
  e.hidden=!on;
- if(on)e.querySelector('span').textContent=dr.t=='o'?'長く押すと大きくなります':'長く押してから引くと太くなります'
+ if(on)e.querySelector('span').textContent=dr.t=='o'?'長く​押すと​大きくなります':'長く​押してから​引くと​太くなります'
 }
 // 지금 고른 도구와 색을 한 줄로 알려주고, 고른 색에는 체크를 그린다
 function dNow(){
  const e=$('#dnow'),ci=dCi(),no=dr.t=='e'||dr.t=='m'&&!dr.sel;
  if(!e)return;
- e.querySelector('b').textContent=dr.t=='e'?'消しゴムを選びました':no?'「動かす」を選びました':`${{m:'選んだもの',o:'目',p:'線',f:'ぬる',b:'体の色'}[dr.t]}、いま${DNAME[ci]}`;
+ e.querySelector('b').textContent=dr.t=='e'?'消しゴムを​選びました':no?'「動かす」を​選びました':`${{m:'選んだもの',o:'目',p:'線',f:'ぬる',b:'体の色'}[dr.t]}、​いま${DNAME[ci]}`;
  const c=e.querySelector('canvas'),x=c.getContext('2d');
  c.hidden=no;
  x.fillStyle=DPAL[ci];
@@ -385,7 +385,7 @@ function dRec(){
  if(!r||!dr.S.length)return;
  const ey=dEyes(dr.S)[0]?.c,l=DREC.filter(([b,e])=>!(b==dr.S[0].c&&e==ey)).slice(0,8);
  r.hidden=false;
- r.innerHTML=`<p class="pl">こんな色はどうですか？</p><div class="recs">${l.map(([b,e])=>`<button type="button" data-a="dTint" data-id="${b}${e}" aria-label="${DNAME[b]}の体に${DNAME[e]}の目">${dFace(dEnc(dTint(dr.S,b,e)))}</button>`).join('')}</div>`;
+ r.innerHTML=`<p class="pl">こんな​色はどうですか？</p><div class="recs">${l.map(([b,e])=>`<button type="button" data-a="dTint" data-id="${b}${e}" aria-label="${DNAME[b]}の体に${DNAME[e]}の目">${dFace(dEnc(dTint(dr.S,b,e)))}</button>`).join('')}</div>`;
  paint(r)
 }
 const DNAME=['墨色','白','ピンク','黄色','草色','空色','むらさき','赤','栗色','クリーム'];
@@ -478,7 +478,7 @@ function dPad(){
   }
   dr.gh=dr.t;
   $('#dgh').hidden=true;
-  if(dr.S.length>=70&&dr.t!='e')return toast('このままで十分すてきです');
+  if(dr.S.length>=70&&dr.t!='e')return toast('このままで​十分すてきです');
   id=e.pointerId;
   try{c.setPointerCapture(id)}catch(_){}if(dr.t=='e'){dr.er={k:0,a:at(e)};dRub(at(e));return dRubShow(at(e))}
   if(dr.t=='o'&&dr.S.length){
@@ -534,7 +534,7 @@ function dPad(){
    else if(e.type!='pointercancel'){
     let i=dr.S.length-1;
     while(i>0&&!(dr.S[i].t=='f'&&dInP(a0,dr.S[i].p)))i--;
-    if(i>0){dKeep();dr.S.splice(i,1);hap(8)}else toast('消したいところをこすってください')
+    if(i>0){dKeep();dr.S.splice(i,1);hap(8)}else toast('消したいところを​こすってください')
    }
    return dUI()
   }
@@ -547,7 +547,7 @@ function dPad(){
   if(!l||e.type=='pointercancel')return dDraw();
   let p=l.p;
   const X=p.map(q=>q[0]),Y=p.map(q=>q[1]),w=Math.max(...X)-Math.min(...X),h=Math.max(...Y)-Math.min(...Y);
-  if(l.t=='b'){if(w<26||h<30){toast('体はもう少し大きく描いてください');return dDraw()}}else if(Math.max(w,h)<3){if(l.t=='f')return dBucket(p[0]);p=[p[0]]}
+  if(l.t=='b'){if(w<26||h<30){toast('体は​もう​少し大きく​描いてください');return dDraw()}}else if(Math.max(w,h)<3){if(l.t=='f')return dBucket(p[0]);p=[p[0]]}
   if(l.t=='f'){
    let q=thin(l.p,4);
    if(q.length>60)q=even(q,60,false);
@@ -555,7 +555,7 @@ function dPad(){
    let i=1;
    while(dr.S[i]&&dUnder(dr.S[i]))i++;
    dr.S.splice(i,0,{t:'p',c:l.c,w:9,p:q});
-   if(dEnc(dr.S).length>8800){dr.S=JSON.parse(dr.h.pop());toast('もう入りきりません。「元に戻す」で少し減らしてください')}else hap(8);
+   if(dEnc(dr.S).length>8800){dr.S=JSON.parse(dr.h.pop());toast('もう​入りきりません。​「元に​戻す」で​少し減らしてください')}else hap(8);
    return dUI()
   }
   if(p.length>1){let D=1.8;p=thin(l.p,D);while(p.length>150)p=thin(l.p,D*=1.25)}
@@ -565,7 +565,7 @@ function dPad(){
   const s={...l,p};
   if(!S.opt.raw)pairUp([...dr.S,s],s);
   if(s.t=='f'){let i=1;while(dr.S[i]?.t=='f')i++;dr.S.splice(i,0,s)}else dr.S.push(s);
-  if(dEnc(dr.S).length>8800){dr.S=JSON.parse(dr.h.pop());toast('もう入りきりません。「元に戻す」で少し減らしてください')}else hap(8);
+  if(dEnc(dr.S).length>8800){dr.S=JSON.parse(dr.h.pop());toast('もう​入りきりません。​「元に​戻す」で​少し減らしてください')}else hap(8);
   dUI()
  };
  c.addEventListener('pointerup',end);
@@ -579,7 +579,7 @@ const dOpen=(S0,n,i=-1)=>{
  dSheet()
 },
 dCopy=async u=>{
- try{await navigator.clipboard.writeText(u);toast('リンクをコピーしました。友だちに貼りつけて送ってください')}catch(e){sheet(`<h2>このリンクを友だちに送ってください</h2><textarea readonly rows="6" style="width:100%">${esc(u)}</textarea>`)}
+ try{await navigator.clipboard.writeText(u);toast('リンクを​コピーしました。​友だちに​貼りつけて​送ってください')}catch(e){sheet(`<h2>この​リンクを​友だちに​送ってください</h2><textarea readonly rows="6" style="width:100%">${esc(u)}</textarea>`)}
 };
 // 받은 글에서 그림 꺼내기. 정해진 모양이 아니면 버린다
 const dRead=t=>{
@@ -591,14 +591,14 @@ const dRead=t=>{
 let got=null;
 function dHello(g){
  got=g;
- sheet(`<div style="text-align:center"><h2 style="padding:0 40px">${esc(g.n)}が遊びに来ました</h2><svg viewBox="-68 -162 136 178" width="190" style="margin:auto;display:block">${doodle(g.k,{yarn:'#8FB3CC',len:20})}</svg><p class="muted">迎えると、ブランケット仲間の席に来ていっしょに編みます。</p><button class="btn main" style="width:100%" data-a="dTake">いっしょに編む</button></div>`)
+ sheet(`<div style="text-align:center"><h2 style="padding:0 40px">${esc(g.n)}が​遊びに​来ました</h2><svg viewBox="-68 -162 136 178" width="190" style="margin:auto;display:block">${doodle(g.k,{yarn:'#8FB3CC',len:20})}</svg><p class="muted">迎えると、​ブランケット仲間の​席に​来ていっしょに​編みます。</p><button class="btn main" style="width:100%" data-a="dTake">いっしょに編む</button></div>`)
 }
 function dHash(){
  const g=dRead(location.hash);
  if(!location.hash.startsWith('#d='))return;
  history.replaceState(history.state,'',location.pathname+location.search);
  if(g)setTimeout(()=>dHello(g),900);
- else toast('絵のリンクが途中で切れたようです。もう一度送ってもらってください')
+ else toast('絵の​リンクが​途中で​切れたようです。​もう​一度送ってもらってください')
 }
 Object.assign(WA,{
  dNew(){dOpen([],'')},
@@ -631,18 +631,18 @@ Object.assign(WA,{
   const L=dr.sel.map(i=>dr.S[i]);
   if(k=='x'){dKeep();dr.S=dr.S.filter((_,i)=>!dr.sel.includes(i));dr.sel=null;hap(8);return dUI()}
   if(k=='c'){
-   if(dr.S.length+L.length>70)return toast('このままで十分すてきです');
+   if(dr.S.length+L.length>70)return toast('このままで​十分すてきです');
    const b=selBox(),g=Date.now(),N=selPut(L,b.x>20?-b.w-6:b.w+6,0)?.map(s=>({...s,g}));
    if(!N)return;
    dKeep();
    dr.S.push(...N);
-   if(dEnc(dr.S).length>8800){dr.S=JSON.parse(dr.h.pop());return toast('もう入りきりません。少し消してください')}
+   if(dEnc(dr.S).length>8800){dr.S=JSON.parse(dr.h.pop());return toast('もう​入りきりません。​少し消してください')}
    dr.sel=N.map((_,i)=>dr.S.length-N.length+i);
    hap(8);
    return dUI()
   }
   const N=k=='s'?selPut(L,0,0,.86):k=='l'?selPut(L,0,0,1.16):selPut(L,0,0,1,k=='a'?-.2618:.2618);
-  if(!N)return toast('これが一番大きいサイズです');
+  if(!N)return toast('これが​一番大きい​サイズです');
   dKeep();
   selSet(N);
   hap(5);
@@ -650,8 +650,8 @@ Object.assign(WA,{
  },
  dClear(){if(!dr.S.length)return;dKeep();dr.S=[];dr.t='p';dUI()},
  dSave(){
-  if(!dr.S.length)return toast('まず体から描いてください');
-  if(!(dr.i>=0)&&S.doos.length>23)return toast('絵は24枚まで入れておけます。使わない絵を1枚消してください');
+  if(!dr.S.length)return toast('まず​体から​描いてください');
+  if(!(dr.i>=0)&&S.doos.length>23)return toast('絵は​24枚まで​入れておけます。​使わない​絵を​1枚消してください');
   const k=dEnc(dr.S),d={k,n:($('#dname').value||'').trim().slice(0,8)||'もぞっこ'};
   if(dr.i>=0)S.doos[dr.i]=d;
   else{S.doos=S.doos.filter(q=>q.k!=k);S.doos.unshift(d);if(S.doos.length>24)S.doos.pop()}
@@ -661,12 +661,12 @@ Object.assign(WA,{
   close();
   if(obx){obx.d=1;return onbDraw()}render();
   if(S.town)twSync(1);
-  toast(`${d.n}、編みものスタートです`)
+  toast(`${d.n}、​編みもの​スタートです`)
  },
  dDel(id,e,el){
   const i=mine();
   if(i<0)return;
-  if(!twice(el,'もう一度押すと消えます'))return;
+  if(!twice(el,'もう​一度押すと​消えます'))return;
   S.doos.splice(i,1);
   S.me.kind=S.doos[0]?.k||DOOS[0][0];
   save();
@@ -675,13 +675,13 @@ Object.assign(WA,{
  },
  async dSend(){
   const k=S.me.kind,n=dName(k),u=location.origin+location.pathname+'#d='+k.slice(2)+'&n='+encodeURIComponent(n);
-  if(navigator.share)try{await navigator.share({title:'あみもり',text:`${n}が遊びに行きます`,url:u});return}catch(e){if(e.name=='AbortError')return}
+  if(navigator.share)try{await navigator.share({title:'あみもり',text:`${n}が​遊びに​行きます`,url:u});return}catch(e){if(e.name=='AbortError')return}
   dCopy(u)
  },
  dGet(){
-  sheet(`<h2>友だちの絵を受け取る</h2><p class="muted">友だちが送ってくれたリンクをここに貼りつけてください。ホーム画面に追加したアプリでは、この方法で受け取ります。</p><textarea id="dpaste" rows="4" style="width:100%;font-size:16px" aria-label="友だちが送ったリンク"></textarea><button class="btn main" style="width:100%;margin-top:12px" data-a="dPaste">受け取る</button>${S.pals.length?`<p class="pl" style="margin-top:20px">遊びに来た友だち（押すとお見送り）</p><div class="pick">${S.pals.map((d,i)=>`<button type="button" class="cr" data-a="dBye" data-id="${i}">${dFace(d.k)}${esc(d.n)}</button>`).join('')}</div>`:''}`)
+  sheet(`<h2>友だちの​絵を​受け取る</h2><p class="muted">友だちが​送ってくれた​リンクを​ここに​貼りつけてください。​ホーム画面に​追加した​アプリでは、​この​方法で​受け取ります。</p><textarea id="dpaste" rows="4" style="width:100%;font-size:16px" aria-label="友だちが送ったリンク"></textarea><button class="btn main" style="width:100%;margin-top:12px" data-a="dPaste">受け取る</button>${S.pals.length?`<p class="pl" style="margin-top:20px">遊びに​来た​友だち​（押すと​お見送り）</p><div class="pick">${S.pals.map((d,i)=>`<button type="button" class="cr" data-a="dBye" data-id="${i}">${dFace(d.k)}${esc(d.n)}</button>`).join('')}</div>`:''}`)
  },
- dPaste(){const g=dRead($('#dpaste').value);g?dHello(g):toast('あみもりの絵のリンクではありません')},
+ dPaste(){const g=dRead($('#dpaste').value);g?dHello(g):toast('あみもりの​絵の​リンクでは​ありません')},
  dTake(){
   if(!got)return;
   S.pals=S.pals.filter(d=>d.k!=got.k);
@@ -691,7 +691,7 @@ Object.assign(WA,{
   save();
   close();
   render();
-  toast(`${got.n}が席に着きました`);
+  toast(`${got.n}が​席に​着きました`);
   got=null
  },
  dBye(i,e,el){if(!twice(el,'もう一度'))return;S.pals.splice(+i,1);save();render();A.dGet()}
@@ -860,7 +860,7 @@ function dBucket(a){
  sy=Math.round((a[1]-DV[1])*K),
  old=()=>{for(let i=dr.S.length-1;i>0;i--){const s=dr.S[i];if(s.t=='f'&&dInP(a,s.p)){if(s.c!=dr.c){dKeep();s.c=dr.c;hap(8)}dUI();return 1}}return 0};
  if(sx<1||sy<1||sx>=W-1||sy>=H-1)return dDraw();
- if(wall(sy*W+sx)){if(!old())toast('線ではなく空いているところをタップしてください');return dDraw()}
+ if(wall(sy*W+sx)){if(!old())toast('線ではなく​空いているところを​タップしてください');return dDraw()}
  let M=new Uint8Array(W*H),st=[sy*W+sx],n=0,leak=0;
  M[st[0]]=1;
  while(st.length){
@@ -868,7 +868,7 @@ function dBucket(a){
   n++;
   if(!X||!Y||X==W-1||Y==H-1){leak=1;break}for(const j of[i-1,i+1,i-W,i+W])if(!M[j]&&!wall(j)){M[j]=1;st.push(j)}
  }
- if(leak||n<40){if(!old())toast(leak?'ここは囲まれていません。こすってぬってみてください':'せますぎます。こすってぬってみてください');return dDraw()}
+ if(leak||n<40){if(!old())toast(leak?'ここは​囲まれていません。​こすってぬってみてください':'せますぎます。​こすってぬってみてください');return dDraw()}
  for(let r=0;r<4;r++){const B=M.slice();for(let Y=1;Y<H-1;Y++)for(let X=1;X<W-1;X++){const i=Y*W+X;if(!M[i]&&(M[i-1]||M[i+1]||M[i-W]||M[i+W]))B[i]=1}M=B}
  let s0=M.indexOf(1),cx=s0%W,cy=s0/W|0,d=0;
  const sx0=cx,sy0=cy,DR=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]],P=[];
@@ -893,7 +893,7 @@ function dBucket(a){
  let i=1;
  while(dr.S[i]&&dUnder(dr.S[i]))i++;
  dr.S.splice(i,0,{t:'f',c:dr.c,w:3,p});
- if(dEnc(dr.S).length>8800){dr.S=JSON.parse(dr.h.pop());toast('もう入りきりません。「元に戻す」で少し減らしてください')}else hap(8);
+ if(dEnc(dr.S).length>8800){dr.S=JSON.parse(dr.h.pop());toast('もう​入りきりません。​「元に​戻す」で​少し減らしてください')}else hap(8);
  dUI()
 }
 

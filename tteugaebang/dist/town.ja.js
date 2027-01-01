@@ -331,7 +331,7 @@ rowHi=()=>T.last<9?1:2+(((T.last-9)/3|0)>>1),
 rowLo=()=>T.last<12?-1:-2-((((T.last-9)/3|0)-1)>>1),
 // 숲의 갈래(0 새싹, 1 벚꽃, 2 바다, 3 눈, 4 단풍, 5 라벤더, 6 귤, 7 언덕)
 thk=f=>(f-1)%THN,
-TWN='ふたば さくら 貝がら 雪の花 もみじ ラベンダー みかん ひつじの こけ いちご まきがいの わた雪 どんぐり ぶどう ゆず わたの しろつめくさ もも なみの つらら くり すみれ レモン たんぽぽの えんどう さくらんぼ すなの こなゆき かぼちゃ あじさい きんかん そよかぜの よもぎ ばら しずくの しもばしら やきぐり ライラック グレープフルーツ くもの'.split(' ');
+TWN='ふたば さくら 貝がら 雪の​花 もみじ ラベンダー みかん ひつじの こけ いちご まきがいの わた​雪 どんぐり ぶどう ゆず わたの しろつめくさ もも なみの つらら くり すみれ レモン たんぽぽの えんどう さくらんぼ すなの こなゆき かぼちゃ あじさい きんかん そよかぜの よもぎ ばら しずくの しもばしら やきぐり ライラック グレープフルーツ くもの'.split(' ');
 const THM=[
  {g:'#C9DFA6',v:'#B7D08F',t:['#8FB86A','#A5C77E','#E9A7B0'],f:['#ffffff','#F7A6AE']},
  {g:'#DCE6B4',v:'#CAD79B',t:['#F2AFC0','#F7C6D0','#A5C77E'],f:['#F7A6AE','#ffffff']},
@@ -425,18 +425,18 @@ async function api(p,b,raw,ms=12000){
  return j
 }
 // 코코가 멈춘 까닭. 채팅, 정보원, 막힌 단 방법이 같은 말을 쓴다
-const cocoNo=(k,n,d)=>k=='bad'||k=='foul'?`ココが止めました。人を傷つける言葉は載せられません${n?`。あと${n}回で7日間お休みになります`:''}`:k=='adult'?`ココが止めました。性的な言葉は載せられません${n?`。あと${n}回で7日間お休みになります`:''}`:k=='ad'?'ココが止めました。広告は載せられません':k=='link'?'ココが止めました。リンクや連絡先は載せられません':k=='spam'?'ココが止めました。同じ言葉をくり返しています':k=='mute'?`きつい言葉が続いたので、ココが${d||7}日間お休みにしました`:'';
+const cocoNo=(k,n,d)=>k=='bad'||k=='foul'?`ココが​止めました。​人を​傷つける​言葉は​載せられません​${n?`。​あと​${n}回で​7日間お休みに​なります`:''}`:k=='adult'?`ココが​止めました。​性的な​言葉は​載せられません​${n?`。​あと​${n}回で​7日間お休みに​なります`:''}`:k=='ad'?'ココが​止めました。​広告は​載せられません':k=='link'?'ココが​止めました。​リンクや​連絡先は​載せられません':k=='spam'?'ココが​止めました。​同じ言葉を​くり返しています':k=='mute'?`きつい​言葉が​続いたので、​ココが​${d||7}日間お休みにしました`:'';
 const oops=e=>e.message=='other'?0:(hap('no'),toast)({
- name:'もう使われている名前です。ほかの名前はどうですか？',
- once:'名前は1回だけ変えられます',
- net:'森につながりません。インターネットを確認してください',
- slow:'少しゆっくりめに。しばらくしてからもう一度どうぞ',
- none:'この家はいま空いています',
- setup:'森を準備しています。少しあとに来てください',
+ name:'もう​使われている​名前です。​ほかの​名前はどうですか？',
+ once:'名前は​1回だけ変えられます',
+ net:'森につながりません。​インターネットを​確認してください',
+ slow:'少しゆっくりめに。​しばらくしてからもう​一度どうぞ',
+ none:'この​家はいま空いています',
+ setup:'森を​準備しています。​少しあとに​来てください',
  full:'森がいっぱいです',
- login:'もう一度ログインしてください',
- busy:'森が少し混みあっています。しばらくしてからもう一度どうぞ'
-}[e.message]||'うまくいきませんでした。もう一度やってみませんか？');
+ login:'もう​一度ログインしてください',
+ busy:'森が​少し混みあっています。​しばらくしてからもう​一度どうぞ'
+}[e.message]||'うまくいきませんでした。​もう​一度やってみませんか？');
 /* 내 집에 걸 작품 */
 const hangs=()=>{
  const l=S.projects.filter(p=>p.status!='wait'&&p.status!='plan');
@@ -1534,7 +1534,7 @@ function twDraw(now){
    ]);
    lab.push([fkN(h)+'の家',l.x,l.y+18,15,me?'#C24D6B':'#FFFAF5',me?'#fff':'#5A3650']);
    if(h.bot)lab.push(['ココの住民',l.x,l.y-4,10.5,'#F9DB92','#5A3650']);
-   else if(nbIs(h))lab.push(['新しいご近所さん',l.x,l.y-4,10.5,'#F9DB92','#5A3650']);
+   else if(nbIs(h))lab.push(['新しい​ご近所さん',l.x,l.y-4,10.5,'#F9DB92','#5A3650']);
    if(lit){const q=HDW[ho]||HDW[0];glow.push([l.x+q[0]*.94,l.y+q[1]*.94,50])}
    if(!me&&!h.rest&&!LV.m.has(h.id)&&!T.camps.l.some(q=>q.some(v=>v.i==h.id))&&!(T.camp!=null&&T.pp?.some(v=>v.id==h.id))){
     const d=stand(f,s),
@@ -1814,7 +1814,7 @@ function doorMv(d,out){
  v.className='twv';
  v.style.cssText=nt?'--fd:#4A3550;color:#FFF1DC':'--fd:#FFF1DC;color:#6b3a4a';
  // 방을 받는 데 오래 걸리면 알려 준다
- if(!out)v.innerHTML='<p>ドアを開けています</p>';
+ if(!out)v.innerHTML='<p>ドアを​開けています</p>';
  c.parentNode.append(v);
  c.style.transformOrigin=`${(d.x-T.cx)*T.u}px ${(d.y-T.cy)*T.u}px`;
  T.dan=[v.animate(out?[{opacity:1},{opacity:0}]:[{opacity:0},{opacity:1}],{duration:out?200:90,delay:out?0:110,fill:'both'})];
@@ -2029,7 +2029,7 @@ function townTab(){
  palN(T.rq);
  twWake();
  if(T.camp!=null)return campUI();
- if(!S.opt.tw){S.opt.tw=1;save();toast('画面を押したままなぞると歩きます。2本の指で拡大します')}
+ if(!S.opt.tw){S.opt.tw=1;save();toast('画面を​押したままなぞると​歩きます。​2本の​指で​拡大します')}
  campsGet()
 }
 /* ---------- 숲 지도, 뜨친 ---------- */
@@ -2046,15 +2046,15 @@ function mpWood([f,n,o]){
  tr=dood(treeA(c,e.t[0],0,1),'mp'+f,{k:.8,h:0}).replace(/<\/?svg[^>]*>/g,''),
  at=(x,y,s,g)=>`<g transform="translate(${x} ${y}) scale(${s})">${g}</g>`,
  cn=T.camps.n[c];
- return`<button data-a="twGo" data-id="${f}" ${f==T.f?'aria-current="true"':''}><svg viewBox="0 0 105 140" aria-hidden="true"><path d="M0 0H105V140H0Z" fill="${e.g}"/>${e.sea?`<path d="M${SEAX/8} 0H105V140H${SEAX/8}Z" fill="#7FC6DC"/><path d="M${SEAX/8} 0q-4 12 0 23t0 24t0 23t0 23t0 24t0 23" fill="none" stroke="#fff" stroke-width="2.500"/>`:''}<path d="${mpRd}" fill="none" stroke="#D9BFA6" stroke-width="13"/><path d="${mpRd}" fill="none" stroke="#FFF6EC" stroke-width="10"/>${at(18,57,.36,tr)}${at(35,34,.26,tr)}${at(e.sea?80:79,53,e.sea?.27:.33,doodIn(LAND[c](),'-86 -114 172 126','ml'+c,{k:.8,h:0}))}${at(17,97,.28,tr)}${e.sea?'':at(90,99,.28,tr)}</svg><span><b>${woodN(f)}</b><small>${n?n+'軒':'空いている森'}${cn?`、${CAMPS[c].n.replace(' 広場','')} ${cn}人`:''}</small></span>${o?`<i aria-label="${o}人が編んでいます">${o}</i>`:''}</button>`
+ return`<button data-a="twGo" data-id="${f}" ${f==T.f?'aria-current="true"':''}><svg viewBox="0 0 105 140" aria-hidden="true"><path d="M0 0H105V140H0Z" fill="${e.g}"/>${e.sea?`<path d="M${SEAX/8} 0H105V140H${SEAX/8}Z" fill="#7FC6DC"/><path d="M${SEAX/8} 0q-4 12 0 23t0 24t0 23t0 23t0 24t0 23" fill="none" stroke="#fff" stroke-width="2.500"/>`:''}<path d="${mpRd}" fill="none" stroke="#D9BFA6" stroke-width="13"/><path d="${mpRd}" fill="none" stroke="#FFF6EC" stroke-width="10"/>${at(18,57,.36,tr)}${at(35,34,.26,tr)}${at(e.sea?80:79,53,e.sea?.27:.33,doodIn(LAND[c](),'-86 -114 172 126','ml'+c,{k:.8,h:0}))}${at(17,97,.28,tr)}${e.sea?'':at(90,99,.28,tr)}</svg><span><b>${woodN(f)}</b><small>${n?n+'軒':'空いている森'}${cn?`、​${CAMPS[c].n.replace(' 広場','')} ${cn}人`:''}</small></span>${o?`<i aria-label="${o}人が編んでいます">${o}</i>`:''}</button>`
 }
 // 공원 칸: 네 숲길이 만나는 마당과 큰 나무
 function mpPark(){
  const d=TR.v;
- return`<button data-a="trGo" class="mpp" ${T.f<0?'aria-current="true"':''}><svg viewBox="0 0 105 140" aria-hidden="true">${FOREST.tile.park(mpRd)}</svg><em class="mptr">${trMini()}</em><span><b>大きな木の公園</b>${d&&!d.d?`<small>木の服 ${Math.floor(d.r/d.g*100)}%</small>`:''}</span></button>`
+ return`<button data-a="trGo" class="mpp" ${T.f<0?'aria-current="true"':''}><svg viewBox="0 0 105 140" aria-hidden="true">${FOREST.tile.park(mpRd)}</svg><em class="mptr">${trMini()}</em><span><b>大きな​木の​公園</b>${d&&!d.d?`<small>木の​服 ${Math.floor(d.r/d.g*100)}%</small>`:''}</span></button>`
 }
 // 아직 안 열린 칸: 빽빽한 숲
-const mpWild=f=>`<div class="mpw"><svg viewBox="0 0 105 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${FOREST.tile.wild(f)}</svg><span><b>新しい森の場所</b><small>ご近所が増えると開きます</small></span></div>`;
+const mpWild=f=>`<div class="mpw"><svg viewBox="0 0 105 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${FOREST.tile.wild(f)}</svg><span><b>新しい​森の​場所</b><small>ご近所が​増えると​開きます</small></span></div>`;
 function mpDraw(m){
  const by=new Map((m?.f||[]).map(q=>[q[0],q])),
  a0=rowLo(),
@@ -2066,7 +2066,7 @@ function mpDraw(m){
  h=w&&lot(w.f,w.s),
  cs=[];
  for(let r=a0;r<=a1;r++)for(let c=0;c<COLS;c++){const f=fAt(c,r);cs.push(f<0?mpPark():isWood(f)?mpWood(by.get(f)||[f,0,0]):mpWild(f))}
- smk('map',mapSheet),sheet(`<h2>森の地図</h2><p class="muted mps">${!m?'行きたい所を押すと歩いて行きます。':`行きたい所を押すと歩いて行きます。${m.on?`今${m.on}軒が編んでいます。`:m.bot?`全部で${m.all}軒と、ココの住民${m.bot}軒が暮らしています。`:`全部で${m.all}軒。`}`}</p><div class="mpb2" style="aspect-ratio:${CW*COLS}/${H}"><div class="mpg">${cs.join('')}</div>${h?`<div class="mph" style="${at(h.x,h.y)}" role="img" aria-label="わたしの家"><svg viewBox="-16 -16 32 32"><path d="M-13 0L0-12L13 0H9V12H-9V0Z" fill="#C24D6B" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M-3 12V4H3V12Z" fill="#fff"/></svg></div>`:''}${me?`<div class="mpm" style="${at(me.x,me.y)}" role="img" aria-label="今いる場所">${dFace2()}<b>わたし</b></div>`:''}</div>${w?`<button type="button" class="btn dfx lvh" style="margin-top:14px" data-a="lvHid" aria-pressed="${!S.opt.hid}"><b>歩いている姿を見せる</b><i></i></button>`:''}`);
+ smk('map',mapSheet),sheet(`<h2>森の地図</h2><p class="muted mps">${!m?'行きたい​所を​押すと​歩いて​行きます。':`行きたい​所を​押すと​歩いて​行きます。​${m.on?`今${m.on}軒が​編んでいます。`:m.bot?`全部で​${m.all}軒と、​ココの​住民${m.bot}軒が​暮らしています。`:`全部で​${m.all}軒。`}`}</p><div class="mpb2" style="aspect-ratio:${CW*COLS}/${H}"><div class="mpg">${cs.join('')}</div>${h?`<div class="mph" style="${at(h.x,h.y)}" role="img" aria-label="わたしの家"><svg viewBox="-16 -16 32 32"><path d="M-13 0L0-12L13 0H9V12H-9V0Z" fill="#C24D6B" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M-3 12V4H3V12Z" fill="#fff"/></svg></div>`:''}${me?`<div class="mpm" style="${at(me.x,me.y)}" role="img" aria-label="今いる場所">${dFace2()}<b>わたし</b></div>`:''}</div>${w?`<button type="button" class="btn dfx lvh" style="margin-top:14px" data-a="lvHid" aria-pressed="${!S.opt.hid}"><b>歩いている​姿を​見せる</b><i></i></button>`:''}`);
  mpFix()
 }
 // 내 표시나 집이 숲 이름표에 걸리면 이름표 바로 위로 올린다. 둘이 겹치면 집을 옆으로 민다
@@ -2135,7 +2135,7 @@ row=h=>`<button class="twr" data-a="twIn" data-id="${h.id}">${h.k?faceS(h):''}<s
 const palN=n=>{
  T.rq=n||0;
  const d=$('.twb .rqn');
- if(d){d.hidden=!T.rq;d.textContent=T.rq>9?'9+':T.rq||'';d.closest('button').setAttribute('aria-label',T.rq?`編みとも、届いた申請${T.rq}件`:'編みとも')}
+ if(d){d.hidden=!T.rq;d.textContent=T.rq>9?'9+':T.rq||'';d.closest('button').setAttribute('aria-label',T.rq?`編みとも、​届いた​申請${T.rq}件`:'編みとも')}
 };
 // 뜨친이 몇인지. 칭호와 방 가구가 이 수를 본다(S.fr는 뜨친이 생기기 전에 담아 둔 집이라 늘지 않는다)
 const palCnt=n=>{if(n==null||n===S.pn)return;S.pn=n;save()};
@@ -2146,7 +2146,7 @@ async function palsDraw(){
  let d;
  try{d=S.town?await api('pals'):{fr:[],rq:[],sent:[]}}catch(e){
   if(e.message=='none')d={fr:[],rq:[],sent:[]};
-  else{b.innerHTML='<p class="muted" style="margin-top:16px">編みともを読み込めませんでした。</p><button class="btn" data-a="twPals">もう一度読み込む</button>';return}
+  else{b.innerHTML='<p class="muted" style="margin-top:16px">編みともを​読み込めませんでした。</p><button class="btn" data-a="twPals">もう​一度読み込む</button>';return}
  }
  if(!b.isConnected||b.dataset.q)return;
  palN(d.rq.length+(d.pt||[]).length);
@@ -2154,34 +2154,34 @@ async function palsDraw(){
  const on=new Set([...d.fr,...d.rq,...d.sent].map(h=>h.id)),old=(S.fr||[]).filter(q=>!on.has(q.id)&&q.id!=S.town?.id);
  if(old.length!=(S.fr||[]).length){S.fr=old;save()}
  const L=(t,l,f)=>l.length?`<p class="pl">${t}</p>${l.map(f).join('')}`:'';
- b.innerHTML=L(`届いた編み図 ${(d.pt||[]).length}`,d.pt||[],shRow)+L(`届いた申請 ${d.rq.length}`,d.rq,h=>palRow(h,[['yes','承認','main'],['no','ことわる']]))+L(`編みとも ${d.fr.length}人`,d.fr,h=>palRow(h,[]))+L('送った申請',d.sent,h=>palRow(h,[['undo','取り消す']]))+L('前に保存した家',old.slice(0,30),h=>palRow({...h,k:''},[['ask','申請']]))||`<div class="bde"><b>まだ編みともがいません</b><p>${S.town?'名前でさがすか、遊びに行った家で編みともの申請を送ってみてください。':'家を建てると、編みとも申請をやりとりできます。'}</p></div>`;
+ b.innerHTML=L(`届いた​編み図 ${(d.pt||[]).length}`,d.pt||[],shRow)+L(`届いた​申請 ${d.rq.length}`,d.rq,h=>palRow(h,[['yes','承認','main'],['no','ことわる']]))+L(`編みとも ${d.fr.length}人`,d.fr,h=>palRow(h,[]))+L('送った申請',d.sent,h=>palRow(h,[['undo','取り消す']]))+L('前に保存した家',old.slice(0,30),h=>palRow({...h,k:''},[['ask','申請']]))||`<div class="bde"><b>まだ​編みともがいません</b><p>${S.town?'名前でさがすか、​遊びに​行った​家で​編みともの​申請を​送ってみてください。':'家を​建てると、​編みとも​申請を​やりとりできます。'}</p></div>`;
  fillImgs(b)
 }
 async function palsSheet(){
- smk('pal',palsSheet),sheet(`<h2>編みとも</h2><form data-tw="find" class="cf"><input name="q" maxlength="8" placeholder="名前で探す" aria-label="編みともの名前" autocomplete="off"><button class="btn main">探す</button></form><div id="twl" class="pals" aria-live="polite"><p class="muted" style="margin-top:16px">だれがいるか見ています</p></div>${S.town?'<button class="btn" style="width:100%;margin-top:16px" data-a="twInv">友だちをとなりの家に呼ぶ</button>':''}`);
+ smk('pal',palsSheet),sheet(`<h2>編みとも</h2><form data-tw="find" class="cf"><input name="q" maxlength="8" placeholder="名前で探す" aria-label="編みともの名前" autocomplete="off"><button class="btn main">探す</button></form><div id="twl" class="pals" aria-live="polite"><p class="muted" style="margin-top:16px">だれがいるか​見ています</p></div>${S.town?'<button class="btn" style="width:100%;margin-top:16px" data-a="twInv">友だちを​となりの​家に​呼ぶ</button>':''}`);
  await palsDraw()
 }
-const FKNM=['そでちゃん','いとの木','あみかけ','ぼうしの家のどんぐり','あみばりねずみ','のこり糸','のんびりさん'],
+const FKNM=['そでちゃん','いとの木','あみかけ','ぼうしの​家のどんぐり','あみばりねずみ','のこり糸','のんびりさん'],
 fkN=h=>h.bot&&LANG!='ko'&&FKNM[h.bot-1]||h.n;
 const FOLKT=[
- 'そでちゃんは一日に数段だけ編みます。ゆっくりでも毎日編みます。だから、そでがどんどん長くなります。',
- 'いとの木は気に入らないとほどいて編み直します。だから段がときどき減ります。',
- 'あみかけは、まだ編みかけです。色が大好きで、作品ごとに色が違います。',
- 'ぼうしの家のどんぐりは、昼はぼうしの中でうとうと、夜に編みます。',
- 'あみばりねずみは習ったばかり。ふくれっつらでコースターばかり編みます。',
- 'のこり糸は巣から空を見て、つい考えごとをします。それでも最後まで編みます。',
- 'のんびりさんは、おうちを背負って歩きます。とっても長いマフラーを一日に二段ずつ編みます。急いだことは一度もありません。'
+ 'そでちゃんは​一日に​数段だけ編みます。​ゆっくりでも​毎日編みます。​だから、​そでがどんどん​長くなります。',
+ 'いとの​木は​気に​入らないとほどいて​編み直します。​だから​段がときどき減ります。',
+ 'あみかけは、​まだ​編みかけです。​色が​大好きで、​作品ごとに​色が​違います。',
+ 'ぼうしの​家のどんぐりは、​昼はぼうしの​中でうとうと、​夜に​編みます。',
+ 'あみばりねずみは​習ったばかり。​ふくれっつらで​コースターばかり編みます。',
+ 'のこり糸は​巣から​空を​見て、​つい​考えごとを​します。​それでも​最後まで​編みます。',
+ 'のんびりさんは、​おうちを​背負って​歩きます。​とっても​長い​マフラーを​一日に​二段ずつ編みます。​急いだことは​一度も​ありません。'
 ],
 FKN='ココの住民',
-FKC='ココが連れてきた住民です。人ではなく、決まったとおりに動きます。',
-palTx={0:['編みとも申請を送る','main','ask'],1:['編みともです','on','cut'],2:['申請済み、取り消す','','undo'],3:['編みとも申請を承認する','main','yes']};
+FKC='ココが​連れてきた​住民です。​人ではなく、​決まったとおりに​動きます。',
+palTx={0:['編みとも​申請を​送る','main','ask'],1:['編みともです','on','cut'],2:['申請済み、​取り消す','','undo'],3:['編みとも​申請を​承認する','main','yes']};
 async function palDo(m,id,n){
  const r=await api('pal',{to:id,m});
  S.fr=(S.fr||[]).filter(q=>q.id!=id);
  save();
  if(m=='yes'||m=='no')palN(Math.max(0,(T.rq||0)-1));
  if(r.pal==1)palCnt((S.pn||0)+1);else if(m=='cut')palCnt(Math.max(0,(S.pn||0)-1));
- toast(r.pal==1?`${n?n+' さんと ':''}編みともになりました`:m=='ask'?'申請を送りました。承認されると編みともになります':m=='no'?'申請を消しました':m=='undo'?'申請を取り消しました':'編みともを解除しました');
+ toast(r.pal==1?`${n?n+' さんと ':''}編みともになりました`:m=='ask'?'申請を​送りました。​承認されると​編みともに​なります':m=='no'?'申請を​消しました':m=='undo'?'申請を​取り消しました':'編みともを​解除しました');
  return r.pal
 }
 document.addEventListener('submit',async e=>{
@@ -2196,21 +2196,21 @@ document.addEventListener('submit',async e=>{
    const r=await api('find?q='+encodeURIComponent(q)),b=$('#twl');
    if(!b)return;
    b.dataset.q=1;
-   b.innerHTML=r.l.length?r.l.map(row).join(''):'<p class="muted" style="margin-top:16px">その名前の人はまだいません。</p>';
+   b.innerHTML=r.l.length?r.l.map(row).join(''):'<p class="muted" style="margin-top:16px">その​名前の​人は​まだいません。</p>';
    fillImgs(b)
   }
   if(k=='join'){const b=$('button.main',e.target);b.disabled=true;try{await moveIn(d.n.trim()||'編みとも',d.o)}finally{b.disabled=false}}
   if(k=='name'){
    const n=d.n.trim(),b=$('button.main',e.target),no=t=>{$('#nmm').textContent=t;hap('no')};
-   if(!n)return no('新しい名前を書いてください');
-   if(n==S.town.n)return no('いまの名前と同じです');
+   if(!n)return no('新しい​名前を​書いてください');
+   if(n==S.town.n)return no('いまの​名前と​同じです');
    b.disabled=true;
    try{
     const r=await api('name?q='+encodeURIComponent(n));
     if(!r.left)return nameSheet();
-    if(r.bad)return no('この名前は使えません。別の名前を書いてください');
+    if(r.bad)return no('この​名前は​使えません。​別の​名前を​書いてください');
     if(r.taken)return no(takenT(r));
-    if(b.dataset.n!=r.n){b.dataset.n=r.n;b.textContent=`${jo(r.n,'に','に')}変える`;$('#nmm').textContent='使えます！一度変えると、もう変えられません。';return}
+    if(b.dataset.n!=r.n){b.dataset.n=r.n;b.textContent=`${jo(r.n,'に','に')}変える`;$('#nmm').textContent='使えます！​一度変えると、​もう​変えられません。';return}
     const q=await api('put',{n:r.n});
     S.town.n=q.n;
     save();
@@ -2218,7 +2218,7 @@ document.addEventListener('submit',async e=>{
     hap('ok');
     close();
     render();
-    toast(`これからは${q.n}の家です`)
+    toast(`これからは​${q.n}の​家です`)
    }finally{b.disabled=false}
   }
  }catch(x){oops(x)}
@@ -2226,19 +2226,19 @@ document.addEventListener('submit',async e=>{
 function roofs(v){
  return`<div class="pick roofs">${ROOF.map(c=>`<label><input type="radio" name="o" value="${c}" ${c==v?'checked':''}><svg viewBox="-66 -152 132 168" width="62">${hutS(c,1,S.ho).replace(/<\/?svg[^>]*>/g,'')}</svg></label>`).join('')}</div>`
 }
-const mvSheet=(f,s)=>sheet(`<h2>ここに引っ越しますか？</h2><p class="muted">${woodN(f)}の空き地に、家をまるごと移します。かざった作品とプレゼント、編みともはそのままついてきます。</p><button class="btn main" style="width:100%;margin-top:6px" data-a="mvHere" data-id="${f}.${s}">ここに引っ越す</button>`);
-const takenT=r=>`もう使われている名前です。「${r.s}」はどうですか？`;
+const mvSheet=(f,s)=>sheet(`<h2>ここに​引っ越しますか？</h2><p class="muted">${woodN(f)}の​空き地に、​家を​まるごと​移します。​かざった​作品と​プレゼント、​編みともは​そのままついてきます。</p><button class="btn main" style="width:100%;margin-top:6px" data-a="mvHere" data-id="${f}.${s}">ここに引っ越す</button>`);
+const takenT=r=>`もう​使われている​名前です。​「${r.s}」はどうですか？`;
 async function nameSheet(){
  if(!S.town)return joinSheet();
  let r;
- try{r=await api('name')}catch(e){return oops(e)}sheet(r.left?`<h2>名前を変える</h2><p class="muted">あみもりでの呼び名です。1回だけ変えられます。</p><form data-tw="name"><label class="dn"><span class="pl">新しい名前</span><input name="n" maxlength="8" required value="${esc(S.town.n)}" autocomplete="off" enterkeyhint="done"></label><p class="nmm" id="nmm" role="status"></p><button class="btn main wd">この名前が使えるか確認</button></form>`:`<h2>名前を変える</h2><p>いまの名前は<b>${esc(S.town.n)}</b>${jo(S.town.n,'です','です').slice(S.town.n.length)}。名前は1回だけ変えられるので、もう変えられません。</p><button class="btn main wd" data-a="close">わかりました</button>`)
+ try{r=await api('name')}catch(e){return oops(e)}sheet(r.left?`<h2>名前を変える</h2><p class="muted">あみもりでの​呼び名です。​1回だけ変えられます。</p><form data-tw="name"><label class="dn"><span class="pl">新しい名前</span><input name="n" maxlength="8" required value="${esc(S.town.n)}" autocomplete="off" enterkeyhint="done"></label><p class="nmm" id="nmm" role="status"></p><button class="btn main wd">この​名前が​使えるか​確認</button></form>`:`<h2>名前を変える</h2><p>いまの​名前は<b>${esc(S.town.n)}</b>${jo(S.town.n,'です','です').slice(S.town.n.length)}。​名前は​1回だけ変えられるので、​もう​変えられません。</p><button class="btn main wd" data-a="close">わかりました</button>`)
 }
 document.addEventListener('input',e=>{
  const f=e.target.closest?.('form[data-tw=name]');
  if(!f)return;
  const b=$('button.main',f);
  delete b.dataset.n;
- b.textContent='この名前が使えるか確認';
+ b.textContent='この​名前が​使えるか​確認';
  $('#nmm').textContent=''
 });
 async function moveIn(n,o){
@@ -2256,7 +2256,7 @@ async function moveIn(n,o){
  jump(r.f,r.s);
  render();
  nav();
- toast(`${woodN(r.f)}に家ができました。画面を押したままなぞると歩きます`);
+ toast(`${woodN(r.f)}に​家ができました。​画面を​押したままなぞると​歩きます`);
  S.opt.tw=1;
  save();
  twSync(1)
@@ -2264,7 +2264,7 @@ async function moveIn(n,o){
 function joinSheet(at){
  T.jat=Array.isArray(at)?at:null;
  const l=hangs();
- sheet(`<h2>あみもりに引っ越す</h2><form data-tw="join"><label class="dn"><span class="pl">編みともが呼ぶ名前</span><input name="n" maxlength="8" autocomplete="off" placeholder="本名ではなくニックネームで" value="${esc(S.me.name||'')}" required></label><p class="pl">家の色</p>${roofs(S.roof||ROOF[0])}<p class="muted">引っ越してくると、ニックネーム、もぞっこ、かざった作品${l.length?` ${l.length}個`:''}の名前と段数、編んだ時間、毛糸、針、そしていま編んでいるかどうかが、あみもりに来ただれにでも見えます。写真は別にオンにするまで見えません。あみもりから引っ越すと、これらはすべて消えます。</p><button class="btn main" style="width:100%">ここに引っ越す</button></form><button type="button" class="lkp" data-a="acIn">もうアカウントがあります</button>`)
+ sheet(`<h2>あみもりに​引っ越す</h2><form data-tw="join"><label class="dn"><span class="pl">編みともが​呼ぶ名前</span><input name="n" maxlength="8" autocomplete="off" placeholder="本名ではなくニックネームで" value="${esc(S.me.name||'')}" required></label><p class="pl">家の色</p>${roofs(S.roof||ROOF[0])}<p class="muted">引っ越してくると、​ニックネーム、​もぞっこ、​かざった​作品${l.length?` ${l.length}個`:''}の​名前と​段数、​編んだ​時間、​毛糸、​針、​そしていま編んでいるかどうかが、​あみもりに​来ただれにでも​見えます。​写真は​別に​オンにするまで​見えません。​あみもりから​引っ越すと、​これらはすべて​消えます。</p><button class="btn main" style="width:100%">ここに引っ越す</button></form><button type="button" class="lkp" data-a="acIn">もう​アカウントが​あります</button>`)
 }
 /* ---------- 집 안 전시관 ---------- */
 let HS=null;
@@ -2344,13 +2344,13 @@ async function hsGet(id,pre){
  h.at=Date.now();
  return pre?h:HS=h
 }
-const GDONE='<div class="rfg ok"><p>今日の贈りものは届けました。</p></div>';
+const GDONE='<div class="rfg ok"><p>今日の​贈りものは​届けました。</p></div>';
 // walk: 문으로 걸어 들어온 때. {hand: 누르고 있던 손가락}
 async function house(id,bk,walk){
  const in0=!walk&&HS?.id==id&&$('#sheet').open&&!!($('#sheet .rf .rfs')||$('#rfbg'));
  let h=bk&&HS?.id==id&&Date.now()-HS.at<3e5?HS:null;
  if(!h){
-  if(!in0)smk('hs',()=>house(id,1)),sheet('<div class="rf rfl" style="--fd:'+(rfNt()?'#4A3550':'#FFF1DC')+'"><h2>トントン</h2><p class="muted">ドアを開けています</p></div>');
+  if(!in0)smk('hs',()=>house(id,1)),sheet('<div class="rf rfl" style="--fd:'+(rfNt()?'#4A3550':'#FFF1DC')+'"><h2>トントン</h2><p class="muted">ドアを​開けています</p></div>');
   const k=shK;
   try{h=await hsGet(id)}catch(e){if(shK!=k||!$('#sheet').open)return;if(!in0&&(!bk||HS?.id!=id)){close();return oops(e)}h=HS}
   if(!$('#sheet').open||shK!=k)return;
@@ -2363,7 +2363,7 @@ async function house(id,bk,walk){
  if(mine){S.town.n=h.n;S.town.gs=h.cnt.reduce((a,b)=>a+b,0);save();twDot(T.gift=S.town.gs)}
  const fr=palTx[h.pal||0],tot=h.cnt.reduce((a,b)=>a+b,0),RM=sqHtml(h,!mine,in0);
  const gf=!mine&&!!S.town;
- smk('hs',()=>house(HS.id,1)),sheet(`<div class="${rfCl(h)}" tabindex="-1" autofocus style="${rfVar(h)}">${RM}<div class="tw1"><h2>${esc(fkN(h))}の部屋</h2>${h.bot?'<small>ココの住民</small>':''}${ttlTag(mine?S.tt?.on:h.tt)}</div>${h.hid?'<p class="rfw">通報が何度かあったため、いまは自分にだけ見えます。</p>':''}${mine?`<button class="cob" data-a="hsMore" aria-label="家の管理">${ic('hut')}</button>`:h.bot||!S.town?'':`<button class="cob" data-a="hsMore" aria-label="もっと見る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h.1M12 12h.1M18.5 12h.1" stroke-width="3.6"/></svg></button>`}${h.bot?'<div class="rfh" id="sqh" role="note" hidden><p><b class="fkt">'+FKN+'</b> '+(FOLKT[h.bot-1]||'')+' '+FKC+'</p></div>':''}${gf?h.sent?GDONE:`<div class="rfg"><p class="pl">ドアの前にプレゼントを置いていく</p><div class="gifts">${GIFT.map((g,i)=>`<button data-a="twGift" data-id="${i}">${giftSvg(i)}<small>${g}</small></button>`).join('')}</div></div>`:''}<div class="twb">${mine?`${tkOn()&&S.town?`<button class="fb fbt" data-a="rfTalk" aria-label="話す">${ic('talk')}</button>`:''}`:`<button class="fb rfx" data-a="close">${ic('up')}外へ</button>${S.town?h.bot||h.pal==1?'':`<button class="fb ${fr[1]=='main'?'pri':'sub'}" data-a="twFr">${fr[0]}</button>`:`<button class="fb pri" data-a="twJoin" data-id="${h.id}">このとなりに引っ越す</button>`}`}</div></div>`);
+ smk('hs',()=>house(HS.id,1)),sheet(`<div class="${rfCl(h)}" tabindex="-1" autofocus style="${rfVar(h)}">${RM}<div class="tw1"><h2>${esc(fkN(h))}の部屋</h2>${h.bot?'<small>ココの住民</small>':''}${ttlTag(mine?S.tt?.on:h.tt)}</div>${h.hid?'<p class="rfw">通報が​何度かあったため、​いまは​自分にだけ見えます。</p>':''}${mine?`<button class="cob" data-a="hsMore" aria-label="家の管理">${ic('hut')}</button>`:h.bot||!S.town?'':`<button class="cob" data-a="hsMore" aria-label="もっと見る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h.1M12 12h.1M18.5 12h.1" stroke-width="3.6"/></svg></button>`}${h.bot?'<div class="rfh" id="sqh" role="note" hidden><p><b class="fkt">'+FKN+'</b> '+(FOLKT[h.bot-1]||'')+' '+FKC+'</p></div>':''}${gf?h.sent?GDONE:`<div class="rfg"><p class="pl">ドアの​前に​プレゼントを​置いていく</p><div class="gifts">${GIFT.map((g,i)=>`<button data-a="twGift" data-id="${i}">${giftSvg(i)}<small>${g}</small></button>`).join('')}</div></div>`:''}<div class="twb">${mine?`${tkOn()&&S.town?`<button class="fb fbt" data-a="rfTalk" aria-label="話す">${ic('talk')}</button>`:''}`:`<button class="fb rfx" data-a="close">${ic('up')}外へ</button>${S.town?h.bot||h.pal==1?'':`<button class="fb ${fr[1]=='main'?'pri':'sub'}" data-a="twFr">${fr[0]}</button>`:`<button class="fb pri" data-a="twJoin" data-id="${h.id}">このとなりに​引っ越す</button>`}`}</div></div>`);
  // 코코 주민 소개는 주민마다 처음 두 번만 뜬다
  const tk='rmb'+h.bot;
  if(h.bot&&(!bk||walk)&&(S.opt[tk]||0)<2){S.opt[tk]=(S.opt[tk]||0)+1;save();rfTip(2)}
@@ -2374,8 +2374,8 @@ function moreSheet(){
  const h=HS;
  if(!h)return;
  smk('hsm',moreSheet);
- if(!h.mine)return sheet(`<h2>${esc(h.n)}さん</h2><div class="grp">${gon('twWalk','家の前へ行く')}${h.pal==1?gon('cutA','編みともをやめる'):''}${RPD.has('h'+h.id)?'':gon('twRep','通報する','おかしな名前や絵があれば知らせてください')}</div>${RPD.has('h'+h.id)?'<p class="muted">通報した家です。</p>':''}<button class="btn" style="width:100%;margin-top:16px" data-a="twBack">部屋へ</button>`);
- sheet(`<h2>家の管理</h2><div class="grp">${gon('ttlOpen','称号をえらぶ',TTL[S.tt?.on]?.n||'編んでいるともらえます')}${gon('dcOpen','家の色と壁紙、庭')}${gon('twHang','壁に飾る作品を選ぶ')}${gon('rmBig','部屋を広げる',rmNxT())}${gon('mvHow','引っ越す',mvPay().length?`完成した作品で${mvPay().length}回引っ越せます`:'作品を完成して写真をのせると引っ越せます')}</div>${h.from?.length?`<p class="pl">もらったプレゼント</p><div class="gfs">${h.from.map(g=>`<span>${giftSvg(g.k)}<small>${esc(g.n)}</small></span>`).join('')}</div>`:''}<button class="btn" style="width:100%;margin-top:16px" data-a="twBack">部屋へ</button>`)
+ if(!h.mine)return sheet(`<h2>${esc(h.n)}さん</h2><div class="grp">${gon('twWalk','家の前へ行く')}${h.pal==1?gon('cutA','編みともを​やめる'):''}${RPD.has('h'+h.id)?'':gon('twRep','通報する','おかしな​名前や​絵があれば​知らせてください')}</div>${RPD.has('h'+h.id)?'<p class="muted">通報した​家です。</p>':''}<button class="btn" style="width:100%;margin-top:16px" data-a="twBack">部屋へ</button>`);
+ sheet(`<h2>家の管理</h2><div class="grp">${gon('ttlOpen','称号をえらぶ',TTL[S.tt?.on]?.n||'編んでいるともらえます')}${gon('dcOpen','家の​色と​壁紙、​庭')}${gon('twHang','壁に​飾る​作品を​選ぶ')}${gon('rmBig','部屋を広げる',rmNxT())}${gon('mvHow','引っ越す',mvPay().length?`完成した​作品で​${mvPay().length}回引っ越せます`:'作品を​完成して​写真を​のせると​引っ越せます')}</div>${h.from?.length?`<p class="pl">もらった​プレゼント</p><div class="gfs">${h.from.map(g=>`<span>${giftSvg(g.k)}<small>${esc(g.n)}</small></span>`).join('')}</div>`:''}<button class="btn" style="width:100%;margin-top:16px" data-a="twBack">部屋へ</button>`)
 }
 /* 작품 하나 보기: 그 집 벽에 걸린 모습, 지금 뜨는 중인지, 단마다 남은 응원 */
 const CHP=[[-62,-58],[66,-30],[-70,8],[70,40],[-46,66],[40,-74],[0,82],[-88,-26]],CHC=['#F2C25B','#F09A9F','#8FBAD6'];
@@ -2392,7 +2392,7 @@ const CHG=[
  'M0 8C-12-1-8-9-3-8Q-1-7.500 0-5Q1-7.500 3-8C8-9 12-1 0 8Z',
  'M-2-8L7-10V3.500A3.200 2.700 0 1 1 5-1V-5.500L0-4.400V5.500A3.200 2.700 0 1 1-2 1Z'
 ];
-const chRow=(c,u)=>`<div class="chw"><svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="19" fill="${CHC[c.k]}"/><path d="${CHG[c.k]}" fill="#fff" transform="scale(1.200)"/></svg><span><b>${CHR[c.k][0]}</b><small>${esc(c.n)}、${c.r}${unT(u)}で、${agoT(c.t)}</small></span></div>`;
+const chRow=(c,u)=>`<div class="chw"><svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="19" fill="${CHC[c.k]}"/><path d="${CHG[c.k]}" fill="#fff" transform="scale(1.200)"/></svg><span><b>${CHR[c.k][0]}</b><small>${esc(c.n)}、​${c.r}${unT(u)}で、​${agoT(c.t)}</small></span></div>`;
 function workSheet(i){
  const h=HS,w=h?.w[i];
  if(!w)return;
@@ -2401,7 +2401,7 @@ function workSheet(i){
  pc=w.r>1&&w.t>=600?w.t/w.r:0,
  kd=WORKS[w.k][0],
  sub=[w.n==kd?'':kd,w.nd,w.y].filter(Boolean).map(esc).join(', ');
- sheet(`<button type="button" class="lkb" data-a="twBack">${esc(fkN(h))}の部屋へ</button><div class="wkh">${workScene(h,w)}</div><h2>${esc(w.n)}</h2><p class="wst${h.on?' on':''}"><i></i>${w.d?'完成した作品です':h.on?`${esc(fkN(h))}さんは今編んでいます`:`${esc(fkN(h))}さんはひと休み中です`}</p><div class="st3"><div><b>${w.r}${LANG=='en'&&w.r==1&&w.u!='cm'?' row':unT(w.u)}</b><small>${w.g&&!w.d?`目標は${w.g}${unT(w.u)}`:w.d?'編み終わりました':'ここまで'}</small></div>${w.t>59?`<div><b>${hm(w.t)}</b><small>編んだ時間</small></div>`:''}${pc?`<div><b>${pc<60?'1分もかかりません':hm(pc)}</b><small>${w.u=='cm'?'1cmにかかる時間':'1段にかかる時間'}</small></div>`:''}</div>${sub?`<p class="muted wsu">${sub}</p>`:''}${w.ph?`<img class="wkp" alt="${esc(w.n)}の写真" src="${API}photo?id=${h.id}&i=${w.i}&v=${w.ph}">`:''}${h.mine||me?'':`<h3>${w.d?'お祝いをつける':`${w.r}${unT(w.u)}に応援をつける`}</h3><div class="chp">${CHR.map((c,k)=>`<button data-a="wkCh" data-id="${i}.${k}"><svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="19" fill="${CHC[k]}"/><path d="${CHG[k]}" fill="#fff" transform="scale(1.200)"/></svg>${c[0]}</button>`).join('')}</div>`}${L.length?`<h3>この作品についた応援 ${L.length}個</h3>${L.slice(0,20).map(c=>chRow(c,w.u)).join('')}`:h.mine?'<p class="muted">遊びに来た人が応援をつけると、段数と一緒にここに残ります。</p>':''}`);
+ sheet(`<button type="button" class="lkb" data-a="twBack">${esc(fkN(h))}の部屋へ</button><div class="wkh">${workScene(h,w)}</div><h2>${esc(w.n)}</h2><p class="wst${h.on?' on':''}"><i></i>${w.d?'完成した​作品です':h.on?`${esc(fkN(h))}さんは​今編んでいます`:`${esc(fkN(h))}さんはひと​休み中です`}</p><div class="st3"><div><b>${w.r}${LANG=='en'&&w.r==1&&w.u!='cm'?' row':unT(w.u)}</b><small>${w.g&&!w.d?`目標は​${w.g}${unT(w.u)}`:w.d?'編み終わりました':'ここまで'}</small></div>${w.t>59?`<div><b>${hm(w.t)}</b><small>編んだ時間</small></div>`:''}${pc?`<div><b>${pc<60?'1分もかかりません':hm(pc)}</b><small>${w.u=='cm'?'1cmにかかる​時間':'1段にかかる​時間'}</small></div>`:''}</div>${sub?`<p class="muted wsu">${sub}</p>`:''}${w.ph?`<img class="wkp" alt="${esc(w.n)}の写真" src="${API}photo?id=${h.id}&i=${w.i}&v=${w.ph}">`:''}${h.mine||me?'':`<h3>${w.d?'お祝いをつける':`${w.r}${unT(w.u)}に​応援を​つける`}</h3><div class="chp">${CHR.map((c,k)=>`<button data-a="wkCh" data-id="${i}.${k}"><svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="19" fill="${CHC[k]}"/><path d="${CHG[k]}" fill="#fff" transform="scale(1.200)"/></svg>${c[0]}</button>`).join('')}</div>`}${L.length?`<h3>この​作品についた​応援 ${L.length}個</h3>${L.slice(0,20).map(c=>chRow(c,w.u)).join('')}`:h.mine?'<p class="muted">遊びに​来た​人が​応援を​つけると、​段数と​一緒に​ここに​残ります。</p>':''}`);
  const m=$('.wkp');
  if(m)m.onerror=()=>m.remove()
 }
@@ -2411,7 +2411,7 @@ function chShow(){
  if(document.hidden||!chQ.length)return;
  const c=chQ.at(-1),n=chQ.length;
  chQ=[];
- toast(n>1?`${c.n}さんたちから、作品に応援が${n}個つきました`:`${c.n}さんが「${c.w}」の${c.r}${unT(c.u)}に応援をつけました：${CHR[c.k]?.[0]||''}`);
+ toast(n>1?`${c.n}さんたちから、​作品に​応援が​${n}個つきました`:`${c.n}さんが​「${c.w}」の​${c.r}${unT(c.u)}に​応援を​つけました：${CHR[c.k]?.[0]||''}`);
  hap('ok');
  hearts()
 }
@@ -2421,7 +2421,7 @@ const pchT=p=>{
  setTimeout(async()=>{
   try{
    const h=await api('house?id='+S.town.id),w=h.w.find(w=>w.i==p.id),e=$('#pch');
-   if(e&&e.dataset.i==p.id&&w?.ch?.length){e.innerHTML=`<h3>この作品についた応援 ${w.ch.length}個</h3>${w.ch.slice(0,20).map(c=>chRow(c,w.u)).join('')}`;paint(e)}
+   if(e&&e.dataset.i==p.id&&w?.ch?.length){e.innerHTML=`<h3>この​作品についた​応援 ${w.ch.length}個</h3>${w.ch.slice(0,20).map(c=>chRow(c,w.u)).join('')}`;paint(e)}
   }catch(x){}
  },30);
  return`<div id="pch" data-i="${p.id}"></div>`
@@ -2439,16 +2439,16 @@ WA.wkCh=async(q,e,el)=>{
   $('#sheet').scrollTop=y;
   hap('win');
   hearts();
-  toast(`${fkN(h)}さんの作品に応援をつけました`)
+  toast(`${fkN(h)}さんの​作品に​応援を​つけました`)
  }catch(x){
   for(const b of document.querySelectorAll('.chp button'))b.disabled=false;
-  x.message=='sent'?toast('さっきつけました。次の応援は3時間後につけられます'):oops(x)
+  x.message=='sent'?toast('さっきつけました。​次の​応援は​3時間後につけられます'):oops(x)
  }
 };
 const hphOn=i=>!!S.hph[i]&&S.hph[i]!==-1;
 function hangSheet(){
  const on=new Set(hangs().map(p=>p.id));
- sheet(`<h2>部屋に飾る作品</h2><p class="muted" style="margin-top:-8px">8点まで飾れます。上の作品から順に壁にかかります。写真をオンにすると、だれでもその写真を見られます。</p>${S.projects.length?[...hangs(),...S.projects.filter(p=>!on.has(p.id))].map(p=>`<div class="twr">${workSvg(kindOf(p),pcol(p))}<span><b>${esc(p.name||WORKS[kindOf(p)][0])}</b><small>${p.status=='done'?'完成':Math.round(p.rows)+U(p)}</small></span><button class="btn ${on.has(p.id)?'on':''}" aria-pressed="${on.has(p.id)}" data-a="twPut" data-id="${p.id}">${on.has(p.id)?'かざり中':'かざる'}</button>${on.has(p.id)&&p.photos?.length?`<button class="btn ${hphOn(p.id)?'on':''}" aria-pressed="${hphOn(p.id)}" data-a="twPh" data-id="${p.id}">写真</button>`:''}</div>`).join(''):'<p class="muted">先に作品をひとつ作ってください。</p>'}<button class="btn main" style="width:100%;margin-top:14px" data-a="twDone">かざり終わり</button>`)
+ sheet(`<h2>部屋に飾る作品</h2><p class="muted" style="margin-top:-8px">8点まで​飾れます。​上の​作品から​順に​壁にかかります。​写真を​オンにすると、​だれでも​その​写真を​見られます。</p>${S.projects.length?[...hangs(),...S.projects.filter(p=>!on.has(p.id))].map(p=>`<div class="twr">${workSvg(kindOf(p),pcol(p))}<span><b>${esc(p.name||WORKS[kindOf(p)][0])}</b><small>${p.status=='done'?'完成':Math.round(p.rows)+U(p)}</small></span><button class="btn ${on.has(p.id)?'on':''}" aria-pressed="${on.has(p.id)}" data-a="twPut" data-id="${p.id}">${on.has(p.id)?'かざり中':'かざる'}</button>${on.has(p.id)&&p.photos?.length?`<button class="btn ${hphOn(p.id)?'on':''}" aria-pressed="${hphOn(p.id)}" data-a="twPh" data-id="${p.id}">写真</button>`:''}</div>`).join(''):'<p class="muted">先に​作品を​ひとつ作ってください。</p>'}<button class="btn main" style="width:100%;margin-top:14px" data-a="twDone">かざり終わり</button>`)
 }
 // 꾸미는 동안은 위에 전시관이 바로 바뀌어 보인다
 let dcH=null;
@@ -2477,7 +2477,7 @@ const hoOk=i=>!i||(i<5?dxN(i-1)>4:uqN()>=CAS),
 hoRow=()=>`<p class="pl">おうちの形</p><div class="dcs hos">${HOUSE.map((n,i)=>{const ok=hoOk(i);return`<button type="button" data-a="hoSet" data-id="${i}" class="${ok?'':'sqno'}" aria-pressed="${(S.ho||0)==i}"><svg viewBox="-66 -152 132 168" aria-hidden="true">${hutS(S.roof||ROOF[0],1,i).replace(/<\/?svg[^>]*>/g,'')}</svg><small>${n}${ok?'':`<br>${i<5?`${dxN(i-1)}/5`:`${uqN()}/${CAS}`} 集めた`}</small></button>`}).join('')}</div>`;
 function decoSheet(){
  const D=dcOf({dc:S.deco});
- sheet(`<div class="dhd"><h2>かざる</h2><div class="hall dch" aria-hidden="true"><div></div></div><button class="x" data-a="close" aria-label="閉じる">×</button>${dcTabs('house')}</div><p class="pl">家の色</p><div id="roofs">${roofs(S.roof||ROOF[0])}</div>${hoRow()}${DECO.map(([n,l],i)=>i==2||i==3?'':`<p class="pl">${n}${i==4?' （外から見えます）':''}</p><div class="dcs">${l.map((t,j)=>`<button data-a="dcSet" data-id="${i}${j}" aria-pressed="${D[i]==j}">${dcSw(i,j)}<small>${t}</small></button>`).join('')}</div>`).join('')}<div class="dcend"><button class="btn main" data-a="dcDone">かざり終わり</button></div>`);
+ sheet(`<div class="dhd"><h2>かざる</h2><div class="hall dch" aria-hidden="true"><div></div></div><button class="x" data-a="close" aria-label="閉じる">×</button>${dcTabs('house')}</div><p class="pl">家の色</p><div id="roofs">${roofs(S.roof||ROOF[0])}</div>${hoRow()}${DECO.map(([n,l],i)=>i==2||i==3?'':`<p class="pl">${n}${i==4?' （外から​見えます）':''}</p><div class="dcs">${l.map((t,j)=>`<button data-a="dcSet" data-id="${i}${j}" aria-pressed="${D[i]==j}">${dcSw(i,j)}<small>${t}</small></button>`).join('')}</div>`).join('')}<div class="dcend"><button class="btn main" data-a="dcDone">かざり終わり</button></div>`);
  dcPrev();
  dcSee()
 }
@@ -2498,21 +2498,21 @@ function twHash(){
 const mvPay=()=>S.projects.filter(p=>p.status=='done'&&p.photos?.length&&!S.mvd?.includes(p.id));
 function mvNeed(){
  const l=S.projects.filter(p=>p.status=='done'&&!p.photos?.length&&!S.mvd?.includes(p.id)).slice(-4).reverse();
- sheet(`<h2>引っ越し代は完成した作品ひとつ</h2><p class="muted">作品をひとつ完成して写真をのせると、1回引っ越せます。作品と写真はそのまま残ります。</p>${l.length?`<p class="pl">写真をのせるだけの作品</p><div class="grp">${l.map(p=>gon('mvPic" data-id="'+p.id,esc(p.name),'完成しました。あとは写真1枚だけ')).join('')}</div>`:`<button class="btn main wd" data-a="mvGo">編みに行く</button>`}`)
+ sheet(`<h2>引っ越し代は​完成した​作品ひとつ</h2><p class="muted">作品を​ひとつ完成して​写真を​のせると、​1回引っ越せます。​作品と​写真は​そのまま残ります。</p>${l.length?`<p class="pl">写真を​のせるだけの​作品</p><div class="grp">${l.map(p=>gon('mvPic" data-id="'+p.id,esc(p.name),'完成しました。​あとは​写真1枚だけ')).join('')}</div>`:`<button class="btn main wd" data-a="mvGo">編みに行く</button>`}`)
 }
 // 신고하기: 이유를 고르고 '신고하기'를 눌러야 들어간다. '다른 이유'는 꼭 적는다. go가 실제로 보낸다
-const RPY=['悪口やいやがらせ','性的または不快な内容','広告や連投','電話番号などの個人情報','そのほか'],RPD=new Set();
+const RPY=['悪口やいやがらせ','性的または​不快な​内容','広告や連投','電話番号などの​個人情報','そのほか'],RPD=new Set();
 let RQP=null;
 function rpSheet(key,nm,x,go){if(!S.town)return joinSheet();RQP={key,nm,x,go,y:-1};rpPage()}
 function rpPage(){
- smk('rp',rpPage),sheet(`<h2>通報する</h2><p class="muted">どんなことが気になりましたか？通報した人のことは相手に知らせません。</p><div class="tkq"><small>${esc(RQP.nm)}</small>${RQP.x?`<p class="rpx">${esc(RQP.x)}</p>`:''}</div><div class="rpl" role="radiogroup" aria-label="通報の理由">${RPY.map((t,i)=>`<button role="radio" aria-checked="${RQP.y==i}" data-a="rpY" data-id="${i}">${t}</button>`).join('')}</div><label class="f"><span id="rpn"></span><textarea id="rpt" maxlength="200" rows="3"></textarea></label><div class="row"><button class="btn" data-a="rpNo">やめる</button><button class="btn main" data-a="rpGo">通報する</button></div>`);
+ smk('rp',rpPage),sheet(`<h2>通報する</h2><p class="muted">どんなことが​気になりましたか？​通報した​人のことは​相手に​知らせません。</p><div class="tkq"><small>${esc(RQP.nm)}</small>${RQP.x?`<p class="rpx">${esc(RQP.x)}</p>`:''}</div><div class="rpl" role="radiogroup" aria-label="通報の理由">${RPY.map((t,i)=>`<button role="radio" aria-checked="${RQP.y==i}" data-a="rpY" data-id="${i}">${t}</button>`).join('')}</div><label class="f"><span id="rpn"></span><textarea id="rpt" maxlength="200" rows="3"></textarea></label><div class="row"><button class="btn" data-a="rpNo">やめる</button><button class="btn main" data-a="rpGo">通報する</button></div>`);
  $('#rpt').value=RQP.t||'';
  $('#rpt').oninput=e=>{RQP.t=e.target.value;rpSet()};
  rpSet()
 }
 function rpSet(){
  document.querySelectorAll('.rpl button').forEach((b,i)=>b.setAttribute('aria-checked',i==RQP.y));
- $('#rpn').textContent=RQP.y==4?'理由を書いてください':'くわしい理由（書かなくても大丈夫です）';
+ $('#rpn').textContent=RQP.y==4?'理由を​書いてください':'くわしい​理由（書かなくても​大丈夫です）';
  $('[data-a=rpGo]').disabled=RQP.y<0||RQP.y==4&&!(RQP.t||'').trim()
 }
 // 두 번 눌러야 하는 단추. 첫 누름에 글이 바뀌고, 한동안 다시 안 누르면 원래 글로 돌아온다. 손이 떨려 겹쳐 눌린 것은 안 친다
@@ -2543,10 +2543,10 @@ Object.assign(WA,{
    T.ask={};
    jump(r.f,r.s);
    townTab();
-   if(coOn()){CO.key='me';coSay('わたしたちの家だ！')}
+   if(coOn()){CO.key='me';coSay('わたしたちの​家だ！')}
    hap(12);
-   toast(`${woodN(r.f)}に引っ越しました`)
-  }catch(x){el.disabled=false;x.message=='taken'?toast('たったいま、ほかの方が引っ越してきました。となりはどうですか？'):oops(x)}
+   toast(`${woodN(r.f)}に​引っ越しました`)
+  }catch(x){el.disabled=false;x.message=='taken'?toast('たったいま、​ほかの​方が​引っ越してきました。​となりはどうですか？'):oops(x)}
  },
  mvGo(){close();tab='home';render();nav()},
  mvPic(i){openP(i)},
@@ -2557,7 +2557,7 @@ Object.assign(WA,{
   if(tab!='town'){tab='town';render();nav()}jump(S.town.f,S.town.s);
   townTab();
   if(free?.length){const q=front(S.town.f,free[0]);go(q.x,q.y)}
-  toast(!free||free.length?'空き地の前に立つと、引っ越しボタンが出ます':'わたしたちの森はいっぱいです。地図からほかの森へ行ってみてください')
+  toast(!free||free.length?'空き地の​前に​立つと、​引っ越しボタンが​出ます':'わたしたちの​森はいっぱいです。​地図からほかの​森へ​行ってみてください')
  },
  dcOpen:decoSheet,
  dcSet(v){
@@ -2570,7 +2570,7 @@ Object.assign(WA,{
   dcPrev(i==3?1:i==2?0:null)
  },
  hoSet(i){
-  if(!hoOk(+i))return toast(+i<5?`ひろったもの図鑑で${jo(HOUSE[+i],'を','を')}の5つをぜんぶ集めると、変えられます`:'めずらしい宝物を4つ集めると、毛糸のお城を建てられます');
+  if(!hoOk(+i))return toast(+i<5?`ひろったもの​図鑑で​${jo(HOUSE[+i],'を','を')}の​5つを​ぜんぶ集めると、​変えられます`:'めずらしい​宝物を​4つ集めると、​毛糸の​お城を​建てられます');
   S.ho=+i;
   save();
   twSoon(3000);
@@ -2609,7 +2609,7 @@ Object.assign(WA,{
  async twFr(q,e,el){
   const h=HS,[,,m]=palTx[h.pal||0];
   if(!S.town)return joinSheet();
-  if(m=='cut'&&!twice(el,'もう一度押すと編みともを解除します'))return;
+  if(m=='cut'&&!twice(el,'もう​一度押すと​編みともを​解除します'))return;
   el.disabled=true;
   try{
    h.pal=await palDo(m,h.id,h.n);
@@ -2618,20 +2618,20 @@ Object.assign(WA,{
    el.textContent=t[0];
    el.className='fb '+(t[1]=='main'?'pri':'sub');
    if(h.pal==1)house(h.id)
-  }catch(x){x.message=='full'?toast('編みともか届いた申請がいっぱいです'):oops(x)}finally{el.disabled=false}
+  }catch(x){x.message=='full'?toast('編みともか​届いた​申請がいっぱいです'):oops(x)}finally{el.disabled=false}
  },
  async palAct(v,e,el){
   const[m,id]=v.split('.');
   if(!S.town)return joinSheet();
   for(const b of el.parentNode.querySelectorAll('.btn'))b.disabled=true;
-  try{await palDo(m,id,m=='yes'?el.parentNode.querySelector('b')?.textContent:'')}catch(x){x.message=='full'?toast('編みともか届いた申請がいっぱいです'):x.message=='none'?toast('その申請はもうありません'):oops(x)}
+  try{await palDo(m,id,m=='yes'?el.parentNode.querySelector('b')?.textContent:'')}catch(x){x.message=='full'?toast('編みともか​届いた​申請がいっぱいです'):x.message=='none'?toast('その​申請は​もうありません'):oops(x)}
   palsDraw()
  },
  async twGift(i,e,el){
   if(el?.disabled)return;
   if(el)el.disabled=true;
   const h=HS,ok=()=>{h.sent=1;const g=$('.rf .rfg');if(HS==h&&g)g.outerHTML=GDONE};
-  try{await api('gift',{to:h.id,g:+i});toast(`${GIFT[i]}を置いてきました`);ok()}catch(e){if(el)el.disabled=false;if(e.message=='sent'){toast('今日はもうプレゼントしました');ok()}else oops(e)}
+  try{await api('gift',{to:h.id,g:+i});toast(`${GIFT[i]}を​置いてきました`);ok()}catch(e){if(el)el.disabled=false;if(e.message=='sent'){toast('今日は​もう​プレゼントしました');ok()}else oops(e)}
  },
  twRep(){const h=HS;rpSheet('h'+h.id,`${h.n}の家`,'',r=>api('report',{to:h.id,...r}))},
  rpY(i){RQP.y=+i;hap('tick');rpSet();if(RQP.y==4)$('#rpt').focus()},
@@ -2640,11 +2640,11 @@ Object.assign(WA,{
   const r=RQP;
   if(el.disabled)return;
   el.disabled=true;
-  try{await r.go({y:r.y,yx:(r.t||'').trim()});RPD.add(r.key);if(RQP==r&&$('.rpl'))bkUp.length?bkGo():close();hap('ok');toast('通報しました。教えてくれてありがとう')}catch(x){el.disabled=false;x.message=='none'?toast('もう消されています'):oops(x)}
+  try{await r.go({y:r.y,yx:(r.t||'').trim()});RPD.add(r.key);if(RQP==r&&$('.rpl'))bkUp.length?bkGo():close();hap('ok');toast('通報しました。​教えてくれてありがとう')}catch(x){el.disabled=false;x.message=='none'?toast('もう​消されています'):oops(x)}
  },
  async twLeave(id,e,el){
   const ac=S.acct;
-  if(!twice(el,'もう一度押すと、家とアカウント、アカウントに保存した記録が消えます'))return;
+  if(!twice(el,'もう​一度押すと、​家と​アカウント、​アカウントに​保存した​記録が​消えます'))return;
   try{
    await api('leave',{});
    S.town=null;
@@ -2659,7 +2659,7 @@ Object.assign(WA,{
    T.ask={};
    T.gift=0;
    render();
-   toast(ac?'アカウントを削除しました。編み物の記録はこのスマホに残っています':'あみもりから引っ越しました。編みものの記録はそのまま残っています')
+   toast(ac?'アカウントを​削除しました。​編み物の​記録は​この​スマホに​残っています':'あみもりから​引っ越しました。​編みものの​記録は​そのまま残っています')
   }catch(x){oops(x)}
  },
  twPut(id){
@@ -2682,7 +2682,7 @@ Object.assign(WA,{
  async twInv(){
   if(!S.town)return joinSheet();
   const u=location.origin+location.pathname+'#v='+S.town.id;
-  if(navigator.share)try{await navigator.share({title:'あみもり',text:`${S.town.n}のとなりの家に遊びに来てね`,url:u});return}catch(e){if(e.name=='AbortError')return}
+  if(navigator.share)try{await navigator.share({title:'あみもり',text:`${S.town.n}のとなりの​家に​遊びに​来てね`,url:u});return}catch(e){if(e.name=='AbortError')return}
   dCopy(u)
  }
 });
@@ -2696,15 +2696,15 @@ const mailAt=async h=>{
  fx('box');
  if(h.id==S.town.id)return mailBox();
  let r=h;
- if(r.pal==null)try{r=await api('house?id='+h.id)}catch(e){return oops(e)}if(r.bot)return toast('ココの住民はメモを受け取りません。おうちに遊びに行ってみてください');
+ if(r.pal==null)try{r=await api('house?id='+h.id)}catch(e){return oops(e)}if(r.bot)return toast('ココの​住民は​メモを​受け取りません。​おうちに​遊びに​行ってみてください');
  if(r.pal==1)return mailWrite(h.id,h.n);
- toast('メモを入れられるのは編みともだけです。まず編みともを申し込んでください');
+ toast('メモを​入れられるのは​編みともだけです。​まず​編みともを​申し込んで​ください');
  house(h.id)
 },
 mlDay=t=>new Date(t).toLocaleDateString(LANG=='ko'?'ko-KR':LANG=='ja'?'ja-JP':'en-US',{month:'short',day:'numeric'});
 async function mailBox(){
  smk('mlb',mailBox);
- sheet('<h2>ポスト</h2><p class="muted">メモを取り出しています</p>');
+ sheet('<h2>ポスト</h2><p class="muted">メモを​取り出しています</p>');
  const k=shK;
  let r;
  try{r=await api('mail',{})}catch(e){if(shK==k)close();return oops(e)}
@@ -2712,12 +2712,12 @@ async function mailBox(){
  T.ml=0;
  const B=new Set((S.blk||[]).map(q=>q.i));
  MLL=r.l.filter(q=>!B.has(q.id));
- fmTick(),smk('mlb',mailBox),sheet(`<h2>ポスト</h2><p class="muted">編みともとココの住民が入れていったメモです。自分だけが見られます。</p>${MLL.length?MLL.map(q=>`<div class="mlr ${q.pal?'pl':'gn'}${q.nw?' nw':''}"><b>${esc(q.n)}</b><small>${mlDay(q.t)}</small>${q.nw?'<i class="mln" role="img" aria-label="新しい手紙">N</i>':''}<p>${esc(q.s)}</p><div>${q.pal?`<button class="btn mly" data-a="mlTo" data-id="${q.id}">返事を書く</button>`:''}<button class="btn mlx" data-a="mlDel" data-id="${q.k}">捨てる</button></div></div>`).join(''):S.fm?.l?.length?'':`<div class="mle">${mbxE}<p class="muted">まだメモがありません。編みともの家の前のポストを押すとメモを入れられます。</p></div>`}${fmList()}`)
+ fmTick(),smk('mlb',mailBox),sheet(`<h2>ポスト</h2><p class="muted">編みともと​ココの​住民が​入れていった​メモです。​自分だけが​見られます。</p>${MLL.length?MLL.map(q=>`<div class="mlr ${q.pal?'pl':'gn'}${q.nw?' nw':''}"><b>${esc(q.n)}</b><small>${mlDay(q.t)}</small>${q.nw?'<i class="mln" role="img" aria-label="新しい手紙">N</i>':''}<p>${esc(q.s)}</p><div>${q.pal?`<button class="btn mly" data-a="mlTo" data-id="${q.id}">返事を書く</button>`:''}<button class="btn mlx" data-a="mlDel" data-id="${q.k}">捨てる</button></div></div>`).join(''):S.fm?.l?.length?'':`<div class="mle">${mbxE}<p class="muted">まだ​メモが​ありません。​編みともの​家の​前の​ポストを​押すと​メモを​入れられます。</p></div>`}${fmList()}`)
 }
 function mailWrite(id,n){
  MLW={id,n};
  smk('mlw',()=>mailWrite(id,n));
- sheet(`<h2>メモを書く</h2><div class="twr"><span><b>${esc(n)}</b><small>宛先</small></span></div><textarea class="mlt" maxlength="120" rows="4" aria-label="メモの内容" placeholder="応援のひとことを書いてみましょう"></textarea><p class="muted">受け取る人だけが見られます。編みともどうしだけ入れられ、入れる前にココが確認します。</p><button class="btn main wd" data-a="mlSend">ポストに入れる</button>`)
+ sheet(`<h2>メモを書く</h2><div class="twr"><span><b>${esc(n)}</b><small>宛先</small></span></div><textarea class="mlt" maxlength="120" rows="4" aria-label="メモの内容" placeholder="応援のひとことを書いてみましょう"></textarea><p class="muted">受け取る​人だけが​見られます。​編みともどうしだけ入れられ、​入れる​前に​ココが​確認します。</p><button class="btn main wd" data-a="mlSend">ポストに入れる</button>`)
 }
 Object.assign(WA,{
  mlBox(){fx('box');mailBox()},
@@ -2730,11 +2730,11 @@ Object.assign(WA,{
  },
  async mlSend(q,e,el){
   const s=$('#sheet .mlt').value.trim();
-  if(!s)return toast('メモに書く言葉を入れてください');
+  if(!s)return toast('メモに​書く​言葉を​入れてください');
   el.disabled=true;
-  try{await api('mail',{op:'send',to:MLW.id,s});hap('ok');fx('post');close();toast('ポストにメモを入れました')}catch(x){
+  try{await api('mail',{op:'send',to:MLW.id,s});hap('ok');fx('post');close();toast('ポストに​メモを​入れました')}catch(x){
    el.disabled=false;
-   const m={bad:'メモで送れない言葉があります。直してもう一度入れてください',none:'メモは編みともどうしだけ入れられます',slow:'メモをたくさん入れました。少ししてからもう一度入れてください',full:'編みとものポストがいっぱいです。相手がメモを読んだあとで、もう一度入れてください'}[x.message];
+   const m={bad:'メモで​送れない​言葉が​あります。​直してもう​一度入れてください',none:'メモは​編みともどうしだけ入れられます',slow:'メモを​たくさん​入れました。​少ししてからもう​一度入れてください',full:'編みともの​ポストがいっぱいです。​相手が​メモを​読んだあとで、​もう​一度入れてください'}[x.message];
    m?toast(m):oops(x)
   }
  }
@@ -2758,55 +2758,55 @@ function qzBoard(x,d,t){
    실에 매단 꼬리표 모양. 왼쪽 구멍에 실 고리를 꿰었고, 그 옆에 칭호 그림을 수놓은 동그란 천을 붙였다. 지도에서는 이름표 바로 아래에 매달린다. t는 천 색: 0 크림, 1 분홍(천 단), 2 노랑(만 단). 순위가 아니라 실 색이 다른 것뿐이다
    n 이름과 h 얻는 법은 예시 글이니 정한 글로 바꿔 쓰면 된다 */
 const TTL={
- new:{n:'編み物ビギナー',h:'あみもりに引っ越すともらえます'},
- first:{n:'はじめの一段',h:'最初の段を記録するともらえます'},
- steady:{n:'こつこつ編み人',h:'編んだ日が合わせて30日になるともらえます'},
- r100:{n:'百段編み人',h:'合わせて100段編むともらえます'},
- r1000:{n:'千段の職人',h:'合わせて1,000段編むともらえます',t:1},
- r10000:{n:'万段の伝説',h:'合わせて10,000段編むともらえます',t:2},
- owl:{n:'夜編みフクロウ',h:'夜11時すぎに編んだ日が10回でもらえます'},
- dawn:{n:'夜明けの編み人',h:'朝7時前に編んだ日が10回でもらえます'},
- done:{n:'完成の味',h:'作品を一つ完成させるともらえます'},
- octo:{n:'同時進行の達人',h:'作品を五つ同時に編むともらえます'},
- yarn:{n:'毛糸長者',h:'毛糸を20個登録するともらえます'},
- coco:{n:'ココのなかよし',h:'ココの住民と10日いっしょに編むともらえます'},
- pace:{n:'ペースメーカー',h:'ペースを10回計るともらえます'},
- frog:{n:'ほどいた経験者',h:'編んだ段をほどいたことがあるともらえます'},
- pal:{n:'いっしょ編み仲間',h:'いっしょ編みの部屋に入るともらえます'},
- r500:{n:'ガーター編みの働き者',h:'合わせて500段編むともらえます'},
- r5000:{n:'メリヤスの達人',h:'合わせて5,000段編むともらえます',t:1},
- d7:{n:'七日坊主突破',h:'編んだ日が合わせて7日になるともらえます'},
- d100:{n:'百日の奇跡',h:'編んだ日が合わせて100日になるともらえます',t:1},
- d365:{n:'四季の編み人',h:'編んだ日が合わせて365日になるともらえます',t:2},
- day100:{n:'一日百段',h:'一日に100段編むともらえます'},
- day1:{n:'一段の美学',h:'一段だけ編んだ日があるともらえます'},
- long1:{n:'腰のすわった編み人',h:'一度に1時間計って編むともらえます'},
- long3:{n:'時間があっという間',h:'一度に3時間計って編むともらえます'},
- done10:{n:'伏せ止め長者',h:'作品を10個完成させるともらえます',t:1},
- goal:{n:'目標段数達成',h:'目標の段数に届くともらえます'},
- rest3:{n:'眠る編み地コレクター',h:'休んでいる作品が三つあるともらえます'},
- kinds:{n:'編みたいものリスト長者',h:'四種類のものを編むともらえます'},
- parts:{n:'トップダウン設計者',h:'作品をパーツに分けて数えるともらえます'},
- yarn50:{n:'毛糸倉庫の主',h:'毛糸を50個登録するともらえます',t:1},
- edu1:{n:'くさり編み卒業',h:'レッスンを一つ終えるともらえます'},
- eduall:{n:'レッスン完走',h:'レッスンをすべて終えるともらえます',t:1},
- quiz:{n:'編み物はかせ',h:'クイズを全問正解するともらえます'},
- pal1:{n:'はじめての編み友',h:'編み友が一人できるともらえます'},
- pal5:{n:'みんなの編み友',h:'編み友が五人になるともらえます'},
- dex10:{n:'ひろいものコレクター',h:'森で十種類のものを拾うともらえます'},
- tree:{n:'木の服の仕立て屋',h:'編んだ段が中央の木の服になるともらえます'},
- doo:{n:'自分で描いたわたし',h:'キャラクターを自分で描くともらえます'},
- coco30:{n:'ココの家族',h:'ココの住民と30日いっしょに編むともらえます',t:1},
- pace30:{n:'編み物マラソンランナー',h:'ペースを30回計るともらえます'},
- fast:{n:'手がほぐれた日',h:'前の自分の記録より速くなるともらえます'},
- xmas:{n:'サンタの助手',h:'12月24日か25日に編むともらえます'},
- ny:{n:'新年の一目',h:'1月1日に編むともらえます'},
- back:{n:'おかえり編み人',h:'一か月休んでまた編むともらえます'},
- frog10:{n:'思いきりほどく人',h:'一度に10段より多くほどくともらえます'},
- hook:{n:'かぎ針派',h:'かぎ針の作品を編むともらえます'},
- ndl:{n:'棒針派',h:'棒針の作品を編むともらえます'},
- both:{n:'針をえらばない人',h:'かぎ針と棒針の作品を両方編むともらえます'},
- zap:{n:'稲妻の手',h:'1段1分以内のペースが出るともらえます'},
+ new:{n:'編み物ビギナー',h:'あみもりに​引っ越すともらえます'},
+ first:{n:'はじめの一段',h:'最初の​段を​記録するともらえます'},
+ steady:{n:'こつこつ編み人',h:'編んだ​日が​合わせて​30日になるともらえます'},
+ r100:{n:'百段編み人',h:'合わせて​100段編むともらえます'},
+ r1000:{n:'千段の職人',h:'合わせて​1,000段編むともらえます',t:1},
+ r10000:{n:'万段の伝説',h:'合わせて​10,000段編むともらえます',t:2},
+ owl:{n:'夜編みフクロウ',h:'夜11時すぎに​編んだ​日が​10回でもらえます'},
+ dawn:{n:'夜明けの編み人',h:'朝7時前に​編んだ​日が​10回でもらえます'},
+ done:{n:'完成の味',h:'作品を​一つ完成させるともらえます'},
+ octo:{n:'同時進行の達人',h:'作品を​五つ同時に​編むともらえます'},
+ yarn:{n:'毛糸長者',h:'毛糸を​20個登録するともらえます'},
+ coco:{n:'ココのなかよし',h:'ココの​住民と​10日いっしょに​編むともらえます'},
+ pace:{n:'ペースメーカー',h:'ペースを​10回計るともらえます'},
+ frog:{n:'ほどいた経験者',h:'編んだ​段を​ほどいたことがあるともらえます'},
+ pal:{n:'いっしょ編み仲間',h:'いっしょ編みの​部屋に​入るともらえます'},
+ r500:{n:'ガーター編みの​働き者',h:'合わせて​500段編むともらえます'},
+ r5000:{n:'メリヤスの達人',h:'合わせて​5,000段編むともらえます',t:1},
+ d7:{n:'七日坊主突破',h:'編んだ​日が​合わせて​7日になるともらえます'},
+ d100:{n:'百日の奇跡',h:'編んだ​日が​合わせて​100日になるともらえます',t:1},
+ d365:{n:'四季の編み人',h:'編んだ​日が​合わせて​365日になるともらえます',t:2},
+ day100:{n:'一日百段',h:'一日に​100段編むともらえます'},
+ day1:{n:'一段の美学',h:'一段だけ編んだ​日があるともらえます'},
+ long1:{n:'腰のすわった​編み人',h:'一度に​1時間計って​編むともらえます'},
+ long3:{n:'時間があっという間',h:'一度に​3時間計って​編むともらえます'},
+ done10:{n:'伏せ止め長者',h:'作品を​10個完成させるともらえます',t:1},
+ goal:{n:'目標段数達成',h:'目標の​段数に​届くともらえます'},
+ rest3:{n:'眠る​編み地コレクター',h:'休んでいる​作品が​三つあるともらえます'},
+ kinds:{n:'編みたいもの​リスト長者',h:'四種類のものを​編むともらえます'},
+ parts:{n:'トップダウン設計者',h:'作品を​パーツに​分けて​数えるともらえます'},
+ yarn50:{n:'毛糸倉庫の主',h:'毛糸を​50個登録するともらえます',t:1},
+ edu1:{n:'くさり編み卒業',h:'レッスンを​一つ終えるともらえます'},
+ eduall:{n:'レッスン完走',h:'レッスンを​すべて​終えるともらえます',t:1},
+ quiz:{n:'編み物はかせ',h:'クイズを​全問正解するともらえます'},
+ pal1:{n:'はじめての​編み友',h:'編み友が​一人できるともらえます'},
+ pal5:{n:'みんなの編み友',h:'編み友が​五人になるともらえます'},
+ dex10:{n:'ひろいもの​コレクター',h:'森で​十種類のものを​拾うともらえます'},
+ tree:{n:'木の​服の​仕立て屋',h:'編んだ​段が​中央の​木の​服になるともらえます'},
+ doo:{n:'自分で​描いたわたし',h:'キャラクターを​自分で​描くともらえます'},
+ coco30:{n:'ココの家族',h:'ココの​住民と​30日いっしょに​編むともらえます',t:1},
+ pace30:{n:'編み物マラソンランナー',h:'ペースを​30回計るともらえます'},
+ fast:{n:'手がほぐれた日',h:'前の​自分の​記録より速くなるともらえます'},
+ xmas:{n:'サンタの助手',h:'12月24日か​25日に​編むともらえます'},
+ ny:{n:'新年の一目',h:'1月1日に​編むともらえます'},
+ back:{n:'おかえり編み人',h:'一か​月休んで​また​編むともらえます'},
+ frog10:{n:'思いきりほどく人',h:'一度に​10段より多くほどくともらえます'},
+ hook:{n:'かぎ針派',h:'かぎ針の​作品を​編むともらえます'},
+ ndl:{n:'棒針派',h:'棒針の​作品を​編むともらえます'},
+ both:{n:'針を​えらばない人',h:'かぎ針と​棒針の​作品を​両方編むともらえます'},
+ zap:{n:'稲妻の手',h:'1段1分以内の​ペースが​出るともらえます'},
  turtle:{n:'のんびりカメ',h:'ゆっくりこつこつ編むともらえます'}
 },
 TTLC=[['#FFF4E0','#B98F6B','#D9788C'],['#FBD9DF','#B4667A','#FFFAF0'],['#FBE09A','#A87B2C','#FFFAF0']],
@@ -3000,7 +3000,7 @@ const TTLG=[
  ['段数',['first','r100','r500','r1000','r5000','r10000','day1','day100','frog','frog10']],
  ['編んだ日と時間',['steady','d7','d100','d365','long1','long3','owl','dawn']],
  ['針と作品',['hook','ndl','both','done','done10','goal','octo','rest3','kinds','parts','yarn','yarn50']],
- ['ペースとレッスン',['pace','pace30','fast','zap','turtle','edu1','eduall','quiz']],
+ ['ペースと​レッスン',['pace','pace30','fast','zap','turtle','edu1','eduall','quiz']],
  ['森と友だち',['new','doo','pal','pal1','pal5','coco','coco30','dex10','tree']],
  ['特別な日',['xmas','ny','back']]
 ],
@@ -3016,7 +3016,7 @@ ttlPick=(me,on,got,G=TTLG)=>{
  }).join('')}`:''}`
 };
 // 새 칭호 알림. body 끝에 넣고 5초쯤 뒤 .bye 를 붙였다가 지운다
-const ttlNew=k=>`<div class="ttln" role="status"><span><small>新しい称号をもらいました</small>${ttlTag(k)}</span><button type="button" class="btn" data-a="ttlSet" data-id="${k}">かざる</button></div>`;
+const ttlNew=k=>`<div class="ttln" role="status"><span><small>新しい​称号を​もらいました</small>${ttlTag(k)}</span><button type="button" class="btn" data-a="ttlSet" data-id="${k}">かざる</button></div>`;
 
 /* ---------- 칭호 얻기: 뜨다 보면 저절로 생기고, 한 번 얻으면 안 사라진다. 벌도 순위도 없다 ---------- */
 const ttlS=()=>S.tt||={got:{},on:'',owl:[],dawn:[]},
@@ -3117,7 +3117,7 @@ function ttlCheck(q){
 }
 Object.assign(WA,{
  ttlOpen(){ttlCheck();ttlPd='';smk('ttl',WA.ttlOpen);sheet(ttlPick(esc(S.town?.n||S.me.name||'わたし'),ttlS().on,ttlGot()))},
- ttlSet(id){const o=ttlS();if(id&&!o.got[id])return;o.on=id||'';o.set=1;save();ttlBye();if(typeof twSoon=='function')twSoon();WA.ttlOpen();toast(id?'称号をつけました':'称号をはずしました')}
+ ttlSet(id){const o=ttlS();if(id&&!o.got[id])return;o.on=id||'';o.set=1;save();ttlBye();if(typeof twSoon=='function')twSoon();WA.ttlOpen();toast(id?'称号を​つけました':'称号を​はずしました')}
 });
 // 마을 정보는 조금 늦게 올 수 있어 몇 번 본다
 for(const t of[2500,9000,30000])setTimeout(()=>{try{if(typeof S=='object'&&S){ttlCheck(!ttlRd);if(ttlRd)moChk();ttlRd=1}}catch(e){}},t);

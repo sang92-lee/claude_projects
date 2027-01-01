@@ -1,7 +1,15 @@
 /* ---------- 단 세기 ---------- */
 let AC;
 // 앱이 안 보일 때 소리 장치를 쉬게 해도 되는가: 알람이 켜져 있거나 화면 끄고 세기·말로 세기 중이면 안 된다
-const acRest=()=>document.hidden&&!(typeof alR!='undefined'&&alR)&&!(typeof AL!='undefined'&&AL.l?.some(a=>a.on))&&!(typeof MD!='undefined'&&MD.on)&&!(typeof VO!='undefined'&&VO.on);
+// 알람이 켜져 있는 동안 소리 장치를 붙잡아 둬야 하는가(alHold). 아이폰·컴퓨터는 손짓 없이는 쉬던 소리 장치를 다시 켤 수 없어서, 울릴 때를 위해 붙잡아 둔다.
+// 안드로이드(앱·크롬)는 울리는 순간 바로 다시 켤 수 있고(ac), 앱이 안 보일 때는 앱이 아니라 폰 알람·알림이 울리므로 붙잡지 않는다.
+// 날마다 울리는 알람 하나 때문에 소리 장치가 내내 켜져 있던 것을 막는다
+const acAnd=/Android/i.test(navigator.userAgent)||!!window.TteuNative?.due,
+alHold=()=>!acAnd&&typeof AL!='undefined'&&!!AL.l?.some(a=>a.on);
+// 알람 가락은 2.7초치 음을 미리 걸어 둔다(alTune 이 끝나는 때를 alE 에 적는다). 그 음이 다 울리기 전에 소리 장치를 쉬게 하면
+// 남은 음이 얼어 있다가 다음 소리가 날 때 튀어나오므로, 그때까지는 쉬게 하지 않는다(끄기를 누른 직후·앱을 내려놓은 직후 포함)
+const alBusy=()=>typeof alE!='undefined'&&performance.now()<alE;
+const acRest=()=>document.hidden&&!(typeof alR!='undefined'&&alR)&&!alBusy()&&!alHold()&&!(typeof MD!='undefined'&&MD.on)&&!(typeof VO!='undefined'&&VO.on);
 const ac=()=>{AC||=new(window.AudioContext||webkitAudioContext)();if(AC.state!='running'&&!acRest())AC.resume();return AC};
 // 앱이 안 보이면 배경 소리와 음악을 멈춘다. 폰이 쉬고 덜 뜨거워진다. 돌아오면 아래 acBack 이 잇는다
 document.addEventListener('visibilitychange',()=>{if(AC&&AC.state=='running'&&acRest())AC.suspend().catch(()=>{})});

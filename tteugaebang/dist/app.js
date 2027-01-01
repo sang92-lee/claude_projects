@@ -273,6 +273,10 @@ pcTick=()=>{
  if(b.textContent!=v)b.textContent=v;
  if(e.classList.contains('on')!=on){e.classList.toggle('on',on);e.querySelector('em').textContent=on?'재는 중':'지난 기록'}
 },
+// 시계 바늘: 재는 동안 0.5초에 한 칸(45도). 방 그리는 박자(rmLoop)가 부른다. 시각으로 정하므로 카드를 다시 그려도 안 튄다.
+// 장면마다 화면을 뒤지면 그게 더 비싸서, 0.5초 칸이 바뀌었거나 카드가 새로 그려졌을(기억한 바늘이 떨어져 나갔을) 때만 찾는다.
+// 카드를 새로 끼운 자리(panel)에서는 pcHand(1) 로 바로 맞춰, 새 바늘이 12시로 한 번 번쩍이지 않게 한다
+pcHand=f=>{const n=Math.floor(Date.now()/500),o=pcHand.e;if(!f&&n==pcHand.n&&(!o||o.isConnected))return;pcHand.n=n;const e=pcHand.e=document.querySelector('.now .pcv .pch');if(!e)return;const k=e.closest('.pcv').classList.contains('on')?n%8:0;if(e._k!==k){e._k=k;e.style.transform=k?`rotate(${k*45}deg)`:''}},
 // 카드 위쪽: 대바늘에 걸린 코와 그 아래로 뜬 두 단. y 는 실 색
 pcNd=y=>{
  const O='#6B3346',v=u=>`M7 ${u+11}C2 ${u+8} 1 ${u+3} 2 ${u-1}C5 ${u} 7 ${u+4} 7 ${u+11}C7 ${u+4} 9 ${u} 12 ${u-1}C13 ${u+3} 12 ${u+8} 7 ${u+11}Z`,
@@ -486,7 +490,15 @@ calPace=(y,m)=>{
 /* ---------- 단 세기 ---------- */
 let AC;
 // 앱이 안 보일 때 소리 장치를 쉬게 해도 되는가: 알람이 켜져 있거나 화면 끄고 세기·말로 세기 중이면 안 된다
-const acRest=()=>document.hidden&&!(typeof alR!='undefined'&&alR)&&!(typeof AL!='undefined'&&AL.l?.some(a=>a.on))&&!(typeof MD!='undefined'&&MD.on)&&!(typeof VO!='undefined'&&VO.on);
+// 알람이 켜져 있는 동안 소리 장치를 붙잡아 둬야 하는가(alHold). 아이폰·컴퓨터는 손짓 없이는 쉬던 소리 장치를 다시 켤 수 없어서, 울릴 때를 위해 붙잡아 둔다.
+// 안드로이드(앱·크롬)는 울리는 순간 바로 다시 켤 수 있고(ac), 앱이 안 보일 때는 앱이 아니라 폰 알람·알림이 울리므로 붙잡지 않는다.
+// 날마다 울리는 알람 하나 때문에 소리 장치가 내내 켜져 있던 것을 막는다
+const acAnd=/Android/i.test(navigator.userAgent)||!!window.TteuNative?.due,
+alHold=()=>!acAnd&&typeof AL!='undefined'&&!!AL.l?.some(a=>a.on);
+// 알람 가락은 2.7초치 음을 미리 걸어 둔다(alTune 이 끝나는 때를 alE 에 적는다). 그 음이 다 울리기 전에 소리 장치를 쉬게 하면
+// 남은 음이 얼어 있다가 다음 소리가 날 때 튀어나오므로, 그때까지는 쉬게 하지 않는다(끄기를 누른 직후·앱을 내려놓은 직후 포함)
+const alBusy=()=>typeof alE!='undefined'&&performance.now()<alE;
+const acRest=()=>document.hidden&&!(typeof alR!='undefined'&&alR)&&!alBusy()&&!alHold()&&!(typeof MD!='undefined'&&MD.on)&&!(typeof VO!='undefined'&&VO.on);
 const ac=()=>{AC||=new(window.AudioContext||webkitAudioContext)();if(AC.state!='running'&&!acRest())AC.resume();return AC};
 // 앱이 안 보이면 배경 소리와 음악을 멈춘다. 폰이 쉬고 덜 뜨거워진다. 돌아오면 아래 acBack 이 잇는다
 document.addEventListener('visibilitychange',()=>{if(AC&&AC.state=='running'&&acRest())AC.suspend().catch(()=>{})});
@@ -1050,9 +1062,12 @@ function fx(k){
 // 마을에서 걸을 때: 통통 뛰는 그림이 땅에 닿는 순간마다 사박
 let fxK=0;
 const fxStep=t=>{const k=Math.floor(t/95/Math.PI);if(k!=fxK){fxK=k;fx('step')}};
-// 아무 소리도 안 나면 소리 장치를 쉬게 해서 배터리를 아낀다. 알람이 켜져 있으면 그대로 둔다
+// 아무 소리도 안 나면 소리 장치를 쉬게 해서 배터리를 아낀다. 알람 때문에 붙잡아 둬야 하는 폰(alHold: 아이폰·컴퓨터)이면 그대로 둔다
 setInterval(()=>{
- if(AC?.state!='running'||sndQ||play.mus||play.amb||play.clk||performance.now()-Math.max(fxL,tkL)<9e3||typeof VO!='undefined'&&VO.on||alR||AL.l?.some(a=>a.on))return;
+ if(AC?.state!='running')return;
+ // 앱이 안 보이는 동안 쉬어도 되게 바뀌었으면(화면 끄고 세기가 끝남 등) 그때 쉰다
+ if(acRest())return void AC.suspend().catch(()=>{});
+ if(sndQ||play.mus||play.amb||play.clk||performance.now()-Math.max(fxL,tkL)<9e3||typeof VO!='undefined'&&VO.on||alR||alBusy()||alHold())return;
  AC.suspend().catch(()=>{})
 },5e3);
 /* ---------- 방 ---------- */
@@ -1142,8 +1157,10 @@ function reply(m){
  ].find(x=>x[0].test(m));
  return pickOne(R?R[1]:[p?`${p.name}, 벌써 ${p.rows}${U(p)}나 됐네요`:'오늘은 뭐 떠볼 거예요?','맞아요 맞아요','오 그렇구나','저도 그 생각 했어요','천천히 떠요, 우리'])
 }
-function chat(who,t,ts=Date.now()){S.chat.push({w:who,t,ts});S.chat=S.chat.slice(-60);save();talk();const b=$('#clog');if(b){b.innerHTML=clog();b.scrollTop=1e6}}
-function gsay(g,t){if(!g)return;chat(g.name,t);say(g.seat,t)}
+// soft: 손님이 지나가며 하는 말(11초마다)은 기록에만 넣고, 저장은 다음 저장 때 같이 한다.
+// 예전에는 그 말 한마디마다 기록 전체를 다시 저장했고, 계정이 있으면 서버 백업까지 올라갔다
+function chat(who,t,ts=Date.now(),soft){S.chat.push({w:who,t,ts});S.chat=S.chat.slice(-60);if(!soft)save();talk();const b=$('#clog');if(b){b.innerHTML=clog();b.scrollTop=1e6}}
+function gsay(g,t,soft){if(!g)return;chat(g.name,t,undefined,soft);say(g.seat,t)}
 const clog=()=>S.chat.map(c=>`<div class="c ${c.w=='me'?'me':''}">${c.w=='me'?'':`<b>${esc(c.w)}</b>`}<span>${esc(c.t)}</span></div>`).join('')||'<p class="muted">먼저 인사해 볼까요?</p>';
 function talk(){
  const e=$('.talk');
@@ -1638,6 +1655,8 @@ dkm=new Map(),
 dark=c=>dkm.get(c)||(dkm.set(c,mix(c,'#5b2f45',.2)),dkm.get(c));
 // 그려 둔 담요(BLK): 아래 draw 가 쓴다
 let BLK=null;
+// 지금 그림의 맨 윗줄(벽) 색이 무엇으로 정해졌는지 적어 둔다. nat.js 의 tpCol 이 이 값이 바뀐 때만 그림에서 색을 다시 읽는다
+let rmTopK='';
 function draw(){
  const c=$('.room canvas');
  if(!c||!bg||!meArt)return;
@@ -1676,6 +1695,7 @@ function draw(){
   x.fill()
  };
  const so=solo(),nap=napMe(),tk=napCk(t,nap);
+ rmTopK=bgKey+(so&&on?'|d':'')+(nt?'|n':'');
  NAP.zz=nap=='zz'?1:0;
  if(so){if(on){x.fillStyle='#3a203355';x.fillRect(0,0,W,H)}wallDraw(x,k,nt);drawSolo(x,k,t,meArt.fo,on,nap,tk)}
  if(!so){
@@ -1747,7 +1767,7 @@ function draw(){
 }
 // 뜨기 화면이 보일 때만 1초에 25번 그린다. 다른 화면에서는 폰을 쉬게 1초마다 살피기만 한다(깨우는 건 rmKick)(예전에는 어느 화면에서나 1초에 25번 깼다)
 let rmLp=0;
-function rmLoop(){const on=tab=='home'&&!view&&!document.hidden&&!calm.matches&&!$('#sheet').open,a=performance.now();try{if(on)draw()}finally{rmLp=document.hidden?0:setTimeout(rmLoop,on?Math.max(10,40-(performance.now()-a)):1000)}}
+function rmLoop(){const on=tab=='home'&&!view&&!document.hidden&&!calm.matches&&!$('#sheet').open,a=performance.now();try{if(on){draw();pcHand()}}finally{rmLp=document.hidden?0:setTimeout(rmLoop,on?Math.max(10,40-(performance.now()-a)):1000)}}
 rmLp=setTimeout(rmLoop,40);
 // 쉬던 고리를 바로 깨운다: 뜨기 화면으로 돌아왔을 때, 창을 닫았을 때, 앱으로 돌아왔을 때
 const rmKick=()=>{clearTimeout(rmLp);rmLp=setTimeout(rmLoop,0)};
@@ -1870,7 +1890,7 @@ function panel(){
  }
  works(el);
  $('.mk',el).innerHTML=!now&&ttOn(p)?fvTtb(p):now?`<span class="mark go">지금 ${esc(now.text)}</span>`:nx?`<span class="mark">${r1(nx.row-p.rows)}${U(p)} 뒤에 ${esc(nx.text)}</span>`:`<span class="mark soft">${[sideOf(p)&&`다음 단은 ${sideOf(p)}`,sub].filter(Boolean).join(', ')||'자유롭게 뜨는 중이에요'}</span>`
- {const c=$('.card.hm',el),o=$('.pcv',el),h=pcBar(p);if(c&&(!o!=!h||o&&(o.dataset.id!=p.id||(o.className.match(/ (wt|nw)$/)?.[1]||'')!=(h.match(/ (wt|nw)" data-a/)?.[1]||'')))){o?.remove();if(h)c.insertAdjacentHTML('beforeend',h);fit();draw()}else pcTick()}
+ {const c=$('.card.hm',el),o=$('.pcv',el),h=pcBar(p);if(c&&(!o!=!h||o&&(o.dataset.id!=p.id||(o.className.match(/ (wt|nw)$/)?.[1]||'')!=(h.match(/ (wt|nw)" data-a/)?.[1]||'')))){o?.remove();if(h)c.insertAdjacentHTML('beforeend',h);fit();draw();calm.matches||pcHand(1)}else pcTick()}
 }
 
 setInterval(()=>{if(tab=='home'&&!view&&!document.hidden)pcTick()},5000);
@@ -2115,7 +2135,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>계정과 설정</h2>${nwNew()||vcTx()?`<div class="grp">${nwNew()?NWR():''}${vcTx()?VCR():''}</div>`:''}<div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'손님')}</b><small>${S.acct?`${esc(S.acct)} 계정으로 로그인했어요`:'아직 로그인하지 않았어요'}</small></span></div>${S.town?gon('nameS','이름 바꾸기','뜨숲에서 부르는 이름, 한 번만'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','집 열쇠 보기')+gon('twLeave','뜨숲에서 이사 가기','집을 비우고 나가요'):''}</div>
  <h3>뜨는 동안</h3><div class="grp">${grw('단 적었는지 물어보기','뜨는 중에 한동안 단을 안 적으면',pick('opt.ask',o.ask,[[0,'끄기'],[20,'20분'],[30,'30분'],[60,'1시간']]))}${grw('손목 쉬기 알림','화면을 켜둔 동안',pick('opt.brk',o.brk,[[0,'끄기'],[20,'20분'],[40,'40분'],[60,'1시간']]))}${swr('opt.hap',o.hap!==false,'누를 때 톡 진동')}${S.town?swr('opt.fm',o.fm!==false,'코코 주민 쪽지 받기'):''}${gon('alSheet','알람','벽시계를 눌러도 열려요')}${gon('snd','소리','음악, 배경 소리, 바늘 소리')}</div>
  <h3>뜨숲 마을</h3><div class="grp">${swr('opt.mm',o.mm!==false,'작은 지도 보이기')}${swr('opt.ch',o.ch!==false,'다른 사람 말 보이기')}${S.blk?.length?gon('tkList','말을 안 보는 사람',`${S.blk.length}명`):''}</div>
- <h3>앱</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${gon('tpRe','사용법 다시 보기','탭을 처음 누를 때처럼 하나씩 알려 드려요')}${gon('prv','개인정보 안내','무엇을 저장하고 누구에게 보이는지')}${grw('언어 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','홈 화면에 위젯 놓기','앱을 안 열고도 한 단을 적어요'):'':(AND?'':gon('install','홈 화면에 설치하기','앱처럼 바로 열려요'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','앱 설치하기','위젯과 뜨는 중 알림이 돼요'):''}<details class="gr fz"><summary>파일로 따로 저장하기</summary><p class="muted">${S.backup?`마지막 저장: ${dk(S.backup)}`:'계정과 별도로, 모든 기록을 파일 하나로 받아둘 수 있어요.'}</p><div class="row"><button class="btn" data-a="backup">파일로 저장</button><button class="btn" data-a="restore">불러오기</button></div><button class="btn wd" data-a="snaps">며칠 전으로 되돌리기</button></details></div><p class="muted ver">${'뜨숲'} 236</p>`)
+ <h3>앱</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${gon('tpRe','사용법 다시 보기','탭을 처음 누를 때처럼 하나씩 알려 드려요')}${gon('prv','개인정보 안내','무엇을 저장하고 누구에게 보이는지')}${grw('언어 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','홈 화면에 위젯 놓기','앱을 안 열고도 한 단을 적어요'):'':(AND?'':gon('install','홈 화면에 설치하기','앱처럼 바로 열려요'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','앱 설치하기','위젯과 뜨는 중 알림이 돼요'):''}<details class="gr fz"><summary>파일로 따로 저장하기</summary><p class="muted">${S.backup?`마지막 저장: ${dk(S.backup)}`:'계정과 별도로, 모든 기록을 파일 하나로 받아둘 수 있어요.'}</p><div class="row"><button class="btn" data-a="backup">파일로 저장</button><button class="btn" data-a="restore">불러오기</button></div><button class="btn wd" data-a="snaps">며칠 전으로 되돌리기</button></details></div><p class="muted ver">${'뜨숲'} 237</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -2817,7 +2837,7 @@ setInterval(()=>{
 setInterval(()=>{
  if(document.hidden)return;
  if(tab=='home'&&!view&&!solo()&&sk()!=seatKey){const was=(seatKey||'').split(',');room();gsay(guests().find(g=>!was.includes(g.name)),'저 왔어요, 여기 앉아도 되죠?');return}
- if(Math.random()<.7)gsay(near(),pickOne(LINES))
+ if(Math.random()<.7)gsay(near(),pickOne(LINES),1)
 },11000);
 setInterval(()=>{if(tab=='home'&&!view&&!document.hidden)room()},6e4);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){flush();if(S.timer)tmNote()}else{comeback();if(tab=='home'&&!view)room();if(tab=='cal'&&!view&&calT!=dk())A.tab('cal')}});

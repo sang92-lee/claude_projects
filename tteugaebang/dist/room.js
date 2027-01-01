@@ -422,8 +422,10 @@ function sqRest(p,z){if(!SQ||!window.RMB||!p.e.isConnected)return;const n=SQ.o.n
  const sit=near(F.filter(q=>{const a=rmA(q),k=rmK(n,q);return a.sit&&Math.abs(q.x-p.x)<a.w*k*.46&&p.y>q.y-(a.hide?6:44)*k&&p.y<q.y+12}));
  if(hide&&sit&&hide!=sit){const h=rmA(hide).hide,k=rmK(n,hide);if(Math.hypot(sit.x-p.x,sit.y-p.y)>Math.hypot(hide.x+h.x*k-p.x,hide.y+h.y*k-p.y))return sqHide(p,hide)}else if(hide)return sqHide(p,hide);
  if(sit){const a=rmA(sit),k=rmK(n,sit);sqPos(p,sit.x+a.sit[0]*k,sit.y+a.sit[1]*k,12+sit.y,z?0:.25);p.b.style.setProperty('--nm',Math.round((4-a.sit[1]*k)/.878+92.5)+'%');
-  const on=()=>{if(p.e.isConnected&&p.at==sit){p.e.classList.add('sit');sqFront(p,sit)}},K=sit.v+'';p.at=sit;if(p.sk==K)return on();
+  const on=()=>{if(p.e.isConnected&&p.at==sit){p.e.classList.add('sit');sqSway(p.e);sqFront(p,sit)}},K=sit.v+'';p.at=sit;if(p.sk==K)return on();
   Promise.resolve(bake(sqSeat(p.q,sit.v),196,266)).then(c=>{if(p.at!=sit)return;p.e.querySelector('.sqst')?.remove();c.className='sqst';p.e.append(c);p.sk=K;on()})}}
+// 앉아 흔들리는 움직임은 50ms(1초 20번) 칸으로 그린다. 시작 시각을 그 눈금에 맞춰, 여럿이 앉아도 화면을 다시 그리는 때가 겹치게 한다
+function sqSway(e){try{const t=document.timeline.currentTime;if(t!=null)for(const a of e.querySelector('.sqst')?.getAnimations()||[])a.startTime=Math.floor(t/50)*50}catch(_){}}
 function sqHide(p,q){const h=rmA(q).hide,k=rmK(SQ.o.n,q),z=9+q.y,down=()=>sqPos(p,q.x+h.x*k,q.y+h.y*k,z,.3),up=()=>sqPos(p,q.x+h.px*k,q.y+h.py*k+p.eye*RMB.HK-4,z,.4),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
  p.hid=q;p.b.classList.add('hid');down();const loop=()=>{if(p.hid!=q||!p.e.isConnected)return;up();if(!still)p.pk=setTimeout(()=>{if(p.hid!=q)return;down();p.pk=setTimeout(loop,1700+Math.random()*2200)},1500)};p.pk=setTimeout(loop,900)}
 // 바닥을 누른 자리: 의자면 그 앞, 큰 가구의 위쪽이면 그 뒤

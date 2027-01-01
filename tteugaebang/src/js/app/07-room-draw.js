@@ -85,8 +85,10 @@ function reply(m){
  ].find(x=>x[0].test(m));
  return pickOne(R?R[1]:[p?`${p.name}, 벌써 ${p.rows}${U(p)}나 됐네요`:'오늘은 뭐 떠볼 거예요?','맞아요 맞아요','오 그렇구나','저도 그 생각 했어요','천천히 떠요, 우리'])
 }
-function chat(who,t,ts=Date.now()){S.chat.push({w:who,t,ts});S.chat=S.chat.slice(-60);save();talk();const b=$('#clog');if(b){b.innerHTML=clog();b.scrollTop=1e6}}
-function gsay(g,t){if(!g)return;chat(g.name,t);say(g.seat,t)}
+// soft: 손님이 지나가며 하는 말(11초마다)은 기록에만 넣고, 저장은 다음 저장 때 같이 한다.
+// 예전에는 그 말 한마디마다 기록 전체를 다시 저장했고, 계정이 있으면 서버 백업까지 올라갔다
+function chat(who,t,ts=Date.now(),soft){S.chat.push({w:who,t,ts});S.chat=S.chat.slice(-60);if(!soft)save();talk();const b=$('#clog');if(b){b.innerHTML=clog();b.scrollTop=1e6}}
+function gsay(g,t,soft){if(!g)return;chat(g.name,t,undefined,soft);say(g.seat,t)}
 const clog=()=>S.chat.map(c=>`<div class="c ${c.w=='me'?'me':''}">${c.w=='me'?'':`<b>${esc(c.w)}</b>`}<span>${esc(c.t)}</span></div>`).join('')||'<p class="muted">먼저 인사해 볼까요?</p>';
 function talk(){
  const e=$('.talk');

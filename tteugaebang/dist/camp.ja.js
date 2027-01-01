@@ -67,13 +67,20 @@ async function campPing(e){
 }
 setInterval(()=>{if(!document.hidden&&T.camp!=null&&Date.now()-campT>24000)campPing()},3000);
 // 마을을 걷는 동안: 누가 앉아 있는지 보이고, 가까이 갈수록 소리가 커지고, 자리에 들어서면 그대로 앉는다
-async function campsGet(){
- if(T.campsB||Date.now()-T.campsT<20000)return;
+// 누가 앉거나 일어나면 서버가 바로 알려 준다(live.js 의 d.c). 그 알림을 받을 수 있는 동안(같은 연결이 이어지고, 내 자리를 알렸고, 뜨숲 탭을 안 떠남: campsLv)에는
+// 가만히 지켜볼 때 묻는 것(lazy)을 줄인다: 5초마다 살피는 타이머(lazy 1)는 쉬고(150초가 지나야 묻는다), 그 대신 연결 확인 박자(lazy 2, live.js 의 lvTick, 45초)에 맞춰 묻는다.
+// 박자마다 묻는 까닭: 자리가 시간이 지나 비워지는 것(앱을 내려놓은 사람은 70초 뒤, 코코 주민은 시각에 맞춰)은 서버가 알려 주지 않는다. 박자 때는 통신 칩이 이미 깨어 있어 더 깨우지 않는다.
+// 알림을 못 받는 때와, 사람이 보러 온 때(뜨숲 탭에 들어옴·뜨친 창·서버 알림: lazy 없음)는 예전처럼 20초가 지났으면 묻는다.
+// 알림을 못 받는 때에는 연결이 소리 없이 죽은 때도 든다: 연결 확인(ping, LV.pg)을 보내고 8초 넘게 아무것도 안 왔으면(LV.po: 마지막으로 무엇이든 받은 때) 열려 있어도 믿지 않는다
+const campsLv=w=>!!w&&w.readyState==1&&LV.ok&&LV.sy>0&&!(LV.pg>(LV.po||0)&&Date.now()-LV.pg>8000);
+async function campsGet(lazy){
+ const w=LV.ws,a=Date.now()-T.campsT;
+ if(T.campsB||(lazy==1&&T.campsW===w&&campsLv(w)?a<150000:a<20000))return;
  T.campsB=1;
  T.campsT=Date.now();
- try{const q=await api('camps');for(const l of q.l)for(const h of l)h.t0=Date.now()-(h.tm||0)*1e3;T.camps=q}catch(e){}finally{T.campsB=0}
+ try{const q=await api('camps');for(const l of q.l)for(const h of l)h.t0=Date.now()-(h.tm||0)*1e3;T.camps=q;T.campsW=LV.ws===w&&campsLv(w)?w:null}catch(e){T.campsW=null}finally{T.campsB=0}
 }
-setInterval(()=>{if(typeof tab!='undefined'&&tab=='town'&&T.camp==null&&!document.hidden&&!$('#sheet').open)campsGet()},5000);
+setInterval(()=>{if(typeof tab!='undefined'&&tab=='town'&&T.camp==null&&!document.hidden&&!$('#sheet').open)campsGet(1)},5000);
 function campNear(q,m){
  const a=q&&q[0]<230?Math.min(1,(230-q[0])/140):0,s=a>0?CAMPS[q[1]].s:null;
  if(s!=T.amb){T.amb=s;T.amp=a;sound()}else if(s&&Math.abs(a-T.amp)>.04){T.amp=a;ambVol()}if(!q)return;

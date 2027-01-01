@@ -16,6 +16,8 @@ lvKey=()=>(S.town?.id||'')+'|'+(S.acct||''),
 lvHi=()=>{LV.hi=lvKey();LV.ok=0;lvSend({k:(S.town||S.acct)&&S.fk?S.fk:'',v:S.acct?dvId:''})};
 function lvGet(s){
  let d;
+ // 무엇이든 받았으면 연결이 살아 있다(연결 확인 ping 의 답 pong 도). campsLv 가 이 시각으로 소리 없이 죽은 연결을 가려낸다
+ LV.po=Date.now();
  if(s=='pong')return;
  try{d=JSON.parse(s)}catch(e){return}if(d.out)return void setTimeout(()=>{if(S.acct)api('box?v='+(BX.v||0)).catch(()=>{})},3000);
  if(d.dv===0)return dvKick(0);
@@ -49,6 +51,8 @@ function lvGet(s){
   T.ask[f]=0;
   if(o)api('house?id='+d.u).then(h=>o.h=h,()=>{})
  }
+ // 다른 탭에 있는 동안 온 알림: 돌아오면 바로 다시 묻게 한다(그때 묻는 중이던 답이 늦게 와서 campsW 를 되살려도 campsT 가 0이라 다시 묻는다)
+ if(d.c&&tab!='town'){T.campsW=null;T.campsT=0}
  if(d.c&&tab=='town'&&!LV.ct)LV.ct=setTimeout(()=>{LV.ct=0;T.campsT=0;campsGet();if(T.camp!=null)campPing()},250+Math.random()*(T.camp==null&&LV.n>20?8000:500))
 }
 function lvPut([i,x,y]){
@@ -67,22 +71,29 @@ const vcKeep=s=>{
 };
 const lvSay=()=>LV.n?`<i></i>지금 ${LV.n}명`:'';
 function lvShow(){for(const e of document.querySelectorAll('.lvn')){e.innerHTML=lvSay();e.hidden=!LV.n}}
-// 걸으면 0.4초마다 내 자리를 알린다. 가만히 있으면 보내지 않는다. 앱이 안 보이는 동안에는 이 타이머도 쉰다(lvRun)
+// 걸으면 0.4초마다 내 자리를 알린다. 가만히 있으면 보내지 않는다.
+// 이동통신에서는 신호 한 번에 통신 칩이 10초쯤 깨어 있다. 그래서 가만히 서 있을 때 보낼 것(둘레 다시 맞추기 s, 모임터 묻기)은
+// 45초마다 가는 연결 확인(ping) 박자에 같이 보낸다(lvDue 의 b. 박자가 안 오면 100초). 걸을 때의 s 는 9초마다 그대로. 서 있는 동안 남이 오가는 것은 서버가 그때그때 알려 준다. 앱이 안 보이는 동안에는 이 타이머도 쉰다(lvRun)
 let lvIv=0;
+// 뜨숲 탭에 막 들어온 때(LV.en: 다른 탭에 있다 옴)는 예전처럼 9초만 지났으면 바로 맞춘다. 사람이 보러 온 것이니 기다리게 하지 않는다
+const lvDue=(p,n,b)=>{const a=n-LV.sy;return !LV.en&&LV.sp&&Math.hypot(p[0]-LV.sp[0],p[1]-LV.sp[1])<5?b&&a>40000||a>100000:a>9000};
 const lvTick=()=>{
  if(document.hidden||typeof tab=='undefined')return;
+ if(tab!='town')LV.en=1;
  if(!LV.ws)return lvOpen();
  if(LV.ws.readyState!=1)return;
  if(LV.hi!=lvKey())lvHi();
  const n=Date.now();
- if(n-(LV.pg||0)>45000){LV.pg=n;LV.ws.send('ping')}if(!LV.ok)return;
+ let b=0;
+ if(n-(LV.pg||0)>45000){LV.pg=n;LV.ws.send('ping');b=1}if(!LV.ok)return;
+ if(b){T.wb=n;if(tab=='town'&&T.camp==null&&!$('#sheet').open)campsGet(2)}
  const on=tab=='town'&&T.camp==null&&T.me&&S.town&&!S.opt.hid;
- if(!on){if(LV.px){LV.px=null;lvSend({p:0})}if(tab=='town'&&T.me&&n-LV.sy>9000){LV.sy=n;lvSend({s:[Math.round(T.me.x),Math.round(T.me.y)]})}return}
- const p=[Math.round(T.me.x),Math.round(T.me.y)],s=n-LV.sy>9000;
+ if(!on){if(LV.px){LV.px=null;lvSend({p:0})}if(tab=='town'&&T.me){const p=[Math.round(T.me.x),Math.round(T.me.y)];if(lvDue(p,n,b)){LV.sy=n;LV.sp=p;LV.en=0;lvSend({s:p})}}return}
+ const p=[Math.round(T.me.x),Math.round(T.me.y)],s=lvDue(p,n,b);
  if(LV.px&&!s&&Math.hypot(p[0]-LV.px[0],p[1]-LV.px[1])<5)return;
  LV.px=p;
  const o={p};
- if(s){LV.sy=n;o.s=p}lvSend(o)
+ if(s){LV.sy=n;LV.sp=p;LV.en=0;o.s=p}lvSend(o)
 },lvRun=()=>{if(document.hidden){clearInterval(lvIv);lvIv=0}else lvIv||=setInterval(lvTick,400)};
 lvRun();
 document.addEventListener('visibilitychange',()=>{lvRun();if(document.hidden){const w=LV.ws;LV.ws=null;LV.m.clear();try{w?.close()}catch(e){}}else{LV.t=0;lvOpen()}});

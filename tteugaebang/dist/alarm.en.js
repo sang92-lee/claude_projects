@@ -2,6 +2,7 @@
 // 알람은 폰마다 따로다. 이름은 이 폰에만 두고, 서버에는 울릴 시각만 보낸다
 let AL=(()=>{try{const a=JSON.parse(localStorage.getItem('tteu-al'));if(Array.isArray(a?.l))return a}catch(e){}return{l:[],p:0}})(),
 alR=null,
+alE=0,
 alS=0,
 alQ=0;
 const alT=m=>{const h=Math.floor(m/60);return m%60?`${h%12||12}:${String(m%60).padStart(2,'0')} ${h<12?'AM':'PM'}`:`${h%12||12} ${h<12?'AM':'PM'}`},
@@ -88,6 +89,7 @@ Object.assign(A,{
 // 오르골 같은 짧은 가락을 1분까지 되풀이한다
 function alTune(){
  const N=[659,784,988,784,880,784,659,0];
+ alE=performance.now()+3200;  // 마지막 음이 끝나는 때(2.7초 + 쉬던 소리 장치가 깨는 시간). 그때까지는 소리 장치를 쉬게 하지 않는다(alBusy)
  try{
   const c=ac(),t=c.currentTime+.03,l=c.createGain();
   l.gain.value=.16;

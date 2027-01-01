@@ -130,13 +130,16 @@ if(NVX){
  // 폰 맨 위 상태 줄을 지금 화면 맨 윗줄 색에 맞춘다
  let bc='',bt=0;
  const hx=c=>{const m=c.match(/[\d.]+/g);return m&&(m.length<4||+m[3]>.95)?'#'+m.slice(0,3).map(v=>(+v|0).toString(16).padStart(2,'0')).join(''):''};
- const bar=()=>{const c=tpCol();if(c&&c!=bc){bc=c;NV.bar(c)}};
+ const bar=()=>{if(document.hidden||typeof BC=='undefined')return;const c=tpCol();if(c&&c!=bc){bc=c;NV.bar(c)}};
  window.nvBar=()=>{clearTimeout(bt);bt=setTimeout(bar,120)};
  new MutationObserver(nvBar).observe(document.body,{childList:true,subtree:false,attributes:true,attributeFilter:['class']});
  setInterval(bar,3000);
  nvBar()
 }
 // 폰 맨 위 상태 줄에 쓸 색: 뜨기 화면은 방 벽 색, 나머지는 바탕색
+// 벽 색은 방 그림에서 점 하나를 읽어 안다. 점 하나를 읽어도 방 그림 전체를 그래픽 칩에서 가져와야 해서(큰 폰은 10MB쯤) 무겁다.
+// 그래서 벽 색이 달라질 수 있는 때(방 배경을 새로 구웠거나 타이머 어둡기가 바뀜: rmTopK)와 그림 크기가 바뀐 때만 읽고, 그 밖에는 읽어 둔 색을 쓴다(예전에는 3~4초마다 읽었다)
+let tpK=null,tpC='';
 const tpX=document.createElement('canvas').getContext('2d',{willReadFrequently:true});
 tpX.canvas.width=tpX.canvas.height=1;
 function tpCol(){
@@ -144,7 +147,13 @@ function tpCol(){
  if(BC?.classList.contains('dim'))return'#120d10';
  let e=BC||(tab=='town'?$('.town'):document.body),c='';
  const r=!BC&&tab=='home'&&$('.room canvas');
- if(r&&r.width>9)try{tpX.drawImage(r,r.width*.97|0,1,1,1,0,0,1,1);const d=tpX.getImageData(0,0,1,1).data;if(d[3]>240)return hx(`rgb(${d[0]},${d[1]},${d[2]})`)}catch(x){}while(e&&!c){c=hx(getComputedStyle(e).backgroundColor);e=e.parentElement}
+ if(r&&r.width>9){
+  const K=rmTopK+'|'+r.width;
+  // 아직 안 그려진 그림(투명)은 적어 두지 않는다. 다음에 다시 읽는다
+  if(tpK!==K){tpK=null;tpC='';try{tpX.drawImage(r,r.width*.97|0,1,1,1,0,0,1,1);const d=tpX.getImageData(0,0,1,1).data;if(d[3]>240){tpC=hx(`rgb(${d[0]},${d[1]},${d[2]})`);tpK=K}}catch(x){}}
+  if(tpC)return tpC
+ }
+ while(e&&!c){c=hx(getComputedStyle(e).backgroundColor);e=e.parentElement}
  return c
 }
 if(!window.TteuNative?.bar){

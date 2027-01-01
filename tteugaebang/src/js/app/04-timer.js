@@ -48,6 +48,10 @@ pcTick=()=>{
  if(b.textContent!=v)b.textContent=v;
  if(e.classList.contains('on')!=on){e.classList.toggle('on',on);e.querySelector('em').textContent=on?'재는 중':'지난 기록'}
 },
+// 시계 바늘: 재는 동안 0.5초에 한 칸(45도). 방 그리는 박자(rmLoop)가 부른다. 시각으로 정하므로 카드를 다시 그려도 안 튄다.
+// 장면마다 화면을 뒤지면 그게 더 비싸서, 0.5초 칸이 바뀌었거나 카드가 새로 그려졌을(기억한 바늘이 떨어져 나갔을) 때만 찾는다.
+// 카드를 새로 끼운 자리(panel)에서는 pcHand(1) 로 바로 맞춰, 새 바늘이 12시로 한 번 번쩍이지 않게 한다
+pcHand=f=>{const n=Math.floor(Date.now()/500),o=pcHand.e;if(!f&&n==pcHand.n&&(!o||o.isConnected))return;pcHand.n=n;const e=pcHand.e=document.querySelector('.now .pcv .pch');if(!e)return;const k=e.closest('.pcv').classList.contains('on')?n%8:0;if(e._k!==k){e._k=k;e.style.transform=k?`rotate(${k*45}deg)`:''}},
 // 카드 위쪽: 대바늘에 걸린 코와 그 아래로 뜬 두 단. y 는 실 색
 pcNd=y=>{
  const O='#6B3346',v=u=>`M7 ${u+11}C2 ${u+8} 1 ${u+3} 2 ${u-1}C5 ${u} 7 ${u+4} 7 ${u+11}C7 ${u+4} 9 ${u} 12 ${u-1}C13 ${u+3} 12 ${u+8} 7 ${u+11}Z`,

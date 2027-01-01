@@ -98,8 +98,11 @@ function fx(k){
 // 마을에서 걸을 때: 통통 뛰는 그림이 땅에 닿는 순간마다 사박
 let fxK=0;
 const fxStep=t=>{const k=Math.floor(t/95/Math.PI);if(k!=fxK){fxK=k;fx('step')}};
-// 아무 소리도 안 나면 소리 장치를 쉬게 해서 배터리를 아낀다. 알람이 켜져 있으면 그대로 둔다
+// 아무 소리도 안 나면 소리 장치를 쉬게 해서 배터리를 아낀다. 알람 때문에 붙잡아 둬야 하는 폰(alHold: 아이폰·컴퓨터)이면 그대로 둔다
 setInterval(()=>{
- if(AC?.state!='running'||sndQ||play.mus||play.amb||play.clk||performance.now()-Math.max(fxL,tkL)<9e3||typeof VO!='undefined'&&VO.on||alR||AL.l?.some(a=>a.on))return;
+ if(AC?.state!='running')return;
+ // 앱이 안 보이는 동안 쉬어도 되게 바뀌었으면(화면 끄고 세기가 끝남 등) 그때 쉰다
+ if(acRest())return void AC.suspend().catch(()=>{});
+ if(sndQ||play.mus||play.amb||play.clk||performance.now()-Math.max(fxL,tkL)<9e3||typeof VO!='undefined'&&VO.on||alR||alBusy()||alHold())return;
  AC.suspend().catch(()=>{})
 },5e3);

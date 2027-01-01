@@ -380,7 +380,7 @@ setInterval(()=>{
 setInterval(()=>{
  if(document.hidden)return;
  if(tab=='home'&&!view&&!solo()&&sk()!=seatKey){const was=(seatKey||'').split(',');room();gsay(guests().find(g=>!was.includes(g.name)),'저 왔어요, 여기 앉아도 되죠?');return}
- if(Math.random()<.7)gsay(near(),pickOne(LINES))
+ if(Math.random()<.7)gsay(near(),pickOne(LINES),1)
 },11000);
 setInterval(()=>{if(tab=='home'&&!view&&!document.hidden)room()},6e4);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){flush();if(S.timer)tmNote()}else{comeback();if(tab=='home'&&!view)room();if(tab=='cal'&&!view&&calT!=dk())A.tab('cal')}});

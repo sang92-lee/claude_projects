@@ -795,7 +795,7 @@ MVA={},
 mvB=id=>{
  if(!MVF[id])return"";
  const w=fmW("움직임 보기",15),x=170-(w+56)/2;
- return`<g class="mvg" data-a="mv" data-id="${id}" role="button" aria-label="움직임 보기"><rect class="mvp" x="${x.toFixed(1)}" y="296" width="${(w+56).toFixed(1)}" height="40" rx="20" fill="#fff" stroke="#C94F6D" stroke-width="1.600"/><rect class="mvs" x="22" y="296" width="296" height="40" rx="20" fill="#fff" stroke="#C94F6D" stroke-width="1.600"/><path class="mvp" d="M${(x+19).toFixed(1)} 308v16l14-8Z" fill="#C94F6D" stroke="#C94F6D" stroke-width="1.600"/><path class="mvs" d="M42 309V323M52 309V323" stroke="#C94F6D" stroke-width="3.400"/><text transform="translate(${(x+42+w/2).toFixed(1)} 321.500)${S.opt.lf?' scale(-1 1)':''}" text-anchor="middle" class="mvt">움직임 보기</text></g>`
+ return`<g class="mvg" data-a="mv" data-id="${id}" role="button" aria-label="움직임 보기"><rect class="mvp" x="${(x-8).toFixed(1)}" y="288" width="${(w+72).toFixed(1)}" height="54" fill="#fff" fill-opacity="0"/><rect class="mvs" x="14" y="288" width="312" height="54" fill="#fff" fill-opacity="0"/><rect class="mvp" x="${x.toFixed(1)}" y="296" width="${(w+56).toFixed(1)}" height="40" rx="20" fill="#fff" stroke="#C94F6D" stroke-width="1.600"/><rect class="mvs" x="22" y="296" width="296" height="40" rx="20" fill="#fff" stroke="#C94F6D" stroke-width="1.600"/><path class="mvp" d="M${(x+19).toFixed(1)} 308v16l14-8Z" fill="#C94F6D" stroke="#C94F6D" stroke-width="1.600"/><path class="mvs" d="M42 309V323M52 309V323" stroke="#C94F6D" stroke-width="3.400"/><text transform="translate(${(x+42+w/2).toFixed(1)} 321.500)${S.opt.lf?' scale(-1 1)':''}" text-anchor="middle" class="mvt">움직임 보기</text></g>`
 };
 let MVT=0;
 const mvOff=()=>{

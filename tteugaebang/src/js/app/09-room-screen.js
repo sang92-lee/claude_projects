@@ -1,5 +1,7 @@
 // 그려 둔 담요(BLK): 아래 draw 가 쓴다
 let BLK=null;
+// 지금 그림의 맨 윗줄(벽) 색이 무엇으로 정해졌는지 적어 둔다. nat.js 의 tpCol 이 이 값이 바뀐 때만 그림에서 색을 다시 읽는다
+let rmTopK='';
 function draw(){
  const c=$('.room canvas');
  if(!c||!bg||!meArt)return;
@@ -38,6 +40,7 @@ function draw(){
   x.fill()
  };
  const so=solo(),nap=napMe(),tk=napCk(t,nap);
+ rmTopK=bgKey+(so&&on?'|d':'')+(nt?'|n':'');
  NAP.zz=nap=='zz'?1:0;
  if(so){if(on){x.fillStyle='#3a203355';x.fillRect(0,0,W,H)}wallDraw(x,k,nt);drawSolo(x,k,t,meArt.fo,on,nap,tk)}
  if(!so){
@@ -109,7 +112,7 @@ function draw(){
 }
 // 뜨기 화면이 보일 때만 1초에 25번 그린다. 다른 화면에서는 폰을 쉬게 1초마다 살피기만 한다(깨우는 건 rmKick)(예전에는 어느 화면에서나 1초에 25번 깼다)
 let rmLp=0;
-function rmLoop(){const on=tab=='home'&&!view&&!document.hidden&&!calm.matches&&!$('#sheet').open,a=performance.now();try{if(on)draw()}finally{rmLp=document.hidden?0:setTimeout(rmLoop,on?Math.max(10,40-(performance.now()-a)):1000)}}
+function rmLoop(){const on=tab=='home'&&!view&&!document.hidden&&!calm.matches&&!$('#sheet').open,a=performance.now();try{if(on){draw();pcHand()}}finally{rmLp=document.hidden?0:setTimeout(rmLoop,on?Math.max(10,40-(performance.now()-a)):1000)}}
 rmLp=setTimeout(rmLoop,40);
 // 쉬던 고리를 바로 깨운다: 뜨기 화면으로 돌아왔을 때, 창을 닫았을 때, 앱으로 돌아왔을 때
 const rmKick=()=>{clearTimeout(rmLp);rmLp=setTimeout(rmLoop,0)};
@@ -232,7 +235,7 @@ function panel(){
  }
  works(el);
  $('.mk',el).innerHTML=!now&&ttOn(p)?fvTtb(p):now?`<span class="mark go">지금 ${esc(now.text)}</span>`:nx?`<span class="mark">${r1(nx.row-p.rows)}${U(p)} 뒤에 ${esc(nx.text)}</span>`:`<span class="mark soft">${[sideOf(p)&&`다음 단은 ${sideOf(p)}`,sub].filter(Boolean).join(', ')||'자유롭게 뜨는 중이에요'}</span>`
- {const c=$('.card.hm',el),o=$('.pcv',el),h=pcBar(p);if(c&&(!o!=!h||o&&(o.dataset.id!=p.id||(o.className.match(/ (wt|nw)$/)?.[1]||'')!=(h.match(/ (wt|nw)" data-a/)?.[1]||'')))){o?.remove();if(h)c.insertAdjacentHTML('beforeend',h);fit();draw()}else pcTick()}
+ {const c=$('.card.hm',el),o=$('.pcv',el),h=pcBar(p);if(c&&(!o!=!h||o&&(o.dataset.id!=p.id||(o.className.match(/ (wt|nw)$/)?.[1]||'')!=(h.match(/ (wt|nw)" data-a/)?.[1]||'')))){o?.remove();if(h)c.insertAdjacentHTML('beforeend',h);fit();draw();calm.matches||pcHand(1)}else pcTick()}
 }
 
 setInterval(()=>{if(tab=='home'&&!view&&!document.hidden)pcTick()},5000);

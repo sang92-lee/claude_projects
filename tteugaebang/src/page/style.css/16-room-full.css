@@ -109,3 +109,8 @@ body:has(#sheet[open] .rfs) #toast.up{top:auto!important;bottom:calc(74px + var(
 @keyframes rfV{from{opacity:1}to{opacity:0}}
 @keyframes rfU{from{opacity:0}}
 @media(prefers-reduced-motion:reduce){.rfs,.rf #sqp,.rf #sqp[hidden]{transition:none}.rfh,#sheet.rfin .rfs,#sheet.rfout .rfs,#sheet.rfin .rf :is(.tw1,.cob,.twb,.sqb,.sqc,.rfg,.rfh){animation:none}#sheet.rfin .rfv{animation:rfV .15s linear backwards}#sheet.rfout .rfv{animation:rfV .15s linear reverse both}}
+/* 꾸미기: 고른 물건의 × 와 색 고르기. 방이 줄어도 단추는 그린 크기 그대로, 눌리는 자리는 넉넉하게 */
+.rf .sqsl button{transform:scale(calc(1/var(--es)))}
+.sqsl button:after{content:"";position:absolute;inset:-7px;border-radius:50%}
+.sqcl button{position:relative}
+.sqcl button:after{content:"";position:absolute;inset:-6px -1px}

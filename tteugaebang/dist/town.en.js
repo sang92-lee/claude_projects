@@ -675,15 +675,19 @@ function nbSee(l){
  save()
 }
 const nbHi=i=>{if(!S.nb?.w?.some(q=>q.i==i))return;S.nb.w=S.nb.w.filter(q=>q.i!=i);save()};
+// 숲의 집 목록. 집이나 모습이 바뀌면 서버가 바로 알려 준다(live.js 의 d.u 가 at 을 0으로 만든다). 그 알림을 받을 수 있는 동안
+// (lw: 이 목록을 받을 때의 연결이 그대로 이어지고 내 자리를 알렸다, woodLv)에는 90초마다가 아니라 연결 확인 박자(T.wb, live.js 의 lvTick)에 맞춰 3분마다만 다시 받는다(박자가 안 오면 5분).
+// 알림을 못 받는 때는 예전처럼 90초마다
+const woodLv=()=>{const s=typeof LV!='undefined'&&LV.ws;return s&&typeof campsLv=='function'&&campsLv(s)?s:null};
 async function wood(f,force){
- const w=T.woods.get(f),n=Date.now();
- if(!force&&(T.ask[f]>n||w&&n-w.at<90000))return;
+ const w=T.woods.get(f),n=Date.now(),a=w?n-w.at:1e12,s=woodLv();
+ if(!force&&(T.ask[f]>n||(w&&w.lw&&w.lw===s?a<170000||a<300000&&n-(T.wb||0)>4000:a<90000)))return;
  T.ask[f]=n+9000;
  try{
   const r=await api('wood?f='+f);
   T.last=Math.max(8,r.last);
   T.err=0;
-  T.woods.set(f,{at:Date.now(),m:new Map(r.l.map(h=>[h.s,h]))});
+  T.woods.set(f,{at:Date.now(),m:new Map(r.l.map(h=>[h.s,h])),lw:s&&woodLv()===s?s:null});
   if(S.town?.f==f)nbSee(r.l);
   if(T.woods.size>14)T.woods.delete(T.woods.keys().next().value);
   if(S.town){twDot(r.gift);palN(r.rq);palCnt(r.fn);T.ml=(r.ml||0)+fmNew()}

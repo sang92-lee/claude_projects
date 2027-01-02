@@ -2419,7 +2419,7 @@ function moreSheet(){
  if(!h)return;
  smk('hsm',moreSheet);
  if(!h.mine)return sheet(`<h2>${esc(h.n)}さん</h2><div class="grp">${gon('twWalk','家の前へ行く')}${h.pal==1?gon('cutA','編みともを​やめる'):''}${RPD.has('h'+h.id)?'':gon('twRep','通報する','おかしな​名前や​絵があれば​知らせてください')}</div>${RPD.has('h'+h.id)?'<p class="muted">通報した​家です。</p>':''}<button class="btn" style="width:100%;margin-top:16px" data-a="twBack">部屋へ</button>`);
- sheet(`<h2>家の管理</h2><div class="grp">${gon('ttlOpen','称号をえらぶ',TTL[S.tt?.on]?.n||'編んでいるともらえます')}${gon('dcOpen','家の​色と​壁紙、​庭')}${gon('twHang','壁に​飾る​作品を​選ぶ')}${gon('rmBig','部屋を広げる',rmNxT())}${gon('mvHow','引っ越す',mvPay().length?`完成した​作品で​${mvPay().length}回引っ越せます`:'作品を​完成して​写真を​のせると​引っ越せます')}</div>${h.from?.length?`<p class="pl">もらった​プレゼント</p><div class="gfs">${h.from.map(g=>`<span>${giftSvg(g.k)}<small>${esc(g.n)}</small></span>`).join('')}</div>`:''}<button class="btn" style="width:100%;margin-top:16px" data-a="twBack">部屋へ</button>`)
+ sheet(`<h2>家の管理</h2><div class="grp">${gon('ttlOpen','称号をえらぶ',TTL[S.tt?.on]?.n||'編んでいるともらえます')}${gon('dcOpen','家の​色と​壁紙、​庭')}${gon('twHang','壁に​飾る​作品を​選ぶ')}${gon('rmBig','部屋を広げる',rmNxT())}${gon('mvHow','引っ越す',NW.own?'何回でも​引っ越せます':mvPay().length?`完成した​作品で​${mvPay().length}回引っ越せます`:'作品を​完成して​写真を​のせると​引っ越せます')}</div>${h.from?.length?`<p class="pl">もらった​プレゼント</p><div class="gfs">${h.from.map(g=>`<span>${giftSvg(g.k)}<small>${esc(g.n)}</small></span>`).join('')}</div>`:''}<button class="btn" style="width:100%;margin-top:16px" data-a="twBack">部屋へ</button>`)
 }
 /* 작품 하나 보기: 그 집 벽에 걸린 모습, 지금 뜨는 중인지, 단마다 남은 응원 */
 const CHP=[[-62,-58],[66,-30],[-70,8],[70,40],[-46,66],[40,-74],[0,82],[-88,-26]],CHC=['#F2C25B','#F09A9F','#8FBAD6'];
@@ -2540,6 +2540,8 @@ function twHash(){
 }
 // 이사비: 사진까지 남긴 완성작 하나로 한 번
 const mvPay=()=>S.projects.filter(p=>p.status=='done'&&p.photos?.length&&!S.mvd?.includes(p.id));
+// 만든 사람 집은 이사비가 없다. 완성작을 헛되이 쓰지 않게, 모르면 먼저 서버에 물어본다
+const mvOk=async()=>{if(!NW.own)await nwGet(1);return!!NW.own||!!mvPay().length};
 function mvNeed(){
  const l=S.projects.filter(p=>p.status=='done'&&!p.photos?.length&&!S.mvd?.includes(p.id)).slice(-4).reverse();
  sheet(`<h2>引っ越し代は​完成した​作品ひとつ</h2><p class="muted">作品を​ひとつ完成して​写真を​のせると、​1回引っ越せます。​作品と​写真は​そのまま残ります。</p>${l.length?`<p class="pl">写真を​のせるだけの​作品</p><div class="grp">${l.map(p=>gon('mvPic" data-id="'+p.id,esc(p.name),'完成しました。​あとは​写真1枚だけ')).join('')}</div>`:`<button class="btn main wd" data-a="mvGo">編みに行く</button>`}`)
@@ -2574,12 +2576,12 @@ const twice=(el,t)=>{
 };
 Object.assign(WA,{
  async mvHere(q,e,el){
-  const[f,s]=q.split('.').map(Number),pay=mvPay()[0];
-  if(!pay)return mvNeed();
   el.disabled=true;
+  if(!await mvOk())return mvNeed();
+  const[f,s]=q.split('.').map(Number),pay=NW.own?null:mvPay()[0];
   try{
    const r=await api('move',{f,s});
-   (S.mvd||=[]).push(pay.id);
+   if(pay)(S.mvd||=[]).push(pay.id);
    Object.assign(S.town,{f:r.f,s:r.s});
    save();
    close();
@@ -2594,8 +2596,8 @@ Object.assign(WA,{
  },
  mvGo(){close();tab='home';render();nav()},
  mvPic(i){openP(i)},
- mvHow(){
-  if(!mvPay().length)return mvNeed();
+ async mvHow(){
+  if(!await mvOk())return mvNeed();
   close();
   const w=T.woods.get(S.town.f),free=w&&[...Array(12).keys()].filter(i=>!w.m.has(i)&&!lotShut(S.town.f,w).has(i));
   if(tab!='town'){tab='town';render();nav()}jump(S.town.f,S.town.s);

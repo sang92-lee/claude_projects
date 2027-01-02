@@ -107,7 +107,7 @@ function moreSheet(){
  if(!h)return;
  smk('hsm',moreSheet);
  if(!h.mine)return sheet(`<h2>${esc(h.n)} 님</h2><div class="grp">${gon('twWalk','집 앞으로 가기')}${h.pal==1?gon('cutA','뜨친 끊기'):''}${RPD.has('h'+h.id)?'':gon('twRep','신고하기','이상한 이름이나 그림이 있으면 알려 주세요')}</div>${RPD.has('h'+h.id)?'<p class="muted">신고한 집이에요.</p>':''}<button class="btn" style="width:100%;margin-top:16px" data-a="twBack">방으로</button>`);
- sheet(`<h2>집 관리</h2><div class="grp">${gon('ttlOpen','칭호 고르기',TTL[S.tt?.on]?.n||'뜨다 보면 생겨요')}${gon('dcOpen','집 색과 벽지, 마당')}${gon('twHang','벽에 걸 작품 고르기')}${gon('rmBig','방 넓히기',rmNxT())}${gon('mvHow','이사하기',mvPay().length?`완성작으로 ${mvPay().length}번 갈 수 있어요`:'작품을 완성하고 사진을 올리면 갈 수 있어요')}</div>${h.from?.length?`<p class="pl">받은 선물</p><div class="gfs">${h.from.map(g=>`<span>${giftSvg(g.k)}<small>${esc(g.n)}</small></span>`).join('')}</div>`:''}<button class="btn" style="width:100%;margin-top:16px" data-a="twBack">방으로</button>`)
+ sheet(`<h2>집 관리</h2><div class="grp">${gon('ttlOpen','칭호 고르기',TTL[S.tt?.on]?.n||'뜨다 보면 생겨요')}${gon('dcOpen','집 색과 벽지, 마당')}${gon('twHang','벽에 걸 작품 고르기')}${gon('rmBig','방 넓히기',rmNxT())}${gon('mvHow','이사하기',NW.own?'몇 번이든 갈 수 있어요':mvPay().length?`완성작으로 ${mvPay().length}번 갈 수 있어요`:'작품을 완성하고 사진을 올리면 갈 수 있어요')}</div>${h.from?.length?`<p class="pl">받은 선물</p><div class="gfs">${h.from.map(g=>`<span>${giftSvg(g.k)}<small>${esc(g.n)}</small></span>`).join('')}</div>`:''}<button class="btn" style="width:100%;margin-top:16px" data-a="twBack">방으로</button>`)
 }
 /* 작품 하나 보기: 그 집 벽에 걸린 모습, 지금 뜨는 중인지, 단마다 남은 응원 */
 const CHP=[[-62,-58],[66,-30],[-70,8],[70,40],[-46,66],[40,-74],[0,82],[-88,-26]],CHC=['#F2C25B','#F09A9F','#8FBAD6'];
@@ -228,6 +228,8 @@ function twHash(){
 }
 // 이사비: 사진까지 남긴 완성작 하나로 한 번
 const mvPay=()=>S.projects.filter(p=>p.status=='done'&&p.photos?.length&&!S.mvd?.includes(p.id));
+// 만든 사람 집은 이사비가 없다. 완성작을 헛되이 쓰지 않게, 모르면 먼저 서버에 물어본다
+const mvOk=async()=>{if(!NW.own)await nwGet(1);return!!NW.own||!!mvPay().length};
 function mvNeed(){
  const l=S.projects.filter(p=>p.status=='done'&&!p.photos?.length&&!S.mvd?.includes(p.id)).slice(-4).reverse();
  sheet(`<h2>이사비는 완성작 하나</h2><p class="muted">작품을 하나 완성하고 사진을 올리면 이사를 한 번 갈 수 있어요. 작품과 사진은 그대로 남아요.</p>${l.length?`<p class="pl">사진만 올리면 되는 작품</p><div class="grp">${l.map(p=>gon('mvPic" data-id="'+p.id,esc(p.name),'완성했어요. 사진 한 장만 남았어요')).join('')}</div>`:`<button class="btn main wd" data-a="mvGo">뜨러 가기</button>`}`)
@@ -262,12 +264,12 @@ const twice=(el,t)=>{
 };
 Object.assign(WA,{
  async mvHere(q,e,el){
-  const[f,s]=q.split('.').map(Number),pay=mvPay()[0];
-  if(!pay)return mvNeed();
   el.disabled=true;
+  if(!await mvOk())return mvNeed();
+  const[f,s]=q.split('.').map(Number),pay=NW.own?null:mvPay()[0];
   try{
    const r=await api('move',{f,s});
-   (S.mvd||=[]).push(pay.id);
+   if(pay)(S.mvd||=[]).push(pay.id);
    Object.assign(S.town,{f:r.f,s:r.s});
    save();
    close();
@@ -282,8 +284,8 @@ Object.assign(WA,{
  },
  mvGo(){close();tab='home';render();nav()},
  mvPic(i){openP(i)},
- mvHow(){
-  if(!mvPay().length)return mvNeed();
+ async mvHow(){
+  if(!await mvOk())return mvNeed();
   close();
   const w=T.woods.get(S.town.f),free=w&&[...Array(12).keys()].filter(i=>!w.m.has(i)&&!lotShut(S.town.f,w).has(i));
   if(tab!='town'){tab='town';render();nav()}jump(S.town.f,S.town.s);

@@ -29,7 +29,8 @@ const A={
   // 다른 탭에 다녀와도 보던 자리 그대로. 같은 탭을 다시 누르면 맨 위(달력은 이번 달)로.
   // 앱을 켜 둔 채 날이 바뀌었으면 달력은 오늘로 온다
   const same=tab==id;
-  if(!same)tabY[tab]=scrollY;
+  // 작품 탭은 다른 탭에 다녀오면 처음만큼만 보이니 자리도 맨 위부터
+if(!same)tabY[tab]=tab=='work'?0:scrollY;
   if(id=='cal'){if(same||calT!=dk()){calM=new Date();calD=null}calT=dk()}tab=id;
   if(lv){T.amb=null;T.joy=null;sound()}
   render();
@@ -390,7 +391,7 @@ setInterval(()=>{
 },11000);
 setInterval(()=>{if(tab=='home'&&!view&&!document.hidden&&!RS)room()},6e4);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){rsOff();if(S.timer)S.timer.hid=Date.now();flush();if(S.timer)tmNote()}else{comeback();if(tab=='home'&&!view)room();if(tab=='cal'&&!view&&calT!=dk())A.tab('cal')}});
-addEventListener('pagehide',()=>{flush();try{sessionStorage.setItem('tteu-at',JSON.stringify([tab,scrollY,Date.now()]))}catch(e){}});
+addEventListener('pagehide',()=>{flush();try{sessionStorage.setItem('tteu-at',JSON.stringify([tab,tab=='work'&&typeof wkPn!='undefined'&&Object.keys(wkPn).length?0:scrollY,Date.now()]))}catch(e){}});
 const BK=[
  ['.card,.dock,.acts .yb span,.acts span,.talk,.alone,.pen,.gear,.note,.inst,.tw1,.fb:not(.pri),.cbar,.rb,.emo button,.bub,.peek p','--hc'],
  ['.btn.main,.mlr .mly,.fb.pri,.twe,.pl1,.dtl .btn[aria-pressed=true]','--main'],

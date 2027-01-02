@@ -113,6 +113,14 @@ $('#sheet').addEventListener('cancel',e=>{if(e.target.id=='sheet'&&e.cancelable)
 $('#sheet').addEventListener('close',()=>{if(shOk)shOk=0;else if(bkUp.length||inRm(1)||bkMe?.[0]=='edu'&&edT()){$('#sheet').showModal();shBk()}});
 addEventListener('DOMContentLoaded',()=>$('#sheet').addEventListener('close',()=>{if($('#sheet .stc,#sheet .edo,#sheet .crl'))spkOff()}));
 $('#sheet').addEventListener('click',e=>{if(e.target.id=='sheet'){if(!inRm()&&shDirty())return toast('쓰던 글이 있어요. 닫으려면 ×를 눌러 주세요');shX()}});
+// 열린 창이 길어질 때(명단이 뒤늦게 오거나, 펴거나, 더 긴 창으로 넘어갈 때) 툭 커지지 않고 밀려 올라온다
+let shH=0,shW='';
+if(window.ResizeObserver)new ResizeObserver(()=>{
+ const d=$('#sheet'),h=d.offsetHeight,w=innerWidth+'x'+innerHeight,g=h-shH;
+ if(shH&&h&&w==shW&&g>16&&!calm.matches&&!d.querySelector('.rf')&&d.offsetTop+h>=innerHeight-1)d.animate([{transform:`translateY(${g}px)`},{transform:'none'}],{duration:Math.min(420,220+g*.4),easing:'cubic-bezier(.2,.8,.2,1)',composite:'add'});
+ shH=h;
+ shW=w
+}).observe($('#sheet'));
 // 창 안에서 누르는 동안은 창이 줄었다 늘었다 하지 않는다. 다른 창으로 넘어가면 풀린다
 $('#sheet').addEventListener('click',e=>{const d=e.currentTarget;if(d.open)d.style.minHeight=`min(${d.offsetHeight}px,90dvh)`},true);
 const day=k=>S.days[k]||={sec:0,rows:0};

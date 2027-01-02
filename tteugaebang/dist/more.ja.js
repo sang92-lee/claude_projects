@@ -512,11 +512,14 @@ Object.assign(A,{
  pcCal(){close();A.tab('cal');setTimeout(()=>$('#calp')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}),120)}
 });
 /* ---------- 작품 찾기, 뜰 예정 ---------- */
-let wkQ='';
+// wkPn 상태마다 펼친 수, wkPf 찾는 동안만 쓰는 펼친 수(지우면 wkN으로 돌아온다)
+let wkQ='',wkPn={},wkPf={};
+// 다른 탭에서 왔으면 처음 상태로. 작품을 고치고 다시 그릴 때는 펼친 만큼 그대로
+const wkNew=()=>{if(!$('#wkl')){wkQ='';wkPn={};wkPf={}}};
 const wkNm=t=>String(t||'').normalize('NFC').toLowerCase().replace(/\s/g,''),
 wkHit=(p,q)=>!q||wkNm([p.name,p.who,p.note,p.needle,p.size,Y(p.yarn)?.name].join(' ')).includes(q);
-const wkSrch=()=>S.projects.length>4?`<label class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg><input data-wq value="${esc(wkQ)}" placeholder="名前、糸、メモでさがす" aria-label="作品をさがす" autocomplete="off" enterkeyhint="search"></label>`:(wkQ='','');
-document.addEventListener('input',e=>{if(!e.target.matches?.('[data-wq]'))return;wkQ=e.target.value;const l=$('#wkl');if(l){l.innerHTML=wkList();paint(l);works(l);fillImgs(l)}});
+const wkSrch=()=>wkNew()||S.projects.length>4?`<label class="srch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg><input data-wq value="${esc(wkQ)}" placeholder="名前、糸、メモでさがす" aria-label="作品をさがす" autocomplete="off" enterkeyhint="search"></label>`:(wkQ='','');
+document.addEventListener('input',e=>{if(!e.target.matches?.('[data-wq]'))return;wkQ=e.target.value;wkPf={};const l=$('#wkl');if(l){l.innerHTML=wkList();paint(l);works(l);fillImgs(l)}});
 document.addEventListener('submit',e=>{
  const f=e.target;
  if(!f.dataset?.pf)return;
@@ -1081,14 +1084,37 @@ const fvPlan=p=>{
 };
 const fvAdd=big=>`<button class="fvad" data-a="planS"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><span><b>編む予定を​メモする</b>${big?'<small>買った​糸、​編み図の​リンク</small>':''}</span></button>`;
 const fvNone=()=>`<div class="fvno"><svg viewBox="-60 -50 120 100"><path d="M-14-32Q14-40 26-16Q34 10 10 22Q-16 30-30 8Q-38-20-14-32Z" fill="#FFF3E8" stroke="#D9A9A4" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/><path d="M-27-8Q-4-26 22-20M-31 6Q-2-12 27-6M-22 17Q2 0 24 8" fill="none" stroke="#E3BDB6" stroke-width="3" stroke-linecap="round"/><circle cx="18" cy="8" r="19" fill="#FFFFFF" fill-opacity=".72" stroke="#5A3650" stroke-width="5"/><path d="M32 22L46 37" fill="none" stroke="#5A3650" stroke-width="12" stroke-linecap="round"/><path d="M34 24L45 36" fill="none" stroke="#E9C98E" stroke-width="5" stroke-linecap="round"/><circle cx="12" cy="7" r="2.600" fill="#3A2430"/><circle cx="24" cy="7" r="2.600" fill="#3A2430"/><path d="M15 14Q18 11 21 14" fill="none" stroke="#3A2430" stroke-width="2.200" stroke-linecap="round"/></svg><p>そんな​作品は​ありません。</p></div>`;
+// 처음 보이는 수. 뜨는 중은 거의 다 보이게 넉넉히
+const wkFst=k=>k=='ing'?6:k=='done'?3:2,
+wkLim=k=>(wkNm(wkQ)?wkPf:wkPn)[k]||wkFst(k),
+// 완성작은 그림과 사진이 나란해 이름 자리가 좁다. 긴 이름은 단수 위까지 넓게 쓴다(.lgn)
+wkLong=p=>[...p.name].reduce((s,c)=>s+(c>'\u2e80'?1:.55),0)>10,
+wkRow=k=>k=='plan'?fvPlan:k=='done'?p=>wkLong(p)?item(p).replace('class="item"','class="item lgn"'):item(p):item,
+// 그 상태의 작품들. 완성은 최근에 완성한 것 먼저. 뜰 예정은 접힐 만큼 많을 때만 마감일이 가까운 것 먼저. 뜨는 중도 접힐 만큼 많을 때만 지금 뜨는 것, 최근에 뜬 것 먼저
+wkOf=k=>{
+ const q=wkNm(wkQ),l=S.projects.filter(p=>p.status==k&&wkHit(p,q)),
+ by=f=>l.sort((a,b)=>f(b)-f(a)||0);
+ if(k=='done')by(p=>p.done||p.lt||p.created||0);
+ if(k=='ing'&&l.length>foN(l.length,wkFst(k)))by(p=>p.id==S.cur?1/0:Math.max(p.lt||0,p.created||0));
+ if(k=='plan'&&l.length>foN(l.length,wkFst(k)))by(p=>p.due?-new Date(p.due+'T12:00'):-1/0);
+ return l
+};
 function wkList(){
  const q=wkNm(wkQ),
- g=[['ing','編んでいます'],['plan','編む予定'],['wait','お休み中'],['done','完成']].map(([k,n])=>{
-  const l=S.projects.filter(p=>p.status==k&&wkHit(p,q)),pl=k=='plan';
-  return l.length||pl&&!q?`<div class="sec">${n}</div><div class="list">${l.map(pl?fvPlan:item).join('')}${pl&&!q?fvAdd(!l.length):''}</div>`:''
+ g=[['ing','編んでいます'],['plan','編む予定'],['wait','お休み中'],['done','完成']].map(([k,t])=>{
+  const l=wkOf(k),n=foN(l.length,wkLim(k)),pl=k=='plan';
+  return l.length||pl&&!q?`<div class="sec">${k=='done'?`完成 ${l.length}個`:t}</div><div class="list">${l.slice(0,n).map(wkRow(k)).join('')}${l.length>n?foM('wkMo',`あと​${l.length-n}件見る`,k):''}${pl&&!q?fvAdd(!l.length):''}</div>`:''
  }).join('');
  return q&&!g?fvNone():g
 }
+Object.assign(A,{wkMo(k,e,el){
+ const l=wkOf(k),g=el.parentNode,a=g.querySelectorAll('.item').length,n=foN(l.length,(wkNm(wkQ)?wkPf:wkPn)[k]=a+10);
+ el.insertAdjacentHTML('beforebegin',l.slice(a,n).map(wkRow(k)).join(''));
+ if(l.length>n)el.textContent=`あと​${l.length-n}件見る`;else el.remove();
+ const w=[...g.querySelectorAll('.item')].slice(a);
+ w[0]?.focus({preventScroll:true});
+ w.forEach(c=>fillImgs(c))
+}});
 
 /* ---------- 뜰 예정 적는 창. 이름을 적으면 밑그림이 그 모양으로 바뀐다 ---------- */
 function planS(){

@@ -218,6 +218,14 @@ $('#sheet').addEventListener('cancel',e=>{if(e.target.id=='sheet'&&e.cancelable)
 $('#sheet').addEventListener('close',()=>{if(shOk)shOk=0;else if(bkUp.length||inRm(1)||bkMe?.[0]=='edu'&&edT()){$('#sheet').showModal();shBk()}});
 addEventListener('DOMContentLoaded',()=>$('#sheet').addEventListener('close',()=>{if($('#sheet .stc,#sheet .edo,#sheet .crl'))spkOff()}));
 $('#sheet').addEventListener('click',e=>{if(e.target.id=='sheet'){if(!inRm()&&shDirty())return toast('쓰던 글이 있어요. 닫으려면 ×를 눌러 주세요');shX()}});
+// 열린 창이 길어질 때(명단이 뒤늦게 오거나, 펴거나, 더 긴 창으로 넘어갈 때) 툭 커지지 않고 밀려 올라온다
+let shH=0,shW='';
+if(window.ResizeObserver)new ResizeObserver(()=>{
+ const d=$('#sheet'),h=d.offsetHeight,w=innerWidth+'x'+innerHeight,g=h-shH;
+ if(shH&&h&&w==shW&&g>16&&!calm.matches&&!d.querySelector('.rf')&&d.offsetTop+h>=innerHeight-1)d.animate([{transform:`translateY(${g}px)`},{transform:'none'}],{duration:Math.min(420,220+g*.4),easing:'cubic-bezier(.2,.8,.2,1)',composite:'add'});
+ shH=h;
+ shW=w
+}).observe($('#sheet'));
 // 창 안에서 누르는 동안은 창이 줄었다 늘었다 하지 않는다. 다른 창으로 넘어가면 풀린다
 $('#sheet').addEventListener('click',e=>{const d=e.currentTarget;if(d.open)d.style.minHeight=`min(${d.offsetHeight}px,90dvh)`},true);
 const day=k=>S.days[k]||={sec:0,rows:0};
@@ -1233,8 +1241,10 @@ const landM=matchMedia('(min-width:640px) and (max-height:480px) and (orientatio
 function fit(){
  const r=$('.room'),L=landM.matches,cw=document.documentElement.clientWidth,W=L?Math.round(Math.max(304,Math.min(400,cw*.44))):Math.min(cw,480),H=Math.min(innerHeight,L?999:1000)-($('#tabs').offsetHeight||66),dh=dkH();
  G.k=W/390;G.H=H;
- // 긴 폰에서 남는 높이(56 까지)는 방을 비워 두지 않고 판에 준다: 방은 그만큼 올라가고 판의 단추가 커진다
- const ex=L||innerHeight<=700?0:Math.round(Math.max(0,Math.min(56,H-dh-456*G.k))),d=dh+ex;
+ // 긴 폰에서 남는 높이(56 까지)는 방을 비워 두지 않고 판에 준다: 방은 그만큼 올라가고 판의 단추가 커진다.
+ // 한 줄 더 보일 때(.hx)도 같은 값을 쓴다: 도안 글이 생겨도 −1, 한 단, 쉬기의 크기와 높이가 그대로여야 한다.
+ // 그 줄은 늘어난 자리를 먼저 쓰고 모자란 만큼만 판이 커진다(단추가 커진 몫은 ex 의 절반 남짓)
+ const ex=L||innerHeight<=700?0:Math.round(Math.max(0,Math.min(56,H-dkB()-456*G.k))),d=ex?Math.max(dkB()+ex,Math.round(dh+ex*.7)):dh;
  // 담요 끝선: 판 위로 이름표와 늘어진 편물이 들어갈 64 를 남긴다
  G.E=L?H/G.k-62:Math.max(150,Math.min(430,(H-d)/G.k-64));
  if(!r)return;
@@ -2078,7 +2088,8 @@ dkI=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${DKI[k]}</svg>`,
 dkN='<i class="nwn" role="img" aria-label="새 공지" hidden>N</i>',
 dkMo=`<button class="sdb mo" data-a="dkMo"><i>${dkI('more')}</i><span>더 보기</span>${dkN}</button>`,
 // 판의 높이. 아래 dock.css 의 세 크기(--b --n --m)와 짝이다. 한 줄 더 보일 것이 있으면(조각, 막혔어요, 화면 끄고 세는 중, 첫 안내) 34 커진다
-dkH=()=>(innerHeight<=600?240:innerHeight<=700?262:310)+($('.now.hx')?34:0);
+dkB=()=>innerHeight<=600?240:innerHeight<=700?262:310,
+dkH=()=>dkB()+($('.now.hx')?34:0);
 // 상태 줄과 카드와 맨 아래 단추 셋
 function dkHtml(p,y,run,lst){
  const cm=U(p)=='cm',tm=s=>`<b class="tm${s>=36e3?' l':''}">${clock(s)}</b>`;
@@ -2104,7 +2115,8 @@ function dkTune(el,p,y){
  pc.hidden=!pn;
  if(pn)pc.innerHTML=ptTx(p,pn);
  $('.mdc',el).hidden=!md;
- const x1=!stcOn(p)&&!!(pn||md||hpCo(p)||!f.hidden);
+ // 코를 세는 0단에도 같은 키로 둔다: 1단이 될 때 판이 튀지 않게
+ const x1=!!(pn||md||hpCo(p)||!stcOn(p)&&!f.hidden);
  if(el.classList.contains('hx')!=x1){el.classList.toggle('hx',x1);fit();draw();roomSoon()}
 }
 /* 더 보기: 누르면 바로 그 창이 열리고, 뒤로 가면 여기로 돌아온다 */
@@ -2455,7 +2467,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>계정과 설정</h2>${nwNew()||vcTx()?`<div class="grp">${nwNew()?NWR():''}${vcTx()?VCR():''}</div>`:''}<div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'손님')}</b><small>${S.acct?`${esc(S.acct)} 계정으로 로그인했어요`:'아직 로그인하지 않았어요'}</small></span></div>${S.town?gon('nameS','이름 바꾸기','뜨숲에서 부르는 이름, 한 번만'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','집 열쇠 보기')+gon('twLeave','뜨숲에서 이사 가기','집을 비우고 나가요'):''}</div>
  <h3>뜨는 동안</h3><div class="grp">${grw('단 적었는지 물어보기','뜨는 중에 한동안 단을 안 적으면',pick('opt.ask',o.ask,[[0,'끄기'],[20,'20분'],[30,'30분'],[60,'1시간']]))}${grw('손목 쉬기 알림','화면을 켜둔 동안',pick('opt.brk',o.brk,[[0,'끄기'],[20,'20분'],[40,'40분'],[60,'1시간']]))}${rsRow(o)}${swr('opt.hap',o.hap!==false,'누를 때 톡 진동')}${S.town?swr('opt.fm',o.fm!==false,'코코 주민 쪽지 받기'):''}${gon('alSheet','알람','벽시계를 눌러도 열려요')}${gon('snd','소리','음악, 배경 소리, 바늘 소리')}${htRow()}</div>
  <h3>뜨숲 마을</h3><div class="grp">${swr('opt.mm',o.mm!==false,'작은 지도 보이기')}${swr('opt.ch',o.ch!==false,'다른 사람 말 보이기')}${S.blk?.length?gon('tkList','말을 안 보는 사람',`${S.blk.length}명`):''}</div>
- <h3>앱</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${NW.own?gon('nwW','공지 쓰기','나에게만 보여요'):''}${gon('tpRe','사용법 다시 보기','탭을 처음 누를 때처럼 하나씩 알려 드려요')}${gon('prv','개인정보 안내','무엇을 저장하고 누구에게 보이는지')}${grw('언어 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','홈 화면에 위젯 놓기','앱을 안 열고도 한 단을 적어요'):'':(AND?'':gon('install','홈 화면에 설치하기','앱처럼 바로 열려요'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','앱 설치하기','위젯과 뜨는 중 알림이 돼요'):''}<details class="gr fz"><summary>파일로 따로 저장하기</summary><p class="muted">${S.backup?`마지막 저장: ${dk(S.backup)}`:'계정과 별도로, 모든 기록을 파일 하나로 받아둘 수 있어요.'}</p><div class="row"><button class="btn" data-a="backup">파일로 저장</button><button class="btn" data-a="restore">불러오기</button></div><button class="btn wd" data-a="snaps">며칠 전으로 되돌리기</button></details></div><p class="muted ver">${'뜨숲'} 247</p>`)
+ <h3>앱</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${NW.own?gon('nwW','공지 쓰기','나에게만 보여요'):''}${gon('tpRe','사용법 다시 보기','탭을 처음 누를 때처럼 하나씩 알려 드려요')}${gon('prv','개인정보 안내','무엇을 저장하고 누구에게 보이는지')}${grw('언어 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','홈 화면에 위젯 놓기','앱을 안 열고도 한 단을 적어요'):'':(AND?'':gon('install','홈 화면에 설치하기','앱처럼 바로 열려요'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','앱 설치하기','위젯과 뜨는 중 알림이 돼요'):''}<details class="gr fz"><summary>파일로 따로 저장하기</summary><p class="muted">${S.backup?`마지막 저장: ${dk(S.backup)}`:'계정과 별도로, 모든 기록을 파일 하나로 받아둘 수 있어요.'}</p><div class="row"><button class="btn" data-a="backup">파일로 저장</button><button class="btn" data-a="restore">불러오기</button></div><button class="btn wd" data-a="snaps">며칠 전으로 되돌리기</button></details></div><p class="muted ver">${'뜨숲'} 248</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -2806,7 +2818,8 @@ const A={
   // 다른 탭에 다녀와도 보던 자리 그대로. 같은 탭을 다시 누르면 맨 위(달력은 이번 달)로.
   // 앱을 켜 둔 채 날이 바뀌었으면 달력은 오늘로 온다
   const same=tab==id;
-  if(!same)tabY[tab]=scrollY;
+  // 작품 탭은 다른 탭에 다녀오면 처음만큼만 보이니 자리도 맨 위부터
+if(!same)tabY[tab]=tab=='work'?0:scrollY;
   if(id=='cal'){if(same||calT!=dk()){calM=new Date();calD=null}calT=dk()}tab=id;
   if(lv){T.amb=null;T.joy=null;sound()}
   render();
@@ -3167,7 +3180,7 @@ setInterval(()=>{
 },11000);
 setInterval(()=>{if(tab=='home'&&!view&&!document.hidden&&!RS)room()},6e4);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){rsOff();if(S.timer)S.timer.hid=Date.now();flush();if(S.timer)tmNote()}else{comeback();if(tab=='home'&&!view)room();if(tab=='cal'&&!view&&calT!=dk())A.tab('cal')}});
-addEventListener('pagehide',()=>{flush();try{sessionStorage.setItem('tteu-at',JSON.stringify([tab,scrollY,Date.now()]))}catch(e){}});
+addEventListener('pagehide',()=>{flush();try{sessionStorage.setItem('tteu-at',JSON.stringify([tab,tab=='work'&&typeof wkPn!='undefined'&&Object.keys(wkPn).length?0:scrollY,Date.now()]))}catch(e){}});
 const BK=[
  ['.card,.dock,.acts .yb span,.acts span,.talk,.alone,.pen,.gear,.note,.inst,.tw1,.fb:not(.pri),.cbar,.rb,.emo button,.bub,.peek p','--hc'],
  ['.btn.main,.mlr .mly,.fb.pri,.twe,.pl1,.dtl .btn[aria-pressed=true]','--main'],

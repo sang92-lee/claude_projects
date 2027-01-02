@@ -19,7 +19,8 @@ dkI=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${DKI[k]}</svg>`,
 dkN='<i class="nwn" role="img" aria-label="새 공지" hidden>N</i>',
 dkMo=`<button class="sdb mo" data-a="dkMo"><i>${dkI('more')}</i><span>더 보기</span>${dkN}</button>`,
 // 판의 높이. 아래 dock.css 의 세 크기(--b --n --m)와 짝이다. 한 줄 더 보일 것이 있으면(조각, 막혔어요, 화면 끄고 세는 중, 첫 안내) 34 커진다
-dkH=()=>(innerHeight<=600?240:innerHeight<=700?262:310)+($('.now.hx')?34:0);
+dkB=()=>innerHeight<=600?240:innerHeight<=700?262:310,
+dkH=()=>dkB()+($('.now.hx')?34:0);
 // 상태 줄과 카드와 맨 아래 단추 셋
 function dkHtml(p,y,run,lst){
  const cm=U(p)=='cm',tm=s=>`<b class="tm${s>=36e3?' l':''}">${clock(s)}</b>`;
@@ -45,7 +46,8 @@ function dkTune(el,p,y){
  pc.hidden=!pn;
  if(pn)pc.innerHTML=ptTx(p,pn);
  $('.mdc',el).hidden=!md;
- const x1=!stcOn(p)&&!!(pn||md||hpCo(p)||!f.hidden);
+ // 코를 세는 0단에도 같은 키로 둔다: 1단이 될 때 판이 튀지 않게
+ const x1=!!(pn||md||hpCo(p)||!stcOn(p)&&!f.hidden);
  if(el.classList.contains('hx')!=x1){el.classList.toggle('hx',x1);fit();draw();roomSoon()}
 }
 /* 더 보기: 누르면 바로 그 창이 열리고, 뒤로 가면 여기로 돌아온다 */

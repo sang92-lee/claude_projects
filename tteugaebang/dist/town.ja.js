@@ -2178,6 +2178,7 @@ async function palsDraw(){
  PLD={pt:d.pt||[],rq:d.rq,fr:[...d.fr].sort((x,y)=>!!y.on-!!x.on),sent:d.sent,old};
  // 다시 그려도 누르던 단추에 초점을 돌려준다
  const f=b.contains(document.activeElement)?document.activeElement.dataset:null;
+ b.classList.remove('ldg');
  b.innerHTML=plHtml();
  if(f)[...b.querySelectorAll('button')].find(q=>q.dataset.a==f.a&&q.dataset.id==f.id)?.focus({preventScroll:true});
  fillImgs(b)
@@ -2185,7 +2186,7 @@ async function palsDraw(){
 // bk: 뜨친 집에 들렀다 뒤로 온 것. 펼친 것과 보던 자리를 그대로 둔다
 async function palsSheet(bk){
  if(bk!==1||!PLD)palNew();
- smk('pal',()=>palsSheet(1)),sheet(`<h2>編みとも</h2><form data-tw="find" class="cf"><input name="q" maxlength="8" placeholder="名前で探す" aria-label="編みともの名前" autocomplete="off"><button class="btn main">探す</button></form><div id="twl" class="pals" aria-live="polite">${PLD?plHtml():'<p class="muted" style="margin-top:16px">だれがいるか​見ています</p>'}</div>${S.town?'<div class="foz"><button class="btn wd" data-a="twInv">友だちを​となりの​家に​呼ぶ</button></div>':''}`);
+ smk('pal',()=>palsSheet(1)),sheet(`<h2>編みとも</h2><form data-tw="find" class="cf"><input name="q" maxlength="8" placeholder="名前で探す" aria-label="編みともの名前" autocomplete="off"><button class="btn main">探す</button></form><div id="twl" class="pals${!PLD&&S.pn>3?' ldg':''}" aria-live="polite">${PLD?plHtml():'<p class="muted" style="margin-top:16px">だれがいるか​見ています</p>'}</div>${S.town?'<div class="foz"><button class="btn wd" data-a="twInv">友だちを​となりの​家に​呼ぶ</button></div>':''}`);
  await palsDraw()
 }
 Object.assign(WA,{

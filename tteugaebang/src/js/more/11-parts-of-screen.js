@@ -17,14 +17,37 @@ const fvPlan=p=>{
 };
 const fvAdd=big=>`<button class="fvad" data-a="planS"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></i><span><b>뜰 예정 적어 두기</b>${big?'<small>사 둔 실, 도안 주소</small>':''}</span></button>`;
 const fvNone=()=>`<div class="fvno"><svg viewBox="-60 -50 120 100"><path d="M-14-32Q14-40 26-16Q34 10 10 22Q-16 30-30 8Q-38-20-14-32Z" fill="#FFF3E8" stroke="#D9A9A4" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/><path d="M-27-8Q-4-26 22-20M-31 6Q-2-12 27-6M-22 17Q2 0 24 8" fill="none" stroke="#E3BDB6" stroke-width="3" stroke-linecap="round"/><circle cx="18" cy="8" r="19" fill="#FFFFFF" fill-opacity=".72" stroke="#5A3650" stroke-width="5"/><path d="M32 22L46 37" fill="none" stroke="#5A3650" stroke-width="12" stroke-linecap="round"/><path d="M34 24L45 36" fill="none" stroke="#E9C98E" stroke-width="5" stroke-linecap="round"/><circle cx="12" cy="7" r="2.600" fill="#3A2430"/><circle cx="24" cy="7" r="2.600" fill="#3A2430"/><path d="M15 14Q18 11 21 14" fill="none" stroke="#3A2430" stroke-width="2.200" stroke-linecap="round"/></svg><p>그런 작품은 없어요.</p></div>`;
+// 처음 보이는 수. 뜨는 중은 거의 다 보이게 넉넉히
+const wkFst=k=>k=='ing'?6:k=='done'?3:2,
+wkLim=k=>(wkNm(wkQ)?wkPf:wkPn)[k]||wkFst(k),
+// 완성작은 그림과 사진이 나란해 이름 자리가 좁다. 긴 이름은 단수 위까지 넓게 쓴다(.lgn)
+wkLong=p=>[...p.name].reduce((s,c)=>s+(c>'\u2e80'?1:.55),0)>10,
+wkRow=k=>k=='plan'?fvPlan:k=='done'?p=>wkLong(p)?item(p).replace('class="item"','class="item lgn"'):item(p):item,
+// 그 상태의 작품들. 완성은 최근에 완성한 것 먼저. 뜰 예정은 접힐 만큼 많을 때만 마감일이 가까운 것 먼저. 뜨는 중도 접힐 만큼 많을 때만 지금 뜨는 것, 최근에 뜬 것 먼저
+wkOf=k=>{
+ const q=wkNm(wkQ),l=S.projects.filter(p=>p.status==k&&wkHit(p,q)),
+ by=f=>l.sort((a,b)=>f(b)-f(a)||0);
+ if(k=='done')by(p=>p.done||p.lt||p.created||0);
+ if(k=='ing'&&l.length>foN(l.length,wkFst(k)))by(p=>p.id==S.cur?1/0:Math.max(p.lt||0,p.created||0));
+ if(k=='plan'&&l.length>foN(l.length,wkFst(k)))by(p=>p.due?-new Date(p.due+'T12:00'):-1/0);
+ return l
+};
 function wkList(){
  const q=wkNm(wkQ),
- g=[['ing','뜨는 중'],['plan','뜰 예정'],['wait','쉬는 중'],['done','완성']].map(([k,n])=>{
-  const l=S.projects.filter(p=>p.status==k&&wkHit(p,q)),pl=k=='plan';
-  return l.length||pl&&!q?`<div class="sec">${n}</div><div class="list">${l.map(pl?fvPlan:item).join('')}${pl&&!q?fvAdd(!l.length):''}</div>`:''
+ g=[['ing','뜨는 중'],['plan','뜰 예정'],['wait','쉬는 중'],['done','완성']].map(([k,t])=>{
+  const l=wkOf(k),n=foN(l.length,wkLim(k)),pl=k=='plan';
+  return l.length||pl&&!q?`<div class="sec">${k=='done'?`완성 ${l.length}개`:t}</div><div class="list">${l.slice(0,n).map(wkRow(k)).join('')}${l.length>n?foM('wkMo',`${l.length-n}개 더 보기`,k):''}${pl&&!q?fvAdd(!l.length):''}</div>`:''
  }).join('');
  return q&&!g?fvNone():g
 }
+Object.assign(A,{wkMo(k,e,el){
+ const l=wkOf(k),g=el.parentNode,a=g.querySelectorAll('.item').length,n=foN(l.length,(wkNm(wkQ)?wkPf:wkPn)[k]=a+10);
+ el.insertAdjacentHTML('beforebegin',l.slice(a,n).map(wkRow(k)).join(''));
+ if(l.length>n)el.textContent=`${l.length-n}개 더 보기`;else el.remove();
+ const w=[...g.querySelectorAll('.item')].slice(a);
+ w[0]?.focus({preventScroll:true});
+ w.forEach(c=>fillImgs(c))
+}});
 
 /* ---------- 뜰 예정 적는 창. 이름을 적으면 밑그림이 그 모양으로 바뀐다 ---------- */
 function planS(){

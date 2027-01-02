@@ -127,8 +127,10 @@ const landM=matchMedia('(min-width:640px) and (max-height:480px) and (orientatio
 function fit(){
  const r=$('.room'),L=landM.matches,cw=document.documentElement.clientWidth,W=L?Math.round(Math.max(304,Math.min(400,cw*.44))):Math.min(cw,480),H=Math.min(innerHeight,L?999:1000)-($('#tabs').offsetHeight||66),dh=dkH();
  G.k=W/390;G.H=H;
- // 긴 폰에서 남는 높이(56 까지)는 방을 비워 두지 않고 판에 준다: 방은 그만큼 올라가고 판의 단추가 커진다
- const ex=L||innerHeight<=700?0:Math.round(Math.max(0,Math.min(56,H-dh-456*G.k))),d=dh+ex;
+ // 긴 폰에서 남는 높이(56 까지)는 방을 비워 두지 않고 판에 준다: 방은 그만큼 올라가고 판의 단추가 커진다.
+ // 한 줄 더 보일 때(.hx)도 같은 값을 쓴다: 도안 글이 생겨도 −1, 한 단, 쉬기의 크기와 높이가 그대로여야 한다.
+ // 그 줄은 늘어난 자리를 먼저 쓰고 모자란 만큼만 판이 커진다(단추가 커진 몫은 ex 의 절반 남짓)
+ const ex=L||innerHeight<=700?0:Math.round(Math.max(0,Math.min(56,H-dkB()-456*G.k))),d=ex?Math.max(dkB()+ex,Math.round(dh+ex*.7)):dh;
  // 담요 끝선: 판 위로 이름표와 늘어진 편물이 들어갈 64 를 남긴다
  G.E=L?H/G.k-62:Math.max(150,Math.min(430,(H-d)/G.k-64));
  if(!r)return;

@@ -562,7 +562,14 @@ const tkFit=()=>{
  const e=$('.chb'),v=window.visualViewport;
  if(!e)return;
  const k=v?Math.max(0,innerHeight-v.height-v.offsetTop):0,n=$('.town')?.getBoundingClientRect().bottom;
- e.style.bottom=(k>80?k+8:Math.max(0,innerHeight-(n||innerHeight))+12)+'px'
+ // 자판이 한 번에 자리를 바꿔도 줄은 있던 데서 미끄러져 온다. 오는 중에 또 바뀌면 지금 보이는 데서 이어 간다
+ const y0=e.an?.playState=='running'?e.getBoundingClientRect().bottom:e.y0;
+ e.style.bottom=(k>80?k+8:Math.max(0,innerHeight-(n||innerHeight))+12)+'px';
+ e.an?.cancel();
+ const y=e.y0=e.getBoundingClientRect().bottom,d=y0==null?0:y0-y;
+ if(calm.matches)return;
+ if(y0==null)e.an=e.animate([{transform:'translateY(20px)',opacity:0},{transform:'none',opacity:1}],{duration:200,easing:'cubic-bezier(.2,.8,.2,1)'});
+ else if(Math.abs(d)>6)e.an=e.animate([{transform:`translateY(${d}px)`},{transform:'none'}],{duration:240,easing:'cubic-bezier(.2,.8,.2,1)'})
 };
 if(window.visualViewport)for(const q of['resize','scroll'])visualViewport.addEventListener(q,tkFit);
 const tkShut=()=>{$('.chb')?.remove();$('.town')?.classList.remove('chat','kb');nav()};

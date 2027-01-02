@@ -439,6 +439,28 @@ yarnTab=()=>{
 };
 // 보이는 실 카드 수, 바구니를 마지막으로 맞춘 크기
 let yvN=4,fitK='',fitV=null;
+// 바구니에 담는 차례: 맨 나중에 넣은 실(늘 보이게), 최근에 뜬 작품의 실, 그다음 최근에 넣은 실(S.yarns는 새 실이 앞)
+const pileL=()=>{
+ const t=new Map;
+ for(const p of S.projects)if(p.yarn&&p.rows>0)t.set(p.yarn,Math.max(t.get(p.yarn)||0,p.lt||p.created||0));
+ const[z,...L]=S.yarns.filter(here);
+ return z?[z,...L.sort((a,b)=>(t.get(b.id)||0)-(t.get(a.id)||0))]:[]
+},
+// 실뭉치 라벨의 볼 수. 나누는 자리는 qn()과 같다: 2볼 남짓 ×2, 2볼 반 ×2½, 1볼까지는 안 적는다
+ballQ=y=>{
+ const v=qtyK(y)?+y.qty:1,n=Math.floor(v+.004),f=Math.max(0,v-n),s=f<.4?n:f<.75?n+'½':n+1;
+ return n<1||s===1?'':'×'+s
+};
+// 꼬리표: 아래 실 카드를 전부 펴고 그쪽으로 내려간다
+Object.assign(WA,{pileMo(){
+ const L=S.yarns.filter(here),g=$('.yls'),a=g.children.length;
+ yvN=L.length;
+ g.insertAdjacentHTML('beforeend',L.slice(a).map(yCard).join(''));
+ $('.fom[data-a=yvMo]')?.remove();
+ yPaint(g);
+ g.firstElementChild.focus({preventScroll:true});
+ g.scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'})
+}});
 Object.assign(WA,{yvMo(i,e,el){
  const L=S.yarns.filter(here),g=$('.yls'),a=g.children.length,n=foN(L.length,yvN=a+10);
  g.insertAdjacentHTML('beforeend',L.slice(a,n).map(yCard).join(''));
@@ -477,30 +499,6 @@ function yFace(x,s,i=0){
  }
  x.restore()
 }
-let packK='',packP=null;
-function pack(B,W){
- B.sort((a,b)=>b.r-a.r);
- const key=W+'|'+B.map(o=>o.r).join();
- if(key==packK)return B.map((o,i)=>({...o,x:packP[i][0],y:packP[i][1]}));
- const P=[];
- for(const o of B){
-  let best=null;
-  for(let X=o.r+3;X<=W-o.r-3;X+=3){
-   let y=o.r;
-   for(let t=0;t<60;t++){
-    let hit=0;
-    for(const q of P){const d=(q.r+o.r)*.94,dx=q.x-X;if(Math.abs(dx)<d){const dy=Math.sqrt(d*d-dx*dx);if(Math.abs(q.y-y)<dy-.01){y=q.y+dy;hit=1}}}
-    if(!hit)break
-   }
-   const s=y+Math.abs(X-W/2)*.06;
-   if(!best||s<best.s)best={X,y,s}
-  }
-  P.push({...o,x:best.X,y:best.y})
- }
- packK=key;
- packP=P.map(p=>[p.x,p.y]);
- return P
-}
 // 카드 그림이 많을 때: 앞의 8장은 바로, 나머지는 여덟 장씩 쉬어 가며 그린다(화면이 바뀌었으면 그만둔다)
 const lazy8=(L,f)=>{
  L=[...L];
@@ -513,31 +511,76 @@ const lazy8=(L,f)=>{
  };
  i<L.length&&setTimeout(more,16)
 };
+// 종이 한 장: 크레용 테두리에 글자 하나. 실뭉치 라벨과 바구니 꼬리표가 같이 쓴다
+function pileTag(x,w,h,s,t,sd,hole){
+ const a=w/2,b=h/2,k=Math.min(b*.55,7),
+ p=new Path2D(crD(crA([[-a+k,-b],[0,-b],[a-k,-b],[a,-b+k],[a,b-k],[a-k,b],[0,b],[-a+k,b],[-a,b-k],[-a,-b+k]],rnd(sd+5),.25,3),1));
+ x.fillStyle='#FBEBCB';
+ x.fill(p);
+ x.strokeStyle='#4A2F2A';
+ x.lineWidth=hole?2.6:1.8;
+ x.stroke(p);
+ x.fillStyle='#4A2F2A';
+ x.font=`700 ${s}px "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif`;
+ x.textAlign='center';
+ x.textBaseline='alphabetic';
+ x.fillText(t,0,s*.36+(hole||0))
+}
+// 쌓기: 큰 것부터 아랫줄에 나란히, 다음 줄은 틈 사이에 얹는다. x는 가운데가 0, y는 바닥에서 잰 높이
+function heap(B,w){
+ const P=[];
+ B.sort((a,b)=>b.r-a.r||a.i-b.i);
+ for(let i=0,k=w,y0=0;i<B.length;i+=k,k--,y0++){
+  const R=B.slice(i,i+k);
+  let x=0;
+  // 큰 것이 가운데로 오게 번갈아 세운다
+  const Z=[];
+  R.forEach((o,j)=>j%2?Z.push(o):Z.unshift(o));
+  Z.forEach((o,j)=>{if(j)x+=(o.r+Z[j-1].r)*.84;o.x=x});
+  // 덜 찬 줄은 틈에 맞게 반 칸 비킨다
+  const s=x/2-((k-R.length)%2?Z[0].r*.84*(i%2?1:-1):0);
+  for(const o of Z){
+   o.x-=s;
+   o.y0=y0;
+   o.y=o.r;
+   for(const q of P){const d=(q.r+o.r)*.9,dx=q.x-o.x;if(Math.abs(dx)<d)o.y=Math.max(o.y,q.y+Math.sqrt(d*d-dx*dx))}
+  }
+  P.push(...Z)
+ }
+ return P
+}
 let pileN=0;
 async function pile(){
  const el=$('.pile');
  if(!el)return;
  yPaint(document);
- const my=++pileN,c=$('canvas',el),W=el.clientWidth,q=dpr(),B=[];
- for(const u of S.yarns.filter(here)){const v=qtyK(u)?+u.qty:1,n=Math.max(1,Math.min(8,Math.ceil(v-.004)));for(let i=0;i<n;i++)B.push({u,f:i||!qtyK(u)?1:fOf(v),i})}
- // 바구니 키는 화면의 절반 아래로. 넘치면 실뭉치를 조금 작게(누를 수 있는 44px까지), 그래도 넘치면 같은 실의 뭉치 수를 줄이고, 마지막에는 뒤의 실부터 뺀다
- const TW=Math.min(W-28,330),TH=104,HM=Math.max(280,Math.min(400,innerHeight*.46)),
- put=(c,s,n)=>{const b=B.filter(q=>q.i<c).slice(0,n),M=Math.min(60,TW*.2)*Math.max(.6,Math.min(1,Math.sqrt(7/b.length)))*s;return b.map(q=>({...q,r:Math.max(22,M*(.62+.38*ballS(q.f)))}))},
- top=P=>Math.max(...P.map(p=>p.y+p.r))+TH-24,
- // 넓이만 재어도 넘칠 것은 쌓아 보지 않는다
- ok=b=>b.reduce((s,q)=>s+q.r*q.r*3,0)<(TW-34)*(HM-TH+50)&&top(pack(b,TW-34))<=HM,
+ const my=++pileN,c=$('canvas',el),W=el.clientWidth,q=dpr(),
+ B=pileL().map((u,i)=>({u,i,f:qtyK(u)?fOf(+u.qty):1,t:ballQ(u)})),n=B.length,
+ // 바구니 키는 화면의 46%까지. 실뭉치는 늘 큼직하게 두고 담는 수를 줄인다. 하나만 남으면 꼬리표 대신 다 담거나 하나를 더 뺀다
+ TW=Math.min(W-28,330),TH=104,HM=Math.max(240,Math.min(400,innerHeight*.46)),
+ put=(k,w,M)=>heap(B.slice(0,k).map(q=>({...q,r:M*(.76+.24*ballS(q.f))})),w),
+ sk=P=>.3*Math.min(...P.filter(p=>!p.y0).map(p=>p.r)),
+ top=P=>Math.max(...P.map(p=>p.y+p.r))+TH-sk(P)+6,
+ wide=P=>2*Math.max(...P.map(p=>Math.abs(p.x)+p.r)),
  K=[TW,HM,...B.map(b=>b.u.id+b.f)].join();
  if(K!=fitK){
   fitV=null;
-  for(const c of[8,4,2,1]){for(const s of[1,.95,.9,.85,.8,.75,.7,.65,.6])if(ok(put(c,s))){fitV=[c,s];break}if(fitV)break}
-  if(!fitV){let n=Math.min(B.filter(q=>!q.i).length,60);while(n>1&&!ok(put(1,.6,n)))n--;fitV=[1,.6,n]}
+  // 아랫줄 w개, 위로 갈수록 하나씩 적게. 세 줄까지(열셋일 때만 네 줄). 실뭉치가 가장 커지는 w를 고른다
+  for(let k=n<14?n:12;k>0&&!fitV;k--)if(n-k!=1)for(let w=1;w<6;w++){
+   if(k>Math.max(1,3*w-3)+(k==13))continue;
+   for(let M=52;M>=31&&!(fitV&&M<=fitV[2]);M--){const P=put(k,w,M);if(wide(P)<=TW&&top(P)<=HM){fitV=[k,w,M];break}}
+  }
+  fitV||=[1,1,31];
   fitK=K
  }
- const P=pack(put(...fitV),TW-34),
- H=Math.max(...P.map(p=>p.y+p.r))+TH-24,
+ const P=put(...fitV),
+ more=n-P.length,
+ H=Math.ceil(top(P)),
+ SK=sk(P),
  L0=(W-TW)/2,
- X=p=>p.x+L0+17,
- Y1=p=>H-TH+34-p.y+4,
+ T=H-TH,
+ X=p=>W/2+p.x,
+ Y1=p=>T+SK-p.y,
  A=new Map(await Promise.all(P.map(async p=>[p,await yarnArt(p.u)])));
  if(my!=pileN||!c.isConnected)return;
  const Q=Math.min(q,Math.sqrt(12e6/(W*H)));
@@ -549,7 +592,6 @@ async function pile(){
  x.lineJoin=x.lineCap='round';
  const ln='#4A2F2A',
  bk=['#E3B27A','#C98F57','#F2CD9C'],
- T=H-TH,
  tub=(a,b,t,h,rr)=>{
   x.beginPath();
   x.moveTo(a,t);
@@ -578,17 +620,22 @@ async function pile(){
   x.strokeStyle=bk[1];
   x.stroke()
  }
- P.slice().sort((a,b)=>b.y-a.y).forEach((p,i)=>{
+ P.slice().sort((a,b)=>b.y-a.y).forEach(p=>{
   const R=p.r*1.2;
   x.save();
   x.translate(X(p),Y1(p));
-  if(qtyK(p.u)&&+p.u.qty<=.004)x.globalAlpha=.35;
   x.save();
-  x.rotate(((p.x*7)%5-2)*.05);
+  x.rotate(((p.i*7)%5-2)*.05);
   x.drawImage(A.get(p),-R,-R,R*2,R*2);
   x.restore();
-  x.translate(0,-p.r*.12);
-  yFace(x,p.r/86,(p.x*3+p.i|0)%8);
+  // 얼굴은 늘 같은 높이, 라벨은 턱 밑
+  x.translate(0,-p.r*.24);
+  yFace(x,p.r/86,p.i*3%8);
+  if(p.t){
+   x.translate(0,p.r*.24+p.r*.38);
+   x.rotate(((p.i*3)%5-2)*.025);
+   pileTag(x,17+p.t.length*7.5,18,14,p.t,p.i)
+  }
   x.restore()
  });
  tub(L0+4,L0+TW-4,T+10,TH-16,24);
@@ -622,15 +669,39 @@ async function pile(){
  x.translate(W/2,T+52);
  yFace(x,1.05,0);
  x.restore();
+ // 넘치는 실: 바구니 테에 실로 매단 종이 꼬리표
+ const gx=W/2+TW/4+20,gy=T+57,gw=56;
+ if(more){
+  x.save();
+  x.translate(gx,gy);
+  x.rotate(.05);
+  pileTag(x,gw,40,20,'+'+more,3,5);
+  x.beginPath();
+  x.arc(0,-12,2.8,0,7);
+  x.fillStyle='#9A6B42';
+  x.fill();
+  x.beginPath();
+  x.moveTo(0,-12);
+  x.bezierCurveTo(-9,-24,-7,-38,-1,-47);
+  x.moveTo(0,-12);
+  x.bezierCurveTo(8,-24,9,-38,3,-47);
+  x.strokeStyle='#C24D6B';
+  x.lineWidth=2.6;
+  x.stroke();
+  x.restore()
+ }
  el.querySelectorAll('button').forEach(b=>b.remove());
- P.forEach(p=>{
+ const btn=(a,id,l,X,Y,w,h)=>{
   const b=document.createElement('button');
-  b.dataset.a='editY';
-  b.dataset.id=p.u.id;
-  b.setAttribute('aria-label',p.u.name);
-  b.style.cssText=`left:${X(p)-p.r}px;top:${Y1(p)-p.r}px;width:${p.r*2}px;height:${p.r*2}px`;
-  el.append(b)
- })
+  b.dataset.a=a;
+  b.dataset.id=id;
+  b.setAttribute('aria-label',l);
+  b.style.cssText=`left:${X-w/2}px;top:${Y-h/2}px;width:${w}px;height:${h}px`;
+  el.append(b);
+  return b
+ };
+ P.sort((a,b)=>a.i-b.i).forEach(p=>btn('editY',p.u.id,p.u.name+(qtyK(p.u)?', '+qn(+p.u.qty):''),X(p),Y1(p),p.r*2,p.r*2));
+ if(more)btn('pileMo','',`바구니에 못 담은 실 ${more}가지까지 모두 보기`,gx,gy,gw+8,48).className='pilm'
 }
 /* ---------- 찍은 실 고르기: 같은 실끼리 묶고, 선반에 이미 있는 실과 견준다 ---------- */
 let ys=null;

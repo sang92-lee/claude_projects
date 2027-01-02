@@ -4210,5 +4210,6 @@
 "{0}명 더 보기": "Show {0} more",
 "{0}가지 더 보기": "Show {0} more",
 "보낸 요청 {0}": "Requests sent {0}",
-"전에 담아둔 집 {0}": "Saved homes {0}"
+"전에 담아둔 집 {0}": "Saved homes {0}",
+"바구니에 못 담은 실 {0}가지까지 모두 보기": "Show all yarns, including {0} not in the basket"
 }

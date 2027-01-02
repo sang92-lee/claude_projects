@@ -39,3 +39,6 @@
 .foz .grp{margin:0}
 #sheet:has(.foz){scroll-padding-bottom:110px}
 @media(max-height:480px){.foz{padding-bottom:calc(10px + var(--sb))}.foz .gon{min-height:48px;padding-top:8px;padding-bottom:8px}.foz .gon small{display:none}}
+/* 실 바구니의 "+8" 꼬리표 누르는 자리, 카드로 내려갈 때 위쪽 여유 */
+.pile .pilm{border-radius:12px}
+.yls{scroll-margin-top:calc(16px + var(--st))}

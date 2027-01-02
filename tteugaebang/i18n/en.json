@@ -1479,9 +1479,7 @@
 "수락": "Accept",
 "거절": "Decline",
 "뜨친 {0}명": "Knit pals {0}",
-"보낸 요청": "Requests sent",
 "취소": "Cancel",
-"전에 담아둔 집": "Homes you saved before",
 "요청": "Request",
 "집을 지으면 뜨친 요청을 주고받을 수 있어요.": "Build a home and you can send and receive knit pal requests.",
 "친구를 옆집으로 부르기": "Invite a friend next door",
@@ -4208,5 +4206,9 @@
 "10코마다 고리가 걸려요": "A marker every 10 stitches",
 "첫 단은 코부터 세요": "Count the first row by stitches",
 "한 코 뜰 때마다 톡 눌러요. 안 세려면 위의 ‘그냥 1단 세기’를 눌러요": "Tap once for each stitch. To skip it, tap “Just add 1 row” above",
-"다 뜨면 ‘1단 했어요’를 눌러 주세요": "When the row is done, tap “Row done”"
+"다 뜨면 ‘1단 했어요’를 눌러 주세요": "When the row is done, tap “Row done”",
+"{0}명 더 보기": "Show {0} more",
+"{0}가지 더 보기": "Show {0} more",
+"보낸 요청 {0}": "Requests sent {0}",
+"전에 담아둔 집 {0}": "Saved homes {0}"
 }

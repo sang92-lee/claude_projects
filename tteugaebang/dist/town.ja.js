@@ -2141,27 +2141,69 @@ const palN=n=>{
 // 뜨친이 몇인지. 칭호와 방 가구가 이 수를 본다(S.fr는 뜨친이 생기기 전에 담아 둔 집이라 늘지 않는다)
 const palCnt=n=>{if(n==null||n===S.pn)return;S.pn=n;save()};
 const palRow=(h,b)=>`<div class="twr">${`<button class="pin" data-a="twIn" data-id="${h.id}">${h.k?faceS(h):''}<span><b>${esc(fkN(h))}</b><small>${h.f?woodN(h.f):''}${h.on?`<em>${h.f?' · ':''}編んでいます</em>`:''}</small></span></button>`}${b.map(([m,t,c])=>`<button class="btn ${c||''}" data-a="palAct" data-id="${m}.${h.id}">${t}</button>`).join('')}</div>`;
+// 뜨친 창. PLD 받아 온 목록, PLN 칸마다 보이는 수, PLF 펼친 줄(sent 보낸 요청, old 전에 담아둔 집)
+let PLD=null,PLN={},PLF=new Set;
+const PLR={
+ pt:[n=>`届いた​編み図 ${n}`,q=>shRow(q)],
+ rq:[n=>`届いた​申請 ${n}`,h=>palRow(h,[['yes','承認','main'],['no','ことわる']])],
+ fr:[n=>`編みとも ${n}人`,h=>palRow(h,[])],
+ sent:[n=>`送った​申請 ${n}`,h=>palRow(h,[['undo','取り消す']])],
+ old:[n=>`前に​保存した​家 ${n}`,h=>palRow({...h,k:''},[['ask','申請']])]
+},
+palMoT=(k,n)=>k=='pt'?`あと​${n}件見る`:`あと​${n}人見る`,
+palNew=()=>{PLD=null;PLF=new Set;PLN={pt:2,rq:2,fr:innerHeight>=620?5:3,sent:5,old:5}},
+palL=k=>{const l=PLD[k],n=foN(l.length,PLN[k]);return l.slice(0,n).map(PLR[k][1]).join('')+(l.length>n?foM('palMo',palMoT(k,l.length-n),k):'')},
+// 받은 것이 맨 위, 그다음 뜨친. 보낸 요청과 전에 담아둔 집은 접은 한 줄
+plHtml=()=>{
+ const T1=k=>PLD[k].length?`<p class="pl">${PLR[k][0](PLD[k].length)}</p>${palL(k)}`:'',
+ F=['sent','old'].filter(k=>PLD[k].length).map(k=>{const on=PLF.has(k);return`<div class="foi"><button type="button" class="foh" data-a="palFo" data-id="${k}" aria-expanded="${on}"><span><b>${PLR[k][0](PLD[k].length)}</b></span></button><div class="fob"${on?'':' hidden'}>${on?palL(k):''}</div></div>`}).join('');
+ return T1('pt')+T1('rq')+T1('fr')+(F&&`<div class="grp fol">${F}</div>`)||`<div class="bde"><b>まだ​編みともがいません</b><p>${S.town?'名前でさがすか、​遊びに​行った​家で​編みともの​申請を​送ってみてください。':'家を​建てると、​編みとも​申請を​やりとりできます。'}</p></div>`
+};
 async function palsDraw(){
  const b=$('#twl.pals');
  if(!b)return;
  let d;
  try{d=S.town?await api('pals'):{fr:[],rq:[],sent:[]}}catch(e){
   if(e.message=='none')d={fr:[],rq:[],sent:[]};
-  else{b.innerHTML='<p class="muted" style="margin-top:16px">編みともを​読み込めませんでした。</p><button class="btn" data-a="twPals">もう​一度読み込む</button>';return}
+  else{if(b.isConnected&&!b.dataset.q&&!PLD)b.innerHTML='<p class="muted" style="margin-top:16px">編みともを​読み込めませんでした。</p><button class="btn" data-a="twPals">もう​一度読み込む</button>';return}
  }
  if(!b.isConnected||b.dataset.q)return;
  palN(d.rq.length+(d.pt||[]).length);
  if(S.town)palCnt(d.fr.length);
  const on=new Set([...d.fr,...d.rq,...d.sent].map(h=>h.id)),old=(S.fr||[]).filter(q=>!on.has(q.id)&&q.id!=S.town?.id);
  if(old.length!=(S.fr||[]).length){S.fr=old;save()}
- const L=(t,l,f)=>l.length?`<p class="pl">${t}</p>${l.map(f).join('')}`:'';
- b.innerHTML=L(`届いた​編み図 ${(d.pt||[]).length}`,d.pt||[],shRow)+L(`届いた​申請 ${d.rq.length}`,d.rq,h=>palRow(h,[['yes','承認','main'],['no','ことわる']]))+L(`編みとも ${d.fr.length}人`,d.fr,h=>palRow(h,[]))+L('送った申請',d.sent,h=>palRow(h,[['undo','取り消す']]))+L('前に保存した家',old.slice(0,30),h=>palRow({...h,k:''},[['ask','申請']]))||`<div class="bde"><b>まだ​編みともがいません</b><p>${S.town?'名前でさがすか、​遊びに​行った​家で​編みともの​申請を​送ってみてください。':'家を​建てると、​編みとも​申請を​やりとりできます。'}</p></div>`;
+ // 받은 것이 있으면 뜨친을 하나 덜 보여서, 아래 접힌 줄까지 첫 화면에 들게 한다
+ if(!PLD&&d.rq.length+(d.pt||[]).length)PLN.fr--;
+ // 지금 뜨는 중인 뜨친이 먼저. 나머지 차례는 그대로
+ PLD={pt:d.pt||[],rq:d.rq,fr:[...d.fr].sort((x,y)=>!!y.on-!!x.on),sent:d.sent,old};
+ // 다시 그려도 누르던 단추에 초점을 돌려준다
+ const f=b.contains(document.activeElement)?document.activeElement.dataset:null;
+ b.innerHTML=plHtml();
+ if(f)[...b.querySelectorAll('button')].find(q=>q.dataset.a==f.a&&q.dataset.id==f.id)?.focus({preventScroll:true});
  fillImgs(b)
 }
-async function palsSheet(){
- smk('pal',palsSheet),sheet(`<h2>編みとも</h2><form data-tw="find" class="cf"><input name="q" maxlength="8" placeholder="名前で探す" aria-label="編みともの名前" autocomplete="off"><button class="btn main">探す</button></form><div id="twl" class="pals" aria-live="polite"><p class="muted" style="margin-top:16px">だれがいるか​見ています</p></div>${S.town?'<button class="btn" style="width:100%;margin-top:16px" data-a="twInv">友だちを​となりの​家に​呼ぶ</button>':''}`);
+// bk: 뜨친 집에 들렀다 뒤로 온 것. 펼친 것과 보던 자리를 그대로 둔다
+async function palsSheet(bk){
+ if(bk!==1||!PLD)palNew();
+ smk('pal',()=>palsSheet(1)),sheet(`<h2>編みとも</h2><form data-tw="find" class="cf"><input name="q" maxlength="8" placeholder="名前で探す" aria-label="編みともの名前" autocomplete="off"><button class="btn main">探す</button></form><div id="twl" class="pals" aria-live="polite">${PLD?plHtml():'<p class="muted" style="margin-top:16px">だれがいるか​見ています</p>'}</div>${S.town?'<div class="foz"><button class="btn wd" data-a="twInv">友だちを​となりの​家に​呼ぶ</button></div>':''}`);
  await palsDraw()
 }
+Object.assign(WA,{
+ palFo(k,e,el){
+  const b=el.nextElementSibling;
+  // 얼굴 그림은 보일 때만 구워지므로, 펴기 바로 전에 채운다
+  if(!PLF.has(k))b.innerHTML=palL(k);
+  if(foTap(el)){PLF.add(k);fillImgs(b)}else PLF.delete(k)
+ },
+ palMo(k,e,el){
+  const l=PLD[k],a=foN(l.length,PLN[k]),n=foN(l.length,PLN[k]=a+10),p=el.parentNode,i=[...p.children].indexOf(el);
+  el.insertAdjacentHTML('beforebegin',l.slice(a,n).map(PLR[k][1]).join(''));
+  if(l.length>n)el.textContent=palMoT(k,l.length-n);else el.remove();
+  p.children[i]?.querySelector('button').focus({preventScroll:true});
+  fillImgs(p)
+ }
+});
+
 const FKNM=['そでちゃん','いとの木','あみかけ','ぼうしの​家のどんぐり','あみばりねずみ','のこり糸','のんびりさん'],
 fkN=h=>h.bot&&LANG!='ko'&&FKNM[h.bot-1]||h.n;
 const FOLKT=[

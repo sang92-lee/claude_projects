@@ -223,6 +223,20 @@ $('#sheet').addEventListener('click',e=>{const d=e.currentTarget;if(d.open)d.sty
 const day=k=>S.days[k]||={sec:0,rows:0};
 // 그날 작품마다 뜬 단과 시간. 이름과 색도 적어둬서 작품을 지워도 무엇이었는지 남는다
 const dayP=(k,p)=>{const w=(day(k).w||={})[p.id]||={s:0,r:0};w.n=p.name;w.k=p.kind;w.c=p.shot||p.color;if(!w.r||w.u==null)w.u=U(p)=='cm'?1:0;return w};
+/* ---------- 쌓이면 길어지는 목록: 접힌 줄(.foi > .foh 누르는 줄 + .fob 속)과 더 보기 ---------- */
+// 몇 개까지 보일지. 하나만 남으면 "더 보기"를 두느니 그냥 다 보여 준다
+const foN=(l,n)=>l-n<2?l:n,
+foM=(a,t,id='')=>`<button type="button" class="btn wd fom" data-a="${a}" data-id="${id}">${t}</button>`;
+// 접힌 줄을 펴고 접는다. 다른 줄은 건드리지 않으니 누른 줄이 제자리에 있다. 펼친 글이 아래로 넘칠 때만 그만큼 올린다
+function foTap(b){
+ const d=$('#sheet'),on=b.getAttribute('aria-expanded')!='true',f=b.parentNode.querySelector('.fob');
+ b.setAttribute('aria-expanded',on);
+ f.hidden=!on;
+ hap('tick');
+ const D=d.getBoundingClientRect(),v=f.getBoundingClientRect().bottom+10-(D.bottom-(d.querySelector('.foz')?.offsetHeight||0));
+ if(on&&v>0)d.scrollTop+=Math.max(0,Math.min(v,b.getBoundingClientRect().top-D.top-16));
+ return on
+}
 /* ---------- 타이머: 시작한 시각만 기억해서 앱을 꺼도 이어진다 ---------- */
 // bank: 지금까지 잰 시간을 날짜와 작품에 적는다
 function bank(end=Date.now()){
@@ -2441,7 +2455,7 @@ function settings(){
  smk('set',settings),sheet(`<h2>アカウントと​設定</h2>${nwNew()||vcTx()?`<div class="grp">${nwNew()?NWR():''}${vcTx()?VCR():''}</div>`:''}<div class="grp"><div class="gr acc">${dFace2()}<span><b>${esc(S.town?.n||S.acct||'お客さん')}</b><small>${S.acct?`${esc(S.acct)}の​アカウントで​ログインしています`:'まだ​ログインしていません'}</small></span></div>${S.town?gon('nameS','名前を変える','あみもりでの​呼び名、​1回だけ'):''}${bxRow()}${S.town&&!S.acct?gon('kShow','家のかぎを見る')+gon('twLeave','あみもりから​引っ越す','家を​空けて出ていきます'):''}</div>
  <h3>編んでいるあいだ</h3><div class="grp">${grw('段を​書いたか​聞く','編んでいる​途中、​しばらく​段を​書いていないとき',pick('opt.ask',o.ask,[[0,'オフ'],[20,'20分'],[30,'30分'],[60,'1時間']]))}${grw('手首を​休める​お知らせ','画面を​つけているあいだ',pick('opt.brk',o.brk,[[0,'オフ'],[20,'20分'],[40,'40分'],[60,'1時間']]))}${rsRow(o)}${swr('opt.hap',o.hap!==false,'押したら​トンと​振動')}${S.town?swr('opt.fm',o.fm!==false,'ココの​住民の​メモを​受け取る'):''}${gon('alSheet','アラーム','壁の​時計を​押しても​開きます')}${gon('snd','音','音楽、​環境音、​針の音')}${htRow()}</div>
  <h3>あみもりの村</h3><div class="grp">${swr('opt.mm',o.mm!==false,'小さな​地図を​表示')}${swr('opt.ch',o.ch!==false,'ほかの​人の​言葉を​表示')}${S.blk?.length?gon('tkList','言葉を見ない人',`${S.blk.length}人`):''}</div>
- <h3>アプリ</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${NW.own?gon('nwW','お知らせを書く','自分にだけ見えます'):''}${gon('tpRe','使い方を​もう​一度見る','最初のときのように、​タブごとに​1つずつ案内します')}${gon('prv','プライバシーについて','何を​保存して、​だれに​見えるのか')}${grw('言語 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','ホーム画面に​ウィジェットを​置く','アプリを​開かなくても​一段書けます'):'':(AND?'':gon('install','ホーム画面に​追加','アプリのように​すぐ開けます'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','アプリを​インストール','ウィジェットと​「編み中」通知が​使えます'):''}<details class="gr fz"><summary>ファイルにも​保存しておく</summary><p class="muted">${S.backup?`最後の​保存: ${dk(S.backup)}`:'アカウントとは​別に、​すべての​記録を​1つの​ファイルで​保存しておけます。'}</p><div class="row"><button class="btn" data-a="backup">ファイルに保存</button><button class="btn" data-a="restore">読み込む</button></div><button class="btn wd" data-a="snaps">数日前に戻す</button></details></div><p class="muted ver">${'あみもり'} 245</p>`)
+ <h3>アプリ</h3><div class="grp">${nwNew()?'':NWR()}${vcTx()?'':VCR()}${NW.own?gon('nwW','お知らせを書く','自分にだけ見えます'):''}${gon('tpRe','使い方を​もう​一度見る','最初のときのように、​タブごとに​1つずつ案内します')}${gon('prv','プライバシーについて','何を​保存して、​だれに​見えるのか')}${grw('言語 (Language)','',`<div class="pick seg">${LANGS.map(([k,n])=>`<button type="button" data-a="lang" data-id="${k}" aria-pressed="${k==LANG}">${n}</button>`).join('')}</div>`)}${isApp()?window.TteuNative?gon('nvPin','ホーム画面に​ウィジェットを​置く','アプリを​開かなくても​一段書けます'):'':(AND?'':gon('install','ホーム画面に​追加','アプリのように​すぐ開けます'))}${/Android/i.test(navigator.userAgent)&&!window.TteuNative&&!/TteusupApp/.test(navigator.userAgent)?gon('apk','アプリを​インストール','ウィジェットと​「編み中」通知が​使えます'):''}<details class="gr fz"><summary>ファイルにも​保存しておく</summary><p class="muted">${S.backup?`最後の​保存: ${dk(S.backup)}`:'アカウントとは​別に、​すべての​記録を​1つの​ファイルで​保存しておけます。'}</p><div class="row"><button class="btn" data-a="backup">ファイルに保存</button><button class="btn" data-a="restore">読み込む</button></div><button class="btn wd" data-a="snaps">数日前に戻す</button></details></div><p class="muted ver">${'あみもり'} 246</p>`)
 }
 const dFace2=()=>`<svg viewBox="-68 -162 136 178">${critter(S.me.kind,S.me.color,{cloth:S.me.cloth,acc:S.me.acc,knit:false})}</svg>`;
 // 꾸미기 창 맨 위에 붙어 있는 미리보기: 첫 화면과 같은 그림을 크게 잘라 보여준다
@@ -3340,6 +3354,13 @@ vcTx=()=>{const n=vcNew(),f=vcFull();return f>=70?(NW.s.u[0]/1e5>NW.s.b/NW.s.m?`
 nwDot=()=>{const o=typeof S!='undefined'&&S.opt,n=o&&nwNew(),v=o&&!n?vcNew()||(vcFull()>=70?'!':0):0;for(const e of document.querySelectorAll('.gear .nwn,.mo .nwn,.slg .nwn')){e.hidden=!n&&!v;e.textContent=v||'N';e.setAttribute('aria-label',v?vcTx():'新しいお知らせ')}},
 nwDay=t=>new Date(t).toLocaleDateString(LANG=='ko'?'ko-KR':LANG),
 nwLink=q=>q.u?`<a class="btn nwu" href="${esc(q.u)}" target="_blank" rel="noopener">開く</a>`:'';
+// NWO 펼친 공지들, NWK 보이는 개수, NWB 이 창을 열기 전까지 읽은 때(그 뒤의 것에 N)
+let NWO=new Set,NWK=6,NWB=0;
+const nwFit=()=>innerHeight>=620?6:4,
+// 접힌 줄의 날짜는 짧게. 열 달이 넘은 것만 해를 붙인다
+nwDs=t=>new Date(t).toLocaleDateString(LANG=='ko'?'ko-KR':LANG=='ja'?'ja-JP':'en-US',{...(Date.now()-t>300*864e5?{year:'numeric'}:{}),month:'short',day:'numeric'}),
+nwLine=q=>{const on=NWO.has(''+q.i);return`<article class="nwr foi"><button type="button" class="foh" data-a="nwOp" data-id="${q.i}" aria-expanded="${on}"><span><b>${esc(q.h)}</b></span>${q.t>NWB?'<i class="nwn" role="img" aria-label="新しいお知らせ">N</i>':''}<small>${nwDs(q.t)}</small></button><div class="fob"${on?'':' hidden'}><p>${esc(q.x)}</p>${nwLink(q)}</div></article>`};
+
 async function nwGet(f){
  if(typeof S=='undefined'||!S.opt||typeof api!='function')return setTimeout(nwGet,1500);
  if(f!==1&&Date.now()-NW.t<6e5)return;
@@ -3361,12 +3382,27 @@ function nwBig(){
  fillImgs($('#sheet'))
 }
 Object.assign(A,{
- async news(){
-  await nwGet(1);
-  const was=S.opt.nwR||0;
-  smk('news',A.news),sheet(`<h2>お知らせ</h2>${NW.l.length?`<div class="nwl">${NW.l.map(q=>`<article class="nwr${q.t>was?' new':''}"><small>${nwDay(q.t)}${q.t>was?'<span class="sr"> 新しいお知らせ</span>':''}</small><b>${esc(q.h)}</b><p>${esc(q.x)}</p>${nwLink(q)}</article>`).join('')}</div>`:NW.er&&!NW.t?'<p class="nwe">お知らせを​読み込めませんでした。​インターネット接続を​確認してください</p>':'<div class="bde"><b>お知らせは​まだありません</b></div>'}<div class="grp nwv">${gon('voc','意見を送る','困ったことやほしいものを​教えてください')}</div>`);
-  if(NW.l[0]&&NW.l[0].t>was){S.opt.nwR=NW.l[0].t;save();nwDot()}
+ // bk: 의견 보내기에서 뒤로 온 것. 펼친 공지와 보던 자리를 그대로 둔다
+ async news(bk){
+  if(bk!==1){
+   await nwGet(1);
+   NWB=S.opt.nwR||0;
+   NWK=nwFit();
+   const q=NW.l[0];
+   NWO=new Set(q&&(q.t>NWB||NW.l.length==1)?[''+q.i]:[])
+  }
+  const l=NW.l,n=foN(l.length,NWK);
+  smk('news',()=>A.news(1)),sheet(`<h2>お知らせ</h2>${l.length?`<div class="nwl fol"><div class="grp">${l.slice(0,n).map(nwLine).join('')}</div>${l.length>n?foM('nwMo',`あと​${l.length-n}件見る`):''}</div>`:NW.er&&!NW.t?'<p class="nwe">お知らせを​読み込めませんでした。​インターネット接続を​確認してください</p>':'<div class="bde"><b>お知らせは​まだありません</b></div>'}<div class="foz"><div class="grp nwv">${gon('voc','意見を送る','困ったことやほしいものを​教えてください')}</div></div>`);
+  if(l[0]&&l[0].t>(S.opt.nwR||0)){S.opt.nwR=l[0].t;save();nwDot()}
  },
+ nwOp(i,e,el){foTap(el)?NWO.add(i):NWO.delete(i)},
+ nwMo(i,e,el){
+  const l=NW.l,g=$('#sheet .nwl .grp'),a=g.children.length,n=foN(l.length,NWK=a+10);
+  g.insertAdjacentHTML('beforeend',l.slice(a,n).map(nwLine).join(''));
+  if(l.length>n)el.textContent=`あと​${l.length-n}件見る`;else el.remove();
+  g.children[a]?.querySelector('.foh').focus({preventScroll:true})
+ },
+
  // 쓰고 지우는 곳은 따로: 만든 사람의 설정에만 줄이 있다
  async nwW(){
   await nwGet(1);

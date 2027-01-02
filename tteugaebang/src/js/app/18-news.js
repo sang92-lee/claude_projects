@@ -8,6 +8,13 @@ vcTx=()=>{const n=vcNew(),f=vcFull();return f>=70?(NW.s.u[0]/1e5>NW.s.b/NW.s.m?`
 nwDot=()=>{const o=typeof S!='undefined'&&S.opt,n=o&&nwNew(),v=o&&!n?vcNew()||(vcFull()>=70?'!':0):0;for(const e of document.querySelectorAll('.gear .nwn,.mo .nwn,.slg .nwn')){e.hidden=!n&&!v;e.textContent=v||'N';e.setAttribute('aria-label',v?vcTx():'새 공지')}},
 nwDay=t=>new Date(t).toLocaleDateString(LANG=='ko'?'ko-KR':LANG),
 nwLink=q=>q.u?`<a class="btn nwu" href="${esc(q.u)}" target="_blank" rel="noopener">열어 보기</a>`:'';
+// NWO 펼친 공지들, NWK 보이는 개수, NWB 이 창을 열기 전까지 읽은 때(그 뒤의 것에 N)
+let NWO=new Set,NWK=6,NWB=0;
+const nwFit=()=>innerHeight>=620?6:4,
+// 접힌 줄의 날짜는 짧게. 열 달이 넘은 것만 해를 붙인다
+nwDs=t=>new Date(t).toLocaleDateString(LANG=='ko'?'ko-KR':LANG=='ja'?'ja-JP':'en-US',{...(Date.now()-t>300*864e5?{year:'numeric'}:{}),month:'short',day:'numeric'}),
+nwLine=q=>{const on=NWO.has(''+q.i);return`<article class="nwr foi"><button type="button" class="foh" data-a="nwOp" data-id="${q.i}" aria-expanded="${on}"><span><b>${esc(q.h)}</b></span>${q.t>NWB?'<i class="nwn" role="img" aria-label="새 공지">N</i>':''}<small>${nwDs(q.t)}</small></button><div class="fob"${on?'':' hidden'}><p>${esc(q.x)}</p>${nwLink(q)}</div></article>`};
+
 async function nwGet(f){
  if(typeof S=='undefined'||!S.opt||typeof api!='function')return setTimeout(nwGet,1500);
  if(f!==1&&Date.now()-NW.t<6e5)return;
@@ -29,12 +36,27 @@ function nwBig(){
  fillImgs($('#sheet'))
 }
 Object.assign(A,{
- async news(){
-  await nwGet(1);
-  const was=S.opt.nwR||0;
-  smk('news',A.news),sheet(`<h2>공지사항</h2>${NW.l.length?`<div class="nwl">${NW.l.map(q=>`<article class="nwr${q.t>was?' new':''}"><small>${nwDay(q.t)}${q.t>was?'<span class="sr"> 새 공지</span>':''}</small><b>${esc(q.h)}</b><p>${esc(q.x)}</p>${nwLink(q)}</article>`).join('')}</div>`:NW.er&&!NW.t?'<p class="nwe">공지를 불러오지 못했어요. 인터넷 연결을 확인해 주세요</p>':'<div class="bde"><b>아직 공지가 없어요</b></div>'}<div class="grp nwv">${gon('voc','의견 보내기','불편한 점이나 바라는 것을 알려 주세요')}</div>`);
-  if(NW.l[0]&&NW.l[0].t>was){S.opt.nwR=NW.l[0].t;save();nwDot()}
+ // bk: 의견 보내기에서 뒤로 온 것. 펼친 공지와 보던 자리를 그대로 둔다
+ async news(bk){
+  if(bk!==1){
+   await nwGet(1);
+   NWB=S.opt.nwR||0;
+   NWK=nwFit();
+   const q=NW.l[0];
+   NWO=new Set(q&&(q.t>NWB||NW.l.length==1)?[''+q.i]:[])
+  }
+  const l=NW.l,n=foN(l.length,NWK);
+  smk('news',()=>A.news(1)),sheet(`<h2>공지사항</h2>${l.length?`<div class="nwl fol"><div class="grp">${l.slice(0,n).map(nwLine).join('')}</div>${l.length>n?foM('nwMo',`${l.length-n}개 더 보기`):''}</div>`:NW.er&&!NW.t?'<p class="nwe">공지를 불러오지 못했어요. 인터넷 연결을 확인해 주세요</p>':'<div class="bde"><b>아직 공지가 없어요</b></div>'}<div class="foz"><div class="grp nwv">${gon('voc','의견 보내기','불편한 점이나 바라는 것을 알려 주세요')}</div></div>`);
+  if(l[0]&&l[0].t>(S.opt.nwR||0)){S.opt.nwR=l[0].t;save();nwDot()}
  },
+ nwOp(i,e,el){foTap(el)?NWO.add(i):NWO.delete(i)},
+ nwMo(i,e,el){
+  const l=NW.l,g=$('#sheet .nwl .grp'),a=g.children.length,n=foN(l.length,NWK=a+10);
+  g.insertAdjacentHTML('beforeend',l.slice(a,n).map(nwLine).join(''));
+  if(l.length>n)el.textContent=`${l.length-n}개 더 보기`;else el.remove();
+  g.children[a]?.querySelector('.foh').focus({preventScroll:true})
+ },
+
  // 쓰고 지우는 곳은 따로: 만든 사람의 설정에만 줄이 있다
  async nwW(){
   await nwGet(1);

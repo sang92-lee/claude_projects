@@ -118,3 +118,18 @@ $('#sheet').addEventListener('click',e=>{const d=e.currentTarget;if(d.open)d.sty
 const day=k=>S.days[k]||={sec:0,rows:0};
 // 그날 작품마다 뜬 단과 시간. 이름과 색도 적어둬서 작품을 지워도 무엇이었는지 남는다
 const dayP=(k,p)=>{const w=(day(k).w||={})[p.id]||={s:0,r:0};w.n=p.name;w.k=p.kind;w.c=p.shot||p.color;if(!w.r||w.u==null)w.u=U(p)=='cm'?1:0;return w};
+/* ---------- 쌓이면 길어지는 목록: 접힌 줄(.foi > .foh 누르는 줄 + .fob 속)과 더 보기 ---------- */
+// 몇 개까지 보일지. 하나만 남으면 "더 보기"를 두느니 그냥 다 보여 준다
+const foN=(l,n)=>l-n<2?l:n,
+foM=(a,t,id='')=>`<button type="button" class="btn wd fom" data-a="${a}" data-id="${id}">${t}</button>`;
+// 접힌 줄을 펴고 접는다. 다른 줄은 건드리지 않으니 누른 줄이 제자리에 있다. 펼친 글이 아래로 넘칠 때만 그만큼 올린다
+function foTap(b){
+ const d=$('#sheet'),on=b.getAttribute('aria-expanded')!='true',f=b.parentNode.querySelector('.fob');
+ b.setAttribute('aria-expanded',on);
+ f.hidden=!on;
+ hap('tick');
+ const D=d.getBoundingClientRect(),v=f.getBoundingClientRect().bottom+10-(D.bottom-(d.querySelector('.foz')?.offsetHeight||0));
+ if(on&&v>0)d.scrollTop+=Math.max(0,Math.min(v,b.getBoundingClientRect().top-D.top-16));
+ return on
+}
+

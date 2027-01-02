@@ -1,0 +1,41 @@
+/* 길어지는 창 셋을 짧게: 접힌 줄, 더 보기, 늘 보이는 아래 단추. 새 파일 src/page/style.css/25-short.css */
+/* 접힌 줄: 흰 카드 안에 한 줄씩. 사이 금은 설정 줄(.gr)과 같은 옅은 금 */
+.foi{position:relative}
+.foi+.foi:before{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;background:var(--ln2)}
+.foh{display:flex;align-items:flex-start;gap:8px;box-sizing:border-box;width:100%;min-height:52px;padding:15px 16px;border:0;border-radius:0;background:none;color:var(--ink);text-align:left;cursor:pointer}
+.foh>span{flex:1;min-width:0}
+.foh b{font:600 15.5px/22px var(--f);overflow-wrap:anywhere}
+.foh small{flex:none;color:var(--sub);font:500 13px/22px var(--f);font-variant-numeric:tabular-nums}
+.foh .nwn{margin:2px 0 0}
+.foh:after{content:"";flex:none;width:7px;height:7px;margin:5px 2px 0 4px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.foh[aria-expanded=true]:after{margin-top:9px;transform:rotate(225deg)}
+.foh:active{background:var(--trk)}
+.foh:focus-visible{outline:3px solid var(--main);outline-offset:-3px;border-radius:20px}
+.fob{padding:0 16px 14px}.fob[hidden]{display:none}
+/* 우편함처럼 창 키를 정해 둔다. 펴고 접어도 창이 오르내리지 않아 누른 줄이 제자리다 */
+/* 몇 줄 안 될 때는 내용만큼만 뜬다(빈 자리가 크게 남지 않게) */
+#sheet:has(.nwl.fol .foi:nth-child(4),.pals .twr:nth-of-type(4),.pals .fom){height:90dvh}
+/* 공지: 공지 쓰기 창의 .nwr는 그대로 두고 접힌 줄에서만 */
+.nwr.foi{padding:0;border:0}
+.nwr .foh b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0;font:600 15.5px/22px var(--f)}
+.nwr .foh[aria-expanded=true] b{display:block}
+.nwr .foh small{display:block}
+.nwr .fob p{margin:0}
+#sheet .nwr .fob .btn{background:var(--trk)}
+:root.night #sheet .nwr .fob .btn{background:var(--soft)}
+.nwl .grp{margin:0}
+/* 더 보기 */
+.btn.fom{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 0}
+.fom:after{content:"";flex:none;width:7px;height:7px;margin-top:-4px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.yls+.fom{margin:-4px 0 12px}
+/* 뜨친: 줄 사이 금을 빼고, 이름은 자르지 않고 줄을 바꾼다 */
+.pals .twr{border-bottom:0}
+.pals .twr b{white-space:normal;overflow-wrap:anywhere}
+.pals .pl{margin-bottom:4px}
+.pals .fol{margin:20px 0 0}
+.pals .fob{padding-bottom:8px}
+/* 늘 보이는 아래 단추: 짧으면 글 바로 밑, 길면 창 아래에 붙는다 */
+.foz{position:sticky;bottom:0;z-index:2;margin:12px -20px calc(-24px - var(--sb));padding:8px 20px calc(16px + var(--sb));background:var(--dbg)}
+.foz .grp{margin:0}
+#sheet:has(.foz){scroll-padding-bottom:110px}
+@media(max-height:480px){.foz{padding-bottom:calc(10px + var(--sb))}.foz .gon{min-height:48px;padding-top:8px;padding-bottom:8px}.foz .gon small{display:none}}
